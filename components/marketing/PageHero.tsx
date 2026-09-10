@@ -10,6 +10,7 @@ export function PageHero({
   title,
   accent,
   lead,
+  media,
   children,
 }: {
   eyebrow: string;
@@ -18,10 +19,12 @@ export function PageHero({
   /** Closing line, set in emerald. Optional. */
   accent?: React.ReactNode;
   lead?: React.ReactNode;
+  /** An image beside the headline. Pages without one are unaffected. */
+  media?: React.ReactNode;
   children?: React.ReactNode;
 }) {
-  return (
-    <header className="pt-44 pb-20 lg:pb-28">
+  const text = (
+    <>
       <SectionLabel as="p" className="block">
         {eyebrow}
       </SectionLabel>
@@ -43,6 +46,17 @@ export function PageHero({
       ) : null}
 
       {children}
+    </>
+  );
+
+  if (!media) {
+    return <header className="pt-44 pb-20 lg:pb-28">{text}</header>;
+  }
+
+  return (
+    <header className="grid items-center gap-10 pt-32 pb-14 lg:grid-cols-12 lg:gap-16 lg:pt-36 lg:pb-20">
+      <div className="lg:col-span-6">{text}</div>
+      <div className="lg:col-span-6">{media}</div>
     </header>
   );
 }

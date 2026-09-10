@@ -3,16 +3,23 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 /**
  * Editorial layout: a sticky numbered label in the left column, content in the right.
  * The label is the section's entire chrome — no card, no box, no heavy heading.
+ *
+ * Passing `figure` splits the row into three: label, a narrower column of prose, and a
+ * rail on the right. Sections without one keep the full-width content column, so this
+ * changes nothing for the sections that already carry a diagram beneath their text.
  */
 export function EditorialSection({
   index,
   label,
   children,
+  figure,
   id,
 }: {
   index: string;
   label: string;
   children: React.ReactNode;
+  /** Rendered in a right-hand rail beside the prose. */
+  figure?: React.ReactNode;
   id?: string;
 }) {
   return (
@@ -28,7 +35,10 @@ export function EditorialSection({
           </SectionLabel>
         </div>
       </div>
-      <div className="lg:col-span-9">{children}</div>
+
+      <div className={figure ? "lg:col-span-4" : "lg:col-span-9"}>{children}</div>
+
+      {figure ? <div className="lg:col-span-5">{figure}</div> : null}
     </section>
   );
 }

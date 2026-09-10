@@ -1,5 +1,7 @@
+import { AboutHeroMirror } from "@/components/marketing/AboutHeroMirror";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { LoopCycle } from "@/components/marketing/diagrams/LoopCycle";
+import { TheLimit } from "@/components/marketing/diagrams/TheLimit";
 import { Mirror } from "@/components/marketing/diagrams/Mirror";
 import { TwoLayers } from "@/components/marketing/diagrams/TwoLayers";
 import {
@@ -36,6 +38,7 @@ export default function AboutPage() {
           }
           accent="a mirror."
           lead="Trading produces more than financial results. It creates a record of how someone behaves under uncertainty — and almost no trading tool is built to read it."
+          media={<AboutHeroMirror />}
         />
 
         {/* ------------------------------------------------------ what it records */}
@@ -94,15 +97,15 @@ export default function AboutPage() {
         </EditorialSection>
 
         {/* ------------------------------------------------------------ the limit */}
-        <EditorialSection index="03" label="The limit">
-          <blockquote className="border-accent border-l-2 pl-8 lg:pl-10">
+        <EditorialSection index="03" label="The limit" figure={<TheLimit />}>
+          <blockquote className="border-accent border-l-2 pl-6 lg:pl-8">
             <Statement>
               Trading behaviour can reveal useful patterns. It should never be treated
               as a diagnosis of who someone is.
             </Statement>
           </blockquote>
 
-          <p className="text-muted mt-10 max-w-2xl">
+          <p className="text-muted mt-8">
             Vertsai shows the evidence and asks whether it resonates. You decide
             whether the connection is meaningful. It helps you investigate — it does
             not tell you who you are.

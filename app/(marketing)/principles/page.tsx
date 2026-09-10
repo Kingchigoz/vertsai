@@ -1,4 +1,5 @@
 import { CtaBand } from "@/components/marketing/CtaBand";
+import { EdgeOwnership } from "@/components/marketing/diagrams/EdgeOwnership";
 import { EvidenceChain } from "@/components/marketing/diagrams/EvidenceChain";
 import { FocusRatio } from "@/components/marketing/diagrams/FocusRatio";
 import { OutcomeExecutionMatrix } from "@/components/marketing/diagrams/OutcomeExecutionMatrix";
@@ -8,6 +9,14 @@ export const metadata = {
   title: "Principles",
   description:
     "The rules that govern every product and AI decision in Vertsai: process over outcome, evidence before conclusions, ask rather than diagnose.",
+};
+
+/**
+ * Two placements, kept in separate maps so they can never collide on one row.
+ * FIGURES render full-width beneath the text; RAIL_FIGURES sit beside it on the right.
+ */
+const RAIL_FIGURES: Record<string, React.ReactNode> = {
+  "Your edge belongs to you": <EdgeOwnership />,
 };
 
 /** Three of the eight carry a diagram; the rest would be noise. */
@@ -84,14 +93,28 @@ export default function PrinciplesPage() {
                   {String(i + 1).padStart(2, "0")}
                 </span>
               </div>
-              <h2 className="text-title lg:col-span-5">{principle.title}</h2>
-              <p className="text-muted lg:col-span-6">{principle.body}</p>
+              {RAIL_FIGURES[principle.title] ? (
+                <>
+                  <div className="lg:col-span-5">
+                    <h2 className="text-title">{principle.title}</h2>
+                    <p className="text-muted mt-4">{principle.body}</p>
+                  </div>
+                  <div className="mt-4 lg:col-span-6 lg:mt-0">
+                    {RAIL_FIGURES[principle.title]}
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h2 className="text-title lg:col-span-5">{principle.title}</h2>
+                  <p className="text-muted lg:col-span-6">{principle.body}</p>
 
-              {FIGURES[principle.title] ? (
-                <div className="mt-4 lg:col-span-11 lg:col-start-2 lg:mt-0">
-                  {FIGURES[principle.title]}
-                </div>
-              ) : null}
+                  {FIGURES[principle.title] ? (
+                    <div className="mt-4 lg:col-span-11 lg:col-start-2 lg:mt-0">
+                      {FIGURES[principle.title]}
+                    </div>
+                  ) : null}
+                </>
+              )}
             </li>
           ))}
         </ol>

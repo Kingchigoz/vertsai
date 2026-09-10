@@ -17,7 +17,7 @@ import {
  * product roadmap and are written in future tense, because they are planned, not built.
  */
 
-export type GroupSlug = "trading" | "intelligence" | "development";
+export type GroupSlug = "trading" | "intelligence" | "growth";
 
 export interface ProductArea {
   slug: string;
@@ -36,6 +36,8 @@ export interface ProductArea {
   body: string[];
   willDo: string[];
   slot: string;
+  /** Hero image for the area page. */
+  image: string;
 }
 
 export interface ProductGroup {
@@ -65,18 +67,19 @@ export const PRODUCT_GROUPS: ProductGroup[] = [
     lead: "What Vertsai does with the record: find behaviour that repeats across enough history to matter, and let you interrogate it in your own words.",
   },
   {
-    slug: "development",
-    label: "Development",
-    href: "/product/development",
-    title: "The part that",
-    accent: "actually changes you.",
-    lead: "A pattern is only useful if it becomes something you work on. Development turns recurring behaviour into one deliberate focus, and remembers what you have already learned.",
+    slug: "growth",
+    label: "Growth",
+    href: "/product/growth",
+    title: "What you do",
+    accent: "with what you find.",
+    lead: "A pattern is only useful if it becomes something you work on. Growth turns recurring behaviour into one deliberate focus, and remembers what you have already learned.",
   },
 ];
 
 export const PRODUCT_AREAS: ProductArea[] = [
   {
     slug: "trades",
+    image: "/brand/product/trades.png",
     segment: "trades",
     label: "Trades",
     group: "trading",
@@ -102,6 +105,7 @@ export const PRODUCT_AREAS: ProductArea[] = [
   },
   {
     slug: "playbook",
+    image: "/brand/product/playbook.png",
     segment: "playbook",
     label: "Playbook",
     group: "trading",
@@ -128,6 +132,7 @@ export const PRODUCT_AREAS: ProductArea[] = [
   },
   {
     slug: "insights",
+    image: "/brand/product/insights.png",
     segment: "insights",
     label: "Insights",
     group: "intelligence",
@@ -151,6 +156,7 @@ export const PRODUCT_AREAS: ProductArea[] = [
   },
   {
     slug: "coach",
+    image: "/brand/product/coach.png",
     segment: "coach",
     label: "Vertsai Coach",
     group: "intelligence",
@@ -174,11 +180,11 @@ export const PRODUCT_AREAS: ProductArea[] = [
     slot: "Coach",
   },
   {
-    // The Development area *is* the Development group page — /product/development.
     slug: "development",
-    segment: "",
+    image: "/brand/product/development.png",
+    segment: "development",
     label: "Development",
-    group: "development",
+    group: "growth",
     icon: Compass,
     summary: "One focus area at a time.",
     title: "The part that",
@@ -199,9 +205,10 @@ export const PRODUCT_AREAS: ProductArea[] = [
   },
   {
     slug: "trading-memory",
+    image: "/brand/product/trading-memory.png",
     segment: "trading-memory",
     label: "Trading Memory",
-    group: "development",
+    group: "growth",
     icon: Bookmark,
     summary: "Lessons that resurface when they matter.",
     title: "It remembers what",
@@ -222,11 +229,9 @@ export const PRODUCT_AREAS: ProductArea[] = [
   },
 ];
 
-/** Route for an area, accounting for the one whose page is its group page. */
+/** Route for an area. */
 export function areaHref(area: ProductArea) {
-  return area.segment
-    ? `/product/${area.group}/${area.segment}`
-    : `/product/${area.group}`;
+  return `/product/${area.group}/${area.segment}`;
 }
 
 export function getArea(slug: string) {

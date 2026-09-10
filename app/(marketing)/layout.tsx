@@ -14,8 +14,40 @@ const NAV = [
   { label: "Pricing", href: "/pricing" },
 ];
 
-/** The footer lists every top-level destination, Product included. */
-const FOOTER_NAV = [{ label: "Product", href: "/product" }, ...NAV];
+/**
+ * Footer link columns. Product entries point at the individual area pages rather
+ * than the hub — a footer is where someone goes when they already know what they
+ * are looking for.
+ */
+const FOOTER_COLUMNS = [
+  {
+    heading: "Product",
+    links: [
+      { label: "Trades", href: "/product/trading/trades" },
+      { label: "Playbook", href: "/product/trading/playbook" },
+      { label: "Insights", href: "/product/intelligence/insights" },
+      { label: "Development", href: "/product/growth/development" },
+      { label: "Coach", href: "/product/intelligence/coach" },
+      { label: "Trading Memory", href: "/product/growth/trading-memory" },
+    ],
+  },
+  {
+    heading: "Company",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Principles", href: "/principles" },
+      { label: "Pricing", href: "/pricing" },
+      { label: "Contact Us", href: "/contact" },
+    ],
+  },
+  {
+    heading: "Legal",
+    links: [
+      { label: "Privacy Policy", href: "/privacy" },
+      { label: "Terms & Conditions", href: "/terms" },
+    ],
+  },
+];
 
 /**
  * Public site chrome. The header floats over the page rather than sitting above it,
@@ -73,32 +105,61 @@ export default function MarketingLayout({
       <main className="flex-1">{children}</main>
 
       <footer className="border-line border-t">
-        <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-10 px-6 py-14 sm:flex-row sm:items-end sm:justify-between lg:px-14">
-          <div>
-            <Logo variant="symbol" className="h-7 w-auto" />
-            <SectionLabel as="p" tone="faint" className="mt-5 block">
-              Develop the trader behind the trade.
-            </SectionLabel>
+        <div className="mx-auto w-full max-w-[1600px] px-6 py-14 lg:px-14">
+          <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            {/* Brand and disclaimer — the widest column, at roughly 40%. */}
+            <div className="lg:col-span-5">
+              <Logo variant="horizontal" className="h-7 w-auto" />
+
+              <SectionLabel as="p" tone="faint" className="mt-6 block">
+                Develop the trader behind the trade.
+              </SectionLabel>
+
+              <p className="text-muted mt-6 max-w-md text-small">
+                Vertsai helps traders understand their behaviour, execution, and
+                development through their own trading data.
+              </p>
+
+              <p className="text-faint mt-8 max-w-md text-xs leading-relaxed">
+                Trading involves substantial risk and is not suitable for everyone.
+                Past performance does not guarantee future results. Vertsai provides
+                tools for analysis and trader development and does not provide
+                financial or investment advice.
+              </p>
+            </div>
+
+            {/* Three compact link columns. */}
+            <nav
+              aria-label="Footer"
+              className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7 lg:gap-8"
+            >
+              {FOOTER_COLUMNS.map((column) => (
+                <div key={column.heading}>
+                  <SectionLabel as="h2" tone="faint" className="block">
+                    {column.heading}
+                  </SectionLabel>
+                  <ul className="mt-5 space-y-2.5">
+                    {column.links.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          className="text-muted hover:text-text text-small transition-colors duration-150"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
           </div>
 
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
-              {FOOTER_NAV.map((item) => (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-muted hover:text-text text-small transition-colors duration-150"
-                  >
-                    {item.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          <p className="text-faint text-small">
-            © {new Date().getFullYear()} Vertsai
-          </p>
+          <div className="border-line mt-12 border-t pt-6">
+            <p className="text-faint text-xs">
+              © {new Date().getFullYear()} Vertsai
+            </p>
+          </div>
         </div>
       </footer>
     </div>

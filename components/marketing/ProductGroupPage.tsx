@@ -3,7 +3,12 @@ import { CtaBand } from "@/components/marketing/CtaBand";
 import { PageHero } from "@/components/marketing/PageHero";
 import { ProductAreaCard } from "@/components/marketing/ProductAreaCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { areasInGroup, getGroup, type GroupSlug } from "@/lib/product-content";
+import {
+  areaHref,
+  areasInGroup,
+  getGroup,
+  type GroupSlug,
+} from "@/lib/product-content";
 
 /** A group overview: what this part of Vertsai is for, then its areas. */
 export function ProductGroupPage({ slug }: { slug: GroupSlug }) {
@@ -16,10 +21,18 @@ export function ProductGroupPage({ slug }: { slug: GroupSlug }) {
     <div className="relative overflow-hidden">
       <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
         <Breadcrumb
-          trail={[{ label: "Product", href: "/product" }, { label: group.label }]}
+          trail={[
+            { label: "Product", href: "/product" },
+            { label: group.label, href: group.href, current: true },
+            ...areas.map((area) => ({
+              label: area.label,
+              href: areaHref(area),
+            })),
+          ]}
         />
 
         <PageHero
+          flush
           eyebrow={group.label}
           title={group.title}
           accent={group.accent}

@@ -20,7 +20,7 @@ const LAYER_TONE = [
 
 export function ProductHeroMark() {
   return (
-    <div className="flex h-[280px] w-full items-center sm:h-[360px] lg:h-[440px]">
+    <div className="flex h-[240px] w-full items-center sm:h-[300px] lg:h-[360px]">
       <div className="w-full space-y-3">
         {PRODUCT_GROUPS.map((group, i) => (
           <div

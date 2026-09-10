@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 import { Breadcrumb } from "@/components/marketing/Breadcrumb";
 import { CtaBand } from "@/components/marketing/CtaBand";
+import { HeroImage } from "@/components/marketing/HeroImage";
 import { PageHero } from "@/components/marketing/PageHero";
 import { ScreenshotSlot } from "@/components/marketing/ScreenshotSlot";
 import { Statement } from "@/components/marketing/EditorialSection";
@@ -26,30 +27,36 @@ export function ProductAreaPage({ slug }: { slug: string }) {
   if (!area) return null;
 
   const group = getGroup(area.group);
-  const siblings = areasInGroup(area.group).filter((a) => a.slug !== area.slug);
+  const siblingTrail = areasInGroup(area.group);
+  const siblings = siblingTrail.filter((a) => a.slug !== area.slug);
 
   return (
     <div className="relative overflow-hidden">
       <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
         {/*
-         * When an area *is* its group page (Development), the group crumb and the
-         * area crumb would be the same word twice. Drop the group crumb there.
+         * Siblings stay in the trail rather than being replaced by whichever one is
+         * open, so moving between Trades and Playbook never means going back up to
+         * the header. The current page is marked but still a link.
          */}
         <Breadcrumb
           trail={[
             { label: "Product", href: "/product" },
-            ...(group && area.segment
-              ? [{ label: group.label, href: group.href }]
-              : []),
-            { label: area.label },
+            ...(group ? [{ label: group.label, href: group.href }] : []),
+            ...siblingTrail.map((sibling) => ({
+              label: sibling.label,
+              href: areaHref(sibling),
+              current: sibling.slug === area.slug,
+            })),
           ]}
         />
 
         <PageHero
+          flush
           eyebrow={group ? group.label : "Product"}
           title={area.title}
           accent={area.accent}
           lead={area.lead}
+          media={<HeroImage src={area.image} size="tall" />}
         />
 
         {/* ------------------------------------------------------------ narrative */}

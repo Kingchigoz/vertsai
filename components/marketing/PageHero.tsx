@@ -1,9 +1,15 @@
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { cn } from "@/lib/cn";
 
 /**
- * The opening of every public page. Keeping it in one component is what stops the
- * site from feeling like five separate websites — same eyebrow, same headline
- * scale, same single atmospheric wash, same rhythm before the content starts.
+ * The opening of every public page except the homepage, which has its own.
+ *
+ * Keeping it in one component is what stops the site from feeling like five separate
+ * websites — same eyebrow, same headline scale, same rhythm before the content starts.
+ *
+ * The headline caps at 56px rather than the homepage's 92px. These pages are arrived
+ * at by clicking, so the reader already knows where they are; the headline does not
+ * have to stop anyone, and at landing-page scale it pushed the content below the fold.
  */
 export function PageHero({
   eyebrow,
@@ -11,6 +17,7 @@ export function PageHero({
   accent,
   lead,
   media,
+  flush = false,
   children,
 }: {
   eyebrow: string;
@@ -21,6 +28,11 @@ export function PageHero({
   lead?: React.ReactNode;
   /** An image beside the headline. Pages without one are unaffected. */
   media?: React.ReactNode;
+  /**
+   * Set when something above already cleared the floating header — a breadcrumb,
+   * say. Without it the two top paddings stack and the hero starts 288px down.
+   */
+  flush?: boolean;
   children?: React.ReactNode;
 }) {
   const text = (
@@ -29,7 +41,7 @@ export function PageHero({
         {eyebrow}
       </SectionLabel>
 
-      <h1 className="mt-9 max-w-5xl text-[clamp(2.5rem,6vw,5rem)] leading-[0.98] font-extrabold tracking-[-0.025em] uppercase">
+      <h1 className="mt-6 max-w-4xl text-[clamp(1.875rem,4.2vw,3.5rem)] leading-[1.02] font-extrabold tracking-[-0.025em] uppercase">
         {title}
         {accent ? (
           <>
@@ -40,7 +52,7 @@ export function PageHero({
       </h1>
 
       {lead ? (
-        <p className="text-text/85 mt-12 max-w-2xl text-[1.0625rem] leading-[1.75]">
+        <p className="text-text/85 mt-6 max-w-2xl text-[1.0625rem] leading-[1.7]">
           {lead}
         </p>
       ) : null}
@@ -50,11 +62,25 @@ export function PageHero({
   );
 
   if (!media) {
-    return <header className="pt-44 pb-20 lg:pb-28">{text}</header>;
+    return (
+      <header
+        className={cn(
+          "pb-14 lg:pb-16",
+          flush ? "pt-8" : "pt-32 lg:pt-36",
+        )}
+      >
+        {text}
+      </header>
+    );
   }
 
   return (
-    <header className="grid items-center gap-10 pt-32 pb-14 lg:grid-cols-12 lg:gap-16 lg:pt-36 lg:pb-20">
+    <header
+      className={cn(
+        "grid items-center gap-10 pb-14 lg:grid-cols-12 lg:gap-16 lg:pb-16",
+        flush ? "pt-8" : "pt-32 lg:pt-36",
+      )}
+    >
       <div className="lg:col-span-6">{text}</div>
       <div className="lg:col-span-6">{media}</div>
     </header>

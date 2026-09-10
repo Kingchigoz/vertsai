@@ -12,20 +12,36 @@ import { cn } from "@/lib/cn";
  * Fixed heights rather than an aspect ratio: tied to the column width these panels
  * grew past 580px on a wide screen and made the hero taller than the content below it.
  */
+/**
+ * Panel depth.
+ *
+ * `standard` suits landscape sources — the About mirror (1.2) and the Principles
+ * layers (1.5) sit in it with a gentle crop. `tall` is for square sources: the six
+ * product area images are 1:1, and in a standard panel object-cover was removing
+ * close to half their height and cutting the subject out of frame.
+ */
+const HEIGHTS = {
+  standard: "h-[240px] sm:h-[300px] lg:h-[360px]",
+  tall: "h-[340px] sm:h-[440px] lg:h-[540px]",
+} as const;
+
 export function HeroImage({
   src,
   objectPosition = "object-center",
+  size = "standard",
   className,
 }: {
   src: string;
   /** Tailwind object-position class, to hold the subject as the panel crops. */
   objectPosition?: string;
+  size?: keyof typeof HEIGHTS;
   className?: string;
 }) {
   return (
     <div
       className={cn(
-        "relative h-[280px] w-full overflow-hidden sm:h-[360px] lg:-mr-14 lg:h-[440px]",
+        "relative w-full overflow-hidden lg:-mr-14",
+        HEIGHTS[size],
         className,
       )}
     >

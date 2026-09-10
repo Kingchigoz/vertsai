@@ -12,7 +12,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
  */
 export function PricingHeroMark() {
   return (
-    <div className="relative flex h-[280px] w-full items-center justify-center sm:h-[360px] lg:h-[440px]">
+    <div className="relative flex h-[240px] w-full items-center justify-center sm:h-[300px] lg:h-[360px]">
       <div className="border-accent/25 bg-surface/60 w-full max-w-sm rounded-2xl border p-8">
         <SectionLabel tone="accent" className="block">
           Vertsai

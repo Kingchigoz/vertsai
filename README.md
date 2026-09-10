@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Vertsai
 
-## Getting Started
+**Develop the trader behind the trade.**
 
-First, run the development server:
+Vertsai is a trader-development platform. Trading data is the evidence layer, not the
+purpose — the product exists to help traders understand and improve how they behave
+under uncertainty, pressure, waiting, risk, confidence, mistakes and changing
+information.
+
+## Stack
+
+- Next.js 16 (App Router, Turbopack)
+- TypeScript (strict)
+- Tailwind CSS v4 (CSS-first config — there is no `tailwind.config.js`; tokens live in `app/globals.css`)
+- lucide-react
+
+Planned: Firebase (Firestore, Authentication, Storage). **Not installed yet.**
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev     # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+```bash
+npm run lint
+npm run build
+npx tsc --noEmit
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app has three separate zones.
 
-## Learn More
+```
+app/
+  (marketing)/     public site        →  /
+  (auth)/          sign in / sign up  →  /login, /signup
+  app/             the private product →  /app/*
+components/
+  brand/           the official Vertsai marks
+  ui/              base components
+  layout/          application shell
+  auth/            auth forms
+lib/
+  navigation.ts    the eight product sections, single source of truth
+  cn.ts
+public/brand/      brand SVGs — used verbatim, never redrawn
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Design tokens
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+All colour, type and spacing tokens are defined once in `app/globals.css` under
+Tailwind v4's `@theme`. The six brand values come from the Vertsai brand assets and are
+binding. Do not introduce a colour outside that scale.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Emerald is a **brand accent**, rationed to roughly two or three uses per screen: the
+mark, the active navigation item, and one primary action. It is not a profit colour.
 
-## Deploy on Vercel
+## Status
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Milestone 1 — foundation. Brand tokens, typography, application shell, navigation,
+base UI, public homepage, inert auth forms, and an empty Home dashboard.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+There is no backend. Nothing displays trading data, and no statistic anywhere in the
+interface is invented.

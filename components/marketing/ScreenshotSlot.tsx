@@ -1,0 +1,33 @@
+import { SectionLabel } from "@/components/ui/SectionLabel";
+
+/**
+ * A reserved space for a real Vertsai interface screenshot, held open until the
+ * feature exists. Deliberately not a fake UI and not stock imagery — it says what
+ * will occupy it. Drop in a real capture and this becomes an <Image>.
+ */
+export function ScreenshotSlot({
+  caption,
+  ratio = "16/10",
+}: {
+  /** Which part of the interface will live here. */
+  caption: string;
+  ratio?: "16/10" | "16/9" | "4/3";
+}) {
+  return (
+    <figure>
+      <div
+        className="bg-surface border-line relative flex w-full items-end overflow-hidden rounded-2xl border"
+        style={{ aspectRatio: ratio.replace("/", " / ") }}
+      >
+        <div
+          aria-hidden="true"
+          className="from-accent/6 absolute inset-0 bg-radial-[at_30%_20%] to-transparent to-70%"
+        />
+        <figcaption className="relative flex w-full items-center justify-between gap-4 p-5 sm:p-6">
+          <SectionLabel tone="faint">{caption}</SectionLabel>
+          <SectionLabel tone="faint">Interface in progress</SectionLabel>
+        </figcaption>
+      </div>
+    </figure>
+  );
+}

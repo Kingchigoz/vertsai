@@ -1,26 +1,116 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Vertsai design tokens.
+ *
+ * The six brand values below are binding and come from the Vertsai brand assets
+ * (public/brand/ + vertsai-brand.css). Everything else is derived from them.
+ * Do not introduce a colour that is not defined here.
+ */
+@theme {
+  /* --- Ground and surfaces --- */
+  --color-bg: #0a0b0b;
+  --color-surface: #1a1d1d;
+  --color-surface-raised: #212525;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  /* --- Type --- */
+  --color-text: #f5f7fa;
+  --color-muted: #9aa3ad;
+  --color-faint: #6b737b;
+
+  /*
+   * Vertsai emerald. Rationed: the mark, the active nav item, one primary action.
+   * All three stops are sampled from the gradient inside the official logo SVGs,
+   * so the CTA is literally coloured by the brand mark.
+   */
+  --color-accent: #14d1a1;
+  --color-accent-deep: #079b7d;
+  --color-accent-light: #39e6bc;
+
+  /* --- Hairlines. Borders are a last resort; these stay nearly invisible. --- */
+  --color-line: rgba(245, 247, 250, 0.07);
+  --color-line-strong: rgba(245, 247, 250, 0.14);
+
+  /*
+   * Five type sizes. Hierarchy comes from type, not from boxes.
+   * display → the one big statement per page
+   * title   → section headings
+   * body    → default
+   * small   → secondary
+   * label   → the tracked uppercase micro-label (see .label below)
+   */
+  --text-display: 3.5rem;
+  --text-display--line-height: 1.04;
+  --text-display--letter-spacing: -0.03em;
+  --text-title: 1.5rem;
+  --text-title--line-height: 1.25;
+  --text-title--letter-spacing: -0.015em;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.65;
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.6;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1;
+  --text-label--letter-spacing: 0.18em;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+
+  /* Motion budget: state transitions only. No entrances, no pulses. */
+  --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Headings are thin by default — weight is not how this product signals importance. */
+  h1,
+  h2,
+  h3 {
+    font-weight: 300;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-accent) 28%, transparent);
+    color: var(--color-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/*
+ * The brand's signature typographic device, taken from the Vertsai website lockup:
+ * a wide-tracked uppercase micro-label. Used for every eyebrow and section heading.
+ */
+@utility label {
+  font-size: var(--text-label);
+  line-height: 1;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
 }

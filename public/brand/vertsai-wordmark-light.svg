@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 120" role="img" aria-label="Vertsai">
+<defs>
+  <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FFFFFF"/>
+    <stop offset="0.55" stop-color="#E5E7EB"/>
+    <stop offset="1" stop-color="#8B949E"/>
+  </linearGradient>
+  <linearGradient id="emerald" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#079B7D"/>
+    <stop offset="0.55" stop-color="#14D1A1"/>
+    <stop offset="1" stop-color="#39E6BC"/>
+  </linearGradient>
+</defs>
+<g fill="none" stroke="#0A0B0B" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
+ <path d="M24 28 L54 91 L84 28"/>
+ <path d="M120 28 H180 M120 28 V91 M120 59 H171 M120 91 H180"/>
+ <path d="M220 91 V28 H264 Q291 28 291 50 Q291 72 264 72 H220 M263 72 L296 91"/>
+ <path d="M328 28 H396 M362 28 V91"/>
+ <path d="M488 31 Q472 25 449 28 Q425 31 425 47 Q425 59 449 61 L471 63 Q493 66 493 78 Q493 93 466 94 Q440 95 423 87"/>
+</g>
+<path d="M520 91 L556 28 L592 91 H581 L556 47 L531 91 Z" fill="url(#emerald)"/>
+<rect x="549" y="70" width="14" height="7" fill="#0A0B0B"/>
+<path d="M630 28 V91" stroke="#0A0B0B" stroke-width="8"/>
+</svg>

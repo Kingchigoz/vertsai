@@ -1,0 +1,242 @@
+import {
+  BookOpen,
+  Bookmark,
+  Compass,
+  LineChart,
+  MessagesSquare,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
+
+/**
+ * Content for the whole Product section — the hub, three group pages and six area
+ * pages all render from here, which is what stops nine pages from drifting apart.
+ *
+ * Nothing here describes a feature Vertsai has not defined. The narrative copy is
+ * the copy that was previously stacked on /product; the `willDo` lists come from the
+ * product roadmap and are written in future tense, because they are planned, not built.
+ */
+
+export type GroupSlug = "trading" | "intelligence" | "development";
+
+export interface ProductArea {
+  slug: string;
+  /** Route segment within the group. Empty when the area *is* the group page. */
+  segment: string;
+  label: string;
+  group: GroupSlug;
+  icon: LucideIcon;
+  /** One short line, used in the dropdown and on cards. */
+  summary: string;
+  /** Headline, split so the last line can carry the emerald. */
+  title: string;
+  accent: string;
+  lead: string;
+  statement: string;
+  body: string[];
+  willDo: string[];
+  slot: string;
+}
+
+export interface ProductGroup {
+  slug: GroupSlug;
+  label: string;
+  href: string;
+  lead: string;
+  title: string;
+  accent: string;
+}
+
+export const PRODUCT_GROUPS: ProductGroup[] = [
+  {
+    slug: "trading",
+    label: "Trading",
+    href: "/product/trading",
+    title: "Everything you did,",
+    accent: "and what you meant to do.",
+    lead: "The record layer. Trades capture what happened; the playbook captures what you said should happen. Vertsai reads the distance between them.",
+  },
+  {
+    slug: "intelligence",
+    label: "Intelligence",
+    href: "/product/intelligence",
+    title: "Patterns you can",
+    accent: "actually trace.",
+    lead: "What Vertsai does with the record: find behaviour that repeats across enough history to matter, and let you interrogate it in your own words.",
+  },
+  {
+    slug: "development",
+    label: "Development",
+    href: "/product/development",
+    title: "The part that",
+    accent: "actually changes you.",
+    lead: "A pattern is only useful if it becomes something you work on. Development turns recurring behaviour into one deliberate focus, and remembers what you have already learned.",
+  },
+];
+
+export const PRODUCT_AREAS: ProductArea[] = [
+  {
+    slug: "trades",
+    segment: "trades",
+    label: "Trades",
+    group: "trading",
+    icon: LineChart,
+    summary: "The evidence Vertsai learns from.",
+    title: "Your trades are",
+    accent: "the evidence.",
+    lead: "Import or record trades along with screenshots, setups, notes and execution details. None of it exists to produce a nicer statement — it exists so every observation Vertsai makes later can point at something real you did.",
+    statement: "Trading data becomes the evidence Vertsai learns from.",
+    body: [
+      "Entries can be typed by hand or brought in from a CSV, and Vertsai remembers the formats you use so later imports get easier. It is not built around one broker or one prop firm.",
+      "A trade is more than its fills. Screenshots, the setup you thought you were taking, and what you were seeing at the time all belong to the record — because those are the parts you will need when a pattern shows up months later.",
+    ],
+    willDo: [
+      "Manual entry for a trade, without importing a file.",
+      "Flexible CSV import with column mapping, saved per format.",
+      "Screenshots attached to the trade they belong to.",
+      "Corrections and additions after a trade is created.",
+      "Trades and reflections grouped by trading day.",
+      "A missed-trade journal for setups you qualified but did not take.",
+    ],
+    slot: "Trades",
+  },
+  {
+    slug: "playbook",
+    segment: "playbook",
+    label: "Playbook",
+    group: "trading",
+    icon: BookOpen,
+    summary: "Your setups, rules and invalidations.",
+    title: "You define what",
+    accent: "good trading means.",
+    lead: "Vertsai does not decide that a strategy is good because a trade won. You describe your setups, and Vertsai measures your execution against your process rather than against its own opinion.",
+    statement:
+      "Vertsai evaluates your execution against your process — not against its opinion.",
+    body: [
+      "Define what a setup looks like, what confirms it, what invalidates it, how risk is handled, when you are willing to trade it, and what proper execution actually means to you.",
+      "That lets the product ask a far more useful question than whether a trade won. It can ask whether you traded the way you said you wanted to trade.",
+    ],
+    willDo: [
+      "Setups you name and define yourself.",
+      "Entry criteria, invalidation, risk, timing and management rules.",
+      "Chart examples attached to the setup definition.",
+      "A+, failed and tricky examples, so the playbook captures nuance.",
+      "Trades linked to setups, with how well each one matched.",
+      "Performance by setup, with execution kept ahead of P&L.",
+    ],
+    slot: "Playbook",
+  },
+  {
+    slug: "insights",
+    segment: "insights",
+    label: "Insights",
+    group: "intelligence",
+    icon: Sparkles,
+    summary: "Patterns, with the trades that prove them.",
+    title: "Patterns, with the",
+    accent: "trades attached.",
+    lead: "Vertsai reads across your history to surface behaviour that repeats — hesitation on setups that already qualified, entries taken minutes early, rules broken under pressure, or execution quietly improving.",
+    statement: "A claim you cannot trace back to your own trades is a guess.",
+    body: [
+      "Every observation carries its evidence. Vertsai shows the behaviour and the trades behind it before suggesting what it might mean, and it waits for enough history to tell a pattern from a bad afternoon.",
+      "It will not simply label you impatient or undisciplined. That is a conclusion, and conclusions are yours to draw.",
+    ],
+    willDo: [
+      "Repeated behaviour detected over history, not single trades.",
+      "Structured tagging: hesitation, forcing, chasing, sizing, rule breaks.",
+      "Every observation linked to the trades that produced it.",
+      "Execution and behaviour tracked separately from financial outcome.",
+    ],
+    slot: "Insights",
+  },
+  {
+    slug: "coach",
+    segment: "coach",
+    label: "Vertsai Coach",
+    group: "intelligence",
+    icon: MessagesSquare,
+    summary: "Ask questions about your own history.",
+    title: "A coach that has",
+    accent: "read your history.",
+    lead: "Ask questions about your own trading and get answers grounded in your trades, your reflections, your playbook and the lessons you have already saved — not generic advice that knows nothing about how you operate.",
+    statement: "Calm, direct, and never certain about things it cannot see.",
+    body: [
+      "The Coach reviews the gap between what you intended and what you did, finds themes across a week, surfaces a lesson you saved months ago, and asks the question worth asking next.",
+      "When it gets something wrong, you say so and explain why — and that correction becomes part of the context it works from. It is a partner you can argue with, not an oracle.",
+    ],
+    willDo: [
+      "Review of a trading day against your playbook and reflections.",
+      "Weekly review that finds themes and recommends one focus.",
+      "Questions asked across your whole trading history.",
+      "Observations traceable to the trades and notes behind them.",
+      "Corrections you make becoming permanent context.",
+    ],
+    slot: "Coach",
+  },
+  {
+    // The Development area *is* the Development group page — /product/development.
+    slug: "development",
+    segment: "",
+    label: "Development",
+    group: "development",
+    icon: Compass,
+    summary: "One focus area at a time.",
+    title: "The part that",
+    accent: "actually changes you.",
+    lead: "A recurring pattern becomes a focus area — patience, decisiveness, consistency, acceptance, emotional regulation. One at a time, chosen because the evidence supports it.",
+    statement: "The point is not to catalogue mistakes. It is to improve on purpose.",
+    body: [
+      "Twenty weaknesses is not feedback, it is noise. Vertsai identifies the behaviour worth the most to you right now, makes it the deliberate focus for a period, and tracks whether it actually moves.",
+      "It may suggest that a trading behaviour connects to something broader — but it asks whether that resonates before carrying it any further, and you can say no. You decide what it means.",
+    ],
+    willDo: [
+      "One primary skill as your deliberate focus for a period.",
+      "Every observation showing the evidence that produced it.",
+      "A Yes / Not really / I'm not sure answer before anything extends beyond trading.",
+      "Progress tracked across weeks and months, separately from P&L.",
+    ],
+    slot: "Development",
+  },
+  {
+    slug: "trading-memory",
+    segment: "trading-memory",
+    label: "Trading Memory",
+    group: "development",
+    icon: Bookmark,
+    summary: "Lessons that resurface when they matter.",
+    title: "It remembers what",
+    accent: "you already learned.",
+    lead: "Lessons, corrections, recurring weaknesses, strengths and breakthroughs accumulate instead of scrolling away — and come back when the situation that produced them appears again.",
+    statement: "A living record of what you have already worked out.",
+    body: [
+      "Most journals are written and never read again. Trading Memory exists so a lesson you wrote in August can find you in November, at the moment the same setup is in front of you.",
+      "Over enough time this becomes the most valuable thing in the account — not the trade archive, but the record of what changed.",
+    ],
+    willDo: [
+      "Meaningful trades and reflections saved as reusable lessons.",
+      "Lessons resurfaced when the behaviour that prompted them returns.",
+      "Breakthroughs kept alongside the weaknesses they resolved.",
+      "Corrections you make to Vertsai kept as lasting context.",
+    ],
+    slot: "Trading memory",
+  },
+];
+
+/** Route for an area, accounting for the one whose page is its group page. */
+export function areaHref(area: ProductArea) {
+  return area.segment
+    ? `/product/${area.group}/${area.segment}`
+    : `/product/${area.group}`;
+}
+
+export function getArea(slug: string) {
+  return PRODUCT_AREAS.find((area) => area.slug === slug);
+}
+
+export function getGroup(slug: GroupSlug) {
+  return PRODUCT_GROUPS.find((group) => group.slug === slug);
+}
+
+export function areasInGroup(slug: GroupSlug) {
+  return PRODUCT_AREAS.filter((area) => area.group === slug);
+}

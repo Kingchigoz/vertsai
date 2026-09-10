@@ -1,5 +1,5 @@
 import { CtaBand } from "@/components/marketing/CtaBand";
-import { PageAtmosphere, PageHero } from "@/components/marketing/PageHero";
+import { PageHero } from "@/components/marketing/PageHero";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 export const metadata = {
@@ -32,8 +32,6 @@ const WHAT_IT_WILL_COVER = [
 export default function PricingPage() {
   return (
     <div className="relative overflow-hidden">
-      <PageAtmosphere />
-
       <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
         <PageHero
           eyebrow="Pricing"

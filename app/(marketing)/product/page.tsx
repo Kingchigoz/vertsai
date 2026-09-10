@@ -3,9 +3,10 @@ import {
   EditorialSection,
   Statement,
 } from "@/components/marketing/EditorialSection";
-import { PageAtmosphere, PageHero } from "@/components/marketing/PageHero";
-import { ScreenshotSlot } from "@/components/marketing/ScreenshotSlot";
+import { PageHero } from "@/components/marketing/PageHero";
+import { ProductAreaCard } from "@/components/marketing/ProductAreaCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { PRODUCT_AREAS, PRODUCT_GROUPS, areasInGroup } from "@/lib/product-content";
 
 export const metadata = {
   title: "Product",
@@ -22,75 +23,13 @@ const LOOP = [
   { step: "Trade again", body: "Return to the market with something specific to practise." },
 ];
 
-/** Each part of the product, in the order a trader meets it. */
-const PARTS = [
-  {
-    index: "01",
-    label: "Your trades",
-    statement: "Trading data becomes the evidence Vertsai learns from.",
-    body: [
-      "Import or record trades along with screenshots, setups, notes and execution details. Entries can be typed by hand or brought in from a CSV, and Vertsai remembers the formats you use so later imports get easier.",
-      "None of it exists to produce a nicer statement. It exists so that every observation the system makes later can point at something real you did.",
-    ],
-    slot: "Trades",
-  },
-  {
-    index: "02",
-    label: "Your playbook",
-    statement: "Vertsai evaluates your execution against your process — not against its opinion.",
-    body: [
-      "You define your own setups: what they look like, what confirms them, what invalidates them, how risk is handled, when you are willing to trade them, and what proper execution actually means. Add A+ examples and the tricky ones that did not work.",
-      "That lets the product ask a far more useful question than whether a trade won. It can ask whether you traded the way you said you wanted to trade.",
-    ],
-    slot: "Playbook",
-  },
-  {
-    index: "03",
-    label: "Insights",
-    statement: "Patterns, with the trades that prove them attached.",
-    body: [
-      "Vertsai reads across your history to surface behaviour that repeats — hesitation on setups that already qualified, entries taken minutes early, rules broken under pressure, or execution quietly improving.",
-      "Every observation carries its evidence. A claim you cannot trace back to your own trades is not an insight, it is a guess.",
-    ],
-    slot: "Insights",
-  },
-  {
-    index: "04",
-    label: "Development",
-    statement: "The point is not to catalogue mistakes. It is to improve on purpose.",
-    body: [
-      "A recurring pattern becomes a focus area — patience, decisiveness, consistency, acceptance, emotional regulation. One at a time, chosen because the evidence supports it.",
-      "Vertsai may suggest that a trading behaviour connects to something broader, but it asks whether that resonates before carrying it any further. You decide what it means.",
-    ],
-    slot: "Development",
-  },
-  {
-    index: "05",
-    label: "Vertsai Coach",
-    statement: "Ask questions about your own trading history.",
-    body: [
-      "Answers are grounded in your trades, your reflections, your playbook and the lessons you have already saved — not in generic trading advice that knows nothing about how you operate.",
-      "When it gets something wrong, you say so and explain why, and that correction becomes part of the context it works from.",
-    ],
-    slot: "Coach",
-  },
-  {
-    index: "06",
-    label: "Trading memory",
-    statement: "A living record of what you have already learned.",
-    body: [
-      "Lessons, corrections, recurring weaknesses, strengths and breakthroughs accumulate instead of scrolling away. Vertsai brings one back when the situation that produced it appears again.",
-      "Over enough time this becomes the most valuable thing in the account — not the trade archive, but the record of what changed.",
-    ],
-    slot: "Trading memory",
-  },
-];
-
+/**
+ * The Product hub. It answers "what does Vertsai do?" and hands off — each area now
+ * has a page of its own rather than being stacked here.
+ */
 export default function ProductPage() {
   return (
     <div className="relative overflow-hidden">
-      <PageAtmosphere />
-
       <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
         <PageHero
           eyebrow="Product"
@@ -124,29 +63,37 @@ export default function ProductPage() {
           </ol>
         </section>
 
-        {/* ------------------------------------------------------- the parts */}
-        {PARTS.map((part) => (
-          <EditorialSection
-            key={part.index}
-            index={part.index}
-            label={part.label}
-          >
-            <Statement>{part.statement}</Statement>
-            <div className="mt-8 grid max-w-4xl gap-6 sm:grid-cols-2">
-              {part.body.map((paragraph) => (
-                <p key={paragraph} className="text-muted">
-                  {paragraph}
-                </p>
-              ))}
-            </div>
-            <div className="mt-12">
-              <ScreenshotSlot caption={part.slot} />
-            </div>
-          </EditorialSection>
-        ))}
+        {/* --------------------------------------------------------- the six areas */}
+        <section className="border-line border-t py-16 lg:py-24">
+          <SectionLabel as="h2" className="block">
+            The product
+          </SectionLabel>
+          <p className="text-title mt-8 max-w-2xl">
+            Six parts, in the order a trader meets them.
+          </p>
+
+          <div className="mt-14 space-y-12">
+            {PRODUCT_GROUPS.map((group) => (
+              <div key={group.slug}>
+                <SectionLabel tone="faint" className="block">
+                  {group.label}
+                </SectionLabel>
+                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                  {areasInGroup(group.slug).map((area) => (
+                    <ProductAreaCard key={area.slug} area={area} />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-faint text-small mt-10">
+            {PRODUCT_AREAS.length} areas across {PRODUCT_GROUPS.length} groups.
+          </p>
+        </section>
 
         {/* --------------------------------------------- execution over P&L */}
-        <EditorialSection index="07" label="Execution over P&amp;L">
+        <EditorialSection index="—" label="Execution over P&amp;L">
           <Statement>
             A profitable trade can be badly executed. A losing trade can be executed
             perfectly.

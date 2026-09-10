@@ -1,10 +1,20 @@
 import { CtaBand } from "@/components/marketing/CtaBand";
-import { PageAtmosphere, PageHero } from "@/components/marketing/PageHero";
+import { EvidenceChain } from "@/components/marketing/diagrams/EvidenceChain";
+import { FocusRatio } from "@/components/marketing/diagrams/FocusRatio";
+import { OutcomeExecutionMatrix } from "@/components/marketing/diagrams/OutcomeExecutionMatrix";
+import { PageHero } from "@/components/marketing/PageHero";
 
 export const metadata = {
   title: "Principles",
   description:
     "The rules that govern every product and AI decision in Vertsai: process over outcome, evidence before conclusions, ask rather than diagnose.",
+};
+
+/** Three of the eight carry a diagram; the rest would be noise. */
+const FIGURES: Record<string, React.ReactNode> = {
+  "Process over outcome": <OutcomeExecutionMatrix />,
+  "Evidence before conclusions": <EvidenceChain />,
+  "One improvement at a time": <FocusRatio />,
 };
 
 const PRINCIPLES = [
@@ -45,8 +55,6 @@ const PRINCIPLES = [
 export default function PrinciplesPage() {
   return (
     <div className="relative overflow-hidden">
-      <PageAtmosphere />
-
       <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
         <PageHero
           eyebrow="Principles"
@@ -69,7 +77,7 @@ export default function PrinciplesPage() {
           {PRINCIPLES.map((principle, i) => (
             <li
               key={principle.title}
-              className="border-line grid gap-4 border-b py-10 lg:grid-cols-12 lg:gap-16 lg:py-14"
+              className="border-line grid gap-4 border-b py-10 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-10 lg:py-14"
             >
               <div className="lg:col-span-1">
                 <span className="text-faint font-mono text-small">
@@ -78,6 +86,12 @@ export default function PrinciplesPage() {
               </div>
               <h2 className="text-title lg:col-span-5">{principle.title}</h2>
               <p className="text-muted lg:col-span-6">{principle.body}</p>
+
+              {FIGURES[principle.title] ? (
+                <div className="mt-4 lg:col-span-11 lg:col-start-2 lg:mt-0">
+                  {FIGURES[principle.title]}
+                </div>
+              ) : null}
             </li>
           ))}
         </ol>

@@ -1,9 +1,12 @@
 import { CtaBand } from "@/components/marketing/CtaBand";
+import { LoopCycle } from "@/components/marketing/diagrams/LoopCycle";
+import { Mirror } from "@/components/marketing/diagrams/Mirror";
+import { TwoLayers } from "@/components/marketing/diagrams/TwoLayers";
 import {
   EditorialSection,
   Statement,
 } from "@/components/marketing/EditorialSection";
-import { PageAtmosphere, PageHero } from "@/components/marketing/PageHero";
+import { PageHero } from "@/components/marketing/PageHero";
 
 export const metadata = {
   title: "About",
@@ -23,8 +26,6 @@ const UNDER_UNCERTAINTY = [
 export default function AboutPage() {
   return (
     <div className="relative overflow-hidden">
-      <PageAtmosphere />
-
       <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
         <PageHero
           eyebrow="About"
@@ -59,6 +60,10 @@ export default function AboutPage() {
               </li>
             ))}
           </ul>
+
+          <div className="mt-14">
+            <Mirror />
+          </div>
         </EditorialSection>
 
         {/* -------------------------------------------------------- the question */}
@@ -82,6 +87,10 @@ export default function AboutPage() {
             help you understand recurring behaviour, improve your process, and
             deliberately develop the person behind the decisions.
           </p>
+
+          <div className="mt-14">
+            <TwoLayers />
+          </div>
         </EditorialSection>
 
         {/* ------------------------------------------------------------ the limit */}
@@ -113,6 +122,10 @@ export default function AboutPage() {
             which rules became automatic, and which lessons genuinely changed the
             process.
           </p>
+
+          <div className="mt-14">
+            <LoopCycle />
+          </div>
         </EditorialSection>
 
         <CtaBand />

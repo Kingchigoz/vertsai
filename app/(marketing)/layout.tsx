@@ -1,15 +1,21 @@
 import Link from "next/link";
 
 import { Logo } from "@/components/brand/Logo";
+import { ProductMenu } from "@/components/marketing/ProductMenu";
+import { MarketingNavLink } from "@/components/marketing/MarketingNavLink";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
+/** Product is rendered separately — it carries the dropdown. */
 const NAV = [
-  { label: "Product", href: "/product" },
   { label: "Principles", href: "/principles" },
-  { label: "Pricing", href: "/pricing" },
   { label: "About", href: "/about" },
+  // Pricing sits last, next to Get started — the strongest position for it.
+  { label: "Pricing", href: "/pricing" },
 ];
+
+/** The footer lists every top-level destination, Product included. */
+const FOOTER_NAV = [{ label: "Product", href: "/product" }, ...NAV];
 
 /**
  * Public site chrome. The header floats over the page rather than sitting above it,
@@ -30,24 +36,34 @@ export default function MarketingLayout({
 
           <nav aria-label="Main" className="hidden lg:block">
             <ul className="flex items-center gap-10">
+              <li>
+                <ProductMenu />
+              </li>
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    className="text-muted hover:text-text text-body transition-colors duration-150"
-                  >
+                  <MarketingNavLink href={item.href}>
                     {item.label}
-                  </Link>
+                  </MarketingNavLink>
                 </li>
               ))}
             </ul>
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-3">
-            <ButtonLink href="/login" variant="secondary" size="md">
+            <ButtonLink
+              href="/login"
+              variant="secondary"
+              size="md"
+              className="h-11 px-5 text-[15px]"
+            >
               Log in
             </ButtonLink>
-            <ButtonLink href="/signup" variant="primary" size="md">
+            <ButtonLink
+              href="/signup"
+              variant="primary"
+              size="md"
+              className="h-11 px-5 text-[15px]"
+            >
               Get started
             </ButtonLink>
           </div>
@@ -67,7 +83,7 @@ export default function MarketingLayout({
 
           <nav aria-label="Footer">
             <ul className="flex flex-wrap items-center gap-x-8 gap-y-3">
-              {NAV.map((item) => (
+              {FOOTER_NAV.map((item) => (
                 <li key={item.href}>
                   <Link
                     href={item.href}

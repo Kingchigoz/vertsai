@@ -11,11 +11,6 @@ export default function AuthLayout({
 }) {
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-24">
-      <div
-        aria-hidden="true"
-        className="from-accent/8 pointer-events-none absolute inset-0 bg-radial-[at_50%_0%] to-transparent to-55%"
-      />
-
       {/*
        * The only way out of this zone, so it is stated plainly and sits where a
        * back control is looked for — top left, at full size.

@@ -53,7 +53,7 @@ export default function HomePage() {
   return (
     <>
       {/* ---------------------------------------------------------------- hero */}
-      <section className="relative flex min-h-[680px] items-center overflow-hidden lg:min-h-[860px]">
+      <section className="bg-hero-ground relative flex min-h-[680px] items-center overflow-hidden lg:min-h-[860px]">
         {/* Supplied brand asset. next/image optimises and serves modern formats. */}
         <div className="absolute inset-0">
           <Image
@@ -68,10 +68,10 @@ export default function HomePage() {
           {/* Darken from the left so the headline always has ground to sit on. */}
           <div
             aria-hidden="true"
-            className="from-bg via-bg/85 absolute inset-0 bg-linear-to-r to-transparent to-80%"
+            className="from-hero-ground via-hero-ground/85 absolute inset-0 bg-linear-to-r to-transparent to-80%"
           />
           {/* Narrow screens put type over the image itself, so they need more. */}
-          <div aria-hidden="true" className="bg-bg/55 absolute inset-0 lg:hidden" />
+          <div aria-hidden="true" className="bg-hero-ground/55 absolute inset-0 lg:hidden" />
           {/* Settle the image into the page rather than cutting it off. */}
           <div
             aria-hidden="true"

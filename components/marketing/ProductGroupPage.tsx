@@ -1,0 +1,45 @@
+import { Breadcrumb } from "@/components/marketing/Breadcrumb";
+import { CtaBand } from "@/components/marketing/CtaBand";
+import { PageHero } from "@/components/marketing/PageHero";
+import { ProductAreaCard } from "@/components/marketing/ProductAreaCard";
+import { SectionLabel } from "@/components/ui/SectionLabel";
+import { areasInGroup, getGroup, type GroupSlug } from "@/lib/product-content";
+
+/** A group overview: what this part of Vertsai is for, then its areas. */
+export function ProductGroupPage({ slug }: { slug: GroupSlug }) {
+  const group = getGroup(slug);
+  if (!group) return null;
+
+  const areas = areasInGroup(slug);
+
+  return (
+    <div className="relative overflow-hidden">
+      <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
+        <Breadcrumb
+          trail={[{ label: "Product", href: "/product" }, { label: group.label }]}
+        />
+
+        <PageHero
+          eyebrow={group.label}
+          title={group.title}
+          accent={group.accent}
+          lead={group.lead}
+        />
+
+        <section className="border-line border-t py-16 lg:py-24">
+          <SectionLabel as="h2" className="block">
+            In {group.label}
+          </SectionLabel>
+
+          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+            {areas.map((area) => (
+              <ProductAreaCard key={area.slug} area={area} />
+            ))}
+          </div>
+        </section>
+
+        <CtaBand />
+      </div>
+    </div>
+  );
+}

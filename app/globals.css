@@ -3,20 +3,33 @@
 /*
  * Vertsai design tokens.
  *
- * The six brand values below are binding and come from the Vertsai brand assets
- * (public/brand/ + vertsai-brand.css). Everything else is derived from them.
+ * The emerald scale is binding and comes from the Vertsai brand assets
+ * (public/brand/). The ground and surfaces were lifted off the brand's #0A0B0B,
+ * which measured a relative luminance of 0.0033 — darker than GitHub dark, Material
+ * dark and Notion dark — and sat only 1.16:1 below the surface, so cards never
+ * detached from the page. The near-black survives as --color-hero-ground.
+ *
  * Do not introduce a colour that is not defined here.
  */
 @theme {
-  /* --- Ground and surfaces --- */
-  --color-bg: #0a0b0b;
-  --color-surface: #1a1d1d;
-  --color-surface-raised: #212525;
+  /* --- Ground and surfaces. Neutral with a slight cool cast, RGB spread 5-8. --- */
+  --color-bg: #15191a;
+  --color-surface: #22282a; /* 1.185:1 above the ground */
+  --color-surface-raised: #2b3234; /* 1.145:1 above the surface */
+
+  /*
+   * The homepage hero keeps the original near-black. Its overlays darken the left of
+   * the photograph so the headline stays readable; keying them to the lifted ground
+   * would wash that out and change the one part of the site nobody wants changed.
+   */
+  --color-hero-ground: #0a0b0b;
 
   /* --- Type --- */
   --color-text: #f5f7fa;
   --color-muted: #9aa3ad;
-  --color-faint: #6b737b;
+  /* Must clear WCAG AA (4.5:1) on all three surfaces, not just the ground —
+     #8A9199 fell to 4.10:1 once it sat on --color-surface-raised. */
+  --color-faint: #949ba3;
 
   /*
    * Vertsai emerald. Rationed: the mark, the active nav item, one primary action.
@@ -27,9 +40,9 @@
   --color-accent-deep: #079b7d;
   --color-accent-light: #39e6bc;
 
-  /* --- Hairlines. Borders are a last resort; these stay nearly invisible. --- */
-  --color-line: rgba(245, 247, 250, 0.07);
-  --color-line-strong: rgba(245, 247, 250, 0.14);
+  /* --- Hairlines. In a dark UI these do more separating than the surface steps. --- */
+  --color-line: rgba(245, 247, 250, 0.12);
+  --color-line-strong: rgba(245, 247, 250, 0.22);
 
   /*
    * Five type sizes. Hierarchy comes from type, not from boxes.

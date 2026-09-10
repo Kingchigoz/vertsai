@@ -47,12 +47,11 @@ export function PageHero({
   );
 }
 
-/** The wash sits behind the hero on every public page. */
-export function PageAtmosphere() {
-  return (
-    <div
-      aria-hidden="true"
-      className="from-accent/10 pointer-events-none absolute inset-x-0 top-0 h-[600px] bg-radial-[at_15%_0%] to-transparent to-65%"
-    />
-  );
-}
+/*
+ * There is deliberately no atmospheric wash here any more.
+ *
+ * An emerald radial over #0A0B0B lifted the background to #0b1f1a — nearly triple
+ * the green channel — on every public page, which is why the site read as dark green
+ * rather than near-black. The brand ground is neutral; the only wash left on the site
+ * is on the homepage hero, where it sits over a photograph.
+ */

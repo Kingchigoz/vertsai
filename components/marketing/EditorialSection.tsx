@@ -18,7 +18,7 @@ export function EditorialSection({
   return (
     <section
       id={id}
-      className="border-line grid gap-8 border-t py-16 lg:grid-cols-12 lg:gap-16 lg:py-24"
+      className="border-line scroll-mt-28 grid gap-8 border-t py-16 lg:grid-cols-12 lg:gap-16 lg:py-24"
     >
       <div className="lg:col-span-3">
         <div className="lg:sticky lg:top-32">

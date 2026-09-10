@@ -19,10 +19,6 @@ export function ScreenshotSlot({
         className="bg-surface border-line relative flex w-full items-end overflow-hidden rounded-2xl border"
         style={{ aspectRatio: ratio.replace("/", " / ") }}
       >
-        <div
-          aria-hidden="true"
-          className="from-accent/6 absolute inset-0 bg-radial-[at_30%_20%] to-transparent to-70%"
-        />
         <figcaption className="relative flex w-full items-center justify-between gap-4 p-5 sm:p-6">
           <SectionLabel tone="faint">{caption}</SectionLabel>
           <SectionLabel tone="faint">Interface in progress</SectionLabel>

@@ -3,6 +3,7 @@ import { EdgeOwnership } from "@/components/marketing/diagrams/EdgeOwnership";
 import { EvidenceChain } from "@/components/marketing/diagrams/EvidenceChain";
 import { FocusRatio } from "@/components/marketing/diagrams/FocusRatio";
 import { OutcomeExecutionMatrix } from "@/components/marketing/diagrams/OutcomeExecutionMatrix";
+import { HeroImage } from "@/components/marketing/HeroImage";
 import { PageHero } from "@/components/marketing/PageHero";
 
 export const metadata = {
@@ -76,6 +77,7 @@ export default function PrinciplesPage() {
           }
           accent="develop."
           lead="These are the rules behind every product and AI decision in Vertsai. When a feature conflicts with one of them, the feature is what changes."
+          media={<HeroImage src="/brand/principles-layers.png" objectPosition="object-[62%_center]" />}
         />
 
         {/*

@@ -1,27 +1,41 @@
 import Image from "next/image";
 
+import { cn } from "@/lib/cn";
+
 /**
- * The About hero image: a mirrored monolith on a dark peak, reflecting clear ranges
- * out of a storm-dark landscape. The page is called "Trading is a mirror" and the
- * picture is one, so it needs placing rather than treating.
+ * A photograph beside a page headline.
  *
  * Blended, not framed — no border, no rounded corner, no card. The left edge melts
- * into the text column and the bottom settles into the page, the same way the
+ * into the text column and the top and bottom settle into the page, the same way the
  * homepage hero dissolves into its ground.
  *
- * Fixed heights rather than an aspect ratio: tied to the column width it grew to
- * ~583px on a wide screen and made the hero taller than the content below it.
+ * Fixed heights rather than an aspect ratio: tied to the column width these panels
+ * grew past 580px on a wide screen and made the hero taller than the content below it.
  */
-export function AboutHeroMirror() {
+export function HeroImage({
+  src,
+  objectPosition = "object-center",
+  className,
+}: {
+  src: string;
+  /** Tailwind object-position class, to hold the subject as the panel crops. */
+  objectPosition?: string;
+  className?: string;
+}) {
   return (
-    <div className="relative h-[280px] w-full overflow-hidden sm:h-[360px] lg:-mr-14 lg:h-[440px]">
+    <div
+      className={cn(
+        "relative h-[280px] w-full overflow-hidden sm:h-[360px] lg:-mr-14 lg:h-[440px]",
+        className,
+      )}
+    >
       <Image
-        src="/brand/about-mirror.png"
+        src={src}
         alt=""
         fill
         priority
         sizes="(min-width: 1024px) 46vw, 100vw"
-        className="object-cover object-center"
+        className={cn("object-cover", objectPosition)}
       />
 
       {/* Melt the left edge into the headline column. */}

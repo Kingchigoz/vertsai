@@ -1,5 +1,6 @@
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { PageHero } from "@/components/marketing/PageHero";
+import { PricingHeroMark } from "@/components/marketing/PricingHeroMark";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 export const metadata = {
@@ -44,6 +45,7 @@ export default function PricingPage() {
           }
           accent="development."
           lead="Vertsai is being built with real traders before it is packaged. Pricing will be published once the first version is in their hands and we know what it is genuinely worth — not before."
+          media={<PricingHeroMark />}
         />
 
         <section className="border-line grid gap-8 border-t py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">

@@ -1,4 +1,4 @@
-import { AboutHeroMirror } from "@/components/marketing/AboutHeroMirror";
+import { HeroImage } from "@/components/marketing/HeroImage";
 import { CtaBand } from "@/components/marketing/CtaBand";
 import { LoopCycle } from "@/components/marketing/diagrams/LoopCycle";
 import { TheLimit } from "@/components/marketing/diagrams/TheLimit";
@@ -38,7 +38,7 @@ export default function AboutPage() {
           }
           accent="a mirror."
           lead="Trading produces more than financial results. It creates a record of how someone behaves under uncertainty — and almost no trading tool is built to read it."
-          media={<AboutHeroMirror />}
+          media={<HeroImage src="/brand/about-mirror.png" />}
         />
 
         {/* ------------------------------------------------------ what it records */}

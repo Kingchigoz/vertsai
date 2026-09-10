@@ -4,6 +4,7 @@ import {
   Statement,
 } from "@/components/marketing/EditorialSection";
 import { PageHero } from "@/components/marketing/PageHero";
+import { ProductHeroMark } from "@/components/marketing/ProductHeroMark";
 import { ProductAreaCard } from "@/components/marketing/ProductAreaCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { PRODUCT_AREAS, PRODUCT_GROUPS, areasInGroup } from "@/lib/product-content";
@@ -42,6 +43,7 @@ export default function ProductPage() {
           }
           accent="the trader."
           lead="Vertsai is not a nicer trading journal. It is a loop: your trades become evidence, the evidence reveals how you behave, and that behaviour becomes something you can deliberately work on — then measure."
+          media={<ProductHeroMark />}
         />
 
         {/* ------------------------------------------------------------- the loop */}

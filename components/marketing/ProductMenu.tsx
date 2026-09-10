@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 
 import { PRODUCT_MENU } from "@/lib/product-menu";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -74,40 +74,33 @@ export function ProductMenu({ className }: { className?: string }) {
         }
       }}
     >
-      <span className="flex items-center gap-1.5">
-        <Link
-          href="/product"
+      {/*
+       * The whole item is the toggle — clicking "Product" opens the menu rather than
+       * navigating, because the six destinations inside are more useful than the
+       * overview. /product stays reachable from the link at the foot of the panel.
+       */}
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls={panelId}
+        className={cn(
+          "flex items-center gap-1.5 text-[15px] font-medium transition-colors duration-150",
+          active ? "text-accent" : "text-text/85 hover:text-text",
+        )}
+      >
+        Product
+        <ChevronDown
           className={cn(
-            "text-[15px] font-medium transition-colors duration-150",
-            active ? "text-accent" : "text-text/85 hover:text-text",
+            "size-4 transition-transform duration-150",
+            open && "rotate-180",
           )}
-        >
-          Product
-        </Link>
-
-        <button
-          ref={triggerRef}
-          type="button"
-          onClick={() => setOpen((value) => !value)}
-          aria-expanded={open}
-          aria-haspopup="true"
-          aria-controls={panelId}
-          aria-label={open ? "Hide product menu" : "Show product menu"}
-          className={cn(
-            "-m-1 p-1 transition-colors duration-150",
-            active ? "text-accent" : "text-muted hover:text-text",
-          )}
-        >
-          <ChevronDown
-            className={cn(
-              "size-4 transition-transform duration-150",
-              open && "rotate-180",
-            )}
-            strokeWidth={2}
-            aria-hidden="true"
-          />
-        </button>
-      </span>
+          strokeWidth={2}
+          aria-hidden="true"
+        />
+      </button>
 
       {open ? (
         <div
@@ -161,6 +154,23 @@ export function ProductMenu({ className }: { className?: string }) {
               </ul>
             </div>
           ))}
+
+          {/*
+           * The trigger no longer navigates, so the overview needs a way in of its
+           * own — otherwise /product is only reachable from the footer.
+           */}
+          <Link
+            href="/product"
+            onClick={() => setOpen(false)}
+            className="group border-line hover:bg-surface-raised mt-2 flex items-center justify-between gap-3 rounded-lg border-t px-3 py-3.5 transition-colors duration-150"
+          >
+            <span className="text-[15px] font-medium">Product overview</span>
+            <ArrowRight
+              className="text-faint group-hover:text-accent size-4 transition-colors duration-150"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </Link>
         </div>
       ) : null}
     </div>

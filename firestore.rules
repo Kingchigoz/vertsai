@@ -1,0 +1,23 @@
+rules_version = '2';
+
+/*
+ * Vertsai Firestore rules — deny everything.
+ *
+ * This is not a placeholder. Every read and write in this product goes through server
+ * code that derives the owner's uid from a verified HTTP-only session cookie, using the
+ * Admin SDK, which bypasses these rules by design. No browser ever holds a Firestore
+ * handle, so no client path needs to exist — and a path that does not exist cannot be
+ * abused.
+ *
+ * The consequence worth stating plainly: there is no cross-user read path here, and
+ * none can be introduced by accident. Adding one would require deliberately granting
+ * access below, which should not happen. If direct client reads are ever wanted, the
+ * rule to add is an owner check on users/{uid}/** and nothing broader.
+ */
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -43,8 +43,14 @@ function adminCredentials() {
   };
 }
 
-/** Initialised once, the same guard used by the client SDK in lib/firebase.ts. */
-function getAdminApp(): App {
+/**
+ * Initialised once, the same guard used by the client SDK in lib/firebase.ts.
+ *
+ * Exported so Firestore can attach to the *same* initialised App rather than standing
+ * up a second one. Credential handling stays here and nowhere else — callers receive
+ * an already-authenticated App and never see, pass, or re-read a credential.
+ */
+export function getAdminApp(): App {
   if (getApps().length > 0) return getApp();
   return initializeApp({ credential: cert(adminCredentials()) });
 }

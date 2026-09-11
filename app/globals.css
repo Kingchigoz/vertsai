@@ -69,8 +69,78 @@
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 
-  /* Motion budget: state transitions only. No entrances, no pulses. */
   --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /*
+   * Motion. Everywhere in the product this is state transitions only — nothing moves
+   * unless the user moved it. The marketing homepage is the deliberate exception: it
+   * is the one surface whose job is to arrest a stranger, and stillness cannot do
+   * that. Everything here is slow, looping and non-blocking, and the reduced-motion
+   * rule below stops all of it.
+   */
+  --animate-marquee: marquee 110s linear infinite;
+  --animate-trace: trace 2.4s var(--ease-out-soft) both;
+  --animate-drift: drift 19s ease-in-out infinite;
+  --animate-bloom: bloom 12s ease-in-out infinite;
+  --animate-halo: halo 3.6s ease-out infinite;
+  --animate-reveal: reveal 1.4s var(--ease-out-soft) 1.5s both;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  /* Paths declare pathLength="1", so the offset is a plain 1 -> 0. */
+  @keyframes trace {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(0, -14px, 0);
+    }
+  }
+  @keyframes bloom {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+  }
+  @keyframes halo {
+    0% {
+      opacity: 0.7;
+      transform: scale(0.6);
+    }
+    70%,
+    100% {
+      opacity: 0;
+      transform: scale(2.4);
+    }
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
 }
 
 @layer base {

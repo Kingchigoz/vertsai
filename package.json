@@ -18,6 +18,13 @@
     "react-dom": "19.2.8",
     "server-only": "^0.0.1"
   },
+  "overrides": {
+    "firebase-admin": {
+      "jwks-rsa": {
+        "jose": "4.15.9"
+      }
+    }
+  },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",

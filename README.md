@@ -29,6 +29,13 @@ npm run build
 npx tsc --noEmit
 ```
 
+## Temporary dependency workaround
+
+`package.json` pins `jose@4.15.9` only under `firebase-admin` → `jwks-rsa`.
+This is a temporary workaround for the Firebase Admin / jwks-rsa `ERR_REQUIRE_ESM`
+failure in Next.js/Vercel serverless runtime. Remove it once upstream publishes a
+compatible release.
+
 ## Structure
 
 The app has three separate zones.

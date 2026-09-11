@@ -14,6 +14,8 @@ export interface NavItem {
   label: string;
   href: string;
   icon: LucideIcon;
+  /** Which block of the rail it sits in. */
+  group: "product" | "account";
   /** Shown in the section's empty state so every route explains itself. */
   summary: string;
 }
@@ -27,6 +29,7 @@ export const APP_NAV: NavItem[] = [
   {
     label: "Home",
     href: "/app",
+    group: "product",
     icon: LayoutGrid,
     summary:
       "Your daily starting point: current development focus, today's intention, and what your recent trading is showing.",
@@ -34,6 +37,7 @@ export const APP_NAV: NavItem[] = [
   {
     label: "Trades",
     href: "/app/trades",
+    group: "product",
     icon: LineChart,
     summary:
       "Manual entry and flexible CSV import, screenshots, setup links, execution quality, post-trade reflection, and missed trades.",
@@ -41,6 +45,7 @@ export const APP_NAV: NavItem[] = [
   {
     label: "Playbook",
     href: "/app/playbook",
+    group: "product",
     icon: BookOpen,
     summary:
       "Your setups in your own words — rules, ideal entry, invalidation, risk, timing, and both A+ and tricky examples.",
@@ -48,6 +53,7 @@ export const APP_NAV: NavItem[] = [
   {
     label: "Insights",
     href: "/app/insights",
+    group: "product",
     icon: Sparkles,
     summary:
       "Recurring behaviour drawn from enough of your own history to be a pattern rather than a story, always shown with its evidence.",
@@ -55,13 +61,15 @@ export const APP_NAV: NavItem[] = [
   {
     label: "Development",
     href: "/app/development",
+    group: "product",
     icon: Compass,
     summary:
       "One deliberate focus at a time — the evidence behind it, whether it resonates beyond trading, and whether it is actually changing.",
   },
   {
-    label: "AI Coach",
+    label: "Vertsai Coach",
     href: "/app/ai-coach",
+    group: "product",
     icon: MessagesSquare,
     summary:
       "Conversational access to your trades, reflections and playbook. Grounded in your history, and correctable when it is wrong.",
@@ -69,6 +77,7 @@ export const APP_NAV: NavItem[] = [
   {
     label: "Calendar",
     href: "/app/calendar",
+    group: "product",
     icon: CalendarDays,
     summary:
       "Your trading days over time — execution, discipline and reflection, with P&L as one view among several.",
@@ -76,11 +85,26 @@ export const APP_NAV: NavItem[] = [
   {
     label: "Settings",
     href: "/app/settings",
+    group: "account",
     icon: Settings,
     summary:
       "Account, trading preferences, playbook defaults, and how much Vertsai is allowed to ask you.",
   },
 ];
+
+/**
+ * The rail is drawn in two blocks. Settings is an account concern, not a part of the
+ * product, and grouping it away from the seven product sections is what stops the rail
+ * reading as one undifferentiated list of eight things.
+ */
+export const NAV_GROUPS = [
+  { id: "product" as const, label: null },
+  { id: "account" as const, label: "Account" },
+];
+
+export function navInGroup(group: NavItem["group"]) {
+  return APP_NAV.filter((item) => item.group === group);
+}
 
 /** Look up a section by its route, for page titles and empty states. */
 export function findNavItem(href: string) {

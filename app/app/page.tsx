@@ -1,76 +1,228 @@
-import { Compass, LineChart, Target } from "lucide-react";
+import {
+  BarChart3,
+  CalendarDays,
+  Compass,
+  LineChart,
+  NotebookPen,
+  Sparkles,
+  Target,
+} from "lucide-react";
 
+import { AppHeroField } from "@/components/app/AppHeroField";
+import { ConsistencyFrame } from "@/components/app/ConsistencyFrame";
+import { DashPanel, StatSlot, Unstarted } from "@/components/app/DashPanel";
+import { FocusRing } from "@/components/app/FocusRing";
+import { RecentTradesTable } from "@/components/app/RecentTradesTable";
+import { StartSteps } from "@/components/app/StartSteps";
 import { ButtonLink } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { getSessionUser } from "@/lib/auth/session";
 
 export const metadata = { title: "Home" };
 
 /**
- * Home before there is any data.
+ * Home — the daily starting point, per DESIGN-03 on the product roadmap: current
+ * development focus, recent trades, reflection, performance context and AI insight.
  *
- * No greeting by name (there are no accounts yet) and no numbers of any kind —
- * an invented statistic would be the one thing that makes this product untrustworthy.
- * The structure the dashboard will take is visible; each region says what will fill it.
+ * Built from the foundational-overview mockup's information architecture, not its
+ * visual style. That mockup predates this brand — another product's name, a
+ * photographic sidebar — so what carries across is which regions exist, what each is
+ * for, and their relative weight.
+ *
+ * ─── Why it does not look like a stack of cards ────────────────────────────────────
+ *
+ * The first pass was seven identical surfaces in a grid, which is the default shape a
+ * dashboard falls into and reads as a template rather than a product. Three things
+ * fix that here, none of them decoration:
+ *
+ *   · The greeting sits on the product's own instrument — the drawn distance between a
+ *     trader's plan and their execution — so signing in lands you inside the same
+ *     argument the marketing site makes, rather than in a generic shell behind it.
+ *   · Current development is materially different from its neighbours: cut into the
+ *     page rather than lifted off it, with an emerald edge and a dial. One region
+ *     leading gives the grid a subject.
+ *   · An ordered three-step rail sits above the grid, because an empty dashboard's real
+ *     job is to stop being empty, and its order is the product's own loop.
+ *
+ * ─── Nothing on this page is invented ──────────────────────────────────────────────
+ *
+ * There is no data layer yet, so every region renders unstarted. The trades table
+ * shows its real column headers over an empty body, the performance slots show real
+ * labels against em dashes, the consistency plot draws its own axes with no series,
+ * and the dial is a dashed track with no arc — a gauge waiting for a reading rather
+ * than one reporting zero. Showing the shape of a measurement without inventing its
+ * value teaches the reader what the panel will tell them; a plausible-looking number
+ * in a product built on a trader's own history would poison everything else here.
+ *
+ * Insights is not designed yet, so its panel states what it is waiting for rather than
+ * mocking up a finding.
+ *
+ * Every link points at a route that exists. There are no dead controls: no search that
+ * searches nothing, no reflection field that saves nowhere, no market-status badge
+ * reporting a session nobody is connected to.
  */
-export default function HomePage() {
+export default async function HomePage() {
+  // The layout has already rejected an unauthenticated request; this is the same
+  // verified session, read again for the greeting. No new auth behaviour.
+  const user = await getSessionUser();
+  const firstName = user?.name?.trim().split(/\s+/)[0] ?? null;
+
   return (
-    <div className="mx-auto w-full max-w-6xl">
-      <header className="max-w-2xl pt-14 pb-12">
-        <SectionLabel as="p">Home</SectionLabel>
-        <h1 className="text-display mt-5">
-          Nothing to review
-          <br />
-          just yet.
-        </h1>
-        <p className="text-muted mt-6">
-          Vertsai works from your own history. Once there are trades to look at, this
-          page becomes your daily starting point — what you are developing, what you
-          intend to do today, and what your recent execution is showing.
-        </p>
-        <div className="mt-9 flex flex-wrap gap-3">
-          <ButtonLink href="/app/trades" variant="primary" size="lg">
-            Add your first trade
-          </ButtonLink>
-          <ButtonLink href="/app/playbook" variant="secondary" size="lg">
-            Define a setup
-          </ButtonLink>
+    <div className="mx-auto w-full max-w-[1400px] pb-4">
+      {/* ──────────────────────────────────────────────────────────── the greeting */}
+      <header className="bg-hero-ground border-line relative mt-6 overflow-hidden rounded-2xl border">
+        <AppHeroField />
+
+        <div
+          aria-hidden="true"
+          className="from-hero-ground via-hero-ground/80 absolute inset-0 bg-linear-to-r to-transparent to-92%"
+        />
+
+        <div className="relative px-6 py-10 sm:px-10 sm:py-12">
+          <SectionLabel as="p" tone="accent">
+            Discipline today. A better tomorrow.
+          </SectionLabel>
+
+          <h1 className="mt-5 text-[clamp(1.75rem,3.4vw,2.75rem)] leading-[1.04] font-semibold tracking-[-0.03em]">
+            Welcome back
+            {firstName ? (
+              <>
+                ,{" "}
+                <span className="from-accent-light via-accent to-accent-deep bg-linear-to-r bg-clip-text text-transparent">
+                  {firstName}
+                </span>
+              </>
+            ) : null}
+            .
+          </h1>
+
+          <p className="text-muted mt-4 max-w-lg text-small">
+            Vertsai works from your own history. Once there are trades to read, this
+            becomes the page you start the day on.
+          </p>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <ButtonLink href="/app/trades" variant="primary" size="lg">
+              Add your first trade
+            </ButtonLink>
+            <ButtonLink href="/app/playbook" variant="secondary" size="lg">
+              Define a setup
+            </ButtonLink>
+          </div>
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <EmptyState
+      {/* ─────────────────────────────────────────────────────────── what to do now */}
+      <div className="border-line mt-4 rounded-2xl border bg-surface/40 px-6 py-7 sm:px-8">
+        <SectionLabel as="h2" className="mb-7 block">
+          Start here
+        </SectionLabel>
+        <StartSteps />
+      </div>
+
+      {/* ──────────────────────────────────────────────────────────────── dashboard */}
+      <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+        {/* ── the working column ── */}
+        <div className="flex flex-col gap-4 lg:col-span-8">
+          <DashPanel
             icon={Compass}
-            label="Current development"
-            title="One focus at a time."
-            description="When there is enough history to see a repeated behaviour rather than a single event, Vertsai will suggest one skill worth working on — and always show the trades behind the suggestion."
-          />
-        </Card>
+            title="Current development"
+            tone="deep"
+            action={{ label: "Development", href: "/app/development" }}
+          >
+            <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <Unstarted
+                  title="One focus at a time."
+                  body="When there is enough history to show a behaviour repeating rather than a single bad morning, Vertsai will propose one thing worth working on — and always show the trades behind the proposal."
+                />
+              </div>
+              <FocusRing />
+            </div>
 
-        <Card>
-          <EmptyState
-            icon={Target}
-            label="Today's focus"
-            title="A plan, before the open."
-            description="The one behaviour you intend to practise this session."
-          />
-        </Card>
+            {/* The two halves this product measures a focus against. */}
+            <div className="border-line mt-8 grid gap-4 border-t pt-6 sm:grid-cols-2">
+              <div>
+                <SectionLabel tone="faint">In trading</SectionLabel>
+                <p className="text-faint mt-2.5 text-small">
+                  Whether the behaviour changed in your execution.
+                </p>
+              </div>
+              <div>
+                <SectionLabel tone="faint">In life</SectionLabel>
+                <p className="text-faint mt-2.5 text-small">
+                  Whether it resonates anywhere outside the screen.
+                </p>
+              </div>
+            </div>
+          </DashPanel>
 
-        <Card className="lg:col-span-3">
-          <EmptyState
+          <DashPanel
             icon={LineChart}
-            label="Recent trades"
-            title="Outcome and execution, kept separate."
-            description="A profitable trade can be poorly executed and a losing trade can be executed perfectly. Your trades will appear here with both recorded independently."
-            action={
-              <ButtonLink href="/app/trades" variant="secondary" size="sm">
-                Go to Trades
-              </ButtonLink>
-            }
-          />
-        </Card>
+            title="Recent trades"
+            action={{ label: "All trades", href: "/app/trades" }}
+          >
+            <RecentTradesTable />
+          </DashPanel>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <DashPanel icon={BarChart3} title="This week">
+              <div className="grid grid-cols-2 gap-x-6 gap-y-7">
+                <StatSlot label="P&L" />
+                <StatSlot label="Win rate" />
+                <StatSlot label="Trades" />
+                <StatSlot label="Avg R:R" />
+              </div>
+              <p className="text-faint mt-7 text-small">
+                Context, not a scoreboard. P&amp;L is one column here, never the
+                headline.
+              </p>
+            </DashPanel>
+
+            <DashPanel
+              icon={CalendarDays}
+              title="Consistency"
+              action={{ label: "Calendar", href: "/app/calendar" }}
+            >
+              <ConsistencyFrame />
+              <p className="text-faint mt-5 text-small">
+                How steadily you followed your own plan across the week.
+              </p>
+            </DashPanel>
+          </div>
+        </div>
+
+        {/* ── the daily column ── */}
+        <div className="flex flex-col gap-4 lg:col-span-4">
+          <DashPanel icon={Target} title="Today's focus">
+            <Unstarted
+              title="A plan, before the open."
+              body="The one behaviour you intend to practise this session, written while you are calm. It is set from your current development focus."
+            />
+          </DashPanel>
+
+          <DashPanel
+            icon={Sparkles}
+            title="Insight from your trades"
+            action={{ label: "Insights", href: "/app/insights" }}
+          >
+            <Unstarted
+              title="Evidence first, always."
+              body="Vertsai will only raise a pattern once it appears across enough of your own history to be a pattern rather than a story — and it will show you the trades it read it from. Nothing appears here before then."
+            />
+          </DashPanel>
+
+          <DashPanel
+            icon={NotebookPen}
+            title="Today's reflection"
+            action={{ label: "Vertsai Coach", href: "/app/ai-coach" }}
+          >
+            <Unstarted
+              title="What did today teach you?"
+              body="A short note at the end of a session is what the data cannot capture on its own — intent, doubt, pressure. Reflections become part of what Vertsai reads back to you later."
+            />
+          </DashPanel>
+        </div>
       </div>
     </div>
   );

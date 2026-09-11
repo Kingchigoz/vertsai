@@ -4,60 +4,64 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { PRICE, TRIAL } from "@/lib/pricing";
 
 /**
- * The offer, stated once.
+ * The offer, built as an instrument panel rather than a marketing card.
  *
- * There is one plan, so this is not a tier — it is the price. That removes the entire
- * apparatus a pricing page usually needs: no column headers, no feature matrix, no
- * "most popular" ribbon, no struck-through anchor price.
+ * Three things changed from the version before it, all for the same reason — a raised
+ * grey rectangle with a soft glow is what every SaaS pricing page looks like, and this
+ * product does not look like those anywhere else.
  *
- * The card holds the offer and nothing else — what you pay, when it starts, and the
- * way in. Everything a buyer might also want to know is on the page around it, where
- * it has the full measure to be legible. A card carrying its own feature list grows
- * into a slab the headline beside it cannot balance, which is what the first version
- * of this did at ~740px.
+ *   · The ground is the site's deepest, not a lifted surface, so the panel reads as a
+ *     well cut into the page instead of a tile floating on it. The glow is gone.
+ *   · A ruled header names the panel, which is how a readout is labelled and how none
+ *     of the cards on the internet are.
+ *   · The figure is measured. A bracket is drawn against the number in the brand's own
+ *     measurement idiom — the same device as the homepage hero, where the whole thesis
+ *     is the distance between two things. Here it says: this is the quantity.
  *
- * Stripping it back is not the same as shrinking it, though. The height that left was
- * dead space and duplicated copy; the figure and the padding are what give the offer
- * presence, so both sit above where the lean pass put them. It lands near 505px —
- * substantial against a ~300px headline column, without towering over it.
- *
- * The emerald radial is the same device as the homepage hero and close, at lower
- * strength — enough to tie this to the rest of the site without repeating a layout.
+ * Content is unchanged and deliberately thin: what you pay, when it starts, the way
+ * in. The plan's terms sit on the page below at full measure, where they are legible.
  */
 export function PriceCard() {
   return (
-    <div className="ring-line bg-surface/40 relative overflow-hidden rounded-2xl p-8 ring-1 lg:p-10">
-      <div
-        aria-hidden="true"
-        className="from-accent/12 pointer-events-none absolute -top-1/3 -right-1/4 size-[360px] rounded-full bg-radial-[at_50%_50%] to-transparent to-70% blur-2xl"
-      />
+    <div className="ring-line bg-hero-ground overflow-hidden rounded-xl ring-1">
+      <div className="border-line flex items-center justify-between border-b px-7 py-4 lg:px-8">
+        <SectionLabel tone="faint">Pricing</SectionLabel>
+        <SectionLabel tone="accent">{TRIAL.label}</SectionLabel>
+      </div>
 
-      <div className="relative">
-        <SectionLabel tone="accent">{TRIAL.label}, then</SectionLabel>
-
+      <div className="p-7 lg:p-8">
         {/*
-         * The numeral carries the same gradient as the homepage headline, which is what
-         * makes the price read as the brand making a statement rather than as a table
-         * cell. The currency symbol is set small and raised rather than left at full
-         * height — the single most common way a price ends up looking like a shelf
-         * label. `leading-none` matters more than it looks: without it the numeral
-         * inherits the body's 1.65 and reserves half a card of empty space.
+         * The measured figure. The bracket stretches to the numeral's own height, so
+         * it holds at every step of the clamp without a hard-coded size.
+         *
+         * The numeral carries the homepage headline's gradient, and the currency symbol
+         * is set small and raised — left at full height in front of a display numeral
+         * it is the fastest way to look like a shelf label. `leading-none` matters more
+         * than it looks: without it the numeral inherits the body's 1.65 and reserves
+         * half again its own height in empty space.
          */}
-        <p className="mt-7 flex items-baseline">
-          <span className="text-[clamp(3rem,5.6vw,4.5rem)] leading-none font-extrabold tracking-[-0.04em]">
-            <span className="text-accent-light align-super text-[0.42em] font-semibold tracking-normal">
-              {PRICE.symbol}
+        <div className="flex items-stretch gap-5">
+          <span
+            aria-hidden="true"
+            className="border-accent/55 w-2.5 shrink-0 border-y border-l"
+          />
+          <p className="flex items-baseline">
+            <span className="text-[clamp(2.875rem,5.2vw,4rem)] leading-none font-extrabold tracking-[-0.04em]">
+              <span className="text-accent-light align-super text-[0.4em] font-semibold tracking-normal">
+                {PRICE.symbol}
+              </span>
+              <span className="from-accent-light via-accent to-accent-deep bg-linear-to-r bg-clip-text text-transparent">
+                {PRICE.amount}
+              </span>
             </span>
-            <span className="from-accent-light via-accent to-accent-deep bg-linear-to-r bg-clip-text text-transparent">
-              {PRICE.amount}
+            <span className="text-faint ml-3 font-mono text-small">
+              / {PRICE.period}
             </span>
-          </span>
-          <span className="text-faint ml-2.5 font-mono text-small">
-            / {PRICE.period}
-          </span>
-        </p>
+          </p>
+        </div>
 
-        <p className="text-faint mt-4 text-small">{PRICE.terms}</p>
+        {/* Aligned to the figure, clear of the bracket: 10px rule + 20px gap. */}
+        <p className="text-faint mt-5 pl-[30px] text-small">{PRICE.terms}</p>
 
         <PriceTrialRail className="border-line mt-8 border-t pt-8" />
 
@@ -76,7 +80,7 @@ export function PriceCard() {
          * Said plainly rather than buried. Nobody reaches a checkout from here yet, and
          * a visitor who discovers that for themselves trusts the next claim less.
          */}
-        <p className="text-faint mt-7 text-xs leading-relaxed">
+        <p className="text-faint mt-6 text-xs leading-relaxed">
           Billing is not switched on yet. Nothing is charged when the trial ends, and
           you will not be billed without notice.
         </p>

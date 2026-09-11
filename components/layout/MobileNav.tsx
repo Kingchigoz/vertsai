@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
+import { SidebarUser } from "@/components/layout/SidebarUser";
 import { APP_NAV, isActiveRoute } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 
@@ -14,7 +15,13 @@ import { cn } from "@/lib/cn";
  * get right: close on Escape, keep focus inside while open, and restore focus to
  * the trigger on close.
  */
-export function MobileNav() {
+export function MobileNav({
+  userName,
+  userEmail,
+}: {
+  userName: string | null;
+  userEmail: string | null;
+}) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -25,7 +32,8 @@ export function MobileNav() {
     if (!open) return;
 
     const panel = panelRef.current;
-    panel?.querySelector<HTMLElement>("a, button")?.focus();
+    const focusableSelector = 'a[href], button:not(:disabled)';
+    panel?.querySelector<HTMLElement>(focusableSelector)?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -36,7 +44,7 @@ export function MobileNav() {
 
       if (event.key !== "Tab" || !panel) return;
 
-      const focusable = panel.querySelectorAll<HTMLElement>("a, button");
+      const focusable = panel.querySelectorAll<HTMLElement>(focusableSelector);
       if (focusable.length === 0) return;
 
       const first = focusable[0];
@@ -52,11 +60,12 @@ export function MobileNav() {
     }
 
     document.addEventListener("keydown", onKeyDown);
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     return () => {
       document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
     };
   }, [open]);
 
@@ -86,7 +95,10 @@ export function MobileNav() {
             type="button"
             tabIndex={-1}
             aria-hidden="true"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setOpen(false);
+              triggerRef.current?.focus();
+            }}
             className="bg-bg/80 absolute inset-0 w-full cursor-default"
           />
 
@@ -96,9 +108,9 @@ export function MobileNav() {
             role="dialog"
             aria-modal="true"
             aria-label="Sections"
-            className="bg-bg border-line absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col border-r"
+            className="bg-bg border-line absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col overflow-y-auto overscroll-contain border-r pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
           >
-            <div className="flex h-16 items-center justify-between px-5">
+            <div className="flex h-16 shrink-0 items-center justify-between px-5">
               <Logo variant="horizontal" className="h-6 w-auto" />
               <button
                 type="button"
@@ -113,7 +125,7 @@ export function MobileNav() {
               </button>
             </div>
 
-            <nav aria-label="Sections" className="flex-1 overflow-y-auto px-4 py-4">
+            <nav aria-label="Sections" className="flex-1 px-4 py-4">
               <ul className="space-y-0.5">
                 {APP_NAV.map((item) => {
                   const active = isActiveRoute(pathname, item.href);
@@ -145,6 +157,9 @@ export function MobileNav() {
                 })}
               </ul>
             </nav>
+            <div className="shrink-0">
+              <SidebarUser name={userName} email={userEmail} />
+            </div>
           </div>
         </div>
       ) : null}

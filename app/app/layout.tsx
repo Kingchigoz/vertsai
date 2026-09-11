@@ -39,7 +39,7 @@ export default async function AppLayout({
       <SessionSync />
       <Sidebar userName={user.name} userEmail={user.email} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileNav />
+        <MobileNav userName={user.name} userEmail={user.email} />
         <main className="flex-1 px-5 pb-24 sm:px-10">{children}</main>
       </div>
     </div>

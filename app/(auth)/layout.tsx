@@ -1,21 +1,14 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
-import { getSessionUser } from "@/lib/auth/session";
 
 /** Auth stands alone — no app chrome, no marketing chrome, nothing to decide but the form. */
-export default async function AuthLayout({
+export default function AuthLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  // Someone already signed in has no business on these pages.
-  if (await getSessionUser()) {
-    redirect("/app");
-  }
-
   return (
     <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-24">
       {/*

@@ -1,5 +1,6 @@
 import {
   GoogleAuthProvider,
+  getRedirectResult,
   createUserWithEmailAndPassword,
   sendEmailVerification,
   signInWithEmailAndPassword,
@@ -74,13 +75,14 @@ export async function signInWithEmail(
  * first sign-in. Popup is the better experience; blocked popups fall back to a
  * full-page redirect.
  */
-export async function signInWithGoogle(): Promise<void> {
+export async function signInWithGoogle(onCredential: () => void): Promise<void> {
   const auth = getFirebaseAuth();
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
 
   try {
     const credential = await signInWithPopup(auth, provider);
+    onCredential();
     await establishSession(credential);
   } catch (error) {
     const code = (error as { code?: string }).code ?? "";
@@ -93,6 +95,23 @@ export async function signInWithGoogle(): Promise<void> {
     }
     throw error;
   }
+}
+
+// Share the entire return exchange across Strict Mode effect replays/remounts.
+// Once consumed, later auth-page visits in this document must not replay a login.
+// A new full-page Google redirect starts a new document (and a fresh check).
+let redirectCompletion: Promise<boolean> | undefined;
+
+export function completeGoogleRedirect(): Promise<boolean> {
+  redirectCompletion ??= (async () => {
+    const credential = await getRedirectResult(getFirebaseAuth());
+    if (!credential) return false;
+    await establishSession(credential);
+    return true;
+  })().finally(() => {
+    redirectCompletion = Promise.resolve(false);
+  });
+  return redirectCompletion;
 }
 
 /** Normal sign-out: this device only. Other devices stay signed in. */

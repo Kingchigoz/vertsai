@@ -1,0 +1,143 @@
+import {
+  GoogleAuthProvider,
+  createUserWithEmailAndPassword,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  updateProfile,
+  type UserCredential,
+} from "firebase/auth";
+
+import { getFirebaseAuth } from "@/lib/firebase";
+
+/**
+ * Client-side authentication.
+ *
+ * Every path ends the same way: hand the fresh ID token to the server, which verifies
+ * it and sets an HttpOnly session cookie. The browser never stores anything we rely on
+ * for access control.
+ */
+
+/** Exchange the current ID token for a server session cookie. */
+async function establishSession(credential: UserCredential): Promise<void> {
+  const idToken = await credential.user.getIdToken(true);
+
+  const response = await fetch("/api/auth/session", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken }),
+  });
+
+  if (!response.ok) {
+    // Leave no half-signed-in state: the browser thinks it is authenticated but the
+    // server has no session, and every /app request would bounce to /login.
+    await signOut(getFirebaseAuth());
+    throw new Error("SESSION_FAILED");
+  }
+}
+
+export async function signUpWithEmail(
+  name: string,
+  email: string,
+  password: string,
+): Promise<void> {
+  const auth = getFirebaseAuth();
+  const credential = await createUserWithEmailAndPassword(auth, email, password);
+
+  await updateProfile(credential.user, { displayName: name.trim() });
+
+  // Verification is sent but never enforced — access is not gated on it in this
+  // milestone. The state is preserved in the session claims for later.
+  void sendEmailVerification(credential.user).catch(() => {
+    // A failed verification email must not fail the signup.
+  });
+
+  await establishSession(credential);
+}
+
+export async function signInWithEmail(
+  email: string,
+  password: string,
+): Promise<void> {
+  const credential = await signInWithEmailAndPassword(
+    getFirebaseAuth(),
+    email,
+    password,
+  );
+  await establishSession(credential);
+}
+
+/**
+ * Google. Identical for new and returning users — Firebase creates the account on
+ * first sign-in. Popup is the better experience; blocked popups fall back to a
+ * full-page redirect.
+ */
+export async function signInWithGoogle(): Promise<void> {
+  const auth = getFirebaseAuth();
+  const provider = new GoogleAuthProvider();
+  provider.setCustomParameters({ prompt: "select_account" });
+
+  try {
+    const credential = await signInWithPopup(auth, provider);
+    await establishSession(credential);
+  } catch (error) {
+    const code = (error as { code?: string }).code ?? "";
+    if (
+      code === "auth/popup-blocked" ||
+      code === "auth/operation-not-supported-in-this-environment"
+    ) {
+      await signInWithRedirect(auth, provider);
+      return;
+    }
+    throw error;
+  }
+}
+
+/** Normal sign-out: this device only. Other devices stay signed in. */
+export async function signOutEverywhereOnThisDevice(): Promise<void> {
+  await fetch("/api/auth/session", { method: "DELETE" });
+  await signOut(getFirebaseAuth());
+}
+
+/**
+ * Firebase error codes are for us, not for traders. Sign-in failures collapse into a
+ * single message on purpose: distinguishing "no such user" from "wrong password" turns
+ * the form into a way of discovering who has an account here.
+ */
+export function toAuthMessage(error: unknown): string {
+  const code = (error as { code?: string })?.code ?? "";
+  const message = (error as { message?: string })?.message ?? "";
+
+  if (message === "SESSION_FAILED") {
+    return "We signed you in but could not start a secure session. Please try again.";
+  }
+
+  switch (code) {
+    case "auth/invalid-credential":
+    case "auth/invalid-email":
+    case "auth/user-not-found":
+    case "auth/wrong-password":
+      return "That email and password do not match an account.";
+    case "auth/email-already-in-use":
+      return "An account already exists with that email. Try logging in instead.";
+    case "auth/weak-password":
+      return "Choose a password of at least 8 characters.";
+    case "auth/too-many-requests":
+      return "Too many attempts. Wait a moment and try again.";
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "Google sign-in was cancelled.";
+    case "auth/account-exists-with-different-credential":
+      return "An account with that email already exists using a different sign-in method.";
+    case "auth/network-request-failed":
+      return "Network problem. Check your connection and try again.";
+    case "auth/user-disabled":
+      return "This account has been disabled.";
+    case "auth/unauthorized-domain":
+      return "Sign-in is not permitted from this domain.";
+    default:
+      return "Something went wrong signing you in. Please try again.";
+  }
+}

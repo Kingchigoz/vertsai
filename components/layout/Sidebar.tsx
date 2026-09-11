@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 import { Logo } from "@/components/brand/Logo";
+import { SidebarUser } from "@/components/layout/SidebarUser";
 import { APP_NAV, isActiveRoute } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 
@@ -11,7 +12,13 @@ import { cn } from "@/lib/cn";
  * The desktop rail. Deliberately quiet: no counts, no badges, no section groups.
  * Emerald appears exactly once here — on the active item.
  */
-export function Sidebar() {
+export function Sidebar({
+  userName,
+  userEmail,
+}: {
+  userName: string | null;
+  userEmail: string | null;
+}) {
   const pathname = usePathname();
 
   return (
@@ -56,11 +63,7 @@ export function Sidebar() {
         </ul>
       </nav>
 
-      <p className="label text-faint px-7 py-8 leading-[2]">
-        Develop the trader
-        <br />
-        behind the trade.
-      </p>
+      <SidebarUser name={userName} email={userEmail} />
     </aside>
   );
 }

@@ -35,6 +35,14 @@ yarn-error.log*
 # ...except the template, which carries no values and documents what is needed.
 !.env.example
 
+# Firebase Admin service-account keys. These grant full server-side access to the
+# project and must never reach the repository. The key itself lives outside the
+# working tree; these patterns exist so a stray copy can never be staged.
+*firebase-adminsdk*.json
+*service-account*.json
+*service_account*.json
+serviceAccount*.json
+
 # vercel
 .vercel
 

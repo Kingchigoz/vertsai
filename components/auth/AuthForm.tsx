@@ -1,17 +1,78 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
+import { GoogleButton } from "@/components/auth/GoogleButton";
+import {
+  signInWithEmail,
+  signInWithGoogle,
+  signUpWithEmail,
+  toAuthMessage,
+} from "@/lib/auth/client";
+import { safeNext } from "@/lib/auth/safe-next";
 
 /**
- * The real sign-in and sign-up forms — proper labels, autocomplete and input types,
- * so the markup is correct the day authentication is wired up.
+ * Sign-in and sign-up.
  *
- * Submission is intentionally inert. There is no backend yet, and a form that
- * appeared to work would be a lie about the product's state.
+ * The markup, labels, field types and styling are unchanged from the inert version —
+ * this adds behaviour, not a redesign. Google sits above the email form because a
+ * returning trader should reach the one-click path first.
  */
 export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const isSignup = mode === "signup";
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const destination = safeNext(searchParams.get("next"));
+
+  const [pending, setPending] = useState<"email" | "google" | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  function finish() {
+    // replace(), not push(): the auth page should not sit in the back stack.
+    router.replace(destination);
+    router.refresh();
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (pending) return;
+
+    const data = new FormData(event.currentTarget);
+    const email = String(data.get("email") ?? "").trim();
+    const password = String(data.get("password") ?? "");
+    const name = String(data.get("name") ?? "").trim();
+
+    setError(null);
+    setPending("email");
+    try {
+      if (isSignup) {
+        await signUpWithEmail(name, email, password);
+      } else {
+        await signInWithEmail(email, password);
+      }
+      finish();
+    } catch (caught) {
+      setError(toAuthMessage(caught));
+      setPending(null);
+    }
+  }
+
+  async function handleGoogle() {
+    if (pending) return;
+    setError(null);
+    setPending("google");
+    try {
+      await signInWithGoogle();
+      finish();
+    } catch (caught) {
+      setError(toAuthMessage(caught));
+      setPending(null);
+    }
+  }
 
   return (
     <div className="mt-12">
@@ -24,7 +85,17 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           : "Continue developing the trader behind the trade."}
       </p>
 
-      <form className="mt-10 flex flex-col gap-5">
+      <div className="mt-10">
+        <GoogleButton onClick={handleGoogle} disabled={pending !== null} />
+      </div>
+
+      <div className="my-7 flex items-center gap-4" aria-hidden="true">
+        <span className="bg-line h-px flex-1" />
+        <span className="text-faint text-small">or</span>
+        <span className="bg-line h-px flex-1" />
+      </div>
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-5">
         {isSignup ? (
           <Field id="name" label="Name">
             <Input
@@ -33,6 +104,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
               type="text"
               autoComplete="name"
               required
+              disabled={pending !== null}
             />
           </Field>
         ) : null}
@@ -44,6 +116,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             type="email"
             autoComplete="email"
             required
+            disabled={pending !== null}
           />
         </Field>
 
@@ -60,6 +133,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             minLength={isSignup ? 8 : undefined}
             aria-describedby={isSignup ? "password-hint" : undefined}
             required
+            disabled={pending !== null}
           />
         </Field>
 
@@ -67,19 +141,29 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           type="submit"
           variant="primary"
           size="lg"
-          disabled
-          aria-describedby="auth-status"
+          disabled={pending !== null}
           className="mt-2"
         >
-          {isSignup ? "Create account" : "Log in"}
+          {pending === "email"
+            ? isSignup
+              ? "Creating account…"
+              : "Logging in…"
+            : isSignup
+              ? "Create account"
+              : "Log in"}
         </Button>
 
-        <p id="auth-status" className="text-faint text-small text-center">
-          Authentication isn&rsquo;t connected yet.
+        {/* Announced to assistive tech without stealing focus mid-typing. */}
+        <p
+          role="alert"
+          aria-live="polite"
+          className="text-loss text-small min-h-5 text-center"
+        >
+          {error}
         </p>
       </form>
 
-      <p className="text-muted text-small mt-10 text-center">
+      <p className="text-muted text-small mt-8 text-center">
         {isSignup ? "Already have an account? " : "New to Vertsai? "}
         <Link
           href={isSignup ? "/login" : "/signup"}

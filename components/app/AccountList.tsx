@@ -40,7 +40,7 @@ function AccountRow({
   return (
     <li className="border-line border-b last:border-b-0">
       <Link
-        href={`/app/settings/accounts/${account.id}`}
+        href={`/app/accounts/${account.id}`}
         className="group flex items-start gap-4 py-5"
       >
         <span className="min-w-0 flex-1">

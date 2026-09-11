@@ -359,7 +359,7 @@ export function AccountForm({
           {pending ? "Saving…" : submitLabel}
         </Button>
         <Link
-          href="/app/settings/accounts"
+          href="/app/accounts"
           className="text-muted hover:text-text text-small transition-colors duration-150"
         >
           Cancel

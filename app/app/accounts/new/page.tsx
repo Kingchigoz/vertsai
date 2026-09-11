@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AccountForm } from "@/components/app/AccountForm";
-import { createAccountAction } from "@/app/app/settings/accounts/actions";
+import { createAccountAction } from "@/app/app/accounts/actions";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
@@ -11,7 +11,7 @@ export const metadata = { title: "Add account" };
 
 export default async function NewAccountPage() {
   const user = await getSessionUser();
-  if (!user) redirect("/login?next=%2Fapp%2Fsettings%2Faccounts%2Fnew");
+  if (!user) redirect("/login?next=%2Fapp%2Faccounts%2Fnew");
 
   const accounts = await listAccounts(user.uid);
 
@@ -26,7 +26,7 @@ export default async function NewAccountPage() {
       <header className="pt-12 pb-10 lg:pt-14">
         <SectionLabel as="p">
           <Link
-            href="/app/settings/accounts"
+            href="/app/accounts"
             className="hover:text-text transition-colors duration-150"
           >
             Accounts

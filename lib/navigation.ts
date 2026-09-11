@@ -7,6 +7,7 @@ import {
   MessagesSquare,
   Settings,
   Sparkles,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
@@ -41,6 +42,14 @@ export const APP_NAV: NavItem[] = [
     icon: LineChart,
     summary:
       "Manual entry and flexible CSV import, screenshots, setup links, execution quality, post-trade reflection, and missed trades.",
+  },
+  {
+    label: "Accounts",
+    href: "/app/accounts",
+    group: "product",
+    icon: Wallet,
+    summary:
+      "Your cash and prop-firm accounts, the markets they trade, and which evaluation led to which funded account. Every trade belongs to one of them.",
   },
   {
     label: "Playbook",

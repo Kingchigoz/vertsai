@@ -41,7 +41,7 @@ import { parseScope } from "@/lib/trading/scope";
  */
 async function requireUid(): Promise<string> {
   const user = await getSessionUser();
-  if (!user) redirect("/login?next=%2Fapp%2Fsettings%2Faccounts");
+  if (!user) redirect("/login?next=%2Fapp%2Faccounts");
   return user.uid;
 }
 
@@ -115,8 +115,8 @@ export async function createAccountAction(
 
   await createAccount(uid, result.draft, source);
 
-  revalidatePath("/app/settings/accounts");
-  redirect("/app/settings/accounts");
+  revalidatePath("/app/accounts");
+  redirect("/app/accounts");
 }
 
 export async function updateAccountAction(
@@ -146,9 +146,9 @@ export async function updateAccountAction(
 
   await updateAccount(uid, accountId, result.draft, source);
 
-  revalidatePath("/app/settings/accounts");
-  revalidatePath(`/app/settings/accounts/${accountId}`);
-  redirect("/app/settings/accounts");
+  revalidatePath("/app/accounts");
+  revalidatePath(`/app/accounts/${accountId}`);
+  redirect("/app/accounts");
 }
 
 export async function archiveAccountAction(formData: FormData) {
@@ -161,8 +161,8 @@ export async function archiveAccountAction(formData: FormData) {
 
   await setAccountStatus(uid, accountId, next);
 
-  revalidatePath("/app/settings/accounts");
-  revalidatePath(`/app/settings/accounts/${accountId}`);
+  revalidatePath("/app/accounts");
+  revalidatePath(`/app/accounts/${accountId}`);
 }
 
 export async function setScopeAction(formData: FormData) {
@@ -176,5 +176,5 @@ export async function setScopeAction(formData: FormData) {
   }
 
   await setScopePreference(uid, scope);
-  revalidatePath("/app/settings/accounts");
+  revalidatePath("/app/accounts");
 }

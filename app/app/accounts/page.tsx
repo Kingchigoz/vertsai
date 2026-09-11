@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { Plus, Wallet } from "lucide-react";
 
 import { AccountList } from "@/components/app/AccountList";
 import { AccountScopeSelect } from "@/components/app/AccountScopeSelect";
-import { setScopeAction } from "@/app/app/settings/accounts/actions";
+import { setScopeAction } from "@/app/app/accounts/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -16,7 +15,10 @@ import { redirect } from "next/navigation";
 export const metadata = { title: "Accounts" };
 
 /**
- * Settings → Accounts.
+ * Accounts — a first-class section, not a settings page.
+ *
+ * Every trade belongs to an account, so this sits in the rail beside Trades rather than
+ * behind a preferences menu. There is no copy of it under Settings.
  *
  * Ownership is established here, once: the uid comes from the verified session and is
  * the only thing the repository is given. Every account on this page is by construction
@@ -24,7 +26,7 @@ export const metadata = { title: "Accounts" };
  */
 export default async function AccountsPage() {
   const user = await getSessionUser();
-  if (!user) redirect("/login?next=%2Fapp%2Fsettings%2Faccounts");
+  if (!user) redirect("/login?next=%2Fapp%2Faccounts");
 
   const [accounts, storedScope] = await Promise.all([
     listAccounts(user.uid),
@@ -39,15 +41,7 @@ export default async function AccountsPage() {
   return (
     <div className="mx-auto w-full max-w-4xl">
       <header className="pt-12 pb-8 lg:pt-14">
-        <SectionLabel as="p">
-          <Link href="/app/settings" className="hover:text-text transition-colors duration-150">
-            Settings
-          </Link>
-          <span className="text-faint mx-2" aria-hidden="true">
-            ›
-          </span>
-          Accounts
-        </SectionLabel>
+        <SectionLabel as="p">Accounts</SectionLabel>
 
         <div className="mt-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
           <div>
@@ -61,7 +55,7 @@ export default async function AccountsPage() {
             </p>
           </div>
 
-          <ButtonLink href="/app/settings/accounts/new" variant="primary" size="md">
+          <ButtonLink href="/app/accounts/new" variant="primary" size="md">
             <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
             Add account
           </ButtonLink>
@@ -76,7 +70,7 @@ export default async function AccountsPage() {
             title="Start with the account you trade most."
             description="You can add a personal cash account, a prop-firm evaluation, or a funded account. Every trade you record later belongs to one of them, and an evaluation that becomes funded keeps its own separate history."
             action={
-              <ButtonLink href="/app/settings/accounts/new" variant="primary" size="sm">
+              <ButtonLink href="/app/accounts/new" variant="primary" size="sm">
                 Add your first account
               </ButtonLink>
             }

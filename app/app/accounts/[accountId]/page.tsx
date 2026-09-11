@@ -6,7 +6,7 @@ import { CapitalKindBadge } from "@/components/app/CapitalKindBadge";
 import {
   archiveAccountAction,
   updateAccountAction,
-} from "@/app/app/settings/accounts/actions";
+} from "@/app/app/accounts/actions";
 import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
@@ -34,7 +34,7 @@ export default async function AccountPage({
   const { accountId } = await params;
 
   const user = await getSessionUser();
-  if (!user) redirect("/login?next=%2Fapp%2Fsettings%2Faccounts");
+  if (!user) redirect("/login?next=%2Fapp%2Faccounts");
 
   const accounts = await listAccounts(user.uid);
   const account = accounts.find((candidate) => candidate.id === accountId);
@@ -53,7 +53,7 @@ export default async function AccountPage({
       <header className="pt-12 pb-10 lg:pt-14">
         <SectionLabel as="p">
           <Link
-            href="/app/settings/accounts"
+            href="/app/accounts"
             className="hover:text-text transition-colors duration-150"
           >
             Accounts
@@ -115,7 +115,7 @@ export default async function AccountPage({
                     <span className="text-small">{step.name}</span>
                   ) : (
                     <Link
-                      href={`/app/settings/accounts/${step.id}`}
+                      href={`/app/accounts/${step.id}`}
                       className="hover:text-accent text-small transition-colors duration-150"
                     >
                       {step.name}

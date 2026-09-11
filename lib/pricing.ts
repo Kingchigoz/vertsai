@@ -13,7 +13,7 @@ import { PRODUCT_AREAS, areaHref } from "@/lib/product-content";
  */
 export const PRICE = {
   symbol: "$",
-  amount: "5.99",
+  amount: "6.99",
   currency: "USD",
   period: "month",
   /** Rendered as the fine print under the figure. */
@@ -31,7 +31,10 @@ export const TRIAL = {
   /** One string rather than an interpolation, so the button is a single text node. */
   cta: "Start 7 days free",
   start: { day: "Day 0", detail: "Full access, nothing charged." },
-  end: { day: "Day 7", detail: "$5.99 / month begins." },
+  end: {
+    day: "Day 7",
+    detail: `${PRICE.symbol}${PRICE.amount} / ${PRICE.period} begins.`,
+  },
 } as const;
 
 /** Machine-readable, for structured data and the <meta> description. */

@@ -197,6 +197,39 @@ export async function updateAccount(
  * kind — a retired evaluation is still an evaluation, and its history is exactly what a
  * question like "what did my failed evaluations have in common?" is made of.
  */
+/**
+ * Permanently removes one account document.
+ *
+ * Two guarantees, both deliberate:
+ *
+ *   · It does not cascade. Firestore does not delete subcollections with a document, so
+ *     a naive delete would leave orphaned descendants alive but unreachable. Rather than
+ *     recursively deleting — which is how a trader loses a year of trades to one
+ *     click — this asks the document what it owns and refuses if it owns anything.
+ *     Today that is always empty; when trades land beneath an account it becomes the
+ *     thing that stops this function from silently destroying them.
+ *
+ *   · It does not check lineage. That is the caller's job, because the answer depends
+ *     on the trader's other accounts, which this function has deliberately not read.
+ *
+ * The lineage guard lives in checkDeletable() and runs in the action before this is
+ * ever called.
+ */
+export class AccountHasDescendantsError extends Error {}
+
+export async function deleteAccount(uid: string, accountId: string): Promise<void> {
+  const ref = accountsCollection(uid).doc(accountId);
+
+  const subcollections = await ref.listCollections();
+  if (subcollections.length > 0) {
+    throw new AccountHasDescendantsError(
+      `account ${accountId} owns ${subcollections.length} subcollection(s); refusing to delete`,
+    );
+  }
+
+  await ref.delete();
+}
+
 export async function setAccountStatus(
   uid: string,
   accountId: string,

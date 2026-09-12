@@ -10,7 +10,14 @@
  * Phase 2 as an added field on this same spec, which is why the shape is a record
  * rather than a bare string union.
  */
-export const MARKETS = ["stocks", "options", "futures", "forex"] as const;
+export const MARKETS = [
+  "stocks",
+  "options",
+  "futures",
+  "forex",
+  "cfds",
+  "crypto",
+] as const;
 
 export type Market = (typeof MARKETS)[number];
 
@@ -47,7 +54,26 @@ export const MARKET_SPECS: Record<Market, MarketSpec> = {
     quantityUnit: "lots",
     summary: "Currency pairs, traded in lots.",
   },
+  cfds: {
+    id: "cfds",
+    label: "CFDs",
+    quantityUnit: "units",
+    summary: "Contracts for difference on an underlying instrument.",
+  },
+  crypto: {
+    id: "crypto",
+    label: "Crypto",
+    quantityUnit: "units",
+    summary: "Digital assets, often traded in fractional size.",
+  },
 };
+
+/*
+ * A market is an instrument class and nothing more. CFDs and crypto are markets you can
+ * trade inside a cash account, a funded account or an evaluation — they say nothing
+ * about whose money is at risk, which is the sole job of capitalKind. Adding a market
+ * must never add a capital kind.
+ */
 
 export function isMarket(value: unknown): value is Market {
   return typeof value === "string" && (MARKETS as readonly string[]).includes(value);

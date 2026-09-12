@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import {
+  accountsDerivedFrom,
   addToTotals,
   accountsInLineage,
+  checkDeletable,
+  describeDeletionRefusal,
+  sourceAccountOf,
   canCombineFinancially,
   checkLineage,
   deriveCapitalKind,
@@ -15,12 +19,13 @@ import {
   populatedSegments,
   PROP_PHASES,
   resolveLineageId,
+  CAPITAL_KINDS,
   PROP_STARTING_PHASES,
   validateAccountInput,
   type AccountInput,
   type TradingAccount,
 } from "../lib/trading/accounts.ts";
-import { normaliseMarkets } from "../lib/trading/markets.ts";
+import { MARKETS, MARKET_SPECS, normaliseMarkets } from "../lib/trading/markets.ts";
 import {
   addMoney,
   currencyOptions,
@@ -406,7 +411,7 @@ describe("validation", () => {
 describe("markets and money parsing", () => {
   it("drops unknown markets and de-duplicates", () => {
     assert.deepEqual(
-      normaliseMarkets(["forex", "stocks", "stocks", "crypto", 7, null]),
+      normaliseMarkets(["forex", "stocks", "stocks", "bonds", 7, null]),
       ["stocks", "forex"],
     );
   });
@@ -459,6 +464,110 @@ describe("markets and money parsing", () => {
     assert.equal(parseAmountToMinor("1.234"), null);
     assert.equal(parseAmountToMinor("abc"), null);
     assert.equal(parseAmountToMinor(""), null);
+  });
+});
+
+describe("markets", () => {
+  it("supports all six instrument classes", () => {
+    assert.deepEqual(
+      [...MARKETS],
+      ["stocks", "options", "futures", "forex", "cfds", "crypto"],
+    );
+  });
+
+  it("gives every market a label and a quantity unit", () => {
+    for (const market of MARKETS) {
+      assert.ok(MARKET_SPECS[market].label, `${market} has no label`);
+      assert.ok(MARKET_SPECS[market].quantityUnit, `${market} has no quantity unit`);
+    }
+  });
+
+  it("keeps existing accounts valid after the two new markets were added", () => {
+    // Accounts written before cfds and crypto existed only ever stored the original
+    // four, and must still normalise and validate unchanged.
+    assert.deepEqual(normaliseMarkets(["stocks", "options", "futures", "forex"]), [
+      "stocks",
+      "options",
+      "futures",
+      "forex",
+    ]);
+    assert.equal(validateAccountInput(input({ markets: ["stocks"] })).ok, true);
+  });
+
+  it("accepts the new markets on an account", () => {
+    for (const market of ["cfds", "crypto"]) {
+      const result = validateAccountInput(input({ markets: [market] }));
+      assert.equal(result.ok, true, `${market} was rejected`);
+      if (!result.ok) return;
+      assert.deepEqual(result.draft.markets, [market]);
+    }
+  });
+
+  it("does not let a market become a capital kind", () => {
+    // cfds and crypto are instrument classes. capitalKind stays exactly three values.
+    const result = validateAccountInput(
+      input({ markets: ["crypto", "cfds"], phase: "funded_active" }),
+    );
+    assert.equal(result.ok && result.draft.capitalKind, "funded");
+    assert.deepEqual([...CAPITAL_KINDS], ["cash", "funded", "evaluation"]);
+  });
+});
+
+describe("deletion", () => {
+  const evaluation = account({ id: "eval-1", phase: "evaluation_passed" });
+  const funded = account({
+    id: "funded-1",
+    name: "25K Funded #1",
+    phase: "funded_active",
+    capitalKind: "funded",
+    sourceAccountId: "eval-1",
+    lineageId: "eval-1",
+  });
+
+  it("allows deleting an account nothing depends on", () => {
+    assert.deepEqual(
+      checkDeletable({ dependentAccounts: [], ownedRecordCount: 0 }),
+      { ok: true },
+    );
+  });
+
+  it("refuses to delete an evaluation a funded account came from", () => {
+    const check = checkDeletable({
+      dependentAccounts: accountsDerivedFrom([evaluation, funded], "eval-1"),
+      ownedRecordCount: 0,
+    });
+    assert.equal(check.ok, false);
+    if (check.ok) return;
+    assert.equal(check.reason, "lineage-referenced");
+    assert.deepEqual(check.dependents.map((a) => a.id), ["funded-1"]);
+    assert.match(describeDeletionRefusal(check) ?? "", /25K Funded|Funded/);
+  });
+
+  it("refuses when the account still owns records, so trades cannot be orphaned", () => {
+    // ownedRecordCount is zero until trades exist; the guard is already in place.
+    const check = checkDeletable({ dependentAccounts: [], ownedRecordCount: 12 });
+    assert.equal(check.ok, false);
+    if (check.ok) return;
+    assert.equal(check.reason, "has-records");
+    assert.match(describeDeletionRefusal(check) ?? "", /12 records/);
+  });
+
+  it("never cascades — a refusal names what blocks it", () => {
+    const check = checkDeletable({
+      dependentAccounts: [funded],
+      ownedRecordCount: 0,
+    });
+    const message = describeDeletionRefusal(check) ?? "";
+    assert.match(message, /cannot be deleted/);
+    assert.match(message, /archive/i);
+  });
+
+  it("resolves both directions of lineage for the overview", () => {
+    const all = [evaluation, funded];
+    assert.equal(sourceAccountOf(all, funded)?.id, "eval-1");
+    assert.equal(sourceAccountOf(all, evaluation), null);
+    assert.deepEqual(accountsDerivedFrom(all, "eval-1").map((a) => a.id), ["funded-1"]);
+    assert.deepEqual(accountsDerivedFrom(all, "funded-1"), []);
   });
 });
 

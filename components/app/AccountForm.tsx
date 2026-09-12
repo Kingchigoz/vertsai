@@ -42,6 +42,7 @@ export function AccountForm({
   passedEvaluations,
   submitLabel,
   mode,
+  cancelHref = "/app/accounts",
 }: {
   action: (state: AccountFormState, formData: FormData) => Promise<AccountFormState>;
   account?: TradingAccount;
@@ -53,6 +54,8 @@ export function AccountForm({
    * them, because Passed, Failed and Closed are outcomes reached later.
    */
   mode: "create" | "edit";
+  /** Where Cancel returns to — the list when creating, the overview when editing. */
+  cancelHref?: string;
 }) {
   const [state, formAction, pending] = useActionState(action, {
     errors: {},
@@ -359,7 +362,7 @@ export function AccountForm({
           {pending ? "Saving…" : submitLabel}
         </Button>
         <Link
-          href="/app/accounts"
+          href={cancelHref}
           className="text-muted hover:text-text text-small transition-colors duration-150"
         >
           Cancel

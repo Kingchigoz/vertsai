@@ -5,21 +5,27 @@ import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
 import {
+  AccountHasDescendantsError,
   createAccount,
+  deleteAccount,
   getAccount,
   listAccounts,
   setAccountStatus,
   updateAccount,
 } from "@/lib/firestore/accounts";
-import { setScopePreference } from "@/lib/firestore/preferences";
+import { getScopePreference, setScopePreference } from "@/lib/firestore/preferences";
 import {
+  accountsDerivedFrom,
+  checkDeletable,
   checkLineage,
+  describeDeletionRefusal,
   LINEAGE_MESSAGES,
   validateAccountInput,
   type AccountCategory,
+  type AccountDeleteState,
   type AccountFormState,
 } from "@/lib/trading/accounts";
-import { parseScope } from "@/lib/trading/scope";
+import { DEFAULT_SCOPE, parseScope } from "@/lib/trading/scope";
 
 /**
  * Account mutations.
@@ -148,7 +154,8 @@ export async function updateAccountAction(
 
   revalidatePath("/app/accounts");
   revalidatePath(`/app/accounts/${accountId}`);
-  redirect("/app/accounts");
+  revalidatePath(`/app/accounts/${accountId}/edit`);
+  redirect(`/app/accounts/${accountId}`);
 }
 
 export async function archiveAccountAction(formData: FormData) {
@@ -163,6 +170,78 @@ export async function archiveAccountAction(formData: FormData) {
 
   revalidatePath("/app/accounts");
   revalidatePath(`/app/accounts/${accountId}`);
+  revalidatePath(`/app/accounts/${accountId}/edit`);
+}
+
+/**
+ * Permanently deletes an account.
+ *
+ * Four gates, in order, before anything is removed:
+ *
+ *   1. The account must be the caller's own — it is looked up in their own collection,
+ *      so a foreign id simply is not found.
+ *   2. The typed confirmation must match the account name exactly. A single button is
+ *      not a decision; retyping the name is.
+ *   3. checkDeletable() must pass. A passed evaluation that funded accounts point back
+ *      to cannot be deleted, because that would leave their sourceAccountId resolving
+ *      to nothing and quietly erase the record of how the trader got funded.
+ *   4. The repository refuses if the document owns any subcollection. That is inert
+ *      today and becomes the guard that stops this deleting a year of trades once
+ *      trades exist.
+ *
+ * Nothing cascades at any point. A deletion that would take other records with it is
+ * refused, never widened.
+ */
+export async function deleteAccountAction(
+  _previous: AccountDeleteState,
+  formData: FormData,
+): Promise<AccountDeleteState> {
+  const uid = await requireUid();
+
+  const accountId = String(formData.get("accountId") ?? "");
+  const confirmName = String(formData.get("confirmName") ?? "").trim();
+
+  const accounts = await listAccounts(uid);
+  const account = accounts.find((candidate) => candidate.id === accountId);
+
+  if (!account) return { message: "That account no longer exists." };
+
+  if (confirmName !== account.name.trim()) {
+    return {
+      message: "The name did not match. Type the account name exactly to confirm.",
+    };
+  }
+
+  const check = checkDeletable({
+    dependentAccounts: accountsDerivedFrom(accounts, account.id),
+    // Trades do not exist yet. When they do, this becomes their count and the guard
+    // starts refusing on its own — the call site does not need to change.
+    ownedRecordCount: 0,
+  });
+
+  if (!check.ok) return { message: describeDeletionRefusal(check) };
+
+  try {
+    await deleteAccount(uid, account.id);
+  } catch (error) {
+    if (error instanceof AccountHasDescendantsError) {
+      console.error(`[accounts] ${error.message}`);
+      return {
+        message:
+          "This account still holds records and cannot be deleted. Archive it instead.",
+      };
+    }
+    throw error;
+  }
+
+  // A scope pointing at the deleted account would resolve to nothing on every page.
+  const scope = await getScopePreference(uid);
+  if (scope.kind === "account" && scope.accountId === account.id) {
+    await setScopePreference(uid, DEFAULT_SCOPE);
+  }
+
+  revalidatePath("/app/accounts");
+  redirect("/app/accounts");
 }
 
 export async function setScopeAction(formData: FormData) {

@@ -321,6 +321,90 @@ export function accountsInLineage(
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
+/* ─────────────────────────────────────────────────────────── deletion ───── */
+
+/**
+ * Everything that must be examined before an account can be removed.
+ *
+ * It is a struct rather than two arguments so later phases can add a field — a trade
+ * count, an import history, an attachment count — without touching a single call site.
+ * The check below is written to refuse on any populated dependency, so a new field is
+ * protective by default: forgetting to handle it blocks a deletion rather than
+ * silently orphaning records.
+ */
+export interface DeletionDependencies {
+  /** Accounts naming this one through sourceAccountId. */
+  dependentAccounts: readonly TradingAccount[];
+  /**
+   * Records stored beneath the account. Zero in Phase 1 because trades do not exist
+   * yet; the field is here so the guard is already in place when they do.
+   */
+  ownedRecordCount: number;
+}
+
+export type DeletionCheck =
+  | { ok: true }
+  | { ok: false; reason: "lineage-referenced"; dependents: readonly TradingAccount[] }
+  | { ok: false; reason: "has-records"; count: number };
+
+/**
+ * Whether an account may be permanently deleted.
+ *
+ * Deleting a passed evaluation that funded accounts point back to would leave those
+ * accounts holding a sourceAccountId that resolves to nothing — the lineage would not
+ * break loudly, it would quietly stop existing, and the trader would lose the record of
+ * how they got funded. That is refused, with the blocking accounts named so the refusal
+ * is actionable rather than mysterious.
+ *
+ * Nothing here cascades. A deletion that would take other records with it is refused,
+ * never widened.
+ */
+export function checkDeletable(deps: DeletionDependencies): DeletionCheck {
+  if (deps.dependentAccounts.length > 0) {
+    return {
+      ok: false,
+      reason: "lineage-referenced",
+      dependents: deps.dependentAccounts,
+    };
+  }
+
+  if (deps.ownedRecordCount > 0) {
+    return { ok: false, reason: "has-records", count: deps.ownedRecordCount };
+  }
+
+  return { ok: true };
+}
+
+export function describeDeletionRefusal(check: DeletionCheck): string | null {
+  if (check.ok) return null;
+
+  if (check.reason === "lineage-referenced") {
+    const names = check.dependents.map((a) => a.name).join(", ");
+    return `This account cannot be deleted because ${check.dependents.length === 1 ? "an account was" : "accounts were"} created from it: ${names}. Delete ${check.dependents.length === 1 ? "it" : "those"} first, or archive this account instead to keep the history.`;
+  }
+
+  return `This account cannot be deleted because it still holds ${check.count} record${check.count === 1 ? "" : "s"}. Archive it instead to keep the history.`;
+}
+
+/** Accounts that name this one as the evaluation they came from. */
+export function accountsDerivedFrom(
+  accounts: readonly TradingAccount[],
+  accountId: string,
+): TradingAccount[] {
+  return accounts
+    .filter((account) => account.sourceAccountId === accountId)
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/** The evaluation this account came from, if it declares one. */
+export function sourceAccountOf(
+  accounts: readonly TradingAccount[],
+  account: TradingAccount,
+): TradingAccount | null {
+  if (!account.sourceAccountId) return null;
+  return accounts.find((a) => a.id === account.sourceAccountId) ?? null;
+}
+
 /* ────────────────────────────────────────────────────────── validation ───── */
 
 export interface AccountInput {
@@ -362,6 +446,11 @@ export type FieldErrors = Partial<Record<keyof AccountInput, string>>;
  */
 export interface AccountFormState {
   errors: FieldErrors;
+  message: string | null;
+}
+
+/** What the delete form gets back when a deletion is refused. */
+export interface AccountDeleteState {
   message: string | null;
 }
 

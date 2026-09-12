@@ -5,16 +5,20 @@ import {
   LineChart,
   MessagesSquare,
   Sparkles,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
 
 /**
- * Content for the whole Product section — the hub, three group pages and six area
- * pages all render from here, which is what stops nine pages from drifting apart.
+ * Content for the whole Product section — the hub, three group pages and every area
+ * page render from here, and so does the navigation dropdown. Adding an area is one
+ * entry in this file; there is no second list anywhere to keep in step.
  *
  * Nothing here describes a feature Vertsai has not defined. The narrative copy is
  * the copy that was previously stacked on /product; the `willDo` lists come from the
- * product roadmap and are written in future tense, because they are planned, not built.
+ * product roadmap and are written in future tense, because most of them are planned
+ * rather than built. Accounts is the exception — it exists, so it describes itself in
+ * the present through `willDoHeading` rather than claiming a future it is already in.
  */
 
 export type GroupSlug = "trading" | "intelligence" | "growth";
@@ -36,8 +40,27 @@ export interface ProductArea {
   body: string[];
   willDo: string[];
   slot: string;
+  /** Overrides the reason the screenshot slot is empty. See ScreenshotSlot. */
+  slotStatus?: string;
   /** Hero image for the area page. */
   image: string;
+  /**
+   * Which hero panel the artwork sits in.
+   *
+   * Six of the seven sources are square and need the tall panel — in the standard one
+   * object-cover removed close to half their height. The Accounts artwork is 16:9, and
+   * in a tall panel the same crop would take the outer two account slabs off the sides,
+   * which are the whole subject. Defaults to the square case.
+   */
+  imageSize?: "standard" | "tall";
+  /**
+   * Heading above the capability list.
+   *
+   * Future tense by default, because most of the product is described ahead of being
+   * built. An area that actually exists says so instead — and says it here, rather than
+   * through a built/planned flag that every area would then have to carry.
+   */
+  willDoHeading?: string;
 }
 
 export interface ProductGroup {
@@ -102,6 +125,36 @@ export const PRODUCT_AREAS: ProductArea[] = [
       "A missed-trade journal for setups you qualified but did not take.",
     ],
     slot: "Trades",
+  },
+  {
+    slug: "accounts",
+    image: "/brand/product/accounts.png",
+    // 16:9, unlike the six square sources. See imageSize on the interface above.
+    imageSize: "standard",
+    willDoHeading: "What it does",
+    segment: "accounts",
+    label: "Accounts",
+    group: "trading",
+    icon: Wallet,
+    summary: "Keep every trading account separate.",
+    title: "Different accounts are",
+    accent: "different money.",
+    lead: "A prop-firm evaluation, a funded account and your own capital are not the same thing. Vertsai keeps them apart, so when you look at how you are doing you are looking at one kind of money at a time.",
+    statement: "Different accounts represent different money.",
+    body: [
+      "Cash, evaluation and funded accounts each keep their own history. Every trade belongs to exactly one of them, and nothing is blended across them.",
+      "That is what makes a performance figure worth reading. Profit made passing an evaluation is not earnings, and a product that adds the two together hands you a number you cannot act on.",
+    ],
+    willDo: [
+      "Cash, evaluation and funded accounts, side by side.",
+      "Every trade filed to the account it was actually taken in.",
+      "Performance read one kind of capital at a time, never blended.",
+      "An evaluation and the funded account it led to, kept as separate histories.",
+      "The markets, currency and trading day each account runs on.",
+      "Accounts retired when you are finished with them, without losing what they hold.",
+    ],
+    slot: "Accounts",
+    slotStatus: "Screenshot to come",
   },
   {
     slug: "playbook",
@@ -244,4 +297,20 @@ export function getGroup(slug: GroupSlug) {
 
 export function areasInGroup(slug: GroupSlug) {
   return PRODUCT_AREAS.filter((area) => area.group === slug);
+}
+
+/**
+ * How many columns a group's cards sit in.
+ *
+ * Two areas read as a pair and always have. Three in a two-column grid leaves the last
+ * card stranded at half the width of the row above it, so at desktop a group of three
+ * gets a row of three instead.
+ *
+ * This decides the container only. The card itself — its type, spacing, border and
+ * hover — is identical at every group size and every breakpoint.
+ */
+export function areaGridColumns(slug: GroupSlug): string {
+  return areasInGroup(slug).length > 2
+    ? "sm:grid-cols-2 lg:grid-cols-3"
+    : "sm:grid-cols-2";
 }

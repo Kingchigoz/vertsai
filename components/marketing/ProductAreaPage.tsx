@@ -56,7 +56,7 @@ export function ProductAreaPage({ slug }: { slug: string }) {
           title={area.title}
           accent={area.accent}
           lead={area.lead}
-          media={<HeroImage src={area.image} size="tall" />}
+          media={<HeroImage src={area.image} size={area.imageSize ?? "tall"} />}
         />
 
         {/* ------------------------------------------------------------ narrative */}
@@ -72,7 +72,7 @@ export function ProductAreaPage({ slug }: { slug: string }) {
           </div>
 
           <div className="mt-14">
-            <ScreenshotSlot caption={area.slot} />
+            <ScreenshotSlot caption={area.slot} status={area.slotStatus} />
           </div>
         </section>
 
@@ -80,7 +80,7 @@ export function ProductAreaPage({ slug }: { slug: string }) {
         <section className="border-line grid gap-8 border-t py-16 lg:grid-cols-12 lg:gap-16 lg:py-24">
           <div className="lg:col-span-3">
             <SectionLabel as="h2" className="lg:sticky lg:top-32 block">
-              What it will do
+              {area.willDoHeading ?? "What it will do"}
             </SectionLabel>
           </div>
 

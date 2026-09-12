@@ -5,11 +5,20 @@ import { ArrowUpRight } from "lucide-react";
 import { PRODUCT_AREAS, areaHref, type ProductArea } from "@/lib/product-content";
 
 /**
- * All six product areas in three rows, as one composed object rather than six equal
- * cards. Unequal cells are what make a grid look designed instead of generated, and
- * the sizes are not arbitrary: Trades is the widest because everything else in the
- * product reads from it, and Trading Memory runs the full width because it is the one
- * area that spans your whole history.
+ * The homepage's product composition: seven cells in three rows, as one composed object
+ * rather than seven equal cards.
+ *
+ * Deliberately a chosen subset, not every area in the registry. LAYOUT decides what
+ * appears and at what size, so a new product area joins this composition only when
+ * somebody has decided where it goes and what it displaces — adding one to the registry
+ * does not silently break the grid.
+ *
+ * Unequal cells are what make a grid look designed instead of generated, and the sizes
+ * are not arbitrary. Trades is the widest and the tallest because everything else in
+ * the product reads from it. Accounts sits immediately beside it in the same row, at
+ * the same height, because a trade is meaningless until you know whose money took it —
+ * that is a position, not a leftover slot. Trading Memory keeps the broad closing cell
+ * because it is the one area that spans your whole history.
  *
  * Photography carries this section — it is the only place on the page where the
  * product is shown rather than argued.
@@ -19,20 +28,36 @@ interface Layout {
   span: string;
   /** Rendered width at each breakpoint, so the browser never fetches a 4x image. */
   sizes: string;
+  /**
+   * Where the crop holds, when object-center would not.
+   *
+   * Six of the seven sources are square and sit centred in any cell. The Accounts
+   * artwork is 16:9 and its subject — the three account slabs — sits right of centre,
+   * so a centred crop shaves the outermost one. Biasing right keeps all three intact
+   * at every breakpoint and spends the loss on empty sky instead.
+   */
+  position?: string;
 }
 
 /*
- * The tablet composition mirrors the desktop one at half the columns — wide, a pair, a
- * pair, wide — so the rhythm survives the breakpoint instead of collapsing into six
- * identical stacked cards.
+ * Desktop reads as wide-left, a run of three, then wide-right: the composition opens
+ * and closes on a broad cell with an even rhythm between them.
+ *
+ * The tablet composition keeps the same idea at half the columns — wide, wide, a pair,
+ * a pair, wide — so nothing is left as a half-width orphan at the end of a row.
  */
 const LAYOUT: Record<string, Layout> = {
   trades: {
     span: "sm:col-span-2 lg:col-span-4 lg:h-[21rem]",
     sizes: "(min-width: 1024px) 64vw, 100vw",
   },
+  accounts: {
+    span: "sm:col-span-2 lg:col-span-2 lg:h-[21rem]",
+    sizes: "(min-width: 1024px) 33vw, 100vw",
+    position: "object-[72%_center]",
+  },
   playbook: {
-    span: "lg:col-span-2 lg:h-[21rem]",
+    span: "lg:col-span-2 lg:h-[18rem]",
     sizes: "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
   },
   insights: {
@@ -44,12 +69,12 @@ const LAYOUT: Record<string, Layout> = {
     sizes: "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
   },
   development: {
-    span: "lg:col-span-2 lg:h-[18rem]",
+    span: "lg:col-span-2 lg:h-[15rem]",
     sizes: "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw",
   },
   "trading-memory": {
-    span: "sm:col-span-2 lg:col-span-6 lg:h-[15rem]",
-    sizes: "(min-width: 1024px) 92vw, 100vw",
+    span: "sm:col-span-2 lg:col-span-4 lg:h-[15rem]",
+    sizes: "(min-width: 1024px) 62vw, 100vw",
   },
 };
 
@@ -66,7 +91,7 @@ function Cell({ area }: { area: ProductArea }) {
         alt=""
         fill
         sizes={LAYOUT[area.slug].sizes}
-        className="ease-out-soft object-cover object-center transition-transform duration-700 group-hover:scale-[1.05]"
+        className={`ease-out-soft object-cover transition-transform duration-700 group-hover:scale-[1.05] ${LAYOUT[area.slug].position ?? "object-center"}`}
       />
 
       {/* Legibility for the caption, and a seat for the image inside the page. */}

@@ -4,11 +4,13 @@ import { PageHero } from "@/components/marketing/PageHero";
 import { ProductAreaCard } from "@/components/marketing/ProductAreaCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import {
+  areaGridColumns,
   areaHref,
   areasInGroup,
   getGroup,
   type GroupSlug,
 } from "@/lib/product-content";
+import { cn } from "@/lib/cn";
 
 /** A group overview: what this part of Vertsai is for, then its areas. */
 export function ProductGroupPage({ slug }: { slug: GroupSlug }) {
@@ -44,7 +46,7 @@ export function ProductGroupPage({ slug }: { slug: GroupSlug }) {
             In {group.label}
           </SectionLabel>
 
-          <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          <div className={cn("mt-10 grid gap-4", areaGridColumns(slug))}>
             {areas.map((area) => (
               <ProductAreaCard key={area.slug} area={area} />
             ))}

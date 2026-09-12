@@ -17,8 +17,8 @@ const CLOSE_DELAY_MS = 120;
  *
  * "Product" is a real link — clicking it goes to /product. The chevron beside it is
  * a separate button that opens the panel, so pointer users get hover and keyboard
- * users get a control they can actually reach. Hover alone would make the six
- * product links unreachable without a mouse.
+ * users get a control they can actually reach. Hover alone would make every product
+ * link unreachable without a mouse.
  */
 export function ProductMenu({ className }: { className?: string }) {
   const pathname = usePathname();
@@ -76,8 +76,8 @@ export function ProductMenu({ className }: { className?: string }) {
     >
       {/*
        * The whole item is the toggle — clicking "Product" opens the menu rather than
-       * navigating, because the six destinations inside are more useful than the
-       * overview. /product stays reachable from the link at the foot of the panel.
+       * navigating, because the destinations inside are more useful than the overview.
+       * /product stays reachable from the link at the foot of the panel.
        */}
       <button
         ref={triggerRef}

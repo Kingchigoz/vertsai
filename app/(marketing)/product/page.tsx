@@ -7,7 +7,13 @@ import { PageHero } from "@/components/marketing/PageHero";
 import { ProductHeroMark } from "@/components/marketing/ProductHeroMark";
 import { ProductAreaCard } from "@/components/marketing/ProductAreaCard";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { PRODUCT_AREAS, PRODUCT_GROUPS, areasInGroup } from "@/lib/product-content";
+import {
+  PRODUCT_AREAS,
+  PRODUCT_GROUPS,
+  areaGridColumns,
+  areasInGroup,
+} from "@/lib/product-content";
+import { cn } from "@/lib/cn";
 
 export const metadata = {
   title: "Product",
@@ -65,13 +71,13 @@ export default function ProductPage() {
           </ol>
         </section>
 
-        {/* --------------------------------------------------------- the six areas */}
+        {/* ------------------------------------------------------------ the areas */}
         <section className="border-line border-t py-16 lg:py-24">
           <SectionLabel as="h2" className="block">
             The product
           </SectionLabel>
           <p className="text-title mt-8 max-w-2xl">
-            Six parts, in the order a trader meets them.
+            Seven parts, in the order a trader meets them.
           </p>
 
           <div className="mt-14 space-y-12">
@@ -80,7 +86,7 @@ export default function ProductPage() {
                 <SectionLabel tone="faint" className="block">
                   {group.label}
                 </SectionLabel>
-                <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className={cn("mt-5 grid gap-4", areaGridColumns(group.slug))}>
                   {areasInGroup(group.slug).map((area) => (
                     <ProductAreaCard key={area.slug} area={area} />
                   ))}

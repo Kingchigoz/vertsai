@@ -166,7 +166,7 @@ export default function HomePage() {
             <div>
               <SectionLabel as="h2">The product</SectionLabel>
               <p className="mt-5 max-w-2xl text-[clamp(1.25rem,1.9vw,1.625rem)] leading-[1.2] font-medium tracking-[-0.02em]">
-                Six parts, in the order a trader meets them.
+                Seven parts, in the order a trader meets them.
               </p>
             </div>
 

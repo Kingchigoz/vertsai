@@ -18,12 +18,18 @@ const NAV = [
  * Footer link columns. Product entries point at the individual area pages rather
  * than the hub — a footer is where someone goes when they already know what they
  * are looking for.
+ *
+ * Written out rather than derived from lib/product-content.ts, because the order here
+ * is editorial and differs from the registry's: a footer column is read top to bottom
+ * by someone hunting for a word, not walked in the order a trader meets the product.
+ * The cost is that a new area has to be added here too.
  */
 const FOOTER_COLUMNS = [
   {
     heading: "Product",
     links: [
       { label: "Trades", href: "/product/trading/trades" },
+      { label: "Accounts", href: "/product/trading/accounts" },
       { label: "Playbook", href: "/product/trading/playbook" },
       { label: "Insights", href: "/product/intelligence/insights" },
       { label: "Development", href: "/product/growth/development" },

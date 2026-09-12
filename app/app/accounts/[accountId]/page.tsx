@@ -8,6 +8,7 @@ import {
   LineChart,
   ListTree,
   Plus,
+  Target,
 } from "lucide-react";
 
 import { CapitalKindBadge, PhaseBadge } from "@/components/app/CapitalKindBadge";
@@ -27,6 +28,8 @@ import {
 } from "@/lib/trading/accounts";
 import { MARKET_SPECS } from "@/lib/trading/markets";
 import { formatMoney } from "@/lib/trading/money";
+import { DRAWDOWN_LABELS, hasAnyRule } from "@/lib/trading/evaluation-rules";
+import { formatDayBoundary } from "@/lib/trading/timezone";
 
 export const metadata = { title: "Account" };
 
@@ -123,8 +126,43 @@ export default async function AccountOverviewPage({
       : []),
     { term: "Markets", value: markets },
     { term: "Currency", value: account.currency },
+    { term: "Timezone", value: account.timezone },
+    { term: "Day starts", value: formatDayBoundary(account.dayBoundaryMinutes) },
     { term: "Status", value: account.status === "archived" ? "Archived" : "Active" },
   ];
+
+  /*
+   * Rules are configuration, not progress. Nothing here is measured against trades —
+   * there are none — so the panel states the targets and says plainly that tracking
+   * arrives with trades, rather than implying a calculation that does not exist.
+   */
+  const ruleRows: { term: string; value: string }[] = [];
+  if (account.rules) {
+    const amount = (term: string, minor: number | null) => {
+      if (minor == null) return;
+      ruleRows.push({
+        term,
+        value: formatMoney({ minor, currency: account.currency }),
+      });
+    };
+
+    amount("Profit target", account.rules.profitTargetMinor);
+    amount("Maximum loss", account.rules.maxLossMinor);
+    amount("Daily loss limit", account.rules.dailyLossLimitMinor);
+
+    if (account.rules.minTradingDays != null) {
+      ruleRows.push({
+        term: "Minimum trading days",
+        value: String(account.rules.minTradingDays),
+      });
+    }
+    if (account.rules.drawdownType) {
+      ruleRows.push({
+        term: "Drawdown",
+        value: DRAWDOWN_LABELS[account.rules.drawdownType],
+      });
+    }
+  }
 
   return (
     <div className="mx-auto w-full max-w-[1200px] pb-4">
@@ -270,6 +308,26 @@ export default async function AccountOverviewPage({
               <p className="text-faint mt-6 text-small">
                 Separate accounts with separate histories. Nothing was moved between
                 them.
+              </p>
+            </DashPanel>
+          ) : null}
+
+          {hasAnyRule(account.rules) ? (
+            <DashPanel icon={Target} title="Evaluation rules">
+              <dl className="divide-line divide-y">
+                {ruleRows.map((row) => (
+                  <div
+                    key={row.term}
+                    className="flex items-baseline justify-between gap-4 py-3 first:pt-0"
+                  >
+                    <dt className="text-faint shrink-0 text-small">{row.term}</dt>
+                    <dd className="text-right text-small">{row.value}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="text-faint mt-5 text-small">
+                Progress against these appears once trades are recorded. Vertsai will
+                flag a target or a breach; you confirm the outcome with your firm.
               </p>
             </DashPanel>
           ) : null}

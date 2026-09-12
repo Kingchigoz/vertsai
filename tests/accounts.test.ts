@@ -32,6 +32,7 @@ import {
 import { MARKETS, MARKET_SPECS, normaliseMarkets } from "../lib/trading/markets.ts";
 import {
   addMoney,
+  currencyExponent,
   currencyOptions,
   isCurrency,
   parseAmountToMinor,
@@ -60,6 +61,10 @@ function account(overrides: Partial<TradingAccount> = {}): TradingAccount {
     phase: "evaluation_active",
     lineageId: "acc-1",
     sourceAccountId: null,
+    timezone: "America/New_York",
+    dayBoundaryMinutes: 0,
+    rules: null,
+    externalIds: [],
     createdAt: "2026-01-01T00:00:00.000Z",
     updatedAt: "2026-01-01T00:00:00.000Z",
   };
@@ -461,13 +466,33 @@ describe("markets and money parsing", () => {
     );
   });
 
-  it("parses amounts into integer minor units", () => {
-    assert.equal(parseAmountToMinor("25000"), 2_500_000);
-    assert.equal(parseAmountToMinor("25,000.50"), 2_500_050);
-    assert.equal(parseAmountToMinor("-12.3"), -1_230);
-    assert.equal(parseAmountToMinor("1.234"), null);
-    assert.equal(parseAmountToMinor("abc"), null);
-    assert.equal(parseAmountToMinor(""), null);
+  it("parses amounts into integer minor units, per currency", () => {
+    assert.equal(parseAmountToMinor("25000", "USD"), 2_500_000);
+    assert.equal(parseAmountToMinor("25,000.50", "USD"), 2_500_050);
+    assert.equal(parseAmountToMinor("-12.3", "USD"), -1_230);
+    assert.equal(parseAmountToMinor("abc", "USD"), null);
+    assert.equal(parseAmountToMinor("", "USD"), null);
+  });
+
+  it("knows each currency's minor-unit exponent", () => {
+    assert.equal(currencyExponent("USD"), 2);
+    assert.equal(currencyExponent("CAD"), 2);
+    assert.equal(currencyExponent("JPY"), 0);
+    assert.equal(currencyExponent("KWD"), 3);
+  });
+
+  it("reads the same text as different amounts in different currencies", () => {
+    // 1250 minor units is $12.50, ¥1,250 and KD1.250 — the integer alone means nothing
+    // without its currency, which is why they always travel together.
+    assert.equal(parseAmountToMinor("12.50", "USD"), 1250);
+    assert.equal(parseAmountToMinor("1250", "JPY"), 1250);
+    assert.equal(parseAmountToMinor("1.250", "KWD"), 1250);
+  });
+
+  it("refuses more decimals than the currency has", () => {
+    assert.equal(parseAmountToMinor("10.005", "USD"), null, "USD has 2 decimals");
+    assert.equal(parseAmountToMinor("12.5", "JPY"), null, "JPY has none");
+    assert.equal(parseAmountToMinor("1.2345", "KWD"), null, "KWD has 3");
   });
 });
 

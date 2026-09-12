@@ -19,7 +19,31 @@ import {
   type TradingAccount,
 } from "@/lib/trading/accounts";
 import { MARKETS, MARKET_SPECS } from "@/lib/trading/markets";
-import { currencyOptions, DEFAULT_CURRENCY } from "@/lib/trading/money";
+import {
+  currencyExponent,
+  currencyOptions,
+  DEFAULT_CURRENCY,
+  minorToString,
+  retargetAmountText,
+} from "@/lib/trading/money";
+import {
+  DRAWDOWN_TYPES,
+  DRAWDOWN_LABELS,
+  type EvaluationRules,
+} from "@/lib/trading/evaluation-rules";
+import {
+  DEFAULT_TIMEZONE,
+  formatDayBoundary,
+  timezoneOptions,
+} from "@/lib/trading/timezone";
+import { COMMON_PROVIDERS, slugifyProvider, type ExternalAccountId } from "@/lib/trading/external-ids";
+import {
+  allowedPhasesFrom,
+  FROZEN_FIELD_REASONS,
+  hasTrades,
+  UNUSED,
+  type AccountUsage,
+} from "@/lib/trading/account-lifecycle";
 import { cn } from "@/lib/cn";
 
 /**
@@ -37,6 +61,16 @@ import { cn } from "@/lib/cn";
  * Validation is duplicated nowhere: the server is the only authority, and the errors it
  * returns are rendered against the fields they belong to.
  */
+const AMOUNT_FIELDS = [
+  "accountSize",
+  "startingBalance",
+  "profitTarget",
+  "maxLoss",
+  "dailyLossLimit",
+] as const;
+
+type AmountField = (typeof AMOUNT_FIELDS)[number];
+
 export function AccountForm({
   action,
   account,
@@ -44,6 +78,7 @@ export function AccountForm({
   submitLabel,
   mode,
   seed,
+  usage = UNUSED,
   cancelHref = "/app/accounts",
 }: {
   action: (state: AccountFormState, formData: FormData) => Promise<AccountFormState>;
@@ -63,6 +98,12 @@ export function AccountForm({
    * submit, against the caller's own accounts.
    */
   seed?: FundedAccountSeed | null;
+  /**
+   * What the account has been used for. Once it owns a trade, the fields that decide how
+   * its history is interpreted stop being editable — changing them would not update the
+   * past, it would silently reinterpret it.
+   */
+  usage?: AccountUsage;
   /** Where Cancel returns to — the list when creating, the overview when editing. */
   cancelHref?: string;
 }) {
@@ -114,6 +155,86 @@ export function AccountForm({
    * pair, which belongs to the trade, not to the account it was booked in.
    */
   const currencies = currencyOptions();
+  const zones = timezoneOptions();
+
+  /* Frozen only once trades exist; before that an account can simply be corrected. */
+  const frozen = hasTrades(usage);
+
+  /*
+   * Editing offers only the phases within the same capital kind. An evaluation becomes a
+   * funded account by creating one, not by changing a dropdown, so the illegal option is
+   * never presented rather than being presented and refused.
+   */
+  const editablePhases =
+    mode === "edit" && account?.phase ? allowedPhasesFrom(account.phase) : phaseOptions;
+
+  const [externalIds, setExternalIds] = useState<ExternalAccountId[]>(
+    account?.externalIds?.length ? account.externalIds : [],
+  );
+
+  const isEvaluation = category === "prop" && phase.startsWith("evaluation_");
+  const rules: EvaluationRules | null = account?.rules ?? null;
+  /* Currency-aware: 1250 is 12.50 in USD, 1250 in JPY and 1.250 in KWD. */
+  const major = (minor: number | null | undefined, code: string) =>
+    minor == null ? "" : minorToString(minor, code);
+
+  /*
+   * Currency is controlled, because every monetary field on this form means something
+   * different depending on it. An uncontrolled select would leave "25000.00" on screen
+   * after switching to JPY — a currency with no cents — which is misleading even though
+   * submission would eventually reject it.
+   */
+  const [currency, setCurrency] = useState(initial.currency);
+
+  /*
+   * The monetary fields are controlled for the same reason: changing the currency has to
+   * be able to inspect what was typed and decide honestly what happens to it.
+   */
+  const [amounts, setAmounts] = useState<Record<AmountField, string>>({
+    accountSize: major(initial.accountSizeMinor, initial.currency),
+    startingBalance: major(initial.startingBalanceMinor, initial.currency),
+    profitTarget: major(account?.rules?.profitTargetMinor, initial.currency),
+    maxLoss: major(account?.rules?.maxLossMinor, initial.currency),
+    dailyLossLimit: major(account?.rules?.dailyLossLimitMinor, initial.currency),
+  });
+
+  /** Fields whose typed value cannot be represented in the currently selected currency. */
+  const [unrepresentable, setUnrepresentable] = useState<AmountField[]>([]);
+
+  const setAmount = (field: AmountField, value: string) => {
+    setAmounts((current) => ({ ...current, [field]: value }));
+    setUnrepresentable((current) => current.filter((f) => f !== field));
+  };
+
+  /**
+   * Changing the currency never changes what an amount is worth.
+   *
+   * Each typed value is either rewritten in the new currency's terms when it survives
+   * exactly — "25000.00" in USD becomes "25000" in JPY — or left untouched and flagged
+   * when it does not. Rounding 25000.50 to 25000 or 25001 would change the trader's
+   * money without telling them, so the form refuses to and asks instead.
+   */
+  const changeCurrency = (next: string) => {
+    setCurrency(next);
+
+    const rewritten: Record<string, string> = {};
+    const flagged: AmountField[] = [];
+
+    for (const field of AMOUNT_FIELDS) {
+      const result = retargetAmountText(amounts[field], next);
+      if (result.kind === "rescaled") rewritten[field] = result.text;
+      else if (result.kind === "needs-attention") flagged.push(field);
+    }
+
+    setAmounts((current) => ({ ...current, ...rewritten }));
+    setUnrepresentable(flagged);
+  };
+
+  const exponent = currencyExponent(currency);
+  const amountHint = (field: AmountField, fallback?: string) =>
+    unrepresentable.includes(field)
+      ? `${currency} has ${exponent === 0 ? "no decimal places" : `${exponent} decimal places`}, so this amount cannot be stored exactly. Edit it before saving.`
+      : fallback;
 
   return (
     <form action={formAction} className="max-w-2xl">
@@ -163,6 +284,7 @@ export function AccountForm({
                 name="category"
                 value={value}
                 checked={category === value}
+                disabled={frozen}
                 onChange={() => setCategory(value)}
                 className="sr-only"
               />
@@ -230,16 +352,18 @@ export function AccountForm({
 
         {category === "prop" ? (
           <>
-            <Field id="accountSize" label="Account size" hint={state.errors.accountSize}>
+            <Field
+              id="accountSize"
+              label="Account size"
+              hint={amountHint("accountSize", state.errors.accountSize)}
+            >
               <Input
                 id="accountSize"
                 name="accountSize"
                 inputMode="decimal"
-                defaultValue={
-                  initial.accountSizeMinor != null
-                    ? String(initial.accountSizeMinor / 100)
-                    : ""
-                }
+                value={amounts.accountSize}
+                onChange={(event) => setAmount("accountSize", event.target.value)}
+                aria-invalid={unrepresentable.includes("accountSize") ? true : undefined}
                 placeholder="25000"
               />
             </Field>
@@ -269,7 +393,7 @@ export function AccountForm({
                 <option value="" disabled>
                   Choose a phase…
                 </option>
-                {phaseOptions.map((value) => (
+                {editablePhases.map((value) => (
                   <option key={value} value={value}>
                     {PROP_PHASE_LABELS[value]}
                   </option>
@@ -277,32 +401,38 @@ export function AccountForm({
               </select>
             </Field>
           </>
-        ) : (
-          <Field
+        ) : null}
+
+        <Field
+          id="startingBalance"
+          label="Starting balance (optional)"
+          hint={amountHint(
+            "startingBalance",
+            state.errors.startingBalance ??
+              (category === "prop"
+                ? "The balance drawdown is measured from, if it differs from the account size."
+                : undefined),
+          )}
+        >
+          <Input
             id="startingBalance"
-            label="Starting balance (optional)"
-            hint={state.errors.startingBalance}
-          >
-            <Input
-              id="startingBalance"
-              name="startingBalance"
-              inputMode="decimal"
-              defaultValue={
-                initial.startingBalanceMinor != null
-                  ? String(initial.startingBalanceMinor / 100)
-                  : ""
-              }
-              placeholder="10000"
-            />
-          </Field>
-        )}
+            name="startingBalance"
+            inputMode="decimal"
+            value={amounts.startingBalance}
+            onChange={(event) => setAmount("startingBalance", event.target.value)}
+            aria-invalid={unrepresentable.includes("startingBalance") ? true : undefined}
+            placeholder="10000"
+          />
+        </Field>
 
         <Field id="currency" label="Currency" hint={state.errors.currency}>
           <select
             id="currency"
             name="currency"
-            defaultValue={initial.currency}
-            className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150"
+            value={currency}
+            onChange={(event) => changeCurrency(event.target.value)}
+            disabled={frozen}
+            className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150 disabled:opacity-55"
           >
             <optgroup label="Common">
               {currencies.common.map((code) => (
@@ -355,6 +485,294 @@ export function AccountForm({
         </div>
       </fieldset>
 
+      {/*
+       * Advanced settings.
+       *
+       * Everything in here has a sensible default, so an account can be created without
+       * opening it: the timezone seeds from a default, the trading day starts at
+       * midnight, and rules and identifiers are optional. Collapsing it on create keeps
+       * the first-run path to the fields a trader actually has to decide, without
+       * removing anything or implying the settings are risky.
+       *
+       * Editing leaves it open, because by then the trader came looking for exactly
+       * these.
+       */}
+      <details
+        open={mode === "edit"}
+        className="border-line group mt-10 rounded-xl border open:pb-2"
+      >
+        <summary className="hover:text-text flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-[1.0625rem] transition-colors duration-150 [&::-webkit-details-marker]:hidden">
+          <span>
+            Advanced settings
+            <span className="text-faint ml-2 text-small">
+              Timezone, trading day{isEvaluation ? ", evaluation rules" : ""}, broker
+              identifiers
+            </span>
+          </span>
+          <span
+            aria-hidden="true"
+            className="text-faint shrink-0 transition-transform duration-200 group-open:rotate-180"
+          >
+            ▾
+          </span>
+        </summary>
+
+        <div className="px-5">
+        {/* ── the trading day ── */}
+        <fieldset className="border-line mt-10 border-t pt-8">
+          <legend className="sr-only">Trading day</legend>
+          <SectionLabel as="p" className="mb-1 block">
+            Trading day
+          </SectionLabel>
+          <p className="text-faint mb-5 max-w-lg text-small">
+            Which day a trade belongs to. A firm defines its own trading day, so this lives
+            on the account rather than on you.
+            {frozen ? ` ${FROZEN_FIELD_REASONS.timezone}` : ""}
+          </p>
+
+          <div className="grid gap-6 sm:grid-cols-2">
+            <Field id="timezone" label="Timezone" hint={state.errors.timezone}>
+              <select
+                id="timezone"
+                name="timezone"
+                defaultValue={account?.timezone ?? DEFAULT_TIMEZONE}
+                disabled={frozen}
+                className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150 disabled:opacity-55"
+              >
+                <optgroup label="Common">
+                  {zones.common.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </optgroup>
+                <optgroup label="All timezones">
+                  {zones.others.map((zone) => (
+                    <option key={zone} value={zone}>
+                      {zone}
+                    </option>
+                  ))}
+                </optgroup>
+              </select>
+            </Field>
+
+            <Field
+              id="dayBoundary"
+              label="Trading day starts at"
+              hint={
+                state.errors.dayBoundary ??
+                "Local time. Leave at 00:00 unless your firm uses an evening session."
+              }
+            >
+              <Input
+                id="dayBoundary"
+                name="dayBoundary"
+                defaultValue={formatDayBoundary(account?.dayBoundaryMinutes ?? 0).replace(
+                  "Midnight (00:00)",
+                  "00:00",
+                )}
+                placeholder="00:00"
+                disabled={frozen}
+                className="disabled:opacity-55"
+              />
+            </Field>
+          </div>
+        </fieldset>
+
+        {/* ── broker identifiers ── */}
+        <fieldset className="border-line mt-10 border-t pt-8">
+          <legend className="sr-only">Broker identifiers</legend>
+          <SectionLabel as="p" className="mb-1 block">
+            Broker identifiers (optional)
+          </SectionLabel>
+          <p className="text-faint mb-5 max-w-lg text-small">
+            The account number your broker or prop firm uses. A future CSV import reads
+            this to route each row to the right account instead of asking you to choose.
+            Type the firm&apos;s name as you know it — Vertsai stores a tidied version.
+          </p>
+
+          {state.errors.externalIds ? (
+            <p className="text-muted mb-4 text-small">{state.errors.externalIds}</p>
+          ) : null}
+
+          <div className="space-y-3">
+            {externalIds.map((id, index) => {
+              const slug = slugifyProvider(id.provider);
+              const showSlug = slug !== "" && slug !== id.provider.trim();
+
+              return (
+                <div key={index}>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <Input
+                      name="externalIdProvider"
+                      aria-label={`Provider ${index + 1}`}
+                      value={id.provider}
+                      onChange={(event) =>
+                        setExternalIds(
+                          externalIds.map((row, i) =>
+                            i === index ? { ...row, provider: event.target.value } : row,
+                          ),
+                        )
+                      }
+                      list="vertsai-providers"
+                      placeholder="Trade The Pool"
+                      autoComplete="off"
+                      className="min-w-0 flex-1"
+                    />
+                    <Input
+                      name="externalIdValue"
+                      aria-label={`Account number ${index + 1}`}
+                      value={id.value}
+                      onChange={(event) =>
+                        setExternalIds(
+                          externalIds.map((row, i) =>
+                            i === index ? { ...row, value: event.target.value } : row,
+                          ),
+                        )
+                      }
+                      placeholder="123456"
+                      autoComplete="off"
+                      className="min-w-0 flex-1"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExternalIds(externalIds.filter((_, i) => i !== index))
+                      }
+                      className="text-muted hover:text-text shrink-0 text-small transition-colors duration-150"
+                    >
+                      Remove
+                    </button>
+                  </div>
+
+                  {/* Type a firm's real name; this is what gets stored. */}
+                  {showSlug ? (
+                    <p className="text-faint mt-1.5 text-xs">
+                      Stored as <span className="font-mono">{slug}</span>
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+
+          <datalist id="vertsai-providers">
+            {COMMON_PROVIDERS.map((provider) => (
+              <option key={provider} value={provider} />
+            ))}
+          </datalist>
+
+          <button
+            type="button"
+            onClick={() => setExternalIds([...externalIds, { provider: "", value: "" }])}
+            className="text-muted hover:text-accent mt-4 text-small transition-colors duration-150"
+          >
+            + Add an identifier
+          </button>
+        </fieldset>
+
+        {/* ── evaluation rules ── */}
+        {isEvaluation ? (
+          <fieldset className="border-line mt-10 border-t pt-8">
+            <legend className="sr-only">Evaluation rules</legend>
+            <SectionLabel as="p" className="mb-1 block">
+              Evaluation rules (optional)
+            </SectionLabel>
+            <p className="text-faint mb-5 max-w-lg text-small">
+              Your firm&apos;s targets and limits. Vertsai will use them to show progress
+              and flag a possible breach — it will never mark the evaluation passed or
+              failed for you, because your firm&apos;s status is the one that counts.
+            </p>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              <Field
+                id="rules.profitTarget"
+                label="Profit target"
+                hint={amountHint("profitTarget", state.errors["rules.profitTarget"])}
+              >
+                <Input
+                  id="rules.profitTarget"
+                  name="rules.profitTarget"
+                  inputMode="decimal"
+                  value={amounts.profitTarget}
+                  onChange={(event) => setAmount("profitTarget", event.target.value)}
+                  aria-invalid={unrepresentable.includes("profitTarget") ? true : undefined}
+                  placeholder="3000"
+                />
+              </Field>
+
+              <Field
+                id="rules.maxLoss"
+                label="Maximum loss"
+                hint={amountHint("maxLoss", state.errors["rules.maxLoss"])}
+              >
+                <Input
+                  id="rules.maxLoss"
+                  name="rules.maxLoss"
+                  inputMode="decimal"
+                  value={amounts.maxLoss}
+                  onChange={(event) => setAmount("maxLoss", event.target.value)}
+                  aria-invalid={unrepresentable.includes("maxLoss") ? true : undefined}
+                  placeholder="2000"
+                />
+              </Field>
+
+              <Field
+                id="rules.dailyLossLimit"
+                label="Daily loss limit"
+                hint={amountHint("dailyLossLimit", state.errors["rules.dailyLossLimit"])}
+              >
+                <Input
+                  id="rules.dailyLossLimit"
+                  name="rules.dailyLossLimit"
+                  inputMode="decimal"
+                  value={amounts.dailyLossLimit}
+                  onChange={(event) => setAmount("dailyLossLimit", event.target.value)}
+                  aria-invalid={unrepresentable.includes("dailyLossLimit") ? true : undefined}
+                  placeholder="1000"
+                />
+              </Field>
+
+              <Field
+                id="rules.minTradingDays"
+                label="Minimum trading days"
+                hint={state.errors["rules.minTradingDays"]}
+              >
+                <Input
+                  id="rules.minTradingDays"
+                  name="rules.minTradingDays"
+                  inputMode="numeric"
+                  defaultValue={rules?.minTradingDays ?? ""}
+                  placeholder="5"
+                />
+              </Field>
+
+              <Field
+                id="rules.drawdownType"
+                label="Drawdown type"
+                hint={state.errors["rules.drawdownType"]}
+                className="sm:col-span-2"
+              >
+                <select
+                  id="rules.drawdownType"
+                  name="rules.drawdownType"
+                  defaultValue={rules?.drawdownType ?? ""}
+                  className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150"
+                >
+                  <option value="">Not specified</option>
+                  {DRAWDOWN_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {DRAWDOWN_LABELS[type]}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </div>
+          </fieldset>
+        ) : null}
+        </div>
+      </details>
+
       {/* ── lineage ── */}
       {isFunded ? (
         <fieldset className="border-line mt-10 border-t pt-8">
@@ -400,9 +818,20 @@ export function AccountForm({
       )}
 
       <div className="mt-10 flex flex-wrap items-center gap-4">
-        <Button type="submit" variant="primary" size="lg" disabled={pending}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={pending || unrepresentable.length > 0}
+        >
           {pending ? "Saving…" : submitLabel}
         </Button>
+
+        {unrepresentable.length > 0 ? (
+          <p className="text-muted text-small">
+            One amount does not fit {currency}. Correct it above to continue.
+          </p>
+        ) : null}
         <Link
           href={cancelHref}
           className="text-muted hover:text-text text-small transition-colors duration-150"

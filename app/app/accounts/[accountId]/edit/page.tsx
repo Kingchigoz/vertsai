@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
-import { listAccounts } from "@/lib/firestore/accounts";
+import { getAccountUsage, listAccounts } from "@/lib/firestore/accounts";
 import { accountDisplayName, accountsDerivedFrom } from "@/lib/trading/accounts";
 
 export const metadata = { title: "Edit account" };
@@ -40,6 +40,9 @@ export default async function EditAccountPage({
   const accounts = await listAccounts(user.uid);
   const account = accounts.find((candidate) => candidate.id === accountId);
   if (!account) notFound();
+
+  // Decides which fields are still editable. Reports nothing until trades exist.
+  const usage = await getAccountUsage(user.uid, account.id);
 
   const passedEvaluations = accounts.filter(
     (candidate) =>
@@ -88,6 +91,7 @@ export default async function EditAccountPage({
         passedEvaluations={passedEvaluations}
         submitLabel="Save changes"
         mode="edit"
+        usage={usage}
         cancelHref={`/app/accounts/${account.id}`}
       />
 

@@ -1,10 +1,29 @@
+import {
+  decimalToString,
+  normalizeDecimal,
+  parseUserDecimal,
+  roundDecimal,
+  type Decimal,
+  type RoundingMode,
+} from "./decimal.ts";
+
 /**
- * Money, as integers.
+ * Money, as an integer count of a currency's minor units.
  *
- * Every amount in Vertsai is stored in minor units — cents for USD — because a journal
- * whose totals do not reconcile is worthless, and binary floating point cannot hold
- * 0.1 exactly. Thousands of fills accumulate that error into something a trader can
- * see. There are no float amounts anywhere in the data model.
+ * Prices and quantities need arbitrary decimals and live in decimal.ts. Money does not:
+ * a currency has a fixed number of decimal places and a broker settles to exactly that,
+ * so an integer count of minor units is not an approximation of the amount — it is the
+ * amount. Stored that way it reconciles exactly across any number of trades.
+ *
+ * The minor unit is NOT always a hundredth. It is 10^-exponent, and the exponent varies:
+ *
+ *   JPY, KRW, ISK, VND   0    ¥1,250  is 1250 minor units
+ *   USD, CAD, EUR, GBP   2    $12.50  is 1250 minor units
+ *   KWD, BHD, JOD, TND   3    KD1.250 is 1250 minor units
+ *
+ * The same integer means three different amounts, which is why nothing in this module
+ * hardcodes 100. The exponent is asked of the runtime rather than kept in a table here,
+ * so it stays correct as ISO 4217 changes.
  *
  * The currency travels with the amount for the same reason capitalKind travels with an
  * account: the only way to be sure two numbers are never wrongly added is to make the
@@ -111,21 +130,157 @@ export function sumMoney(amounts: readonly Money[], currency: string): Money {
   return amounts.reduce(addMoney, money(0, currency));
 }
 
-/** Parses user input such as "25,000" or "1234.50" into minor units. */
-export function parseAmountToMinor(input: string): number | null {
-  const cleaned = input.trim().replace(/[\s,_]/g, "");
-  if (cleaned === "") return null;
-  if (!/^-?\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+/**
+ * How many decimal places this currency has.
+ *
+ * Asked of Intl rather than kept in a table, so JPY is 0 and KWD is 3 without this file
+ * needing to know that. Two is the fallback for a code the runtime does not recognise —
+ * the commonest case, and isCurrency() has already rejected anything that is not a real
+ * code by the time this is called.
+ */
+const exponents = new Map<string, number>();
 
-  const negative = cleaned.startsWith("-");
-  const [whole, fraction = ""] = cleaned.replace("-", "").split(".");
-  const minor = Number(whole) * 100 + Number(fraction.padEnd(2, "0"));
-  return negative ? -minor : minor;
+export function currencyExponent(currency: string): number {
+  const code = currency.toUpperCase();
+  const cached = exponents.get(code);
+  if (cached !== undefined) return cached;
+
+  let exponent = 2;
+  try {
+    exponent = new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: code,
+    }).resolvedOptions().maximumFractionDigits ?? 2;
+  } catch {
+    exponent = 2;
+  }
+
+  exponents.set(code, exponent);
+  return exponent;
+}
+
+/** Minor units per major unit: 100 for USD, 1 for JPY, 1000 for KWD. */
+export function minorUnitsPerMajor(currency: string): bigint {
+  return 10n ** BigInt(currencyExponent(currency));
+}
+
+/**
+ * Converts an exact decimal amount into this currency's minor units.
+ *
+ * Half-even by default. Rounding half-up is biased — a million small roundings all drift
+ * the same way — while half-even sends exact halves alternately up and down so the bias
+ * cancels. This is the only place a price-shaped value becomes money, so it is the only
+ * place that rounding decision is made.
+ */
+export function decimalToMinor(
+  value: Decimal,
+  currency: string,
+  mode: RoundingMode = "half-even",
+): number {
+  const rounded = roundDecimal(value, currencyExponent(currency), mode);
+
+  /*
+   * Minor units are stored as a Firestore integer, so they must survive the trip
+   * through a JavaScript number. The ceiling is around 90 trillion dollars in cents —
+   * unreachable in practice, and silently truncating past it would be far worse than
+   * refusing, because the resulting figure would look ordinary.
+   */
+  if (
+    rounded.units > BigInt(Number.MAX_SAFE_INTEGER) ||
+    rounded.units < -BigInt(Number.MAX_SAFE_INTEGER)
+  ) {
+    throw new Error("Amount is too large to store exactly as minor units.");
+  }
+
+  return Number(rounded.units);
+}
+
+export function minorToDecimal(minor: number, currency: string): Decimal {
+  return { units: BigInt(minor), scale: currencyExponent(currency) };
+}
+
+/** The amount as a canonical decimal string — "12.50" for USD, "1250" for JPY. */
+export function minorToString(minor: number, currency: string): string {
+  return decimalToString(minorToDecimal(minor, currency));
+}
+
+/**
+ * Parses user input into minor units for a given currency.
+ *
+ * Currency-aware in both directions: "1250" in JPY is 1250 minor units, the same text in
+ * USD is 125000. Input with more decimal places than the currency has is refused rather
+ * than silently rounded — a trader typing $10.005 has made a mistake worth telling them
+ * about.
+ */
+export function parseAmountToMinor(
+  input: string,
+  currency: string,
+): number | null {
+  const value = parseUserDecimal(input);
+  if (value === null) return null;
+
+  const exponent = currencyExponent(currency);
+  if (value.scale > exponent) return null;
+
+  return decimalToMinor(value, currency);
+}
+
+/**
+ * Formats an amount for display.
+ *
+ * The decimal string is handed to Intl rather than a divided number. Dividing minor
+ * units by a power of ten is floating point, and past about nine quadrillion minor units
+ * it starts rounding — the one place left in this module where a float could have
+ * touched a figure a trader reads. Intl.NumberFormat accepts an exact decimal string,
+ * so it does not have to.
+ */
+/**
+ * What happens to an amount a trader has already typed when they change the currency.
+ *
+ * The amount is never reinterpreted. "25000.50" means twenty-five thousand and fifty
+ * cents whichever currency is selected, so switching to JPY — which has no minor unit —
+ * cannot quietly make it 25000 or 25001. Those are different amounts of money, and the
+ * trader would have no way to know it happened.
+ *
+ * Two honest outcomes:
+ *
+ *   rescaled        the value survives exactly, so the text is rewritten in the new
+ *                   currency's terms: "25000.00" in USD becomes "25000" in JPY, and
+ *                   "1.250" in KWD becomes "1.25" in USD. Same money, no trailing
+ *                   zeros pretending to be precision the currency does not have.
+ *
+ *   needs-attention the value cannot be represented: "25000.50" has a cent, JPY has no
+ *                   cents. The typed text is left exactly as it is and the caller shows
+ *                   a validation state. Nothing is rounded away behind the trader.
+ *
+ * Unparseable or empty input is left alone — ordinary validation handles that on submit.
+ */
+export type AmountRetarget =
+  | { kind: "unchanged" }
+  | { kind: "rescaled"; text: string }
+  | { kind: "needs-attention"; exponent: number };
+
+export function retargetAmountText(
+  text: string,
+  toCurrency: string,
+): AmountRetarget {
+  const value = parseUserDecimal(text);
+  if (value === null) return { kind: "unchanged" };
+
+  const exponent = currencyExponent(toCurrency);
+  const trimmed = normalizeDecimal(value);
+
+  // More significant decimals than the currency can hold: refuse to touch it.
+  if (trimmed.scale > exponent) return { kind: "needs-attention", exponent };
+
+  return { kind: "rescaled", text: decimalToString(trimmed) };
 }
 
 export function formatMoney(amount: Money, locale = "en-US"): string {
-  return new Intl.NumberFormat(locale, {
+  const formatter = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: amount.currency,
-  }).format(amount.minor / 100);
+  });
+
+  return formatter.format(minorToString(amount.minor, amount.currency) as never);
 }

@@ -9,6 +9,7 @@ import {
   createAccount,
   deleteAccount,
   getAccount,
+  getAccountUsage,
   listAccounts,
   setAccountStatus,
   updateAccount,
@@ -25,6 +26,15 @@ import {
   type AccountDeleteState,
   type AccountFormState,
 } from "@/lib/trading/accounts";
+import {
+  checkAccountEdit,
+  describeEditRefusal,
+} from "@/lib/trading/account-lifecycle";
+import {
+  describeExternalIdIssue,
+  slugifyProvider,
+  validateExternalIds,
+} from "@/lib/trading/external-ids";
 import { DEFAULT_SCOPE, parseScope } from "@/lib/trading/scope";
 
 /**
@@ -68,7 +78,37 @@ function readForm(formData: FormData) {
     accountSize: value("accountSize"),
     phase: value("phase"),
     sourceAccountId: value("sourceAccountId"),
+    timezone: value("timezone"),
+    dayBoundary: value("dayBoundary"),
+    externalIds: readExternalIds(formData),
+    rules: {
+      profitTarget: value("rules.profitTarget"),
+      maxLoss: value("rules.maxLoss"),
+      dailyLossLimit: value("rules.dailyLossLimit"),
+      minTradingDays: value("rules.minTradingDays"),
+      drawdownType: value("rules.drawdownType"),
+    },
   };
+}
+
+/**
+ * Identifiers arrive as parallel arrays from repeatable form rows. Rows where both
+ * halves are blank are dropped rather than reported as errors — an empty row is a row
+ * the trader did not fill in, not a mistake.
+ */
+function readExternalIds(formData: FormData) {
+  const providers = formData.getAll("externalIdProvider");
+  const values = formData.getAll("externalIdValue");
+  const rows: { provider: string; value: string }[] = [];
+
+  for (let i = 0; i < Math.max(providers.length, values.length); i += 1) {
+    const provider = typeof providers[i] === "string" ? (providers[i] as string).trim() : "";
+    const value = typeof values[i] === "string" ? (values[i] as string).trim() : "";
+    if (provider === "" && value === "") continue;
+    rows.push({ provider: slugifyProvider(provider), value });
+  }
+
+  return rows;
 }
 
 /**
@@ -111,6 +151,14 @@ export async function createAccountAction(
     return { errors: result.errors, message: "Check the highlighted fields." };
   }
 
+  const accounts = await listAccounts(uid);
+
+  const ids = validateExternalIds(result.draft.externalIds, accounts);
+  if (!ids.ok) {
+    const message = describeExternalIdIssue(ids.issues[0]);
+    return { errors: { externalIds: message }, message };
+  }
+
   const { source, error } = await resolveSource(uid, result.draft.sourceAccountId, {
     category: result.draft.category,
     phase: result.draft.phase,
@@ -139,6 +187,29 @@ export async function updateAccountAction(
   const result = validateAccountInput(readForm(formData));
   if (!result.ok) {
     return { errors: result.errors, message: "Check the highlighted fields." };
+  }
+
+  /*
+   * What this account has been used for decides what may still change about it. Today
+   * nothing has been used, so nothing is refused; when trades exist the same call starts
+   * protecting historical interpretation without this code changing.
+   */
+  const usage = await getAccountUsage(uid, accountId);
+  const edit = checkAccountEdit(existing, result.draft, usage);
+
+  if (!edit.ok) {
+    const message = describeEditRefusal(edit.refusals[0]);
+    return { errors: {}, message };
+  }
+
+  const accounts = await listAccounts(uid);
+  const ids = validateExternalIds(
+    result.draft.externalIds,
+    accounts.filter((account) => account.id !== accountId),
+  );
+  if (!ids.ok) {
+    const message = describeExternalIdIssue(ids.issues[0]);
+    return { errors: { externalIds: message }, message };
   }
 
   const { source, error } = await resolveSource(uid, result.draft.sourceAccountId, {
@@ -212,11 +283,16 @@ export async function deleteAccountAction(
     };
   }
 
+  /*
+   * Trades do not exist yet, so this reports zero and the guard stays dormant. Phase 2
+   * implements getAccountUsage against users/{uid}/trades and the refusal begins working
+   * here with no change to this call.
+   */
+  const usage = await getAccountUsage(uid, account.id);
+
   const check = checkDeletable({
     dependentAccounts: accountsDerivedFrom(accounts, account.id),
-    // Trades do not exist yet. When they do, this becomes their count and the guard
-    // starts refusing on its own — the call site does not need to change.
-    ownedRecordCount: 0,
+    ownedRecordCount: usage.tradeCount,
   });
 
   if (!check.ok) return { message: describeDeletionRefusal(check) };

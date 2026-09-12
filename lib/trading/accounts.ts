@@ -1,5 +1,21 @@
+import {
+  isExternalAccountId,
+  type ExternalAccountId,
+} from "./external-ids.ts";
+import {
+  validateRulesInput,
+  type EvaluationRules,
+  type RulesInput,
+} from "./evaluation-rules.ts";
 import { normaliseMarkets, type Market } from "./markets.ts";
 import { isCurrency, parseAmountToMinor, type Currency } from "./money.ts";
+import {
+  DEFAULT_DAY_BOUNDARY_MINUTES,
+  DEFAULT_TIMEZONE,
+  isDayBoundaryMinutes,
+  isTimezone,
+  parseDayBoundary,
+} from "./timezone.ts";
 
 /**
  * Trading accounts — the spine of the whole journal.
@@ -91,12 +107,34 @@ export interface TradingAccount {
 
   /* Cash only. */
   broker: string | null;
+
+  /*
+   * The balance the account actually opened with, for either category.
+   *
+   * Not the same concept as accountSizeMinor. A firm's "50K account" names the buying
+   * power it grants; the balance a drawdown is measured from can differ, and on a scaled
+   * account it usually does. Keeping them apart now avoids a rule engine later having to
+   * guess which number a limit was written against.
+   */
   startingBalanceMinor: number | null;
 
   /* Prop only. */
   propFirm: string | null;
   accountSizeMinor: number | null;
   phase: PropPhase | null;
+
+  /*
+   * The trading day this account keeps. Decided before any trade exists, because
+   * changing either value afterwards moves historical trades between days.
+   */
+  timezone: string;
+  dayBoundaryMinutes: number;
+
+  /** Evaluation accounts only, and optional even then. */
+  rules: EvaluationRules | null;
+
+  /** Broker identifiers, for future import routing. Metadata, never a permission. */
+  externalIds: ExternalAccountId[];
 
   /* Lineage. */
   lineageId: string;
@@ -526,6 +564,10 @@ export interface AccountInput {
   accountSize?: string;
   phase?: string;
   sourceAccountId?: string;
+  timezone?: string;
+  dayBoundary?: string;
+  externalIds?: readonly unknown[];
+  rules?: RulesInput;
 }
 
 export interface AccountDraft {
@@ -540,9 +582,14 @@ export interface AccountDraft {
   phase: PropPhase | null;
   sourceAccountId: string | null;
   capitalKind: CapitalKind;
+  timezone: string;
+  dayBoundaryMinutes: number;
+  rules: EvaluationRules | null;
+  externalIds: ExternalAccountId[];
 }
 
-export type FieldErrors = Partial<Record<keyof AccountInput, string>>;
+export type FieldErrors = Partial<Record<keyof AccountInput, string>> &
+  Partial<Record<`rules.${keyof RulesInput}`, string>>;
 
 /**
  * What a Server Action hands back to the form.
@@ -603,15 +650,19 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
   let propFirm: string | null = null;
   let broker: string | null = null;
 
+  // Every amount is parsed against this account's currency, so "1250" is 1250 minor
+  // units in JPY and 125000 in USD.
+  const money = isCurrency(currency) ? currency : "USD";
+
+  if (input.startingBalance?.trim()) {
+    startingBalanceMinor = parseAmountToMinor(input.startingBalance, money);
+    if (startingBalanceMinor === null) {
+      errors.startingBalance = "Enter an amount like 25000, using this currency's decimals.";
+    }
+  }
+
   if (input.category === "cash") {
     broker = input.broker?.trim() || null;
-
-    if (input.startingBalance?.trim()) {
-      startingBalanceMinor = parseAmountToMinor(input.startingBalance);
-      if (startingBalanceMinor === null) {
-        errors.startingBalance = "Enter an amount like 25000 or 25000.00.";
-      }
-    }
   } else {
     propFirm = input.propFirm?.trim() || null;
     if (!propFirm) errors.propFirm = "Name the prop firm.";
@@ -619,7 +670,7 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
     const size = input.accountSize?.trim();
     if (!size) errors.accountSize = "Enter the account size.";
     else {
-      accountSizeMinor = parseAmountToMinor(size);
+      accountSizeMinor = parseAmountToMinor(size, money);
       if (accountSizeMinor === null || accountSizeMinor <= 0) {
         errors.accountSize = "Enter an amount like 25000.";
         accountSizeMinor = null;
@@ -630,6 +681,54 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
       errors.phase = "Choose the current phase.";
     } else {
       phase = input.phase as PropPhase;
+    }
+  }
+
+  // ── the trading day ──
+  const timezone = input.timezone?.trim() || DEFAULT_TIMEZONE;
+  if (!isTimezone(timezone)) {
+    errors.timezone = "Choose a timezone such as America/New_York.";
+  }
+
+  let dayBoundaryMinutes = DEFAULT_DAY_BOUNDARY_MINUTES;
+  const boundaryText = input.dayBoundary?.trim();
+  if (boundaryText) {
+    const parsed = parseDayBoundary(boundaryText);
+    if (parsed === null || !isDayBoundaryMinutes(parsed)) {
+      errors.dayBoundary = "Enter a time of day such as 00:00 or 17:00.";
+    } else {
+      dayBoundaryMinutes = parsed;
+    }
+  }
+
+  // ── broker identifiers ──
+  // Shape only. Uniqueness across the trader's other accounts needs those accounts, so
+  // it is checked in the action layer where they are available.
+  const externalIds: ExternalAccountId[] = [];
+  for (const candidate of input.externalIds ?? []) {
+    if (isExternalAccountId(candidate)) externalIds.push(candidate);
+    else errors.externalIds = "Each identifier needs a provider and an account number.";
+  }
+
+  // ── evaluation rules ──
+  // Only evaluation accounts carry rules. A funded account runs under different terms,
+  // and a cash account under none, so silently keeping a rule set on either would encode
+  // something untrue.
+  let rules: EvaluationRules | null = null;
+  const wantsRules =
+    input.category === "prop" && phase !== null && isEvaluationPhase(phase);
+
+  if (wantsRules && input.rules) {
+    const result = validateRulesInput(input.rules, money);
+    if (result.ok) {
+      rules = hasAnyRuleValue(result.rules) ? result.rules : null;
+    } else {
+      for (const [field, message] of Object.entries(result.errors) as [
+        keyof RulesInput,
+        string,
+      ][]) {
+        errors[`rules.${field}`] = message;
+      }
     }
   }
 
@@ -666,8 +765,23 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
       phase,
       sourceAccountId: input.sourceAccountId?.trim() || null,
       capitalKind,
+      timezone,
+      dayBoundaryMinutes,
+      rules,
+      externalIds,
     },
   };
+}
+
+/** Local helper so accounts.ts does not import hasAnyRule and create a cycle risk. */
+function hasAnyRuleValue(rules: EvaluationRules): boolean {
+  return (
+    rules.profitTargetMinor !== null ||
+    rules.maxLossMinor !== null ||
+    rules.dailyLossLimitMinor !== null ||
+    rules.minTradingDays !== null ||
+    rules.drawdownType !== null
+  );
 }
 
 /** The label a trader recognises: "Trade The Pool — 25K Evaluation #1". */

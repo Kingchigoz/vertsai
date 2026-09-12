@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
+import { UNUSED, type AccountUsage } from "@/lib/trading/account-lifecycle";
 import {
   deriveCapitalKind,
   isPropPhase,
@@ -11,6 +12,17 @@ import {
 } from "@/lib/trading/accounts";
 import { isMarket, type Market } from "@/lib/trading/markets";
 import { DEFAULT_CURRENCY, isCurrency, type Currency } from "@/lib/trading/money";
+import {
+  isExternalAccountId,
+  type ExternalAccountId,
+} from "@/lib/trading/external-ids";
+import { isDrawdownType, type EvaluationRules } from "@/lib/trading/evaluation-rules";
+import {
+  DEFAULT_DAY_BOUNDARY_MINUTES,
+  DEFAULT_TIMEZONE,
+  isDayBoundaryMinutes,
+  isTimezone,
+} from "@/lib/trading/timezone";
 
 /**
  * Account storage.
@@ -68,6 +80,10 @@ function toAccount(id: string, data: FirebaseFirestore.DocumentData): TradingAcc
     capitalKind = deriveCapitalKind({ category: "prop", phase });
   }
 
+  const externalIds: ExternalAccountId[] = Array.isArray(data.externalIds)
+    ? data.externalIds.filter(isExternalAccountId)
+    : [];
+
   return {
     id,
     name: typeof data.name === "string" ? data.name : "Untitled account",
@@ -86,8 +102,33 @@ function toAccount(id: string, data: FirebaseFirestore.DocumentData): TradingAcc
     lineageId: typeof data.lineageId === "string" ? data.lineageId : id,
     sourceAccountId:
       typeof data.sourceAccountId === "string" ? data.sourceAccountId : null,
+    timezone: isTimezone(data.timezone) ? data.timezone : DEFAULT_TIMEZONE,
+    dayBoundaryMinutes: isDayBoundaryMinutes(data.dayBoundaryMinutes)
+      ? data.dayBoundaryMinutes
+      : DEFAULT_DAY_BOUNDARY_MINUTES,
+    rules: readRules(data.rules),
+    externalIds,
     createdAt: typeof data.createdAt === "string" ? data.createdAt : "",
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : "",
+  };
+}
+
+/** Rules are optional and every field within them is optional, so read defensively. */
+function readRules(raw: unknown): EvaluationRules | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const data = raw as Record<string, unknown>;
+
+  const amount = (key: string) =>
+    typeof data[key] === "number" && Number.isInteger(data[key])
+      ? (data[key] as number)
+      : null;
+
+  return {
+    profitTargetMinor: amount("profitTargetMinor"),
+    maxLossMinor: amount("maxLossMinor"),
+    dailyLossLimitMinor: amount("dailyLossLimitMinor"),
+    minTradingDays: amount("minTradingDays"),
+    drawdownType: isDrawdownType(data.drawdownType) ? data.drawdownType : null,
   };
 }
 
@@ -151,6 +192,10 @@ export async function createAccount(
     propFirm: draft.propFirm,
     accountSizeMinor: draft.accountSizeMinor,
     phase: draft.phase,
+    timezone: draft.timezone,
+    dayBoundaryMinutes: draft.dayBoundaryMinutes,
+    rules: draft.rules,
+    externalIds: draft.externalIds,
     lineageId: resolveLineageId(ref.id, source),
     sourceAccountId: source?.id ?? null,
     createdAt: now,
@@ -185,6 +230,10 @@ export async function updateAccount(
       propFirm: draft.propFirm,
       accountSizeMinor: draft.accountSizeMinor,
       phase: draft.phase,
+      timezone: draft.timezone,
+      dayBoundaryMinutes: draft.dayBoundaryMinutes,
+      rules: draft.rules,
+      externalIds: draft.externalIds,
       sourceAccountId: source?.id ?? null,
       updatedAt: new Date().toISOString(),
     });
@@ -228,6 +277,55 @@ export async function deleteAccount(uid: string, accountId: string): Promise<voi
   }
 
   await ref.delete();
+}
+
+/*
+ * ═══════════════════════════════════════════════════════════════════════════════
+ * PROVISIONAL — replace when users/{uid}/trades exists.
+ *
+ * getAccountUsage() is the single source of truth for what an account has been used
+ * for, and three protections read from it:
+ *
+ *   · permanent deletion refuses while tradeCount > 0
+ *   · category, currency, timezone and dayBoundaryMinutes freeze once tradeCount > 0
+ *   · a market cannot be removed while it appears in marketsInUse
+ *
+ * All three are correct today and all three are dormant, because there is nothing to
+ * count. That is the danger: the moment Trade persistence lands, this function silently
+ * keeps answering "unused" and every one of those protections stays switched off while
+ * looking switched on.
+ *
+ * So it is guarded rather than commented. TRADE_USAGE_IS_PROVISIONAL below is asserted
+ * by tests/trade-persistence-tripwire.test.ts, which fails the moment any Trade
+ * persistence appears in the repository while this implementation is still a stub. The
+ * failure names this function and this file.
+ *
+ * The Phase 2 implementation is a count and a distinct-market read over
+ * users/{uid}/trades where accountId == accountId. Nothing else in the codebase is
+ * stubbed, and no trade collection is referenced until it genuinely exists.
+ * ═══════════════════════════════════════════════════════════════════════════════
+ */
+
+/**
+ * Delete this constant when getAccountUsage() reads real trades.
+ *
+ * It is the flag the tripwire test looks for. While it is present the test requires that
+ * no Trade persistence exists; the instant persistence appears, the test fails until
+ * this is removed and the function below is implemented for real.
+ */
+export const TRADE_USAGE_IS_PROVISIONAL = true;
+
+export async function getAccountUsage(
+  uid: string,
+  accountId: string,
+): Promise<AccountUsage> {
+  void uid;
+  void accountId;
+
+  // PROVISIONAL: replace with a count() and a distinct-market read over
+  // users/{uid}/trades where accountId == accountId, then delete
+  // TRADE_USAGE_IS_PROVISIONAL above.
+  return UNUSED;
 }
 
 export async function setAccountStatus(

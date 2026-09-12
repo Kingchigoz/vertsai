@@ -248,7 +248,15 @@ export function addToTotals(
     );
   }
   const current = totals[entry.capitalKind] ?? 0;
-  return { ...totals, [entry.capitalKind]: current + entry.minor };
+  const next = current + entry.minor;
+  if (
+    !Number.isSafeInteger(current) ||
+    !Number.isSafeInteger(entry.minor) ||
+    !Number.isSafeInteger(next)
+  ) {
+    throw new Error("Financial total is outside the safe integer range.");
+  }
+  return { ...totals, [entry.capitalKind]: next };
 }
 
 /** Which segments actually carry a figure, for rendering. */

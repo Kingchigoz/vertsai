@@ -195,6 +195,22 @@ describe("the financial rule", () => {
     assert.equal(totals.cash, null);
   });
 
+  it("refuses unsafe segment values and aggregate overflow", () => {
+    assert.throws(
+      () => addToTotals(emptyTotals("USD"), {
+        capitalKind: "cash", currency: "USD", minor: Number.MAX_SAFE_INTEGER + 1,
+      }),
+      /safe integer range/,
+    );
+    const full = addToTotals(emptyTotals("USD"), {
+      capitalKind: "cash", currency: "USD", minor: Number.MAX_SAFE_INTEGER,
+    });
+    assert.throws(
+      () => addToTotals(full, { capitalKind: "cash", currency: "USD", minor: 1 }),
+      /safe integer range/,
+    );
+  });
+
   it("throws rather than silently converting a foreign currency", () => {
     assert.throws(
       () =>

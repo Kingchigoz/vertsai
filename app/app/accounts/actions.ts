@@ -190,9 +190,9 @@ export async function updateAccountAction(
   }
 
   /*
-   * What this account has been used for decides what may still change about it. Today
-   * nothing has been used, so nothing is refused; when trades exist the same call starts
-   * protecting historical interpretation without this code changing.
+   * What this account has been used for decides what may still change about it: once it
+   * owns a trade, the fields that decide how that trade is interpreted are frozen and a
+   * market it has traded cannot be removed.
    */
   const usage = await getAccountUsage(uid, accountId);
   const edit = checkAccountEdit(existing, result.draft, usage);
@@ -283,11 +283,7 @@ export async function deleteAccountAction(
     };
   }
 
-  /*
-   * Trades do not exist yet, so this reports zero and the guard stays dormant. Phase 2
-   * implements getAccountUsage against users/{uid}/trades and the refusal begins working
-   * here with no change to this call.
-   */
+  // Reads users/{uid}/trades. An account that owns trades cannot be deleted.
   const usage = await getAccountUsage(uid, account.id);
 
   const check = checkDeletable({

@@ -1,0 +1,522 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+
+import { getAdminDb } from "@/lib/firestore/admin";
+import { getAccount } from "@/lib/firestore/accounts";
+import { isCurrency } from "@/lib/trading/money";
+import { MARKET_SPECS, MARKETS, isMarket, type Market } from "@/lib/trading/markets";
+import { compareDecimal, parseDecimal } from "@/lib/trading/decimal";
+import { isInstrument, validateInstrument, type Instrument } from "@/lib/trading/instruments";
+import { executionFingerprint, isExactInstant, type Execution } from "@/lib/trading/executions";
+import { computeTradingDay } from "@/lib/trading/trading-day";
+import {
+  EMPTY_JOURNAL,
+  buildTrade,
+  describeTradeFailure,
+  type Trade,
+  type TradeInput,
+  type TradeGrouping,
+  type TradeJournal,
+  type TradeSource,
+} from "@/lib/trading/trades";
+import type { CapitalKind } from "@/lib/trading/accounts";
+import { deriveTrade, type Direction, type PnlMethod, type TradeStatus } from "@/lib/trading/trade-derivation";
+
+/**
+ * Trade storage.
+ *
+ * Flat under the owner: users/{uid}/trades/{tradeId}, with the account named by a
+ * field. Every function takes the uid first and builds its path from it, so there is no
+ * query here — correct or buggy — that can read across traders. The uid is never
+ * accepted from a request; callers take it from the verified session cookie.
+ *
+ * Creation and updates resolve the owned account and delegate derivation to lib/trading.
+ * No repository mutation accepts a patch of derived or classification fields.
+ */
+function tradesCollection(uid: string) {
+  return getAdminDb().collection("users").doc(uid).collection("trades");
+}
+
+/**
+ * Rebuilds a typed trade from an untyped document.
+ *
+ * Nothing here has a default that carries financial meaning. An earlier version of this
+ * file fell back to "long", to "evaluation", to "USD", to "0" — and every one of those
+ * is a lie a reader cannot detect. A short trade rendered as long shows the wrong sign
+ * on its P&L. A funded trade rendered as evaluation moves real money into the segment
+ * that is explicitly not earnings. A quantity of "0" makes a position vanish.
+ *
+ * Malformed documents fail the read explicitly. Returning null or skipping a record
+ * would make corrupt financial data indistinguishable from absent history.
+ *
+ * Genuinely optional fields stay optional: a trade that is still open has no closedAt,
+ * an unimported trade has no importId, and an empty journal is an empty journal.
+ */
+export class MalformedTradeError extends Error {}
+
+const CAPITAL_KINDS = ["cash", "funded", "evaluation"] as const;
+const DIRECTIONS = ["long", "short"] as const;
+const STATUSES = ["open", "closed"] as const;
+const SOURCES = ["manual", "import"] as const;
+const PNL_SOURCES = ["derived"] as const;
+const PNL_METHODS = ["weighted-average"] as const;
+const GROUPING_STRATEGIES = ["manual", "flat-to-flat"] as const;
+
+const TRADING_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function bad(field: string): never {
+  throw new MalformedTradeError(`invalid or missing field: ${field}`);
+}
+
+/** A required string that must be present and non-empty. */
+function reqText(value: unknown, field: string): string {
+  if (typeof value !== "string" || value.trim() === "") bad(field);
+  return value;
+}
+
+function reqEnum<T extends readonly string[]>(
+  value: unknown,
+  allowed: T,
+  field: string,
+): T[number] {
+  if (typeof value !== "string" || !(allowed as readonly string[]).includes(value)) {
+    bad(field);
+  }
+  return value as T[number];
+}
+
+/** Money and counts. Absent is only acceptable where the caller says so. */
+function reqInt(value: unknown, field: string): number {
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) bad(field);
+  return value;
+}
+
+function optIntOrNull(value: unknown, field: string): number | null {
+  if (value === undefined || value === null) return null;
+  return reqInt(value, field);
+}
+
+/** A canonical decimal string. Never coerced, never defaulted. */
+function reqDecimal(value: unknown, field: string): string {
+  if (typeof value !== "string" || parseDecimal(value) === null) bad(field);
+  return value;
+}
+
+function optDecimalOrNull(value: unknown, field: string): string | null {
+  if (value === undefined || value === null) return null;
+  return reqDecimal(value, field);
+}
+
+function reqInstant(value: unknown, field: string): string {
+  if (!isExactInstant(value)) bad(field);
+  return value;
+}
+
+function optInstantOrNull(value: unknown, field: string): string | null {
+  if (value === undefined || value === null) return null;
+  return reqInstant(value, field);
+}
+
+function reqTradingDay(value: unknown, field: string): string {
+  const text = reqText(value, field);
+  if (!TRADING_DAY.test(text)) bad(field);
+  const [year, month, day] = text.split("-").map(Number);
+  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
+  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (year < 1 || month < 1 || month > 12 || day < 1 || day > days[month - 1]) bad(field);
+  return text;
+}
+
+function toExecution(raw: unknown, index: number): Execution {
+  if (typeof raw !== "object" || raw === null) bad(`executions[${index}]`);
+  const data = raw as Record<string, unknown>;
+
+  return {
+    sequence: reqInt(data.sequence, `executions[${index}].sequence`),
+    side: reqEnum(data.side, ["buy", "sell"] as const, `executions[${index}].side`),
+    quantity: reqDecimal(data.quantity, `executions[${index}].quantity`),
+    price: reqDecimal(data.price, `executions[${index}].price`),
+    at: reqInstant(data.at, `executions[${index}].at`),
+    feeMinor: reqInt(data.feeMinor, `executions[${index}].feeMinor`),
+    externalId: typeof data.externalId === "string" ? data.externalId : null,
+    fingerprint: reqText(data.fingerprint, `executions[${index}].fingerprint`),
+  };
+}
+
+function sameDecimal(actual: string, expected: string, field: string): void {
+  const a = parseDecimal(actual);
+  const b = parseDecimal(expected);
+  if (a === null || b === null || compareDecimal(a, b) !== 0) bad(field);
+}
+
+function sameNullableDecimal(
+  actual: string | null,
+  expected: string | null,
+  field: string,
+): void {
+  if (actual === null || expected === null) {
+    if (actual !== expected) bad(field);
+    return;
+  }
+  sameDecimal(actual, expected, field);
+}
+
+/** Recompute every execution-derived field and reject any persisted disagreement. */
+function reconcileDerivedFields(trade: Trade): void {
+  const derived = deriveTrade(trade.executions, {
+    market: trade.market,
+    instrument: trade.instrument,
+    currency: trade.currency,
+    pnlMethod: trade.pnlMethod,
+  });
+  if (!derived.ok) bad(`executions.${derived.reason}`);
+
+  const expected = derived.trade;
+  if (trade.direction !== expected.direction) bad("direction");
+  if (trade.status !== expected.status) bad("status");
+  if (trade.openedAt !== expected.openedAt) bad("openedAt");
+  if (trade.closedAt !== expected.closedAt) bad("closedAt");
+  if (trade.grossPnlMinor !== expected.grossPnlMinor) bad("grossPnlMinor");
+  if (trade.commissionMinor !== expected.commissionMinor) bad("commissionMinor");
+  if (trade.pnlMethod !== expected.pnlMethod) bad("pnlMethod");
+  if (trade.quantityUnit !== MARKET_SPECS[trade.market].quantityUnit) bad("quantityUnit");
+
+  sameDecimal(trade.quantity, expected.quantity, "quantity");
+  sameDecimal(trade.remainingQuantity, expected.remainingQuantity, "remainingQuantity");
+  sameDecimal(trade.avgEntry, expected.avgEntry, "avgEntry");
+  sameNullableDecimal(trade.avgExit, expected.avgExit, "avgExit");
+
+  const feesTotalMinor = trade.commissionMinor + trade.otherFeesMinor;
+  if (!Number.isSafeInteger(feesTotalMinor) || trade.feesTotalMinor !== feesTotalMinor) {
+    bad("feesTotalMinor");
+  }
+  const netPnlMinor = trade.grossPnlMinor - feesTotalMinor;
+  if (!Number.isSafeInteger(netPnlMinor) || trade.netPnlMinor !== netPnlMinor) {
+    bad("netPnlMinor");
+  }
+
+  for (const execution of trade.executions) {
+    if (execution.fingerprint !== executionFingerprint(trade.accountId, trade.symbol, execution)) {
+      bad("executions.fingerprint");
+    }
+  }
+}
+
+function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
+  const market = data.market;
+  if (!isMarket(market)) bad("market");
+
+  if (!Array.isArray(data.executions) || data.executions.length === 0) {
+    bad("executions");
+  }
+  const executions = data.executions.map(toExecution);
+
+  if (!isInstrument(data.instrument)) bad("instrument");
+  const instrument = data.instrument as Instrument;
+  if (instrument.market !== market) bad("instrument.market");
+  if (validateInstrument(instrument).length > 0) bad("instrument");
+
+  const currency = reqText(data.currency, "currency");
+  if (!isCurrency(currency) || currency !== currency.toUpperCase()) bad("currency");
+
+  const grouping = data.grouping;
+  if (typeof grouping !== "object" || grouping === null) bad("grouping");
+
+  const journal: TradeJournal = {
+    ...EMPTY_JOURNAL,
+    ...(typeof data.journal === "object" && data.journal !== null ? data.journal : {}),
+  };
+
+  const status = reqEnum(data.status, STATUSES, "status");
+  const closedAt = optInstantOrNull(data.closedAt, "closedAt");
+  const direction = reqEnum(data.direction, DIRECTIONS, "direction");
+  const avgExit = optDecimalOrNull(data.avgExit, "avgExit");
+
+  const trade: Trade = {
+    id,
+    revision: reqInt(data.revision, "revision"),
+    accountId: reqText(data.accountId, "accountId"),
+    capitalKind: reqEnum(data.capitalKind, CAPITAL_KINDS, "capitalKind") as CapitalKind,
+    currency,
+
+    market,
+    symbol: reqText(data.symbol, "symbol"),
+    instrument,
+
+    direction: direction as Direction,
+    status: status as TradeStatus,
+    quantity: reqDecimal(data.quantity, "quantity"),
+    quantityUnit: reqText(data.quantityUnit, "quantityUnit"),
+    remainingQuantity: reqDecimal(data.remainingQuantity, "remainingQuantity"),
+    avgEntry: reqDecimal(data.avgEntry, "avgEntry"),
+    avgExit,
+    openedAt: reqInstant(data.openedAt, "openedAt"),
+    closedAt,
+
+    tradingDay: reqTradingDay(data.tradingDay, "tradingDay"),
+    openTradingDay: reqTradingDay(data.openTradingDay, "openTradingDay"),
+
+    grossPnlMinor: reqInt(data.grossPnlMinor, "grossPnlMinor"),
+    commissionMinor: reqInt(data.commissionMinor, "commissionMinor"),
+    otherFeesMinor: reqInt(data.otherFeesMinor, "otherFeesMinor"),
+    feesTotalMinor: reqInt(data.feesTotalMinor, "feesTotalMinor"),
+    netPnlMinor: reqInt(data.netPnlMinor, "netPnlMinor"),
+    reportedNetPnlMinor: optIntOrNull(data.reportedNetPnlMinor, "reportedNetPnlMinor"),
+    pnlSource: reqEnum(data.pnlSource, PNL_SOURCES, "pnlSource"),
+    pnlMethod: reqEnum(data.pnlMethod, PNL_METHODS, "pnlMethod") as PnlMethod,
+
+    executions,
+    journal,
+
+    source: reqEnum(data.source, SOURCES, "source") as TradeSource,
+    importId: typeof data.importId === "string" ? data.importId : null,
+    grouping: {
+      strategy: reqEnum(
+        (grouping as Record<string, unknown>).strategy,
+        GROUPING_STRATEGIES,
+        "grouping.strategy",
+      ),
+      version: reqInt((grouping as Record<string, unknown>).version, "grouping.version"),
+    } as TradeGrouping,
+
+    createdAt: reqInstant(data.createdAt, "createdAt"),
+    updatedAt: reqInstant(data.updatedAt, "updatedAt"),
+  };
+
+  if (!/^[A-Z0-9._/-]{1,32}$/.test(trade.symbol)) bad("symbol");
+  if (trade.revision < 1) bad("revision");
+  if (trade.grouping.version < 1) bad("grouping.version");
+  reconcileDerivedFields(trade);
+  return trade;
+}
+
+async function validateAgainstOwnedAccount(
+  uid: string,
+  trade: Trade,
+  cache?: Map<string, ReturnType<typeof getAccount>>,
+  transaction?: FirebaseFirestore.Transaction,
+): Promise<void> {
+  let accountPromise = cache?.get(trade.accountId);
+  if (!accountPromise) {
+    accountPromise = getAccount(uid, trade.accountId, transaction);
+    cache?.set(trade.accountId, accountPromise);
+  }
+  const account = await accountPromise;
+  if (!account) bad("accountId");
+  if (trade.capitalKind !== account.capitalKind) bad("capitalKind");
+  if (trade.currency !== account.currency) bad("currency");
+  if (!account.markets.includes(trade.market)) bad("market");
+
+  const openTradingDay = computeTradingDay(
+    trade.openedAt,
+    account.timezone,
+    account.dayBoundaryMinutes,
+  );
+  const tradingDay = trade.status === "closed" && trade.closedAt
+    ? computeTradingDay(trade.closedAt, account.timezone, account.dayBoundaryMinutes)
+    : openTradingDay;
+  if (trade.openTradingDay !== openTradingDay) bad("openTradingDay");
+  if (trade.tradingDay !== tradingDay) bad("tradingDay");
+}
+
+async function buildOwnedTrade(uid: string, input: TradeInput, transaction: FirebaseFirestore.Transaction): Promise<Omit<Trade, "id">> {
+  const account = await getAccount(uid, input.accountId, transaction);
+  if (!account) throw new Error("The account is missing or invalid; trade was not saved.");
+  if (account.status !== "active") throw new Error("Account is archived; trade was not saved.");
+  const result = buildTrade(input, account);
+  if (!result.ok) throw new Error(describeTradeFailure(result));
+  return result.trade;
+}
+
+export async function createTrade(
+  uid: string,
+  input: TradeInput,
+): Promise<string> {
+  const ref = tradesCollection(uid).doc();
+  await getAdminDb().runTransaction(async (transaction) => {
+    const trade = await buildOwnedTrade(uid, input, transaction);
+    transaction.create(ref, trade);
+    touchTradeAccount(transaction, uid, input.accountId);
+  });
+  return ref.id;
+}
+
+/**
+ * Shared conflict fence with Account edits/deletion, including transactions whose
+ * usage query was empty. It is coordination metadata, not money or an account edit.
+ * Every Trade mutation touches each affected Account after all reads are complete.
+ */
+function touchTradeAccount(transaction: FirebaseFirestore.Transaction, uid: string, accountId: string): void {
+  transaction.update(getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId), {
+    tradeMutationToken: randomUUID(),
+  });
+}
+
+export class TradeConflictError extends Error {}
+
+export async function getTrade(uid: string, tradeId: string): Promise<Trade | null> {
+  const doc = await tradesCollection(uid).doc(tradeId).get();
+  if (!doc.exists) return null;
+
+  try {
+    const trade = toTrade(doc.id, doc.data() ?? {});
+    await validateAgainstOwnedAccount(uid, trade);
+    return trade;
+  } catch (error) {
+    if (!(error instanceof MalformedTradeError)) throw error;
+    // Document id and field name only — never a value, never the uid.
+    console.error(`[trades] malformed document ${doc.id}: ${error.message}`);
+    throw error;
+  }
+}
+
+export interface TradeQuery {
+  accountId?: string;
+  capitalKind?: CapitalKind;
+  market?: Market;
+  status?: TradeStatus;
+  /** Inclusive "YYYY-MM-DD" bounds on tradingDay. */
+  fromTradingDay?: string;
+  toTradingDay?: string;
+  limit?: number;
+}
+
+/**
+ * Lists trades, newest trading day first.
+ *
+ * Always rooted at one uid, so the widest possible query is still one trader's own
+ * history.
+ *
+ * ─── Two limits the Trades UI must respect ─────────────────────────────────────────
+ *
+ * 1. THIS IS NOT A FULL HISTORY. The cap is a safety valve for the engine phase, not
+ *    pagination. A trader with more than `limit` trades silently gets a prefix, so no
+ *    caller may treat the result as complete — not for a total, not for a count, not
+ *    for "do I have any trades in X". The UI must move to cursor-based paging
+ *    (startAfter on the last document snapshot) before it lists anything real, and
+ *    aggregates must come from count()/rollups rather than from counting this array.
+ *
+ * 2. Seven equality combinations have no dedicated composite definition. Firestore
+ *    can merge equality indexes with an orderBy, so absence of a dedicated definition
+ *    does not prove failure. Verify deployed indexes and queries, including date-range
+ *    variants, before exposing filters in the UI.
+ */
+export async function listTrades(uid: string, query: TradeQuery = {}): Promise<Trade[]> {
+  let ref: FirebaseFirestore.Query = tradesCollection(uid);
+
+  if (query.accountId) ref = ref.where("accountId", "==", query.accountId);
+  if (query.capitalKind) ref = ref.where("capitalKind", "==", query.capitalKind);
+  if (query.market) ref = ref.where("market", "==", query.market);
+  if (query.status) ref = ref.where("status", "==", query.status);
+  if (query.fromTradingDay) ref = ref.where("tradingDay", ">=", query.fromTradingDay);
+  if (query.toTradingDay) ref = ref.where("tradingDay", "<=", query.toTradingDay);
+
+  ref = ref.orderBy("tradingDay", "desc").limit(query.limit ?? 200);
+
+  const snapshot = await ref.get();
+  const trades: Trade[] = [];
+  const accounts = new Map<string, ReturnType<typeof getAccount>>();
+
+  for (const doc of snapshot.docs) {
+    try {
+      const trade = toTrade(doc.id, doc.data());
+      await validateAgainstOwnedAccount(uid, trade, accounts);
+      trades.push(trade);
+    } catch (error) {
+      if (!(error instanceof MalformedTradeError)) throw error;
+      console.error(`[trades] malformed document ${doc.id}: ${error.message}`);
+      throw error;
+    }
+  }
+
+  return trades;
+}
+
+/** expectedRevision is the revision returned when the caller read its editing basis. */
+export async function updateTrade(
+  uid: string,
+  tradeId: string,
+  input: TradeInput,
+  expectedRevision: number,
+): Promise<void> {
+  if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
+    throw new TradeConflictError("A valid editing revision is required.");
+  }
+  await getAdminDb().runTransaction(async (transaction) => {
+    const ref = tradesCollection(uid).doc(tradeId);
+    const doc = await transaction.get(ref);
+    if (!doc.exists) throw new Error("Trade not found.");
+    const existing = toTrade(doc.id, doc.data() ?? {});
+    if (existing.revision !== expectedRevision) {
+      throw new TradeConflictError("Trade changed since it was read. Reload before editing.");
+    }
+    if (!Number.isSafeInteger(existing.revision + 1)) throw new TradeConflictError("Trade revision exhausted.");
+    await validateAgainstOwnedAccount(uid, existing, undefined, transaction);
+    const rebuilt = await buildOwnedTrade(uid, input, transaction);
+    transaction.set(ref, {
+      ...rebuilt,
+      createdAt: existing.createdAt,
+      revision: existing.revision + 1,
+    });
+    for (const accountId of new Set([existing.accountId, input.accountId])) {
+      touchTradeAccount(transaction, uid, accountId);
+    }
+  });
+}
+
+export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
+  await getAdminDb().runTransaction(async (transaction) => {
+    const ref = tradesCollection(uid).doc(tradeId);
+    const doc = await transaction.get(ref);
+    if (!doc.exists) return;
+    const existing = toTrade(doc.id, doc.data() ?? {});
+    await validateAgainstOwnedAccount(uid, existing, undefined, transaction);
+    transaction.delete(ref);
+    touchTradeAccount(transaction, uid, existing.accountId);
+  });
+}
+
+/* ─────────────────────────────────────────────────────── account usage ───── */
+
+/**
+ * How many trades an account owns.
+ *
+ * A count aggregation rather than a fetch: the answer is a number, and reading ten
+ * thousand documents to produce it would make every account edit expensive.
+ */
+export async function countTradesForAccount(
+  uid: string,
+  accountId: string,
+  transaction?: FirebaseFirestore.Transaction,
+): Promise<number> {
+  const query = tradesCollection(uid).where("accountId", "==", accountId).count();
+  const snapshot = transaction ? await transaction.get(query) : await query.get();
+
+  return snapshot.data().count;
+}
+
+/**
+ * Which markets an account has actually traded.
+ *
+ * Firestore has no DISTINCT, and scanning every trade to find six possible values would
+ * be absurd. Six bounded count queries answer it instead — each one is an index probe,
+ * and they run in parallel.
+ */
+export async function marketsUsedByAccount(
+  uid: string,
+  accountId: string,
+  transaction?: FirebaseFirestore.Transaction,
+): Promise<Market[]> {
+  const counts = await Promise.all(
+    MARKETS.map(async (market) => {
+      const query = tradesCollection(uid)
+        .where("accountId", "==", accountId)
+        .where("market", "==", market)
+        .count();
+      const snapshot = transaction ? await transaction.get(query) : await query.get();
+      return [market, snapshot.data().count] as const;
+    }),
+  );
+
+  return counts.filter(([, count]) => count > 0).map(([market]) => market);
+}

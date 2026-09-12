@@ -1,0 +1,354 @@
+import type { CapitalKind, TradingAccount } from "./accounts.ts";
+import { deriveTrade, type DerivationFailure, type Direction, type PnlMethod, type TradeStatus } from "./trade-derivation.ts";
+import { executionFingerprint, type Execution } from "./executions.ts";
+import { isInstrument, validateInstrument, type Instrument } from "./instruments.ts";
+import { MARKET_SPECS, isMarket, type Market } from "./markets.ts";
+import { computeTradingDay } from "./trading-day.ts";
+import { isCurrency } from "./money.ts";
+
+/**
+ * A trade.
+ *
+ * Stored flat at users/{uid}/trades/{tradeId} and pointed at its account, rather than
+ * nested beneath it. Reassigning a misfiled trade is then a field update instead of a
+ * document move, and every cross-account view — the trades list, the calendar, the
+ * coach — is one query instead of a fan-out.
+ *
+ * Financial classification is copied from the account at creation and verified on
+ * reads. capitalKind and currency are what this trade *was*,
+ * and an account that changes afterwards must not retroactively reinterpret it. That is
+ * also why an account with trades freezes those fields.
+ *
+ * Every derived figure — direction, status, quantity, averages, P&L — comes from the
+ * executions. None of them can be asserted by a caller or by a stored document.
+ */
+export type TradeSource = "manual" | "import";
+export type PnlSource = "derived" | "reported";
+
+export interface TradeJournal {
+  setupId: string | null;
+  plannedEntry: string | null;
+  plannedStop: string | null;
+  plannedTarget: string | null;
+  executionGrade: string | null;
+  rulesFollowed: string[];
+  rulesBroken: string[];
+  reflection: string | null;
+  notes: string | null;
+  tags: string[];
+  /** Storage paths, filled in from Phase 4. Never a public URL. */
+  screenshots: string[];
+}
+
+export const EMPTY_JOURNAL: TradeJournal = {
+  setupId: null,
+  plannedEntry: null,
+  plannedStop: null,
+  plannedTarget: null,
+  executionGrade: null,
+  rulesFollowed: [],
+  rulesBroken: [],
+  reflection: null,
+  notes: null,
+  tags: [],
+  screenshots: [],
+};
+
+export interface TradeGrouping {
+  /** How these fills came to be one trade. "manual" when a person said so. */
+  strategy: "manual" | "flat-to-flat";
+  /** Bumped when an inference strategy changes, so old trades stay explainable. */
+  version: number;
+}
+
+export interface Trade {
+  id: string;
+  /** Optimistic concurrency token; incremented by each repository update. */
+  revision: number;
+
+  /* Ownership and classification, copied from the account at creation. */
+  accountId: string;
+  capitalKind: CapitalKind;
+  currency: string;
+
+  /* What was traded. */
+  market: Market;
+  symbol: string;
+  instrument: Instrument;
+
+  /* Derived from the executions, never asserted. */
+  direction: Direction;
+  status: TradeStatus;
+  quantity: string;
+  quantityUnit: string;
+  remainingQuantity: string;
+  avgEntry: string;
+  avgExit: string | null;
+  openedAt: string;
+  closedAt: string | null;
+
+  /* Derived in the account's own timezone and boundary. */
+  tradingDay: string;
+  openTradingDay: string;
+
+  /* Money, in the account currency's minor units. */
+  grossPnlMinor: number;
+  commissionMinor: number;
+  otherFeesMinor: number;
+  feesTotalMinor: number;
+  netPnlMinor: number;
+  /** A broker's own figure, kept for comparison. Never overwrites the derived one. */
+  reportedNetPnlMinor: number | null;
+  pnlSource: PnlSource;
+  pnlMethod: PnlMethod;
+
+  executions: Execution[];
+  journal: TradeJournal;
+
+  source: TradeSource;
+  importId: string | null;
+  grouping: TradeGrouping;
+
+  createdAt: string;
+  updatedAt: string;
+}
+
+/* ──────────────────────────────────────────────────────────── creation ───── */
+
+/**
+ * What a caller may supply.
+ *
+ * Conspicuously absent: capitalKind, currency, direction, status, quantity, averages
+ * and P&L. Those are resolved or derived server-side. A client that cannot name them
+ * cannot get them wrong, and cannot get them wrong deliberately.
+ */
+export interface TradeInput {
+  accountId: string;
+  market: Market;
+  symbol: string;
+  instrument: Instrument;
+  executions: Execution[];
+  otherFeesMinor?: number;
+  reportedNetPnlMinor?: number | null;
+  journal?: Partial<TradeJournal>;
+  source?: TradeSource;
+  importId?: string | null;
+  grouping?: TradeGrouping;
+  pnlMethod?: PnlMethod;
+}
+
+export type TradeBuildFailure =
+  | { reason: "invalid-account-currency" }
+  | { reason: "market-not-on-account"; market: Market; accountMarkets: Market[] }
+  | { reason: "instrument-market-mismatch"; instrument: Market; trade: Market }
+  | { reason: "invalid-instrument"; issues: { field: string; message: string }[] }
+  | { reason: "invalid-symbol" }
+  | { reason: "invalid-market" }
+  | { reason: "invalid-fees" }
+  | { reason: "invalid-money" }
+  | { reason: "invalid-metadata" }
+  /** Nested rather than flattened: DerivationFailure carries its own `reason`. */
+  | { reason: "derivation"; failure: DerivationFailure };
+
+export type TradeBuildResult =
+  | { ok: true; trade: Omit<Trade, "id"> }
+  | ({ ok: false } & TradeBuildFailure);
+
+const SYMBOL = /^[A-Za-z0-9._/-]{1,32}$/;
+
+/**
+ * Builds a trade from an input and the account it belongs to.
+ *
+ * The account is resolved by the caller beneath the authenticated uid — this function
+ * never sees an id it is asked to trust. What it does enforce is that the trade's
+ * market is one the account declares. A futures account does not silently gain stocks
+ * because somebody recorded an NVDA trade in it; the account is edited deliberately or
+ * the trade is refused.
+ */
+export function buildTrade(
+  input: TradeInput,
+  account: TradingAccount,
+  now: Date = new Date(),
+): TradeBuildResult {
+  if (!isCurrency(account.currency) || account.currency !== account.currency.toUpperCase()) {
+    return { ok: false, reason: "invalid-account-currency" };
+  }
+  if (!isMarket(input.market)) return { ok: false, reason: "invalid-market" };
+
+  if (!SYMBOL.test(input.symbol)) return { ok: false, reason: "invalid-symbol" };
+
+  if (!account.markets.includes(input.market)) {
+    return {
+      ok: false,
+      reason: "market-not-on-account",
+      market: input.market,
+      accountMarkets: [...account.markets],
+    };
+  }
+
+  if (!isInstrument(input.instrument) || input.instrument.market !== input.market) {
+    return {
+      ok: false,
+      reason: "instrument-market-mismatch",
+      instrument: (input.instrument as Instrument)?.market,
+      trade: input.market,
+    };
+  }
+
+  const instrumentIssues = validateInstrument(input.instrument);
+  if (instrumentIssues.length > 0) {
+    return { ok: false, reason: "invalid-instrument", issues: instrumentIssues };
+  }
+
+  const otherFeesMinor = input.otherFeesMinor ?? 0;
+  if (!Number.isSafeInteger(otherFeesMinor)) return { ok: false, reason: "invalid-fees" };
+  if (
+    input.reportedNetPnlMinor !== undefined &&
+    input.reportedNetPnlMinor !== null &&
+    !Number.isSafeInteger(input.reportedNetPnlMinor)
+  ) {
+    return { ok: false, reason: "invalid-money" };
+  }
+  if (input.source !== undefined && input.source !== "manual" && input.source !== "import") {
+    return { ok: false, reason: "invalid-metadata" };
+  }
+  if (
+    input.grouping !== undefined &&
+    (input.grouping === null ||
+      (input.grouping.strategy !== "manual" && input.grouping.strategy !== "flat-to-flat") ||
+      !Number.isSafeInteger(input.grouping.version) ||
+      input.grouping.version < 1)
+  ) {
+    return { ok: false, reason: "invalid-metadata" };
+  }
+
+  const derived = deriveTrade(input.executions, {
+    market: input.market,
+    instrument: input.instrument,
+    currency: account.currency,
+    pnlMethod: input.pnlMethod,
+  });
+
+  if (!derived.ok) {
+    return { ok: false, reason: "derivation", failure: derived as DerivationFailure };
+  }
+
+  const trade = derived.trade;
+  const feesTotalMinor = trade.commissionMinor + otherFeesMinor;
+  const netPnlMinor = trade.grossPnlMinor - feesTotalMinor;
+  if (!Number.isSafeInteger(feesTotalMinor) || !Number.isSafeInteger(netPnlMinor)) {
+    return { ok: false, reason: "invalid-money" };
+  }
+
+  const symbol = input.symbol.toUpperCase();
+  const timestamp = now.toISOString();
+
+  // Both days are recorded: a position opened on Thursday and closed on Friday belongs
+  // to Friday for realised P&L and to Thursday for "when did I take this".
+  const openTradingDay = computeTradingDay(
+    trade.openedAt,
+    account.timezone,
+    account.dayBoundaryMinutes,
+  );
+  const tradingDay =
+    trade.status === "closed" && trade.closedAt
+      ? computeTradingDay(trade.closedAt, account.timezone, account.dayBoundaryMinutes)
+      : openTradingDay;
+
+  return {
+    ok: true,
+    trade: {
+      revision: 1,
+      accountId: account.id,
+      // Copied, never accepted. This is what the money was at the time.
+      capitalKind: account.capitalKind,
+      currency: account.currency,
+
+      market: input.market,
+      symbol,
+      instrument: input.instrument,
+
+      direction: trade.direction,
+      status: trade.status,
+      quantity: trade.quantity,
+      quantityUnit: MARKET_SPECS[input.market].quantityUnit,
+      remainingQuantity: trade.remainingQuantity,
+      avgEntry: trade.avgEntry,
+      avgExit: trade.avgExit,
+      openedAt: trade.openedAt,
+      closedAt: trade.closedAt,
+
+      tradingDay,
+      openTradingDay,
+
+      grossPnlMinor: trade.grossPnlMinor,
+      commissionMinor: trade.commissionMinor,
+      otherFeesMinor,
+      feesTotalMinor,
+      netPnlMinor,
+      reportedNetPnlMinor: input.reportedNetPnlMinor ?? null,
+      /*
+       * Always "derived" today. A broker's own figure is kept beside ours for
+       * comparison rather than replacing it — when the import phase lands, a trader who
+       * prefers the broker's number can adopt it and this field records that choice.
+       */
+      pnlSource: "derived",
+      pnlMethod: trade.pnlMethod,
+
+      executions: input.executions.map((execution) => ({
+        ...execution,
+        fingerprint: executionFingerprint(account.id, symbol, execution),
+      })),
+      journal: { ...EMPTY_JOURNAL, ...input.journal },
+
+      source: input.source ?? "manual",
+      importId: input.importId ?? null,
+      grouping: input.grouping ?? { strategy: "manual", version: 1 },
+
+      createdAt: timestamp,
+      updatedAt: timestamp,
+    },
+  };
+}
+
+export function describeTradeFailure(failure: TradeBuildFailure): string {
+  switch (failure.reason) {
+    case "invalid-account-currency":
+      return "The account has no valid currency. Correct the account before recording a trade.";
+    case "market-not-on-account":
+      return `${MARKET_SPECS[failure.market].label} is not enabled on this account. Add it to the account first.`;
+    case "instrument-market-mismatch":
+      return "The instrument details do not match the trade's market.";
+    case "invalid-instrument":
+      return failure.issues.map((issue) => issue.message).join(" ");
+    case "invalid-symbol":
+      return "That symbol is not valid.";
+    case "invalid-market":
+      return "That market is not supported.";
+    case "invalid-fees":
+      return "Fees must be a safely representable whole number of minor units.";
+    case "invalid-money":
+      return "A money value is outside the range that can be stored exactly.";
+    case "invalid-metadata":
+      return "The trade metadata is invalid.";
+    case "derivation":
+      switch (failure.failure.reason) {
+        case "position-flip":
+          return `These fills cross through zero at fill ${failure.failure.atIndex + 1}. That is two trades, not one — split them before saving.`;
+        case "invalid-executions":
+          return failure.failure.issues.map((issue) => issue.message).join(" ");
+        case "no-executions":
+          return "A trade needs at least one fill.";
+        case "unsupported-pnl-method":
+          return "Only weighted-average P&L is supported in this phase.";
+        case "invalid-currency":
+          return "The account currency is invalid.";
+        case "pnl-currency-mismatch":
+          return `This instrument calculates P&L in ${failure.failure.calculated}, but the account is denominated in ${failure.failure.account}. Currency conversion is not supported yet.`;
+        case "invalid-instrument":
+          return failure.failure.issues.map((issue) => issue.message).join(" ");
+        case "unsafe-money":
+          return "The derived money value is outside the range that can be stored exactly.";
+      }
+  }
+}

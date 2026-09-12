@@ -21,11 +21,13 @@ import {
   subtractDecimal,
 } from "../lib/trading/decimal.ts";
 import {
+  addMoney,
   currencyExponent,
   decimalToMinor,
   formatMoney,
   minorToDecimal,
   minorToString,
+  money,
   parseAmountToMinor,
   retargetAmountText,
 } from "../lib/trading/money.ts";
@@ -169,6 +171,41 @@ describe("arithmetic", () => {
     assert.equal(str(divideDecimal(total, d("1000"), 5)), "118.32500");
     assert.throws(() => divideDecimal(d("1"), d("0"), 2), /Division by zero/);
   });
+
+  it("rounds division from the exact remainder rather than one guard digit", () => {
+    assert.equal(str(divideDecimal(d("100501"), d("100000"), 2)), "1.01");
+    assert.equal(str(divideDecimal(d("-100501"), d("100000"), 2)), "-1.01");
+    assert.equal(str(divideDecimal(d("100501"), d("-100000"), 2)), "-1.01");
+    assert.equal(str(divideDecimal(d("-100501"), d("-100000"), 2)), "1.01");
+  });
+
+  it("handles half-even division boundaries for both signs", () => {
+    for (const [numerator, expected] of [
+      ["1005", "1.00"],
+      ["1015", "1.02"],
+      ["-1005", "-1.00"],
+      ["-1015", "-1.02"],
+    ] as const) {
+      assert.equal(str(divideDecimal(d(numerator), d("1000"), 2)), expected);
+    }
+  });
+
+  it("handles numerator and denominator scales in either direction", () => {
+    assert.equal(str(divideDecimal(d("0.000000000000000001"), d("1"), 2)), "0.00");
+    assert.equal(
+      str(divideDecimal(d("1"), d("0.000000000000000001"), 2)),
+      "1000000000000000000.00",
+    );
+    assert.equal(str(divideDecimal(d("0.00000001"), d("0.00000002"), 18)), "0.500000000000000000");
+    assert.equal(str(divideDecimal(d("1.08453125"), d("100000"), 12)), "0.000010845312");
+  });
+
+  it("divides values far beyond Number's exact range", () => {
+    assert.equal(
+      str(divideDecimal(d("999999999999999999999999999999"), d("3"), 2)),
+      "333333333333333333333333333333.00",
+    );
+  });
 });
 
 describe("rounding", () => {
@@ -200,6 +237,13 @@ describe("rounding", () => {
     assert.equal(str(roundDecimal(d("118.20499"), 2)), "118.20");
     assert.equal(str(roundDecimal(d("118.205"), 2)), "118.20", "half to even");
     assert.equal(str(roundDecimal(d("118.215"), 2)), "118.22", "half to even");
+  });
+
+  it("raises scale exactly and lowers it only through explicit rounding", () => {
+    const raised = rescale(d("1.25"), 8);
+    assert.equal(str(raised), "1.25000000");
+    assert.equal(str(roundDecimal(raised, 2)), "1.25");
+    assert.equal(str(roundDecimal(d("1.255"), 2)), "1.26");
   });
 });
 
@@ -243,6 +287,15 @@ describe("money conversion", () => {
     assert.throws(
       () => decimalToMinor({ units: -(BigInt(Number.MAX_SAFE_INTEGER) + 1n), scale: 2 }, "USD"),
       /too large to store exactly/,
+    );
+  });
+
+  it("rejects unsafe stored money values and aggregate overflow", () => {
+    assert.throws(() => money(Number.MAX_SAFE_INTEGER + 1, "USD"), /safe/);
+    assert.throws(() => minorToDecimal(Number.MAX_SAFE_INTEGER + 1, "USD"), /safe/);
+    assert.throws(
+      () => addMoney(money(Number.MAX_SAFE_INTEGER, "USD"), money(1, "USD")),
+      /safe integer range/,
     );
   });
 

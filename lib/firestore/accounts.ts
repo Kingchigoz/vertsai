@@ -1,7 +1,11 @@
 import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
-import { UNUSED, type AccountUsage } from "@/lib/trading/account-lifecycle";
+import { checkAccountEdit, describeEditRefusal, type AccountUsage } from "@/lib/trading/account-lifecycle";
+import {
+  countTradesForAccount,
+  marketsUsedByAccount,
+} from "@/lib/firestore/trades";
 import {
   deriveCapitalKind,
   isPropPhase,
@@ -11,15 +15,13 @@ import {
   type TradingAccount,
 } from "@/lib/trading/accounts";
 import { isMarket, type Market } from "@/lib/trading/markets";
-import { DEFAULT_CURRENCY, isCurrency, type Currency } from "@/lib/trading/money";
+import { isCurrency } from "@/lib/trading/money";
 import {
   isExternalAccountId,
   type ExternalAccountId,
 } from "@/lib/trading/external-ids";
 import { isDrawdownType, type EvaluationRules } from "@/lib/trading/evaluation-rules";
 import {
-  DEFAULT_DAY_BOUNDARY_MINUTES,
-  DEFAULT_TIMEZONE,
   isDayBoundaryMinutes,
   isTimezone,
 } from "@/lib/trading/timezone";
@@ -56,20 +58,42 @@ function accountsCollection(uid: string) {
  * that must not happen is Vertsai quietly deciding for itself whether that account's
  * money was real; failing loudly in a log is the honest alternative.
  */
-class MalformedAccountError extends Error {}
+export class MalformedAccountError extends Error {}
 
 function toAccount(id: string, data: FirebaseFirestore.DocumentData): TradingAccount {
-  const category = data.category === "cash" ? "cash" : "prop";
+  if (data.category !== "cash" && data.category !== "prop") {
+    throw new MalformedAccountError("account has invalid or missing category");
+  }
+  const category = data.category;
   const phase = isPropPhase(data.phase) ? data.phase : null;
-  const markets: Market[] = Array.isArray(data.markets)
-    ? data.markets.filter(isMarket)
-    : [];
-  const currency: Currency = isCurrency(data.currency)
-    ? data.currency
-    : DEFAULT_CURRENCY;
+  if (
+    !Array.isArray(data.markets) ||
+    data.markets.length === 0 ||
+    !data.markets.every(isMarket) ||
+    new Set(data.markets).size !== data.markets.length
+  ) {
+    throw new MalformedAccountError("account has invalid or missing markets");
+  }
+  const markets: Market[] = data.markets;
+  if (!isCurrency(data.currency) || data.currency !== data.currency.toUpperCase()) {
+    throw new MalformedAccountError("account has invalid or missing currency");
+  }
+  const currency = data.currency;
+  if (!isTimezone(data.timezone)) {
+    throw new MalformedAccountError("account has invalid or missing timezone");
+  }
+  if (!isDayBoundaryMinutes(data.dayBoundaryMinutes)) {
+    throw new MalformedAccountError("account has invalid or missing dayBoundaryMinutes");
+  }
+  if (data.status !== "active" && data.status !== "archived") {
+    throw new MalformedAccountError("account has invalid or missing status");
+  }
 
   let capitalKind;
   if (category === "cash") {
+    if (data.phase !== null && data.phase !== undefined) {
+      throw new MalformedAccountError("cash account cannot have a prop phase");
+    }
     capitalKind = deriveCapitalKind({ category: "cash" });
   } else {
     if (phase === null) {
@@ -91,21 +115,17 @@ function toAccount(id: string, data: FirebaseFirestore.DocumentData): TradingAcc
     markets,
     currency,
     capitalKind,
-    status: data.status === "archived" ? "archived" : "active",
+    status: data.status,
     broker: typeof data.broker === "string" ? data.broker : null,
-    startingBalanceMinor:
-      typeof data.startingBalanceMinor === "number" ? data.startingBalanceMinor : null,
+    startingBalanceMinor: optionalSafeInteger(data.startingBalanceMinor, "startingBalanceMinor"),
     propFirm: typeof data.propFirm === "string" ? data.propFirm : null,
-    accountSizeMinor:
-      typeof data.accountSizeMinor === "number" ? data.accountSizeMinor : null,
+    accountSizeMinor: optionalSafeInteger(data.accountSizeMinor, "accountSizeMinor"),
     phase,
     lineageId: typeof data.lineageId === "string" ? data.lineageId : id,
     sourceAccountId:
       typeof data.sourceAccountId === "string" ? data.sourceAccountId : null,
-    timezone: isTimezone(data.timezone) ? data.timezone : DEFAULT_TIMEZONE,
-    dayBoundaryMinutes: isDayBoundaryMinutes(data.dayBoundaryMinutes)
-      ? data.dayBoundaryMinutes
-      : DEFAULT_DAY_BOUNDARY_MINUTES,
+    timezone: data.timezone,
+    dayBoundaryMinutes: data.dayBoundaryMinutes,
     rules: readRules(data.rules),
     externalIds,
     createdAt: typeof data.createdAt === "string" ? data.createdAt : "",
@@ -113,15 +133,31 @@ function toAccount(id: string, data: FirebaseFirestore.DocumentData): TradingAcc
   };
 }
 
+function optionalSafeInteger(value: unknown, field: string): number | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "number" || !Number.isSafeInteger(value)) {
+    throw new MalformedAccountError(`account has invalid ${field}`);
+  }
+  return value as number;
+}
+
 /** Rules are optional and every field within them is optional, so read defensively. */
 function readRules(raw: unknown): EvaluationRules | null {
-  if (typeof raw !== "object" || raw === null) return null;
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    throw new MalformedAccountError("account has invalid rules");
+  }
   const data = raw as Record<string, unknown>;
 
-  const amount = (key: string) =>
-    typeof data[key] === "number" && Number.isInteger(data[key])
-      ? (data[key] as number)
-      : null;
+  const amount = (key: string) => optionalSafeInteger(data[key], `rules.${key}`);
+
+  if (
+    data.drawdownType !== undefined &&
+    data.drawdownType !== null &&
+    !isDrawdownType(data.drawdownType)
+  ) {
+    throw new MalformedAccountError("account has invalid rules.drawdownType");
+  }
 
   return {
     profitTargetMinor: amount("profitTargetMinor"),
@@ -142,7 +178,8 @@ export async function listAccounts(uid: string): Promise<TradingAccount[]> {
     } catch (error) {
       if (!(error instanceof MalformedAccountError)) throw error;
       // Document id only — never account contents, and never the uid.
-      console.error(`[accounts] skipping malformed document ${doc.id}: ${error.message}`);
+      console.error(`[accounts] malformed document ${doc.id}: ${error.message}`);
+      throw error;
     }
   }
 
@@ -152,8 +189,10 @@ export async function listAccounts(uid: string): Promise<TradingAccount[]> {
 export async function getAccount(
   uid: string,
   accountId: string,
+  transaction?: FirebaseFirestore.Transaction,
 ): Promise<TradingAccount | null> {
-  const doc = await accountsCollection(uid).doc(accountId).get();
+  const ref = accountsCollection(uid).doc(accountId);
+  const doc = transaction ? await transaction.get(ref) : await ref.get();
   if (!doc.exists) return null;
 
   try {
@@ -161,7 +200,7 @@ export async function getAccount(
   } catch (error) {
     if (!(error instanceof MalformedAccountError)) throw error;
     console.error(`[accounts] malformed document ${doc.id}: ${error.message}`);
-    return null;
+    throw error;
   }
 }
 
@@ -208,6 +247,10 @@ export async function createAccount(
 /**
  * Updates an account in place.
  *
+ * Usage is checked inside the same transaction as the edit. Trade mutations also
+ * write the Account coordination token, so an empty usage result cannot go stale
+ * without forcing a retry. Action-layer checks are helpful feedback, not the guard.
+ *
  * createdAt and lineageId are never written here. Lineage is the account's identity in
  * the trader's history, and an edit form is not the place it may quietly change.
  */
@@ -217,9 +260,13 @@ export async function updateAccount(
   draft: AccountDraft,
   source: TradingAccount | null,
 ): Promise<void> {
-  await accountsCollection(uid)
-    .doc(accountId)
-    .update({
+  await getAdminDb().runTransaction(async (transaction) => {
+    const existing = await getAccount(uid, accountId, transaction);
+    if (!existing) throw new Error("Account not found.");
+    const usage = await getAccountUsage(uid, accountId, transaction);
+    const check = checkAccountEdit(existing, draft, usage);
+    if (!check.ok) throw new Error(check.refusals.map(describeEditRefusal).join(" "));
+    transaction.update(accountsCollection(uid).doc(accountId), {
       name: draft.name,
       category: draft.category,
       markets: draft.markets,
@@ -237,6 +284,7 @@ export async function updateAccount(
       sourceAccountId: source?.id ?? null,
       updatedAt: new Date().toISOString(),
     });
+  });
 }
 
 /**
@@ -255,8 +303,8 @@ export async function updateAccount(
  *     a naive delete would leave orphaned descendants alive but unreachable. Rather than
  *     recursively deleting — which is how a trader loses a year of trades to one
  *     click — this asks the document what it owns and refuses if it owns anything.
- *     Today that is always empty; when trades land beneath an account it becomes the
- *     thing that stops this function from silently destroying them.
+ *     Flat Trade ownership is checked transactionally as well; the Account's shared
+ *     coordination token prevents a stale empty-usage decision from committing.
  *
  *   · It does not check lineage. That is the caller's job, because the answer depends
  *     on the trader's other accounts, which this function has deliberately not read.
@@ -276,56 +324,42 @@ export async function deleteAccount(uid: string, accountId: string): Promise<voi
     );
   }
 
-  await ref.delete();
+  await getAdminDb().runTransaction(async (transaction) => {
+    const existing = await getAccount(uid, accountId, transaction);
+    if (!existing) return;
+    if (await countTradesForAccount(uid, accountId, transaction) > 0) {
+      throw new AccountHasDescendantsError("Account owns trades; refusing to delete.");
+    }
+    transaction.delete(ref);
+  });
 }
 
-/*
- * ═══════════════════════════════════════════════════════════════════════════════
- * PROVISIONAL — replace when users/{uid}/trades exists.
+/**
+ * What an account has actually been used for.
  *
- * getAccountUsage() is the single source of truth for what an account has been used
- * for, and three protections read from it:
+ * The single source of truth for the question three protections depend on:
  *
  *   · permanent deletion refuses while tradeCount > 0
  *   · category, currency, timezone and dayBoundaryMinutes freeze once tradeCount > 0
  *   · a market cannot be removed while it appears in marketsInUse
  *
- * All three are correct today and all three are dormant, because there is nothing to
- * count. That is the danger: the moment Trade persistence lands, this function silently
- * keeps answering "unused" and every one of those protections stays switched off while
- * looking switched on.
- *
- * So it is guarded rather than commented. TRADE_USAGE_IS_PROVISIONAL below is asserted
- * by tests/trade-persistence-tripwire.test.ts, which fails the moment any Trade
- * persistence appears in the repository while this implementation is still a stub. The
- * failure names this function and this file.
- *
- * The Phase 2 implementation is a count and a distinct-market read over
- * users/{uid}/trades where accountId == accountId. Nothing else in the codebase is
- * stubbed, and no trade collection is referenced until it genuinely exists.
- * ═══════════════════════════════════════════════════════════════════════════════
+ * Phase 1.5 shipped this returning zeros, because there was nothing to count, guarded
+ * by a tripwire test that would fail the build the moment Trade persistence appeared.
+ * It has appeared, so this now reads it: one count aggregation for the total and six
+ * bounded index probes for the markets, all against users/{uid}/trades. Every one of
+ * those protections is live from here on.
  */
-
-/**
- * Delete this constant when getAccountUsage() reads real trades.
- *
- * It is the flag the tripwire test looks for. While it is present the test requires that
- * no Trade persistence exists; the instant persistence appears, the test fails until
- * this is removed and the function below is implemented for real.
- */
-export const TRADE_USAGE_IS_PROVISIONAL = true;
-
 export async function getAccountUsage(
   uid: string,
   accountId: string,
+  transaction?: FirebaseFirestore.Transaction,
 ): Promise<AccountUsage> {
-  void uid;
-  void accountId;
+  const [tradeCount, marketsInUse] = await Promise.all([
+    countTradesForAccount(uid, accountId, transaction),
+    marketsUsedByAccount(uid, accountId, transaction),
+  ]);
 
-  // PROVISIONAL: replace with a count() and a distinct-market read over
-  // users/{uid}/trades where accountId == accountId, then delete
-  // TRADE_USAGE_IS_PROVISIONAL above.
-  return UNUSED;
+  return { tradeCount, marketsInUse };
 }
 
 export async function setAccountStatus(

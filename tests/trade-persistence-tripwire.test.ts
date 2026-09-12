@@ -119,6 +119,32 @@ describe("trade-persistence tripwire", () => {
     const repo = readFileSync(ACCOUNTS_REPO, "utf8");
     assert.match(repo, /users\/\{uid\}\/trades/, "the target collection should be named in the file");
   });
+
+  it("requires usage to read real trades once persistence exists", () => {
+    /*
+     * The other direction of the same guarantee. Once Trade persistence is present, a
+     * green build must mean getAccountUsage actually reads it — not merely that
+     * somebody deleted the marker. This is what stops the tripwire becoming a formality
+     * that was silenced rather than satisfied.
+     */
+    const signals = tradePersistenceSignals();
+    if (signals.length === 0) return;
+
+    const repo = readFileSync(ACCOUNTS_REPO, "utf8");
+
+    assert.doesNotMatch(
+      repo,
+      /export async function getAccountUsage[\s\S]*?return UNUSED;/,
+      "getAccountUsage still returns the stub while Trade persistence exists",
+    );
+
+    for (const source of ["countTradesForAccount", "marketsUsedByAccount"]) {
+      assert.ok(
+        repo.includes(source),
+        `getAccountUsage should read ${source} now that trades exist`,
+      );
+    }
+  });
 });
 
 /**

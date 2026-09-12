@@ -1,0 +1,576 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+import { runInNewContext } from "node:vm";
+import ts from "typescript";
+import * as crypto from "node:crypto";
+import * as lifecycle from "../lib/trading/account-lifecycle.ts";
+import * as accounts from "../lib/trading/accounts.ts";
+import * as markets from "../lib/trading/markets.ts";
+import * as money from "../lib/trading/money.ts";
+import * as decimal from "../lib/trading/decimal.ts";
+import * as instruments from "../lib/trading/instruments.ts";
+import * as executions from "../lib/trading/executions.ts";
+import * as tradeDerivation from "../lib/trading/trade-derivation.ts";
+import * as tradingDay from "../lib/trading/trading-day.ts";
+import * as trades from "../lib/trading/trades.ts";
+import * as externalIds from "../lib/trading/external-ids.ts";
+import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
+import * as timezone from "../lib/trading/timezone.ts";
+
+const account: accounts.TradingAccount = {
+  id: "account-1", name: "Cash", category: "cash", capitalKind: "cash",
+  markets: ["stocks"], currency: "CAD", status: "active", broker: null,
+  startingBalanceMinor: null, propFirm: null, accountSizeMinor: null, phase: null,
+  lineageId: "account-1", sourceAccountId: null, timezone: "UTC", dayBoundaryMinutes: 0,
+  rules: null, externalIds: [], createdAt: "2026-03-10T10:00:00Z", updatedAt: "2026-03-10T10:00:00Z",
+};
+const input: trades.TradeInput = {
+  accountId: account.id, market: "stocks", symbol: "ABC", instrument: { market: "stocks", settlementCurrency: "CAD" },
+  executions: [
+    { sequence: 0, side: "buy", quantity: "1", price: "10", at: "2026-03-10T11:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+    { sequence: 1, side: "sell", quantity: "1", price: "11", at: "2026-03-10T12:00:00Z", feeMinor: 1, externalId: null, fingerprint: null },
+  ],
+};
+function built(overrides: Partial<trades.TradeInput> = {}) {
+  const result = trades.buildTrade({ ...input, ...overrides }, account);
+  assert.ok(result.ok);
+  return result.trade;
+}
+
+// Execute the actual repositories, including their circular function imports, with
+// only the Admin SDK boundary replaced. No credentials or live database are used.
+function harness(
+  accountData: Record<string, unknown> = { ...account },
+  tradeData: Record<string, unknown> = { ...built() },
+  beforeCommit?: () => void,
+) {
+  const reads: string[] = [];
+  const writes: { path: string; data: unknown }[] = [];
+  const accountWrites: { path: string; data: unknown }[] = [];
+  const queries: { path: string; filters: unknown[][] }[] = [];
+  const errors: string[] = [];
+  const store = new Map<string, Record<string, unknown>>([
+    ["users/owner/accounts/account-1", structuredClone(accountData)],
+    ["users/owner/accounts/account-2", structuredClone(accountData)],
+    ["users/owner/trades/trade-1", structuredClone(tradeData)],
+  ]);
+  const versions = new Map<string, number>();
+  let attempts = 0;
+  let generated = 0;
+  function put(path: string, data?: Record<string, unknown>) {
+    if (data) store.set(path, structuredClone(data));
+    else store.delete(path);
+    for (const key of [path, path.slice(0, path.lastIndexOf("/"))]) {
+      versions.set(key, (versions.get(key) ?? 0) + 1);
+    }
+  }
+  function ref(path: string, filters: unknown[][] = [], aggregate = false) {
+    return {
+      path, filters, aggregate,
+      id: path.split("/").at(-1)!,
+      collection: (name: string) => ref(path + "/" + name),
+      doc: (id = "new-" + ++generated) => ref(path + "/" + id),
+      where: (...filter: unknown[]) => ref(path, [...filters, filter]),
+      orderBy: () => ref(path, filters),
+      limit: () => ref(path, filters),
+      listCollections: async () => [],
+      count: () => ref(path, filters, true),
+      get: async () => {
+        reads.push(path);
+        const matches = [...store.entries()].filter(([key, data]) =>
+          key.startsWith(path + "/") && !key.slice(path.length + 1).includes("/") &&
+          filters.every(([field, , value]) => data[String(field)] === value));
+        const snapshot = (key: string, data?: Record<string, unknown>) => ({
+          id: key.split("/").at(-1)!, exists: data !== undefined,
+          data: () => data === undefined ? undefined : structuredClone(data),
+        });
+        if (aggregate) {
+          queries.push({ path, filters });
+          return { data: () => ({ count: matches.length }) };
+        }
+        return { ...snapshot(path, store.get(path)), docs: matches.map(([key, data]) => snapshot(key, data)) };
+      },
+    };
+  }
+  type Ref = ReturnType<typeof ref>;
+  const db = {
+    collection: (name: string) => ref(name),
+    runTransaction: async (callback: (transaction: unknown) => Promise<unknown>) => {
+      for (let attempt = 0; attempt < 5; attempt++) {
+        attempts++;
+        const observed = new Map<string, number>();
+        const pending: { kind: string; ref: Ref; data?: Record<string, unknown> }[] = [];
+        const transaction = {
+          get: async (target: Ref) => {
+            assert.equal(pending.length, 0, "Firestore requires reads before writes");
+            observed.set(target.path, versions.get(target.path) ?? 0);
+            return target.get();
+          },
+          create: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "create", ref: target, data }),
+          set: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "set", ref: target, data }),
+          update: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "update", ref: target, data }),
+          delete: (target: Ref) => pending.push({ kind: "delete", ref: target }),
+        };
+        const result = await callback(transaction);
+        if (beforeCommit) {
+          const hook = beforeCommit;
+          beforeCommit = undefined;
+          hook();
+        }
+        if ([...observed].some(([path, version]) => (versions.get(path) ?? 0) !== version)) continue;
+        // Check all preconditions before committing any write.
+        for (const mutation of pending) {
+          if (mutation.kind === "create") assert.equal(store.has(mutation.ref.path), false);
+          if (mutation.kind === "update") assert.equal(store.has(mutation.ref.path), true);
+        }
+        for (const mutation of pending) {
+          const { path } = mutation.ref;
+          const data = mutation.kind === "delete" ? undefined :
+            mutation.kind === "update" ? { ...store.get(path), ...mutation.data } : mutation.data;
+          put(path, data);
+          (path.includes("/trades/") ? writes : accountWrites).push({ path, data });
+        }
+        return result;
+      }
+      throw new Error("Transaction retries exhausted.");
+    },
+  };
+  const modules: Record<string, unknown> = {
+    "server-only": {},
+    "node:crypto": crypto,
+    "@/lib/trading/account-lifecycle": lifecycle,
+    "@/lib/firestore/admin": { getAdminDb: () => db },
+    "@/lib/trading/accounts": accounts, "@/lib/trading/markets": markets,
+    "@/lib/trading/money": money, "@/lib/trading/decimal": decimal,
+    "@/lib/trading/instruments": instruments, "@/lib/trading/trades": trades,
+    "@/lib/trading/executions": executions,
+    "@/lib/trading/trade-derivation": tradeDerivation,
+    "@/lib/trading/trading-day": tradingDay,
+    "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
+    "@/lib/trading/timezone": timezone,
+  };
+  function load(name: string): unknown {
+    if (name in modules) return modules[name];
+    assert.ok(["@/lib/firestore/accounts", "@/lib/firestore/trades"].includes(name), name);
+    const exports = {};
+    modules[name] = exports;
+    const source = readFileSync(new URL(`../${name.slice(2)}.ts`, import.meta.url), "utf8");
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    });
+    runInNewContext(outputText, { exports, require: load, console: { error: (message: string) => errors.push(message) } });
+    return exports;
+  }
+  return {
+    repo: load("@/lib/firestore/trades") as typeof import("../lib/firestore/trades.ts"),
+    accountsRepo: load("@/lib/firestore/accounts") as typeof import("../lib/firestore/accounts.ts"),
+    reads, writes, accountWrites, queries, errors, store, put, attempts: () => attempts,
+  };
+}
+
+const invalidCurrencies: unknown[] = [undefined, null, "", " ", "usd", " USD", "US", "USDD", "ZZZ", 123, {}, ["USD"]];
+
+describe("authoritative account currency", () => {
+  it("rejects missing and malformed currencies at the builder without using supplied currency", () => {
+    for (const currency of invalidCurrencies) {
+      const result = trades.buildTrade({ ...input, currency: "USD" } as trades.TradeInput, { ...account, currency } as accounts.TradingAccount);
+      assert.equal(result.ok, false, String(currency));
+      if (!result.ok) {
+        assert.equal(result.reason, "invalid-account-currency");
+        assert.match(trades.describeTradeFailure(result), /account.*currency/);
+      }
+    }
+  });
+  it("resolves the owned account before writing and ignores supplied classification", async () => {
+    for (const currency of ["USD", "CAD", "EUR", "JPY", "KWD"]) {
+      for (const [category, phase, capitalKind] of [["cash", null, "cash"], ["prop", "funded_active", "funded"], ["prop", "evaluation_active", "evaluation"]] as const) {
+        const h = harness({ ...account, currency, category, phase, capitalKind: "tampered" });
+        await h.repo.createTrade("owner", { ...input, instrument: { market: "stocks", settlementCurrency: currency }, currency: "GBP", capitalKind: "tampered" } as trades.TradeInput);
+        assert.equal(h.reads[0], "users/owner/accounts/account-1");
+        assert.equal(h.writes.length, 1);
+        assert.equal(h.writes[0].path, "users/owner/trades/new-1");
+        const saved = h.writes[0].data as trades.Trade;
+        assert.equal(saved.currency, currency);
+        assert.equal(saved.capitalKind, capitalKind);
+        assert.equal(saved.grossPnlMinor, Number(money.minorUnitsPerMajor(currency)));
+      }
+    }
+  });
+  it("invalid persisted account currencies prevent every write", async () => {
+    for (const currency of invalidCurrencies) {
+      const h = harness({ ...account, currency });
+      await assert.rejects(h.repo.createTrade("owner", { ...input, currency: "USD" } as trades.TradeInput), /account.*invalid/);
+      assert.equal(h.writes.length, 0);
+      assert.match(h.errors[0], /currency/);
+    }
+  });
+  it("a missing or foreign account prevents a write", async () => {
+    const h = harness();
+    await assert.rejects(h.repo.createTrade("owner", { ...input, accountId: "foreign-account" }), /account/);
+    assert.equal(h.writes.length, 0);
+    assert.equal(h.reads[0], "users/owner/accounts/foreign-account");
+  });
+});
+
+describe("persisted trade fields must not be invented", () => {
+  it("rejects missing settlement currency on a persisted instrument", async () => {
+    await assert.rejects(
+      harness({ ...account }, { ...built(), instrument: { market: "stocks" } }).repo.getTrade("owner", "trade-1"),
+      /instrument/,
+    );
+  });
+  it("invalid currency fails single and list reads explicitly", async () => {
+    for (const currency of invalidCurrencies) {
+      const h = harness({ ...account }, { ...built(), currency });
+      await assert.rejects(h.repo.getTrade("owner", "trade-1"), /currency/);
+      await assert.rejects(h.repo.listTrades("owner"), /currency/);
+    }
+  });
+  it("valid currencies round-trip unchanged", async () => {
+    for (const currency of ["USD", "CAD", "EUR", "JPY", "KWD"]) {
+      const result = trades.buildTrade({ ...input, instrument: { market: "stocks", settlementCurrency: currency } }, { ...account, currency });
+      assert.ok(result.ok);
+      if (!result.ok) continue;
+      const h = harness({ ...account, currency }, result.trade);
+      assert.equal((await h.repo.getTrade("owner", "trade-1"))?.currency, currency);
+    }
+  });
+  it("missing required financial fields fail rather than defaulting", async () => {
+    const required = ["revision", "accountId", "capitalKind", "currency", "market", "symbol", "direction", "status", "quantity", "quantityUnit", "remainingQuantity", "avgEntry", "avgExit", "executions", "openedAt", "closedAt", "createdAt", "updatedAt", "grossPnlMinor", "commissionMinor", "otherFeesMinor", "feesTotalMinor", "netPnlMinor", "tradingDay", "openTradingDay", "pnlMethod", "pnlSource"];
+    for (const key of required) {
+      const data: Record<string, unknown> = { ...built() };
+      delete data[key];
+      await assert.rejects(harness({ ...account }, data).repo.getTrade("owner", "trade-1"), new RegExp(key));
+    }
+  });
+  it("null extra fees cannot become zero", async () => {
+    await assert.rejects(harness({ ...account }, { ...built(), otherFeesMinor: null }).repo.getTrade("owner", "trade-1"), /otherFeesMinor/);
+  });
+  it("missing required execution fields fail", async () => {
+    for (const key of ["sequence", "quantity", "price", "at", "feeMinor", "side", "fingerprint"]) {
+      const data = built();
+      delete (data.executions[0] as unknown as Record<string, unknown>)[key];
+      await assert.rejects(harness({ ...account }, data).repo.getTrade("owner", "trade-1"), new RegExp(key));
+    }
+  });
+  it("an open position without exits keeps optional fields optional", async () => {
+    const data: Record<string, unknown> = { ...built({ executions: input.executions.slice(0, 1) }) };
+    for (const key of ["closedAt", "avgExit", "reportedNetPnlMinor", "journal", "importId"]) delete data[key];
+    const result = await harness({ ...account }, data).repo.getTrade("owner", "trade-1");
+    assert.ok(result);
+    assert.equal(result.closedAt, null);
+    assert.equal(result.avgExit, null);
+  });
+  it("a partial exit requires its exit average even while open", async () => {
+    const data: Record<string, unknown> = { ...built({ executions: [{ ...input.executions[0], quantity: "2" }, input.executions[1]] }) };
+    delete data.avgExit;
+    await assert.rejects(harness({ ...account }, data).repo.getTrade("owner", "trade-1"), /avgExit/);
+  });
+  it("account usage issues an uncapped total and six market counts under the owner", async () => {
+    const h = harness();
+    const usage = await h.accountsRepo.getAccountUsage("owner", "account-1");
+    assert.equal(usage.tradeCount, 1);
+    assert.equal(JSON.stringify(usage.marketsInUse), '["stocks"]');
+    assert.equal(h.queries.length, 7);
+    for (const query of h.queries) {
+      assert.equal(query.path, "users/owner/trades");
+      assert.deepEqual(query.filters[0], ["accountId", "==", "account-1"]);
+    }
+  });
+
+  it("rejects unsupported persisted FIFO instead of relabeling it", async () => {
+    await assert.rejects(
+      harness({ ...account }, { ...built(), pnlMethod: "fifo" }).repo.getTrade("owner", "trade-1"),
+      /pnlMethod/,
+    );
+  });
+
+  it("rejects a persisted reported P&L source until that method is implemented", async () => {
+    await assert.rejects(
+      harness({ ...account }, { ...built(), pnlSource: "reported" }).repo.getTrade("owner", "trade-1"),
+      /pnlSource/,
+    );
+  });
+
+  it("rejects unsafe persisted money and fees", async () => {
+    for (const field of [
+      "grossPnlMinor",
+      "commissionMinor",
+      "otherFeesMinor",
+      "feesTotalMinor",
+      "netPnlMinor",
+      "reportedNetPnlMinor",
+    ]) {
+      await assert.rejects(
+        harness({ ...account }, { ...built(), [field]: Number.MAX_SAFE_INTEGER + 1 }).repo.getTrade("owner", "trade-1"),
+        new RegExp(field),
+      );
+    }
+  });
+
+  it("rederives persisted financial fields and rejects every disagreement", async () => {
+    const mutations: [string, unknown][] = [
+      ["direction", "short"],
+      ["status", "open"],
+      ["quantity", "2"],
+      ["remainingQuantity", "1"],
+      ["avgEntry", "9"],
+      ["avgExit", "12"],
+      ["openedAt", "2026-03-10T10:59:00Z"],
+      ["closedAt", "2026-03-10T12:01:00Z"],
+      ["grossPnlMinor", 99],
+      ["commissionMinor", 0],
+      ["feesTotalMinor", 0],
+      ["netPnlMinor", 100],
+      ["quantityUnit", "contracts"],
+    ];
+    for (const [field, value] of mutations) {
+      await assert.rejects(
+        harness({ ...account }, { ...built(), [field]: value }).repo.getTrade("owner", "trade-1"),
+        new RegExp(field),
+        field,
+      );
+    }
+  });
+
+  it("rejects persisted timestamps and trading days that are not real", async () => {
+    for (const [field, value] of [
+      ["createdAt", "2026-03-10T10:00:00"],
+      ["updatedAt", "2026-02-30T10:00:00Z"],
+      ["tradingDay", "2026-02-30"],
+      ["openTradingDay", "2026-13-01"],
+    ] as const) {
+      await assert.rejects(
+        harness({ ...account }, { ...built(), [field]: value }).repo.getTrade("owner", "trade-1"),
+        new RegExp(field),
+      );
+    }
+  });
+
+  it("rebuilds updates from executions and the newly resolved owned account", async () => {
+    const usdInput: trades.TradeInput = { ...input, instrument: { market: "stocks", settlementCurrency: "USD" } };
+    const originalResult = trades.buildTrade(usdInput, { ...account, currency: "USD" });
+    assert.ok(originalResult.ok);
+    if (!originalResult.ok) return;
+    const original = originalResult.trade;
+    const h = harness({ ...account, currency: "USD", capitalKind: "tampered" }, original);
+    await h.repo.updateTrade(
+      "owner",
+      "trade-1",
+      { ...usdInput, accountId: "account-2", currency: "GBP", capitalKind: "funded", grossPnlMinor: -999 } as never,
+      original.revision,
+    );
+    assert.equal(h.reads[0], "users/owner/trades/trade-1");
+    assert.equal(h.reads[1], "users/owner/accounts/account-1");
+    assert.equal(h.reads[2], "users/owner/accounts/account-2");
+    assert.equal(h.writes.length, 1);
+    const saved = h.writes[0].data as trades.Trade;
+    assert.equal(saved.accountId, "account-2");
+    assert.equal(saved.currency, "USD");
+    assert.equal(saved.capitalKind, "cash");
+    assert.equal(saved.grossPnlMinor, 100);
+    assert.equal(saved.createdAt, original.createdAt);
+  });
+
+  it("refuses an update whose reassignment would require currency conversion", async () => {
+    const existingResult = trades.buildTrade({ ...input, instrument: { market: "stocks", settlementCurrency: "GBP" } }, { ...account, currency: "GBP" });
+    assert.ok(existingResult.ok);
+    if (!existingResult.ok) return;
+    const h = harness({ ...account, markets: ["stocks", "forex"], currency: "GBP" }, existingResult.trade);
+    await assert.rejects(
+      h.repo.updateTrade("owner", "trade-1", {
+        ...input,
+        accountId: "account-2",
+        market: "forex",
+        instrument: { market: "forex", base: "EUR", quote: "USD", lotSize: "100000", pipSize: "0.0001" },
+        executions: [
+          { ...input.executions[0], price: "1.1" },
+          { ...input.executions[1], price: "1.2" },
+        ],
+      }, existingResult.trade.revision),
+      /calculates P&L in USD.*GBP/,
+    );
+    assert.equal(h.writes.length, 0);
+  });
+
+  it("rejects valid-looking persisted classification that disagrees with the account", async () => {
+    await assert.rejects(
+      harness({ ...account, capitalKind: "cash" }, { ...built(), capitalKind: "funded" }).repo.getTrade("owner", "trade-1"),
+      /capitalKind/,
+    );
+    await assert.rejects(
+      harness({ ...account, currency: "USD" }, { ...built(), currency: "CAD" }).repo.getTrade("owner", "trade-1"),
+      /currency/,
+    );
+    await assert.rejects(
+      harness({ ...account, markets: ["crypto"] }, built()).repo.getTrade("owner", "trade-1"),
+      /market/,
+    );
+  });
+
+  it("rejects persisted trading days that disagree with the account boundary", async () => {
+    await assert.rejects(
+      harness({ ...account, dayBoundaryMinutes: 10 * 60 }, built()).repo.getTrade("owner", "trade-1"),
+      /openTradingDay/,
+    );
+  });
+
+  it("rejects account fields that can change financial interpretation", async () => {
+    for (const mutation of [
+      { category: "unknown" },
+      { markets: ["stocks", "unknown"] },
+      { timezone: "not-a-zone" },
+      { dayBoundaryMinutes: 1440 },
+      { status: "unknown" },
+      { startingBalanceMinor: Number.MAX_SAFE_INTEGER + 1 },
+      { rules: { profitTargetMinor: Number.MAX_SAFE_INTEGER + 1 } },
+    ]) {
+      const h = harness({ ...account, ...mutation });
+      await assert.rejects(h.repo.createTrade("owner", input), /account.*invalid/);
+      assert.equal(h.writes.length, 0);
+    }
+  });
+});
+
+describe("transaction and revision safety", () => {
+  const accountPath = "users/owner/accounts/account-1";
+  const tradePath = "users/owner/trades/trade-1";
+
+  it("creates the trade and its Account coordination token atomically", async () => {
+    const h = harness();
+    const id = await h.repo.createTrade("owner", input);
+    assert.equal(id, "new-1");
+    assert.equal(h.attempts(), 1);
+    assert.equal(h.writes.length, 1);
+    assert.equal(h.accountWrites.length, 1);
+    assert.equal((h.writes[0].data as trades.Trade).revision, 1);
+    assert.equal(typeof h.store.get(accountPath)?.tradeMutationToken, "string");
+  });
+
+  it("refuses archived Accounts without any writes", async () => {
+    const h = harness({ ...account, status: "archived" });
+    await assert.rejects(h.repo.createTrade("owner", input), /archived/);
+    assert.equal(h.writes.length + h.accountWrites.length, 0);
+  });
+
+  it("retries and rejects creation if the Account is deleted before commit", async () => {
+    const h = harness({ ...account }, built(), () => h.put(accountPath));
+    await assert.rejects(h.repo.createTrade("owner", input), /account.*missing/);
+    assert.equal(h.attempts(), 2);
+    assert.equal(h.writes.length + h.accountWrites.length, 0);
+  });
+
+  it("revalidates changed currency, markets and status after transaction conflicts", async () => {
+    for (const mutation of [
+      { currency: "USD" }, { markets: ["forex"] }, { status: "archived" },
+    ]) {
+      const h = harness({ ...account }, built(), () => h.put(accountPath, { ...account, ...mutation }));
+      await assert.rejects(h.repo.createTrade("owner", input));
+      assert.equal(h.attempts(), 2);
+      assert.equal(h.writes.length + h.accountWrites.length, 0);
+    }
+  });
+
+  it("rederives authoritative capitalKind from the retried Account snapshot", async () => {
+    const h = harness({ ...account }, built(), () => h.put(accountPath, {
+      ...account, category: "prop", phase: "funded_active", capitalKind: "tampered",
+    }));
+    await h.repo.createTrade("owner", input);
+    assert.equal(h.attempts(), 2);
+    assert.equal((h.writes[0].data as trades.Trade).capitalKind, "funded");
+  });
+
+  it("allows exactly one of two competing edits based on the same revision", async () => {
+    const h = harness();
+    const basis = (await h.repo.getTrade("owner", "trade-1"))!;
+    const result = await Promise.allSettled([
+      h.repo.updateTrade("owner", "trade-1", { ...input, otherFeesMinor: 2 }, basis.revision),
+      h.repo.updateTrade("owner", "trade-1", { ...input, otherFeesMinor: 3 }, basis.revision),
+    ]);
+    assert.equal(result.filter((r) => r.status === "fulfilled").length, 1);
+    const rejected = result.find((r) => r.status === "rejected");
+    assert.ok(rejected?.status === "rejected");
+    assert.ok(rejected.reason instanceof h.repo.TradeConflictError);
+    assert.equal(h.writes.length, 1);
+    const saved = await h.repo.getTrade("owner", "trade-1");
+    assert.equal(saved?.revision, 2);
+    assert.equal(saved?.createdAt, basis.createdAt);
+    assert.equal(saved?.netPnlMinor, 97);
+    await assert.rejects(h.repo.updateTrade("owner", "trade-1", input, basis.revision), /changed since/);
+    assert.equal(h.writes.length, 1);
+    await h.repo.updateTrade("owner", "trade-1", { ...input, otherFeesMinor: 4 }, saved!.revision);
+    const refreshed = await h.repo.getTrade("owner", "trade-1");
+    assert.equal(refreshed?.revision, 3);
+    assert.equal(refreshed?.netPnlMinor, 95);
+    assert.equal(refreshed?.createdAt, basis.createdAt);
+  });
+
+  it("rejects absent, invalid and unsafe editing revisions", async () => {
+    for (const revision of [undefined, 0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+      const h = harness();
+      await assert.rejects(h.repo.updateTrade("owner", "trade-1", input, revision as number), /revision/);
+      assert.equal(h.writes.length + h.accountWrites.length, 0);
+    }
+  });
+
+  it("does not recreate a trade deleted while an edit is in flight", async () => {
+    const h = harness({ ...account }, built(), () => h.put(tradePath));
+    await assert.rejects(h.repo.updateTrade("owner", "trade-1", input, 1), /not found/);
+    assert.equal(h.store.has(tradePath), false);
+    assert.equal(h.writes.length, 0);
+  });
+
+  it("rechecks the target Account when reassignment races with its deletion", async () => {
+    const h = harness({ ...account }, built(), () => h.put("users/owner/accounts/account-2"));
+    await assert.rejects(h.repo.updateTrade("owner", "trade-1", { ...input, accountId: "account-2" }, 1), /account.*missing/);
+    assert.equal(h.writes.length + h.accountWrites.length, 0);
+    assert.equal(h.store.get(tradePath)?.accountId, "account-1");
+  });
+
+  it("prevents an Account deletion based on stale empty usage", async () => {
+    const h = harness({ ...account }, built(), () => {
+      h.put(tradePath, built());
+      h.put(accountPath, { ...account, tradeMutationToken: "concurrent-create" });
+    });
+    h.put(tradePath);
+    await assert.rejects(h.accountsRepo.deleteAccount("owner", "account-1"), /owns trades/);
+    assert.equal(h.attempts(), 2);
+    assert.equal(h.store.has(accountPath), true);
+    assert.equal(h.accountWrites.length, 0);
+  });
+
+  it("prevents currency, timezone, boundary and market edits based on stale empty usage", async () => {
+    for (const mutation of [
+      { currency: "USD" }, { timezone: "America/New_York" },
+      { dayBoundaryMinutes: 120 }, { markets: ["forex"] as markets.Market[] },
+    ]) {
+      const h = harness({ ...account }, built(), () => {
+        h.put(tradePath, built());
+        h.put(accountPath, { ...account, tradeMutationToken: "concurrent-create" });
+      });
+      h.put(tradePath);
+      await assert.rejects(h.accountsRepo.updateAccount("owner", "account-1", { ...account, ...mutation }, null), /cannot/);
+      assert.equal(h.attempts(), 2);
+      assert.equal(h.accountWrites.length, 0);
+    }
+  });
+
+  it("reconciles persisted ordering and rederives intentional sequence edits", async () => {
+    const at = "2026-03-10T11:00:00Z";
+    const executions: executions.Execution[] = [
+      { ...input.executions[0], sequence: 0, at, quantity: "2", price: "10" },
+      { ...input.executions[0], sequence: 1, at, quantity: "2", price: "20" },
+      { ...input.executions[1], sequence: 2, at, quantity: "1", price: "30", feeMinor: 0 },
+    ];
+    const h = harness({ ...account }, built({ executions }));
+    const basis = (await h.repo.getTrade("owner", "trade-1"))!;
+    assert.equal(basis.grossPnlMinor, 1500);
+    assert.deepEqual(basis.executions.map((e) => e.sequence), [0, 1, 2]);
+    const reordered = executions.map((e) => ({ ...e, sequence: e.sequence === 1 ? 2 : e.sequence === 2 ? 1 : 0 }));
+    await h.repo.updateTrade("owner", "trade-1", { ...input, executions: reordered }, basis.revision);
+    assert.equal((await h.repo.getTrade("owner", "trade-1"))?.grossPnlMinor, 2000);
+    const tampered = { ...built({ executions }), executions: built({ executions: reordered }).executions };
+    await assert.rejects(harness({ ...account }, tampered).repo.getTrade("owner", "trade-1"), /grossPnlMinor/);
+  });
+});

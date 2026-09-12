@@ -30,10 +30,28 @@ export interface Decimal {
   scale: number;
 }
 
+/**
+ * An exact ratio used only while a calculation cannot be represented by a finite
+ * decimal. Prices and quantities remain Decimal values at the storage boundary.
+ */
+export interface Rational {
+  numerator: bigint;
+  /** Always positive. */
+  denominator: bigint;
+}
+
 export type RoundingMode = "half-even" | "half-up" | "trunc";
 
 /** The most decimal places we will accept. Well beyond any real instrument. */
 export const MAX_SCALE = 30;
+
+function assertScale(scale: number): void {
+  // Arithmetic products may legitimately exceed MAX_SCALE even though stored inputs
+  // cannot. The caller still has to choose a finite, non-negative integer scale.
+  if (!Number.isInteger(scale) || scale < 0) {
+    throw new Error(`Invalid decimal scale: ${scale}`);
+  }
+}
 
 /** Canonical form: optional sign, digits, optional fraction. No exponent notation. */
 const CANONICAL = /^-?(?:0|[1-9]\d*)(?:\.\d+)?$/;
@@ -104,6 +122,7 @@ export function normalizeDecimal(value: Decimal): Decimal {
 
 /** Raises the scale exactly. Never lowers it — that would need rounding. */
 export function rescale(value: Decimal, scale: number): Decimal {
+  assertScale(scale);
   if (scale < value.scale) {
     throw new Error(
       `rescale cannot reduce ${value.scale} to ${scale} without rounding; use roundDecimal`,
@@ -191,8 +210,82 @@ export function roundDecimal(
   scale: number,
   mode: RoundingMode = "half-even",
 ): Decimal {
+  assertScale(scale);
   if (scale >= value.scale) return rescale(value, scale);
   return { units: roundUnits(value.units, value.scale - scale, mode), scale };
+}
+
+function gcd(a: bigint, b: bigint): bigint {
+  let x = a < 0n ? -a : a;
+  let y = b < 0n ? -b : b;
+  while (y !== 0n) [x, y] = [y, x % y];
+  return x;
+}
+
+export function rational(numerator: bigint, denominator = 1n): Rational {
+  if (denominator === 0n) throw new Error("Division by zero.");
+  if (numerator === 0n) return { numerator: 0n, denominator: 1n };
+
+  const negative = denominator < 0n;
+  const n = negative ? -numerator : numerator;
+  const d = negative ? -denominator : denominator;
+  const common = gcd(n, d);
+  return { numerator: n / common, denominator: d / common };
+}
+
+export function decimalToRational(value: Decimal): Rational {
+  return rational(value.units, 10n ** BigInt(value.scale));
+}
+
+export function addRational(a: Rational, b: Rational): Rational {
+  return rational(
+    a.numerator * b.denominator + b.numerator * a.denominator,
+    a.denominator * b.denominator,
+  );
+}
+
+export function subtractRational(a: Rational, b: Rational): Rational {
+  return rational(
+    a.numerator * b.denominator - b.numerator * a.denominator,
+    a.denominator * b.denominator,
+  );
+}
+
+export function multiplyRational(a: Rational, b: Rational): Rational {
+  return rational(a.numerator * b.numerator, a.denominator * b.denominator);
+}
+
+export function divideRational(a: Rational, b: Rational): Rational {
+  if (b.numerator === 0n) throw new Error("Division by zero.");
+  return rational(a.numerator * b.denominator, a.denominator * b.numerator);
+}
+
+/** Rounds an exact ratio to a finite decimal in one quotient/remainder operation. */
+export function rationalToDecimal(
+  value: Rational,
+  scale: number,
+  mode: RoundingMode = "half-even",
+): Decimal {
+  assertScale(scale);
+  if (value.denominator <= 0n) throw new Error("Rational denominator must be positive.");
+
+  const numerator = value.numerator * 10n ** BigInt(scale);
+  const negative = numerator < 0n;
+  const magnitude = negative ? -numerator : numerator;
+  const quotient = magnitude / value.denominator;
+  const remainder = magnitude % value.denominator;
+
+  let carry = 0n;
+  const doubled = remainder * 2n;
+  if (mode === "half-up") {
+    if (doubled >= value.denominator) carry = 1n;
+  } else if (mode === "half-even") {
+    if (doubled > value.denominator) carry = 1n;
+    else if (doubled === value.denominator && quotient % 2n !== 0n) carry = 1n;
+  }
+
+  const units = quotient + carry;
+  return { units: negative ? -units : units, scale };
 }
 
 /**
@@ -206,14 +299,11 @@ export function divideDecimal(
   scale: number,
   mode: RoundingMode = "half-even",
 ): Decimal {
-  if (b.units === 0n) throw new Error("Division by zero.");
-
-  // Compute at scale+1 then round, so the guard digit decides the last place.
-  const guard = scale + 1;
-  const shift = 10n ** BigInt(guard + b.scale - a.scale + 1);
-  const raw = (a.units * shift) / b.units;
-
-  return roundDecimal({ units: raw, scale: guard + 1 }, scale, mode);
+  return rationalToDecimal(
+    divideRational(decimalToRational(a), decimalToRational(b)),
+    scale,
+    mode,
+  );
 }
 
 export function decimalFromInt(value: number | bigint): Decimal {

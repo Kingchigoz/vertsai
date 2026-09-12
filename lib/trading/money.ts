@@ -106,8 +106,8 @@ export function isCurrency(value: unknown): value is Currency {
 }
 
 export function money(minor: number, currency: string): Money {
-  if (!Number.isInteger(minor)) {
-    throw new Error("Money must be an integer number of minor units.");
+  if (!Number.isSafeInteger(minor)) {
+    throw new Error("Money must be a safely representable integer number of minor units.");
   }
   return { minor, currency: currency.toUpperCase() };
 }
@@ -123,7 +123,11 @@ export function addMoney(a: Money, b: Money): Money {
   if (a.currency !== b.currency) {
     throw new Error(`Refusing to add ${a.currency} to ${b.currency}.`);
   }
-  return { minor: a.minor + b.minor, currency: a.currency };
+  const minor = a.minor + b.minor;
+  if (!Number.isSafeInteger(a.minor) || !Number.isSafeInteger(b.minor) || !Number.isSafeInteger(minor)) {
+    throw new Error("Money total is outside the safe integer range.");
+  }
+  return { minor, currency: a.currency };
 }
 
 export function sumMoney(amounts: readonly Money[], currency: string): Money {
@@ -196,6 +200,9 @@ export function decimalToMinor(
 }
 
 export function minorToDecimal(minor: number, currency: string): Decimal {
+  if (!Number.isSafeInteger(minor)) {
+    throw new Error("Money must be a safely representable integer number of minor units.");
+  }
   return { units: BigInt(minor), scale: currencyExponent(currency) };
 }
 

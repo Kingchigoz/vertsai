@@ -28,7 +28,7 @@ import {
 } from "@/lib/trading/accounts";
 import { MARKET_SPECS } from "@/lib/trading/markets";
 import { formatMoney } from "@/lib/trading/money";
-import { DRAWDOWN_LABELS, hasAnyRule } from "@/lib/trading/evaluation-rules";
+import { DRAWDOWN_LABELS } from "@/lib/trading/evaluation-rules";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 
 export const metadata = { title: "Account" };
@@ -127,7 +127,7 @@ export default async function AccountOverviewPage({
     { term: "Markets", value: markets },
     { term: "Currency", value: account.currency },
     { term: "Timezone", value: account.timezone },
-    { term: "Day starts", value: formatDayBoundary(account.dayBoundaryMinutes) },
+    { term: "Trading day starts", value: formatDayBoundary(account.dayBoundaryMinutes) },
     { term: "Status", value: account.status === "archived" ? "Archived" : "Active" },
   ];
 
@@ -264,6 +264,61 @@ export default async function AccountOverviewPage({
             </p>
           </DashPanel>
 
+          {/*
+           * Evaluation progress sits beside performance rather than in the reference
+           * sidebar, because that is what it is about — how this account is doing
+           * against the firm's terms, not a static property of it.
+           *
+           * Today it shows the configured rules and nothing else. No figure is derived,
+           * because deriving one needs trades: a "$0 / $3,000" or "0 / 5 days" would be
+           * a calculation presented as fact when nothing has been calculated. When
+           * trades and rollups exist this same card grows realised P&L against the
+           * target, remaining loss room and completed trading days — against these same
+           * numbers, in this same place.
+           *
+           * Evaluation accounts only. A funded account runs under different terms and a
+           * cash account under none, so neither renders this at all.
+           */}
+          {account.capitalKind === "evaluation" ? (
+            <DashPanel
+              icon={Target}
+              title="Evaluation progress"
+              action={{ label: "Edit rules", href: `/app/accounts/${account.id}/edit` }}
+            >
+              {ruleRows.length > 0 ? (
+                <>
+                  <dl className="divide-line divide-y">
+                    {ruleRows.map((row) => (
+                      <div
+                        key={row.term}
+                        className="flex items-baseline justify-between gap-4 py-3 first:pt-0"
+                      >
+                        <dt className="text-faint shrink-0 text-small">{row.term}</dt>
+                        <dd className="text-right text-small">{row.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <p className="text-faint mt-5 max-w-xl text-small">
+                    Progress against these appears once trades are recorded. Vertsai will
+                    flag a target that looks reached or a limit that looks breached — you
+                    confirm the outcome with your firm.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="text-[1.0625rem] leading-snug">No rules set yet.</p>
+                  <p className="text-muted mt-2.5 max-w-prose text-small">
+                    Add your firm&apos;s profit target and limits under Advanced settings
+                    and they will appear here. Vertsai will flag a target that looks
+                    reached or a limit that looks breached — you confirm the outcome with
+                    your firm.
+                  </p>
+                </>
+              )}
+            </DashPanel>
+          ) : null}
+
           <DashPanel icon={LineChart} title="Recent trades">
             <p className="text-[1.0625rem] leading-snug">No trades yet.</p>
             <p className="text-muted mt-2.5 max-w-prose text-small">
@@ -308,26 +363,6 @@ export default async function AccountOverviewPage({
               <p className="text-faint mt-6 text-small">
                 Separate accounts with separate histories. Nothing was moved between
                 them.
-              </p>
-            </DashPanel>
-          ) : null}
-
-          {hasAnyRule(account.rules) ? (
-            <DashPanel icon={Target} title="Evaluation rules">
-              <dl className="divide-line divide-y">
-                {ruleRows.map((row) => (
-                  <div
-                    key={row.term}
-                    className="flex items-baseline justify-between gap-4 py-3 first:pt-0"
-                  >
-                    <dt className="text-faint shrink-0 text-small">{row.term}</dt>
-                    <dd className="text-right text-small">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="text-faint mt-5 text-small">
-                Progress against these appears once trades are recorded. Vertsai will
-                flag a target or a breach; you confirm the outcome with your firm.
               </p>
             </DashPanel>
           ) : null}

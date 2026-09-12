@@ -13,7 +13,7 @@ import { PRODUCT_AREAS, areaHref } from "@/lib/product-content";
  */
 export const PRICE = {
   symbol: "$",
-  amount: "5.99",
+  amount: "7.99",
   currency: "USD",
   period: "month",
   /** Rendered as the fine print under the figure. */

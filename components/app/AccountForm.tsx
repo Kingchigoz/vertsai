@@ -14,6 +14,7 @@ import {
   deriveCapitalKind,
   type AccountCategory,
   type AccountFormState,
+  type FundedAccountSeed,
   type PropPhase,
   type TradingAccount,
 } from "@/lib/trading/accounts";
@@ -42,6 +43,7 @@ export function AccountForm({
   passedEvaluations,
   submitLabel,
   mode,
+  seed,
   cancelHref = "/app/accounts",
 }: {
   action: (state: AccountFormState, formData: FormData) => Promise<AccountFormState>;
@@ -54,6 +56,13 @@ export function AccountForm({
    * them, because Passed, Failed and Closed are outcomes reached later.
    */
   mode: "create" | "edit";
+  /**
+   * Defaults carried over from a passed evaluation, when the trader arrived here from
+   * that evaluation's overview. Every value is editable; the seed only decides what the
+   * fields start as. It is never trusted — the server re-verifies the source lineage on
+   * submit, against the caller's own accounts.
+   */
+  seed?: FundedAccountSeed | null;
   /** Where Cancel returns to — the list when creating, the overview when editing. */
   cancelHref?: string;
 }) {
@@ -62,16 +71,32 @@ export function AccountForm({
     message: null,
   });
 
-  const [category, setCategory] = useState<AccountCategory>(
-    account?.category ?? "prop",
-  );
+  /*
+   * One place where the form's starting values are decided, so editing an account and
+   * seeding a new one from an evaluation cannot drift apart. An account wins over a
+   * seed because the two are never both present.
+   */
+  const initial = {
+    category: account?.category ?? seed?.category ?? ("prop" as AccountCategory),
+    name: account?.name ?? seed?.suggestedName ?? "",
+    propFirm: account?.propFirm ?? seed?.propFirm ?? "",
+    broker: account?.broker ?? "",
+    accountSizeMinor: account?.accountSizeMinor ?? seed?.accountSizeMinor ?? null,
+    startingBalanceMinor: account?.startingBalanceMinor ?? null,
+    phase: account?.phase ?? seed?.phase ?? ("" as PropPhase | ""),
+    currency: account?.currency ?? seed?.currency ?? DEFAULT_CURRENCY,
+    markets: account?.markets ?? seed?.markets ?? null,
+    sourceAccountId: account?.sourceAccountId ?? seed?.sourceAccountId ?? "",
+  };
+
+  const [category, setCategory] = useState<AccountCategory>(initial.category);
 
   /*
    * Empty on create, and deliberately so. Nothing is pre-selected, because a
    * pre-selected phase is a guess the trader might not notice they accepted — and the
    * phase is what decides whether this account's money counts as real.
    */
-  const [phase, setPhase] = useState<PropPhase | "">(account?.phase ?? "");
+  const [phase, setPhase] = useState<PropPhase | "">(initial.phase);
 
   const phaseOptions = mode === "create" ? PROP_STARTING_PHASES : PROP_PHASES;
 
@@ -99,6 +124,23 @@ export function AccountForm({
         >
           {state.message}
         </p>
+      ) : null}
+
+      {/*
+       * Where these values came from. Stated plainly, because a form that silently
+       * fills itself in is a form a trader stops reading — and every one of these
+       * fields is still theirs to change.
+       */}
+      {seed ? (
+        <div className="border-accent/30 bg-accent/[0.05] mb-9 rounded-xl border p-5">
+          <SectionLabel tone="accent">Continuing from an evaluation</SectionLabel>
+          <p className="mt-3 text-[1.0625rem] leading-snug">{seed.sourceLabel}</p>
+          <p className="text-muted mt-2.5 text-small">
+            Its firm, size, currency and markets are filled in below, and it is already
+            selected as the evaluation this account came from. Change anything that does
+            not match the real funded account. The evaluation itself is not altered.
+          </p>
+        </div>
       ) : null}
 
       {/* ── what kind of account ── */}
@@ -155,7 +197,7 @@ export function AccountForm({
             <Input
               id="propFirm"
               name="propFirm"
-              defaultValue={account?.propFirm ?? ""}
+              defaultValue={initial.propFirm}
               placeholder="Trade The Pool"
               autoComplete="off"
             />
@@ -165,7 +207,7 @@ export function AccountForm({
             <Input
               id="broker"
               name="broker"
-              defaultValue={account?.broker ?? ""}
+              defaultValue={initial.broker}
               autoComplete="off"
             />
           </Field>
@@ -179,7 +221,7 @@ export function AccountForm({
           <Input
             id="name"
             name="name"
-            defaultValue={account?.name ?? ""}
+            defaultValue={initial.name}
             placeholder={category === "prop" ? "25K Evaluation #1" : "Personal"}
             autoComplete="off"
             required
@@ -194,8 +236,8 @@ export function AccountForm({
                 name="accountSize"
                 inputMode="decimal"
                 defaultValue={
-                  account?.accountSizeMinor != null
-                    ? String(account.accountSizeMinor / 100)
+                  initial.accountSizeMinor != null
+                    ? String(initial.accountSizeMinor / 100)
                     : ""
                 }
                 placeholder="25000"
@@ -246,8 +288,8 @@ export function AccountForm({
               name="startingBalance"
               inputMode="decimal"
               defaultValue={
-                account?.startingBalanceMinor != null
-                  ? String(account.startingBalanceMinor / 100)
+                initial.startingBalanceMinor != null
+                  ? String(initial.startingBalanceMinor / 100)
                   : ""
               }
               placeholder="10000"
@@ -259,7 +301,7 @@ export function AccountForm({
           <select
             id="currency"
             name="currency"
-            defaultValue={account?.currency ?? DEFAULT_CURRENCY}
+            defaultValue={initial.currency}
             className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150"
           >
             <optgroup label="Common">
@@ -299,7 +341,7 @@ export function AccountForm({
                 type="checkbox"
                 name="markets"
                 value={market}
-                defaultChecked={account?.markets.includes(market) ?? market === "stocks"}
+                defaultChecked={initial.markets ? initial.markets.includes(market) : market === "stocks"}
                 className="accent-accent mt-1 size-4 shrink-0"
               />
               <span className="min-w-0">
@@ -339,7 +381,7 @@ export function AccountForm({
               <select
                 id="sourceAccountId"
                 name="sourceAccountId"
-                defaultValue={account?.sourceAccountId ?? ""}
+                defaultValue={initial.sourceAccountId}
                 className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150"
               >
                 <option value="">Not linked</option>

@@ -4,6 +4,10 @@ import { describe, it } from "node:test";
 import {
   accountsDerivedFrom,
   addToTotals,
+  canSeedFundedFrom,
+  nextFundedSequence,
+  seedFundedFrom,
+  suggestFundedName,
   accountsInLineage,
   checkDeletable,
   describeDeletionRefusal,
@@ -568,6 +572,243 @@ describe("deletion", () => {
     assert.equal(sourceAccountOf(all, evaluation), null);
     assert.deepEqual(accountsDerivedFrom(all, "eval-1").map((a) => a.id), ["funded-1"]);
     assert.deepEqual(accountsDerivedFrom(all, "funded-1"), []);
+  });
+});
+
+describe("creating a funded account from a passed evaluation", () => {
+  const passed = account({
+    id: "eval-1",
+    name: "50K Evaluation #1",
+    phase: "evaluation_passed",
+    propFirm: "Made The Pool",
+    accountSizeMinor: 5_000_000,
+    markets: ["stocks", "forex"],
+    currency: "USD",
+    lineageId: "eval-1",
+  });
+
+  it("offers the shortcut only on a passed evaluation", () => {
+    assert.equal(canSeedFundedFrom(passed), true);
+  });
+
+  it("refuses an active evaluation", () => {
+    assert.equal(canSeedFundedFrom(account({ phase: "evaluation_active" })), false);
+  });
+
+  it("refuses a failed evaluation", () => {
+    assert.equal(canSeedFundedFrom(account({ phase: "evaluation_failed" })), false);
+  });
+
+  it("refuses a cash account", () => {
+    assert.equal(
+      canSeedFundedFrom(
+        account({ category: "cash", phase: null, capitalKind: "cash" }),
+      ),
+      false,
+    );
+  });
+
+  it("refuses an account that is already funded", () => {
+    for (const phase of ["funded_active", "funded_closed"] as const) {
+      assert.equal(canSeedFundedFrom(account({ phase })), false, phase);
+    }
+  });
+
+  it("prefills firm, size, currency, markets, phase and the source", () => {
+    const seed = seedFundedFrom(passed);
+    assert.ok(seed);
+    if (!seed) return;
+    assert.equal(seed.sourceAccountId, "eval-1");
+    assert.equal(seed.propFirm, "Made The Pool");
+    assert.equal(seed.accountSizeMinor, 5_000_000);
+    assert.equal(seed.currency, "USD");
+    assert.deepEqual(seed.markets, ["stocks", "forex"]);
+    assert.equal(seed.phase, "funded_active");
+    assert.equal(seed.category, "prop");
+    assert.equal(seed.sourceLabel, "Made The Pool — 50K Evaluation #1");
+  });
+
+  it("suggests an editable name and never mutates the evaluation", () => {
+    const before = structuredClone(passed);
+    const seed = seedFundedFrom(passed);
+    assert.equal(seed?.suggestedName, "50K Funded #1");
+    assert.equal(suggestFundedName("Personal", 1), "Personal — Funded #1");
+    // The seed is a copy in every direction.
+    assert.deepEqual(passed, before);
+    seed?.markets.push("crypto");
+    assert.deepEqual(passed.markets, before.markets);
+  });
+
+  it("returns nothing for anything that cannot seed, so a tampered URL prefills nothing", () => {
+    for (const phase of ["evaluation_active", "evaluation_failed", "funded_active"] as const) {
+      assert.equal(seedFundedFrom(account({ phase })), null, phase);
+    }
+  });
+
+  it("rejects a foreign evaluation id server-side", () => {
+    // The action resolves the id against the caller's own accounts. An id that is not
+    // in that list resolves to null, and checkLineage refuses it outright.
+    const mine = [passed];
+    const foreign = mine.find((a) => a.id === "someone-elses-evaluation") ?? null;
+    assert.equal(foreign, null);
+    assert.equal(
+      checkLineage(foreign, {
+        category: "prop",
+        phase: "funded_active",
+        propFirm: "Made The Pool",
+      }).reason,
+      "source-not-found",
+    );
+  });
+
+  it("produces a funded account with the right source and lineage", () => {
+    const seed = seedFundedFrom(passed);
+    assert.ok(seed);
+    if (!seed) return;
+
+    // The shortcut submits the ordinary create form, so it runs the ordinary validator.
+    const result = validateAccountInput({
+      name: seed.suggestedName,
+      category: "prop",
+      markets: seed.markets,
+      currency: seed.currency,
+      propFirm: seed.propFirm ?? "",
+      accountSize: String((seed.accountSizeMinor ?? 0) / 100),
+      phase: seed.phase,
+      sourceAccountId: seed.sourceAccountId,
+    });
+
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.draft.capitalKind, "funded");
+    assert.equal(result.draft.sourceAccountId, "eval-1");
+    assert.deepEqual(checkLineage(passed, { id: "funded-1", ...result.draft }), {
+      ok: true,
+    });
+    assert.equal(resolveLineageId("funded-1", passed), "eval-1");
+  });
+
+  it("still allows several funded accounts from the one evaluation", () => {
+    const seed = seedFundedFrom(passed);
+    assert.ok(seed);
+    if (!seed) return;
+    for (const id of ["funded-1", "funded-2"]) {
+      assert.equal(resolveLineageId(id, passed), "eval-1");
+      assert.deepEqual(
+        checkLineage(passed, {
+          id,
+          category: "prop",
+          phase: "funded_active",
+          propFirm: seed.propFirm,
+        }),
+        { ok: true },
+      );
+    }
+  });
+
+  it("numbers the funded series as it grows", () => {
+    const funded = (id: string, name: string) =>
+      account({
+        id,
+        name,
+        phase: "funded_active",
+        capitalKind: "funded",
+        sourceAccountId: "eval-1",
+        lineageId: "eval-1",
+      });
+
+    // First: nothing has come from this evaluation yet.
+    assert.equal(seedFundedFrom(passed, [])?.suggestedName, "50K Funded #1");
+
+    // Second.
+    const one = [funded("f1", "50K Funded #1")];
+    assert.equal(seedFundedFrom(passed, one)?.suggestedName, "50K Funded #2");
+
+    // Third.
+    const two = [...one, funded("f2", "50K Funded #2")];
+    assert.equal(seedFundedFrom(passed, two)?.suggestedName, "50K Funded #3");
+  });
+
+  it("ignores funded accounts that came from a different evaluation", () => {
+    const all = [
+      passed,
+      account({
+        id: "other-eval",
+        name: "25K Evaluation #1",
+        phase: "evaluation_passed",
+        lineageId: "other-eval",
+      }),
+      account({
+        id: "other-funded",
+        name: "25K Funded #7",
+        phase: "funded_active",
+        capitalKind: "funded",
+        sourceAccountId: "other-eval",
+        lineageId: "other-eval",
+      }),
+    ];
+
+    // accountsDerivedFrom is the only source of the count, so an unrelated series —
+    // even one numbered #7 — cannot advance this one.
+    const descendants = accountsDerivedFrom(all, "eval-1");
+    assert.deepEqual(descendants, []);
+    assert.equal(seedFundedFrom(passed, descendants)?.suggestedName, "50K Funded #1");
+  });
+
+  it("counts a hand-named descendant even though it has no number", () => {
+    const manual = account({
+      id: "f1",
+      name: "Live account",
+      phase: "funded_active",
+      capitalKind: "funded",
+      sourceAccountId: "eval-1",
+      lineageId: "eval-1",
+    });
+
+    assert.equal(nextFundedSequence([manual]), 2);
+    assert.equal(seedFundedFrom(passed, [manual])?.suggestedName, "50K Funded #2");
+  });
+
+  it("never suggests a number already in use", () => {
+    const funded = (id: string, name: string) =>
+      account({
+        id,
+        name,
+        phase: "funded_active",
+        capitalKind: "funded",
+        sourceAccountId: "eval-1",
+        lineageId: "eval-1",
+      });
+
+    // Two accounts, but one is numbered #5: the count alone would suggest #3.
+    const gappy = [funded("f1", "50K Funded #1"), funded("f5", "50K Funded #5")];
+    assert.equal(nextFundedSequence(gappy), 6);
+    assert.equal(seedFundedFrom(passed, gappy)?.suggestedName, "50K Funded #6");
+  });
+
+  it("leaves the evaluation untouched however many descendants exist", () => {
+    const before = structuredClone(passed);
+    const many = [1, 2, 3].map((n) =>
+      account({
+        id: `f${n}`,
+        name: `50K Funded #${n}`,
+        phase: "funded_active",
+        capitalKind: "funded",
+        sourceAccountId: "eval-1",
+        lineageId: "eval-1",
+      }),
+    );
+    assert.equal(seedFundedFrom(passed, many)?.suggestedName, "50K Funded #4");
+    assert.deepEqual(passed, before);
+  });
+
+  it("leaves the manual path working with no seed at all", () => {
+    const manual = validateAccountInput(
+      input({ phase: "funded_active", sourceAccountId: "eval-1" }),
+    );
+    assert.equal(manual.ok, true);
+    assert.equal(manual.ok && manual.draft.capitalKind, "funded");
+    assert.equal(manual.ok && manual.draft.sourceAccountId, "eval-1");
   });
 });
 

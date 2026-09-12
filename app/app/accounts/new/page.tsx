@@ -6,10 +6,31 @@ import { createAccountAction } from "@/app/app/accounts/actions";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
+import { accountsDerivedFrom, seedFundedFrom } from "@/lib/trading/accounts";
 
 export const metadata = { title: "Add account" };
 
-export default async function NewAccountPage() {
+/**
+ * Create an account — by hand, or continuing from a passed evaluation.
+ *
+ * `?from=` names an evaluation to carry values across from. It is resolved against the
+ * caller's *own* accounts, so an id belonging to another trader simply is not found and
+ * the page renders the ordinary blank form. Nothing is disclosed and nothing is
+ * pre-filled from a record the caller cannot see.
+ *
+ * That lookup is a convenience, not the security boundary. The seed only decides what
+ * the fields start as; the lineage itself is re-verified server-side in
+ * createAccountAction when the form is submitted, against the same checkLineage() rules
+ * the manual path goes through. A tampered query string can change what the form looks
+ * like and nothing else.
+ */
+export default async function NewAccountPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ from?: string }>;
+}) {
+  const { from } = await searchParams;
+
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Faccounts%2Fnew");
 
@@ -20,6 +41,17 @@ export default async function NewAccountPage() {
   const passedEvaluations = accounts.filter(
     (account) => account.phase === "evaluation_passed",
   );
+
+  // Own accounts only. seedFundedFrom returns null for anything that is not a passed
+  // evaluation, so an active or failed evaluation, a funded account or a cash account
+  // cannot seed this form even by hand-editing the URL.
+  const source = from ? (accounts.find((a) => a.id === from) ?? null) : null;
+
+  // What this evaluation has already led to, so the suggested name continues the series
+  // rather than repeating #1 every time.
+  const seed = source
+    ? seedFundedFrom(source, accountsDerivedFrom(accounts, source.id))
+    : null;
 
   return (
     <div className="mx-auto w-full max-w-4xl">
@@ -38,15 +70,16 @@ export default async function NewAccountPage() {
         </SectionLabel>
 
         <h1 className="mt-5 text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
-          Add an account
+          {seed ? "Add a funded account" : "Add an account"}
         </h1>
       </header>
 
       <AccountForm
         action={createAccountAction}
         passedEvaluations={passedEvaluations}
+        seed={seed}
+        submitLabel={seed ? "Create funded account" : "Create account"}
         mode="create"
-        submitLabel="Create account"
       />
     </div>
   );

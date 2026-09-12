@@ -21,6 +21,7 @@ import {
   PROP_PHASE_LABELS,
   accountDisplayName,
   accountsDerivedFrom,
+  canSeedFundedFrom,
   sourceAccountOf,
   type TradingAccount,
 } from "@/lib/trading/accounts";
@@ -177,6 +178,22 @@ export default async function AccountOverviewPage({
         </p>
 
         <div className="mt-8 flex flex-wrap items-center gap-3">
+          {/*
+           * Only on a passed evaluation. The shortcut is the same Add Account flow with
+           * this evaluation carried across — not a second way to create an account —
+           * so there is one validation path, one Server Action and one lineage model.
+           */}
+          {canSeedFundedFrom(account) ? (
+            <ButtonLink
+              href={`/app/accounts/new?from=${account.id}`}
+              variant="primary"
+              size="md"
+            >
+              <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+              Create funded account
+            </ButtonLink>
+          ) : null}
+
           <PendingAction icon={Plus} label="Add trade" />
           <ButtonLink
             href={`/app/accounts/${account.id}/edit`}
@@ -222,7 +239,7 @@ export default async function AccountOverviewPage({
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-4">
-          {source || derived.length > 0 ? (
+          {source || derived.length > 0 || canSeedFundedFrom(account) ? (
             <DashPanel icon={GitBranch} title="Lineage">
               {source ? (
                 <>
@@ -242,6 +259,12 @@ export default async function AccountOverviewPage({
                     ))}
                   </div>
                 </div>
+              ) : null}
+
+              {canSeedFundedFrom(account) && derived.length === 0 ? (
+                <p className="text-muted text-small">
+                  This evaluation passed and has not led to a funded account yet.
+                </p>
               ) : null}
 
               <p className="text-faint mt-6 text-small">

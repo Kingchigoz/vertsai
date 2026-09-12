@@ -321,6 +321,114 @@ export function accountsInLineage(
     .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
+/* ──────────────────────────────────────────── seeding a funded account ───── */
+
+/**
+ * Whether an account can be the starting point for a funded account.
+ *
+ * Only a passed evaluation. An active evaluation has not earned anything yet, a failed
+ * one never will, a funded account is already the destination, and a cash account was
+ * never in the running. The same predicate drives the button on the overview and the
+ * prefill on the create form, so the two can never disagree about who qualifies.
+ *
+ * This is a *convenience* check, not a security boundary. Nothing it returns is
+ * trusted: the authority is checkLineage(), run server-side against the caller's own
+ * accounts when the form is submitted.
+ */
+export function canSeedFundedFrom(account: TradingAccount): boolean {
+  return account.category === "prop" && account.phase === "evaluation_passed";
+}
+
+/**
+ * What a funded account inherits from the evaluation it came from.
+ *
+ * Every field here is a *default*, not a constraint. A real funded account often
+ * differs from the evaluation that earned it — a different size, an added market, a
+ * different name — so all of it stays editable. The one thing that matters is that the
+ * source evaluation arrives already chosen, because that is the step a trader is most
+ * likely to skip and the hardest to notice missing.
+ */
+export interface FundedAccountSeed {
+  sourceAccountId: string;
+  sourceLabel: string;
+  category: "prop";
+  propFirm: string | null;
+  accountSizeMinor: number | null;
+  currency: Currency;
+  markets: Market[];
+  phase: PropPhase;
+  suggestedName: string;
+}
+
+/**
+ * The next number in a funded series, given what the evaluation has already led to.
+ *
+ * Two signals, and the larger wins:
+ *
+ *   · How many funded accounts already came from this evaluation. This is what makes a
+ *     descendant the trader named by hand — "Live account", with no number at all —
+ *     still advance the sequence, because it is still one of the accounts this
+ *     evaluation produced.
+ *   · The highest number actually used in those names. If a trader has #1 and #5, the
+ *     next suggestion is #6 rather than #3, so a suggestion never lands on a name they
+ *     are already using.
+ *
+ * Names are not unique keys and nothing enforces the result — this exists so the field
+ * is usually right, not so it is always obeyed.
+ */
+export function nextFundedSequence(descendants: readonly TradingAccount[]): number {
+  let highestUsed = 0;
+
+  for (const descendant of descendants) {
+    const match = /#\s*(\d+)\s*$/.exec(descendant.name.trim());
+    if (match) highestUsed = Math.max(highestUsed, Number(match[1]));
+  }
+
+  return Math.max(descendants.length, highestUsed) + 1;
+}
+
+/** "50K Evaluation #1" becomes "50K Funded #2" when #1 already exists. Editable. */
+export function suggestFundedName(
+  evaluationName: string,
+  sequence: number,
+): string {
+  const swapped = evaluationName.replace(/evaluation/i, "Funded");
+  const base = (swapped === evaluationName ? `${evaluationName} — Funded` : swapped)
+    // The evaluation's own number says nothing about the funded series.
+    .replace(/\s*#\s*\d+\s*$/, "")
+    .trim();
+
+  return `${base} #${sequence}`;
+}
+
+/**
+ * Builds the defaults for a funded account, given the evaluation and everything that
+ * evaluation has already led to. The descendants are passed in rather than fetched so
+ * this stays pure and directly testable.
+ */
+export function seedFundedFrom(
+  evaluation: TradingAccount,
+  descendants: readonly TradingAccount[] = [],
+): FundedAccountSeed | null {
+  if (!canSeedFundedFrom(evaluation)) return null;
+
+  return {
+    sourceAccountId: evaluation.id,
+    sourceLabel: accountDisplayName(evaluation),
+    category: "prop",
+    propFirm: evaluation.propFirm,
+    accountSizeMinor: evaluation.accountSizeMinor,
+    currency: evaluation.currency,
+    markets: [...evaluation.markets],
+    // The only phase a funded account can begin in.
+    phase: "funded_active",
+    suggestedName: suggestFundedName(
+      evaluation.name,
+      nextFundedSequence(descendants),
+    ),
+  };
+}
+
 /* ─────────────────────────────────────────────────────────── deletion ───── */
 
 /**

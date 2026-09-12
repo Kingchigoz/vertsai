@@ -14,11 +14,27 @@ import { cn } from "@/lib/cn";
  * is scanned, not read, and a named header lets the eye find a region without parsing
  * its contents.
  */
+/**
+ * How large the secondary text inside a panel is.
+ *
+ * Home was reviewed and approved at the smaller size, so that stays the default and
+ * nothing there moves. The account overview asks for the larger one, where the same
+ * labels are read rather than glanced at. One component, two densities — better than
+ * two components that drift apart.
+ */
+export type PanelTextSize = "small" | "body";
+
+const SECONDARY: Record<PanelTextSize, string> = {
+  small: "text-small",
+  body: "text-body",
+};
+
 export function DashPanel({
   icon: Icon,
   title,
   action,
   tone = "surface",
+  textSize = "small",
   children,
   className,
 }: {
@@ -32,6 +48,8 @@ export function DashPanel({
    * one of them being materially different is what gives the grid a subject.
    */
   tone?: "surface" | "deep";
+  /** Secondary text size. Defaults to the size Home was approved at. */
+  textSize?: PanelTextSize;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -68,7 +86,10 @@ export function DashPanel({
         {action ? (
           <Link
             href={action.href}
-            className="text-muted hover:text-accent group inline-flex shrink-0 items-center gap-1.5 text-small transition-colors duration-150"
+            className={cn(
+              "text-muted hover:text-accent group inline-flex shrink-0 items-center gap-1.5 transition-colors duration-150",
+              SECONDARY[textSize],
+            )}
           >
             {action.label}
             <ArrowRight
@@ -107,13 +128,19 @@ export function Unstarted({ title, body }: { title: string; body: string }) {
  * without inventing its value is the honest version of a stat block, and it teaches
  * the reader what this panel will tell them once there is something to tell.
  */
-export function StatSlot({ label }: { label: string }) {
+export function StatSlot({
+  label,
+  textSize = "small",
+}: {
+  label: string;
+  textSize?: PanelTextSize;
+}) {
   return (
     <div>
       <p className="text-faint text-[1.75rem] leading-none font-light" aria-hidden="true">
         —
       </p>
-      <p className="text-faint mt-2.5 text-small">{label}</p>
+      <p className={cn("text-faint mt-2.5", SECONDARY[textSize])}>{label}</p>
     </div>
   );
 }

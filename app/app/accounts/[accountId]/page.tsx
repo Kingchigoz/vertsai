@@ -82,10 +82,10 @@ function LineageLink({ account }: { account: TradingAccount }) {
       href={`/app/accounts/${account.id}`}
       className="group border-line hover:border-line-strong block rounded-lg border px-4 py-3 transition-colors duration-150"
     >
-      <span className="group-hover:text-accent block text-small transition-colors duration-150">
+      <span className="group-hover:text-accent block text-body transition-colors duration-150">
         {account.name}
       </span>
-      <span className="text-faint mt-1 block text-xs">
+      <span className="text-faint mt-1 block text-small">
         {account.phase ? PROP_PHASE_LABELS[account.phase] : "Cash account"}
       </span>
     </Link>
@@ -194,7 +194,7 @@ export default async function AccountOverviewPage({
           ) : null}
         </div>
 
-        <p className="text-muted mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-small">
+        <p className="text-muted mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-body">
           {size != null ? (
             <>
               <span>{formatMoney({ minor: size, currency: account.currency })}</span>
@@ -211,7 +211,7 @@ export default async function AccountOverviewPage({
         </p>
 
         {/* What kind of money this account holds, said once, near the identity. */}
-        <p className="text-faint border-line mt-5 max-w-xl border-l-2 py-1 pl-4 text-small">
+        <p className="text-faint border-line mt-5 max-w-xl border-l-2 py-1 pl-4 text-body">
           {CAPITAL_KIND_MEANING[account.capitalKind]}
         </p>
 
@@ -242,7 +242,7 @@ export default async function AccountOverviewPage({
           </ButtonLink>
         </div>
 
-        <p className="text-faint mt-3.5 text-small">
+        <p className="text-faint mt-3.5 text-body">
           Adding a trade becomes available when Trades is built. It will open with this
           account already selected.
         </p>
@@ -251,13 +251,13 @@ export default async function AccountOverviewPage({
       {/* ──────────────────────────────────────────────────────────── the panels ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
-          <DashPanel icon={BarChart3} title="Performance">
+          <DashPanel icon={BarChart3} title="Performance" textSize="body">
             <div className="grid grid-cols-3 gap-x-6 gap-y-7">
-              <StatSlot label="Net P&L" />
-              <StatSlot label="Win rate" />
-              <StatSlot label="Trades" />
+              <StatSlot label="Net P&L" textSize="body" />
+              <StatSlot label="Win rate" textSize="body" />
+              <StatSlot label="Trades" textSize="body" />
             </div>
-            <p className="text-faint mt-7 max-w-xl text-small">
+            <p className="text-faint mt-7 max-w-xl text-body">
               Nothing to measure yet. Once trades are recorded against this account,
               these figures describe this account alone — they are never blended with
               accounts holding a different kind of money.
@@ -283,6 +283,7 @@ export default async function AccountOverviewPage({
             <DashPanel
               icon={Target}
               title="Evaluation progress"
+              textSize="body"
               action={{ label: "Edit rules", href: `/app/accounts/${account.id}/edit` }}
             >
               {ruleRows.length > 0 ? (
@@ -293,13 +294,13 @@ export default async function AccountOverviewPage({
                         key={row.term}
                         className="flex items-baseline justify-between gap-4 py-3 first:pt-0"
                       >
-                        <dt className="text-faint shrink-0 text-small">{row.term}</dt>
-                        <dd className="text-right text-small">{row.value}</dd>
+                        <dt className="text-faint shrink-0 text-body">{row.term}</dt>
+                        <dd className="text-right text-body">{row.value}</dd>
                       </div>
                     ))}
                   </dl>
 
-                  <p className="text-faint mt-5 max-w-xl text-small">
+                  <p className="text-faint mt-5 max-w-xl text-body">
                     Progress against these appears once trades are recorded. Vertsai will
                     flag a target that looks reached or a limit that looks breached — you
                     confirm the outcome with your firm.
@@ -308,7 +309,7 @@ export default async function AccountOverviewPage({
               ) : (
                 <>
                   <p className="text-[1.0625rem] leading-snug">No rules set yet.</p>
-                  <p className="text-muted mt-2.5 max-w-prose text-small">
+                  <p className="text-muted mt-2.5 max-w-prose text-body">
                     Add your firm&apos;s profit target and limits under Advanced settings
                     and they will appear here. Vertsai will flag a target that looks
                     reached or a limit that looks breached — you confirm the outcome with
@@ -319,9 +320,9 @@ export default async function AccountOverviewPage({
             </DashPanel>
           ) : null}
 
-          <DashPanel icon={LineChart} title="Recent trades">
+          <DashPanel icon={LineChart} title="Recent trades" textSize="body">
             <p className="text-[1.0625rem] leading-snug">No trades yet.</p>
-            <p className="text-muted mt-2.5 max-w-prose text-small">
+            <p className="text-muted mt-2.5 max-w-prose text-body">
               Trades recorded against this account will appear here, newest first, with
               execution quality kept separate from whether they made money.
             </p>
@@ -333,7 +334,7 @@ export default async function AccountOverviewPage({
 
         <div className="flex flex-col gap-4 lg:col-span-4">
           {source || derived.length > 0 || canSeedFundedFrom(account) ? (
-            <DashPanel icon={GitBranch} title="Lineage">
+            <DashPanel icon={GitBranch} title="Lineage" textSize="body">
               {source ? (
                 <>
                   <SectionLabel tone="faint">Came from</SectionLabel>
@@ -355,34 +356,34 @@ export default async function AccountOverviewPage({
               ) : null}
 
               {canSeedFundedFrom(account) && derived.length === 0 ? (
-                <p className="text-muted text-small">
+                <p className="text-muted text-body">
                   This evaluation passed and has not led to a funded account yet.
                 </p>
               ) : null}
 
-              <p className="text-faint mt-6 text-small">
+              <p className="text-faint mt-6 text-body">
                 Separate accounts with separate histories. Nothing was moved between
                 them.
               </p>
             </DashPanel>
           ) : null}
 
-          <DashPanel icon={CornerDownRight} title="Account details">
+          <DashPanel icon={CornerDownRight} title="Account details" textSize="body">
             <dl className="divide-line divide-y">
               {DETAILS.map((detail) => (
                 <div
                   key={detail.term}
                   className="flex items-baseline justify-between gap-4 py-3 first:pt-0"
                 >
-                  <dt className="text-faint shrink-0 text-small">{detail.term}</dt>
-                  <dd className="text-right text-small">{detail.value}</dd>
+                  <dt className="text-faint shrink-0 text-body">{detail.term}</dt>
+                  <dd className="text-right text-body">{detail.value}</dd>
                 </div>
               ))}
             </dl>
 
             <Link
               href={`/app/accounts/${account.id}/edit`}
-              className="text-muted hover:text-accent group mt-6 inline-flex items-center gap-2 text-small transition-colors duration-150"
+              className="text-muted hover:text-accent group mt-6 inline-flex items-center gap-2 text-body transition-colors duration-150"
             >
               Edit account
               <ArrowRight

@@ -20,9 +20,14 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getAccount } from "@/lib/firestore/accounts";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
 import { accountDisplayName } from "@/lib/trading/accounts";
+import {
+  formatInstrumentDecimal,
+  formatPrice,
+  formatQuantity,
+} from "@/lib/trading/formatting";
 import { INSTRUMENT_FIELDS } from "@/lib/trading/trade-entry";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatMoney, minorToString } from "@/lib/trading/money";
+import { formatMoney, formatPnl } from "@/lib/trading/money";
 import { localFieldsOf } from "@/lib/trading/local-time";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 import type { Instrument } from "@/lib/trading/instruments";
@@ -61,7 +66,12 @@ function instrumentRows(instrument: Instrument): { term: string; value: string }
   return INSTRUMENT_FIELDS[instrument.market]
     .map((field) => {
       const raw = (instrument as unknown as Record<string, unknown>)[field.name];
-      const value = typeof raw === "string" ? raw : "";
+      const value =
+        typeof raw === "string"
+          ? field.kind === "decimal"
+            ? formatInstrumentDecimal(raw, instrument.market, field.name, instrument)
+            : raw
+          : "";
       const option = field.options?.find((candidate) => candidate.value === value);
       return { term: field.label, value: option ? option.label : value };
     })
@@ -124,6 +134,7 @@ export default async function TradeDetailPage({
   const closed = trade.closedAt ? localFieldsOf(trade.closedAt, timezone) : null;
   const open = trade.status === "open";
   const money = (minor: number) => formatMoney({ minor, currency: trade.currency });
+  const pnl = (minor: number) => formatPnl({ minor, currency: trade.currency });
 
   const summary = `the ${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`;
 
@@ -206,7 +217,7 @@ export default async function TradeDetailPage({
               <>
                 <p className="text-[1.0625rem] leading-snug">Still open — no result yet.</p>
                 <p className="text-muted mt-2.5 max-w-prose text-body">
-                  {trade.remainingQuantity} {trade.quantityUnit} of this position are still
+                  {formatQuantity(trade.remainingQuantity)} {trade.quantityUnit} of this position are still
                   on. Vertsai records realised P&amp;L only: it does not fetch a price to
                   mark an open position to market, so there is no figure here that would
                   move while nobody traded.
@@ -225,21 +236,21 @@ export default async function TradeDetailPage({
                     trade.netPnlMinor > 0 && "text-accent",
                   )}
                 >
-                  {money(trade.netPnlMinor)}
+                  {pnl(trade.netPnlMinor)}
                 </p>
                 <p className="text-faint mt-2.5 text-body">
                   Net realised P&amp;L, in {trade.currency}.
                 </p>
 
                 <dl className="divide-line mt-7 divide-y">
-                  <Row term="Gross P&L" value={money(trade.grossPnlMinor)} />
+                  <Row term="Gross P&L" value={pnl(trade.grossPnlMinor)} />
                   <Row term="Commission (from fills)" value={money(trade.commissionMinor)} />
                   <Row term="Other fees" value={money(trade.otherFeesMinor)} />
                   <Row term="Total fees" value={money(trade.feesTotalMinor)} />
                   {trade.reportedNetPnlMinor !== null ? (
                     <Row
                       term="Broker's own figure"
-                      value={money(trade.reportedNetPnlMinor)}
+                      value={pnl(trade.reportedNetPnlMinor)}
                     />
                   ) : null}
                 </dl>
@@ -272,15 +283,15 @@ export default async function TradeDetailPage({
                         <td className="px-5 py-3 sm:px-6">
                           {execution.side === "buy" ? "Buy" : "Sell"}
                         </td>
-                        <td className="px-5 py-3 text-right tabular-nums">{execution.quantity}</td>
-                        <td className="px-5 py-3 text-right tabular-nums">{execution.price}</td>
+                        <td className="px-5 py-3 text-right tabular-nums">{formatQuantity(execution.quantity)}</td>
+                        <td className="px-5 py-3 text-right tabular-nums">{formatPrice(execution.price, trade.market, trade.instrument)}</td>
                         <td className="px-5 py-3 whitespace-nowrap">
                           {local.date} {local.time}
                         </td>
                         <td className="px-5 py-3 text-right tabular-nums sm:px-6">
                           {execution.feeMinor === 0
                             ? "—"
-                            : minorToString(execution.feeMinor, trade.currency)}
+                            : money(execution.feeMinor)}
                         </td>
                       </tr>
                     );
@@ -309,13 +320,23 @@ export default async function TradeDetailPage({
             <dl className="divide-line divide-y">
               <Row term="Direction" value={trade.direction === "long" ? "Long" : "Short"} />
               <Row term="Status" value={open ? "Open" : "Closed"} />
-              <Row term="Size" value={`${trade.quantity} ${trade.quantityUnit}`} />
+              <Row term="Size" value={`${formatQuantity(trade.quantity)} ${trade.quantityUnit}`} />
               <Row
                 term="Still open"
-                value={`${trade.remainingQuantity} ${trade.quantityUnit}`}
+                value={`${formatQuantity(trade.remainingQuantity)} ${trade.quantityUnit}`}
               />
-              <Row term="Average entry" value={trade.avgEntry} />
-              <Row term="Average exit" value={trade.avgExit ?? "—"} />
+              <Row
+                term="Average entry"
+                value={formatPrice(trade.avgEntry, trade.market, trade.instrument)}
+              />
+              <Row
+                term="Average exit"
+                value={
+                  trade.avgExit === null
+                    ? "—"
+                    : formatPrice(trade.avgExit, trade.market, trade.instrument)
+                }
+              />
               <Row term="Opened" value={`${opened.date} ${opened.time}`} />
               <Row term="Closed" value={closed ? `${closed.date} ${closed.time}` : "—"} />
               <Row term="Trading day" value={trade.tradingDay} />

@@ -81,6 +81,14 @@ export type RulesValidation =
   | { ok: true; rules: EvaluationRules }
   | { ok: false; errors: RulesFieldErrors };
 
+const RULE_AMOUNT_LABELS = {
+  profitTarget: "profit target",
+  maxLoss: "maximum loss",
+  dailyLossLimit: "daily loss limit",
+} as const;
+
+type RuleAmountField = keyof typeof RULE_AMOUNT_LABELS;
+
 /**
  * Validates rule input for an evaluation account.
  *
@@ -97,19 +105,19 @@ export function validateRulesInput(
 
   const amount = (
     raw: string | undefined,
-    field: keyof RulesInput,
+    field: RuleAmountField,
   ): number | null => {
     const text = raw?.trim();
     if (!text) return null;
 
     if (text.startsWith("-")) {
-      errors[field] = "Enter the amount as a positive number.";
+      errors[field] = `Enter the ${RULE_AMOUNT_LABELS[field]} as a positive number.`;
       return null;
     }
 
     const minor = parseAmountToMinor(text, currency);
     if (minor === null || minor <= 0) {
-      errors[field] = "Enter an amount like 3000.";
+      errors[field] = `Enter a valid ${RULE_AMOUNT_LABELS[field]}.`;
       return null;
     }
     return minor;

@@ -36,6 +36,7 @@ import {
   validateExternalIds,
 } from "@/lib/trading/external-ids";
 import { DEFAULT_SCOPE, parseScope } from "@/lib/trading/scope";
+import { accountCreatedReturn, isTradeIntent } from "@/lib/trading/onboarding";
 
 /**
  * Account mutations.
@@ -69,7 +70,7 @@ function readForm(formData: FormData) {
 
   return {
     name: value("name"),
-    category: (value("category") === "cash" ? "cash" : "prop") as AccountCategory,
+    category: value("category") as AccountCategory,
     markets: formData.getAll("markets").filter((m): m is string => typeof m === "string"),
     currency: value("currency"),
     broker: value("broker"),
@@ -167,9 +168,21 @@ export async function createAccountAction(
 
   if (error) return { errors: { sourceAccountId: error }, message: error };
 
-  await createAccount(uid, result.draft, source);
+  const accountId = await createAccount(uid, result.draft, source);
 
   revalidatePath("/app/accounts");
+
+  /*
+   * Continue the journey the trader was actually on. The intent is a single literal
+   * compared here, never a path taken from the request — so this cannot be pointed at
+   * an arbitrary destination, inside the app or outside it. Anything that is not the
+   * one recognised word falls through to the ordinary behaviour.
+   */
+  if (isTradeIntent(formData.get("intent"))) {
+    revalidatePath("/app/trades");
+    redirect(accountCreatedReturn(accountId));
+  }
+
   redirect("/app/accounts");
 }
 

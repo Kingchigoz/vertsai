@@ -676,11 +676,11 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
     if (!propFirm) errors.propFirm = "Name the prop firm.";
 
     const size = input.accountSize?.trim();
-    if (!size) errors.accountSize = "Enter the account size.";
+    if (!size) errors.accountSize = "Enter an account size.";
     else {
       accountSizeMinor = parseAmountToMinor(size, money);
       if (accountSizeMinor === null || accountSizeMinor <= 0) {
-        errors.accountSize = "Enter an amount like 25000.";
+        errors.accountSize = "Enter a valid account size.";
         accountSizeMinor = null;
       }
     }
@@ -695,7 +695,7 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
   // ── the trading day ──
   const timezone = input.timezone?.trim() || DEFAULT_TIMEZONE;
   if (!isTimezone(timezone)) {
-    errors.timezone = "Choose a timezone such as America/New_York.";
+    errors.timezone = "Choose a valid timezone.";
   }
 
   let dayBoundaryMinutes = DEFAULT_DAY_BOUNDARY_MINUTES;

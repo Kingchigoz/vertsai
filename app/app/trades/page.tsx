@@ -161,14 +161,23 @@ export default async function TradesPage({
 
       {accounts.length === 0 ? (
         <div className="border-line rounded-2xl border p-8">
+          {/*
+           * Add Trade is not offered here, because it cannot be completed. The header
+           * button is already conditional on having an account; this states the reason
+           * and sends the trader somewhere that works.
+           *
+           * ?next=trade is an intent, not a destination: the server maps that one
+           * literal onto a route it chooses itself, so nothing here can be pointed at
+           * an address a caller supplies.
+           */}
           <EmptyState
             icon={Wallet}
             label="No accounts yet"
-            title="A trade belongs to an account."
-            description="Vertsai keeps evaluation, funded and cash money apart everywhere it shows a figure, so it needs to know whose capital a trade was taken with before it can record one. Add the account you trade most and come back."
+            title="Create an account to start recording trades."
+            description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate. Make one and you will come straight back here to record your first trade."
             action={
-              <ButtonLink href="/app/accounts/new" variant="primary" size="sm">
-                Add an account
+              <ButtonLink href="/app/accounts/new?next=trade" variant="primary" size="sm">
+                Create account
               </ButtonLink>
             }
           />

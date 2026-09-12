@@ -17,6 +17,14 @@ import { StartSteps } from "@/components/app/StartSteps";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
+import { listAccounts } from "@/lib/firestore/accounts";
+import { listTradePage } from "@/lib/firestore/trades";
+import {
+  SECONDARY_CALL,
+  onboardingStage,
+  primaryCall,
+  showsStartHere,
+} from "@/lib/trading/onboarding";
 
 export const metadata = { title: "Home" };
 
@@ -42,11 +50,12 @@ export const metadata = { title: "Home" };
  *     page rather than lifted off it, with an emerald edge and a dial. One region
  *     leading gives the grid a subject.
  *   · An ordered three-step rail sits above the grid, because an empty dashboard's real
- *     job is to stop being empty, and its order is the product's own loop.
+ *     job is to stop being empty, and its order is the product's own dependency:
+ *     account, then trade, then setup.
  *
  * ─── Nothing on this page is invented ──────────────────────────────────────────────
  *
- * There is no data layer yet, so every region renders unstarted. The trades table
+ * The panels have no data layer yet, so every region below renders unstarted. The trades table
  * shows its real column headers over an empty body, the performance slots show real
  * labels against em dashes, the consistency plot draws its own axes with no series,
  * and the dial is a dashed track with no arc — a gauge waiting for a reading rather
@@ -57,6 +66,16 @@ export const metadata = { title: "Home" };
  * Insights is not designed yet, so its panel states what it is waiting for rather than
  * mocking up a finding.
  *
+ * ─── The one thing that does read the database ─────────────────────────────────────
+ *
+ * Two booleans: does this trader have an account, and do they have a trade. They decide
+ * the action this page leads with and whether the getting-started rail is still worth
+ * showing. Nothing else here is data-driven yet.
+ *
+ * They are asked for as cheaply as the question allows — the accounts list is already
+ * a small collection, and the trade question is answered by asking the paged reader for
+ * a single record rather than by counting a history nobody is going to read.
+ *
  * Every link points at a route that exists. There are no dead controls: no search that
  * searches nothing, no reflection field that saves nowhere, no market-status badge
  * reporting a session nobody is connected to.
@@ -66,6 +85,25 @@ export default async function HomePage() {
   // verified session, read again for the greeting. No new auth behaviour.
   const user = await getSessionUser();
   const firstName = user?.name?.trim().split(/\s+/)[0] ?? null;
+
+  /*
+   * A layout-rejected request never reaches here, so a missing user is impossible in
+   * practice; the guard exists so this page never queries with an undefined uid.
+   */
+  const [accounts, firstPage] = user
+    ? await Promise.all([
+        listAccounts(user.uid),
+        // One record answers "is there any history"; a count would read the lot.
+        listTradePage(user.uid, { limit: 1 }),
+      ])
+    : [[], { trades: [] }];
+
+  const facts = {
+    hasAccounts: accounts.length > 0,
+    hasTrades: firstPage.trades.length > 0,
+  };
+  const stage = onboardingStage(facts);
+  const call = primaryCall(stage);
 
   return (
     <div className="mx-auto w-full max-w-[1400px] pb-4">
@@ -97,28 +135,37 @@ export default async function HomePage() {
           </h1>
 
           <p className="text-muted mt-4 max-w-lg text-small">
-            Vertsai works from your own history. Once there are trades to read, this
-            becomes the page you start the day on.
+            {stage === "no-accounts"
+              ? "Every trade belongs to an account — evaluation, funded or cash — because that is what decides whose money was at risk. Start there and the rest follows."
+              : "Vertsai works from your own history. Once there are trades to read, this becomes the page you start the day on."}
           </p>
 
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href="/app/trades" variant="primary" size="lg">
-              Add your first trade
+            <ButtonLink href={call.href} variant="primary" size="lg">
+              {call.label}
             </ButtonLink>
-            <ButtonLink href="/app/playbook" variant="secondary" size="lg">
-              Define a setup
+            <ButtonLink href={SECONDARY_CALL.href} variant="secondary" size="lg">
+              {SECONDARY_CALL.label}
             </ButtonLink>
           </div>
         </div>
       </header>
 
-      {/* ─────────────────────────────────────────────────────────── what to do now */}
-      <div className="border-line mt-4 rounded-2xl border bg-surface/40 px-6 py-7 sm:px-8">
-        <SectionLabel as="h2" className="mb-7 block">
-          Start here
-        </SectionLabel>
-        <StartSteps />
-      </div>
+      {/*
+       * ───────────────────────────────────────────────────────── what to do now
+       *
+       * Onboarding, and only onboarding. It disappears the moment a trader has an
+       * account and a trade, because a dashboard that keeps instructing someone who
+       * has been using it for a month has stopped paying attention to them.
+       */}
+      {showsStartHere(stage) ? (
+        <div className="border-line mt-4 rounded-2xl border bg-surface/40 px-6 py-7 sm:px-8">
+          <SectionLabel as="h2" className="mb-7 block">
+            Start here
+          </SectionLabel>
+          <StartSteps facts={facts} />
+        </div>
+      ) : null}
 
       {/* ──────────────────────────────────────────────────────────────── dashboard */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">

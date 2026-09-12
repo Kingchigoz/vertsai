@@ -211,6 +211,11 @@ export function minorToString(minor: number, currency: string): string {
   return decimalToString(minorToDecimal(minor, currency));
 }
 
+/** A canonical amount string for nominal account capital and editable fields. */
+export function capitalToString(minor: number, currency: string): string {
+  return decimalToString(normalizeDecimal(minorToDecimal(minor, currency)));
+}
+
 /**
  * Parses user input into minor units for a given currency.
  *
@@ -287,6 +292,37 @@ export function formatMoney(amount: Money, locale = "en-US"): string {
   const formatter = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: amount.currency,
+  });
+
+  return formatter.format(minorToString(amount.minor, amount.currency) as never);
+}
+
+/**
+ * Formats nominal account capital without minor-unit noise.
+ *
+ * This is intentionally separate from formatMoney: a $25,000 account size is a
+ * nominal scale, while $25,000.00 of realised money carries currency precision.
+ */
+export function formatCapital(amount: Money, locale = "en-US"): string {
+  const exponent = currencyExponent(amount.currency);
+  const hasMinorFraction =
+    BigInt(amount.minor) % minorUnitsPerMajor(amount.currency) !== 0n;
+  const formatter = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: amount.currency,
+    minimumFractionDigits: hasMinorFraction ? exponent : 0,
+    maximumFractionDigits: exponent,
+  });
+
+  return formatter.format(minorToString(amount.minor, amount.currency) as never);
+}
+
+/** Formats a realized P&L with an explicit sign for positive results. */
+export function formatPnl(amount: Money, locale = "en-US"): string {
+  const formatter = new Intl.NumberFormat(locale, {
+    style: "currency",
+    currency: amount.currency,
+    signDisplay: "exceptZero",
   });
 
   return formatter.format(minorToString(amount.minor, amount.currency) as never);

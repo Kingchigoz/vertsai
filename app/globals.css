@@ -40,6 +40,9 @@
   --color-accent-deep: #079b7d;
   --color-accent-light: #39e6bc;
 
+  /* Validation only. Kept separate from the emerald action and success accent. */
+  --color-error: #ff7a85;
+
   /* --- Hairlines. In a dark UI these do more separating than the surface steps. --- */
   --color-line: rgba(245, 247, 250, 0.12);
   --color-line-strong: rgba(245, 247, 250, 0.22);

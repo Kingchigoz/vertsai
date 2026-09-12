@@ -2,8 +2,9 @@ import Link from "next/link";
 
 import { CapitalKindBadge } from "@/components/app/CapitalKindBadge";
 import { accountDisplayName, type TradingAccount } from "@/lib/trading/accounts";
+import { formatPrice, formatQuantity } from "@/lib/trading/formatting";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatMoney } from "@/lib/trading/money";
+import { formatPnl } from "@/lib/trading/money";
 import type { Trade } from "@/lib/trading/trades";
 import { cn } from "@/lib/cn";
 
@@ -93,14 +94,18 @@ export function TradeTable({
                 </td>
 
                 <td className="px-5 py-3.5 text-right whitespace-nowrap tabular-nums">
-                  {trade.quantity}
+                  {formatQuantity(trade.quantity)}
                   <span className="text-faint block">{trade.quantityUnit}</span>
                 </td>
 
                 <td className="px-5 py-3.5 text-right whitespace-nowrap tabular-nums">
-                  {trade.avgEntry}
+                  {formatPrice(trade.avgEntry, trade.market, trade.instrument)}
                   <span className="text-faint block">
-                    {trade.avgExit ?? (open ? "still open" : "—")}
+                    {trade.avgExit
+                      ? formatPrice(trade.avgExit, trade.market, trade.instrument)
+                      : open
+                        ? "still open"
+                        : "—"}
                   </span>
                 </td>
 
@@ -119,7 +124,7 @@ export function TradeTable({
                         trade.netPnlMinor < 0 && "text-text",
                       )}
                     >
-                      {formatMoney({ minor: trade.netPnlMinor, currency: trade.currency })}
+                      {formatPnl({ minor: trade.netPnlMinor, currency: trade.currency })}
                     </span>
                   )}
                 </td>

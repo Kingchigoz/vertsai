@@ -11,7 +11,7 @@ import {
   type TradingAccount,
 } from "@/lib/trading/accounts";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatMoney } from "@/lib/trading/money";
+import { formatCapital } from "@/lib/trading/money";
 
 /**
  * The account list, grouped by what kind of money each account holds.
@@ -57,7 +57,7 @@ function AccountRow({
             {size != null ? (
               <>
                 <span aria-hidden="true">·</span>
-                <span>{formatMoney({ minor: size, currency: account.currency })}</span>
+                <span>{formatCapital({ minor: size, currency: account.currency })}</span>
               </>
             ) : null}
             {account.category === "cash" && account.broker ? (

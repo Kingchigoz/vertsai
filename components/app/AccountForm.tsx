@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { Field, Input } from "@/components/ui/Field";
@@ -22,8 +22,8 @@ import { MARKETS, MARKET_SPECS } from "@/lib/trading/markets";
 import {
   currencyExponent,
   currencyOptions,
+  capitalToString,
   DEFAULT_CURRENCY,
-  minorToString,
   retargetAmountText,
 } from "@/lib/trading/money";
 import {
@@ -37,6 +37,7 @@ import {
   timezoneOptions,
 } from "@/lib/trading/timezone";
 import { COMMON_PROVIDERS, slugifyProvider, type ExternalAccountId } from "@/lib/trading/external-ids";
+import { TRADE_INTENT } from "@/lib/trading/onboarding";
 import {
   allowedPhasesFrom,
   FROZEN_FIELD_REASONS,
@@ -80,6 +81,7 @@ export function AccountForm({
   seed,
   usage = UNUSED,
   cancelHref = "/app/accounts",
+  intent,
 }: {
   action: (state: AccountFormState, formData: FormData) => Promise<AccountFormState>;
   account?: TradingAccount;
@@ -106,11 +108,48 @@ export function AccountForm({
   usage?: AccountUsage;
   /** Where Cancel returns to — the list when creating, the overview when editing. */
   cancelHref?: string;
+  /**
+   * What the trader was doing when they arrived. Submitted so the server can finish
+   * the journey rather than stranding them on the accounts list. A single literal,
+   * never a destination — see TRADE_INTENT.
+   */
+  intent?: typeof TRADE_INTENT;
 }) {
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(action, {
     errors: {},
     message: null,
   });
+
+  const hasFieldErrors = Object.values(state.errors).some(Boolean);
+  const hasAdvancedErrors = Object.entries(state.errors).some(
+    ([field, message]) =>
+      !!message &&
+      (field === "timezone" ||
+        field === "dayBoundary" ||
+        field === "externalIds" ||
+        field.startsWith("rules.")),
+  );
+  const visibleMessage =
+    state.message === "Check the highlighted fields." && !hasFieldErrors
+      ? null
+      : state.message;
+
+  /*
+   * A failed Server Action does not navigate, so move the trader to the first actual
+   * field error. Advanced settings is opened by hasAdvancedErrors before this runs.
+   */
+  useEffect(() => {
+    if (!hasFieldErrors) return;
+
+    const invalid = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]:not([type="hidden"])',
+    );
+    if (!invalid) return;
+
+    invalid.focus({ preventScroll: true });
+    invalid.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [hasFieldErrors, state.errors]);
 
   /*
    * One place where the form's starting values are decided, so editing an account and
@@ -174,9 +213,12 @@ export function AccountForm({
 
   const isEvaluation = category === "prop" && phase.startsWith("evaluation_");
   const rules: EvaluationRules | null = account?.rules ?? null;
+  const dayBoundaryValue = formatDayBoundary(
+    account?.dayBoundaryMinutes ?? 0,
+  ).replace("Midnight (00:00)", "00:00");
   /* Currency-aware: 1250 is 12.50 in USD, 1250 in JPY and 1.250 in KWD. */
   const major = (minor: number | null | undefined, code: string) =>
-    minor == null ? "" : minorToString(minor, code);
+    minor == null ? "" : capitalToString(minor, code);
 
   /*
    * Currency is controlled, because every monetary field on this form means something
@@ -231,19 +273,36 @@ export function AccountForm({
   };
 
   const exponent = currencyExponent(currency);
-  const amountHint = (field: AmountField, fallback?: string) =>
+  const amountError = (field: AmountField, fallback?: string) =>
     unrepresentable.includes(field)
       ? `${currency} has ${exponent === 0 ? "no decimal places" : `${exponent} decimal places`}, so this amount cannot be stored exactly. Edit it before saving.`
       : fallback;
 
   return (
-    <form action={formAction} className="max-w-2xl">
-      {state.message ? (
+    <form ref={formRef} action={formAction} className="max-w-2xl">
+      {intent ? <input type="hidden" name="intent" value={intent} /> : null}
+      {frozen ? (
+        <>
+          {/* Disabled controls are not successful form controls, so carry their
+              immutable values explicitly for server validation. The repository still
+              re-resolves the Account and enforces the freeze transactionally. */}
+          <input type="hidden" name="category" value={category} />
+          <input type="hidden" name="currency" value={currency} />
+          <input type="hidden" name="timezone" value={account?.timezone ?? DEFAULT_TIMEZONE} />
+          <input type="hidden" name="dayBoundary" value={dayBoundaryValue} />
+        </>
+      ) : null}
+      {visibleMessage ? (
         <p
           role="alert"
-          className="border-line bg-surface text-muted mb-8 rounded-xl border px-4 py-3 text-small"
+          className={cn(
+            "mb-8 rounded-xl border px-4 py-3 text-small",
+            hasFieldErrors
+              ? "border-error/60 bg-error/[0.06] text-text"
+              : "border-line bg-surface text-muted",
+          )}
         >
-          {state.message}
+          {visibleMessage}
         </p>
       ) : null}
 
@@ -265,7 +324,11 @@ export function AccountForm({
       ) : null}
 
       {/* ── what kind of account ── */}
-      <fieldset>
+      <fieldset
+        aria-invalid={state.errors.category ? true : undefined}
+        aria-describedby={state.errors.category ? "category-error" : undefined}
+        tabIndex={state.errors.category ? -1 : undefined}
+      >
         <legend className="label text-faint mb-4">Account type</legend>
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -277,6 +340,7 @@ export function AccountForm({
                 category === value
                   ? "border-accent/45 bg-accent/[0.07]"
                   : "border-line bg-surface hover:border-line-strong",
+                state.errors.category && "border-error/80",
               )}
             >
               <input
@@ -300,22 +364,28 @@ export function AccountForm({
           ))}
         </div>
 
-        <p
-          className={cn(
-            "mt-4 border-l-2 py-1 pl-4 text-small",
-            capitalKind ? "border-line text-muted" : "border-accent/50 text-text",
-          )}
-        >
-          {capitalKind
-            ? CAPITAL_KIND_MEANING[capitalKind]
-            : "Choose a phase below. Vertsai will not assume whether this account holds real money."}
-        </p>
+        {state.errors.category ? (
+          <p id="category-error" className="text-error mt-4 text-small">
+            {state.errors.category}
+          </p>
+        ) : (
+          <p
+            className={cn(
+              "mt-4 border-l-2 py-1 pl-4 text-small",
+              capitalKind ? "border-line text-muted" : "border-accent/50 text-text",
+            )}
+          >
+            {capitalKind
+              ? CAPITAL_KIND_MEANING[capitalKind]
+              : "Choose a phase below. Vertsai will not assume whether this account holds real money."}
+          </p>
+        )}
       </fieldset>
 
       {/* ── identity ── */}
       <div className="mt-10 grid gap-6 sm:grid-cols-2">
         {category === "prop" ? (
-          <Field id="propFirm" label="Prop firm" hint={state.errors.propFirm}>
+          <Field id="propFirm" label="Prop firm" error={state.errors.propFirm}>
             <Input
               id="propFirm"
               name="propFirm"
@@ -325,7 +395,7 @@ export function AccountForm({
             />
           </Field>
         ) : (
-          <Field id="broker" label="Broker (optional)" hint={state.errors.broker}>
+          <Field id="broker" label="Broker (optional)" error={state.errors.broker}>
             <Input
               id="broker"
               name="broker"
@@ -338,7 +408,8 @@ export function AccountForm({
         <Field
           id="name"
           label={category === "prop" ? "Account name" : "Account name"}
-          hint={state.errors.name ?? "How you will recognise it: 25K Evaluation #1"}
+          error={state.errors.name}
+          hint="How you will recognise it: 25K Evaluation #1"
         >
           <Input
             id="name"
@@ -355,7 +426,7 @@ export function AccountForm({
             <Field
               id="accountSize"
               label="Account size"
-              hint={amountHint("accountSize", state.errors.accountSize)}
+              error={amountError("accountSize", state.errors.accountSize)}
             >
               <Input
                 id="accountSize"
@@ -371,11 +442,11 @@ export function AccountForm({
             <Field
               id="phase"
               label="Current phase"
+              error={state.errors.phase}
               hint={
-                state.errors.phase ??
-                (mode === "create"
+                mode === "create"
                   ? "Passed, failed and closed are set later, as they happen."
-                  : undefined)
+                  : undefined
               }
             >
               <select
@@ -385,10 +456,7 @@ export function AccountForm({
                 required
                 aria-invalid={state.errors.phase ? true : undefined}
                 onChange={(event) => setPhase(event.target.value as PropPhase)}
-                className={cn(
-                  "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150",
-                  state.errors.phase ? "border-accent/60" : "border-line",
-                )}
+                className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150"
               >
                 <option value="" disabled>
                   Choose a phase…
@@ -406,13 +474,12 @@ export function AccountForm({
         <Field
           id="startingBalance"
           label="Starting balance (optional)"
-          hint={amountHint(
-            "startingBalance",
-            state.errors.startingBalance ??
-              (category === "prop"
-                ? "The balance drawdown is measured from, if it differs from the account size."
-                : undefined),
-          )}
+          error={amountError("startingBalance", state.errors.startingBalance)}
+          hint={
+            category === "prop"
+              ? "The balance drawdown is measured from, if it differs from the account size."
+              : undefined
+          }
         >
           <Input
             id="startingBalance"
@@ -425,7 +492,7 @@ export function AccountForm({
           />
         </Field>
 
-        <Field id="currency" label="Currency" hint={state.errors.currency}>
+        <Field id="currency" label="Currency" error={state.errors.currency}>
           <select
             id="currency"
             name="currency"
@@ -453,19 +520,31 @@ export function AccountForm({
       </div>
 
       {/* ── markets ── */}
-      <fieldset className="mt-10">
+      <fieldset
+        className="mt-10"
+        aria-invalid={state.errors.markets ? true : undefined}
+        aria-describedby={state.errors.markets ? "markets-error" : "markets-hint"}
+        tabIndex={state.errors.markets ? -1 : undefined}
+      >
         <legend className="label text-faint mb-1">Markets traded</legend>
         {state.errors.markets ? (
-          <p className="text-muted mb-3 text-small">{state.errors.markets}</p>
+          <p id="markets-error" className="text-error mb-3 text-small">
+            {state.errors.markets}
+          </p>
         ) : (
-          <p className="text-faint mb-3 text-small">Choose every market you trade here.</p>
+          <p id="markets-hint" className="text-faint mb-3 text-small">
+            Choose every market you trade here.
+          </p>
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">
           {MARKETS.map((market) => (
             <label
               key={market}
-              className="border-line bg-surface hover:border-line-strong flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors duration-150"
+              className={cn(
+                "bg-surface hover:border-line-strong flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition-colors duration-150",
+                state.errors.markets ? "border-error/80" : "border-line",
+              )}
             >
               <input
                 type="checkbox"
@@ -498,7 +577,7 @@ export function AccountForm({
        * these.
        */}
       <details
-        open={mode === "edit"}
+        open={mode === "edit" || hasAdvancedErrors}
         className="border-line group mt-10 rounded-xl border open:pb-2"
       >
         <summary className="hover:text-text flex cursor-pointer items-center justify-between gap-4 px-5 py-4 text-[1.0625rem] transition-colors duration-150 [&::-webkit-details-marker]:hidden">
@@ -531,7 +610,7 @@ export function AccountForm({
           </p>
 
           <div className="grid gap-6 sm:grid-cols-2">
-            <Field id="timezone" label="Timezone" hint={state.errors.timezone}>
+            <Field id="timezone" label="Timezone" error={state.errors.timezone}>
               <select
                 id="timezone"
                 name="timezone"
@@ -559,18 +638,13 @@ export function AccountForm({
             <Field
               id="dayBoundary"
               label="Trading day starts at"
-              hint={
-                state.errors.dayBoundary ??
-                "Local time. Leave at 00:00 unless your firm uses an evening session."
-              }
+              error={state.errors.dayBoundary}
+              hint="Local time. Leave at 00:00 unless your firm uses an evening session."
             >
               <Input
                 id="dayBoundary"
                 name="dayBoundary"
-                defaultValue={formatDayBoundary(account?.dayBoundaryMinutes ?? 0).replace(
-                  "Midnight (00:00)",
-                  "00:00",
-                )}
+                defaultValue={dayBoundaryValue}
                 placeholder="00:00"
                 disabled={frozen}
                 className="disabled:opacity-55"
@@ -580,7 +654,15 @@ export function AccountForm({
         </fieldset>
 
         {/* ── broker identifiers ── */}
-        <fieldset className="border-line mt-10 border-t pt-8">
+        <fieldset
+          className={cn(
+            "mt-10 border-t pt-8",
+            state.errors.externalIds ? "border-error/80" : "border-line",
+          )}
+          aria-invalid={state.errors.externalIds ? true : undefined}
+          aria-describedby={state.errors.externalIds ? "externalIds-error" : undefined}
+          tabIndex={state.errors.externalIds ? -1 : undefined}
+        >
           <legend className="sr-only">Broker identifiers</legend>
           <SectionLabel as="p" className="mb-1 block">
             Broker identifiers (optional)
@@ -592,7 +674,9 @@ export function AccountForm({
           </p>
 
           {state.errors.externalIds ? (
-            <p className="text-muted mb-4 text-small">{state.errors.externalIds}</p>
+            <p id="externalIds-error" className="text-error mb-4 text-small">
+              {state.errors.externalIds}
+            </p>
           ) : null}
 
           <div className="space-y-3">
@@ -617,7 +701,15 @@ export function AccountForm({
                       list="vertsai-providers"
                       placeholder="Trade The Pool"
                       autoComplete="off"
-                      className="min-w-0 flex-1"
+                      aria-invalid={state.errors.externalIds ? true : undefined}
+                      aria-describedby={
+                        state.errors.externalIds ? "externalIds-error" : undefined
+                      }
+                      className={cn(
+                        "min-w-0 flex-1",
+                        state.errors.externalIds &&
+                          "aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error",
+                      )}
                     />
                     <Input
                       name="externalIdValue"
@@ -632,7 +724,15 @@ export function AccountForm({
                       }
                       placeholder="123456"
                       autoComplete="off"
-                      className="min-w-0 flex-1"
+                      aria-invalid={state.errors.externalIds ? true : undefined}
+                      aria-describedby={
+                        state.errors.externalIds ? "externalIds-error" : undefined
+                      }
+                      className={cn(
+                        "min-w-0 flex-1",
+                        state.errors.externalIds &&
+                          "aria-invalid:border-error aria-invalid:hover:border-error aria-invalid:focus:border-error",
+                      )}
                     />
                     <button
                       type="button"
@@ -688,7 +788,7 @@ export function AccountForm({
               <Field
                 id="rules.profitTarget"
                 label="Profit target"
-                hint={amountHint("profitTarget", state.errors["rules.profitTarget"])}
+                error={amountError("profitTarget", state.errors["rules.profitTarget"])}
               >
                 <Input
                   id="rules.profitTarget"
@@ -704,7 +804,7 @@ export function AccountForm({
               <Field
                 id="rules.maxLoss"
                 label="Maximum loss"
-                hint={amountHint("maxLoss", state.errors["rules.maxLoss"])}
+                error={amountError("maxLoss", state.errors["rules.maxLoss"])}
               >
                 <Input
                   id="rules.maxLoss"
@@ -720,7 +820,10 @@ export function AccountForm({
               <Field
                 id="rules.dailyLossLimit"
                 label="Daily loss limit"
-                hint={amountHint("dailyLossLimit", state.errors["rules.dailyLossLimit"])}
+                error={amountError(
+                  "dailyLossLimit",
+                  state.errors["rules.dailyLossLimit"],
+                )}
               >
                 <Input
                   id="rules.dailyLossLimit"
@@ -736,7 +839,7 @@ export function AccountForm({
               <Field
                 id="rules.minTradingDays"
                 label="Minimum trading days"
-                hint={state.errors["rules.minTradingDays"]}
+                error={state.errors["rules.minTradingDays"]}
               >
                 <Input
                   id="rules.minTradingDays"
@@ -750,7 +853,7 @@ export function AccountForm({
               <Field
                 id="rules.drawdownType"
                 label="Drawdown type"
-                hint={state.errors["rules.drawdownType"]}
+                error={state.errors["rules.drawdownType"]}
                 className="sm:col-span-2"
               >
                 <select
@@ -795,7 +898,11 @@ export function AccountForm({
               here.
             </p>
           ) : (
-            <Field id="sourceAccountId" label="Evaluation" hint={state.errors.sourceAccountId}>
+            <Field
+              id="sourceAccountId"
+              label="Evaluation"
+              error={state.errors.sourceAccountId}
+            >
               <select
                 id="sourceAccountId"
                 name="sourceAccountId"

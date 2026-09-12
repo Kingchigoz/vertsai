@@ -5,6 +5,7 @@ import { validatePrice, validateQuantity, type Instrument } from "./instruments.
 import { MARKET_SPECS, isMarket, type Market } from "./markets.ts";
 import { minorToString, parseAmountToMinor } from "./money.ts";
 import { isCalendarDate, isClockTime, localFieldsOf, resolveLocalInstant } from "./local-time.ts";
+import { formatPrice, formatQuantity } from "./formatting.ts";
 import { buildTrade, describeTradeFailure, type TradeInput } from "./trades.ts";
 
 /**
@@ -686,8 +687,8 @@ export function tradeToEntryInput(
       const local = localFieldsOf(execution.at, timezone);
       return {
         side: execution.side,
-        quantity: execution.quantity,
-        price: execution.price,
+        quantity: formatQuantity(execution.quantity),
+        price: formatPrice(execution.price, trade.market, trade.instrument),
         date: local.date,
         time: local.time,
         fee: execution.feeMinor === 0 ? "" : minorToString(execution.feeMinor, currency),

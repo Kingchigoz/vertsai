@@ -26,6 +26,7 @@ import {
   CAPITAL_KINDS,
   PROP_STARTING_PHASES,
   validateAccountInput,
+  type AccountCategory,
   type AccountInput,
   type TradingAccount,
 } from "../lib/trading/accounts.ts";
@@ -374,6 +375,15 @@ describe("validation", () => {
     assert.ok(result.errors.currency);
   });
 
+  it("rejects an invalid account category instead of inferring prop", () => {
+    const result = validateAccountInput(
+      input({ category: "" as AccountCategory }),
+    );
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.equal(result.errors.category, "Choose an account type.");
+  });
+
   it("requires firm, size and phase for a prop account", () => {
     const result = validateAccountInput(
       input({ propFirm: "", accountSize: "", phase: "" }),
@@ -383,6 +393,24 @@ describe("validation", () => {
     assert.ok(result.errors.propFirm);
     assert.ok(result.errors.accountSize);
     assert.ok(result.errors.phase);
+  });
+
+  it("returns a specific message for every invalid Account Edit field", () => {
+    const result = validateAccountInput(
+      input({
+        accountSize: "",
+        timezone: "not/a-timezone",
+        rules: { dailyLossLimit: "not-money" },
+      }),
+    );
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.equal(result.errors.accountSize, "Enter an account size.");
+    assert.equal(result.errors.timezone, "Choose a valid timezone.");
+    assert.equal(
+      result.errors["rules.dailyLossLimit"],
+      "Enter a valid daily loss limit.",
+    );
   });
 
   it("rejects a phase that is not in the enum", () => {

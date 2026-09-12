@@ -28,17 +28,25 @@ export const metadata = { title: "Add trade" };
  *
  * There is no second "quick add" anywhere in the product. Two entry points, one form,
  * one server action, one validation path.
+ *
+ * A trader with no account at all lands on an account-first empty state rather than a
+ * form they cannot complete, and the account they then create brings them back here
+ * with it selected — that round trip is what ?restore=1 is for.
  */
 export default async function NewTradePage({
   searchParams,
 }: {
-  searchParams: Promise<{ account?: string | string[] }>;
+  searchParams: Promise<{ account?: string | string[]; restore?: string | string[] }>;
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Ftrades%2Fnew");
 
   const params = await searchParams;
   const requested = typeof params.account === "string" ? params.account : "";
+
+  // A flag, not data. It only says "look for a draft you left in this tab"; the draft
+  // itself never travels through the URL.
+  const restore = params.restore === "1";
 
   const accounts = (await listAccounts(user.uid)).filter(
     (account) => account.status === "active",
@@ -61,11 +69,11 @@ export default async function NewTradePage({
           <EmptyState
             icon={Wallet}
             label="No active accounts"
-            title="A trade belongs to an account."
-            description="Every trade Vertsai records is filed under one account, because the account decides whose capital was at risk, which currency the figures are in and which trading day the fills belong to. Add or restore an account first."
+            title="Create an account to start recording trades."
+            description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate — the account decides whose capital was at risk, which currency the figures are in and which trading day the fills land on. Creating one brings you straight back here."
             action={
-              <ButtonLink href="/app/accounts" variant="primary" size="sm">
-                Go to accounts
+              <ButtonLink href="/app/accounts/new?next=trade" variant="primary" size="sm">
+                Create account
               </ButtonLink>
             }
           />
@@ -112,6 +120,7 @@ export default async function NewTradePage({
         submitLabel="Save trade"
         mode="create"
         cancelHref="/app/trades"
+        restore={restore}
       />
     </div>
   );

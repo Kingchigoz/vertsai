@@ -1,7 +1,16 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import {
+  useActionState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 
 import { Field, Input } from "@/components/ui/Field";
@@ -25,6 +34,13 @@ import {
   type TradeEntryInput,
   type TradeFormState,
 } from "@/lib/trading/trade-entry";
+import { TRADE_INTENT } from "@/lib/trading/onboarding";
+import {
+  clearTradeDraft,
+  parseTradeDraft,
+  readTradeDraftRaw,
+  saveTradeDraft,
+} from "@/lib/trade-draft";
 import { cn } from "@/lib/cn";
 
 /**
@@ -83,17 +99,7 @@ function Select({
   );
 }
 
-export function TradeForm({
-  action,
-  accounts,
-  initial,
-  submitLabel,
-  mode,
-  revision,
-  cancelHref,
-  existingAccountId,
-  existingCapitalKind,
-}: {
+interface TradeFormProps {
   action: (state: TradeFormState, formData: FormData) => Promise<TradeFormState>;
   /** Every account this trade may be filed under. Resolved server-side, under the uid. */
   accounts: TradingAccount[];
@@ -105,7 +111,101 @@ export function TradeForm({
   cancelHref: string;
   existingAccountId?: string;
   existingCapitalKind?: CapitalKind;
-}) {
+  /**
+   * Set when the trader is coming back from creating an account mid-entry. Their draft
+   * is restored over the blank form, with the account they just made selected.
+   */
+  restore?: boolean;
+}
+
+/**
+ * Restores a draft, if the trader left one behind on their way to create an account.
+ */
+export function TradeForm({ restore = false, ...props }: TradeFormProps) {
+  /*
+   * Subscribed to rather than copied into state.
+   *
+   * sessionStorage does not exist on the server, so the draft cannot be read while
+   * rendering without the server's HTML and the client's first paint disagreeing.
+   * useSyncExternalStore is built for exactly that: it renders the server snapshot
+   * through hydration and swaps to the client one immediately afterwards, with no
+   * effect writing state and no intermediate render that React would throw away.
+   *
+   * Nothing ever changes the draft while this page is open — it is written on the way
+   * out and read on the way back — so there is nothing to subscribe to.
+   */
+  const subscribe = useCallback(() => () => {}, []);
+  const clientSnapshot = useCallback(
+    () => (restore ? readTradeDraftRaw() : null),
+    [restore],
+  );
+  const raw = useSyncExternalStore(subscribe, clientSnapshot, () => null);
+
+  const draft = useMemo(() => parseTradeDraft(raw), [raw]);
+
+  /*
+   * Consumed once. Clearing after the render that used it, rather than during, keeps
+   * the read pure — and because nothing is subscribed, removing the key does not pull
+   * the restored values back out from under the trader.
+   */
+  useEffect(() => {
+    if (draft) clearTradeDraft();
+  }, [draft]);
+
+  const seed = draft
+    ? adoptAccount(draft, props.initial.accountId, props.accounts)
+    : props.initial;
+
+  /*
+   * The key is what does the restoring. Every value in the body is either state seeded
+   * from `initial` or an uncontrolled input defaulted from it, so a remount with a new
+   * `initial` restores all of it at once — including how many fill rows there were,
+   * which no amount of writing into the DOM would fix.
+   */
+  return <TradeFormBody key={draft ? "restored" : "fresh"} {...props} initial={seed} />;
+}
+
+/**
+ * Moves a restored draft onto the account that was just created.
+ *
+ * Only the account changes. What the trader typed is left exactly as typed, even where
+ * it no longer fits — a market the new account does not trade keeps its warning, and
+ * they decide what to do about it. Silently rewriting a symbol or a size to make the
+ * form validate would be the product editing their trade.
+ *
+ * The exception is a quote currency, which is not really a value the trader chose: P&L
+ * has to settle in the account's currency or the engine refuses the trade outright, so
+ * it follows the account the way it does when the selector is used by hand.
+ */
+function adoptAccount(
+  draft: TradeEntryInput,
+  accountId: string,
+  accounts: TradingAccount[],
+): TradeEntryInput {
+  const account = accounts.find((candidate) => candidate.id === accountId);
+  if (!account || !isMarket(draft.market)) return { ...draft, accountId };
+
+  const instrument = { ...draft.instrument };
+  for (const field of INSTRUMENT_FIELDS[draft.market]) {
+    if (field.initial === "@currency") instrument[field.name] = account.currency;
+  }
+
+  return { ...draft, accountId, instrument };
+}
+
+function TradeFormBody({
+  action,
+  accounts,
+  initial,
+  submitLabel,
+  mode,
+  revision,
+  cancelHref,
+  existingAccountId,
+  existingCapitalKind,
+}: TradeFormProps) {
+  const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(action, EMPTY_TRADE_FORM_STATE);
 
   const [accountId, setAccountId] = useState(initial.accountId);
@@ -168,8 +268,47 @@ export function TradeForm({
 
   const error = (key: string) => state.errors[key];
 
+  /**
+   * Leaves to create an account, and takes the half-written trade along.
+   *
+   * The draft is read out of the live form rather than out of React state, because most
+   * of these fields are uncontrolled — the form element is the only place that knows
+   * what the trader has actually typed. Nothing is written to Firestore: an unsubmitted
+   * trade has not been derived or validated, and the repository is right to refuse to
+   * hold one.
+   */
+  const leaveToAddAccount = () => {
+    const data = formRef.current ? new FormData(formRef.current) : null;
+    const typed = (key: string) => {
+      const value = data?.get(key);
+      return typeof value === "string" ? value : "";
+    };
+
+    saveTradeDraft({
+      accountId,
+      market,
+      symbol: typed("symbol"),
+      direction,
+      mode: entryMode,
+      entryDate: typed("entryDate"),
+      entryTime: typed("entryTime"),
+      entryPrice: typed("entryPrice"),
+      quantity: typed("quantity"),
+      stillOpen,
+      exitDate: typed("exitDate"),
+      exitTime: typed("exitTime"),
+      exitPrice: typed("exitPrice"),
+      fills,
+      fees: typed("fees"),
+      instrument,
+      notes: typed("notes"),
+    });
+
+    router.push(`/app/accounts/new?next=${TRADE_INTENT}`);
+  };
+
   return (
-    <form action={formAction} className="max-w-3xl">
+    <form ref={formRef} action={formAction} className="max-w-3xl">
       <input type="hidden" name="mode" value={entryMode} />
       {revision !== undefined ? (
         <input type="hidden" name="revision" value={revision} />
@@ -221,6 +360,25 @@ export function TradeForm({
                 </option>
               ))}
             </Select>
+
+            {/*
+             * An action, deliberately outside the select.
+             *
+             * Putting "Add account" among the options would make creating an account
+             * look like choosing one, and a trader who picked it by mistake would be
+             * navigated off a form they were filling in. It sits below the control,
+             * under a rule, reading as the different kind of thing it is.
+             *
+             * The draft goes with them and comes back. Nothing is saved to Vertsai.
+             */}
+            <button
+              type="button"
+              onClick={leaveToAddAccount}
+              className="border-line text-muted hover:text-accent mt-1 inline-flex w-fit items-center gap-1.5 border-t pt-3 text-small transition-colors duration-150"
+            >
+              <Plus className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              Add account
+            </button>
           </Field>
 
           <Field

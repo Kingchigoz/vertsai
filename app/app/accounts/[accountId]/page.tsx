@@ -28,7 +28,7 @@ import {
   type TradingAccount,
 } from "@/lib/trading/accounts";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatMoney } from "@/lib/trading/money";
+import { formatCapital, formatMoney } from "@/lib/trading/money";
 import { DRAWDOWN_LABELS } from "@/lib/trading/evaluation-rules";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 
@@ -107,7 +107,7 @@ export default async function AccountOverviewPage({
       : [{ term: "Broker", value: account.broker ?? "—" }]),
     {
       term: account.category === "prop" ? "Account size" : "Starting balance",
-      value: size != null ? formatMoney({ minor: size, currency: account.currency }) : "—",
+      value: size != null ? formatCapital({ minor: size, currency: account.currency }) : "—",
     },
     ...(account.phase
       ? [{ term: "Phase", value: PROP_PHASE_LABELS[account.phase] }]
@@ -185,7 +185,7 @@ export default async function AccountOverviewPage({
         <p className="text-muted mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-body">
           {size != null ? (
             <>
-              <span>{formatMoney({ minor: size, currency: account.currency })}</span>
+              <span>{formatCapital({ minor: size, currency: account.currency })}</span>
               <span aria-hidden="true" className="text-faint">
                 ·
               </span>

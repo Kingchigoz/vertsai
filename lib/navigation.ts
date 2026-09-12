@@ -25,6 +25,11 @@ export interface NavItem {
  * The eight product sections, per the Vertsai roadmap.
  * Single source of truth: the sidebar, the mobile drawer and the section
  * placeholder pages all read from here.
+ *
+ * Accounts sits above Trades because that is the dependency, not a preference: a trade
+ * belongs to an account, and the account is what decides whose capital was at risk,
+ * which currency the figures are in and which trading day the fills land on. Reading
+ * the rail top to bottom should teach that relationship without anybody explaining it.
  */
 export const APP_NAV: NavItem[] = [
   {
@@ -36,20 +41,20 @@ export const APP_NAV: NavItem[] = [
       "Your daily starting point: current development focus, today's intention, and what your recent trading is showing.",
   },
   {
-    label: "Trades",
-    href: "/app/trades",
-    group: "product",
-    icon: LineChart,
-    summary:
-      "Manual entry and flexible CSV import, screenshots, setup links, execution quality, post-trade reflection, and missed trades.",
-  },
-  {
     label: "Accounts",
     href: "/app/accounts",
     group: "product",
     icon: Wallet,
     summary:
       "Your cash and prop-firm accounts, the markets they trade, and which evaluation led to which funded account. Every trade belongs to one of them.",
+  },
+  {
+    label: "Trades",
+    href: "/app/trades",
+    group: "product",
+    icon: LineChart,
+    summary:
+      "Manual entry and flexible CSV import, screenshots, setup links, execution quality, post-trade reflection, and missed trades.",
   },
   {
     label: "Playbook",

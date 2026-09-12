@@ -7,6 +7,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { accountsDerivedFrom, seedFundedFrom } from "@/lib/trading/accounts";
+import { TRADE_INTENT, isTradeIntent } from "@/lib/trading/onboarding";
 
 export const metadata = { title: "Add account" };
 
@@ -27,9 +28,16 @@ export const metadata = { title: "Add account" };
 export default async function NewAccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ from?: string }>;
+  searchParams: Promise<{ from?: string; next?: string }>;
 }) {
-  const { from } = await searchParams;
+  const { from, next } = await searchParams;
+
+  /*
+   * Why the trader is here. One recognised literal, matched and then discarded — the
+   * destination is chosen by the server in createAccountAction, never taken from the
+   * request, so a hand-edited query string cannot aim the redirect anywhere.
+   */
+  const continuesToTrade = isTradeIntent(next);
 
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Faccounts%2Fnew");
@@ -58,28 +66,45 @@ export default async function NewAccountPage({
       <header className="pt-12 pb-10 lg:pt-14">
         <SectionLabel as="p">
           <Link
-            href="/app/accounts"
+            href={continuesToTrade ? "/app/trades" : "/app/accounts"}
             className="hover:text-text transition-colors duration-150"
           >
-            Accounts
+            {continuesToTrade ? "Trades" : "Accounts"}
           </Link>
           <span className="text-faint mx-2" aria-hidden="true">
             ›
           </span>
-          New
+          New account
         </SectionLabel>
 
         <h1 className="mt-5 text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
           {seed ? "Add a funded account" : "Add an account"}
         </h1>
+
+        {/* Says where this ends, so creating an account does not feel like a detour. */}
+        {continuesToTrade ? (
+          <p className="text-muted mt-4 max-w-xl text-small">
+            Evaluation, funded or cash — whichever this is. When you save it, Vertsai
+            takes you straight back to recording your trade with this account already
+            selected.
+          </p>
+        ) : null}
       </header>
 
       <AccountForm
         action={createAccountAction}
         passedEvaluations={passedEvaluations}
         seed={seed}
-        submitLabel={seed ? "Create funded account" : "Create account"}
+        submitLabel={
+          continuesToTrade
+            ? "Create account and continue"
+            : seed
+              ? "Create funded account"
+              : "Create account"
+        }
         mode="create"
+        intent={continuesToTrade ? TRADE_INTENT : undefined}
+        cancelHref={continuesToTrade ? "/app/trades/new?restore=1" : "/app/accounts"}
       />
     </div>
   );

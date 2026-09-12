@@ -8,10 +8,16 @@ import { PRODUCT_AREAS, areaHref, type ProductArea } from "@/lib/product-content
  * The homepage's product composition: seven cells in three rows, as one composed object
  * rather than seven equal cards.
  *
- * Deliberately a chosen subset, not every area in the registry. LAYOUT decides what
- * appears and at what size, so a new product area joins this composition only when
- * somebody has decided where it goes and what it displaces — adding one to the registry
- * does not silently break the grid.
+ * Deliberately a chosen subset in a deliberate order, not a render of the registry.
+ * LAYOUT decides what appears, at what size and in what sequence, so a new product area
+ * joins this composition only when somebody has decided where it goes and what it
+ * displaces — adding one to the registry does not silently break the grid.
+ *
+ * That is why Trades leads here while the registry, the app rail and the navigation all
+ * put Accounts first. Those are ordered lists, and their order teaches the dependency.
+ * This is a composition: its sequence is driven by the size and weight of each cell,
+ * and it was reviewed and approved as it stands. Reordering it to match a list would
+ * break a composed thing to satisfy a rule that does not apply to it.
  *
  * Unequal cells are what make a grid look designed instead of generated, and the sizes
  * are not arbitrary. Trades is the widest and the tallest because everything else in

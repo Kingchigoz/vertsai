@@ -14,6 +14,11 @@ import {
  * page render from here, and so does the navigation dropdown. Adding an area is one
  * entry in this file; there is no second list anywhere to keep in step.
  *
+ * The order of this array is the product's own order, and Accounts precedes Trades in
+ * it for the same reason it does in the app rail: a trade belongs to an account. The
+ * one surface that deliberately departs from it is the homepage composition, which is
+ * hand-laid and says so in ProductBento.
+ *
  * Nothing here describes a feature Vertsai has not defined. The narrative copy is
  * the copy that was previously stacked on /product; the `willDo` lists come from the
  * product roadmap and are written in future tense, because most of them are planned
@@ -101,32 +106,6 @@ export const PRODUCT_GROUPS: ProductGroup[] = [
 
 export const PRODUCT_AREAS: ProductArea[] = [
   {
-    slug: "trades",
-    image: "/brand/product/trades.png",
-    segment: "trades",
-    label: "Trades",
-    group: "trading",
-    icon: LineChart,
-    summary: "The evidence Vertsai learns from.",
-    title: "Your trades are",
-    accent: "the evidence.",
-    lead: "Import or record trades along with screenshots, setups, notes and execution details. None of it exists to produce a nicer statement — it exists so every observation Vertsai makes later can point at something real you did.",
-    statement: "Trading data becomes the evidence Vertsai learns from.",
-    body: [
-      "Entries can be typed by hand or brought in from a CSV, and Vertsai remembers the formats you use so later imports get easier. It is not built around one broker or one prop firm.",
-      "A trade is more than its fills. Screenshots, the setup you thought you were taking, and what you were seeing at the time all belong to the record — because those are the parts you will need when a pattern shows up months later.",
-    ],
-    willDo: [
-      "Manual entry for a trade, without importing a file.",
-      "Flexible CSV import with column mapping, saved per format.",
-      "Screenshots attached to the trade they belong to.",
-      "Corrections and additions after a trade is created.",
-      "Trades and reflections grouped by trading day.",
-      "A missed-trade journal for setups you qualified but did not take.",
-    ],
-    slot: "Trades",
-  },
-  {
     slug: "accounts",
     image: "/brand/product/accounts.png",
     // 16:9, unlike the six square sources. See imageSize on the interface above.
@@ -155,6 +134,32 @@ export const PRODUCT_AREAS: ProductArea[] = [
     ],
     slot: "Accounts",
     slotStatus: "Screenshot to come",
+  },
+  {
+    slug: "trades",
+    image: "/brand/product/trades.png",
+    segment: "trades",
+    label: "Trades",
+    group: "trading",
+    icon: LineChart,
+    summary: "The evidence Vertsai learns from.",
+    title: "Your trades are",
+    accent: "the evidence.",
+    lead: "Import or record trades along with screenshots, setups, notes and execution details. None of it exists to produce a nicer statement — it exists so every observation Vertsai makes later can point at something real you did.",
+    statement: "Trading data becomes the evidence Vertsai learns from.",
+    body: [
+      "Entries can be typed by hand or brought in from a CSV, and Vertsai remembers the formats you use so later imports get easier. It is not built around one broker or one prop firm.",
+      "A trade is more than its fills. Screenshots, the setup you thought you were taking, and what you were seeing at the time all belong to the record — because those are the parts you will need when a pattern shows up months later.",
+    ],
+    willDo: [
+      "Manual entry for a trade, without importing a file.",
+      "Flexible CSV import with column mapping, saved per format.",
+      "Screenshots attached to the trade they belong to.",
+      "Corrections and additions after a trade is created.",
+      "Trades and reflections grouped by trading day.",
+      "A missed-trade journal for setups you qualified but did not take.",
+    ],
+    slot: "Trades",
   },
   {
     slug: "playbook",

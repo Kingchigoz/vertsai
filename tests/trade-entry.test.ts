@@ -501,6 +501,19 @@ describe("back to the form", () => {
     assert.equal(back.exitPrice, "");
   });
 
+  it("cleans noisy stored prices and quantities when reopening", () => {
+    const back = roundTrip(
+      form({
+        entryPrice: "3.2000000000",
+        exitPrice: "3.5000000000",
+        quantity: "1.000000",
+      }),
+    );
+    assert.equal(back.entryPrice, "3.20");
+    assert.equal(back.exitPrice, "3.50");
+    assert.equal(back.quantity, "1");
+  });
+
   /*
    * Anything with more than one fill a side opens in the fills editor. Rendering it as
    * an entry and an exit would hide fills the trader would then discard on save.

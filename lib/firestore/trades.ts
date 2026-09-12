@@ -63,6 +63,7 @@ const PNL_METHODS = ["weighted-average"] as const;
 const GROUPING_STRATEGIES = ["manual", "flat-to-flat"] as const;
 
 const TRADING_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const CURSOR_ID = /^(?!\.\.?$)(?!__.*__$)[^/]{1,1500}$/u;
 
 function bad(field: string): never {
   throw new MalformedTradeError(`invalid or missing field: ${field}`);
@@ -379,6 +380,8 @@ export interface TradeQuery {
   fromTradingDay?: string;
   toTradingDay?: string;
   limit?: number;
+  /** Trade id to resume after. See listTradePage(); listTrades() ignores it. */
+  cursor?: string | null;
 }
 
 /**
@@ -392,9 +395,9 @@ export interface TradeQuery {
  * 1. THIS IS NOT A FULL HISTORY. The cap is a safety valve for the engine phase, not
  *    pagination. A trader with more than `limit` trades silently gets a prefix, so no
  *    caller may treat the result as complete — not for a total, not for a count, not
- *    for "do I have any trades in X". The UI must move to cursor-based paging
- *    (startAfter on the last document snapshot) before it lists anything real, and
- *    aggregates must come from count()/rollups rather than from counting this array.
+ *    for "do I have any trades in X". Anything that lists real history uses
+ *    listTradePage() below, which pages with a cursor; aggregates must come from
+ *    count()/rollups rather than from counting this array.
  *
  * 2. Seven equality combinations have no dedicated composite definition. Firestore
  *    can merge equality indexes with an orderBy, so absence of a dedicated definition
@@ -402,6 +405,16 @@ export interface TradeQuery {
  *    variants, before exposing filters in the UI.
  */
 export async function listTrades(uid: string, query: TradeQuery = {}): Promise<Trade[]> {
+  const snapshot = await filteredQuery(uid, query)
+    .orderBy("tradingDay", "desc")
+    .limit(query.limit ?? 200)
+    .get();
+
+  return hydrate(uid, snapshot.docs);
+}
+
+/** The filters, without an ordering or a bound. Shared by both list functions. */
+function filteredQuery(uid: string, query: TradeQuery): FirebaseFirestore.Query {
   let ref: FirebaseFirestore.Query = tradesCollection(uid);
 
   if (query.accountId) ref = ref.where("accountId", "==", query.accountId);
@@ -411,13 +424,34 @@ export async function listTrades(uid: string, query: TradeQuery = {}): Promise<T
   if (query.fromTradingDay) ref = ref.where("tradingDay", ">=", query.fromTradingDay);
   if (query.toTradingDay) ref = ref.where("tradingDay", "<=", query.toTradingDay);
 
-  ref = ref.orderBy("tradingDay", "desc").limit(query.limit ?? 200);
+  return ref;
+}
 
-  const snapshot = await ref.get();
+/** A cursor is valid only for the result set it is resuming. */
+function matchesQuery(trade: Trade, query: TradeQuery): boolean {
+  if (query.accountId !== undefined && trade.accountId !== query.accountId) return false;
+  if (query.capitalKind !== undefined && trade.capitalKind !== query.capitalKind) return false;
+  if (query.market !== undefined && trade.market !== query.market) return false;
+  if (query.status !== undefined && trade.status !== query.status) return false;
+  if (query.fromTradingDay !== undefined && trade.tradingDay < query.fromTradingDay) return false;
+  if (query.toTradingDay !== undefined && trade.tradingDay > query.toTradingDay) return false;
+  return true;
+}
+
+/**
+ * Documents to trades, with each one checked against the account it claims.
+ *
+ * The account cache is what stops this being N reads: a page of fifty trades spread
+ * across three accounts reads three accounts, not fifty.
+ */
+async function hydrate(
+  uid: string,
+  docs: readonly FirebaseFirestore.QueryDocumentSnapshot[],
+): Promise<Trade[]> {
   const trades: Trade[] = [];
   const accounts = new Map<string, ReturnType<typeof getAccount>>();
 
-  for (const doc of snapshot.docs) {
+  for (const doc of docs) {
     try {
       const trade = toTrade(doc.id, doc.data());
       await validateAgainstOwnedAccount(uid, trade, accounts);
@@ -430,6 +464,86 @@ export async function listTrades(uid: string, query: TradeQuery = {}): Promise<T
   }
 
   return trades;
+}
+
+export interface TradePage {
+  trades: Trade[];
+  /**
+   * Hand back as `cursor` to fetch the page after this one. Null when this page is the
+   * end of the history — established by reading one document more than was asked for,
+   * so "Next" is never offered for a page that turns out to be empty.
+   */
+  nextCursor: string | null;
+  /**
+   * The cursor could not be used — because it is malformed, belongs to another result
+   * set, or names a trade that no longer exists. This page restarts from the newest
+   * trade rather than silently returning nothing.
+   */
+  cursorMissing: boolean;
+}
+
+export const TRADES_PAGE_SIZE = 25;
+
+/**
+ * One page of history, and a cursor to the next.
+ *
+ * This is what the Trades screen reads. listTrades() above still exists for callers
+ * that want a bounded slice, but it has a hard cap and no way past it — treating that
+ * cap as "all of a trader's history" would quietly stop showing trades at the moment a
+ * trader had enough of them to care.
+ *
+ * The cursor is a document id rather than an encoded field tuple. That costs one extra
+ * document read per page and buys correctness: the snapshot carries every field the
+ * query orders by, including the implicit __name__ tiebreaker, so two trades closed on
+ * the same day cannot straddle a page boundary and be shown twice or skipped. A tuple
+ * of ("tradingDay", id) would need an explicit orderBy on __name__ and a matching
+ * composite index for every filter combination.
+ */
+export async function listTradePage(
+  uid: string,
+  query: TradeQuery & { cursor?: string | null } = {},
+): Promise<TradePage> {
+  const size = Math.max(1, Math.min(query.limit ?? TRADES_PAGE_SIZE, 200));
+
+  let cursorMissing = false;
+  let after: FirebaseFirestore.DocumentSnapshot | null = null;
+
+  if (query.cursor) {
+    // Read beneath this uid, so a cursor naming somebody else's trade is simply absent.
+    // Reject malformed ids before handing them to the Firestore path builder.
+    if (!CURSOR_ID.test(query.cursor)) {
+      cursorMissing = true;
+    } else {
+      const doc = await tradesCollection(uid).doc(query.cursor).get();
+      if (doc.exists) {
+        try {
+          const trade = toTrade(doc.id, doc.data() ?? {});
+          await validateAgainstOwnedAccount(uid, trade);
+          if (matchesQuery(trade, query)) after = doc;
+          else cursorMissing = true;
+        } catch (error) {
+          if (!(error instanceof MalformedTradeError)) throw error;
+          console.error(`[trades] invalid pagination cursor ${doc.id}: ${error.message}`);
+          cursorMissing = true;
+        }
+      } else cursorMissing = true;
+    }
+  }
+
+  let ref = filteredQuery(uid, query).orderBy("tradingDay", "desc");
+  if (after) ref = ref.startAfter(after);
+
+  // One more than the page, to learn whether there is a page after this one.
+  const snapshot = await ref.limit(size + 1).get();
+
+  const docs = snapshot.docs.slice(0, size);
+  const trades = await hydrate(uid, docs);
+
+  return {
+    trades,
+    nextCursor: snapshot.docs.length > size ? docs[docs.length - 1].id : null,
+    cursorMissing,
+  };
 }
 
 /** expectedRevision is the revision returned when the caller read its editing basis. */

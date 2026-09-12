@@ -6,17 +6,18 @@ import {
   CornerDownRight,
   GitBranch,
   LineChart,
-  ListTree,
   Plus,
   Target,
 } from "lucide-react";
 
 import { CapitalKindBadge, PhaseBadge } from "@/components/app/CapitalKindBadge";
 import { DashPanel, StatSlot } from "@/components/app/DashPanel";
+import { TradeTable } from "@/components/app/TradeTable";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
+import { listTradePage } from "@/lib/firestore/trades";
 import {
   CAPITAL_KIND_MEANING,
   PROP_PHASE_LABELS,
@@ -42,10 +43,11 @@ export const metadata = { title: "Account" };
  *
  * ─── Nothing here is invented ──────────────────────────────────────────────────────
  *
- * Trades do not exist yet, so Performance and Recent trades are honest empty states:
- * real metric labels against em dashes, and a plainly disabled action rather than a
- * link to a route that is not built. No trade backend was added to fill this page, and
- * no fake route exists to make a button look alive.
+ * Recent trades are real and come from the same reader and the same row component the
+ * Trades workspace uses, so this page cannot drift from that one. Performance is still
+ * empty on purpose: account-level summaries belong to running totals, and adding up
+ * whichever trades fit in a panel would produce a figure that looks authoritative and
+ * is wrong the moment a trader has more than five.
  *
  * ─── On the financial rule ─────────────────────────────────────────────────────────
  *
@@ -54,27 +56,6 @@ export const metadata = { title: "Account" };
  * "Net P&L" on an evaluation is never mistaken for earnings. Cross-account views keep
  * using the segmented FinancialTotals type, which has no combined member.
  */
-
-/** An action that will exist once Trades is built, shown as plainly unavailable. */
-function PendingAction({
-  icon: Icon,
-  label,
-}: {
-  icon: typeof Plus;
-  label: string;
-}) {
-  return (
-    <button
-      type="button"
-      disabled
-      title="Available once Trades is built"
-      className="border-line text-faint inline-flex cursor-not-allowed items-center gap-2 rounded-full border px-5 py-2.5 text-small opacity-55"
-    >
-      <Icon className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      {label}
-    </button>
-  );
-}
 
 function LineageLink({ account }: { account: TradingAccount }) {
   return (
@@ -106,6 +87,13 @@ export default async function AccountOverviewPage({
   const account = accounts.find((candidate) => candidate.id === accountId);
   if (!account) notFound();
 
+  /*
+   * One short page, through the same cursor-paged reader the Trades screen uses. The
+   * cursor it returns is read only to know whether there are more — this panel never
+   * pages, it links.
+   */
+  const recent = await listTradePage(user.uid, { accountId: account.id, limit: 5 });
+
   const source = sourceAccountOf(accounts, account);
   const derived = accountsDerivedFrom(accounts, account.id);
 
@@ -132,9 +120,9 @@ export default async function AccountOverviewPage({
   ];
 
   /*
-   * Rules are configuration, not progress. Nothing here is measured against trades —
-   * there are none — so the panel states the targets and says plainly that tracking
-   * arrives with trades, rather than implying a calculation that does not exist.
+   * Rules are configuration, not progress. Nothing here is measured against trades, so
+   * the panel states the targets and says plainly that tracking arrives later, rather
+   * than implying a calculation that has not been made.
    */
   const ruleRows: { term: string; value: string }[] = [];
   if (account.rules) {
@@ -232,7 +220,21 @@ export default async function AccountOverviewPage({
             </ButtonLink>
           ) : null}
 
-          <PendingAction icon={Plus} label="Add trade" />
+          {/*
+           * The same Add Trade flow the Trades workspace opens, with this account
+           * carried across in the query string. Not a second entry form — the id is a
+           * convenience, and the server re-resolves it under the authenticated uid.
+           */}
+          {account.status === "active" ? (
+            <ButtonLink
+              href={`/app/trades/new?account=${account.id}`}
+              variant={canSeedFundedFrom(account) ? "secondary" : "primary"}
+              size="md"
+            >
+              <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+              Add trade
+            </ButtonLink>
+          ) : null}
           <ButtonLink
             href={`/app/accounts/${account.id}/edit`}
             variant="secondary"
@@ -242,10 +244,12 @@ export default async function AccountOverviewPage({
           </ButtonLink>
         </div>
 
-        <p className="text-faint mt-3.5 text-body">
-          Adding a trade becomes available when Trades is built. It will open with this
-          account already selected.
-        </p>
+        {account.status === "archived" ? (
+          <p className="text-faint mt-3.5 text-body">
+            This account is archived, so no new trades can be recorded against it. Its
+            existing history is unchanged. Restore it from Edit account to add more.
+          </p>
+        ) : null}
       </header>
 
       {/* ──────────────────────────────────────────────────────────── the panels ── */}
@@ -258,9 +262,12 @@ export default async function AccountOverviewPage({
               <StatSlot label="Trades" textSize="body" />
             </div>
             <p className="text-faint mt-7 max-w-xl text-body">
-              Nothing to measure yet. Once trades are recorded against this account,
-              these figures describe this account alone — they are never blended with
-              accounts holding a different kind of money.
+              Not calculated yet. These are account-level summaries, which Vertsai will
+              compute once it keeps running totals rather than by adding up a page of
+              trades — a figure derived from whichever trades happened to be on screen
+              would be wrong in a way nobody could see. When they arrive they describe
+              this account alone, never blended with accounts holding a different kind
+              of money.
             </p>
           </DashPanel>
 
@@ -301,9 +308,10 @@ export default async function AccountOverviewPage({
                   </dl>
 
                   <p className="text-faint mt-5 max-w-xl text-body">
-                    Progress against these appears once trades are recorded. Vertsai will
-                    flag a target that looks reached or a limit that looks breached — you
-                    confirm the outcome with your firm.
+                    Progress against these is not calculated yet — it needs the same
+                    running totals Performance is waiting on. Vertsai will flag a target
+                    that looks reached or a limit that looks breached; you confirm the
+                    outcome with your firm either way.
                   </p>
                 </>
               ) : (
@@ -320,15 +328,58 @@ export default async function AccountOverviewPage({
             </DashPanel>
           ) : null}
 
-          <DashPanel icon={LineChart} title="Recent trades" textSize="body">
-            <p className="text-[1.0625rem] leading-snug">No trades yet.</p>
-            <p className="text-muted mt-2.5 max-w-prose text-body">
-              Trades recorded against this account will appear here, newest first, with
-              execution quality kept separate from whether they made money.
-            </p>
-            <div className="mt-6">
-              <PendingAction icon={ListTree} label="View all trades" />
-            </div>
+          {/*
+           * The newest few, rendered by the same component the Trades workspace uses.
+           * Accounts owns no list logic of its own: no second query shape, no second row
+           * definition, and nothing here that could disagree with the Trades screen.
+           * Anything longer than a glance is a link to that screen, filtered.
+           */}
+          <DashPanel
+            icon={LineChart}
+            title="Recent trades"
+            textSize="body"
+            action={
+              recent.trades.length > 0
+                ? { label: "View all trades", href: `/app/trades?account=${account.id}` }
+                : undefined
+            }
+          >
+            {recent.trades.length === 0 ? (
+              <>
+                <p className="text-[1.0625rem] leading-snug">No trades yet.</p>
+                <p className="text-muted mt-2.5 max-w-prose text-body">
+                  Trades recorded against this account will appear here, newest first,
+                  with execution quality kept separate from whether they made money.
+                </p>
+                {account.status === "active" ? (
+                  <div className="mt-6">
+                    <ButtonLink
+                      href={`/app/trades/new?account=${account.id}`}
+                      variant="secondary"
+                      size="sm"
+                    >
+                      <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+                      Add the first one
+                    </ButtonLink>
+                  </div>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <div className="-mx-5 sm:-mx-6">
+                  <TradeTable
+                    trades={recent.trades}
+                    accounts={new Map([[account.id, account]])}
+                    showAccount={false}
+                  />
+                </div>
+                {recent.nextCursor ? (
+                  <p className="text-faint mt-5 text-body">
+                    The newest {recent.trades.length}. The rest are on the Trades screen.
+                  </p>
+                ) : null}
+              </>
+            )}
           </DashPanel>
         </div>
 

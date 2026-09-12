@@ -1,0 +1,834 @@
+"use client";
+
+import { useActionState, useMemo, useState } from "react";
+import Link from "next/link";
+import { Plus, X } from "lucide-react";
+
+import { Field, Input } from "@/components/ui/Field";
+import { Button } from "@/components/ui/Button";
+import { SectionLabel } from "@/components/ui/SectionLabel";
+import {
+  CAPITAL_KIND_LABELS,
+  CAPITAL_KIND_MEANING,
+  accountDisplayName,
+  type CapitalKind,
+  type TradingAccount,
+} from "@/lib/trading/accounts";
+import { MARKETS, MARKET_SPECS, isMarket, type Market } from "@/lib/trading/markets";
+import { formatDayBoundary } from "@/lib/trading/timezone";
+import {
+  EMPTY_FILL,
+  EMPTY_TRADE_FORM_STATE,
+  INSTRUMENT_FIELDS,
+  initialInstrumentFields,
+  type FillInput,
+  type TradeEntryInput,
+  type TradeFormState,
+} from "@/lib/trading/trade-entry";
+import { cn } from "@/lib/cn";
+
+/**
+ * Recording a trade.
+ *
+ * One form, two entry points and two depths. A trader who bought once and sold once
+ * fills in nine fields and is done; a trader who scaled in three times and out twice
+ * opens the fills editor and records exactly what happened. Both produce the same kind
+ * of record, because both are the same fills underneath — the simple view is not a
+ * simplified trade, it is a shorter way to describe two of them.
+ *
+ * Nothing derived is on this form. There is no P&L box, no win/loss toggle, no average
+ * entry: those are answers, and this screen is where the question is asked. A field a
+ * trader can type into is a field that can contradict the fills beneath it, and Vertsai
+ * would then hold two versions of the same trade.
+ *
+ * The account decides more than where the trade is filed. Its currency is what every
+ * fee on this screen is counted in, its timezone is what every time here means, and its
+ * markets are what may be recorded against it — which is why an account that does not
+ * trade a market says so and links to its own settings, rather than quietly acquiring
+ * the market because a trade arrived.
+ *
+ * Validation lives on the server and only on the server. What the client does is
+ * arrange, explain and warn; every rule that decides whether a trade is real is applied
+ * again inside the transaction that writes it.
+ */
+function Select({
+  id,
+  value,
+  onChange,
+  invalid,
+  children,
+  name,
+}: {
+  id: string;
+  name: string;
+  value: string;
+  onChange: (value: string) => void;
+  invalid?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <select
+      id={id}
+      name={name}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      aria-invalid={invalid ? true : undefined}
+      className={cn(
+        "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150",
+        invalid ? "border-accent/60" : "border-line",
+      )}
+    >
+      {children}
+    </select>
+  );
+}
+
+export function TradeForm({
+  action,
+  accounts,
+  initial,
+  submitLabel,
+  mode,
+  revision,
+  cancelHref,
+  existingAccountId,
+  existingCapitalKind,
+}: {
+  action: (state: TradeFormState, formData: FormData) => Promise<TradeFormState>;
+  /** Every account this trade may be filed under. Resolved server-side, under the uid. */
+  accounts: TradingAccount[];
+  initial: TradeEntryInput;
+  submitLabel: string;
+  mode: "create" | "edit";
+  /** The revision this edit is based on. Absent when creating. */
+  revision?: number;
+  cancelHref: string;
+  existingAccountId?: string;
+  existingCapitalKind?: CapitalKind;
+}) {
+  const [state, formAction, pending] = useActionState(action, EMPTY_TRADE_FORM_STATE);
+
+  const [accountId, setAccountId] = useState(initial.accountId);
+  const [market, setMarket] = useState(initial.market);
+  const [entryMode, setEntryMode] = useState(initial.mode);
+  const [stillOpen, setStillOpen] = useState(initial.stillOpen);
+  const [direction, setDirection] = useState(initial.direction);
+  const [instrument, setInstrument] = useState(initial.instrument);
+  const [fills, setFills] = useState<FillInput[]>(
+    initial.fills.length > 0 ? initial.fills : [{ ...EMPTY_FILL }],
+  );
+
+  const account = useMemo(
+    () => accounts.find((candidate) => candidate.id === accountId) ?? null,
+    [accounts, accountId],
+  );
+
+  const currency = account?.currency ?? "";
+  const marketEnabled = !!account && isMarket(market) && account.markets.includes(market);
+  const spec = isMarket(market) ? MARKET_SPECS[market] : null;
+
+  /*
+   * Switching account or market rewrites the instrument fields rather than carrying the
+   * old ones across. A quote currency left over from the previous account would look
+   * deliberate and be wrong, and a strike left on a futures trade would simply be
+   * nonsense.
+   */
+  const changeAccount = (next: string) => {
+    setAccountId(next);
+    const chosen = accounts.find((candidate) => candidate.id === next);
+    if (chosen && isMarket(market)) {
+      setInstrument((current) => ({
+        ...initialInstrumentFields(market, chosen.currency),
+        ...pickSharedFields(current, market, chosen.currency),
+      }));
+    }
+  };
+
+  const changeMarket = (next: string) => {
+    setMarket(next);
+    if (isMarket(next) && account) {
+      setInstrument(initialInstrumentFields(next, account.currency));
+    }
+  };
+
+  const setInstrumentField = (name: string, value: string) =>
+    setInstrument((current) => ({ ...current, [name]: value }));
+
+  const setFill = (index: number, patch: Partial<FillInput>) =>
+    setFills((current) =>
+      current.map((fill, i) => (i === index ? { ...fill, ...patch } : fill)),
+    );
+
+  const movingCapitalKind =
+    mode === "edit" &&
+    !!account &&
+    !!existingCapitalKind &&
+    account.id !== existingAccountId &&
+    account.capitalKind !== existingCapitalKind;
+
+  const error = (key: string) => state.errors[key];
+
+  return (
+    <form action={formAction} className="max-w-3xl">
+      <input type="hidden" name="mode" value={entryMode} />
+      {revision !== undefined ? (
+        <input type="hidden" name="revision" value={revision} />
+      ) : null}
+
+      {state.message ? (
+        <p
+          role="alert"
+          className={cn(
+            "mb-8 rounded-xl border px-4 py-3 text-small",
+            state.conflict
+              ? "border-accent/50 bg-accent/[0.06] text-text"
+              : "border-line bg-surface text-muted",
+          )}
+        >
+          {state.message}
+          {state.conflict ? (
+            <>
+              {" "}
+              <Link href={cancelHref} className="text-accent underline">
+                Reload this trade
+              </Link>{" "}
+              and make the change again — saving now would overwrite the newer version.
+            </>
+          ) : null}
+        </p>
+      ) : null}
+
+      {/* ── where it belongs ── */}
+      <fieldset>
+        <legend className="label text-faint mb-4">Where it belongs</legend>
+
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field id="accountId" label="Account" hint={error("accountId")}>
+            <Select
+              id="accountId"
+              name="accountId"
+              value={accountId}
+              onChange={changeAccount}
+              invalid={!!error("accountId")}
+            >
+              <option value="" disabled>
+                Choose an account…
+              </option>
+              {accounts.map((candidate) => (
+                <option key={candidate.id} value={candidate.id}>
+                  {accountDisplayName(candidate)} · {candidate.currency} ·{" "}
+                  {CAPITAL_KIND_LABELS[candidate.capitalKind]}
+                </option>
+              ))}
+            </Select>
+          </Field>
+
+          <Field
+            id="market"
+            label="Market"
+            hint={error("market")}
+          >
+            <Select
+              id="market"
+              name="market"
+              value={market}
+              onChange={changeMarket}
+              invalid={!!error("market") || (!!account && !marketEnabled)}
+            >
+              <option value="" disabled>
+                Choose a market…
+              </option>
+              {MARKETS.map((value) => (
+                <option key={value} value={value}>
+                  {MARKET_SPECS[value].label}
+                  {account && !account.markets.includes(value)
+                    ? " — not enabled on this account"
+                    : ""}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+
+        {account ? (
+          <p className="text-faint border-line mt-5 border-l-2 py-1 pl-4 text-small">
+            {CAPITAL_KIND_MEANING[account.capitalKind]} Amounts on this screen are in{" "}
+            {currency}; times are {account.timezone}, whose trading day starts at{" "}
+            {formatDayBoundary(account.dayBoundaryMinutes)}.
+          </p>
+        ) : null}
+
+        {account && !marketEnabled && isMarket(market) ? (
+          <p className="border-accent/40 bg-accent/[0.06] mt-5 rounded-xl border px-4 py-3 text-small">
+            {MARKET_SPECS[market].label} is not one of the markets{" "}
+            {accountDisplayName(account)} trades, so this trade cannot be saved against
+            it. Vertsai will not add a market to an account to make a trade fit —{" "}
+            <Link
+              href={`/app/accounts/${account.id}/edit`}
+              className="text-accent underline"
+            >
+              edit the account
+            </Link>{" "}
+            if it should trade {MARKET_SPECS[market].label.toLowerCase()}, or choose a
+            different account.
+          </p>
+        ) : null}
+
+        {movingCapitalKind && account && existingCapitalKind ? (
+          <div className="border-accent/40 bg-accent/[0.06] mt-5 rounded-xl border p-5">
+            <SectionLabel tone="accent">This changes what the money means</SectionLabel>
+            <p className="mt-3 text-small leading-relaxed">
+              You are moving this trade from{" "}
+              <strong className="font-medium">
+                {CAPITAL_KIND_LABELS[existingCapitalKind]}
+              </strong>{" "}
+              to{" "}
+              <strong className="font-medium">
+                {CAPITAL_KIND_LABELS[account.capitalKind]}
+              </strong>
+              . {CAPITAL_KIND_MEANING[account.capitalKind]} Its P&amp;L will move with it,
+              out of one segment and into the other.
+            </p>
+            <label className="mt-4 flex items-start gap-3 text-small">
+              <input
+                type="checkbox"
+                name="acknowledgeCapitalKind"
+                className="accent-accent mt-0.5 size-4 shrink-0"
+              />
+              <span>I mean to move it.</span>
+            </label>
+          </div>
+        ) : null}
+      </fieldset>
+
+      {/* ── what was traded ── */}
+      <fieldset className="mt-10">
+        <legend className="label text-faint mb-4">What was traded</legend>
+
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field
+            id="symbol"
+            label="Symbol"
+            hint={error("symbol") ?? "How you refer to it: NVDA, ESZ5, EURUSD."}
+          >
+            <Input
+              id="symbol"
+              name="symbol"
+              defaultValue={initial.symbol}
+              placeholder="NVDA"
+              autoComplete="off"
+              aria-invalid={error("symbol") ? true : undefined}
+              required
+            />
+          </Field>
+
+          {isMarket(market) &&
+            INSTRUMENT_FIELDS[market].map((field) => (
+              <Field
+                key={field.name}
+                id={`instrument.${field.name}`}
+                label={field.label}
+                hint={error(`instrument.${field.name}`) ?? field.hint}
+              >
+                {field.kind === "select" ? (
+                  <Select
+                    id={`instrument.${field.name}`}
+                    name={`instrument.${field.name}`}
+                    value={instrument[field.name] ?? ""}
+                    onChange={(value) => setInstrumentField(field.name, value)}
+                    invalid={!!error(`instrument.${field.name}`)}
+                  >
+                    {field.options?.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </Select>
+                ) : (
+                  <Input
+                    id={`instrument.${field.name}`}
+                    name={`instrument.${field.name}`}
+                    type={
+                      field.kind === "date" ? "date" : field.kind === "month" ? "month" : "text"
+                    }
+                    inputMode={field.kind === "decimal" ? "decimal" : undefined}
+                    value={instrument[field.name] ?? ""}
+                    onChange={(event) => setInstrumentField(field.name, event.target.value)}
+                    placeholder={field.placeholder}
+                    autoComplete="off"
+                    aria-invalid={error(`instrument.${field.name}`) ? true : undefined}
+                  />
+                )}
+              </Field>
+            ))}
+        </div>
+
+        {isMarket(market) && INSTRUMENT_FIELDS[market].length === 0 ? (
+          <p className="text-faint mt-5 text-small">
+            Nothing else is needed. A share moves one unit of currency per unit of price,
+            and it settles in {currency || "the account's currency"} — so Vertsai does not
+            ask you to confirm either.
+          </p>
+        ) : null}
+      </fieldset>
+
+      {/* ── how it went ── */}
+      <fieldset className="mt-10">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <legend className="label text-faint">How it went</legend>
+
+          <div className="border-line flex rounded-full border p-0.5">
+            {(["simple", "fills"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setEntryMode(value)}
+                aria-pressed={entryMode === value}
+                className={cn(
+                  "rounded-full px-3.5 py-1.5 text-small transition-colors duration-150",
+                  entryMode === value
+                    ? "bg-surface-raised text-text"
+                    : "text-muted hover:text-text",
+                )}
+              >
+                {value === "simple" ? "In and out" : "Every fill"}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {entryMode === "simple" ? (
+          <SimpleEntry
+            initial={initial}
+            spec={spec}
+            currency={currency}
+            direction={direction}
+            setDirection={setDirection}
+            stillOpen={stillOpen}
+            setStillOpen={setStillOpen}
+            error={error}
+          />
+        ) : (
+          <FillsEntry
+            fills={fills}
+            setFill={setFill}
+            setFills={setFills}
+            spec={spec}
+            currency={currency}
+            error={error}
+          />
+        )}
+      </fieldset>
+
+      {/* ── the rest ── */}
+      <fieldset className="mt-10">
+        <legend className="label text-faint mb-4">Costs and notes</legend>
+
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Field
+            id="fees"
+            label={`Other fees${currency ? ` (${currency})` : ""}`}
+            hint={
+              error("fees") ??
+              (entryMode === "fills"
+                ? "Anything not charged against an individual fill."
+                : "Commission, exchange and regulatory fees. Leave blank if none.")
+            }
+          >
+            <Input
+              id="fees"
+              name="fees"
+              inputMode="decimal"
+              defaultValue={initial.fees}
+              placeholder="0"
+              autoComplete="off"
+              aria-invalid={error("fees") ? true : undefined}
+            />
+          </Field>
+        </div>
+
+        <Field
+          id="notes"
+          label="Notes (optional)"
+          className="mt-6"
+          hint="What you were thinking. The rest of the journal arrives with the Playbook."
+        >
+          <textarea
+            id="notes"
+            name="notes"
+            rows={4}
+            defaultValue={initial.notes}
+            className="bg-surface border-line text-text placeholder:text-faint hover:border-line-strong focus:border-line-strong rounded-xl border px-4 py-3 text-body transition-colors duration-150"
+          />
+        </Field>
+      </fieldset>
+
+      <div className="border-line mt-10 flex flex-wrap items-center gap-3 border-t pt-8">
+        <Button type="submit" variant="primary" size="md" disabled={pending}>
+          {pending ? "Saving…" : submitLabel}
+        </Button>
+        <Link
+          href={cancelHref}
+          className="text-muted hover:text-text px-2 text-small transition-colors duration-150"
+        >
+          Cancel
+        </Link>
+      </div>
+    </form>
+  );
+}
+
+/** Fields that mean the same thing in every market keep their value across a change. */
+function pickSharedFields(
+  current: Record<string, string>,
+  market: Market,
+  currency: string,
+): Record<string, string> {
+  const kept: Record<string, string> = {};
+  for (const field of INSTRUMENT_FIELDS[market]) {
+    // The quote currency follows the account, because P&L must settle in it.
+    if (field.initial === "@currency") kept[field.name] = currency;
+    else if (current[field.name]) kept[field.name] = current[field.name];
+  }
+  return kept;
+}
+
+/* ──────────────────────────────────────────────────────────── simple ───── */
+
+function SimpleEntry({
+  initial,
+  spec,
+  currency,
+  direction,
+  setDirection,
+  stillOpen,
+  setStillOpen,
+  error,
+}: {
+  initial: TradeEntryInput;
+  spec: (typeof MARKET_SPECS)[Market] | null;
+  currency: string;
+  direction: string;
+  setDirection: (value: string) => void;
+  stillOpen: boolean;
+  setStillOpen: (value: boolean) => void;
+  error: (key: string) => string | undefined;
+}) {
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {(["long", "short"] as const).map((value) => (
+          <label
+            key={value}
+            className={cn(
+              "cursor-pointer rounded-xl border px-4 py-3.5 transition-colors duration-150",
+              direction === value
+                ? "border-accent/45 bg-accent/[0.07]"
+                : "border-line bg-surface hover:border-line-strong",
+            )}
+          >
+            <input
+              type="radio"
+              name="direction"
+              value={value}
+              checked={direction === value}
+              onChange={() => setDirection(value)}
+              className="sr-only"
+            />
+            <span className="block text-[1.0625rem]">
+              {value === "long" ? "Long" : "Short"}
+            </span>
+            <span className="text-faint mt-1 block text-small">
+              {value === "long" ? "Bought first, sold later." : "Sold first, bought back."}
+            </span>
+          </label>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-6 sm:grid-cols-3">
+        <Field id="entryDate" label="Date in" hint={error("entryDate")}>
+          <Input
+            id="entryDate"
+            name="entryDate"
+            type="date"
+            defaultValue={initial.entryDate}
+            aria-invalid={error("entryDate") ? true : undefined}
+            required
+          />
+        </Field>
+
+        <Field id="entryTime" label="Time in" hint={error("entryTime")}>
+          <Input
+            id="entryTime"
+            name="entryTime"
+            type="time"
+            defaultValue={initial.entryTime}
+            aria-invalid={error("entryTime") ? true : undefined}
+            required
+          />
+        </Field>
+
+        <Field
+          id="entryPrice"
+          label="Price in"
+          hint={error("entryPrice")}
+        >
+          <Input
+            id="entryPrice"
+            name="entryPrice"
+            inputMode="decimal"
+            defaultValue={initial.entryPrice}
+            autoComplete="off"
+            aria-invalid={error("entryPrice") ? true : undefined}
+            required
+          />
+        </Field>
+
+        <Field
+          id="quantity"
+          label={`Size${spec ? ` (${spec.quantityUnit})` : ""}`}
+          hint={error("quantity")}
+        >
+          <Input
+            id="quantity"
+            name="quantity"
+            inputMode="decimal"
+            defaultValue={initial.quantity}
+            autoComplete="off"
+            aria-invalid={error("quantity") ? true : undefined}
+            required
+          />
+        </Field>
+      </div>
+
+      <label className="mt-7 flex items-start gap-3 text-small">
+        <input
+          type="checkbox"
+          name="stillOpen"
+          checked={stillOpen}
+          onChange={(event) => setStillOpen(event.target.checked)}
+          className="accent-accent mt-0.5 size-4 shrink-0"
+        />
+        <span>
+          Still open.
+          <span className="text-faint block">
+            Vertsai records the position and no result. It does not price open trades, so
+            there is no figure here that moves while you are not looking.
+          </span>
+        </span>
+      </label>
+
+      {!stillOpen ? (
+        <div className="border-line mt-7 grid gap-6 border-t pt-7 sm:grid-cols-3">
+          <Field
+            id="exitDate"
+            label="Date out"
+            hint={error("exitDate") ?? "Leave blank if it was the same day."}
+          >
+            <Input
+              id="exitDate"
+              name="exitDate"
+              type="date"
+              defaultValue={initial.exitDate}
+              aria-invalid={error("exitDate") ? true : undefined}
+            />
+          </Field>
+
+          <Field id="exitTime" label="Time out" hint={error("exitTime")}>
+            <Input
+              id="exitTime"
+              name="exitTime"
+              type="time"
+              defaultValue={initial.exitTime}
+              aria-invalid={error("exitTime") ? true : undefined}
+              required
+            />
+          </Field>
+
+          <Field id="exitPrice" label="Price out" hint={error("exitPrice")}>
+            <Input
+              id="exitPrice"
+              name="exitPrice"
+              inputMode="decimal"
+              defaultValue={initial.exitPrice}
+              autoComplete="off"
+              aria-invalid={error("exitPrice") ? true : undefined}
+              required
+            />
+          </Field>
+        </div>
+      ) : null}
+
+      <p className="text-faint mt-7 text-small">
+        Direction, status, average entry and exit, the trading day and every P&amp;L
+        figure are worked out from what you entered above. None of them is a field,
+        because none of them is an opinion. Amounts are in {currency || "the account's currency"}.
+      </p>
+    </>
+  );
+}
+
+/* ───────────────────────────────────────────────────────────── fills ───── */
+
+function FillsEntry({
+  fills,
+  setFill,
+  setFills,
+  spec,
+  currency,
+  error,
+}: {
+  fills: FillInput[];
+  setFill: (index: number, patch: Partial<FillInput>) => void;
+  setFills: (update: (current: FillInput[]) => FillInput[]) => void;
+  spec: (typeof MARKET_SPECS)[Market] | null;
+  currency: string;
+  error: (key: string) => string | undefined;
+}) {
+  return (
+    <>
+      <p className="text-muted mb-6 max-w-prose text-small">
+        Every fill, in the order they happened. Scaling in and out is recorded as it was,
+        not averaged into a single entry and exit — and a set of fills that sells through
+        zero and opens the other way is two trades, which Vertsai will say rather than
+        blend.
+      </p>
+
+      {error("fills") ? (
+        <p role="alert" className="text-accent mb-4 text-small">
+          {error("fills")}
+        </p>
+      ) : null}
+
+      <div className="space-y-3">
+        {fills.map((fill, index) => (
+          <div
+            key={index}
+            className="border-line bg-surface/60 rounded-xl border p-4"
+          >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <SectionLabel tone="faint">Fill {index + 1}</SectionLabel>
+              {fills.length > 1 ? (
+                <button
+                  type="button"
+                  onClick={() => setFills((current) => current.filter((_, i) => i !== index))}
+                  className="text-faint hover:text-text inline-flex items-center gap-1.5 text-small transition-colors duration-150"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                  Remove
+                </button>
+              ) : null}
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              <Field
+                id={`fill-side-${index}`}
+                label="Side"
+                hint={error(`fills.${index}.side`)}
+              >
+                <select
+                  id={`fill-side-${index}`}
+                  name="fill.side"
+                  value={fill.side}
+                  onChange={(event) => setFill(index, { side: event.target.value })}
+                  className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-3 text-body transition-colors duration-150"
+                >
+                  <option value="buy">Buy</option>
+                  <option value="sell">Sell</option>
+                </select>
+              </Field>
+
+              <Field
+                id={`fill-quantity-${index}`}
+                label={spec ? spec.quantityUnit.replace(/^./, (c) => c.toUpperCase()) : "Size"}
+                hint={error(`fills.${index}.quantity`)}
+              >
+                <Input
+                  id={`fill-quantity-${index}`}
+                  name="fill.quantity"
+                  inputMode="decimal"
+                  value={fill.quantity}
+                  onChange={(event) => setFill(index, { quantity: event.target.value })}
+                  autoComplete="off"
+                  aria-invalid={error(`fills.${index}.quantity`) ? true : undefined}
+                />
+              </Field>
+
+              <Field
+                id={`fill-price-${index}`}
+                label="Price"
+                hint={error(`fills.${index}.price`)}
+              >
+                <Input
+                  id={`fill-price-${index}`}
+                  name="fill.price"
+                  inputMode="decimal"
+                  value={fill.price}
+                  onChange={(event) => setFill(index, { price: event.target.value })}
+                  autoComplete="off"
+                  aria-invalid={error(`fills.${index}.price`) ? true : undefined}
+                />
+              </Field>
+
+              <Field
+                id={`fill-date-${index}`}
+                label="Date"
+                hint={error(`fills.${index}.date`)}
+              >
+                <Input
+                  id={`fill-date-${index}`}
+                  name="fill.date"
+                  type="date"
+                  value={fill.date}
+                  onChange={(event) => setFill(index, { date: event.target.value })}
+                  aria-invalid={error(`fills.${index}.date`) ? true : undefined}
+                />
+              </Field>
+
+              <Field
+                id={`fill-time-${index}`}
+                label="Time"
+                hint={error(`fills.${index}.time`)}
+              >
+                <Input
+                  id={`fill-time-${index}`}
+                  name="fill.time"
+                  type="time"
+                  value={fill.time}
+                  onChange={(event) => setFill(index, { time: event.target.value })}
+                  aria-invalid={error(`fills.${index}.time`) ? true : undefined}
+                />
+              </Field>
+
+              <Field
+                id={`fill-fee-${index}`}
+                label={`Fee${currency ? ` (${currency})` : ""}`}
+                hint={error(`fills.${index}.fee`)}
+              >
+                <Input
+                  id={`fill-fee-${index}`}
+                  name="fill.fee"
+                  inputMode="decimal"
+                  value={fill.fee}
+                  onChange={(event) => setFill(index, { fee: event.target.value })}
+                  placeholder="0"
+                  autoComplete="off"
+                  aria-invalid={error(`fills.${index}.fee`) ? true : undefined}
+                />
+              </Field>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setFills((current) => [...current, { ...EMPTY_FILL }])}
+        className="border-line text-muted hover:border-line-strong hover:text-text mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-small transition-colors duration-150"
+      >
+        <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
+        Add a fill
+      </button>
+    </>
+  );
+}

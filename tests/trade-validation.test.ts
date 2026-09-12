@@ -205,6 +205,13 @@ describe("authoritative account currency", () => {
       assert.match(h.errors[0], /currency/);
     }
   });
+  it("refuses malformed persisted Account currencies on direct reads too", async () => {
+    for (const currency of invalidCurrencies) {
+      const h = harness({ ...account, currency });
+      await assert.rejects(h.accountsRepo.getAccount("owner", "account-1"), /currency/);
+      await assert.rejects(h.accountsRepo.listAccounts("owner"), /currency/);
+    }
+  });
   it("a missing or foreign account prevents a write", async () => {
     const h = harness();
     await assert.rejects(h.repo.createTrade("owner", { ...input, accountId: "foreign-account" }), /account/);

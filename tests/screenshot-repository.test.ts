@@ -155,7 +155,7 @@ function harness(options: { uid?: string; trades?: string[] } = {}): Harness {
       getMetadata: async () => [{ size: String(objects.get(path)?.bytes.byteLength ?? 0) }],
       download: async () => {
         downloads.push(path);
-        return [objects.get(path)?.bytes ?? Buffer.alloc(0)];
+        throw new Error("legacy File.download must not be used");
       },
       delete: async () => {
         if (storageFailure === "delete") throw new Error("bucket unavailable");
@@ -178,7 +178,13 @@ function harness(options: { uid?: string; trades?: string[] } = {}): Harness {
     // Transpiled to CommonJS, so `import sharp from "sharp"` reads `.default`.
     sharp: { __esModule: true, default: sharp },
     "@/lib/firestore/admin": { getAdminDb: () => db },
-    "@/lib/firestore/storage": { getAdminBucket: () => bucket },
+    "@/lib/firestore/storage": {
+      getAdminBucket: () => bucket,
+      readStorageObject: async (file: { name: string }) => {
+        downloads.push(file.name);
+        return objects.get(file.name)?.bytes ?? Buffer.alloc(0);
+      },
+    },
     "@/lib/trading/screenshots": screenshots,
   };
 
@@ -300,6 +306,7 @@ describe("uploading a screenshot", () => {
       ],
       `${PNG.byteLength},${PNG.byteLength}`,
     );
+    assert.deepEqual(h.signedWrites[0].options.queryParams, { ifGenerationMatch: "0" });
   });
 
   it("accepts JPEG and WEBP too", async () => {

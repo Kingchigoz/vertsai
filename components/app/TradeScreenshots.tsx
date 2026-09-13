@@ -10,6 +10,7 @@ import {
   SCREENSHOT_TYPES,
   formatBytes,
 } from "@/lib/trading/screenshots";
+import { putSigned } from "@/lib/upload-put";
 import { cn } from "@/lib/cn";
 
 /**
@@ -153,7 +154,7 @@ export function TradeScreenshots({
       setProgress(key, { screenshotId: reserved.screenshotId });
 
       try {
-        await put(reserved.uploadUrl, reserved.headers, file, (fraction) =>
+        await putSigned(reserved.uploadUrl, reserved.headers, file, (fraction) =>
           setProgress(key, { progress: fraction }),
         );
       } catch {
@@ -357,38 +358,6 @@ export function TradeScreenshots({
       ) : null}
     </>
   );
-}
-
-/**
- * One PUT, with progress.
- *
- * XMLHttpRequest rather than fetch, purely because it reports upload progress and fetch
- * still does not. The headers are exactly the ones the signature covers; changing or
- * dropping one makes Cloud Storage reject the request, which is the point.
- */
-function put(
-  url: string,
-  headers: Record<string, string>,
-  file: File,
-  onProgress: (fraction: number) => void,
-): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const request = new XMLHttpRequest();
-    request.open("PUT", url, true);
-    for (const [name, value] of Object.entries(headers)) request.setRequestHeader(name, value);
-
-    request.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(event.loaded / event.total);
-    };
-    request.onload = () =>
-      request.status >= 200 && request.status < 300
-        ? resolve()
-        : reject(new Error(`Upload failed with status ${request.status}`));
-    request.onerror = () => reject(new Error("Network error during upload"));
-    request.onabort = () => reject(new Error("Upload aborted"));
-
-    request.send(file);
-  });
 }
 
 function Thumbnail({

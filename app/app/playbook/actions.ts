@@ -1,0 +1,353 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+
+import { getSessionUser } from "@/lib/auth/session";
+import {
+  MalformedSetupError,
+  SetupConflictError,
+  createSetup,
+  deleteSetup,
+  getSetup,
+  setSetupStatus,
+  updateSetup,
+} from "@/lib/firestore/setups";
+import {
+  abandonSetupExampleUpload,
+  deleteSetupExample,
+  finalizeSetupExampleUpload,
+  purgeSetupExamples,
+  reserveSetupExampleUpload,
+  signSetupExample,
+  updateSetupExample,
+} from "@/lib/firestore/setup-examples";
+import { ScreenshotStorageError } from "@/lib/firestore/screenshots";
+import { describeRefusal } from "@/lib/trading/screenshots";
+import {
+  RULE_SECTIONS,
+  validateSetupInput,
+  type SetupFormState,
+  type SetupInput,
+} from "@/lib/trading/playbook";
+
+/**
+ * Playbook mutations.
+ *
+ * A Server Action is a public POST endpoint against the page that declares it. Next
+ * checks the request origin against the host and encrypts the action id, but the body
+ * is whatever the caller chose to send, so every function here begins the same way:
+ * identity comes from getSessionUser(), the verified HTTP-only session cookie, and no
+ * function accepts a uid.
+ *
+ * That uid is then the only thing the repository is given. A setup id in a body is
+ * re-resolved beneath it, so an id belonging to another trader simply does not resolve
+ * and the mutation stops — the same model Accounts and Trades use.
+ *
+ * Nothing here touches a trade. Playbook records what was supposed to happen; Trades
+ * records what did. Keeping the two apart is the point of the product, and no action in
+ * this file reads or writes a trade document.
+ */
+async function requireUid(): Promise<string> {
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=%2Fapp%2Fplaybook");
+  return user.uid;
+}
+
+function text(formData: FormData, key: string): string {
+  const raw = formData.get(key);
+  return typeof raw === "string" ? raw : "";
+}
+
+/** Server-generated ids only; nothing shaped otherwise is looked up at all. */
+function isSafeId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+}
+
+/**
+ * Reads the rule sections out of the form.
+ *
+ * Each section arrives as parallel id and text arrays. The id travels with the rule so
+ * an edit keeps its identity — a rule whose wording changed is the same rule — and a
+ * blank id marks one the trader has just added, which the repository then names.
+ */
+function readSetupForm(formData: FormData): SetupInput {
+  const rules: SetupInput["rules"] = {};
+
+  for (const section of RULE_SECTIONS) {
+    const ids = formData.getAll(`rule.${section}.id`);
+    const texts = formData.getAll(`rule.${section}.text`);
+
+    rules[section] = texts.map((value, index) => ({
+      id: typeof ids[index] === "string" ? (ids[index] as string) : "",
+      text: typeof value === "string" ? value : "",
+    }));
+  }
+
+  return {
+    name: text(formData, "name"),
+    market: text(formData, "market"),
+    direction: text(formData, "direction"),
+    description: text(formData, "description"),
+    rules,
+  };
+}
+
+function describeFailure(error: unknown): string {
+  if (error instanceof ScreenshotStorageError) return error.message;
+  if (error instanceof MalformedSetupError && /not found/i.test(error.message)) {
+    return "That setup no longer exists.";
+  }
+  console.error(`[playbook] ${error instanceof Error ? error.message : "unknown error"}`);
+  return "Something went wrong. Nothing was changed.";
+}
+
+/* ──────────────────────────────────────────────────────────── the setup ───── */
+
+export async function createSetupAction(
+  _previous: SetupFormState,
+  formData: FormData,
+): Promise<SetupFormState> {
+  const uid = await requireUid();
+
+  const result = validateSetupInput(readSetupForm(formData));
+  if (!result.ok) return { errors: result.errors, message: "Check the highlighted fields." };
+
+  let setupId: string;
+  try {
+    setupId = await createSetup(uid, result.draft);
+  } catch (error) {
+    return { errors: {}, message: describeFailure(error) };
+  }
+
+  revalidatePath("/app/playbook");
+  // Straight to the setup itself: the next thing a trader wants is to add its charts.
+  redirect(`/app/playbook/${setupId}?created=1`);
+}
+
+export async function updateSetupAction(
+  setupId: string,
+  _previous: SetupFormState,
+  formData: FormData,
+): Promise<SetupFormState> {
+  const uid = await requireUid();
+  if (!isSafeId(setupId)) return { errors: {}, message: "That setup no longer exists." };
+
+  const revision = Number(text(formData, "revision"));
+  if (!Number.isSafeInteger(revision) || revision < 1) {
+    return { errors: {}, message: "Reload this setup before saving.", conflict: true };
+  }
+
+  const result = validateSetupInput(readSetupForm(formData));
+  if (!result.ok) return { errors: result.errors, message: "Check the highlighted fields." };
+
+  try {
+    await updateSetup(uid, setupId, result.draft, revision);
+  } catch (error) {
+    if (error instanceof SetupConflictError) {
+      return { errors: {}, message: error.message, conflict: true };
+    }
+    return { errors: {}, message: describeFailure(error) };
+  }
+
+  revalidatePath("/app/playbook");
+  revalidatePath(`/app/playbook/${setupId}`);
+  redirect(`/app/playbook/${setupId}?saved=1`);
+}
+
+/**
+ * Retires a setup, or brings it back.
+ *
+ * Reversible, and deliberately the ordinary way to stop trading something. Nothing is
+ * destroyed — the setup remains the explanation for every trade taken with it, which is
+ * why this exists as a distinct act rather than as a gentler kind of deletion.
+ */
+export async function setSetupStatusAction(formData: FormData): Promise<void> {
+  const uid = await requireUid();
+  const setupId = text(formData, "setupId");
+  const status = text(formData, "status") === "archived" ? "archived" : "active";
+
+  if (!isSafeId(setupId)) return;
+  // Resolved beneath this uid, so a foreign id is simply not found.
+  if (!(await getSetup(uid, setupId).catch(() => null))) return;
+
+  await setSetupStatus(uid, setupId, status);
+
+  revalidatePath("/app/playbook");
+  revalidatePath(`/app/playbook/${setupId}`);
+}
+
+/**
+ * Removes a setup permanently, and the charts that defined it.
+ *
+ * Not the primary way to retire one and not presented as such. The typed confirmation
+ * is the same weight Accounts asks for, because this is the same kind of loss: a single
+ * button is not a decision, and retyping the name is.
+ *
+ * The examples cascade afterwards, for the same reasons a trade's screenshots do —
+ * Firestore does not remove a document's subcollections, and object storage cannot join
+ * the transaction. The setup goes first so its evidence is never destroyed for a record
+ * that then failed to delete.
+ */
+export async function deleteSetupAction(
+  _previous: { message: string | null },
+  formData: FormData,
+): Promise<{ message: string | null }> {
+  const uid = await requireUid();
+  const setupId = text(formData, "setupId");
+  if (!isSafeId(setupId)) return { message: "That setup no longer exists." };
+
+  const setup = await getSetup(uid, setupId).catch(() => null);
+  if (!setup) return { message: "That setup no longer exists." };
+
+  if (text(formData, "confirmName").trim() !== setup.name.trim()) {
+    return { message: "The name did not match. Type the setup name exactly to confirm." };
+  }
+
+  try {
+    await deleteSetup(uid, setupId);
+  } catch (error) {
+    return { message: describeFailure(error) };
+  }
+
+  try {
+    const cleanup = await purgeSetupExamples(uid, setupId);
+    if (cleanup.orphanedPrefix) {
+      console.error(
+        `[playbook] setup ${setupId} deleted but its example files remain at ${cleanup.orphanedPrefix}`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[playbook] example cleanup failed for deleted setup ${setupId}: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+  }
+
+  revalidatePath("/app/playbook");
+  redirect("/app/playbook?deleted=1");
+}
+
+/* ────────────────────────────────────────────────────────────── examples ───── */
+
+/**
+ * Example actions.
+ *
+ * The same three-step upload a trade's screenshots use, over the same pipeline: reserve
+ * a slot and a one-shot signed URL, PUT the bytes straight to Cloud Storage, then ask
+ * the server to read back what actually landed and record it. The server never takes
+ * the browser's word for the type, the size or the dimensions.
+ */
+export async function reserveExampleAction(
+  setupId: string,
+  input: {
+    declaredType: string;
+    byteSize: number;
+    filename: string | null;
+    classification: string;
+    caption: string;
+  },
+): Promise<
+  | { ok: true; screenshotId: string; uploadUrl: string; headers: Record<string, string> }
+  | { ok: false; message: string }
+> {
+  const uid = await requireUid();
+  if (!isSafeId(setupId)) return { ok: false, message: "That setup no longer exists." };
+
+  try {
+    const result = await reserveSetupExampleUpload(uid, setupId, input);
+    return result.ok ? result : { ok: false, message: describeRefusal(result.refusal) };
+  } catch (error) {
+    return { ok: false, message: describeFailure(error) };
+  }
+}
+
+export async function finalizeExampleAction(
+  setupId: string,
+  exampleId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const uid = await requireUid();
+  if (!isSafeId(setupId)) return { ok: false, message: "That setup no longer exists." };
+
+  try {
+    const result = await finalizeSetupExampleUpload(uid, setupId, exampleId);
+    if (!result.ok) return { ok: false, message: describeRefusal(result.refusal) };
+  } catch (error) {
+    return { ok: false, message: describeFailure(error) };
+  }
+
+  revalidatePath(`/app/playbook/${setupId}`);
+  return { ok: true };
+}
+
+export async function abandonExampleAction(setupId: string, exampleId: string): Promise<void> {
+  const uid = await requireUid();
+  if (!isSafeId(setupId)) return;
+
+  try {
+    await abandonSetupExampleUpload(uid, setupId, exampleId);
+  } catch (error) {
+    console.error(
+      `[playbook] abandon failed for ${exampleId}: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+  }
+}
+
+export async function updateExampleAction(
+  setupId: string,
+  exampleId: string,
+  input: { classification: string; caption: string },
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const uid = await requireUid();
+  if (!isSafeId(setupId)) return { ok: false, message: "That setup no longer exists." };
+
+  try {
+    const result = await updateSetupExample(uid, setupId, exampleId, input);
+    if (!result.ok) return result;
+  } catch (error) {
+    return { ok: false, message: describeFailure(error) };
+  }
+
+  revalidatePath(`/app/playbook/${setupId}`);
+  return { ok: true };
+}
+
+export async function deleteExampleAction(
+  setupId: string,
+  exampleId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const uid = await requireUid();
+  if (!isSafeId(setupId)) return { ok: false, message: "That setup no longer exists." };
+
+  try {
+    await deleteSetupExample(uid, setupId, exampleId);
+  } catch (error) {
+    return { ok: false, message: describeFailure(error) };
+  }
+
+  revalidatePath(`/app/playbook/${setupId}`);
+  return { ok: true };
+}
+
+/** A fresh, short-lived URL for the full-resolution chart, minted only when one is opened. */
+export async function signExampleAction(
+  setupId: string,
+  exampleId: string,
+): Promise<string | null> {
+  const uid = await requireUid();
+  if (!isSafeId(setupId)) return null;
+
+  try {
+    return await signSetupExample(uid, setupId, exampleId, "original");
+  } catch (error) {
+    console.error(
+      `[playbook] could not sign example ${exampleId}: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+    return null;
+  }
+}

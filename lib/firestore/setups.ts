@@ -1,0 +1,329 @@
+import "server-only";
+import { randomUUID } from "node:crypto";
+
+import { getAdminDb } from "@/lib/firestore/admin";
+import { isMarket } from "@/lib/trading/markets";
+import {
+  RULE_SECTIONS,
+  emptyRules,
+  isRuleId,
+  isSetupDirection,
+  isSetupStatus,
+  type Setup,
+  type SetupDraft,
+  type SetupRule,
+  type SetupRules,
+  type SetupStatus,
+} from "@/lib/trading/playbook";
+
+/**
+ * Setup storage.
+ *
+ * users/{uid}/setups/{setupId}, beneath the owner exactly as trades and accounts are.
+ * Every function takes the uid first and builds its path from it, so there is no query
+ * here — correct or buggy — that can read across traders. The uid is never accepted
+ * from a request; callers take it from the verified session cookie.
+ *
+ * ─── Why the rules live in the setup document ──────────────────────────────────────
+ *
+ * They are small, they are always read together, and they are edited as a set: a
+ * reorder is a change to the whole list, not to one row. Kept in the document, that is
+ * one atomic write and there is no window in which the sections disagree about their
+ * own order. A subcollection would buy paging nobody needs and cost consistency
+ * everybody does.
+ *
+ * What the rules do carry is an id each, generated here and never rewritten. The text
+ * is a label a trader will reword; the id is what anything else will point at.
+ *
+ * ─── What a later phase will want ──────────────────────────────────────────────────
+ *
+ * Trades will eventually name the setup they belong to, and the review will want to
+ * know which definition was in force at the time. Two decisions keep that open without
+ * building any of it now: the setup id is stable for the life of the record, and
+ * `revision` moves on every edit — so a trade can later store {setupId, revision} and a
+ * snapshot collection can be added beneath a setup without migrating anything that
+ * exists.
+ */
+export class MalformedSetupError extends Error {}
+export class SetupConflictError extends Error {}
+
+function setupsCollection(uid: string) {
+  if (!isSafeId(uid)) throw new MalformedSetupError("Unsafe identifier.");
+  return getAdminDb().collection("users").doc(uid).collection("setups");
+}
+
+export function isSafeId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+}
+
+function bad(field: string): never {
+  throw new MalformedSetupError(`invalid or missing field: ${field}`);
+}
+
+/**
+ * Rebuilds a typed setup from an untyped document.
+ *
+ * Nothing here has a default that carries meaning. A setup read back with the wrong
+ * market or a missing direction would be a different setup, and a rule that lost its id
+ * would break whatever comes to point at it — so malformed documents fail the read
+ * rather than arriving quietly repaired.
+ */
+function toSetup(id: string, data: FirebaseFirestore.DocumentData): Setup {
+  const text = (value: unknown, field: string): string => {
+    if (typeof value !== "string" || value.trim() === "") bad(field);
+    return value;
+  };
+
+  if (!isMarket(data.market)) bad("market");
+  if (!isSetupDirection(data.direction)) bad("direction");
+  if (!isSetupStatus(data.status)) bad("status");
+  if (typeof data.revision !== "number" || !Number.isSafeInteger(data.revision) || data.revision < 1) {
+    bad("revision");
+  }
+
+  const description = data.description;
+  if (description !== null && description !== undefined && typeof description !== "string") {
+    bad("description");
+  }
+
+  const archivedAt = data.archivedAt;
+  if (archivedAt !== null && archivedAt !== undefined && typeof archivedAt !== "string") {
+    bad("archivedAt");
+  }
+
+  return {
+    id,
+    revision: data.revision,
+    name: text(data.name, "name"),
+    market: data.market,
+    direction: data.direction,
+    description: typeof description === "string" && description !== "" ? description : null,
+    status: data.status,
+    rules: toRules(data.rules),
+    createdAt: text(data.createdAt, "createdAt"),
+    updatedAt: text(data.updatedAt, "updatedAt"),
+    archivedAt: typeof archivedAt === "string" ? archivedAt : null,
+  };
+}
+
+function toRules(value: unknown): SetupRules {
+  const rules = emptyRules();
+  if (typeof value !== "object" || value === null) return rules;
+
+  const source = value as Record<string, unknown>;
+  for (const section of RULE_SECTIONS) {
+    const list = source[section];
+    if (list === undefined || list === null) continue;
+    if (!Array.isArray(list)) bad(`rules.${section}`);
+
+    for (const entry of list) {
+      if (typeof entry !== "object" || entry === null) bad(`rules.${section}`);
+      const rule = entry as Record<string, unknown>;
+      if (!isRuleId(rule.id)) bad(`rules.${section}.id`);
+      if (typeof rule.text !== "string" || rule.text.trim() === "") bad(`rules.${section}.text`);
+      rules[section].push({ id: rule.id, text: rule.text });
+    }
+  }
+
+  return rules;
+}
+
+/**
+ * Gives every rule an identity before it is stored.
+ *
+ * A rule arriving without one is new; a rule arriving with one is the same rule, however
+ * much its wording changed. That is the whole point of storing an id: the words are a
+ * label, and a trader who rewrites a rule has clarified it rather than replaced it.
+ */
+function withRuleIds(rules: SetupRules): SetupRules {
+  const assigned = emptyRules();
+  // Unique across the whole setup, not merely within a section: anything that later
+  // points at a rule points at one setup's rule, and two matches would be ambiguous.
+  const seen = new Set<string>();
+
+  for (const section of RULE_SECTIONS) {
+    for (const rule of rules[section]) {
+      // A duplicated id would make two rules indistinguishable to anything pointing at
+      // one of them, so a repeat is treated as a new rule rather than trusted.
+      const id = isRuleId(rule.id) && !seen.has(rule.id) ? rule.id : randomUUID();
+      seen.add(id);
+      assigned[section].push({ id, text: rule.text });
+    }
+  }
+  return assigned;
+}
+
+function ruleFields(rules: SetupRules): Record<string, SetupRule[]> {
+  const fields: Record<string, SetupRule[]> = {};
+  for (const section of RULE_SECTIONS) fields[section] = rules[section];
+  return fields;
+}
+
+/* ──────────────────────────────────────────────────────────────── reads ───── */
+
+export interface SetupQuery {
+  status?: SetupStatus;
+}
+
+/**
+ * A trader's setups, newest first.
+ *
+ * Always rooted at one uid, so the widest possible read is still one trader's own
+ * playbook. A playbook is a handful of setups by nature — this is not paged, and if one
+ * ever grows past a few hundred that is the moment to add it rather than now.
+ */
+export async function listSetups(uid: string, query: SetupQuery = {}): Promise<Setup[]> {
+  let ref: FirebaseFirestore.Query = setupsCollection(uid);
+  if (query.status) ref = ref.where("status", "==", query.status);
+
+  const snapshot = await ref.get();
+
+  return snapshot.docs
+    .map((doc) => toSetup(doc.id, doc.data()))
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id));
+}
+
+export async function getSetup(uid: string, setupId: string): Promise<Setup | null> {
+  if (!isSafeId(setupId)) return null;
+
+  const doc = await setupsCollection(uid).doc(setupId).get();
+  if (!doc.exists) return null;
+
+  try {
+    return toSetup(doc.id, doc.data() ?? {});
+  } catch (error) {
+    if (!(error instanceof MalformedSetupError)) throw error;
+    // Document id and field name only — never a value, never the uid.
+    console.error(`[setups] malformed document ${doc.id}: ${error.message}`);
+    throw error;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────── mutations ───── */
+
+export async function createSetup(uid: string, draft: SetupDraft): Promise<string> {
+  const ref = setupsCollection(uid).doc();
+  const now = new Date().toISOString();
+
+  await ref.set({
+    revision: 1,
+    name: draft.name,
+    market: draft.market,
+    direction: draft.direction,
+    description: draft.description,
+    status: "active" satisfies SetupStatus,
+    rules: ruleFields(withRuleIds(draft.rules)),
+    createdAt: now,
+    updatedAt: now,
+    archivedAt: null,
+  });
+
+  return ref.id;
+}
+
+/**
+ * Edits a setup in place.
+ *
+ * The identity never moves: the same document, the same id, one higher revision. A
+ * trader renaming a setup or reordering its rules has not made a second setup, and
+ * anything that later points at this one must still find it.
+ *
+ * expectedRevision is the revision the caller read its editing basis from. If the setup
+ * has moved since, the write is refused rather than allowed to overwrite work the
+ * caller never saw.
+ *
+ * status, createdAt and archivedAt are deliberately not writable here. Retiring a setup
+ * is its own deliberate act, not something an edit form can do by omission.
+ */
+export async function updateSetup(
+  uid: string,
+  setupId: string,
+  draft: SetupDraft,
+  expectedRevision: number,
+): Promise<void> {
+  if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
+  if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
+    throw new SetupConflictError("A valid editing revision is required.");
+  }
+
+  await getAdminDb().runTransaction(async (transaction) => {
+    const ref = setupsCollection(uid).doc(setupId);
+    const doc = await transaction.get(ref);
+    if (!doc.exists) throw new MalformedSetupError("Setup not found.");
+
+    const existing = toSetup(doc.id, doc.data() ?? {});
+    if (existing.revision !== expectedRevision) {
+      throw new SetupConflictError("Setup changed since it was read. Reload before editing.");
+    }
+    if (!Number.isSafeInteger(existing.revision + 1)) {
+      throw new SetupConflictError("Setup revision exhausted.");
+    }
+
+    transaction.update(ref, {
+      revision: existing.revision + 1,
+      name: draft.name,
+      market: draft.market,
+      direction: draft.direction,
+      description: draft.description,
+      rules: ruleFields(withRuleIds(draft.rules)),
+      updatedAt: new Date().toISOString(),
+    });
+  });
+}
+
+/**
+ * Retires a setup, or brings it back.
+ *
+ * Archiving is not a soft delete waiting to become a hard one. It is a statement about
+ * the present — this is not something I trade now — and the record stays whole because
+ * it is still the explanation for every trade taken with it.
+ *
+ * The revision moves with it, so a form opened before the archive cannot save over it
+ * without noticing.
+ */
+export async function setSetupStatus(
+  uid: string,
+  setupId: string,
+  status: SetupStatus,
+): Promise<void> {
+  if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
+  if (!isSetupStatus(status)) throw new MalformedSetupError("Unknown status.");
+
+  await getAdminDb().runTransaction(async (transaction) => {
+    const ref = setupsCollection(uid).doc(setupId);
+    const doc = await transaction.get(ref);
+    if (!doc.exists) throw new MalformedSetupError("Setup not found.");
+
+    const existing = toSetup(doc.id, doc.data() ?? {});
+    if (existing.status === status) return;
+
+    const now = new Date().toISOString();
+    transaction.update(ref, {
+      status,
+      revision: existing.revision + 1,
+      archivedAt: status === "archived" ? now : null,
+      updatedAt: now,
+    });
+  });
+}
+
+/**
+ * Removes a setup permanently.
+ *
+ * Deliberately not the ordinary way to retire one — archiving is. This exists for a
+ * setup created by mistake, and the action layer is what insists on the confirmation.
+ *
+ * The examples beneath it are removed by the caller through the shared image pipeline,
+ * for the same reason a trade's screenshots are: Firestore does not delete a document's
+ * subcollections, and object storage cannot join this transaction.
+ */
+export async function deleteSetup(uid: string, setupId: string): Promise<void> {
+  if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
+
+  await getAdminDb().runTransaction(async (transaction) => {
+    const ref = setupsCollection(uid).doc(setupId);
+    const doc = await transaction.get(ref);
+    if (!doc.exists) return;
+    transaction.delete(ref);
+  });
+}

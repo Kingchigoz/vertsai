@@ -62,6 +62,16 @@ export interface TradeScreenshot {
   /** Ordering within the trade, ascending. Gaps are allowed. */
   position: number;
   createdAt: string;
+  /**
+   * Fields belonging to whatever this image is attached to, carried through the shared
+   * pipeline without being interpreted by it.
+   *
+   * A trade's screenshot has none. A setup's example keeps its classification and
+   * caption here — the engine stores and returns them, and only the Playbook adapter
+   * knows what they mean. That is what stops one image system growing a second set of
+   * opinions about every kind of thing it might be attached to.
+   */
+  extra?: Record<string, unknown> | null;
 }
 
 /* ──────────────────────────────────────────────────────────── validation ───── */
@@ -219,19 +229,40 @@ export const EXTENSIONS: Record<ScreenshotType, string> = {
  * the ids are generated server-side and checked against isSafeId, and the original
  * filename is kept as metadata only. There is no string here a trader can steer.
  */
-export function screenshotPrefix(uid: string, tradeId: string, screenshotId: string): string {
-  if (!isSafeId(uid) || !isSafeId(tradeId) || !isSafeId(screenshotId)) {
+export function attachmentPathPrefix(
+  uid: string,
+  parent: string,
+  parentId: string,
+  child: string,
+  imageId: string,
+): string {
+  if (!isSafeId(uid) || !isSafeId(parentId) || !isSafeId(imageId)) {
     throw new Error("Refusing to build a storage path from an unsafe identifier.");
   }
-  return `users/${uid}/trades/${tradeId}/screenshots/${screenshotId}`;
+  return `users/${uid}/${parent}/${parentId}/${child}/${imageId}`;
+}
+
+/** The trade case, which is where this shape started. */
+export function screenshotPrefix(uid: string, tradeId: string, screenshotId: string): string {
+  return attachmentPathPrefix(uid, "trades", tradeId, "screenshots", screenshotId);
+}
+
+/** Every screenshot belonging to one trade, for cascade deletion. */
+export function attachmentParentPrefix(
+  uid: string,
+  parent: string,
+  parentId: string,
+  child: string,
+): string {
+  if (!isSafeId(uid) || !isSafeId(parentId)) {
+    throw new Error("Refusing to build a storage path from an unsafe identifier.");
+  }
+  return `users/${uid}/${parent}/${parentId}/${child}`;
 }
 
 /** Every screenshot belonging to one trade, for cascade deletion. */
 export function tradeScreenshotPrefix(uid: string, tradeId: string): string {
-  if (!isSafeId(uid) || !isSafeId(tradeId)) {
-    throw new Error("Refusing to build a storage path from an unsafe identifier.");
-  }
-  return `users/${uid}/trades/${tradeId}/screenshots`;
+  return attachmentParentPrefix(uid, "trades", tradeId, "screenshots");
 }
 
 export function originalPath(prefix: string, contentType: ScreenshotType): string {

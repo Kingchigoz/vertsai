@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 
 import { getAdminDb } from "@/lib/firestore/admin";
-import { getAdminBucket } from "@/lib/firestore/storage";
+import { getAdminBucket, readStorageObject } from "@/lib/firestore/storage";
 import {
   MAX_SCREENSHOTS_PER_TRADE,
   MAX_SCREENSHOT_BYTES,
@@ -17,10 +17,10 @@ import {
   previewPath,
   previewSize,
   safeFilename,
-  screenshotPrefix,
+  attachmentPathPrefix,
+  attachmentParentPrefix,
   sniffImageType,
   sortScreenshots,
-  tradeScreenshotPrefix,
   type ScreenshotRefusal,
   type ScreenshotType,
   type TradeScreenshot,
@@ -89,27 +89,77 @@ const UPLOAD_URL_TTL_MS = 5 * 60 * 1000;
 /** Ten minutes: long enough to study a chart, short enough to be worthless if shared. */
 export const SIGNED_URL_TTL_MS = 10 * 60 * 1000;
 
-function screenshotsCollection(uid: string, tradeId: string) {
-  if (!isSafeId(uid) || !isSafeId(tradeId)) {
-    throw new MalformedScreenshotError("Unsafe identifier.");
-  }
-  return getAdminDb()
-    .collection("users")
-    .doc(uid)
-    .collection("trades")
-    .doc(tradeId)
-    .collection("screenshots");
+/**
+ * What a set of images hangs off.
+ *
+ * The pipeline below — reserve, sign, finalise, sweep, delete — is the same work
+ * whether the images explain a trade or define a setup, and the differences are
+ * entirely a matter of where they live and how many are allowed. Naming that as a scope
+ * means there is one implementation of the hard part: the order of writes, the
+ * transactional re-reads, and what happens when Storage is unreachable halfway through.
+ *
+ * The parent kind and child collection are literals chosen in this file, never strings
+ * from a request, so the path a scope produces is always one this module wrote.
+ */
+export interface AttachmentScope {
+  uid: string;
+  parent: "trades" | "setups";
+  parentId: string;
+  child: "screenshots" | "examples";
+  /** How many finished images this parent may hold. */
+  limit: number;
 }
 
-function ownedTradeRef(uid: string, tradeId: string) {
-  if (!isSafeId(uid) || !isSafeId(tradeId)) {
+/** Trades. Exactly the paths and the cap this module has always used. */
+export function tradeScope(uid: string, tradeId: string): AttachmentScope {
+  return {
+    uid,
+    parent: "trades",
+    parentId: tradeId,
+    child: "screenshots",
+    limit: MAX_SCREENSHOTS_PER_TRADE,
+  };
+}
+
+function assertScope(scope: AttachmentScope): void {
+  if (!isSafeId(scope.uid) || !isSafeId(scope.parentId)) {
     throw new MalformedScreenshotError("Unsafe identifier.");
   }
+}
+
+function attachmentsCollection(scope: AttachmentScope) {
+  assertScope(scope);
   return getAdminDb()
     .collection("users")
-    .doc(uid)
-    .collection("trades")
-    .doc(tradeId);
+    .doc(scope.uid)
+    .collection(scope.parent)
+    .doc(scope.parentId)
+    .collection(scope.child);
+}
+
+function parentRef(scope: AttachmentScope) {
+  assertScope(scope);
+  return getAdminDb()
+    .collection("users")
+    .doc(scope.uid)
+    .collection(scope.parent)
+    .doc(scope.parentId);
+}
+
+/**
+ * Where one image's files live.
+ *
+ * Mirrors the Firestore path exactly, so a record and its bytes are always found the
+ * same way and a whole parent's images are one prefix delete.
+ */
+function attachmentPrefix(scope: AttachmentScope, imageId: string): string {
+  assertScope(scope);
+  return attachmentPathPrefix(scope.uid, scope.parent, scope.parentId, scope.child, imageId);
+}
+
+function parentPrefix(scope: AttachmentScope): string {
+  assertScope(scope);
+  return attachmentParentPrefix(scope.uid, scope.parent, scope.parentId, scope.child);
 }
 
 /**
@@ -123,10 +173,16 @@ function ownedTradeRef(uid: string, tradeId: string) {
  * an unrelated P&L figure looks wrong would be the wrong failure. The trade is never
  * written here, so its contents do not need to be trusted.
  */
-async function requireOwnedTrade(uid: string, tradeId: string): Promise<void> {
-  const doc = await ownedTradeRef(uid, tradeId).get();
+/** Names the thing that is missing, so the message reads as the caller's own domain. */
+function parentMissing(scope: AttachmentScope): MalformedScreenshotError {
+  return new MalformedScreenshotError(
+    scope.parent === "trades" ? "Trade not found." : "Setup not found.",
+  );
+}
 
-  if (!doc.exists) throw new MalformedScreenshotError("Trade not found.");
+async function requireParent(scope: AttachmentScope): Promise<void> {
+  const doc = await parentRef(scope).get();
+  if (!doc.exists) throw parentMissing(scope);
 }
 
 function bad(field: string): never {
@@ -141,9 +197,8 @@ function bad(field: string): never {
  * treats the bytes — so each one fails the read instead.
  */
 function toScreenshot(
-  uid: string,
+  scope: AttachmentScope,
   id: string,
-  tradeId: string,
   data: FirebaseFirestore.DocumentData,
 ): TradeScreenshot {
   const text = (value: unknown, field: string): string => {
@@ -165,7 +220,7 @@ function toScreenshot(
   const preview = data.previewPath;
   if (preview !== null && preview !== undefined && typeof preview !== "string") bad("previewPath");
 
-  const prefix = screenshotPrefix(uid, tradeId, id);
+  const prefix = attachmentPrefix(scope, id);
   const storagePath = text(data.storagePath, "storagePath");
   if (storagePath !== originalPath(prefix, data.contentType)) bad("storagePath");
   if (typeof preview === "string" && preview !== previewPath(prefix)) bad("previewPath");
@@ -188,7 +243,7 @@ function toScreenshot(
 
   return {
     id,
-    tradeId,
+    tradeId: scope.parentId,
     storagePath,
     previewPath: typeof preview === "string" && preview !== "" ? preview : null,
     contentType: data.contentType,
@@ -198,18 +253,24 @@ function toScreenshot(
     originalFilename: typeof originalFilename === "string" ? originalFilename : null,
     position: count(data.position, "position"),
     createdAt,
+    extra: isExtra(data.extra) ? data.extra : null,
   };
+}
+
+/** Adapter-owned fields, stored beside the image ones and never interpreted here. */
+function isExtra(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const isReady = (data: FirebaseFirestore.DocumentData) => data.status === "ready";
 
 /** Finished screenshots only. A reservation nobody completed is not a screenshot. */
-export async function listScreenshots(uid: string, tradeId: string): Promise<TradeScreenshot[]> {
-  const snapshot = await screenshotsCollection(uid, tradeId).get();
+export async function listAttachments(scope: AttachmentScope): Promise<TradeScreenshot[]> {
+  const snapshot = await attachmentsCollection(scope).get();
   return sortScreenshots(
     snapshot.docs
       .filter((doc) => isReady(doc.data()))
-      .map((doc) => toScreenshot(uid, doc.id, tradeId, doc.data())),
+      .map((doc) => toScreenshot(scope, doc.id, doc.data())),
   );
 }
 
@@ -229,6 +290,12 @@ export interface ReserveInput {
   declaredType: string;
   byteSize: number;
   filename: unknown;
+  /**
+   * Fields the calling domain owns, stored beside the image ones and carried onto the
+   * finished record untouched. The engine never reads them; a setup's example keeps its
+   * classification and caption here.
+   */
+  extra?: Record<string, unknown>;
 }
 
 /**
@@ -244,13 +311,12 @@ export interface ReserveInput {
  * the real size again afterwards, because a limit worth having is worth checking where
  * it cannot be argued with.
  */
-export async function reserveScreenshotUpload(
-  uid: string,
-  tradeId: string,
+export async function reserveAttachmentUpload(
+  scope: AttachmentScope,
   input: ReserveInput,
 ): Promise<ReserveResult> {
-  await requireOwnedTrade(uid, tradeId);
-  await sweepStalePending(uid, tradeId);
+  await requireParent(scope);
+  await sweepStalePending(scope);
 
   if (!isScreenshotType(input.declaredType)) {
     return { ok: false, refusal: { reason: "unsupported-type", declared: input.declaredType ?? null } };
@@ -267,7 +333,7 @@ export async function reserveScreenshotUpload(
 
   const contentType: ScreenshotType = input.declaredType;
   const screenshotId = randomUUID();
-  const prefix = screenshotPrefix(uid, tradeId, screenshotId);
+  const prefix = attachmentPrefix(scope, screenshotId);
   const object = originalPath(prefix, contentType);
 
   /*
@@ -281,24 +347,25 @@ export async function reserveScreenshotUpload(
        * wins this race, Firestore retries this read and no orphan subcollection is
        * created beneath the missing Trade.
        */
-      const trade = await transaction.get(ownedTradeRef(uid, tradeId));
-      if (!trade.exists) throw new MalformedScreenshotError("Trade not found.");
+      const parent = await transaction.get(parentRef(scope));
+      if (!parent.exists) throw parentMissing(scope);
 
-      const live = await transaction.get(screenshotsCollection(uid, tradeId));
-      if (live.size >= MAX_SCREENSHOTS_PER_TRADE) throw new LimitReached();
+      const live = await transaction.get(attachmentsCollection(scope));
+      if (live.size >= scope.limit) throw new LimitReached();
 
-      transaction.create(screenshotsCollection(uid, tradeId).doc(screenshotId), {
+      transaction.create(attachmentsCollection(scope).doc(screenshotId), {
         status: "pending",
         storagePath: object,
         contentType,
         declaredBytes: input.byteSize,
         originalFilename: safeFilename(input.filename),
+        extra: input.extra ?? null,
         reservedAt: new Date().toISOString(),
       });
     });
   } catch (error) {
     if (error instanceof LimitReached) {
-      return { ok: false, refusal: { reason: "trade-full", limit: MAX_SCREENSHOTS_PER_TRADE } };
+      return { ok: false, refusal: { reason: "trade-full", limit: scope.limit } };
     }
     throw error;
   }
@@ -317,10 +384,13 @@ export async function reserveScreenshotUpload(
         expires: Date.now() + UPLOAD_URL_TTL_MS,
         contentType,
         extensionHeaders: { "x-goog-content-length-range": lengthRange },
+        // A signed URL is otherwise reusable until it expires. This precondition makes
+        // the reserved path create-only, so validated bytes cannot be replaced later.
+        queryParams: { ifGenerationMatch: "0" },
       });
   } catch (error) {
     // No URL escaped, so no object can arrive. Release the claimed slot immediately.
-    await screenshotsCollection(uid, tradeId).doc(screenshotId).delete().catch(() => {});
+    await attachmentsCollection(scope).doc(screenshotId).delete().catch(() => {});
     throw error;
   }
 
@@ -351,28 +421,27 @@ export type FinalizeResult =
  * Anything that fails is deleted before the refusal is returned. A rejected upload
  * leaves nothing behind.
  */
-export async function finalizeScreenshotUpload(
-  uid: string,
-  tradeId: string,
+export async function finalizeAttachmentUpload(
+  scope: AttachmentScope,
   screenshotId: string,
 ): Promise<FinalizeResult> {
   if (!isSafeId(screenshotId)) throw new MalformedScreenshotError("Unsafe identifier.");
-  await requireOwnedTrade(uid, tradeId);
+  await requireParent(scope);
 
-  const ref = screenshotsCollection(uid, tradeId).doc(screenshotId);
+  const ref = attachmentsCollection(scope).doc(screenshotId);
   const doc = await ref.get();
   if (!doc.exists) throw new MalformedScreenshotError("Screenshot not found.");
 
   const pending = doc.data() ?? {};
   if (pending.status === "ready") {
     // Finalising twice is not an error; the second caller gets the same answer.
-    return { ok: true, screenshot: toScreenshot(uid, doc.id, tradeId, pending) };
+    return { ok: true, screenshot: toScreenshot(scope, doc.id, pending) };
   }
   if (!isScreenshotType(pending.contentType) || typeof pending.storagePath !== "string") {
     bad("pending record");
   }
 
-  const prefix = screenshotPrefix(uid, tradeId, screenshotId);
+  const prefix = attachmentPrefix(scope, screenshotId);
   if (pending.storagePath !== originalPath(prefix, pending.contentType)) {
     bad("pending storagePath");
   }
@@ -411,7 +480,20 @@ export async function finalizeScreenshotUpload(
     return discard({ reason: "content-mismatch", declared: pending.contentType, actual: null });
   }
 
-  const buffer = await file.download().then(([data]) => data);
+  let buffer: Buffer;
+  try {
+    buffer = await readStorageObject(file, {
+      generation: String(metadata.generation ?? ""),
+      expectedBytes: byteSize,
+      expectedMd5: typeof metadata.md5Hash === "string" ? metadata.md5Hash : undefined,
+    });
+  } catch (error) {
+    throw new ScreenshotStorageError(
+      `Could not verify the uploaded image: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+  }
 
   const refusal = checkUpload({
     byteSize,
@@ -490,6 +572,8 @@ export async function finalizeScreenshotUpload(
     width,
     height,
     originalFilename: typeof pending.originalFilename === "string" ? pending.originalFilename : null,
+    // Carried from the reservation, so the domain's own fields survive finalisation.
+    extra: isExtra(pending.extra) ? pending.extra : null,
     position: 0,
     createdAt: new Date().toISOString(),
   };
@@ -501,14 +585,14 @@ export async function finalizeScreenshotUpload(
        * reservation at the commit boundary so deletion/abandon cannot leave a ready
        * screenshot beneath a Trade that disappeared while Sharp was working.
        */
-      const trade = await transaction.get(ownedTradeRef(uid, tradeId));
+      const parent = await transaction.get(parentRef(scope));
       const latest = await transaction.get(ref);
-      if (!trade.exists) throw new MalformedScreenshotError("Trade not found.");
+      if (!parent.exists) throw parentMissing(scope);
       if (!latest.exists) throw new MalformedScreenshotError("Screenshot not found.");
 
       const latestData = latest.data() ?? {};
       if (latestData.status === "ready") {
-        return toScreenshot(uid, latest.id, tradeId, latestData);
+        return toScreenshot(scope, latest.id, latestData);
       }
       if (
         latestData.status !== "pending" ||
@@ -519,13 +603,13 @@ export async function finalizeScreenshotUpload(
         bad("pending record");
       }
 
-      const live = await transaction.get(screenshotsCollection(uid, tradeId));
+      const live = await transaction.get(attachmentsCollection(scope));
       const existing = live.docs
         .filter((candidate) => candidate.id !== screenshotId && isReady(candidate.data()))
-        .map((candidate) => toScreenshot(uid, candidate.id, tradeId, candidate.data()));
+        .map((candidate) => toScreenshot(scope, candidate.id, candidate.data()));
       const finalRecord = { ...record, position: nextPosition(existing) };
       transaction.set(ref, finalRecord);
-      return toScreenshot(uid, screenshotId, tradeId, finalRecord);
+      return toScreenshot(scope, screenshotId, finalRecord);
     });
 
     return { ok: true, screenshot };
@@ -566,20 +650,19 @@ export async function finalizeScreenshotUpload(
  * rather than waiting for the sweep. Idempotent, and safe to call for something that
  * was never uploaded.
  */
-export async function abandonScreenshotUpload(
-  uid: string,
-  tradeId: string,
+export async function abandonAttachmentUpload(
+  scope: AttachmentScope,
   screenshotId: string,
 ): Promise<void> {
   if (!isSafeId(screenshotId)) throw new MalformedScreenshotError("Unsafe identifier.");
-  await requireOwnedTrade(uid, tradeId);
+  await requireParent(scope);
 
-  const ref = screenshotsCollection(uid, tradeId).doc(screenshotId);
+  const ref = attachmentsCollection(scope).doc(screenshotId);
   const doc = await ref.get();
   // Never cancels a finished screenshot, whatever id is supplied.
   if (!doc.exists || doc.data()?.status === "ready") return;
 
-  await removeObjects([`${screenshotPrefix(uid, tradeId, screenshotId)}/`]);
+  await removeObjects([`${attachmentPrefix(scope, screenshotId)}/`]);
   await ref.delete();
 }
 
@@ -590,8 +673,8 @@ export async function abandonScreenshotUpload(
  * somebody wants a slot is exactly the moment a stale one is worth reclaiming, and it
  * avoids a background job whose failure nobody would notice.
  */
-async function sweepStalePending(uid: string, tradeId: string): Promise<void> {
-  const snapshot = await screenshotsCollection(uid, tradeId).get();
+async function sweepStalePending(scope: AttachmentScope): Promise<void> {
+  const snapshot = await attachmentsCollection(scope).get();
   const cutoff = Date.now() - PENDING_TTL_MS;
 
   const stale = snapshot.docs.filter((doc) => {
@@ -604,7 +687,7 @@ async function sweepStalePending(uid: string, tradeId: string): Promise<void> {
   await Promise.all(
     stale.map(async (doc) => {
       try {
-        await removeObjects([`${screenshotPrefix(uid, tradeId, doc.id)}/`]);
+        await removeObjects([`${attachmentPrefix(scope, doc.id)}/`]);
         await doc.ref.delete();
       } catch (error) {
         // Keep the record so the next upload can retry the exact cleanup.
@@ -627,19 +710,18 @@ async function sweepStalePending(uid: string, tradeId: string): Promise<void> {
  * image is still in the bucket. There is no trash and no recovery: this is the same
  * permanence the rest of the product's deletions have.
  */
-export async function deleteScreenshot(
-  uid: string,
-  tradeId: string,
+export async function deleteAttachment(
+  scope: AttachmentScope,
   screenshotId: string,
 ): Promise<void> {
   if (!isSafeId(screenshotId)) throw new MalformedScreenshotError("Unsafe identifier.");
-  await requireOwnedTrade(uid, tradeId);
+  await requireParent(scope);
 
-  const ref = screenshotsCollection(uid, tradeId).doc(screenshotId);
+  const ref = attachmentsCollection(scope).doc(screenshotId);
   const doc = await ref.get();
   if (!doc.exists) return;
 
-  const prefix = screenshotPrefix(uid, tradeId, screenshotId);
+  const prefix = attachmentPrefix(scope, screenshotId);
 
   try {
     // Takes the original, the preview, and anything derived later under the same prefix.
@@ -665,13 +747,12 @@ export async function deleteScreenshot(
  * trader from deleting their own trade. When the bytes survive, the prefix is returned
  * so the caller can say so plainly rather than pretend the cleanup finished.
  */
-export async function purgeTradeScreenshots(
-  uid: string,
-  tradeId: string,
+export async function purgeAttachments(
+  scope: AttachmentScope,
 ): Promise<{ removed: number; orphanedPrefix: string | null }> {
-  const collection = screenshotsCollection(uid, tradeId);
+  const collection = attachmentsCollection(scope);
   const snapshot = await collection.get();
-  const prefix = tradeScreenshotPrefix(uid, tradeId);
+  const prefix = parentPrefix(scope);
 
   let orphanedPrefix: string | null = null;
   try {
@@ -712,19 +793,18 @@ async function removeObjects(prefixes: readonly string[]): Promise<void> {
  * The path is never accepted from a caller: it is read from the screenshot record,
  * which was itself found beneath this uid.
  */
-export async function signScreenshot(
-  uid: string,
-  tradeId: string,
+export async function signAttachment(
+  scope: AttachmentScope,
   screenshotId: string,
   which: "original" | "preview",
 ): Promise<string | null> {
   if (!isSafeId(screenshotId)) throw new MalformedScreenshotError("Unsafe identifier.");
-  await requireOwnedTrade(uid, tradeId);
+  await requireParent(scope);
 
-  const doc = await screenshotsCollection(uid, tradeId).doc(screenshotId).get();
+  const doc = await attachmentsCollection(scope).doc(screenshotId).get();
   if (!doc.exists || !isReady(doc.data() ?? {})) return null;
 
-  const screenshot = toScreenshot(uid, doc.id, tradeId, doc.data() ?? {});
+  const screenshot = toScreenshot(scope, doc.id, doc.data() ?? {});
   const path = which === "preview" ? screenshot.previewPath : screenshot.storagePath;
   if (!path) return null;
 
@@ -746,7 +826,9 @@ async function signPath(path: string): Promise<string> {
  * original is signed when they open one.
  */
 export async function signPreviews(
-  screenshots: readonly TradeScreenshot[],
+  // Structural, not TradeScreenshot: every kind of attachment signs its previews the
+  // same way, and only these three fields are involved.
+  screenshots: readonly { id: string; previewPath: string | null; storagePath: string }[],
 ): Promise<Map<string, string>> {
   const signed = new Map<string, string>();
 
@@ -765,4 +847,63 @@ export async function signPreviews(
   );
 
   return signed;
+}
+
+/* ────────────────────────────────────────────────────── the Trade façade ───── */
+
+/**
+ * What Trades has always called.
+ *
+ * Every signature here is the one this module has exported since the screenshots phase,
+ * and every one is now a single line over the shared pipeline. Keeping them is not
+ * ceremony: it is what lets the existing suite prove, unchanged, that generalising the
+ * engine did not alter a single thing about how a trade's screenshots behave.
+ */
+export const listScreenshots = (uid: string, tradeId: string) =>
+  listAttachments(tradeScope(uid, tradeId));
+
+export const reserveScreenshotUpload = (uid: string, tradeId: string, input: ReserveInput) =>
+  reserveAttachmentUpload(tradeScope(uid, tradeId), input);
+
+export const finalizeScreenshotUpload = (uid: string, tradeId: string, screenshotId: string) =>
+  finalizeAttachmentUpload(tradeScope(uid, tradeId), screenshotId);
+
+export const abandonScreenshotUpload = (uid: string, tradeId: string, screenshotId: string) =>
+  abandonAttachmentUpload(tradeScope(uid, tradeId), screenshotId);
+
+export const deleteScreenshot = (uid: string, tradeId: string, screenshotId: string) =>
+  deleteAttachment(tradeScope(uid, tradeId), screenshotId);
+
+export const purgeTradeScreenshots = (uid: string, tradeId: string) =>
+  purgeAttachments(tradeScope(uid, tradeId));
+
+export const signScreenshot = (
+  uid: string,
+  tradeId: string,
+  screenshotId: string,
+  which: "original" | "preview",
+) => signAttachment(tradeScope(uid, tradeId), screenshotId, which);
+
+/**
+ * Replaces the calling domain's own fields on a finished image.
+ *
+ * The engine does not know what they mean and does not touch anything else: the bytes,
+ * the dimensions, the paths and the position are all left exactly as they were. This is
+ * how an example's classification or caption is edited without the image being involved.
+ */
+export async function updateAttachmentExtra(
+  scope: AttachmentScope,
+  imageId: string,
+  extra: Record<string, unknown>,
+): Promise<void> {
+  if (!isSafeId(imageId)) throw new MalformedScreenshotError("Unsafe identifier.");
+  await requireParent(scope);
+
+  const ref = attachmentsCollection(scope).doc(imageId);
+  const doc = await ref.get();
+  if (!doc.exists || !isReady(doc.data() ?? {})) {
+    throw new MalformedScreenshotError("Image not found.");
+  }
+
+  await ref.update({ extra });
 }

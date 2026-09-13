@@ -22,6 +22,7 @@ function harness() {
 
   class MalformedTradeError extends Error {}
   class TradeConflictError extends Error {}
+  class TradeSetupError extends Error {}
 
   const account = { id: "account-1", name: "Cash" };
   const modules: Record<string, unknown> = {
@@ -46,6 +47,7 @@ function harness() {
     "@/lib/firestore/trades": {
       MalformedTradeError,
       TradeConflictError,
+      TradeSetupError,
       getTradeForCreateRequest: async (uid: string, requestId: string) => {
         calls.prior.push([uid, requestId]);
         return priorTrade;

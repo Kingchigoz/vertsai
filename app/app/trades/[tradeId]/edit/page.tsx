@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { TradeForm } from "@/components/app/TradeForm";
+import { TradeForm, toTradeFormSetup } from "@/components/app/TradeForm";
 import { updateTradeAction } from "@/app/app/trades/actions";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
+import { listAssignableSetups } from "@/lib/firestore/setups";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
 import { accountDisplayName } from "@/lib/trading/accounts";
 import { tradeToEntryInput } from "@/lib/trading/trade-entry";
@@ -55,6 +56,8 @@ export default async function EditTradePage({
   if (!trade) notFound();
 
   const accounts = await listAccounts(user.uid);
+  // Every active setup, plus this trade's own even if it has since been archived.
+  const setups = await listAssignableSetups(user.uid, trade.setup?.setupId ?? null);
   const current = accounts.find((account) => account.id === trade.accountId);
 
   /*
@@ -106,6 +109,7 @@ export default async function EditTradePage({
       <TradeForm
         action={updateWithId}
         accounts={selectable}
+        setups={setups.map(toTradeFormSetup)}
         initial={initial}
         submitLabel="Save changes"
         mode="edit"

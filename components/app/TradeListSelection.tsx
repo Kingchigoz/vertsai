@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2, X } from "lucide-react";
 
-import { TradeTable } from "@/components/app/TradeTable";
+import { TradeTable, type TradeTableSetups } from "@/components/app/TradeTable";
 import type { TradingAccount } from "@/lib/trading/accounts";
 import type { Trade } from "@/lib/trading/trades";
 import {
@@ -41,10 +41,12 @@ import {
 export function TradeListSelection({
   trades,
   accounts,
+  setups,
   deleteTrades,
 }: {
   trades: Trade[];
   accounts: Map<string, TradingAccount>;
+  setups?: TradeTableSetups;
   deleteTrades: (
     tradeIds: string[],
   ) => Promise<{ deleted: string[]; failed: { id: string; message: string }[] }>;
@@ -196,6 +198,7 @@ export function TradeListSelection({
       <TradeTable
         trades={trades}
         accounts={accounts}
+        setups={setups}
         selection={{ selected, onToggle: toggle, onToggleAll: toggleAll }}
       />
     </>

@@ -3,14 +3,18 @@ import { randomUUID } from "node:crypto";
 
 import { getAdminDb } from "@/lib/firestore/admin";
 import { isMarket } from "@/lib/trading/markets";
+import { isExactInstant } from "@/lib/trading/executions";
 import {
   RULE_SECTIONS,
   emptyRules,
   isRuleId,
   isSetupDirection,
   isSetupStatus,
+  freezeSetup,
+  sameSetupDefinition,
   type Setup,
   type SetupDraft,
+  type SetupRevision,
   type SetupRule,
   type SetupRules,
   type SetupStatus,
@@ -46,6 +50,7 @@ import {
  */
 export class MalformedSetupError extends Error {}
 export class SetupConflictError extends Error {}
+export class SetupInUseError extends Error {}
 
 function setupsCollection(uid: string) {
   if (!isSafeId(uid)) throw new MalformedSetupError("Unsafe identifier.");
@@ -313,9 +318,9 @@ export async function setSetupStatus(
  * Deliberately not the ordinary way to retire one — archiving is. This exists for a
  * setup created by mistake, and the action layer is what insists on the confirmation.
  *
- * The examples beneath it are removed by the caller through the shared image pipeline,
- * for the same reason a trade's screenshots are: Firestore does not delete a document's
- * subcollections, and object storage cannot join this transaction.
+ * The examples and now-unneeded frozen revisions beneath it are removed by the caller.
+ * Firestore does not delete a document's subcollections, and object storage cannot join
+ * this transaction.
  */
 export async function deleteSetup(uid: string, setupId: string): Promise<void> {
   if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
@@ -324,6 +329,223 @@ export async function deleteSetup(uid: string, setupId: string): Promise<void> {
     const ref = setupsCollection(uid).doc(setupId);
     const doc = await transaction.get(ref);
     if (!doc.exists) return;
+
+    /*
+     * This read belongs in the same transaction as the delete. An action-layer count
+     * is useful copy for the confirmation screen, but it cannot close the gap in which
+     * a Trade associates this setup after the count and before the delete. Firestore's
+     * serializable transaction retry makes the empty result part of this commit's
+     * basis, so either the association wins and deletion is refused, or deletion wins
+     * and the association retries against a missing setup.
+     */
+    const usage = getAdminDb()
+      .collection("users")
+      .doc(uid)
+      .collection("trades")
+      .where("setup.setupId", "==", setupId)
+      .limit(1);
+    const usedBy = await transaction.get(usage);
+    if (!usedBy.empty) {
+      throw new SetupInUseError("This setup is still referenced by a Trade.");
+    }
+
     transaction.delete(ref);
   });
+}
+
+/**
+ * The setups a trade may be filed under.
+ *
+ * Every active one, plus whichever the trade already uses even if that has since been
+ * archived. Archiving says "I do not trade this now"; it does not say "this trade was
+ * never it", so an old trade keeps its entry and the edit form keeps showing it. No
+ * other archived setup is offered.
+ */
+export async function listAssignableSetups(
+  uid: string,
+  currentSetupId?: string | null,
+): Promise<Setup[]> {
+  const active = await listSetups(uid, { status: "active" });
+  if (!currentSetupId || active.some((setup) => setup.id === currentSetupId)) return active;
+
+  const current = await getSetup(uid, currentSetupId).catch(() => null);
+  return current ? [...active, current] : active;
+}
+
+/* ──────────────────────────────────────────────────────── frozen revisions ───── */
+
+/**
+ * users/{uid}/setups/{setupId}/revisions/{revision}
+ *
+ * The extension point Phase 3A left open, now used. A trade names {setupId, revision};
+ * this is where that revision's actual words are kept, so the pair still means something
+ * after the setup has been edited eight more times.
+ */
+function revisionsCollection(uid: string, setupId: string) {
+  if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
+  return setupsCollection(uid).doc(setupId).collection("revisions");
+}
+
+/** A revision number is a document id here, so it has to be one. */
+function revisionDocId(revision: number): string {
+  if (!Number.isSafeInteger(revision) || revision < 1) {
+    throw new MalformedSetupError("invalid or missing field: revision");
+  }
+  return String(revision);
+}
+
+/**
+ * Freezes a setup's current definition, inside the caller's transaction.
+ *
+ * Written by the thing that creates the association rather than by the setup editor,
+ * and only for a revision somebody actually traded. The caller first reads this exact
+ * revision path. If absent it is created; if present it is validated and left untouched,
+ * including capturedAt. This function therefore only handles the absent case.
+ *
+ * The caller must have read `setup` within this same transaction, or the revision frozen
+ * here may not be the revision the trade records.
+ */
+export function freezeSetupRevision(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  setup: Setup,
+  capturedAt: string,
+): SetupRevision {
+  const frozen = freezeSetup(setup, capturedAt);
+  const ref = revisionsCollection(uid, setup.id).doc(revisionDocId(setup.revision));
+
+  transaction.create(ref, {
+    setupId: frozen.setupId,
+    revision: frozen.revision,
+    name: frozen.name,
+    market: frozen.market,
+    direction: frozen.direction,
+    description: frozen.description,
+    rules: ruleFields(frozen.rules),
+    capturedAt: frozen.capturedAt,
+  });
+
+  return frozen;
+}
+
+/** Reads a setup as it stood, inside a transaction, so an association cannot race an edit. */
+export async function getSetupInTransaction(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  setupId: string,
+): Promise<Setup | null> {
+  if (!isSafeId(setupId)) return null;
+  const doc = await transaction.get(setupsCollection(uid).doc(setupId));
+  if (!doc.exists) return null;
+  return toSetup(doc.id, doc.data() ?? {});
+}
+
+/**
+ * Shared conflict fence with permanent deletion.
+ *
+ * A transaction query that currently returns no Trades is useful evidence, but a new
+ * association must also contend on the setup document itself. That makes the two legal
+ * outcomes explicit: either association commits and deletion retries into its usage
+ * refusal, or deletion commits and association retries against a missing setup.
+ */
+export function touchSetupForTrade(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  setupId: string,
+): void {
+  transaction.update(setupsCollection(uid).doc(setupId), {
+    tradeMutationToken: randomUUID(),
+  });
+}
+
+/** Reads and validates one frozen definition within the caller's transaction. */
+export async function getSetupRevisionInTransaction(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  setupId: string,
+  revision: number,
+): Promise<SetupRevision | null> {
+  if (!isSafeId(setupId)) return null;
+  if (!Number.isSafeInteger(revision) || revision < 1) return null;
+
+  const doc = await transaction.get(
+    revisionsCollection(uid, setupId).doc(revisionDocId(revision)),
+  );
+  if (!doc.exists) return null;
+  return toSetupRevision(setupId, revision, doc.data() ?? {});
+}
+
+/**
+ * The definition a trade was filed against.
+ *
+ * Null where no trade ever froze it — a setup that has only ever been edited has no
+ * revision documents at all, which is the point of freezing lazily.
+ */
+export async function getSetupRevision(
+  uid: string,
+  setupId: string,
+  revision: number,
+): Promise<SetupRevision | null> {
+  if (!isSafeId(setupId)) return null;
+  if (!Number.isSafeInteger(revision) || revision < 1) return null;
+
+  const doc = await revisionsCollection(uid, setupId).doc(String(revision)).get();
+  if (!doc.exists) return null;
+
+  return toSetupRevision(setupId, revision, doc.data() ?? {});
+}
+
+/** Removes lazy snapshots after the unreferenced parent setup has been deleted. */
+export async function purgeSetupRevisions(uid: string, setupId: string): Promise<void> {
+  if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
+  const parent = await setupsCollection(uid).doc(setupId).get();
+  if (parent.exists) {
+    throw new SetupInUseError("Delete the unreferenced setup before purging its revisions.");
+  }
+  await getAdminDb().recursiveDelete(revisionsCollection(uid, setupId));
+}
+
+/** Read back exactly as strictly as a setup is; a frozen record is still a stored one. */
+function toSetupRevision(
+  setupId: string,
+  revision: number,
+  data: FirebaseFirestore.DocumentData,
+): SetupRevision {
+  if (data.setupId !== setupId) bad("setupId");
+  if (typeof data.name !== "string" || data.name.trim() === "") bad("name");
+  if (!isMarket(data.market)) bad("market");
+  if (!isSetupDirection(data.direction)) bad("direction");
+  if (data.revision !== revision) {
+    bad("revision");
+  }
+  if (data.description !== null && typeof data.description !== "string") bad("description");
+  if (!isExactInstant(data.capturedAt)) bad("capturedAt");
+  if (typeof data.rules !== "object" || data.rules === null) bad("rules");
+  for (const section of RULE_SECTIONS) {
+    if (!Array.isArray((data.rules as Record<string, unknown>)[section])) {
+      bad(`rules.${section}`);
+    }
+  }
+
+  return {
+    setupId,
+    revision,
+    name: data.name,
+    market: data.market,
+    direction: data.direction,
+    description: data.description,
+    rules: toRules(data.rules),
+    capturedAt: data.capturedAt,
+  };
+}
+
+/** Refuses an existing snapshot whose definition disagrees with its parent revision. */
+export function assertSetupRevisionMatches(
+  setup: Setup,
+  snapshot: SetupRevision,
+): void {
+  const expected = freezeSetup(setup, snapshot.capturedAt);
+  if (!sameSetupDefinition(snapshot, expected)) {
+    throw new MalformedSetupError("Frozen setup revision does not match its setup revision.");
+  }
 }

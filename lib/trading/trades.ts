@@ -109,8 +109,35 @@ export interface Trade {
   importId: string | null;
   grouping: TradeGrouping;
 
+  /**
+   * Which playbook setup this trade was, and which definition of it.
+   *
+   * Resolved by the repository inside the write transaction and never by the builder:
+   * the revision is read from the trader's own setup document, so it cannot be asserted
+   * by a caller and cannot name a setup they do not own. Null is a real answer — not
+   * every trade has a playbook entry, and the historical ones mostly will not.
+   */
+  setup: TradeSetupLink | null;
+
   createdAt: string;
   updatedAt: string;
+}
+
+/**
+ * A trade's link to the playbook.
+ *
+ * Three fields and no copied prose. The name is not here on purpose: it is a label the
+ * trader will reword, and a stale copy of it in ten thousand trade documents is worse
+ * than a join against the handful of setups they own. What is here is the pair that
+ * cannot be recovered later — which setup, and which of its revisions was in force —
+ * plus when that was decided. The revision's actual content lives in the frozen
+ * SetupRevision beneath the setup.
+ */
+export interface TradeSetupLink {
+  setupId: string;
+  /** The setup's revision at the moment this association was made. */
+  revision: number;
+  associatedAt: string;
 }
 
 /* ──────────────────────────────────────────────────────────── creation ───── */
@@ -124,6 +151,12 @@ export interface Trade {
  */
 export interface TradeInput {
   accountId: string;
+  /**
+   * A setup of the trader's own, or null/undefined for none. Only the id: the revision
+   * is resolved server-side, because a client that could name one could backdate a
+   * trade to a definition that never applied to it.
+   */
+  setupId?: string | null;
   market: Market;
   symbol: string;
   instrument: Instrument;
@@ -151,7 +184,13 @@ export type TradeBuildFailure =
   | { reason: "derivation"; failure: DerivationFailure };
 
 export type TradeBuildResult =
-  | { ok: true; trade: Omit<Trade, "id"> }
+  /*
+   * Without the setup link, which is not this function's to decide: resolving it means
+   * reading the trader's setup document, and everything here is pure arithmetic over
+   * what it was handed. Leaving the field out rather than defaulting it to null is what
+   * makes the repository's omission a compile error instead of a silently unfiled trade.
+   */
+  | { ok: true; trade: Omit<Trade, "id" | "setup"> }
   | ({ ok: false } & TradeBuildFailure);
 
 const SYMBOL = /^[A-Za-z0-9._/-]{1,32}$/;

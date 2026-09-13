@@ -3,6 +3,16 @@ import { randomUUID } from "node:crypto";
 
 import { getAdminDb } from "@/lib/firestore/admin";
 import { getAccount } from "@/lib/firestore/accounts";
+import {
+  MalformedSetupError,
+  assertSetupRevisionMatches,
+  freezeSetupRevision,
+  getSetupInTransaction,
+  getSetupRevisionInTransaction,
+  isSafeId as isSafeSetupId,
+  touchSetupForTrade,
+} from "@/lib/firestore/setups";
+import { setupSuitsTrade, type Setup, type SetupRevision } from "@/lib/trading/playbook";
 import { isCurrency } from "@/lib/trading/money";
 import { MARKET_SPECS, MARKETS, isMarket, type Market } from "@/lib/trading/markets";
 import { compareDecimal, parseDecimal } from "@/lib/trading/decimal";
@@ -15,6 +25,7 @@ import {
   describeTradeFailure,
   type Trade,
   type TradeInput,
+  type TradeSetupLink,
   type TradeGrouping,
   type TradeJournal,
   type TradeSource,
@@ -272,6 +283,7 @@ function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
 
     source: reqEnum(data.source, SOURCES, "source") as TradeSource,
     importId: typeof data.importId === "string" ? data.importId : null,
+    setup: toSetupLink(data.setup),
     grouping: {
       strategy: reqEnum(
         (grouping as Record<string, unknown>).strategy,
@@ -286,10 +298,34 @@ function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
   };
 
   if (!/^[A-Z0-9._/-]{1,32}$/.test(trade.symbol)) bad("symbol");
+  if (trade.setup && !isSafeSetupId(trade.setup.setupId)) bad("setup.setupId");
   if (trade.revision < 1) bad("revision");
   if (trade.grouping.version < 1) bad("grouping.version");
   reconcileDerivedFields(trade);
   return trade;
+}
+
+/**
+ * A stored setup link, or none.
+ *
+ * Absent is the normal reading for every trade written before the playbook existed, so
+ * it is not a malformation. Present but incomplete is: a link naming a setup without the
+ * revision it was taken at is precisely the inconsistent state this relationship must
+ * never be in, and silently reading it as "no setup" would hide that it happened.
+ */
+function toSetupLink(value: unknown): TradeSetupLink | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "object") bad("setup");
+
+  const link = value as Record<string, unknown>;
+  const revision = reqInt(link.revision, "setup.revision");
+  if (revision < 1) bad("setup.revision");
+
+  return {
+    setupId: reqText(link.setupId, "setup.setupId"),
+    revision,
+    associatedAt: reqInstant(link.associatedAt, "setup.associatedAt"),
+  };
 }
 
 async function validateAgainstOwnedAccount(
@@ -321,13 +357,154 @@ async function validateAgainstOwnedAccount(
   if (trade.tradingDay !== tradingDay) bad("tradingDay");
 }
 
-async function buildOwnedTrade(uid: string, input: TradeInput, transaction: FirebaseFirestore.Transaction): Promise<Omit<Trade, "id">> {
+async function buildOwnedTrade(uid: string, input: TradeInput, transaction: FirebaseFirestore.Transaction): Promise<Omit<Trade, "id" | "setup">> {
   const account = await getAccount(uid, input.accountId, transaction);
   if (!account) throw new Error("The account is missing or invalid; trade was not saved.");
   if (account.status !== "active") throw new Error("Account is archived; trade was not saved.");
   const result = buildTrade(input, account);
   if (!result.ok) throw new Error(describeTradeFailure(result));
   return result.trade;
+}
+
+/**
+ * Refused because of the setup, not because of the trade.
+ *
+ * Separate from MalformedTradeError so the action layer can put it on the Setup field
+ * rather than reporting a sound trade as a corrupt record.
+ */
+export class TradeSetupError extends Error {}
+
+/**
+ * The setup half of a trade write, in two halves of its own.
+ *
+ * Firestore requires every read in a transaction to precede every write, and freezing a
+ * revision is a write. So resolving a link is split: this reads, commitSetupLink writes.
+ * Callers do all of their reading — this one and the account — before either writes.
+ *
+ * ─── What "keep" is for ────────────────────────────────────────────────────────────
+ *
+ * An edit that does not change the setup must not change the revision it recorded. A
+ * trade taken in January against revision 3 stays against revision 3 when its fees are
+ * corrected in March, or the playbook would appear to have been rewritten backwards —
+ * which is the single thing this whole relationship exists to prevent.
+ */
+type SetupResolution =
+  | { kind: "none" }
+  | { kind: "keep"; link: TradeSetupLink }
+  | { kind: "fresh"; setup: Setup; revisionExists: boolean };
+
+async function readSetupForLink(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  requested: string | null | undefined,
+  existing: TradeSetupLink | null,
+  trade: Pick<Trade, "market" | "direction">,
+): Promise<SetupResolution> {
+  const wanted = typeof requested === "string" && requested !== "" ? requested : null;
+  if (wanted === null) return { kind: "none" };
+
+  if (!isSafeSetupId(wanted)) throw new TradeSetupError("That setup could not be found.");
+
+  /*
+   * Read beneath this uid. A setup id belonging to somebody else is not rejected by a
+   * check that could be forgotten — it is simply not at this path, so it does not exist.
+   */
+  let setup: Setup | null;
+  try {
+    setup = await getSetupInTransaction(transaction, uid, wanted);
+  } catch (error) {
+    if (error instanceof MalformedSetupError) {
+      throw new TradeSetupError("That setup's record is unreadable, so it was not used.");
+    }
+    throw error;
+  }
+  if (!setup) throw new TradeSetupError("That setup could not be found.");
+
+  if (existing && existing.setupId === wanted) {
+    let revision: SetupRevision | null;
+    try {
+      revision = await getSetupRevisionInTransaction(
+        transaction,
+        uid,
+        existing.setupId,
+        existing.revision,
+      );
+    } catch (error) {
+      if (error instanceof MalformedSetupError) {
+        throw new TradeSetupError(
+          "That setup's historical revision is unreadable, so the trade was not changed.",
+        );
+      }
+      throw error;
+    }
+    if (!revision) {
+      throw new TradeSetupError(
+        "That setup's historical revision is missing, so the trade was not changed.",
+      );
+    }
+    if (!setupSuitsTrade(revision, trade)) {
+      throw new TradeSetupError(
+        "That setup does not match this trade's market and direction. Choose another setup or no setup.",
+      );
+    }
+    return { kind: "keep", link: existing };
+  }
+
+  /*
+   * A new association has to be to a setup the trader still trades. An existing one is
+   * kept above regardless of status, so archiving never rewrites history — it only stops
+   * the setup being chosen again.
+   */
+  if (setup.status !== "active") {
+    throw new TradeSetupError("That setup is archived, so it cannot be assigned to a trade.");
+  }
+
+  if (!setupSuitsTrade(setup, trade)) {
+    throw new TradeSetupError(
+      "That setup does not match this trade's market and direction. Choose another setup or no setup.",
+    );
+  }
+
+  let revision: SetupRevision | null;
+  try {
+    revision = await getSetupRevisionInTransaction(
+      transaction,
+      uid,
+      setup.id,
+      setup.revision,
+    );
+    if (revision) assertSetupRevisionMatches(setup, revision);
+  } catch (error) {
+    if (error instanceof MalformedSetupError) {
+      throw new TradeSetupError(
+        "That setup's historical revision is unreadable, so it was not used.",
+      );
+    }
+    throw error;
+  }
+
+  return { kind: "fresh", setup, revisionExists: revision !== null };
+}
+
+/** The write half. Freezes the definition beside the link that names it, atomically. */
+function commitSetupLink(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  resolved: SetupResolution,
+  now: string,
+): TradeSetupLink | null {
+  if (resolved.kind === "none") return null;
+  if (resolved.kind === "keep") return resolved.link;
+
+  if (!resolved.revisionExists) {
+    freezeSetupRevision(transaction, uid, resolved.setup, now);
+  }
+  touchSetupForTrade(transaction, uid, resolved.setup.id);
+  return {
+    setupId: resolved.setup.id,
+    revision: resolved.setup.revision,
+    associatedAt: now,
+  };
 }
 
 export async function createTrade(
@@ -354,8 +531,22 @@ export async function createTrade(
       }
     }
 
+    /*
+     * Both reads before either write, which is what Firestore requires and what keeps
+     * the trade and its frozen revision in one commit: there is no ordering here that
+     * lands a trade naming a revision whose definition was not written beside it.
+     */
     const trade = await buildOwnedTrade(uid, input, transaction);
-    transaction.create(ref, trade);
+    const resolvedSetup = await readSetupForLink(
+      transaction,
+      uid,
+      input.setupId,
+      null,
+      trade,
+    );
+
+    const setup = commitSetupLink(transaction, uid, resolvedSetup, trade.createdAt);
+    transaction.create(ref, { ...trade, setup });
     touchTradeAccount(transaction, uid, input.accountId);
   });
   return ref.id;
@@ -594,8 +785,17 @@ export async function updateTrade(
     if (!Number.isSafeInteger(existing.revision + 1)) throw new TradeConflictError("Trade revision exhausted.");
     await validateAgainstOwnedAccount(uid, existing, undefined, transaction);
     const rebuilt = await buildOwnedTrade(uid, input, transaction);
+    const resolvedSetup = await readSetupForLink(
+      transaction,
+      uid,
+      input.setupId,
+      existing.setup,
+      rebuilt,
+    );
+
     transaction.set(ref, {
       ...rebuilt,
+      setup: commitSetupLink(transaction, uid, resolvedSetup, rebuilt.updatedAt),
       createdAt: existing.createdAt,
       revision: existing.revision + 1,
     });
@@ -615,6 +815,45 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
     transaction.delete(ref);
     touchTradeAccount(transaction, uid, existing.accountId);
   });
+}
+
+/* ──────────────────────────────────────────────────────── playbook usage ───── */
+
+/**
+ * How many trades are filed under one setup.
+ *
+ * A count aggregation, for the same reason the account one is: the answer is a number,
+ * and permanent deletion must not read a trader's whole history to refuse itself.
+ */
+export async function countTradesForSetup(uid: string, setupId: string): Promise<number> {
+  if (!isSafeSetupId(setupId)) return 0;
+  const snapshot = await tradesCollection(uid).where("setup.setupId", "==", setupId).count().get();
+  return snapshot.data().count;
+}
+
+/**
+ * The trades filed under one setup, newest trading day first.
+ *
+ * Capped, and honestly so: this answers "which trades did I call this setup", not "how
+ * many" and not "how did they do". Anything that needs a total uses the count above, and
+ * anything that needs the whole history will need a cursor, which nothing does yet.
+ *
+ * Needs the (setup.setupId, tradingDay desc) composite index in firestore.indexes.json.
+ */
+export async function listTradesForSetup(
+  uid: string,
+  setupId: string,
+  limit = 20,
+): Promise<Trade[]> {
+  if (!isSafeSetupId(setupId)) return [];
+
+  const snapshot = await tradesCollection(uid)
+    .where("setup.setupId", "==", setupId)
+    .orderBy("tradingDay", "desc")
+    .limit(limit)
+    .get();
+
+  return hydrate(uid, snapshot.docs);
 }
 
 /* ─────────────────────────────────────────────────────── account usage ───── */

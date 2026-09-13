@@ -3,12 +3,13 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { Wallet } from "lucide-react";
 
-import { TradeForm } from "@/components/app/TradeForm";
+import { TradeForm, toTradeFormSetup } from "@/components/app/TradeForm";
 import { createTradeAction } from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
+import { listAssignableSetups } from "@/lib/firestore/setups";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { emptyTradeEntry } from "@/lib/trading/trade-entry";
 import type { Market } from "@/lib/trading/markets";
@@ -106,6 +107,9 @@ export default async function NewTradePage({
   const preselected = accounts.find((account) => account.id === requested) ?? accounts[0];
   const market: Market | "" = preselected.markets[0] ?? "";
 
+  // Active setups only: a new trade is filed under something the trader still trades.
+  const setups = await listAssignableSetups(user.uid);
+
   const initial = emptyTradeEntry(
     preselected.id,
     (market || "stocks") as Market,
@@ -136,6 +140,7 @@ export default async function NewTradePage({
       <TradeForm
         action={createTradeAction}
         accounts={accounts}
+        setups={setups.map(toTradeFormSetup)}
         initial={{ ...initial, market: market || "" }}
         submitLabel="Save trade"
         mode="create"

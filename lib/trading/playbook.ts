@@ -151,6 +151,107 @@ export interface Setup {
   archivedAt: string | null;
 }
 
+/**
+ * A setup's definition, frozen at the moment a trade was filed under it.
+ *
+ * ─── Why a copy exists at all ──────────────────────────────────────────────────────
+ *
+ * `revision` on the setup is an optimistic-concurrency token: it says *that* the
+ * definition changed, never *what* it said. updateSetup overwrites `rules` in place, so
+ * a trade holding {setupId, revision: 3} names a definition that no longer exists
+ * anywhere once the setup reaches revision 4 — and the one question this whole
+ * relationship exists to answer is "what was I supposed to do, at the time".
+ *
+ * So the definition is frozen once, under the setup, the first time a trade is filed
+ * against that revision. Not on every setup edit: a revision nobody traded is a draft
+ * nobody needs to reconstruct. Not on the trade: a trade document would then carry a
+ * copy of up to two hundred and forty rules into every list query that reads it.
+ *
+ * A revision's definition is identical for every Trade that uses it — the revision
+ * moves on every definition edit. The first association creates the snapshot and its
+ * capturedAt; later associations validate and reuse that record without rewriting it.
+ */
+export interface SetupRevision {
+  setupId: string;
+  revision: number;
+
+  name: string;
+  market: Market;
+  direction: SetupDirection;
+  description: string | null;
+  rules: SetupRules;
+
+  /** When this definition was first frozen. Not when the setup was edited. */
+  capturedAt: string;
+}
+
+/** The frozen form of a setup as it stands. Pure; the repository does the writing. */
+export function freezeSetup(setup: Setup, capturedAt: string): SetupRevision {
+  return {
+    setupId: setup.id,
+    revision: setup.revision,
+    name: setup.name,
+    market: setup.market,
+    direction: setup.direction,
+    description: setup.description,
+    rules: Object.fromEntries(
+      RULE_SECTIONS.map((section) => [
+        section,
+        setup.rules[section].map((rule) => ({ ...rule })),
+      ]),
+    ) as SetupRules,
+    capturedAt,
+  };
+}
+
+/** Whether two records describe the same revision, excluding capture metadata. */
+export function sameSetupDefinition(
+  left: Pick<SetupRevision, "setupId" | "revision" | "name" | "market" | "direction" | "description" | "rules">,
+  right: Pick<SetupRevision, "setupId" | "revision" | "name" | "market" | "direction" | "description" | "rules">,
+): boolean {
+  if (
+    left.setupId !== right.setupId ||
+    left.revision !== right.revision ||
+    left.name !== right.name ||
+    left.market !== right.market ||
+    left.direction !== right.direction ||
+    left.description !== right.description
+  ) {
+    return false;
+  }
+
+  return RULE_SECTIONS.every((section) => {
+    const a = left.rules[section];
+    const b = right.rules[section];
+    return a.length === b.length && a.every((rule, index) => {
+      const candidate = b[index];
+      return candidate?.id === rule.id && candidate.text === rule.text;
+    });
+  });
+}
+
+/**
+ * Whether a setup can hold a trade that went this way.
+ *
+ * Shared by the picker and repository. The picker keeps incompatible choices out of
+ * the ordinary path; the repository repeats the check because a submitted setup id is
+ * untrusted. A setup marked Both is compatible with either trade direction.
+ */
+export function setupSuitsTrade(
+  setup: Pick<Setup, "market" | "direction">,
+  context: { market?: string; direction?: string },
+): boolean {
+  if (context.market && context.market !== setup.market) return false;
+  if (
+    context.direction &&
+    setup.direction !== "both" &&
+    context.direction !== setup.direction
+  ) {
+    return false;
+  }
+  return true;
+}
+
 /* ─────────────────────────────────────────────────────────────── limits ───── */
 
 export const MAX_SETUP_NAME = 80;

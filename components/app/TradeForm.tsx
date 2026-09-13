@@ -27,6 +27,13 @@ import {
 import { MARKETS, MARKET_SPECS, isMarket, type Market } from "@/lib/trading/markets";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 import {
+  describeSetup,
+  setupSuitsTrade,
+  type Setup,
+  type SetupDirection,
+  type SetupStatus,
+} from "@/lib/trading/playbook";
+import {
   EMPTY_FILL,
   EMPTY_TRADE_FORM_STATE,
   INSTRUMENT_FIELDS,
@@ -112,10 +119,44 @@ function Select({
   );
 }
 
+/**
+ * A setup, as the picker needs it. Not the whole Setup: the rules are not a dropdown's
+ * business, and shipping two hundred of them to the browser to render one line would be.
+ */
+export interface TradeFormSetup {
+  id: string;
+  name: string;
+  market: Market;
+  direction: SetupDirection;
+  status: SetupStatus;
+}
+
+/**
+ * Five fields of a setup, and deliberately not the sixth.
+ *
+ * Called on the server, so the rules stay there. A playbook of thirty setups at forty
+ * rules a section is most of a megabyte, and a dropdown needs none of it.
+ */
+export function toTradeFormSetup(setup: Setup): TradeFormSetup {
+  return {
+    id: setup.id,
+    name: setup.name,
+    market: setup.market,
+    direction: setup.direction,
+    status: setup.status,
+  };
+}
+
 interface TradeFormProps {
   action: (state: TradeFormState, formData: FormData) => Promise<TradeFormState>;
   /** Every account this trade may be filed under. Resolved server-side, under the uid. */
   accounts: TradingAccount[];
+  /**
+   * The trader's own active setups, plus whichever one this trade already uses even if
+   * it has since been archived. Resolved server-side, under the uid — the browser is
+   * never the authority on which setups exist.
+   */
+  setups: TradeFormSetup[];
   initial: TradeEntryInput;
   submitLabel: string;
   mode: "create" | "edit";
@@ -258,6 +299,7 @@ function adoptAccount(
 }
 
 function TradeFormBody({
+  setups,
   action,
   accounts,
   initial,
@@ -274,6 +316,7 @@ function TradeFormBody({
   const [state, formAction, pending] = useActionState(action, EMPTY_TRADE_FORM_STATE);
 
   const [accountId, setAccountId] = useState(initial.accountId);
+  const [setupId, setSetupId] = useState(initial.setupId);
   const [market, setMarket] = useState(initial.market);
   const [entryMode, setEntryMode] = useState(initial.mode);
   const [stillOpen, setStillOpen] = useState(initial.stillOpen);
@@ -357,9 +400,48 @@ function TradeFormBody({
 
   const error = (key: string) => state.errors[key];
 
+  /*
+   * Only active setups compatible with this trade are offered for a new association.
+   * Advanced entry derives its direction from the first fill, just as the domain engine
+   * does; using the simple-entry direction toggle there would filter on a hidden stale
+   * value. The current selection remains visible if a later form edit makes it
+   * incompatible, so the form never silently assigns or unassigns financial history.
+   */
+  const setupGroups = useMemo(() => {
+    const active = setups.filter((setup) => setup.status === "active");
+    const firstFill = fills.find((fill) => fill.side === "buy" || fill.side === "sell");
+    const tradeDirection = entryMode === "fills"
+      ? firstFill?.side === "buy"
+        ? "long"
+        : firstFill?.side === "sell"
+          ? "short"
+          : undefined
+      : direction;
+    const context = { market, direction: tradeDirection };
+    const assignable = active.filter((setup) => setupSuitsTrade(setup, context));
+
+    return {
+      assignable,
+      /*
+       * Archived or no longer compatible, and only ever the selection already in this
+       * form. It stays visible so saving cannot quietly unfile it. The repository makes
+       * the final compatibility decision against the derived Trade.
+       */
+      retained:
+        setups.find(
+          (setup) =>
+            setup.id === setupId &&
+            (setup.status === "archived" || !assignable.some((item) => item.id === setup.id)),
+        ) ?? null,
+      /* A draft or a stale form naming a setup that is gone. Shown rather than dropped. */
+      missing: setupId !== "" && !setups.some((setup) => setup.id === setupId),
+    };
+  }, [direction, entryMode, fills, market, setupId, setups]);
+
   const currentDraft = useMemo<TradeEntryInput>(
     () => ({
       accountId,
+      setupId,
       market,
       symbol,
       direction,
@@ -373,6 +455,7 @@ function TradeFormBody({
     }),
     [
       accountId,
+      setupId,
       direction,
       entryMode,
       fees,
@@ -643,6 +726,61 @@ function TradeFormBody({
             ask you to confirm either.
           </p>
         ) : null}
+
+        {/*
+          * Which playbook entry this was.
+          *
+          * Optional, and visibly so. Most of a trader's history predates their playbook,
+          * and a required field here would either be lied to or would stop the trade being
+          * recorded at all — and an unrecorded trade is worth less than an unclassified one.
+          */}
+        <div className="mt-6">
+          <Field
+            id="setupId"
+            label="Setup"
+            error={error("setupId")}
+            hint={
+              setups.length === 0
+                ? "Nothing in your playbook yet. A trade does not need one."
+                : "Which playbook setup this was. Leave it as No setup if it was not one."
+            }
+          >
+            <Select
+              id="setupId"
+              name="setupId"
+              value={setupId}
+              onChange={setSetupId}
+              invalid={!!error("setupId")}
+              aria-invalid={error("setupId") ? true : undefined}
+              className="w-full"
+            >
+              <option value="">No setup</option>
+
+              {setupGroups.missing ? (
+                <option value={setupId}>Setup no longer available</option>
+              ) : null}
+
+              {setupGroups.retained ? (
+                <option value={setupGroups.retained.id}>
+                  {setupGroups.retained.name} — {describeSetup(setupGroups.retained)} —{" "}
+                  {setupGroups.retained.status === "archived"
+                    ? "Archived"
+                    : "Does not match this trade"}
+                </option>
+              ) : null}
+
+              {setupGroups.assignable.length > 0 ? (
+                <optgroup label="Fits this trade">
+                  {setupGroups.assignable.map((setup) => (
+                    <option key={setup.id} value={setup.id}>
+                      {setup.name} — {describeSetup(setup)}
+                    </option>
+                  ))}
+                </optgroup>
+              ) : null}
+            </Select>
+          </Field>
+        </div>
       </fieldset>
 
       {/* ── how it went ── */}

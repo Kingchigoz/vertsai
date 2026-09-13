@@ -8,6 +8,7 @@ import { getAccount } from "@/lib/firestore/accounts";
 import {
   MalformedTradeError,
   TradeConflictError,
+  TradeSetupError,
   createTrade,
   deleteTrade,
   getTrade,
@@ -113,6 +114,8 @@ function readTradeForm(formData: FormData): TradeEntryInput {
 
   return {
     accountId: text(formData, "accountId"),
+    // Untrusted, like everything else here. Resolved beneath the uid in the transaction.
+    setupId: text(formData, "setupId"),
     market,
     symbol: text(formData, "symbol"),
     direction: text(formData, "direction"),
@@ -149,6 +152,18 @@ const NO_ACCOUNT: TradeFormState = {
  * corruption, not a typo, so it is logged with its field name and reported as exactly
  * that rather than blamed on the form.
  */
+/**
+ * A refusal that belongs on the Setup field rather than on the trade as a whole.
+ *
+ * An unknown, archived, or someone else's setup is a correctable choice, not a broken
+ * trade — so it is reported where the choice was made, with everything the trader typed
+ * still in front of them.
+ */
+function setupRefusal(error: unknown): TradeFormState | null {
+  if (!(error instanceof TradeSetupError)) return null;
+  return { errors: { setupId: error.message }, message: error.message };
+}
+
 function describeSaveFailure(error: unknown): string {
   if (error instanceof MalformedTradeError) {
     console.error(`[trades] ${error.message}`);
@@ -186,6 +201,7 @@ export async function createTradeAction(
   if (prior) {
     revalidatePath("/app/trades");
     revalidatePath(`/app/accounts/${prior.accountId}`);
+    if (prior.setup) revalidatePath(`/app/playbook/${prior.setup.setupId}`);
     redirect(`/app/trades/${prior.id}?saved=1&attempt=${requestId}`);
   }
 
@@ -207,11 +223,12 @@ export async function createTradeAction(
   try {
     tradeId = await createTrade(uid, result.input, requestId);
   } catch (error) {
-    return { errors: {}, message: describeSaveFailure(error) };
+    return setupRefusal(error) ?? { errors: {}, message: describeSaveFailure(error) };
   }
 
   revalidatePath("/app/trades");
   revalidatePath(`/app/accounts/${account.id}`);
+  if (result.input.setupId) revalidatePath(`/app/playbook/${result.input.setupId}`);
 
   redirect(
     `/app/trades/${tradeId}?saved=1&attempt=${requestId}${result.notices.length > 0 ? "&dst=1" : ""}`,
@@ -292,13 +309,18 @@ export async function updateTradeAction(
     if (error instanceof TradeConflictError) {
       return { errors: {}, message: error.message, conflict: true };
     }
-    return { errors: {}, message: describeSaveFailure(error) };
+    return setupRefusal(error) ?? { errors: {}, message: describeSaveFailure(error) };
   }
 
   revalidatePath("/app/trades");
   revalidatePath(`/app/trades/${tradeId}`);
   revalidatePath(`/app/accounts/${account.id}`);
   if (moving) revalidatePath(`/app/accounts/${existing.accountId}`);
+  for (const setupId of new Set(
+    [existing.setup?.setupId, input.setupId].filter((value): value is string => !!value),
+  )) {
+    revalidatePath(`/app/playbook/${setupId}`);
+  }
 
   redirect(`/app/trades/${tradeId}?saved=1${result.notices.length > 0 ? "&dst=1" : ""}`);
 }
@@ -336,7 +358,10 @@ export async function updateTradeAction(
 async function removeOwnedTrade(
   uid: string,
   tradeId: string,
-): Promise<{ ok: true; accountId: string; symbol: string } | { ok: false; message: string }> {
+): Promise<
+  | { ok: true; accountId: string; symbol: string; setupId: string | null }
+  | { ok: false; message: string }
+> {
   if (!isSafeTradeId(tradeId)) return { ok: false, message: "That trade no longer exists." };
 
   const existing = await getTrade(uid, tradeId).catch((error) => {
@@ -366,7 +391,12 @@ async function removeOwnedTrade(
     );
   }
 
-  return { ok: true, accountId: existing.accountId, symbol: existing.symbol };
+  return {
+    ok: true,
+    accountId: existing.accountId,
+    symbol: existing.symbol,
+    setupId: existing.setup?.setupId ?? null,
+  };
 }
 
 /** Server-generated ids only; nothing shaped otherwise is looked up at all. */
@@ -391,6 +421,7 @@ export async function deleteTradeAction(
 
   revalidatePath("/app/trades");
   revalidatePath(`/app/accounts/${result.accountId}`);
+  if (result.setupId) revalidatePath(`/app/playbook/${result.setupId}`);
 
   redirect("/app/trades?deleted=1");
 }
@@ -433,12 +464,14 @@ export async function deleteTradesAction(tradeIds: string[]): Promise<BulkDelete
   const deleted: string[] = [];
   const failed: { id: string; message: string }[] = [];
   const accounts = new Set<string>();
+  const setups = new Set<string>();
 
   for (const id of ids) {
     const result = await removeOwnedTrade(uid, id);
     if (result.ok) {
       deleted.push(id);
       accounts.add(result.accountId);
+      if (result.setupId) setups.add(result.setupId);
     } else {
       failed.push({ id, message: result.message });
     }
@@ -447,6 +480,7 @@ export async function deleteTradesAction(tradeIds: string[]): Promise<BulkDelete
   if (deleted.length > 0) {
     revalidatePath("/app/trades");
     for (const accountId of accounts) revalidatePath(`/app/accounts/${accountId}`);
+    for (const setupId of setups) revalidatePath(`/app/playbook/${setupId}`);
   }
 
   return { deleted, failed };
@@ -497,6 +531,11 @@ export async function updateTradeNoteAction(
    */
   const input: TradeInput = {
     accountId: existing.accountId,
+    // Carried, not re-chosen. updateTrade rebuilds the whole document from this input,
+    // so omitting it would unfile the trade from its setup for the sake of a note — and
+    // naming the same setup again resolves to "unchanged", which keeps the revision the
+    // trade was actually taken against.
+    setupId: existing.setup?.setupId ?? null,
     market: existing.market,
     symbol: existing.symbol,
     instrument: existing.instrument,

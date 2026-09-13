@@ -135,6 +135,49 @@ describe("recovering an interrupted Add Trade submission", () => {
   });
 });
 
+/*
+ * The setup came later than drafts did, which is the whole reason it is treated more
+ * gently than the fields that were always there.
+ */
+describe("the setup a half-written trade had chosen", () => {
+  it("comes back with the rest of the draft", () => {
+    const storage = fakeStorage();
+    const written = { ...draft(), setupId: "setup-abc" };
+
+    saveTradeDraft(written, storage);
+    assert.deepEqual(takeTradeDraft(storage), written);
+  });
+
+  it("survives an interrupted submission the same way", () => {
+    const storage = fakeStorage();
+    const attempt = "6f1b9a02-0c3e-4d5a-9b7e-2a1f8c4d6e50";
+    const written = { ...draft(), setupId: "setup-abc" };
+
+    saveTradeSubmissionDraft(attempt, written, storage);
+    assert.equal(readActiveTradeSubmissionRequestId(storage), attempt);
+    assert.deepEqual(parseTradeDraft(readTradeSubmissionDraftRaw(attempt, storage)), written);
+
+    clearTradeSubmissionDraft(attempt, storage);
+    assert.equal(readTradeSubmissionDraftRaw(attempt, storage), null);
+    assert.equal(readActiveTradeSubmissionRequestId(storage), null);
+  });
+
+  it("reads a draft written before setups existed as having chosen none", () => {
+    const older: Record<string, unknown> = { ...draft() };
+    delete older.setupId;
+    const restored = parseTradeDraft(JSON.stringify(older));
+
+    assert.ok(restored, "a draft from an older bundle is somebody's unfinished trade");
+    assert.equal(restored.setupId, "");
+    assert.equal(restored.symbol, "NVDA", "and the rest of it is untouched");
+  });
+
+  it("still refuses a setupId that is not a string", () => {
+    const raw = JSON.stringify({ ...draft(), setupId: 7 });
+    assert.equal(parseTradeDraft(raw), null);
+  });
+});
+
 describe("what it refuses to trust", () => {
   it("returns nothing when there is nothing", () => {
     assert.equal(takeTradeDraft(fakeStorage()), null);

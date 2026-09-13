@@ -55,6 +55,12 @@ export interface TradeEntryInput {
   symbol: string;
   direction: string;
   mode: EntryMode;
+  /**
+   * A playbook setup id, or "" for none. Held as the raw submitted string like every
+   * other field here: whether it names a setup this trader owns, and which revision of
+   * it was in force, is resolved inside the write transaction and nowhere else.
+   */
+  setupId: string;
 
   /* Simple entry. */
   entryDate: string;
@@ -422,6 +428,12 @@ export function buildTradeEntry(
 
   const input: TradeInput = {
     accountId: account.id,
+    /*
+     * Passed through unvalidated on purpose. The repository resolves it beneath the
+     * authenticated uid, so a setup belonging to somebody else is not at that path and
+     * simply does not exist — a check here would be a second, weaker copy of that.
+     */
+    setupId: raw.setupId.trim() === "" ? null : raw.setupId.trim(),
     market,
     symbol,
     instrument: buildInstrument(market, raw.instrument, account.currency),
@@ -677,6 +689,7 @@ export function tradeToEntryInput(
     executions: readonly Execution[];
     otherFeesMinor: number;
     journal: { notes: string | null };
+    setup?: { setupId: string } | null;
   },
   timezone: string,
   currency: string,
@@ -706,6 +719,9 @@ export function tradeToEntryInput(
 
   return {
     accountId: trade.accountId,
+    // Whatever it is filed under now, archived or not. Editing a trade must not quietly
+    // unfile it, and the picker is what decides whether it may be chosen again.
+    setupId: trade.setup?.setupId ?? "",
     market: trade.market,
     symbol: trade.symbol,
     direction: trade.direction === "short" ? "short" : "long",
@@ -746,6 +762,7 @@ export function emptyTradeEntry(
 ): TradeEntryInput {
   return {
     accountId,
+    setupId: "",
     market,
     symbol: "",
     direction: "long",

@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { Archive, ArchiveRestore, Images } from "lucide-react";
+import { Archive, ArchiveRestore, Images, LineChart } from "lucide-react";
 
 import { DashPanel } from "@/components/app/DashPanel";
+import { TradeTable } from "@/components/app/TradeTable";
 import { DeleteSetupForm } from "@/components/app/DeleteSetupForm";
 import { SetupExamples } from "@/components/app/SetupExamples";
 import {
@@ -20,6 +21,8 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { MalformedSetupError, getSetup } from "@/lib/firestore/setups";
 import { listSetupExamples, signSetupExamplePreviews } from "@/lib/firestore/setup-examples";
+import { countTradesForSetup, listTradesForSetup } from "@/lib/firestore/trades";
+import { listAccounts } from "@/lib/firestore/accounts";
 import {
   RULE_SECTIONS,
   RULE_SECTION_SPECS,
@@ -103,6 +106,21 @@ export default async function SetupDetailPage({
    */
   const examples = await listSetupExamples(user.uid, setup.id);
   const previews = await signSetupExamplePreviews(examples);
+
+  /*
+   * The trades filed under this setup. Both queries are rooted at this uid, so the
+   * widest answer either can give is still one trader's own history.
+   *
+   * A page of them and a total, not a statistic. This section answers "which trades did
+   * I call this setup" and stops there — win rate, expectancy and adherence are Phase 3C
+   * questions, and answering them from a capped list would be answering them wrongly.
+   */
+  const [usingTrades, usingCount, accounts] = await Promise.all([
+    listTradesForSetup(user.uid, setup.id),
+    countTradesForSetup(user.uid, setup.id),
+    listAccounts(user.uid),
+  ]);
+  const accountsById = new Map(accounts.map((account) => [account.id, account]));
 
   const archived = setup.status === "archived";
   const rules = countRules(setup.rules);
@@ -221,6 +239,32 @@ export default async function SetupDetailPage({
               signOriginal: signExampleAction,
             }}
           />
+        </DashPanel>
+      </div>
+
+      {/* ──────────────────────────────────────────────────────── trades using it ── */}
+      <div className="mt-8">
+        <DashPanel icon={LineChart} title="Trades using this setup" textSize="body">
+          {usingCount === 0 ? (
+            <p className="text-muted mb-1 max-w-prose text-body">
+              Nothing filed under this setup yet. A trade names its setup on the Add Trade
+              form, and on Edit trade afterwards — including trades you took before you
+              wrote this down.
+            </p>
+          ) : (
+            <>
+              <p className="text-muted mb-5 max-w-prose text-body">
+                {usingCount === 1
+                  ? "One trade is filed under this setup."
+                  : `${usingCount} trades are filed under this setup.`}
+                {usingCount > usingTrades.length
+                  ? ` The ${usingTrades.length} most recent are shown.`
+                  : ""}
+              </p>
+              {/* The Trades table itself, so a trade reads the same way wherever it is. */}
+              <TradeTable trades={usingTrades} accounts={accountsById} />
+            </>
+          )}
         </DashPanel>
       </div>
 

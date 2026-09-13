@@ -10,6 +10,7 @@ import { formatPrice, formatQuantity } from "@/lib/trading/formatting";
 import { MARKET_SPECS } from "@/lib/trading/markets";
 import { formatPnl } from "@/lib/trading/money";
 import type { Trade } from "@/lib/trading/trades";
+import type { SetupStatus } from "@/lib/trading/playbook";
 import {
   ROW_INTERACTIVE_SELECTOR,
   headerCheckboxState,
@@ -70,14 +71,24 @@ export interface TradeSelection {
   onToggleAll: (selected: boolean) => void;
 }
 
+/** The historical setup name for each Trade row, plus the setup's current status. */
+export type TradeTableSetups = Map<string, { name: string; status: SetupStatus | null }>;
+
 export function TradeTable({
   trades,
   accounts,
+  setups,
   showAccount = true,
   selection,
 }: {
   trades: Trade[];
   accounts: Map<string, TradingAccount>;
+  /**
+   * Joined in rather than copied onto each trade: a setup's name is a label the trader
+   * will reword, and a stale copy of it in every row would be wrong the moment they did.
+   * Absent means this table does not show setups at all.
+   */
+  setups?: TradeTableSetups;
   /** Off when every row is already known to belong to the same account. */
   showAccount?: boolean;
   /** Provided only where selecting trades is useful. Absent means no checkboxes. */
@@ -130,6 +141,18 @@ export function TradeTable({
             ) : null}
             <th scope="col" className="label text-faint px-5 py-3 text-left">Day</th>
             <th scope="col" className="label text-faint px-5 py-3 text-left">Symbol</th>
+            {/*
+              * Its own column from md up, where there is room for one, and folded into
+              * the Symbol cell below that. The table is already 48rem wide inside a
+              * horizontal scroller on a phone; an eighth column would have made that
+              * worse to reach the same information, so on small screens the information
+              * moves rather than the table.
+              */}
+            {setups ? (
+              <th scope="col" className="label text-faint hidden px-5 py-3 text-left md:table-cell">
+                Setup
+              </th>
+            ) : null}
             {showAccount ? (
               <th scope="col" className="label text-faint px-5 py-3 text-left">Account</th>
             ) : null}
@@ -183,8 +206,30 @@ export function TradeTable({
                     <span className="text-faint block">
                       {MARKET_SPECS[trade.market].label}
                     </span>
+                    {setups && trade.setup ? (
+                      <span className="text-muted block md:hidden">
+                        {setups.get(trade.id)?.name ?? "Setup unavailable"}
+                      </span>
+                    ) : null}
                   </Link>
                 </td>
+
+                {setups ? (
+                  <td className="hidden px-5 py-3.5 md:table-cell">
+                    {trade.setup ? (
+                      <>
+                        <span className="text-muted block">
+                          {setups.get(trade.id)?.name ?? "Setup unavailable"}
+                        </span>
+                        {setups.get(trade.id)?.status === "archived" ? (
+                          <span className="text-faint block">Archived</span>
+                        ) : null}
+                      </>
+                    ) : (
+                      <span className="text-faint">—</span>
+                    )}
+                  </td>
+                ) : null}
 
                 {showAccount ? (
                   <td className="px-5 py-3.5">

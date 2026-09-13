@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
+import { getSetupRevision, listSetups } from "@/lib/firestore/setups";
 import { TRADES_PAGE_SIZE, listTradePage } from "@/lib/firestore/trades";
 import { CAPITAL_KINDS, accountDisplayName, type CapitalKind } from "@/lib/trading/accounts";
 import { isMarket, type Market } from "@/lib/trading/markets";
@@ -117,6 +118,34 @@ export default async function TradesPage({
   });
 
   const byId = new Map(accounts.map((account) => [account.id, account]));
+
+  /*
+   * The historical revision supplies each row's name, so renaming a setup today does
+   * not silently relabel an older Trade. The current setup contributes only its archive
+   * status. Both sides are still rooted beneath this uid.
+   */
+  const currentSetups = new Map(
+    (await listSetups(user.uid)).map((setup) => [setup.id, setup]),
+  );
+  const setupRevisions = await Promise.all(
+    page.trades.map(async (trade) => {
+      if (!trade.setup) return null;
+      const revision = await getSetupRevision(
+        user.uid,
+        trade.setup.setupId,
+        trade.setup.revision,
+      ).catch(() => null);
+      if (!revision) return null;
+      return [
+        trade.id,
+        {
+          name: revision.name,
+          status: currentSetups.get(trade.setup.setupId)?.status ?? null,
+        },
+      ] as const;
+    }),
+  );
+  const setupsByTrade = new Map(setupRevisions.filter((entry) => entry !== null));
   const filtered = Object.values(filters).some(Boolean);
   const scopedAccount = accountFilter ? byId.get(accountFilter) : undefined;
 
@@ -240,6 +269,7 @@ export default async function TradesPage({
               <TradeListSelection
                 trades={page.trades}
                 accounts={byId}
+                setups={setupsByTrade}
                 deleteTrades={deleteTradesAction}
               />
             )}

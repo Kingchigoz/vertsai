@@ -7,6 +7,7 @@ import * as crypto from "node:crypto";
 
 import * as markets from "../lib/trading/markets.ts";
 import * as playbook from "../lib/trading/playbook.ts";
+import * as executions from "../lib/trading/executions.ts";
 
 /**
  * The setup repository, running for real against a stubbed Firestore.
@@ -37,9 +38,18 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
       path,
       doc: (id = `generated-${docs.size + 1}`) => docRef(`${path}/${id}`),
       where: (...filter: unknown[]) => collectionRef(path, [...filters, filter]),
+      limit: () => collectionRef(path, filters),
       get: async () => {
+        const fieldValue = (data: Record<string, unknown>, field: string) =>
+          field.split(".").reduce<unknown>(
+            (value, key) =>
+              typeof value === "object" && value !== null
+                ? (value as Record<string, unknown>)[key]
+                : undefined,
+            data,
+          );
         const rows = childrenOf(path).filter(([, data]) =>
-          filters.every(([field, , value]) => data[String(field)] === value),
+          filters.every(([field, , value]) => fieldValue(data, String(field)) === value),
         );
         return {
           size: rows.length,
@@ -63,6 +73,11 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
 
   const db = {
     collection: (name: string) => collectionRef(name),
+    recursiveDelete: async (target: { path: string }) => {
+      for (const path of [...docs.keys()]) {
+        if (path === target.path || path.startsWith(`${target.path}/`)) docs.delete(path);
+      }
+    },
     runTransaction: async (callback: (transaction: unknown) => Promise<unknown>) => {
       const writes: (() => void)[] = [];
       const transaction = {
@@ -87,6 +102,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     "@/lib/firestore/admin": { getAdminDb: () => db },
     "@/lib/trading/markets": markets,
     "@/lib/trading/playbook": playbook,
+    "@/lib/trading/executions": executions,
   };
 
   const source = readFileSync(new URL("../lib/firestore/setups.ts", import.meta.url), "utf8");
@@ -464,6 +480,20 @@ describe("permanent deletion", () => {
     assert.equal((await h.repo.listSetups("owner")).map((s) => s.id).join(), keep);
   });
 
+  it("refuses a setup while one of the owner's trades references it", async () => {
+    const h = harness();
+    const id = await h.repo.createSetup("owner", draft());
+    h.docs.set("users/owner/trades/trade-1", {
+      setup: { setupId: id, revision: 1, associatedAt: "2026-01-02T00:00:00.000Z" },
+    });
+
+    await assert.rejects(
+      h.repo.deleteSetup("owner", id),
+      (error: Error) => error.constructor.name === "SetupInUseError",
+    );
+    assert.ok(await h.repo.getSetup("owner", id));
+  });
+
   it("cannot reach another trader's", async () => {
     const h = harness({ "users/other/setups/theirs": stored("theirs") });
     await h.repo.deleteSetup("owner", "theirs");
@@ -473,5 +503,26 @@ describe("permanent deletion", () => {
   it("is harmless for something already gone", async () => {
     const h = harness();
     await assert.doesNotReject(h.repo.deleteSetup("owner", "never-existed"));
+  });
+
+  it("can remove the deleted setup's lazy revision snapshots without touching Trades", async () => {
+    const h = harness({
+      "users/owner/setups/s/revisions/1": { revision: 1 },
+      "users/owner/trades/t": { setup: null },
+    });
+
+    await h.repo.purgeSetupRevisions("owner", "s");
+    assert.equal(h.docs.has("users/owner/setups/s/revisions/1"), false);
+    assert.ok(h.docs.has("users/owner/trades/t"));
+  });
+
+  it("cannot purge revision history while its setup still exists", async () => {
+    const h = harness({
+      "users/owner/setups/s": stored("s"),
+      "users/owner/setups/s/revisions/1": { revision: 1 },
+    });
+
+    await assert.rejects(h.repo.purgeSetupRevisions("owner", "s"), /before purging/);
+    assert.ok(h.docs.has("users/owner/setups/s/revisions/1"));
   });
 });

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   AlertTriangle,
+  BookOpen,
   CornerDownRight,
   ListTree,
   Images,
@@ -30,6 +31,8 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { getAccount } from "@/lib/firestore/accounts";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
+import { getSetup, getSetupRevision } from "@/lib/firestore/setups";
+import { describeSetup } from "@/lib/trading/playbook";
 import { listScreenshots, signPreviews } from "@/lib/firestore/screenshots";
 import { accountDisplayName } from "@/lib/trading/accounts";
 import {
@@ -161,6 +164,20 @@ export default async function TradeDetailPage({
    * signed here: a grid of thumbnails is a few hundred kilobytes, while the originals
    * behind them can be a third of a gigabyte, and nobody has asked to open one yet.
    */
+  /*
+   * Read both records deliberately. The frozen revision supplies the name, market and
+   * direction this Trade actually used; the current setup supplies navigation, archive
+   * state and the comparison that says whether the playbook has since moved on.
+   *
+   * Beneath this uid, so a link that somehow named somebody else's setup finds nothing.
+   */
+  const [setup, setupRevision] = trade.setup
+    ? await Promise.all([
+        getSetup(user.uid, trade.setup.setupId).catch(() => null),
+        getSetupRevision(user.uid, trade.setup.setupId, trade.setup.revision).catch(() => null),
+      ])
+    : [null, null];
+
   const screenshots = await listScreenshots(user.uid, trade.id);
   const previews = await signPreviews(screenshots);
   const timezone = account?.timezone ?? "UTC";
@@ -396,6 +413,73 @@ export default async function TradeDetailPage({
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-4">
+          {/*
+            * What this trade was supposed to be.
+            *
+            * Above Position because it is the one thing on this page that is not a
+            * consequence of the fills — and small, because the trade is still the
+            * subject. Changing it is the Edit trade button, the same as every other
+            * field: a second way to write the same record is a second way to be wrong
+            * about it.
+            */}
+          <DashPanel icon={BookOpen} title="Setup" textSize="body">
+            {trade.setup === null ? (
+              <p className="text-faint text-body">
+                No setup assigned. Not every trade is a playbook trade, and saying so is
+                worth more than filing it under something it was not.
+              </p>
+            ) : setupRevision === null ? (
+              /*
+               * Linked, but the setup is unreadable or gone. Permanent deletion refuses
+               * while trades reference a setup, so this is a corrupt record rather than
+               * an ordinary state — and the link is still shown, because it is still
+               * what the trader said at the time.
+               */
+              <p className="text-faint text-body">
+                This trade is filed under a setup revision that can no longer be read.
+              </p>
+            ) : (
+              <>
+                {setup ? (
+                  <Link
+                    href={`/app/playbook/${setup.id}`}
+                    className="hover:text-accent block text-body transition-colors duration-150"
+                  >
+                    {setupRevision.name}
+                  </Link>
+                ) : (
+                  <p className="text-body">{setupRevision.name}</p>
+                )}
+                <p className="text-muted mt-1 text-small">{describeSetup(setupRevision)}</p>
+
+                {setup?.status === "archived" ? (
+                  <p className="label border-line text-faint mt-3 inline-block rounded-full border px-2.5 py-1">
+                    Archived
+                  </p>
+                ) : null}
+
+                {setup === null ? (
+                  <p className="text-faint mt-4 text-small">
+                    The historical definition is preserved, but the current setup can no
+                    longer be opened.
+                  </p>
+                ) : null}
+
+                {/*
+                  * The whole of the revision affordance. It says the definition moved,
+                  * not how — reconstructing the difference is a Phase 3C screen, and a
+                  * revision number on its own tells a trader nothing.
+                  */}
+                {setup && setup.revision !== trade.setup.revision ? (
+                  <p className="text-faint mt-4 text-small">
+                    This setup has been edited since this trade was filed under it. The
+                    version in force at the time is kept.
+                  </p>
+                ) : null}
+              </>
+            )}
+          </DashPanel>
+
           <DashPanel icon={Scale} title="Position" textSize="body">
             <dl className="divide-line divide-y">
               <Row term="Direction" value={trade.direction === "long" ? "Long" : "Short"} />

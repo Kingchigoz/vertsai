@@ -156,7 +156,9 @@ export function parseTradeDraft(raw: string | null): TradeEntryInput | null {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw);
-    return isDraft(value) ? value : null;
+    if (!isDraft(value)) return null;
+    // Normalised on the way out, so nothing downstream has to know it was ever missing.
+    return { ...value, setupId: value.setupId ?? "" };
   } catch {
     return null;
   }
@@ -201,8 +203,17 @@ function isDraft(value: unknown): value is TradeEntryInput {
     draft.instrument !== null &&
     Object.values(draft.instrument).every((field) => typeof field === "string");
 
+  /*
+   * Optional, unlike the rest. setupId arrived after drafts already existed, and a draft
+   * written by yesterday's bundle is a trade somebody is still in the middle of — worth
+   * more than the tidiness of one required field. Absent reads as "no setup", which is
+   * what it was.
+   */
+  const validSetupId = draft.setupId === undefined || typeof draft.setupId === "string";
+
   return (
     strings.every((field) => typeof draft[field] === "string") &&
+    validSetupId &&
     (draft.mode === "simple" || draft.mode === "fills") &&
     typeof draft.stillOpen === "boolean" &&
     validFills &&

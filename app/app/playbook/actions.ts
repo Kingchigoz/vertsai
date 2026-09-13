@@ -7,9 +7,11 @@ import { getSessionUser } from "@/lib/auth/session";
 import {
   MalformedSetupError,
   SetupConflictError,
+  SetupInUseError,
   createSetup,
   deleteSetup,
   getSetup,
+  purgeSetupRevisions,
   setSetupStatus,
   updateSetup,
 } from "@/lib/firestore/setups";
@@ -23,6 +25,7 @@ import {
   updateSetupExample,
 } from "@/lib/firestore/setup-examples";
 import { ScreenshotStorageError } from "@/lib/firestore/screenshots";
+import { countTradesForSetup } from "@/lib/firestore/trades";
 import { describeRefusal } from "@/lib/trading/screenshots";
 import {
   RULE_SECTIONS,
@@ -44,9 +47,9 @@ import {
  * re-resolved beneath it, so an id belonging to another trader simply does not resolve
  * and the mutation stops — the same model Accounts and Trades use.
  *
- * Nothing here touches a trade. Playbook records what was supposed to happen; Trades
- * records what did. Keeping the two apart is the point of the product, and no action in
- * this file reads or writes a trade document.
+ * Nothing here writes a Trade. Playbook records what was supposed to happen; Trades
+ * records what did. Permanent deletion reads an owned aggregate only to refuse removal
+ * while a Trade still references the setup.
  */
 async function requireUid(): Promise<string> {
   const user = await getSessionUser();
@@ -152,6 +155,7 @@ export async function updateSetupAction(
 
   revalidatePath("/app/playbook");
   revalidatePath(`/app/playbook/${setupId}`);
+  revalidatePath("/app/trades");
   redirect(`/app/playbook/${setupId}?saved=1`);
 }
 
@@ -175,6 +179,7 @@ export async function setSetupStatusAction(formData: FormData): Promise<void> {
 
   revalidatePath("/app/playbook");
   revalidatePath(`/app/playbook/${setupId}`);
+  revalidatePath("/app/trades");
 }
 
 /**
@@ -204,9 +209,42 @@ export async function deleteSetupAction(
     return { message: "The name did not match. Type the setup name exactly to confirm." };
   }
 
+  /*
+   * Refused while trades are filed under it.
+   *
+   * Deleting the setup would leave those trades naming a record that no longer exists —
+   * their frozen revisions live beneath it, and Firestore does not delete a document's
+   * subcollections, so what would survive is a link to nothing and an orphan. Archiving
+   * is what retiring a setup means, and it keeps every one of those trades intact.
+   *
+   * The count gives the confirmation screen an exact message. deleteSetup repeats a
+   * bounded usage check inside its transaction; this preliminary count alone cannot
+   * close the race with a Trade being associated at the same moment.
+   */
+  let usedBy: number;
+  try {
+    usedBy = await countTradesForSetup(uid, setupId);
+  } catch {
+    return { message: "Vertsai could not check which trades use this setup. Nothing was deleted." };
+  }
+  if (usedBy > 0) {
+    return {
+      message:
+        usedBy === 1
+          ? "One trade is filed under this setup, so deleting it would break that trade's record. Archive it instead — the setup stays, and so does the trade."
+          : `${usedBy} trades are filed under this setup, so deleting it would break their records. Archive it instead — the setup stays, and so do the trades.`,
+    };
+  }
+
   try {
     await deleteSetup(uid, setupId);
   } catch (error) {
+    if (error instanceof SetupInUseError) {
+      return {
+        message:
+          "A trade was filed under this setup before deletion completed. Nothing was deleted. Archive it instead.",
+      };
+    }
     return { message: describeFailure(error) };
   }
 
@@ -220,6 +258,16 @@ export async function deleteSetupAction(
   } catch (error) {
     console.error(
       `[playbook] example cleanup failed for deleted setup ${setupId}: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+  }
+
+  try {
+    await purgeSetupRevisions(uid, setupId);
+  } catch (error) {
+    console.error(
+      `[playbook] revision cleanup failed for deleted setup ${setupId}: ${
         error instanceof Error ? error.message : "unknown error"
       }`,
     );

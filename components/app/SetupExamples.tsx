@@ -58,13 +58,18 @@ import { cn } from "@/lib/cn";
  * same limits, same cleanup. Nothing about images is decided here.
  */
 /**
- * The zoom levels a chart steps through.
+ * The zoom levels a chart steps through, as multiples of its fitted size.
  *
- * A binary fit-or-actual-size was the problem: on a 4K capture "actual size" is four
- * times the frame, so the only two states were "too small to read" and "lost inside one
- * corner". These are the levels between, and Fit sits below them as the starting point.
+ * Relative to what is on screen, not to the file. Scaling by the native dimensions made
+ * the first click useless: a 3024px-wide capture fitted to 831px jumped straight back to
+ * 3024px, three and a half times larger, so the only options were the whole chart or a
+ * corner of it. Against the fitted size, one step is one step whatever the camera was.
+ *
+ * One of them, and then the button stops. Fit is for seeing the chart and this is for
+ * reading it; a second rung only asked the trader to choose between two magnifications
+ * that answer the same question. Everything past "closer" is what panning is for.
  */
-const ZOOM_STEPS = [1, 1.25, 1.5, 1.75, 2] as const;
+const ZOOM_STEPS = [1.15] as const;
 type Zoom = "fit" | (typeof ZOOM_STEPS)[number];
 
 export interface ExampleView {
@@ -241,22 +246,36 @@ export function SetupExamples({
   }, [accept]);
 
   /**
-   * Changes what one chart is an example of.
+   * Changes what one chart is an example of, or what it says.
    *
    * The existing record is updated — the image is not re-uploaded, re-encoded or
    * re-measured. A trader deciding that a chart they filed as textbook was really a
    * valid setup that lost has changed their mind about it, not changed the chart.
+   *
+   * One route for both the label and the note, from the card and from the viewer alike.
+   * A second path for the note would have been a second note, and two places to read a
+   * chart's own words is one place too many.
    */
-  const relabel = async (exampleId: string, next: ExampleClassification) => {
+  const saveExample = async (
+    exampleId: string,
+    patch: { classification?: ExampleClassification; caption?: string },
+  ) => {
+    const current = examples.find((example) => example.id === exampleId);
+    if (!current) return;
+
     setSavingId(exampleId);
     setSaveError(null);
 
     const result = await actions
       .update(setupId, exampleId, {
-        classification: next,
-        // The caption belongs to the chart and is edited in the viewer; carry it through
-        // untouched so relabelling never quietly discards what a trader wrote.
-        caption: examples.find((example) => example.id === exampleId)?.caption ?? "",
+        /*
+         * Both fields always travel together, filled in from the row as it stands. The
+         * label and the note are one record, and whichever of them is being changed, the
+         * other must arrive unchanged rather than as an empty string — that is what keeps
+         * the card and the viewer editing the same single note instead of two.
+         */
+        classification: patch.classification ?? current.classification,
+        caption: patch.caption ?? current.caption ?? "",
       })
       .catch(() => ({
         ok: false as const,
@@ -332,7 +351,8 @@ export function SetupExamples({
                 saving={savingId === example.id}
                 onOpen={(source) => void openAt(index, source)}
                 onExpired={() => router.refresh()}
-                onRelabel={(next) => void relabel(example.id, next)}
+                onRelabel={(next) => void saveExample(example.id, { classification: next })}
+                onNote={(next) => void saveExample(example.id, { caption: next })}
               />
             </li>
           ))}
@@ -462,6 +482,7 @@ function ExampleTile({
   onOpen,
   onExpired,
   onRelabel,
+  onNote,
 }: {
   example: ExampleView;
   busy: boolean;
@@ -469,6 +490,7 @@ function ExampleTile({
   onOpen: (source: HTMLButtonElement) => void;
   onExpired: () => void;
   onRelabel: (next: ExampleClassification) => void;
+  onNote: (next: string) => void;
 }) {
   const expired = useRef(false);
 
@@ -561,11 +583,88 @@ function ExampleTile({
           })}
         </div>
 
-        {example.caption ? (
-          <p className="text-muted mt-2.5 text-small">{example.caption}</p>
-        ) : null}
+        {/*
+          * The note, editable here rather than only behind a click. Keyed on its own
+          * value so a save made in the viewer replaces what the card holds: the key
+          * changes only when the stored note does, which is never while it is being
+          * typed in, so nothing is reset out from under anybody.
+          */}
+        <ExampleNote
+          key={example.caption ?? ""}
+          exampleId={example.id}
+          note={example.caption ?? ""}
+          disabled={saving}
+          onCommit={onNote}
+        />
       </div>
     </div>
+  );
+}
+
+/**
+ * A chart's own note, on its card.
+ *
+ * The same one field the viewer edits, through the same action onto the same record —
+ * there is one note per screenshot and this is a second door to it, not a second note.
+ *
+ * Committed on blur rather than behind a Save button, because the label beside it has
+ * always saved on click and a card with one control that needs confirming and one that
+ * does not is a card that teaches nothing. Nothing is sent unless the text actually
+ * changed, so tabbing through a gallery writes nothing.
+ */
+function ExampleNote({
+  exampleId,
+  note,
+  disabled,
+  onCommit,
+}: {
+  exampleId: string;
+  note: string;
+  disabled: boolean;
+  onCommit: (next: string) => void;
+}) {
+  const [value, setValue] = useState(note);
+
+  const commit = () => {
+    // The server trims before storing, so a note that only gained spaces is not a change.
+    if (value.trim() === note.trim()) return;
+    onCommit(value);
+  };
+
+  return (
+    <>
+      <label htmlFor={`note-${exampleId}`} className="sr-only">
+        Note about this chart
+      </label>
+      <input
+        id={`note-${exampleId}`}
+        value={value}
+        maxLength={MAX_EXAMPLE_CAPTION}
+        disabled={disabled}
+        onChange={(event) => setValue(event.target.value)}
+        onBlur={commit}
+        // Enter finishes the note; blur does the saving, so there is only one way in.
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            event.currentTarget.blur();
+          }
+        }}
+        placeholder="Add a note about what this chart shows."
+        /*
+         * Raised off the card, not cut out of it. The viewer's copy of this field sits on
+         * --color-hero-ground because it floats over a near-black backdrop; the same fill
+         * inside a --color-surface card reads as a black strip bolted underneath rather
+         * than part of the card. --color-surface-raised is the step above the card the
+         * app already uses for controls inside one, and --color-faint was tuned against
+         * it, so the placeholder stays muted and still legible.
+         *
+         * rounded-xl to match the card and every other input in the app. The teal focus
+         * ring is the global :focus-visible outline — nothing to add here.
+         */
+        className="bg-surface-raised border-line text-text placeholder:text-faint hover:border-line-strong focus:border-line-strong mt-3 h-10 w-full min-w-0 rounded-xl border px-3.5 text-small transition-colors duration-150 disabled:opacity-50"
+      />
+    </>
   );
 }
 
@@ -600,8 +699,13 @@ function ExampleViewer({
 }) {
   const [zoom, setZoom] = useState<Zoom>("fit");
   const [dragging, setDragging] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  /** The chart's rendered size while fitted — what the zoom levels are multiples of. */
+  const [fitWidth, setFitWidth] = useState<number | null>(null);
+  /** Where the chart sits relative to centred, in CSS pixels. Centred is {0,0}. */
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const drag = useRef<{ x: number; y: number; panX: number; panY: number } | null>(null);
   const dragMoved = useRef(false);
   const [classification, setClassification] = useState(example.classification);
   const [caption, setCaption] = useState(example.caption ?? "");
@@ -611,8 +715,40 @@ function ExampleViewer({
 
   const zoomed = zoom !== "fit";
 
+  /*
+   * Measured from the element rather than recomputed from the constraints. The fitted
+   * size is the product of the frame, the padding and object-contain, and the browser
+   * has already worked all of that out — deriving it a second time in JavaScript would
+   * be a copy of the CSS that drifts the first time either changes.
+   *
+   * Only ever while fitted: once zoomed, the element is no longer showing the fit size.
+   */
+  const measureFit = useCallback(() => {
+    const img = imgRef.current;
+    // getBoundingClientRect includes the pan transform, so only read it while fitted —
+    // which is also the only state whose width the zoom levels are multiples of.
+    if (img && zoom === "fit") setFitWidth(img.getBoundingClientRect().width);
+  }, [zoom]);
+
+  useEffect(() => {
+    if (zoom !== "fit") return;
+    const onResize = () => measureFit();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [zoom, measureFit]);
+
+  /**
+   * Changing the zoom always re-centres. Carrying a pan across a zoom change would
+   * leave the chart at an offset measured against a size it no longer has, and the
+   * only sure way back from "where did my chart go" is the middle.
+   */
+  const changeZoom = (next: Zoom | ((current: Zoom) => Zoom)) => {
+    setZoom(next);
+    setPan({ x: 0, y: 0 });
+  };
+
   const stepZoom = (direction: 1 | -1) => {
-    setZoom((current) => {
+    changeZoom((current) => {
       if (current === "fit") return direction === 1 ? ZOOM_STEPS[0] : "fit";
       const at = ZOOM_STEPS.indexOf(current);
       const next = at + direction;
@@ -623,43 +759,96 @@ function ExampleViewer({
   };
 
   /**
-   * Dragging the chart around once it is bigger than the frame.
+   * How far the chart may travel from centre, per axis.
    *
-   * Scroll position rather than a transform: the frame is already a scroll container, so
-   * the wheel, a trackpad, the keyboard and this drag all move the same one thing. A
-   * transform would have been a second, competing idea of where the image is.
+   * Two limits, and the larger wins:
+   *
+   *   (content - frame) / 2   pan until the chart's own edge reaches the frame's edge.
+   *                           This is the only limit that matters for a chart bigger
+   *                           than the frame, and it never shows empty space.
+   *   frame / 2               pan until the chart's centre reaches the frame's edge.
+   *
+   * The second is what makes a chart that already fits movable at all. Fit is capped at
+   * 58vh, so a 3:2 chart at 115% is taller than the frame and still far narrower than
+   * it — with only the first limit there is nothing to pan to sideways, which is exactly
+   * what felt broken. Because the centre can never leave the frame, at least half the
+   * chart is always on screen, so it cannot be thrown out of the viewport.
+   */
+  const clampPan = useCallback((next: { x: number; y: number }) => {
+    const frame = frameRef.current;
+    const img = imgRef.current;
+    if (!frame || !img) return { x: 0, y: 0 };
+
+    // offsetWidth/Height are the laid-out size, unaffected by the transform on the image.
+    const reach = (content: number, within: number) =>
+      Math.max((content - within) / 2, within / 2);
+    const maxX = reach(img.offsetWidth, frame.clientWidth);
+    const maxY = reach(img.offsetHeight, frame.clientHeight);
+
+    return {
+      x: Math.min(maxX, Math.max(-maxX, next.x)),
+      y: Math.min(maxY, Math.max(-maxY, next.y)),
+    };
+  }, []);
+
+  /**
+   * Dragging the chart around once it is zoomed.
+   *
+   * A transform rather than scroll position: a scroll container can only move within its
+   * own overflow, and on both axes there frequently is none — which is precisely why
+   * left-right panning did nothing while up-down worked. The offset is ours, so both
+   * axes behave the same way and the limits above are the only thing that stops them.
    *
    * Pointer events rather than mouse ones, so a stylus and a touch drag work the same
    * way without a second code path.
    */
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    const frame = scrollRef.current;
-    if (!zoomed || !frame || event.button !== 0) return;
+    if (!zoomed || event.button !== 0) return;
 
-    drag.current = {
-      x: event.clientX,
-      y: event.clientY,
-      left: frame.scrollLeft,
-      top: frame.scrollTop,
-    };
+    drag.current = { x: event.clientX, y: event.clientY, panX: pan.x, panY: pan.y };
     dragMoved.current = false;
     setDragging(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const frame = scrollRef.current;
     const start = drag.current;
-    if (!frame || !start) return;
+    if (!start) return;
 
     const dx = event.clientX - start.x;
     const dy = event.clientY - start.y;
     // Past a few pixels this was a drag, not a click, and must not also toggle the zoom.
     if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved.current = true;
 
-    frame.scrollLeft = start.left - dx;
-    frame.scrollTop = start.top - dy;
+    // The chart follows the cursor, on both axes, with no preferred direction.
+    setPan(clampPan({ x: start.panX + dx, y: start.panY + dy }));
   };
+
+  /**
+   * The wheel and the trackpad, panning the same offset.
+   *
+   * Registered by hand because it must be non-passive: a two-finger sideways swipe is a
+   * horizontal wheel event, and swallowing it here is what stops the browser turning it
+   * into a back-gesture — or, on a page that scrolls, into navigation past the chart.
+   */
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame || !zoomed) return;
+
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault();
+      const lines = event.deltaMode === 1 ? 16 : 1;
+      setPan((current) =>
+        clampPan({
+          x: current.x - event.deltaX * lines,
+          y: current.y - event.deltaY * lines,
+        }),
+      );
+    };
+
+    frame.addEventListener("wheel", onWheel, { passive: false });
+    return () => frame.removeEventListener("wheel", onWheel);
+  }, [zoomed, clampPan]);
 
   const endPointer = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
@@ -705,13 +894,51 @@ function ExampleViewer({
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      const field = target?.closest<HTMLElement>("input, textarea, [contenteditable='true']");
+
+      /*
+       * Escape undoes one thing at a time, innermost first: the field being typed in,
+       * then the zoom, then the viewer. Closing outright from inside a half-written note
+       * would throw the note away, and closing from a zoomed chart would take both the
+       * magnification and the place in it — each a bigger loss than the key implies.
+       */
       if (event.key === "Escape") {
+        if (field) {
+          // Step out of the note. Nothing is discarded; Save and Cancel still apply.
+          field.blur();
+          return;
+        }
+        if (zoomed) {
+          changeZoom("fit");
+          return;
+        }
         onClose();
         return;
       }
 
-      const target = event.target as HTMLElement | null;
-      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      if (field) return;
+
+      /*
+       * Zoomed, the arrows move the chart. Leaving them on the gallery would mean a
+       * glance sideways at a detail jumped to a different screenshot, losing both the
+       * place and the zoom — the surprise this whole viewer exists to avoid.
+       */
+      if (zoomed) {
+        const step = 80;
+        const by: Record<string, { x: number; y: number }> = {
+          ArrowLeft: { x: step, y: 0 },
+          ArrowRight: { x: -step, y: 0 },
+          ArrowUp: { x: 0, y: step },
+          ArrowDown: { x: 0, y: -step },
+        };
+        const nudge = by[event.key];
+        if (!nudge) return;
+        event.preventDefault();
+        setPan((current) => clampPan({ x: current.x + nudge.x, y: current.y + nudge.y }));
+        return;
+      }
+
       if (event.key === "ArrowRight" && index < total - 1) void move(index + 1);
       if (event.key === "ArrowLeft" && index > 0) void move(index - 1);
     };
@@ -755,7 +982,7 @@ function ExampleViewer({
 
           <button
             type="button"
-            onClick={() => setZoom("fit")}
+            onClick={() => changeZoom("fit")}
             disabled={!originalUrl || zoom === "fit"}
             title="Fit the whole chart"
             className="text-muted hover:text-text min-w-[3.5rem] px-1 text-center text-small tabular-nums transition-colors duration-150 disabled:opacity-100"
@@ -766,7 +993,9 @@ function ExampleViewer({
           <button
             type="button"
             onClick={() => stepZoom(1)}
-            disabled={!originalUrl || zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]}
+            disabled={
+              !originalUrl || !fitWidth || zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]
+            }
             aria-label="Zoom in"
             className="text-muted hover:text-text flex size-7 items-center justify-center rounded-full transition-colors duration-150 disabled:opacity-30"
           >
@@ -843,24 +1072,25 @@ function ExampleViewer({
        * levels rather than from refusing to show the chart properly.
        */}
       <div
-        ref={scrollRef}
+        ref={frameRef}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endPointer}
         onPointerCancel={endPointer}
         className={cn(
-          "relative min-h-0 flex-1 touch-pan-x touch-pan-y",
-          zoomed ? "overflow-auto" : "overflow-hidden",
+          "relative min-h-0 flex-1 overflow-hidden",
+          // touch-none while zoomed: the drag below owns both axes, so the browser must
+          // not also read a sideways swipe as a scroll or a back-gesture.
+          zoomed && "touch-none",
           zoomed && (dragging ? "cursor-grabbing" : "cursor-grab"),
         )}
       >
         {originalUrl ? (
           <div
             className={cn(
-              "flex min-h-full w-full p-4 lg:p-6",
-              // Centred while it fits; pinned top-left once it is larger than the frame,
-              // so panning starts from the corner rather than from an arbitrary middle.
-              zoomed ? "items-start justify-start" : "items-center justify-center",
+              // Always centred. The chart is moved by a transform on the image itself, so
+              // this box never has to grow, overflow or scroll to make panning possible.
+              "flex min-h-full w-full items-center justify-center p-4 lg:p-6",
             )}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -876,13 +1106,26 @@ function ExampleViewer({
                   dragMoved.current = false;
                   return;
                 }
-                setZoom((current) => (current === "fit" ? ZOOM_STEPS[0] : "fit"));
+                changeZoom((current) => (current === "fit" ? ZOOM_STEPS[0] : "fit"));
               }}
-              style={zoomed ? { width: example.width * zoom, maxWidth: "none" } : undefined}
+              ref={imgRef}
+              onLoad={measureFit}
+              style={
+                zoomed && fitWidth
+                  ? {
+                      // Sizing is unchanged; only the translate is new.
+                      width: fitWidth * zoom,
+                      maxWidth: "none",
+                      transform: `translate3d(${pan.x}px, ${pan.y}px, 0)`,
+                    }
+                  : undefined
+              }
               className={cn(
                 "select-none",
                 zoomed
-                  ? "h-auto max-w-none"
+                  // shrink-0: the wrapper is a flex box, and a flex item's default is to
+                  // shrink to fit it — the one thing a zoomed chart must never do.
+                  ? "h-auto max-w-none shrink-0 will-change-transform"
                   : cn(
                       "max-h-full max-w-full cursor-zoom-in object-contain",
                       /*

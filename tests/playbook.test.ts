@@ -503,6 +503,64 @@ describe("the setup example viewer", () => {
   });
 
   /*
+   * The note is editable in two places and stored in one. The whole risk in this change
+   * was a second note — a card-local field that drifts from the one the viewer writes —
+   * so these pin that both doors lead to the same record and the same single property.
+   */
+  it("edits one note per screenshot from both the card and the viewer", () => {
+    // One property on the wire, and both writers send both fields of it.
+    assert.match(source, /input: \{ classification: string; caption: string \}/);
+    assert.equal(source.match(/\.update\(setupId/g)?.length, 2, "two writers, one action");
+    assert.match(source, /classification: patch\.classification \?\? current\.classification/);
+    assert.match(source, /caption: patch\.caption \?\? current\.caption \?\? ""/);
+    assert.match(source, /\.update\(setupId, example\.id, \{ classification, caption \}\)/);
+
+    // Both fields are seeded from the same server value, so neither can hold its own copy.
+    assert.match(source, /note=\{example\.caption \?\? ""\}/);
+    assert.match(source, /useState\(example\.caption \?\? ""\)/);
+
+    // Keyed on the stored note, so a save made in the viewer replaces what the card holds.
+    assert.match(source, /<ExampleNote\n\s*key=\{example\.caption \?\? ""\}/);
+
+    // The same words in both places, because it is the same field.
+    assert.equal(
+      source.match(/placeholder="Add a note about what this chart shows\."/g)?.length,
+      2,
+      "card and viewer share one placeholder",
+    );
+    assert.equal(source.match(/maxLength=\{MAX_EXAMPLE_CAPTION\}/g)?.length, 2);
+  });
+
+  it("keeps the card note out of the control that opens the viewer", () => {
+    const tile = source.slice(
+      source.indexOf("function ExampleTile"),
+      source.indexOf("function ExampleNote"),
+    );
+    const opener = tile.slice(tile.indexOf("onClick={(event) => onOpen("), tile.indexOf("</button>"));
+
+    // Typing a note must not open the chart, and must not relabel it either.
+    assert.equal(opener.includes("ExampleNote"), false, "the note must not be inside the button");
+    assert.ok(tile.indexOf("<ExampleNote") > tile.indexOf("</button>"));
+    assert.match(tile, /onRelabel: \(next: ExampleClassification\) => void;/);
+    assert.match(tile, /onNote: \(next: string\) => void;/);
+
+    // Saved on blur, like the label beside it is saved on click — and only when changed.
+    const field = source.slice(source.indexOf("function ExampleNote"), source.indexOf("Full-size inspection"));
+    assert.match(field, /onBlur=\{commit\}/);
+
+    /*
+     * Styled as part of the card. hero-ground is the viewer's fill, correct over a
+     * near-black backdrop and a black strip once it sits inside a surface card.
+     */
+    assert.match(field, /className="bg-surface-raised border-line text-text placeholder:text-faint/);
+    assert.equal(field.includes("bg-hero-ground"), false, "the card note must not use the viewer's fill");
+    assert.match(field, /rounded-xl/, "radius matches the card and the app's other inputs");
+    assert.match(field, /h-10 w-full min-w-0/, "compact, single-line, and full width of the card");
+    assert.match(field, /if \(value\.trim\(\) === note\.trim\(\)\) return;/);
+    assert.equal(field.includes("Save"), false, "the card note needs no Save button");
+  });
+
+  /*
    * Fit must use the frame it is in. An absolute ceiling was tried and produced the
    * opposite fault — a chart marooned in black on a large display — so restraint comes
    * from the zoom levels instead, and Fit simply fills what the column leaves it.
@@ -514,7 +572,7 @@ describe("the setup example viewer", () => {
     assert.equal(/lg:max-h-\[min\(/.test(source), false, "no fixed pixel ceiling on Fit");
     assert.equal(/lg:max-w-\[min\(/.test(source), false, "no fixed pixel ceiling on Fit");
     // The frame is the flex column's only growing row, so its height is what is left.
-    assert.match(source, /"relative min-h-0 flex-1 touch-pan-x touch-pan-y"/);
+    assert.match(source, /"relative min-h-0 flex-1 overflow-hidden"/);
   });
 
   /*
@@ -543,27 +601,104 @@ describe("the setup example viewer", () => {
     }
   });
 
-  /* Fit -> 100 -> 125 -> 150 -> 175 -> 200, not fit-or-nothing. */
-  it("steps through intermediate zoom levels", () => {
-    assert.match(source, /const ZOOM_STEPS = \[1, 1\.25, 1\.5, 1\.75, 2\] as const;/);
+  /* Fit, one step, stop. Everything past "closer" is what panning is for. */
+  it("offers exactly one zoom level", () => {
+    assert.match(source, /const ZOOM_STEPS = \[1\.15\] as const;/);
+    assert.equal(source.includes("1.35"), false, "the second level is gone");
     assert.match(source, /type Zoom = "fit" \| \(typeof ZOOM_STEPS\)\[number\]/);
     assert.match(source, /aria-label="Zoom in"/);
     assert.match(source, /aria-label="Zoom out"/);
     // The level doubles as the way back to the whole chart.
-    assert.match(source, /onClick=\{\(\) => setZoom\("fit"\)\}/);
+    assert.match(source, /onClick=\{\(\) => changeZoom\("fit"\)\}/);
     assert.equal(source.includes("Actual size"), false, "the binary toggle is gone");
+    // + is unavailable at the last level, - at Fit. With one level that is all of them.
+    assert.match(source, /zoom === ZOOM_STEPS\[ZOOM_STEPS\.length - 1\]/);
+    assert.match(source, /disabled=\{!originalUrl \|\| zoom === "fit"\}/);
   });
 
-  it("pans by dragging once the chart is larger than the frame", () => {
+  /*
+   * The levels multiply the rendered fit size, not the file's own dimensions. Against
+   * the native width a 3024px capture fitted to 831px jumped straight back to 3024px on
+   * one click — three and a half times larger, which is no use for reading a candle.
+   */
+  it("scales from the fitted size rather than the native one", () => {
+    assert.match(source, /width: fitWidth \* zoom/);
+    assert.equal(/width: example\.width \* zoom/.test(source), false, "native scaling is gone");
+    // Measured off the element, so it cannot drift from what object-contain produced.
+    assert.match(source, /img\.getBoundingClientRect\(\)\.width/);
+    // Measured only while fitted — a rect read mid-pan would include the transform.
+    assert.match(source, /if \(img && zoom === "fit"\) setFitWidth/);
+    assert.match(source, /onLoad=\{measureFit\}/);
+    // Re-measured on resize, but only while fitted — zoomed, the element is not the fit.
+    assert.match(source, /if \(zoom !== "fit"\) return;/);
+  });
+
+  it("keeps each step modest, for the capture this was reported against", () => {
+    const chrome = 66 + 158 + 48;
+    const [iw, ih] = [3024, 1898];
+
+    for (const [vw, vh] of [[1440, 800], [1512, 900], [1920, 1080], [2560, 1440]]) {
+      const fitWidth =
+        iw *
+        Math.min((vw - 48) / iw, (vh - chrome) / ih, (vw * 0.75) / iw, (vh * 0.58) / ih);
+
+      // One click is a fraction more, never a multiple.
+      assert.ok(fitWidth * 1.15 < fitWidth * 1.5, `${vw}x${vh}`);
+      // The step stays well under the leap native scaling produced.
+      assert.ok(fitWidth * 1.15 < iw, `${vw}x${vh}: the step must stay under native width`);
+    }
+  });
+
+  it("labels the levels by what they are, not by native resolution", () => {
+    assert.match(source, /zoom === "fit" \? "Fit" : `\$\{Math\.round\(zoom \* 100\)\}%`/);
+  });
+
+  it("pans freely on both axes by dragging", () => {
     for (const handler of ["onPointerDown", "onPointerMove", "onPointerUp", "onPointerCancel"]) {
       assert.ok(source.includes(handler), handler);
     }
-    // Scroll position, so the wheel, the trackpad and the drag all move one thing.
-    assert.match(source, /frame\.scrollLeft = start\.left - dx;/);
-    assert.match(source, /frame\.scrollTop = start\.top - dy;/);
+    /*
+     * An offset of our own, not the frame's scroll position. A scroll container can only
+     * move within its own overflow, and Fit is capped at 58vh — so a chart zoomed to 115%
+     * is taller than the frame and still narrower than it, and there simply is no
+     * horizontal overflow to scroll within. That is why left-right panning did nothing
+     * while up-down worked, and why neither axis may depend on overflow again.
+     */
+    assert.match(source, /setPan\(clampPan\(\{ x: start\.panX \+ dx, y: start\.panY \+ dy \}\)\)/);
+    assert.equal(source.includes("scrollLeft"), false, "panning must not use scroll position");
+    assert.equal(source.includes("scrollTop"), false, "panning must not use scroll position");
+    assert.match(source, /transform: `translate3d\(\$\{pan\.x\}px, \$\{pan\.y\}px, 0\)`/);
     assert.match(source, /setPointerCapture/);
     assert.match(source, /cursor-grabbing/);
     assert.match(source, /cursor-grab/);
+  });
+
+  it("moves the chart with a horizontal wheel or trackpad swipe", () => {
+    // Non-passive, or preventDefault cannot stop the sideways swipe becoming a gesture.
+    assert.match(source, /addEventListener\("wheel", onWheel, \{ passive: false \}\)/);
+    assert.match(source, /removeEventListener\("wheel", onWheel\)/);
+    assert.match(source, /x: current\.x - event\.deltaX \* lines/);
+    assert.match(source, /y: current\.y - event\.deltaY \* lines/);
+    // touch-action must not leave a sideways touch drag to the browser either.
+    assert.match(source, /zoomed && "touch-none"/);
+  });
+
+  it("keeps the chart inside the frame no matter how far it is dragged", () => {
+    /*
+     * Two limits, larger wins: to the chart's own edge, or until its centre reaches the
+     * frame's edge. The second is what gives a chart that already fits somewhere to go;
+     * together they mean at least half the chart is always on screen.
+     */
+    assert.match(source, /Math\.max\(\(content - within\) \/ 2, within \/ 2\)/);
+    assert.match(source, /reach\(img\.offsetWidth, frame\.clientWidth\)/);
+    assert.match(source, /reach\(img\.offsetHeight, frame\.clientHeight\)/);
+    assert.match(source, /x: Math\.min\(maxX, Math\.max\(-maxX, next\.x\)\)/);
+    assert.match(source, /y: Math\.min\(maxY, Math\.max\(-maxY, next\.y\)\)/);
+
+    // offsetWidth, not a rect: the rect would include the pan we are trying to clamp.
+    assert.equal(/getBoundingClientRect\(\)\.width/.test(source), true);
+    const clamp = source.slice(source.indexOf("const clampPan"), source.indexOf("const onPointerDown"));
+    assert.equal(clamp.includes("getBoundingClientRect"), false);
   });
 
   it("does not treat the end of a drag as a click on the image", () => {
@@ -572,10 +707,64 @@ describe("the setup example viewer", () => {
     assert.match(source, /draggable=\{false\}/);
   });
 
-  it("scrolls only once the chart exceeds the frame", () => {
-    assert.match(source, /zoomed \? "overflow-auto" : "overflow-hidden"/);
-    // Pinned top-left when larger, so panning starts from a corner rather than a middle.
-    assert.match(source, /zoomed \? "items-start justify-start" : "items-center justify-center"/);
+  it("centres the chart and lets the transform do the moving", () => {
+    const frame = source.slice(source.indexOf("ref={frameRef}"), source.indexOf("{navigating ?"));
+    assert.match(frame, /"relative min-h-0 flex-1 overflow-hidden"/);
+    // One layout for both states: nothing grows, overflows or scrolls to allow a pan.
+    assert.match(frame, /"flex min-h-full w-full items-center justify-center p-4 lg:p-6"/);
+    // And nothing may pull the zoomed image back to the frame's width.
+    assert.match(source, /\? "h-auto max-w-none shrink-0 will-change-transform"/);
+    assert.match(source, /width: fitWidth \* zoom,\n\s*maxWidth: "none",/);
+  });
+
+  /*
+   * While zoomed the arrows and sideways gestures belong to the chart. Letting them
+   * reach the gallery meant a glance at a detail could swap the screenshot underneath,
+   * losing both the place and the zoom.
+   */
+  it("disables previous/next navigation while zoomed", () => {
+    assert.match(source, /\{total > 1 && !zoomed \?/);
+
+    const keys = source.slice(source.indexOf("const onKey"), source.indexOf("window.addEventListener(\"keydown\""));
+    const guard = keys.indexOf("if (zoomed) {");
+    assert.ok(guard > -1, "the key handler must branch on zoomed");
+    // The guard returns before either navigating line is reachable.
+    assert.ok(guard < keys.indexOf('event.key === "ArrowRight" && index < total - 1'));
+    assert.ok(guard < keys.indexOf('event.key === "ArrowLeft" && index > 0'));
+    assert.match(keys, /ArrowLeft: \{ x: step, y: 0 \}/);
+    assert.match(keys, /ArrowRight: \{ x: -step, y: 0 \}/);
+  });
+
+  /*
+   * Escape undoes one thing per press, innermost first. Any two of these firing on one
+   * keystroke is the bug: it would take the note, or the zoom and the viewer together.
+   */
+  it("lets Escape undo the field, then the zoom, then the viewer", () => {
+    const keys = source.slice(source.indexOf("const onKey"), source.indexOf("window.addEventListener(\"keydown\""));
+    const escape = keys.slice(keys.indexOf('if (event.key === "Escape")'), keys.indexOf('if (field) return;'));
+
+    // Order is the behaviour, and every rung returns rather than falling through.
+    const rungs = ["field.blur();", 'changeZoom("fit");', "onClose();"];
+    let at = -1;
+    for (const rung of rungs) {
+      const found = escape.indexOf(rung);
+      assert.ok(found > at, `${rung} must come after the rung before it`);
+      assert.match(escape.slice(found), /^[^\n]*\n\s*return;/, `${rung} must return`);
+      at = found;
+    }
+
+    // The field is identified before Escape is handled, so typing is never closed over.
+    assert.ok(keys.indexOf("const field =") < keys.indexOf('if (event.key === "Escape")'));
+    assert.match(keys, /closest<HTMLElement>\("input, textarea, \[contenteditable='true'\]"\)/);
+  });
+
+  it("returns to Fit centred, with navigation working again", () => {
+    // Any zoom change re-centres; Fit therefore always restores the untouched view.
+    assert.match(source, /const changeZoom = \(next: Zoom \| \(\(current: Zoom\) => Zoom\)\) => \{\n\s*setZoom\(next\);\n\s*setPan\(\{ x: 0, y: 0 \}\);/);
+    assert.match(source, /onClick=\{\(\) => changeZoom\("fit"\)\}/);
+    assert.match(source, /changeZoom\(\(current\) => \(current === "fit" \? ZOOM_STEPS\[0\] : "fit"\)\)/);
+    // setZoom is reached only through changeZoom, so no path can leave a stale pan.
+    assert.equal(source.match(/setZoom\(/g)?.length, 1, "setZoom belongs to changeZoom alone");
   });
 
   /* Zooming must not move or destroy the surrounding controls. */

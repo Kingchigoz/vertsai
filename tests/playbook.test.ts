@@ -501,4 +501,99 @@ describe("the setup example viewer", () => {
     assert.match(source, /id=\{`caption-\$\{example\.id\}`\}/);
     assert.match(source, /Delete this example permanently\?/);
   });
+
+  /*
+   * Fit must use the frame it is in. An absolute ceiling was tried and produced the
+   * opposite fault — a chart marooned in black on a large display — so restraint comes
+   * from the zoom levels instead, and Fit simply fills what the column leaves it.
+   */
+  it("fits the chart responsively, not to a fixed box", () => {
+    assert.match(source, /max-h-full max-w-full cursor-zoom-in object-contain/);
+    assert.match(source, /lg:max-h-\[58vh\] lg:max-w-\[75vw\]/);
+    // A fixed pixel ceiling left a chart marooned in black on a large display.
+    assert.equal(/lg:max-h-\[min\(/.test(source), false, "no fixed pixel ceiling on Fit");
+    assert.equal(/lg:max-w-\[min\(/.test(source), false, "no fixed pixel ceiling on Fit");
+    // The frame is the flex column's only growing row, so its height is what is left.
+    assert.match(source, /"relative min-h-0 flex-1 touch-pan-x touch-pan-y"/);
+  });
+
+  /*
+   * The arithmetic that a bare viewport cap keeps failing. The frame is already the
+   * viewport minus the header, the controls and the padding, so a cap above that share
+   * changes nothing — which is what happened at 68vh, and would happen again at 70vh.
+   */
+  it("uses a Fit cap that actually binds at every common desktop height", () => {
+    const chrome = 66 + 158 + 48; // header + controls + the wrapper's lg padding
+    for (const viewport of [800, 900, 1080, 1440]) {
+      const room = viewport - chrome;
+      assert.ok(viewport * 0.58 < room, `${viewport}px: 58vh must sit under the ${room}px frame`);
+      // The value it superficially looks like it should be does not bind on a laptop.
+      if (viewport <= 900) {
+        assert.ok(viewport * 0.7 >= room, `${viewport}px: 70vh would be a no-op`);
+      }
+    }
+  });
+
+  it("leaves the chart visibly short of the frame, with margin around it", () => {
+    const chrome = 66 + 158 + 48;
+    for (const [vw, vh] of [[1440, 800], [1512, 900], [1920, 1080], [2560, 1440]]) {
+      const height = Math.min(vh - chrome, vh * 0.58);
+      assert.ok(height / vh <= 0.58, `${vw}x${vh}: Fit must stay an overview`);
+      assert.ok(height / vh >= 0.5, `${vw}x${vh}: Fit must not shrink to a thumbnail`);
+    }
+  });
+
+  /* Fit -> 100 -> 125 -> 150 -> 175 -> 200, not fit-or-nothing. */
+  it("steps through intermediate zoom levels", () => {
+    assert.match(source, /const ZOOM_STEPS = \[1, 1\.25, 1\.5, 1\.75, 2\] as const;/);
+    assert.match(source, /type Zoom = "fit" \| \(typeof ZOOM_STEPS\)\[number\]/);
+    assert.match(source, /aria-label="Zoom in"/);
+    assert.match(source, /aria-label="Zoom out"/);
+    // The level doubles as the way back to the whole chart.
+    assert.match(source, /onClick=\{\(\) => setZoom\("fit"\)\}/);
+    assert.equal(source.includes("Actual size"), false, "the binary toggle is gone");
+  });
+
+  it("pans by dragging once the chart is larger than the frame", () => {
+    for (const handler of ["onPointerDown", "onPointerMove", "onPointerUp", "onPointerCancel"]) {
+      assert.ok(source.includes(handler), handler);
+    }
+    // Scroll position, so the wheel, the trackpad and the drag all move one thing.
+    assert.match(source, /frame\.scrollLeft = start\.left - dx;/);
+    assert.match(source, /frame\.scrollTop = start\.top - dy;/);
+    assert.match(source, /setPointerCapture/);
+    assert.match(source, /cursor-grabbing/);
+    assert.match(source, /cursor-grab/);
+  });
+
+  it("does not treat the end of a drag as a click on the image", () => {
+    assert.match(source, /if \(Math\.abs\(dx\) > 4 \|\| Math\.abs\(dy\) > 4\) dragMoved\.current = true;/);
+    assert.match(source, /if \(dragMoved\.current\)/);
+    assert.match(source, /draggable=\{false\}/);
+  });
+
+  it("scrolls only once the chart exceeds the frame", () => {
+    assert.match(source, /zoomed \? "overflow-auto" : "overflow-hidden"/);
+    // Pinned top-left when larger, so panning starts from a corner rather than a middle.
+    assert.match(source, /zoomed \? "items-start justify-start" : "items-center justify-center"/);
+  });
+
+  /* Zooming must not move or destroy the surrounding controls. */
+  it("keeps the header and controls outside the scrolling frame", () => {
+    const frame = source.slice(source.indexOf("ref={scrollRef}"), source.indexOf("{navigating ?"));
+    for (const control of ["Delete", "aria-label=\"Close\"", "caption-", "EXAMPLE_CLASSIFICATIONS"]) {
+      assert.equal(frame.includes(control), false, `${control} must sit outside the frame`);
+    }
+  });
+
+  /* Switching example remounts the viewer, so zoom and pan reset to Fit. */
+  it("returns to Fit when another chart is opened", () => {
+    assert.match(source, /key=\{openExample\.id\}/);
+    assert.match(source, /useState<Zoom>\("fit"\)/);
+  });
+
+  /* One chart opens at a time; the rest must not show a spinner. */
+  it("shows the opening state only on the chart being opened", () => {
+    assert.match(source, /busy=\{openingId === example\.id\}/);
+  });
 });

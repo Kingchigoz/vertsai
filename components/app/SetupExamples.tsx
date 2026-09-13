@@ -57,6 +57,16 @@ import { cn } from "@/lib/cn";
  * ask the server to read back what actually landed. Same validation, same ownership,
  * same limits, same cleanup. Nothing about images is decided here.
  */
+/**
+ * The zoom levels a chart steps through.
+ *
+ * A binary fit-or-actual-size was the problem: on a 4K capture "actual size" is four
+ * times the frame, so the only two states were "too small to read" and "lost inside one
+ * corner". These are the levels between, and Fit sits below them as the starting point.
+ */
+const ZOOM_STEPS = [1, 1.25, 1.5, 1.75, 2] as const;
+type Zoom = "fit" | (typeof ZOOM_STEPS)[number];
+
 export interface ExampleView {
   id: string;
   width: number;
@@ -588,12 +598,77 @@ function ExampleViewer({
   onClose: () => void;
   onDeleted: () => void;
 }) {
-  const [zoomed, setZoomed] = useState(false);
+  const [zoom, setZoom] = useState<Zoom>("fit");
+  const [dragging, setDragging] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
+  const dragMoved = useRef(false);
   const [classification, setClassification] = useState(example.classification);
   const [caption, setCaption] = useState(example.caption ?? "");
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  const zoomed = zoom !== "fit";
+
+  const stepZoom = (direction: 1 | -1) => {
+    setZoom((current) => {
+      if (current === "fit") return direction === 1 ? ZOOM_STEPS[0] : "fit";
+      const at = ZOOM_STEPS.indexOf(current);
+      const next = at + direction;
+      // Stepping below the first level returns to Fit rather than stopping dead.
+      if (next < 0) return "fit";
+      return ZOOM_STEPS[Math.min(next, ZOOM_STEPS.length - 1)];
+    });
+  };
+
+  /**
+   * Dragging the chart around once it is bigger than the frame.
+   *
+   * Scroll position rather than a transform: the frame is already a scroll container, so
+   * the wheel, a trackpad, the keyboard and this drag all move the same one thing. A
+   * transform would have been a second, competing idea of where the image is.
+   *
+   * Pointer events rather than mouse ones, so a stylus and a touch drag work the same
+   * way without a second code path.
+   */
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const frame = scrollRef.current;
+    if (!zoomed || !frame || event.button !== 0) return;
+
+    drag.current = {
+      x: event.clientX,
+      y: event.clientY,
+      left: frame.scrollLeft,
+      top: frame.scrollTop,
+    };
+    dragMoved.current = false;
+    setDragging(true);
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const frame = scrollRef.current;
+    const start = drag.current;
+    if (!frame || !start) return;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+    // Past a few pixels this was a drag, not a click, and must not also toggle the zoom.
+    if (Math.abs(dx) > 4 || Math.abs(dy) > 4) dragMoved.current = true;
+
+    frame.scrollLeft = start.left - dx;
+    frame.scrollTop = start.top - dy;
+  };
+
+  const endPointer = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    drag.current = null;
+    setDragging(false);
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
 
   const dirty =
     classification !== example.classification || caption.trim() !== (example.caption ?? "");
@@ -662,19 +737,42 @@ function ExampleViewer({
           </span>
         </span>
 
-        <button
-          type="button"
-          onClick={() => setZoomed((value) => !value)}
-          disabled={!originalUrl}
-          className="text-muted hover:text-text inline-flex items-center gap-2 text-small transition-colors duration-150 disabled:opacity-40"
-        >
-          {zoomed ? (
+        {/*
+         * Zoom, as steps rather than a switch. The label doubles as the way back to Fit,
+         * so returning to the whole chart is always one click regardless of how far in
+         * the trader has gone.
+         */}
+        <span className="border-line flex shrink-0 items-center rounded-full border p-0.5">
+          <button
+            type="button"
+            onClick={() => stepZoom(-1)}
+            disabled={!originalUrl || zoom === "fit"}
+            aria-label="Zoom out"
+            className="text-muted hover:text-text flex size-7 items-center justify-center rounded-full transition-colors duration-150 disabled:opacity-30"
+          >
             <ZoomOut className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          ) : (
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setZoom("fit")}
+            disabled={!originalUrl || zoom === "fit"}
+            title="Fit the whole chart"
+            className="text-muted hover:text-text min-w-[3.5rem] px-1 text-center text-small tabular-nums transition-colors duration-150 disabled:opacity-100"
+          >
+            {zoom === "fit" ? "Fit" : `${Math.round(zoom * 100)}%`}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => stepZoom(1)}
+            disabled={!originalUrl || zoom === ZOOM_STEPS[ZOOM_STEPS.length - 1]}
+            aria-label="Zoom in"
+            className="text-muted hover:text-text flex size-7 items-center justify-center rounded-full transition-colors duration-150 disabled:opacity-30"
+          >
             <ZoomIn className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          )}
-          {zoomed ? "Fit" : "Actual size"}
-        </button>
+          </button>
+        </span>
 
         <button
           type="button"
@@ -734,17 +832,35 @@ function ExampleViewer({
         </div>
       ) : null}
 
+      {/*
+       * The viewing frame.
+       *
+       * It is the flex column's only growing row, so its height is exactly what is left
+       * between the header and the controls — which is what Fit should use. An earlier
+       * attempt capped the image at a fixed 768x480 to stop it dominating; that traded
+       * one problem for the opposite one and left a chart marooned in black on a large
+       * display. Fit now simply fills the frame, and restraint comes from the zoom
+       * levels rather than from refusing to show the chart properly.
+       */}
       <div
+        ref={scrollRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={endPointer}
+        onPointerCancel={endPointer}
         className={cn(
-          "relative min-h-0 flex-1",
+          "relative min-h-0 flex-1 touch-pan-x touch-pan-y",
           zoomed ? "overflow-auto" : "overflow-hidden",
+          zoomed && (dragging ? "cursor-grabbing" : "cursor-grab"),
         )}
       >
         {originalUrl ? (
           <div
             className={cn(
-              "flex min-h-full w-full",
-              zoomed ? "items-start justify-start" : "items-center justify-center p-4",
+              "flex min-h-full w-full p-4 lg:p-6",
+              // Centred while it fits; pinned top-left once it is larger than the frame,
+              // so panning starts from the corner rather than from an arbitrary middle.
+              zoomed ? "items-start justify-start" : "items-center justify-center",
             )}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -753,12 +869,40 @@ function ExampleViewer({
               alt={example.caption ?? "Setup example"}
               width={example.width}
               height={example.height}
-              onClick={() => setZoomed((value) => !value)}
+              draggable={false}
+              onClick={() => {
+                // A drag that ended over the image is not a click on it.
+                if (dragMoved.current) {
+                  dragMoved.current = false;
+                  return;
+                }
+                setZoom((current) => (current === "fit" ? ZOOM_STEPS[0] : "fit"));
+              }}
+              style={zoomed ? { width: example.width * zoom, maxWidth: "none" } : undefined}
               className={cn(
                 "select-none",
                 zoomed
-                  ? "max-w-none cursor-zoom-out"
-                  : "max-h-full max-w-full cursor-zoom-in object-contain",
+                  ? "h-auto max-w-none"
+                  : cn(
+                      "max-h-full max-w-full cursor-zoom-in object-contain",
+                      /*
+                       * Fit is an overview, not an inspection. Now that the chart can be
+                       * stepped to 200% and dragged around, the default no longer has to
+                       * carry that job, so it holds back and leaves margin.
+                       *
+                       * 58vh rather than the 70vh it looks like it should be: the frame
+                       * is already the viewport minus roughly 272px of header, controls
+                       * and padding, which is 66% of an 800px laptop and 70% of a 900px
+                       * one. A 70vh cap sits at or above that and changes nothing on the
+                       * machines most likely to see it — the same trap a 68vh cap fell
+                       * into here before. 58vh is below the frame at every common height,
+                       * so it actually binds, and the result holds near 58% of the screen
+                       * from a 13" laptop to a 27" display rather than drifting.
+                       *
+                       * Desktop only. Below lg the frame is the right size already.
+                       */
+                      "lg:max-h-[58vh] lg:max-w-[75vw]",
+                    ),
               )}
             />
           </div>

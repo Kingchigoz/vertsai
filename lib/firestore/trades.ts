@@ -21,6 +21,7 @@ import {
 } from "@/lib/trading/trades";
 import type { CapitalKind } from "@/lib/trading/accounts";
 import { deriveTrade, type Direction, type PnlMethod, type TradeStatus } from "@/lib/trading/trade-derivation";
+import { tradeIdForCreateRequest } from "@/lib/trading/trade-request";
 
 /**
  * Trade storage.
@@ -332,14 +333,40 @@ async function buildOwnedTrade(uid: string, input: TradeInput, transaction: Fire
 export async function createTrade(
   uid: string,
   input: TradeInput,
+  requestId?: string,
 ): Promise<string> {
-  const ref = tradesCollection(uid).doc();
+  const ref = requestId !== undefined
+    ? tradesCollection(uid).doc(tradeIdForCreateRequest(requestId))
+    : tradesCollection(uid).doc();
   await getAdminDb().runTransaction(async (transaction) => {
+    /*
+     * A manual save carries the same request id across retries and hard reloads. Read
+     * its deterministic document before any other transaction read: if a prior request
+     * committed but its response was lost, the retry confirms that document and does
+     * not create another Trade. Concurrent requests for the same save are serialized by
+     * Firestore's read/write conflict retry.
+     */
+    if (requestId !== undefined) {
+      const existing = await transaction.get(ref);
+      if (existing.exists) {
+        toTrade(existing.id, existing.data() ?? {});
+        return;
+      }
+    }
+
     const trade = await buildOwnedTrade(uid, input, transaction);
     transaction.create(ref, trade);
     touchTradeAccount(transaction, uid, input.accountId);
   });
   return ref.id;
+}
+
+/** Finds a completed retry before form validation reaches a changed Account. */
+export async function getTradeForCreateRequest(
+  uid: string,
+  requestId: string,
+): Promise<Trade | null> {
+  return getTrade(uid, tradeIdForCreateRequest(requestId));
 }
 
 /**

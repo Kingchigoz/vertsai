@@ -1,4 +1,5 @@
 import type { TradeEntryInput } from "@/lib/trading/trade-entry";
+import { isTradeCreateRequestId } from "./trading/trade-request.ts";
 
 /**
  * An unfinished trade, held across one detour.
@@ -27,6 +28,8 @@ import type { TradeEntryInput } from "@/lib/trading/trade-entry";
  * effect in a place React is entitled to run twice.
  */
 const KEY = "vertsai:trade-draft";
+const SUBMISSION_KEY_PREFIX = "vertsai:trade-submission:";
+const ACTIVE_SUBMISSION_KEY = `${SUBMISSION_KEY_PREFIX}active`;
 
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -53,6 +56,68 @@ export function clearTradeDraft(storage: Storage | null = session()): void {
     storage?.removeItem(KEY);
   } catch {
     /* nothing to clear */
+  }
+}
+
+/**
+ * A submitted Add Trade draft is separate from the account-creation detour above.
+ *
+ * React Server Actions may reload the page when the browser and deployment disagree
+ * about an action id. Keeping the values under the save attempt's id lets that exact
+ * form recover after such a reload. An active pointer lets a fresh Add Trade visit in
+ * the same tab resume that unfinished request even though the route received a new id;
+ * the pointer is removed only by Cancel or the confirmed Trade detail destination.
+ */
+export function saveTradeSubmissionDraft(
+  requestId: string,
+  draft: TradeEntryInput,
+  storage: Storage | null = session(),
+): void {
+  if (!storage || !isTradeCreateRequestId(requestId)) return;
+  try {
+    storage.setItem(`${SUBMISSION_KEY_PREFIX}${requestId}`, JSON.stringify(draft));
+    storage.setItem(ACTIVE_SUBMISSION_KEY, requestId);
+  } catch {
+    // Persistence is a recovery aid. The server-side idempotency fence still applies.
+  }
+}
+
+export function readTradeSubmissionDraftRaw(
+  requestId: string,
+  storage: Storage | null = session(),
+): string | null {
+  if (!storage || !isTradeCreateRequestId(requestId)) return null;
+  try {
+    return storage.getItem(`${SUBMISSION_KEY_PREFIX}${requestId}`);
+  } catch {
+    return null;
+  }
+}
+
+export function clearTradeSubmissionDraft(
+  requestId: string,
+  storage: Storage | null = session(),
+): void {
+  try {
+    storage?.removeItem(`${SUBMISSION_KEY_PREFIX}${requestId}`);
+    if (storage?.getItem(ACTIVE_SUBMISSION_KEY) === requestId) {
+      storage.removeItem(ACTIVE_SUBMISSION_KEY);
+    }
+  } catch {
+    /* nothing to clear */
+  }
+}
+
+/** The unfinished save a fresh Add Trade visit in this tab should resume. */
+export function readActiveTradeSubmissionRequestId(
+  storage: Storage | null = session(),
+): string | null {
+  if (!storage) return null;
+  try {
+    const requestId = storage.getItem(ACTIVE_SUBMISSION_KEY);
+    return isTradeCreateRequestId(requestId) ? requestId : null;
+  } catch {
+    return null;
   }
 }
 
@@ -107,16 +172,40 @@ export function takeTradeDraft(storage: Storage | null = session()): TradeEntryI
 function isDraft(value: unknown): value is TradeEntryInput {
   if (typeof value !== "object" || value === null) return false;
   const draft = value as Record<string, unknown>;
+  const strings = [
+    "accountId",
+    "market",
+    "symbol",
+    "direction",
+    "entryDate",
+    "entryTime",
+    "entryPrice",
+    "quantity",
+    "exitDate",
+    "exitTime",
+    "exitPrice",
+    "fees",
+    "notes",
+  ];
+
+  const validFills = Array.isArray(draft.fills) && draft.fills.every((value) => {
+    if (typeof value !== "object" || value === null) return false;
+    const fill = value as Record<string, unknown>;
+    return ["side", "quantity", "price", "date", "time", "fee"].every(
+      (field) => typeof fill[field] === "string",
+    );
+  });
+
+  const validInstrument =
+    typeof draft.instrument === "object" &&
+    draft.instrument !== null &&
+    Object.values(draft.instrument).every((field) => typeof field === "string");
 
   return (
-    typeof draft.accountId === "string" &&
-    typeof draft.market === "string" &&
-    typeof draft.symbol === "string" &&
-    typeof draft.direction === "string" &&
+    strings.every((field) => typeof draft[field] === "string") &&
     (draft.mode === "simple" || draft.mode === "fills") &&
     typeof draft.stillOpen === "boolean" &&
-    Array.isArray(draft.fills) &&
-    typeof draft.instrument === "object" &&
-    draft.instrument !== null
+    validFills &&
+    validInstrument
   );
 }

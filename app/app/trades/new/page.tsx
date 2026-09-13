@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { Wallet } from "lucide-react";
 
@@ -11,6 +12,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { emptyTradeEntry } from "@/lib/trading/trade-entry";
 import type { Market } from "@/lib/trading/markets";
+import { isTradeCreateRequestId } from "@/lib/trading/trade-request";
 
 export const metadata = { title: "Add trade" };
 
@@ -36,7 +38,11 @@ export const metadata = { title: "Add trade" };
 export default async function NewTradePage({
   searchParams,
 }: {
-  searchParams: Promise<{ account?: string | string[]; restore?: string | string[] }>;
+  searchParams: Promise<{
+    account?: string | string[];
+    restore?: string | string[];
+    attempt?: string | string[];
+  }>;
 }) {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Ftrades%2Fnew");
@@ -82,6 +88,20 @@ export default async function NewTradePage({
     );
   }
 
+  /*
+   * The attempt id is part of this form's URL so a hard reload keeps it. That matters
+   * when an old browser bundle submits a Server Action after a deployment: the browser
+   * may reload before it learns whether Firestore committed. Retrying this same page
+   * must resolve the same Trade rather than minting another document.
+   */
+  const attempt = typeof params.attempt === "string" ? params.attempt : "";
+  if (!isTradeCreateRequestId(attempt)) {
+    const next = new URLSearchParams({ attempt: randomUUID() });
+    if (requested) next.set("account", requested);
+    if (restore) next.set("restore", "1");
+    redirect(`/app/trades/new?${next.toString()}`);
+  }
+
   // Resolved against this trader's own accounts; an id that is not one simply is not used.
   const preselected = accounts.find((account) => account.id === requested) ?? accounts[0];
   const market: Market | "" = preselected.markets[0] ?? "";
@@ -119,6 +139,7 @@ export default async function NewTradePage({
         initial={{ ...initial, market: market || "" }}
         submitLabel="Save trade"
         mode="create"
+        createRequestId={attempt}
         cancelHref="/app/trades"
         restore={restore}
       />

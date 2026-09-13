@@ -1,0 +1,31 @@
+rules_version = '2';
+
+/*
+ * Vertsai Cloud Storage rules — deny everything.
+ *
+ * This is not a placeholder, and it mirrors firestore.rules exactly. Every read and
+ * write of a screenshot goes through server code that derives the owner's uid from a
+ * verified HTTP-only session cookie, using the Admin SDK, which bypasses these rules by
+ * design. No browser ever holds a Storage handle, so no client path needs to exist —
+ * and a path that does not exist cannot be abused.
+ *
+ * Uploads reach the bucket through a v4 signed URL the server mints for one object, for
+ * one PUT, expiring in minutes, with the size limit bound into the signature. That is
+ * not an exception to this rule: a signed URL is authorised by the service account's
+ * own credential, so it is the server writing, not the browser. Nothing uploaded that
+ * way is a screenshot until the server has read it back, sniffed it and recorded it.
+ *
+ * Reads are short-lived signed URLs, minted per request from a path found beneath the
+ * caller's own uid. Nothing is ever made public.
+ *
+ * The consequence worth stating plainly: there is no cross-user read path here, and
+ * none can be introduced by accident. Adding one would require deliberately granting
+ * access below, which should not happen.
+ */
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

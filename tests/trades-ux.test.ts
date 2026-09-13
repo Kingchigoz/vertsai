@@ -103,6 +103,88 @@ describe("add trade still accepts a preselected account", () => {
   it("sends a trader with no account to create one, not into the form", () => {
     assert.equal(page.includes("/app/accounts/new?next=trade"), true);
   });
+
+  it("keeps one stable create attempt across reloads", () => {
+    assert.equal(page.includes("isTradeCreateRequestId(attempt)"), true);
+    assert.equal(page.includes("new URLSearchParams({ attempt: randomUUID() })"), true);
+    assert.equal(page.includes("createRequestId={attempt}"), true);
+  });
+});
+
+describe("Add Trade save completion", () => {
+  const form = read("components/app/TradeForm.tsx");
+  const actions = read("app/app/trades/actions.ts");
+  const detail = read("app/app/trades/[tradeId]/page.tsx");
+  const completion = read("components/app/TradeDraftCompletion.tsx");
+  const repository = read("lib/firestore/trades.ts");
+
+  it("shows and locks the one submission until the Server Action redirects", () => {
+    assert.equal(form.includes('aria-busy={pending}'), true);
+    assert.equal(form.includes('disabled={pending}'), true);
+    assert.equal(form.includes('"Saving…"'), true);
+    assert.equal(form.includes("router.replace(state.destination)"), false);
+    assert.equal(form.includes("state.createdTradeId"), false);
+    assert.equal(form.includes("recoveryCache.current?.signature === signature"), true);
+  });
+
+  it("keeps entered values controlled when React resets a Server Action form", () => {
+    assert.equal(form.includes("defaultValue="), false);
+    for (const setter of [
+      "setSymbol",
+      "setSimple",
+      "setInstrument",
+      "setFills",
+      "setFees",
+      "setNotes",
+    ]) {
+      assert.equal(form.includes(setter), true, setter);
+    }
+  });
+
+  it("autosaves edits and resumes the active browser-session draft", () => {
+    assert.equal(form.includes("saveTradeSubmissionDraft(createRequestId, currentDraft)"), true);
+    assert.equal(form.includes("readActiveTradeSubmissionRequestId()"), true);
+    assert.equal(form.includes('onChange={() => setDirty(true)}'), true);
+    assert.equal(form.includes('if (dirty && mode === "create" && createRequestId)'), true);
+  });
+
+  it("redirects from the successful Server Action itself after repository success", () => {
+    assert.equal(actions.includes("tradeId = await createTrade(uid, result.input, requestId)"), true);
+    assert.equal(actions.includes("redirect("), true);
+    assert.equal(actions.includes("`/app/trades/${tradeId}?saved=1&attempt=${requestId}"), true);
+  });
+
+  it("clears only the confirmed attempt after its Trade detail page arrives", () => {
+    assert.equal(detail.includes("<TradeDraftCompletion requestId={completedRequest}"), true);
+    assert.equal(
+      detail.includes("trade.id === tradeIdForCreateRequest(completedAttempt)"),
+      true,
+    );
+    assert.equal(completion.includes("clearTradeSubmissionDraft(requestId)"), true);
+  });
+
+  it("recognises a committed retry before creating and never trusts a caller uid", () => {
+    assert.equal(actions.includes("getTradeForCreateRequest(uid, requestId)"), true);
+    assert.equal(actions.includes("createTrade(uid, result.input, requestId)"), true);
+    assert.equal(repository.includes("transaction.get(ref)"), true);
+    assert.equal(repository.includes("if (existing.exists)"), true);
+    assert.equal(/formData.*uid|text\(formData, ["']uid/.test(actions), false);
+  });
+
+  it("keeps failures on the form as a visible actionable alert", () => {
+    assert.equal(form.includes('role="alert"'), true);
+    assert.equal(form.includes('ref={messageRef}'), true);
+    assert.equal(form.includes('border-error/50 bg-error/[0.06]'), true);
+    assert.equal(actions.includes("return { errors: {}, message: describeSaveFailure(error) }"), true);
+  });
+
+  it("renders validation failures through the shared field error treatment", () => {
+    for (const field of ["accountId", "market", "symbol", "entryDate", "entryPrice", "fees"]) {
+      assert.equal(form.includes(`error={error("${field}")}`), true, field);
+    }
+    assert.equal(form.includes('aria-describedby={describedBy}'), true);
+    assert.equal(form.includes('aria-invalid={ariaInvalid ??'), true);
+  });
 });
 
 /**

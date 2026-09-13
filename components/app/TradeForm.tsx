@@ -11,7 +11,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Plus, X } from "lucide-react";
+import { Images, Plus, X } from "lucide-react";
 
 import { Field, Input } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
@@ -37,9 +37,13 @@ import {
 import { TRADE_INTENT } from "@/lib/trading/onboarding";
 import {
   clearTradeDraft,
+  clearTradeSubmissionDraft,
   parseTradeDraft,
+  readActiveTradeSubmissionRequestId,
   readTradeDraftRaw,
+  readTradeSubmissionDraftRaw,
   saveTradeDraft,
+  saveTradeSubmissionDraft,
 } from "@/lib/trade-draft";
 import { cn } from "@/lib/cn";
 
@@ -74,6 +78,9 @@ function Select({
   invalid,
   children,
   name,
+  className,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
 }: {
   id: string;
   name: string;
@@ -81,6 +88,9 @@ function Select({
   onChange: (value: string) => void;
   invalid?: boolean;
   children: React.ReactNode;
+  className?: string;
+  "aria-describedby"?: string;
+  "aria-invalid"?: boolean | "false" | "true";
 }) {
   return (
     <select
@@ -88,10 +98,12 @@ function Select({
       name={name}
       value={value}
       onChange={(event) => onChange(event.target.value)}
-      aria-invalid={invalid ? true : undefined}
+      aria-describedby={describedBy}
+      aria-invalid={ariaInvalid ?? (invalid ? true : undefined)}
       className={cn(
         "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150",
         invalid ? "border-accent/60" : "border-line",
+        className,
       )}
     >
       {children}
@@ -106,6 +118,8 @@ interface TradeFormProps {
   initial: TradeEntryInput;
   submitLabel: string;
   mode: "create" | "edit";
+  /** Stable for the life of one Add Trade attempt, including hard reloads. */
+  createRequestId?: string;
   /** The revision this edit is based on. Absent when creating. */
   revision?: number;
   cancelHref: string;
@@ -123,46 +137,95 @@ interface TradeFormProps {
  */
 export function TradeForm({ restore = false, ...props }: TradeFormProps) {
   /*
-   * Subscribed to rather than copied into state.
-   *
-   * sessionStorage does not exist on the server, so the draft cannot be read while
-   * rendering without the server's HTML and the client's first paint disagreeing.
-   * useSyncExternalStore is built for exactly that: it renders the server snapshot
-   * through hydration and swaps to the client one immediately afterwards, with no
-   * effect writing state and no intermediate render that React would throw away.
-   *
-   * Nothing ever changes the draft while this page is open — it is written on the way
-   * out and read on the way back — so there is nothing to subscribe to.
+   * The server and hydration render use the server-provided values. Once mounted, read
+   * sessionStorage exactly once and remount the body only when there is a real draft to
+   * restore. Observing sessionStorage as a live external store made the first submit
+   * remount this body when onSubmit wrote the draft, discarding useActionState's success
+   * result before its navigation effect could run.
    */
+  type Recovery = {
+    requestId?: string;
+    draft: TradeEntryInput | null;
+    usedAccountDetour: boolean;
+    invalidSubmission: boolean;
+  };
+  const signature = `${props.createRequestId ?? ""}:${restore}:${props.initial.accountId}`;
+  const recoveryCache = useRef<{ signature: string; value: Recovery } | null>(null);
+  const readRecovery = useCallback((): Recovery => {
+    if (recoveryCache.current?.signature === signature) {
+      return recoveryCache.current.value;
+    }
+
+    const activeRequestId = readActiveTradeSubmissionRequestId();
+    const requestId = activeRequestId ?? props.createRequestId;
+    let value: Recovery;
+
+    if (restore) {
+      const detourRaw = readTradeDraftRaw();
+      const detourDraft = parseTradeDraft(detourRaw);
+      if (detourDraft) {
+        const adopted = adoptAccount(
+          detourDraft,
+          props.initial.accountId,
+          props.accounts,
+        );
+        value = {
+          requestId,
+          draft: adopted,
+          usedAccountDetour: true,
+          invalidSubmission: false,
+        };
+        recoveryCache.current = { signature, value };
+        return value;
+      }
+    }
+
+    const submissionRaw = requestId
+      ? readTradeSubmissionDraftRaw(requestId)
+      : null;
+    const submissionDraft = parseTradeDraft(submissionRaw);
+    value = {
+      requestId,
+      draft: submissionDraft,
+      usedAccountDetour: restore,
+      invalidSubmission: !!submissionRaw && !submissionDraft,
+    };
+    recoveryCache.current = { signature, value };
+    return value;
+  }, [props.accounts, props.createRequestId, props.initial.accountId, restore, signature]);
   const subscribe = useCallback(() => () => {}, []);
-  const clientSnapshot = useCallback(
-    () => (restore ? readTradeDraftRaw() : null),
-    [restore],
-  );
-  const raw = useSyncExternalStore(subscribe, clientSnapshot, () => null);
+  const recovery = useSyncExternalStore(subscribe, readRecovery, () => null);
 
-  const draft = useMemo(() => parseTradeDraft(raw), [raw]);
-
-  /*
-   * Consumed once. Clearing after the render that used it, rather than during, keeps
-   * the read pure — and because nothing is subscribed, removing the key does not pull
-   * the restored values back out from under the trader.
-   */
   useEffect(() => {
-    if (draft) clearTradeDraft();
-  }, [draft]);
+    if (!recovery) return;
+    if (recovery.usedAccountDetour) clearTradeDraft();
+    if (recovery.invalidSubmission && recovery.requestId) {
+      clearTradeSubmissionDraft(recovery.requestId);
+    } else if (
+      recovery.usedAccountDetour &&
+      recovery.draft &&
+      recovery.requestId
+    ) {
+      saveTradeSubmissionDraft(recovery.requestId, recovery.draft);
+    }
+  }, [recovery]);
 
-  const seed = draft
-    ? adoptAccount(draft, props.initial.accountId, props.accounts)
-    : props.initial;
+  const createRequestId = recovery?.requestId ?? props.createRequestId;
+  const seed = recovery?.draft ?? props.initial;
 
   /*
-   * The key is what does the restoring. Every value in the body is either state seeded
-   * from `initial` or an uncontrolled input defaulted from it, so a remount with a new
-   * `initial` restores all of it at once — including how many fill rows there were,
-   * which no amount of writing into the DOM would fix.
+   * The key is what does the restoring. Every value in the body is state seeded from
+   * `initial`, so a remount restores all of it at once, including how many fill rows
+   * there were.
    */
-  return <TradeFormBody key={draft ? "restored" : "fresh"} {...props} initial={seed} />;
+  return (
+    <TradeFormBody
+      key={recovery?.draft ? "restored" : "fresh"}
+      {...props}
+      initial={seed}
+      createRequestId={createRequestId}
+    />
+  );
 }
 
 /**
@@ -203,9 +266,10 @@ function TradeFormBody({
   cancelHref,
   existingAccountId,
   existingCapitalKind,
+  createRequestId,
 }: TradeFormProps) {
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
+  const messageRef = useRef<HTMLParagraphElement>(null);
   const [state, formAction, pending] = useActionState(action, EMPTY_TRADE_FORM_STATE);
 
   const [accountId, setAccountId] = useState(initial.accountId);
@@ -213,10 +277,29 @@ function TradeFormBody({
   const [entryMode, setEntryMode] = useState(initial.mode);
   const [stillOpen, setStillOpen] = useState(initial.stillOpen);
   const [direction, setDirection] = useState(initial.direction);
+  const [symbol, setSymbol] = useState(initial.symbol);
+  const [simple, setSimple] = useState({
+    entryDate: initial.entryDate,
+    entryTime: initial.entryTime,
+    entryPrice: initial.entryPrice,
+    quantity: initial.quantity,
+    exitDate: initial.exitDate,
+    exitTime: initial.exitTime,
+    exitPrice: initial.exitPrice,
+  });
   const [instrument, setInstrument] = useState(initial.instrument);
   const [fills, setFills] = useState<FillInput[]>(
     initial.fills.length > 0 ? initial.fills : [{ ...EMPTY_FILL }],
   );
+  const [fees, setFees] = useState(initial.fees);
+  const [notes, setNotes] = useState(initial.notes);
+  const [dirty, setDirty] = useState(false);
+
+  useEffect(() => {
+    if (!state.message) return;
+    messageRef.current?.focus({ preventScroll: true });
+    messageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [state.message]);
 
   const account = useMemo(
     () => accounts.find((candidate) => candidate.id === accountId) ?? null,
@@ -259,6 +342,11 @@ function TradeFormBody({
       current.map((fill, i) => (i === index ? { ...fill, ...patch } : fill)),
     );
 
+  const updateFills = (update: (current: FillInput[]) => FillInput[]) => {
+    setFills(update);
+    setDirty(true);
+  };
+
   const movingCapitalKind =
     mode === "edit" &&
     !!account &&
@@ -268,60 +356,87 @@ function TradeFormBody({
 
   const error = (key: string) => state.errors[key];
 
+  const currentDraft = useMemo<TradeEntryInput>(
+    () => ({
+      accountId,
+      market,
+      symbol,
+      direction,
+      mode: entryMode,
+      ...simple,
+      stillOpen,
+      fills,
+      fees,
+      instrument,
+      notes,
+    }),
+    [
+      accountId,
+      direction,
+      entryMode,
+      fees,
+      fills,
+      instrument,
+      market,
+      notes,
+      simple,
+      stillOpen,
+      symbol,
+    ],
+  );
+
+  /* Keep an unfinished create current as the trader types, not only when Save is used. */
+  useEffect(() => {
+    if (dirty && mode === "create" && createRequestId) {
+      saveTradeSubmissionDraft(createRequestId, currentDraft);
+    }
+  }, [createRequestId, currentDraft, dirty, mode]);
+
   /**
    * Leaves to create an account, and takes the half-written trade along.
    *
-   * The draft is read out of the live form rather than out of React state, because most
-   * of these fields are uncontrolled — the form element is the only place that knows
-   * what the trader has actually typed. Nothing is written to Firestore: an unsubmitted
-   * trade has not been derived or validated, and the repository is right to refuse to
-   * hold one.
+   * Every editable value is held in React state so a failed Server Action cannot reset
+   * only half the form. Nothing is written to Firestore: an unsubmitted trade has not
+   * been derived or validated, and the repository is right to refuse to hold one.
    */
   const leaveToAddAccount = () => {
-    const data = formRef.current ? new FormData(formRef.current) : null;
-    const typed = (key: string) => {
-      const value = data?.get(key);
-      return typeof value === "string" ? value : "";
-    };
-
-    saveTradeDraft({
-      accountId,
-      market,
-      symbol: typed("symbol"),
-      direction,
-      mode: entryMode,
-      entryDate: typed("entryDate"),
-      entryTime: typed("entryTime"),
-      entryPrice: typed("entryPrice"),
-      quantity: typed("quantity"),
-      stillOpen,
-      exitDate: typed("exitDate"),
-      exitTime: typed("exitTime"),
-      exitPrice: typed("exitPrice"),
-      fills,
-      fees: typed("fees"),
-      instrument,
-      notes: typed("notes"),
-    });
+    saveTradeDraft(currentDraft);
 
     router.push(`/app/accounts/new?next=${TRADE_INTENT}`);
   };
 
+  const preserveCreateAttempt = () => {
+    if (mode === "create" && createRequestId) {
+      saveTradeSubmissionDraft(createRequestId, currentDraft);
+    }
+  };
+
   return (
-    <form ref={formRef} action={formAction} className="max-w-3xl">
+    <form
+      action={formAction}
+      onSubmit={preserveCreateAttempt}
+      onChange={() => setDirty(true)}
+      aria-busy={pending}
+      className="max-w-3xl"
+    >
       <input type="hidden" name="mode" value={entryMode} />
+      {createRequestId ? (
+        <input type="hidden" name="createRequestId" value={createRequestId} />
+      ) : null}
       {revision !== undefined ? (
         <input type="hidden" name="revision" value={revision} />
       ) : null}
 
       {state.message ? (
         <p
+          ref={messageRef}
           role="alert"
+          tabIndex={-1}
           className={cn(
             "mb-8 rounded-xl border px-4 py-3 text-small",
             state.conflict
               ? "border-accent/50 bg-accent/[0.06] text-text"
-              : "border-line bg-surface text-muted",
+              : "border-error/50 bg-error/[0.06] text-text",
           )}
         >
           {state.message}
@@ -342,7 +457,7 @@ function TradeFormBody({
         <legend className="label text-faint mb-4">Where it belongs</legend>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field id="accountId" label="Account" hint={error("accountId")}>
+          <Field id="accountId" label="Account" error={error("accountId")}>
             <Select
               id="accountId"
               name="accountId"
@@ -384,7 +499,7 @@ function TradeFormBody({
           <Field
             id="market"
             label="Market"
-            hint={error("market")}
+            error={error("market")}
           >
             <Select
               id="market"
@@ -467,12 +582,14 @@ function TradeFormBody({
           <Field
             id="symbol"
             label="Symbol"
-            hint={error("symbol") ?? "How you refer to it: NVDA, ESZ5, EURUSD."}
+            error={error("symbol")}
+            hint="How you refer to it: NVDA, ESZ5, EURUSD."
           >
             <Input
               id="symbol"
               name="symbol"
-              defaultValue={initial.symbol}
+              value={symbol}
+              onChange={(event) => setSymbol(event.target.value)}
               placeholder="NVDA"
               autoComplete="off"
               aria-invalid={error("symbol") ? true : undefined}
@@ -486,7 +603,8 @@ function TradeFormBody({
                 key={field.name}
                 id={`instrument.${field.name}`}
                 label={field.label}
-                hint={error(`instrument.${field.name}`) ?? field.hint}
+                error={error(`instrument.${field.name}`)}
+                hint={field.hint}
               >
                 {field.kind === "select" ? (
                   <Select
@@ -540,7 +658,10 @@ function TradeFormBody({
               <button
                 key={value}
                 type="button"
-                onClick={() => setEntryMode(value)}
+                onClick={() => {
+                  setEntryMode(value);
+                  setDirty(true);
+                }}
                 aria-pressed={entryMode === value}
                 className={cn(
                   "rounded-full px-3.5 py-1.5 text-small transition-colors duration-150",
@@ -557,7 +678,10 @@ function TradeFormBody({
 
         {entryMode === "simple" ? (
           <SimpleEntry
-            initial={initial}
+            values={simple}
+            setValue={(field, value) =>
+              setSimple((current) => ({ ...current, [field]: value }))
+            }
             spec={spec}
             currency={currency}
             direction={direction}
@@ -570,7 +694,7 @@ function TradeFormBody({
           <FillsEntry
             fills={fills}
             setFill={setFill}
-            setFills={setFills}
+            setFills={updateFills}
             spec={spec}
             currency={currency}
             error={error}
@@ -586,18 +710,19 @@ function TradeFormBody({
           <Field
             id="fees"
             label={`Other fees${currency ? ` (${currency})` : ""}`}
+            error={error("fees")}
             hint={
-              error("fees") ??
-              (entryMode === "fills"
+              entryMode === "fills"
                 ? "Anything not charged against an individual fill."
-                : "Commission, exchange and regulatory fees. Leave blank if none.")
+                : "Commission, exchange and regulatory fees. Leave blank if none."
             }
           >
             <Input
               id="fees"
               name="fees"
               inputMode="decimal"
-              defaultValue={initial.fees}
+              value={fees}
+              onChange={(event) => setFees(event.target.value)}
               placeholder="0"
               autoComplete="off"
               aria-invalid={error("fees") ? true : undefined}
@@ -615,18 +740,65 @@ function TradeFormBody({
             id="notes"
             name="notes"
             rows={4}
-            defaultValue={initial.notes}
+            value={notes}
+            onChange={(event) => setNotes(event.target.value)}
             className="bg-surface border-line text-text placeholder:text-faint hover:border-line-strong focus:border-line-strong rounded-xl border px-4 py-3 text-body transition-colors duration-150"
           />
         </Field>
+
+        {/*
+         * Says the feature exists, where a trader would otherwise go looking for it.
+         *
+         * A screenshot belongs to a trade, and the trade does not exist until this form
+         * is saved — so the uploader lives on the trade itself rather than here. Said as
+         * ordinary helper text it read as a footnote and was missed; given its own
+         * bordered strip it registers, without becoming a card that competes with the
+         * fields above it.
+         *
+         * The icon is the one the destination panel uses, so the thing promised here is
+         * recognisable the moment the trade saves.
+         *
+         * Neutral surface rather than the emerald tint: in this form that tint means a
+         * warning — a market the account does not trade, a change of capital kind — and
+         * spending it on an informational note would blunt it. The accent appears once,
+         * on the icon.
+         *
+         * Creation only: on an edit the trade is already there and its Charts &
+         * screenshots section is one screen away, so the same sentence would be telling
+         * somebody to wait for something they already have.
+         */}
+        {mode === "create" ? (
+          <div className="border-line bg-surface/40 mt-6 flex items-start gap-3 rounded-xl border px-4 py-3.5">
+            <Images
+              className="text-accent mt-0.5 size-4 shrink-0"
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+            <div className="min-w-0">
+              <p className="text-text text-small font-medium">Charts &amp; screenshots</p>
+              <p className="text-muted mt-1 text-small">
+                After saving your trade, you can add chart screenshots, paste images from
+                your clipboard, or upload them from your computer.
+              </p>
+            </div>
+          </div>
+        ) : null}
       </fieldset>
 
       <div className="border-line mt-10 flex flex-wrap items-center gap-3 border-t pt-8">
-        <Button type="submit" variant="primary" size="md" disabled={pending}>
+        <Button
+          type="submit"
+          variant="primary"
+          size="md"
+          disabled={pending}
+        >
           {pending ? "Saving…" : submitLabel}
         </Button>
         <Link
           href={cancelHref}
+          onClick={() => {
+            if (createRequestId) clearTradeSubmissionDraft(createRequestId);
+          }}
           className="text-muted hover:text-text px-2 text-small transition-colors duration-150"
         >
           Cancel
@@ -654,7 +826,8 @@ function pickSharedFields(
 /* ──────────────────────────────────────────────────────────── simple ───── */
 
 function SimpleEntry({
-  initial,
+  values,
+  setValue,
   spec,
   currency,
   direction,
@@ -663,7 +836,17 @@ function SimpleEntry({
   setStillOpen,
   error,
 }: {
-  initial: TradeEntryInput;
+  values: Pick<
+    TradeEntryInput,
+    | "entryDate"
+    | "entryTime"
+    | "entryPrice"
+    | "quantity"
+    | "exitDate"
+    | "exitTime"
+    | "exitPrice"
+  >;
+  setValue: (field: keyof typeof values, value: string) => void;
   spec: (typeof MARKET_SPECS)[Market] | null;
   currency: string;
   direction: string;
@@ -704,23 +887,25 @@ function SimpleEntry({
       </div>
 
       <div className="mt-6 grid gap-6 sm:grid-cols-3">
-        <Field id="entryDate" label="Date in" hint={error("entryDate")}>
+        <Field id="entryDate" label="Date in" error={error("entryDate")}>
           <Input
             id="entryDate"
             name="entryDate"
             type="date"
-            defaultValue={initial.entryDate}
+            value={values.entryDate}
+            onChange={(event) => setValue("entryDate", event.target.value)}
             aria-invalid={error("entryDate") ? true : undefined}
             required
           />
         </Field>
 
-        <Field id="entryTime" label="Time in" hint={error("entryTime")}>
+        <Field id="entryTime" label="Time in" error={error("entryTime")}>
           <Input
             id="entryTime"
             name="entryTime"
             type="time"
-            defaultValue={initial.entryTime}
+            value={values.entryTime}
+            onChange={(event) => setValue("entryTime", event.target.value)}
             aria-invalid={error("entryTime") ? true : undefined}
             required
           />
@@ -729,13 +914,14 @@ function SimpleEntry({
         <Field
           id="entryPrice"
           label="Price in"
-          hint={error("entryPrice")}
+          error={error("entryPrice")}
         >
           <Input
             id="entryPrice"
             name="entryPrice"
             inputMode="decimal"
-            defaultValue={initial.entryPrice}
+            value={values.entryPrice}
+            onChange={(event) => setValue("entryPrice", event.target.value)}
             autoComplete="off"
             aria-invalid={error("entryPrice") ? true : undefined}
             required
@@ -745,13 +931,14 @@ function SimpleEntry({
         <Field
           id="quantity"
           label={`Size${spec ? ` (${spec.quantityUnit})` : ""}`}
-          hint={error("quantity")}
+          error={error("quantity")}
         >
           <Input
             id="quantity"
             name="quantity"
             inputMode="decimal"
-            defaultValue={initial.quantity}
+            value={values.quantity}
+            onChange={(event) => setValue("quantity", event.target.value)}
             autoComplete="off"
             aria-invalid={error("quantity") ? true : undefined}
             required
@@ -781,34 +968,38 @@ function SimpleEntry({
           <Field
             id="exitDate"
             label="Date out"
-            hint={error("exitDate") ?? "Leave blank if it was the same day."}
+            error={error("exitDate")}
+            hint="Leave blank if it was the same day."
           >
             <Input
               id="exitDate"
               name="exitDate"
               type="date"
-              defaultValue={initial.exitDate}
+              value={values.exitDate}
+              onChange={(event) => setValue("exitDate", event.target.value)}
               aria-invalid={error("exitDate") ? true : undefined}
             />
           </Field>
 
-          <Field id="exitTime" label="Time out" hint={error("exitTime")}>
+          <Field id="exitTime" label="Time out" error={error("exitTime")}>
             <Input
               id="exitTime"
               name="exitTime"
               type="time"
-              defaultValue={initial.exitTime}
+              value={values.exitTime}
+              onChange={(event) => setValue("exitTime", event.target.value)}
               aria-invalid={error("exitTime") ? true : undefined}
               required
             />
           </Field>
 
-          <Field id="exitPrice" label="Price out" hint={error("exitPrice")}>
+          <Field id="exitPrice" label="Price out" error={error("exitPrice")}>
             <Input
               id="exitPrice"
               name="exitPrice"
               inputMode="decimal"
-              defaultValue={initial.exitPrice}
+              value={values.exitPrice}
+              onChange={(event) => setValue("exitPrice", event.target.value)}
               autoComplete="off"
               aria-invalid={error("exitPrice") ? true : undefined}
               required
@@ -882,7 +1073,7 @@ function FillsEntry({
               <Field
                 id={`fill-side-${index}`}
                 label="Side"
-                hint={error(`fills.${index}.side`)}
+                error={error(`fills.${index}.side`)}
               >
                 <select
                   id={`fill-side-${index}`}
@@ -899,7 +1090,7 @@ function FillsEntry({
               <Field
                 id={`fill-quantity-${index}`}
                 label={spec ? spec.quantityUnit.replace(/^./, (c) => c.toUpperCase()) : "Size"}
-                hint={error(`fills.${index}.quantity`)}
+                error={error(`fills.${index}.quantity`)}
               >
                 <Input
                   id={`fill-quantity-${index}`}
@@ -915,7 +1106,7 @@ function FillsEntry({
               <Field
                 id={`fill-price-${index}`}
                 label="Price"
-                hint={error(`fills.${index}.price`)}
+                error={error(`fills.${index}.price`)}
               >
                 <Input
                   id={`fill-price-${index}`}
@@ -931,7 +1122,7 @@ function FillsEntry({
               <Field
                 id={`fill-date-${index}`}
                 label="Date"
-                hint={error(`fills.${index}.date`)}
+                error={error(`fills.${index}.date`)}
               >
                 <Input
                   id={`fill-date-${index}`}
@@ -946,7 +1137,7 @@ function FillsEntry({
               <Field
                 id={`fill-time-${index}`}
                 label="Time"
-                hint={error(`fills.${index}.time`)}
+                error={error(`fills.${index}.time`)}
               >
                 <Input
                   id={`fill-time-${index}`}
@@ -961,7 +1152,7 @@ function FillsEntry({
               <Field
                 id={`fill-fee-${index}`}
                 label={`Fee${currency ? ` (${currency})` : ""}`}
-                hint={error(`fills.${index}.fee`)}
+                error={error(`fills.${index}.fee`)}
               >
                 <Input
                   id={`fill-fee-${index}`}

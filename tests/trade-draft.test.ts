@@ -3,9 +3,13 @@ import { describe, it } from "node:test";
 
 import {
   clearTradeDraft,
+  clearTradeSubmissionDraft,
   parseTradeDraft,
+  readActiveTradeSubmissionRequestId,
   readTradeDraftRaw,
+  readTradeSubmissionDraftRaw,
   saveTradeDraft,
+  saveTradeSubmissionDraft,
   takeTradeDraft,
 } from "../lib/trade-draft.ts";
 import { emptyTradeEntry } from "../lib/trading/trade-entry.ts";
@@ -88,6 +92,49 @@ describe("carrying a draft across an account detour", () => {
   });
 });
 
+describe("recovering an interrupted Add Trade submission", () => {
+  const firstRequest = "11111111-1111-4111-8111-111111111111";
+  const nextRequest = "22222222-2222-4222-8222-222222222222";
+
+  it("keeps every entered value under that save attempt until success", () => {
+    const storage = fakeStorage();
+    const written = draft();
+
+    saveTradeSubmissionDraft(firstRequest, written, storage);
+    assert.equal(readActiveTradeSubmissionRequestId(storage), firstRequest);
+    assert.deepEqual(
+      parseTradeDraft(readTradeSubmissionDraftRaw(firstRequest, storage)),
+      written,
+    );
+    assert.equal(readTradeSubmissionDraftRaw(nextRequest, storage), null);
+
+    clearTradeSubmissionDraft(firstRequest, storage);
+    assert.equal(readTradeSubmissionDraftRaw(firstRequest, storage), null);
+    assert.equal(readActiveTradeSubmissionRequestId(storage), null);
+  });
+
+  it("lets a fresh Add Trade visit resume the same interrupted request", () => {
+    const storage = fakeStorage();
+    saveTradeSubmissionDraft(firstRequest, draft(), storage);
+
+    const resumedRequest = readActiveTradeSubmissionRequestId(storage);
+    assert.equal(resumedRequest, firstRequest);
+    assert.ok(parseTradeDraft(readTradeSubmissionDraftRaw(resumedRequest!, storage)));
+  });
+
+  it("does not collide with the account-creation detour draft", () => {
+    const storage = fakeStorage();
+    saveTradeDraft({ ...draft(), symbol: "ACCOUNT-DETOUR" }, storage);
+    saveTradeSubmissionDraft(firstRequest, { ...draft(), symbol: "SUBMISSION" }, storage);
+
+    assert.equal(takeTradeDraft(storage)?.symbol, "ACCOUNT-DETOUR");
+    assert.equal(
+      parseTradeDraft(readTradeSubmissionDraftRaw(firstRequest, storage))?.symbol,
+      "SUBMISSION",
+    );
+  });
+});
+
 describe("what it refuses to trust", () => {
   it("returns nothing when there is nothing", () => {
     assert.equal(takeTradeDraft(fakeStorage()), null);
@@ -104,6 +151,7 @@ describe("what it refuses to trust", () => {
       "[]",
       "{}",
       '{"accountId":"a"}',
+      '{"accountId":"a","market":"stocks","symbol":"X","direction":"long","mode":"simple","stillOpen":false,"fills":[],"instrument":{}}',
       '{"accountId":"a","market":"stocks","symbol":"X","direction":"long","mode":"other","stillOpen":false,"fills":[],"instrument":{}}',
       '{"accountId":"a","market":"stocks","symbol":"X","direction":"long","mode":"simple","stillOpen":"no","fills":[],"instrument":{}}',
       '{"accountId":"a","market":"stocks","symbol":"X","direction":"long","mode":"simple","stillOpen":false,"fills":{},"instrument":{}}',

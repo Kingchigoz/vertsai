@@ -5,6 +5,7 @@ import {
   BookOpen,
   CornerDownRight,
   ListTree,
+  Images,
   Package,
   Scale,
   TrendingUp,
@@ -13,12 +14,22 @@ import {
 import { CapitalKindBadge } from "@/components/app/CapitalKindBadge";
 import { DashPanel } from "@/components/app/DashPanel";
 import { DeleteTradeForm } from "@/components/app/DeleteTradeForm";
-import { deleteTradeAction } from "@/app/app/trades/actions";
+import { TradeDraftCompletion } from "@/components/app/TradeDraftCompletion";
+import { TradeScreenshots } from "@/components/app/TradeScreenshots";
+import {
+  abandonScreenshotAction,
+  deleteScreenshotAction,
+  deleteTradeAction,
+  finalizeScreenshotAction,
+  reserveScreenshotAction,
+  signScreenshotOriginalAction,
+} from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { getAccount } from "@/lib/firestore/accounts";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
+import { listScreenshots, signPreviews } from "@/lib/firestore/screenshots";
 import { accountDisplayName } from "@/lib/trading/accounts";
 import {
   formatInstrumentDecimal,
@@ -30,6 +41,10 @@ import { MARKET_SPECS } from "@/lib/trading/markets";
 import { formatMoney, formatPnl } from "@/lib/trading/money";
 import { localFieldsOf } from "@/lib/trading/local-time";
 import { formatDayBoundary } from "@/lib/trading/timezone";
+import {
+  isTradeCreateRequestId,
+  tradeIdForCreateRequest,
+} from "@/lib/trading/trade-request";
 import type { Instrument } from "@/lib/trading/instruments";
 import { cn } from "@/lib/cn";
 
@@ -87,6 +102,10 @@ export default async function TradeDetailPage({
 }) {
   const { tradeId } = await params;
   const query = await searchParams;
+  const completedAttempt =
+    query.saved === "1" && isTradeCreateRequestId(query.attempt)
+      ? query.attempt
+      : null;
 
   const user = await getSessionUser();
   if (!user) redirect(`/login?next=%2Fapp%2Ftrades%2F${tradeId}`);
@@ -126,8 +145,23 @@ export default async function TradeDetailPage({
 
   if (!trade) notFound();
 
+  // A query string is not proof of completion. Clear only the draft whose stable
+  // request id names this exact Trade document.
+  const completedRequest =
+    completedAttempt && trade.id === tradeIdForCreateRequest(completedAttempt)
+      ? completedAttempt
+      : null;
+
   // The account is the authority for currency, timezone and what kind of money this is.
   const account = await getAccount(user.uid, trade.accountId);
+
+  /*
+   * Evidence, loaded beside the trade but never part of it. Only the previews are
+   * signed here: a grid of thumbnails is a few hundred kilobytes, while the originals
+   * behind them can be a third of a gigabyte, and nobody has asked to open one yet.
+   */
+  const screenshots = await listScreenshots(user.uid, trade.id);
+  const previews = await signPreviews(screenshots);
   const timezone = account?.timezone ?? "UTC";
 
   const opened = localFieldsOf(trade.openedAt, timezone);
@@ -140,6 +174,9 @@ export default async function TradeDetailPage({
 
   return (
     <div className="mx-auto w-full max-w-[1200px] pb-4">
+      {completedRequest ? (
+        <TradeDraftCompletion requestId={completedRequest} />
+      ) : null}
       {/* ───────────────────────────────────────────────────────────── identity ── */}
       <header className="pt-12 pb-10 lg:pt-14">
         <SectionLabel as="p">
@@ -306,6 +343,45 @@ export default async function TradeDetailPage({
             </p>
           </DashPanel>
 
+          {/*
+           * Screenshots sit below the fills and above the notes: after the record of
+           * what happened, beside the record of what the trader was thinking. They are
+           * deliberately not in the Result panel — nothing here is financial, and a
+           * chart next to a P&L figure starts to look like a justification for it.
+           */}
+          <DashPanel icon={Images} title="Charts &amp; screenshots" textSize="body">
+            {screenshots.length === 0 ? (
+              <p className="text-[1.0625rem] leading-snug">No screenshots yet.</p>
+            ) : null}
+            {screenshots.length === 0 ? (
+              <p className="text-muted mt-2.5 mb-1 max-w-prose text-body">
+                The chart before you took it, the fill, the review afterwards. Whatever
+                you would want to see again when this trade comes back to you months from
+                now.
+              </p>
+            ) : null}
+
+            <TradeScreenshots
+              tradeId={trade.id}
+              screenshots={screenshots.map((screenshot) => ({
+                id: screenshot.id,
+                width: screenshot.width,
+                height: screenshot.height,
+                byteSize: screenshot.byteSize,
+                contentType: screenshot.contentType,
+                originalFilename: screenshot.originalFilename,
+                previewUrl: previews.get(screenshot.id) ?? null,
+              }))}
+              actions={{
+                reserve: reserveScreenshotAction,
+                finalize: finalizeScreenshotAction,
+                abandon: abandonScreenshotAction,
+                remove: deleteScreenshotAction,
+                signOriginal: signScreenshotOriginalAction,
+              }}
+            />
+          </DashPanel>
+
           {trade.journal.notes ? (
             <DashPanel icon={BookOpen} title="Notes" textSize="body">
               <p className="max-w-prose text-body whitespace-pre-wrap">
@@ -402,9 +478,9 @@ export default async function TradeDetailPage({
           Remove this trade
         </SectionLabel>
         <p className="text-muted mt-3 mb-5 max-w-xl text-small">
-          Editing keeps the record and its history. Deleting takes the trade and its fills
-          out of Vertsai for good — including out of every figure they currently
-          contribute to.
+          Editing keeps the record and its history. Deleting takes the trade, its fills
+          and its screenshots out of Vertsai for good — including out of every figure
+          they currently contribute to. There is no recovery.
         </p>
         <DeleteTradeForm tradeId={trade.id} summary={summary} action={deleteTradeAction} />
       </div>

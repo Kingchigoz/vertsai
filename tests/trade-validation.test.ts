@@ -12,6 +12,7 @@ import * as decimal from "../lib/trading/decimal.ts";
 import * as instruments from "../lib/trading/instruments.ts";
 import * as executions from "../lib/trading/executions.ts";
 import * as tradeDerivation from "../lib/trading/trade-derivation.ts";
+import * as tradeRequests from "../lib/trading/trade-request.ts";
 import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as trades from "../lib/trading/trades.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
@@ -146,6 +147,7 @@ function harness(
     "@/lib/trading/instruments": instruments, "@/lib/trading/trades": trades,
     "@/lib/trading/executions": executions,
     "@/lib/trading/trade-derivation": tradeDerivation,
+    "@/lib/trading/trade-request": tradeRequests,
     "@/lib/trading/trading-day": tradingDay,
     "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
     "@/lib/trading/timezone": timezone,
@@ -443,6 +445,8 @@ describe("persisted trade fields must not be invented", () => {
 describe("transaction and revision safety", () => {
   const accountPath = "users/owner/accounts/account-1";
   const tradePath = "users/owner/trades/trade-1";
+  const firstRequest = "11111111-1111-4111-8111-111111111111";
+  const nextRequest = "22222222-2222-4222-8222-222222222222";
 
   it("creates the trade and its Account coordination token atomically", async () => {
     const h = harness();
@@ -453,6 +457,57 @@ describe("transaction and revision safety", () => {
     assert.equal(h.accountWrites.length, 1);
     assert.equal((h.writes[0].data as trades.Trade).revision, 1);
     assert.equal(typeof h.store.get(accountPath)?.tradeMutationToken, "string");
+  });
+
+  it("persists first and subsequent manual creates under separate stable request ids", async () => {
+    const h = harness();
+    const firstId = await h.repo.createTrade("owner", input, firstRequest);
+    const nextId = await h.repo.createTrade("owner", input, nextRequest);
+
+    assert.equal(firstId, `manual-${firstRequest}`);
+    assert.equal(nextId, `manual-${nextRequest}`);
+    assert.equal(h.writes.length, 2);
+    assert.deepEqual(
+      h.writes.map((write) => write.path),
+      [
+        `users/owner/trades/manual-${firstRequest}`,
+        `users/owner/trades/manual-${nextRequest}`,
+      ],
+    );
+    assert.equal((await h.repo.getTrade("owner", firstId))?.accountId, account.id);
+    assert.equal((await h.repo.getTrade("owner", nextId))?.accountId, account.id);
+  });
+
+  it("turns a sequential retry after a committed response loss into the same Trade", async () => {
+    const h = harness();
+    const created = await h.repo.createTrade("owner", input, firstRequest);
+    const retried = await h.repo.createTrade("owner", input, firstRequest);
+
+    assert.equal(retried, created);
+    assert.equal(h.writes.length, 1);
+    assert.equal(h.accountWrites.length, 1);
+    assert.equal((await h.repo.getTradeForCreateRequest("owner", firstRequest))?.id, created);
+  });
+
+  it("serializes simultaneous submissions for one save attempt into one Trade", async () => {
+    const h = harness();
+    const ids = await Promise.all([
+      h.repo.createTrade("owner", input, firstRequest),
+      h.repo.createTrade("owner", input, firstRequest),
+    ]);
+
+    assert.deepEqual(ids, [`manual-${firstRequest}`, `manual-${firstRequest}`]);
+    assert.equal(h.writes.length, 1);
+    assert.equal(h.accountWrites.length, 1);
+  });
+
+  it("rejects malformed save attempt ids before reading or writing Firestore", async () => {
+    for (const requestId of ["", "not-a-uuid", "../trade", "11111111-1111-1111-8111-111111111111"]) {
+      const h = harness();
+      await assert.rejects(h.repo.createTrade("owner", input, requestId), /save request.*invalid/);
+      assert.equal(h.reads.length, 0);
+      assert.equal(h.writes.length + h.accountWrites.length, 0);
+    }
   });
 
   it("refuses archived Accounts without any writes", async () => {

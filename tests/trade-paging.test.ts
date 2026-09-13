@@ -13,6 +13,7 @@ import * as lifecycle from "../lib/trading/account-lifecycle.ts";
 import * as markets from "../lib/trading/markets.ts";
 import * as money from "../lib/trading/money.ts";
 import * as tradeDerivation from "../lib/trading/trade-derivation.ts";
+import * as tradeRequests from "../lib/trading/trade-request.ts";
 import * as trades from "../lib/trading/trades.ts";
 import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
@@ -182,6 +183,7 @@ function harness() {
     "@/lib/trading/decimal": decimal, "@/lib/trading/instruments": instruments,
     "@/lib/trading/trades": trades, "@/lib/trading/executions": executions,
     "@/lib/trading/trade-derivation": tradeDerivation, "@/lib/trading/trading-day": tradingDay,
+    "@/lib/trading/trade-request": tradeRequests,
     "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
     "@/lib/trading/timezone": timezone,
   };

@@ -11,14 +11,26 @@ import {
   createTrade,
   deleteTrade,
   getTrade,
+  getTradeForCreateRequest,
   updateTrade,
 } from "@/lib/firestore/trades";
+import {
+  ScreenshotStorageError,
+  abandonScreenshotUpload,
+  deleteScreenshot,
+  finalizeScreenshotUpload,
+  purgeTradeScreenshots,
+  reserveScreenshotUpload,
+  signScreenshot,
+} from "@/lib/firestore/screenshots";
+import { describeRefusal } from "@/lib/trading/screenshots";
 import {
   CAPITAL_KIND_LABELS,
   accountDisplayName,
 } from "@/lib/trading/accounts";
 import { INSTRUMENT_FIELDS, buildTradeEntry, type FillInput, type TradeEntryInput, type TradeFormState } from "@/lib/trading/trade-entry";
 import { isMarket } from "@/lib/trading/markets";
+import { isTradeCreateRequestId } from "@/lib/trading/trade-request";
 import type { TradeInput } from "@/lib/trading/trades";
 
 /**
@@ -142,7 +154,7 @@ function describeSaveFailure(error: unknown): string {
     return "This trade's stored record is inconsistent and was not changed. Nothing was saved.";
   }
   if (error instanceof Error && error.message) return error.message;
-  return "The trade could not be saved.";
+  return "The trade could not be saved. Your entries are still here; try again.";
 }
 
 export async function createTradeAction(
@@ -150,10 +162,41 @@ export async function createTradeAction(
   formData: FormData,
 ): Promise<TradeFormState> {
   const uid = await requireUid();
+  const requestId = text(formData, "createRequestId");
+
+  if (!isTradeCreateRequestId(requestId)) {
+    return {
+      errors: {},
+      message: "This save attempt is no longer valid. Nothing was saved; open Add Trade again and retry.",
+    };
+  }
+
+  /*
+   * A prior request may have committed while its browser response was lost. Resolve
+   * that first, before validating the now-stale form or Account, and finish the same
+   * navigation instead of creating a second Trade.
+   */
+  let prior;
+  try {
+    prior = await getTradeForCreateRequest(uid, requestId);
+  } catch (error) {
+    return { errors: {}, message: describeSaveFailure(error) };
+  }
+  if (prior) {
+    revalidatePath("/app/trades");
+    revalidatePath(`/app/accounts/${prior.accountId}`);
+    redirect(`/app/trades/${prior.id}?saved=1&attempt=${requestId}`);
+  }
+
   const raw = readTradeForm(formData);
 
   // The id in the body is re-resolved beneath this uid. Not trusted, only used.
-  const account = await getAccount(uid, raw.accountId);
+  let account;
+  try {
+    account = await getAccount(uid, raw.accountId);
+  } catch (error) {
+    return { errors: {}, message: describeSaveFailure(error) };
+  }
   if (!account) return NO_ACCOUNT;
 
   const result = buildTradeEntry(raw, account);
@@ -161,7 +204,7 @@ export async function createTradeAction(
 
   let tradeId: string;
   try {
-    tradeId = await createTrade(uid, result.input);
+    tradeId = await createTrade(uid, result.input, requestId);
   } catch (error) {
     return { errors: {}, message: describeSaveFailure(error) };
   }
@@ -169,7 +212,9 @@ export async function createTradeAction(
   revalidatePath("/app/trades");
   revalidatePath(`/app/accounts/${account.id}`);
 
-  redirect(`/app/trades/${tradeId}?saved=1${result.notices.length > 0 ? "&dst=1" : ""}`);
+  redirect(
+    `/app/trades/${tradeId}?saved=1&attempt=${requestId}${result.notices.length > 0 ? "&dst=1" : ""}`,
+  );
 }
 
 export async function updateTradeAction(
@@ -288,8 +333,149 @@ export async function deleteTradeAction(
     return { message: describeSaveFailure(error) };
   }
 
+  /*
+   * Cascade, after the trade is gone.
+   *
+   * Trade deletion is permanent and has no recovery window, so the screenshots that
+   * explained it are permanent too — leaving them would be evidence for a trade nobody
+   * can open, and bytes nobody is ever going to reclaim.
+   *
+   * It runs here rather than inside deleteTrade() for two reasons: Firestore does not
+   * remove a document's subcollections, and object storage cannot join the transaction
+   * that removes the trade. Deleting the records first would risk destroying evidence
+   * for a trade that then failed to delete, so the trade goes first and the cleanup
+   * follows. A bucket that is briefly unreachable must not stop a trader deleting their
+   * own trade — when that happens the orphaned prefix is logged rather than ignored.
+   */
+  try {
+    const cleanup = await purgeTradeScreenshots(uid, tradeId);
+    if (cleanup.orphanedPrefix) {
+      console.error(
+        `[trades] trade ${tradeId} deleted but its screenshot files remain at ${cleanup.orphanedPrefix}`,
+      );
+    }
+  } catch (error) {
+    console.error(
+      `[trades] screenshot cleanup failed for deleted trade ${tradeId}: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+  }
+
   revalidatePath("/app/trades");
   revalidatePath(`/app/accounts/${existing.accountId}`);
 
   redirect("/app/trades?deleted=1");
+}
+
+/* ──────────────────────────────────────────────────────── screenshots ───── */
+
+/**
+ * Screenshot actions.
+ *
+ * Same rules as every other action in this file: the uid comes from the verified
+ * session and never from the body, and the trade id is re-resolved beneath it — so a
+ * trade belonging to somebody else is simply not found, at every one of these entry
+ * points. None of them reads or writes a trade document, so none of them can move a
+ * P&L figure, an account, a capital kind or a revision.
+ */
+export async function reserveScreenshotAction(
+  tradeId: string,
+  input: { declaredType: string; byteSize: number; filename: string | null },
+): Promise<
+  | { ok: true; screenshotId: string; uploadUrl: string; headers: Record<string, string> }
+  | { ok: false; message: string }
+> {
+  const uid = await requireUid();
+
+  try {
+    const result = await reserveScreenshotUpload(uid, tradeId, input);
+    return result.ok ? result : { ok: false, message: describeRefusal(result.refusal) };
+  } catch (error) {
+    return { ok: false, message: describeScreenshotFailure(error) };
+  }
+}
+
+export async function finalizeScreenshotAction(
+  tradeId: string,
+  screenshotId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const uid = await requireUid();
+
+  try {
+    const result = await finalizeScreenshotUpload(uid, tradeId, screenshotId);
+    if (!result.ok) return { ok: false, message: describeRefusal(result.refusal) };
+  } catch (error) {
+    return { ok: false, message: describeScreenshotFailure(error) };
+  }
+
+  revalidatePath(`/app/trades/${tradeId}`);
+  return { ok: true };
+}
+
+/** Frees a slot whose upload failed in the browser, rather than waiting for the sweep. */
+export async function abandonScreenshotAction(
+  tradeId: string,
+  screenshotId: string,
+): Promise<void> {
+  const uid = await requireUid();
+  try {
+    await abandonScreenshotUpload(uid, tradeId, screenshotId);
+  } catch (error) {
+    console.error(
+      `[screenshots] abandon failed for ${screenshotId}: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+  }
+}
+
+export async function deleteScreenshotAction(
+  tradeId: string,
+  screenshotId: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const uid = await requireUid();
+
+  try {
+    await deleteScreenshot(uid, tradeId, screenshotId);
+  } catch (error) {
+    return { ok: false, message: describeScreenshotFailure(error) };
+  }
+
+  revalidatePath(`/app/trades/${tradeId}`);
+  return { ok: true };
+}
+
+/**
+ * A fresh, short-lived URL for the full-resolution original.
+ *
+ * Minted only when a trader opens a screenshot, because signing twenty originals for a
+ * page nobody has clicked into would be both slow and pointless.
+ */
+export async function signScreenshotOriginalAction(
+  tradeId: string,
+  screenshotId: string,
+): Promise<string | null> {
+  const uid = await requireUid();
+  try {
+    return await signScreenshot(uid, tradeId, screenshotId, "original");
+  } catch (error) {
+    console.error(
+      `[screenshots] could not sign original ${screenshotId}: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+    return null;
+  }
+}
+
+function describeScreenshotFailure(error: unknown): string {
+  if (error instanceof ScreenshotStorageError) return error.message;
+  if (error instanceof Error && /not found/i.test(error.message)) {
+    return "That trade or screenshot no longer exists.";
+  }
+  console.error(
+    `[screenshots] ${error instanceof Error ? error.message : "unknown error"}`,
+  );
+  return "Something went wrong with that screenshot. Nothing was changed.";
 }

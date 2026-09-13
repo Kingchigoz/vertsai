@@ -24,6 +24,7 @@ import {
   signScreenshot,
 } from "@/lib/firestore/screenshots";
 import { describeRefusal } from "@/lib/trading/screenshots";
+import { checkNote } from "@/lib/trading/trade-notes";
 import {
   CAPITAL_KIND_LABELS,
   accountDisplayName,
@@ -309,44 +310,47 @@ export async function updateTradeAction(
  * second one here, and nothing cascades. It resolves the document beneath this uid,
  * re-validates it against its owning account and removes exactly that one document.
  */
-export async function deleteTradeAction(
-  _previous: { message: string | null },
-  formData: FormData,
-): Promise<{ message: string | null }> {
-  const uid = await requireUid();
-  const tradeId = text(formData, "tradeId");
-  if (!tradeId) return { message: "That trade no longer exists." };
+/**
+ * Removes one trade and everything that belonged to it.
+ *
+ * The single deletion routine in the product. Both entry points — the button on a
+ * trade's own page and the bulk action on the list — call this, so there is no shorter
+ * path that skips a check, and the list cannot become a weaker way to destroy history.
+ *
+ * Ownership first: the trade is read beneath the caller's own uid, so an id belonging
+ * to somebody else is simply not found and nothing happens.
+ *
+ * ─── Why the cascade runs here, and in this order ──────────────────────────────────
+ *
+ * Trade deletion is permanent and has no recovery window, so the screenshots that
+ * explained it are permanent too — leaving them would be evidence for a trade nobody
+ * can open, and bytes nobody is ever going to reclaim.
+ *
+ * It is not inside deleteTrade() because Firestore does not remove a document's
+ * subcollections and object storage cannot join the transaction that removes the trade.
+ * The trade goes first: deleting the evidence first would risk destroying it for a
+ * trade that then failed to delete. A bucket that is briefly unreachable must not stop
+ * a trader deleting their own trade, so a failed cleanup is logged as an orphan rather
+ * than silently swallowed or allowed to block the deletion.
+ */
+async function removeOwnedTrade(
+  uid: string,
+  tradeId: string,
+): Promise<{ ok: true; accountId: string; symbol: string } | { ok: false; message: string }> {
+  if (!isSafeTradeId(tradeId)) return { ok: false, message: "That trade no longer exists." };
 
   const existing = await getTrade(uid, tradeId).catch((error) => {
     if (error instanceof MalformedTradeError) return null;
     throw error;
   });
-  if (!existing) return { message: "That trade no longer exists." };
-
-  if (text(formData, "confirm") !== "delete") {
-    return { message: "Confirm the deletion to remove this trade." };
-  }
+  if (!existing) return { ok: false, message: "That trade no longer exists." };
 
   try {
     await deleteTrade(uid, tradeId);
   } catch (error) {
-    return { message: describeSaveFailure(error) };
+    return { ok: false, message: describeSaveFailure(error) };
   }
 
-  /*
-   * Cascade, after the trade is gone.
-   *
-   * Trade deletion is permanent and has no recovery window, so the screenshots that
-   * explained it are permanent too — leaving them would be evidence for a trade nobody
-   * can open, and bytes nobody is ever going to reclaim.
-   *
-   * It runs here rather than inside deleteTrade() for two reasons: Firestore does not
-   * remove a document's subcollections, and object storage cannot join the transaction
-   * that removes the trade. Deleting the records first would risk destroying evidence
-   * for a trade that then failed to delete, so the trade goes first and the cleanup
-   * follows. A bucket that is briefly unreachable must not stop a trader deleting their
-   * own trade — when that happens the orphaned prefix is logged rather than ignored.
-   */
   try {
     const cleanup = await purgeTradeScreenshots(uid, tradeId);
     if (cleanup.orphanedPrefix) {
@@ -362,10 +366,161 @@ export async function deleteTradeAction(
     );
   }
 
+  return { ok: true, accountId: existing.accountId, symbol: existing.symbol };
+}
+
+/** Server-generated ids only; nothing shaped otherwise is looked up at all. */
+function isSafeTradeId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+}
+
+export async function deleteTradeAction(
+  _previous: { message: string | null },
+  formData: FormData,
+): Promise<{ message: string | null }> {
+  const uid = await requireUid();
+  const tradeId = text(formData, "tradeId");
+  if (!tradeId) return { message: "That trade no longer exists." };
+
+  if (text(formData, "confirm") !== "delete") {
+    return { message: "Confirm the deletion to remove this trade." };
+  }
+
+  const result = await removeOwnedTrade(uid, tradeId);
+  if (!result.ok) return { message: result.message };
+
   revalidatePath("/app/trades");
-  revalidatePath(`/app/accounts/${existing.accountId}`);
+  revalidatePath(`/app/accounts/${result.accountId}`);
 
   redirect("/app/trades?deleted=1");
+}
+
+/**
+ * The most trades one confirmation may destroy.
+ *
+ * A page holds twenty-five, and select-all covers the page a trader is looking at. The
+ * cap exists so a hand-written request cannot ask the server to walk a whole history in
+ * one call, not to constrain anything a person can actually do on screen.
+ */
+const MAX_BULK_DELETE = 50;
+
+export interface BulkDeleteResult {
+  deleted: string[];
+  failed: { id: string; message: string }[];
+}
+
+/**
+ * Removes several trades, deliberately and one at a time.
+ *
+ * Sequential rather than parallel, and on the server rather than fanned out from the
+ * browser. Twenty-five concurrent transactions plus twenty-five bucket prefix deletes
+ * is a way to discover rate limits, and a browser firing them cannot report coherently
+ * on what survived.
+ *
+ * Each trade goes through removeOwnedTrade, so each one is ownership-checked, deleted
+ * and cascaded exactly as it would be from its own page. One failure does not stop the
+ * rest: every id is attempted and the outcome of each is returned, because a caller
+ * that is told "some of this failed" without being told which cannot do anything about
+ * it.
+ */
+export async function deleteTradesAction(tradeIds: string[]): Promise<BulkDeleteResult> {
+  const uid = await requireUid();
+
+  const ids = Array.from(new Set(Array.isArray(tradeIds) ? tradeIds : []))
+    .filter(isSafeTradeId)
+    .slice(0, MAX_BULK_DELETE);
+
+  const deleted: string[] = [];
+  const failed: { id: string; message: string }[] = [];
+  const accounts = new Set<string>();
+
+  for (const id of ids) {
+    const result = await removeOwnedTrade(uid, id);
+    if (result.ok) {
+      deleted.push(id);
+      accounts.add(result.accountId);
+    } else {
+      failed.push({ id, message: result.message });
+    }
+  }
+
+  if (deleted.length > 0) {
+    revalidatePath("/app/trades");
+    for (const accountId of accounts) revalidatePath(`/app/accounts/${accountId}`);
+  }
+
+  return { deleted, failed };
+}
+
+/* ─────────────────────────────────────────────────────────────── notes ───── */
+
+/**
+ * Writes the note on a trade, and nothing else.
+ *
+ * A note edit is an ordinary trade edit, so it goes through the same updateTrade the
+ * full form uses: the same transaction, the same re-derivation from the same fills, the
+ * same revision bump, the same updatedAt. Nothing about how this trade is interpreted
+ * changes — the executions are the ones already stored, so every derived figure
+ * recomputes to exactly what it was.
+ *
+ * What the caller supplies is the note. Everything else in the rebuilt input is read
+ * from the stored trade beneath this uid, so a hand-written request cannot smuggle a
+ * price, an account or a fee in through the notes field.
+ *
+ * Emptying the box is a deliberate instruction, not a mistake: a blank note is stored
+ * as no note, which is how a trader removes one.
+ */
+export async function updateTradeNoteAction(
+  tradeId: string,
+  note: string,
+): Promise<{ ok: true } | { ok: false; message: string; conflict?: boolean }> {
+  const uid = await requireUid();
+
+  if (!isSafeTradeId(tradeId)) return { ok: false, message: "That trade no longer exists." };
+
+  // The same rule the textarea applies, applied again where it cannot be bypassed.
+  const checked = checkNote(note);
+  if (!checked.ok) return { ok: false, message: checked.message };
+
+  // Read beneath this uid, so a trade belonging to somebody else is simply not found.
+  const existing = await getTrade(uid, tradeId).catch((error) => {
+    if (error instanceof MalformedTradeError) return null;
+    throw error;
+  });
+  if (!existing) {
+    return { ok: false, message: "That trade no longer exists, or its record is unreadable." };
+  }
+
+  /*
+   * Rebuilt from the stored trade, not from the request. The only field this action is
+   * allowed to move is the note.
+   */
+  const input: TradeInput = {
+    accountId: existing.accountId,
+    market: existing.market,
+    symbol: existing.symbol,
+    instrument: existing.instrument,
+    executions: existing.executions,
+    otherFeesMinor: existing.otherFeesMinor,
+    reportedNetPnlMinor: existing.reportedNetPnlMinor,
+    journal: { ...existing.journal, notes: checked.note },
+    source: existing.source,
+    importId: existing.importId,
+    grouping: existing.grouping,
+    pnlMethod: existing.pnlMethod,
+  };
+
+  try {
+    await updateTrade(uid, tradeId, input, existing.revision);
+  } catch (error) {
+    if (error instanceof TradeConflictError) {
+      return { ok: false, message: error.message, conflict: true };
+    }
+    return { ok: false, message: describeSaveFailure(error) };
+  }
+
+  revalidatePath(`/app/trades/${tradeId}`);
+  return { ok: true };
 }
 
 /* ──────────────────────────────────────────────────────── screenshots ───── */

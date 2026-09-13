@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { ROW_INTERACTIVE_SELECTOR } from "../lib/trade-row.ts";
+
 /**
  * Contracts that live in server components and JSX, which cannot be imported here.
  *
@@ -66,6 +68,99 @@ describe("adding an account from the trade form", () => {
 
   it("keeps the account selector showing owned accounts only", () => {
     assert.equal(form.includes("accounts.map((candidate)"), true);
+  });
+});
+
+describe("the checkbox is drawn in Vertsai's own materials", () => {
+  const control = read("components/ui/Checkbox.tsx");
+
+  /*
+   * The native control is painted by the OS and only tinted once checked, so a dark UI
+   * gets a bright white square. Stripping the appearance is what lets it be drawn from
+   * Vertsai's own tokens.
+   */
+  it("draws itself rather than using the operating system's control", () => {
+    assert.equal(control.includes("appearance-none"), true);
+  });
+
+  it("uses existing tokens and introduces no new colour", () => {
+    for (const token of ["border-line-strong", "checked:bg-accent", "after:border-bg"]) {
+      assert.equal(control.includes(token), true, token);
+    }
+    assert.equal(/#[0-9a-f]{3,8}\b|rgb\(/i.test(control), false);
+  });
+
+  it("keeps a partial state, for a select-all over a page", () => {
+    assert.equal(control.includes("indeterminate:bg-accent"), true);
+    assert.equal(control.includes("indeterminate:before:opacity-100"), true);
+    assert.equal(control.includes("indeterminate:after:opacity-0"), true);
+  });
+
+  it("keeps the mark visible when checked", () => {
+    assert.equal(control.includes("checked:after:opacity-100"), true);
+    assert.equal(control.includes("after:content-['']"), true);
+  });
+
+  it("cannot be turned into something that is not a checkbox", () => {
+    // type is applied after the spread, so a caller's type prop cannot win.
+    assert.match(control, /\{\.\.\.props\}\s+type="checkbox"/);
+  });
+
+  /* One definition, so the table and the two forms cannot drift apart. */
+  it("is the only checkbox styling in the product", () => {
+    for (const file of [
+      "components/app/TradeTable.tsx",
+      "components/app/TradeForm.tsx",
+      "components/app/AccountForm.tsx",
+    ]) {
+      const source = read(file);
+      assert.equal(source.includes("accent-accent"), false, `${file} still styles natively`);
+      assert.equal(source.includes('from "@/components/ui/Checkbox"'), true, file);
+      assert.equal(source.includes('type="checkbox"'), false, `${file} still hand-rolls one`);
+    }
+  });
+});
+
+describe("the selection checkbox sits in its row correctly", () => {
+  const table = read("components/app/TradeTable.tsx");
+
+  /*
+   * The enlarged hit area is a <label>, which the row's interactive check already
+   * recognises — so clicking anywhere near the box toggles instead of opening the trade.
+   */
+  it("wraps the box in a label, so its hit area cannot open the trade", () => {
+    assert.equal(table.includes("<label className={`${CHECKBOX_CELL}"), true);
+    assert.equal(ROW_INTERACTIVE_SELECTOR.includes("label"), true);
+    assert.equal(ROW_INTERACTIVE_SELECTOR.includes("input"), true);
+  });
+
+  /* align-top pinned the box to the top of a two-line row. */
+  it("centres the box against the row rather than pinning it to the top", () => {
+    assert.equal(table.includes("align-top"), false);
+    assert.equal((table.match(/align-middle/g) ?? []).length, 2);
+    assert.equal(table.includes("items-center"), true);
+  });
+
+  /*
+   * Two padding utilities on one element would leave the winner to the order of the
+   * compiled stylesheet, not this file — so the shared part carries no vertical padding
+   * and each site states its own.
+   */
+  it("does not set vertical padding twice on the same element", () => {
+    const shared = table.slice(table.indexOf("const CHECKBOX_CELL"), table.indexOf("export interface"));
+    assert.equal(/\bpy-/.test(shared), false);
+    assert.equal(table.includes("${CHECKBOX_CELL} py-3`"), true);
+    assert.equal(table.includes("${CHECKBOX_CELL} py-3.5`"), true);
+  });
+
+  it("still renders one checkbox per row and one in the header", () => {
+    assert.equal((table.match(/<Checkbox/g) ?? []).length, 2);
+    assert.equal(table.includes('scope="col"'), true);
+  });
+
+  it("keeps the accessible name on each box", () => {
+    assert.equal(table.includes("aria-label={`Select the ${trade.direction}"), true);
+    assert.equal(table.includes("Select every trade on this page"), true);
   });
 });
 

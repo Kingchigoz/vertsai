@@ -13,6 +13,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Images, Plus, X } from "lucide-react";
 
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Field, Input } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -563,11 +564,7 @@ function TradeFormBody({
               out of one segment and into the other.
             </p>
             <label className="mt-4 flex items-start gap-3 text-small">
-              <input
-                type="checkbox"
-                name="acknowledgeCapitalKind"
-                className="accent-accent mt-0.5 size-4 shrink-0"
-              />
+              <Checkbox name="acknowledgeCapitalKind" className="mt-1" />
               <span>I mean to move it.</span>
             </label>
           </div>
@@ -947,12 +944,11 @@ function SimpleEntry({
       </div>
 
       <label className="mt-7 flex items-start gap-3 text-small">
-        <input
-          type="checkbox"
+        <Checkbox
           name="stillOpen"
           checked={stillOpen}
           onChange={(event) => setStillOpen(event.target.checked)}
-          className="accent-accent mt-0.5 size-4 shrink-0"
+          className="mt-1"
         />
         <span>
           Still open.

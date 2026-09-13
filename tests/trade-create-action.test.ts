@@ -89,6 +89,13 @@ function harness() {
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value),
     },
     "@/lib/trading/trades": {},
+    // Pure note rules, shared with the browser so both apply the same limit.
+    "@/lib/trading/trade-notes": {
+      checkNote: (value: unknown) =>
+        typeof value === "string"
+          ? { ok: true, note: value.trim() === "" ? null : value.trim() }
+          : { ok: false, message: "That note could not be read." },
+    },
   };
 
   const source = readFileSync(

@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
+import { Checkbox } from "@/components/ui/Checkbox";
 import { Field, Input } from "@/components/ui/Field";
 import { Button } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -546,12 +547,11 @@ export function AccountForm({
                 state.errors.markets ? "border-error/80" : "border-line",
               )}
             >
-              <input
-                type="checkbox"
+              <Checkbox
                 name="markets"
                 value={market}
                 defaultChecked={initial.markets ? initial.markets.includes(market) : market === "stocks"}
-                className="accent-accent mt-1 size-4 shrink-0"
+                className="mt-1"
               />
               <span className="min-w-0">
                 <span className="block text-small">{MARKET_SPECS[market].label}</span>

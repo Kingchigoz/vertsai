@@ -1,11 +1,20 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { CapitalKindBadge } from "@/components/app/CapitalKindBadge";
+import { Checkbox } from "@/components/ui/Checkbox";
 import { accountDisplayName, type TradingAccount } from "@/lib/trading/accounts";
 import { formatPrice, formatQuantity } from "@/lib/trading/formatting";
 import { MARKET_SPECS } from "@/lib/trading/markets";
 import { formatPnl } from "@/lib/trading/money";
 import type { Trade } from "@/lib/trading/trades";
+import {
+  ROW_INTERACTIVE_SELECTOR,
+  headerCheckboxState,
+  shouldOpenRow,
+} from "@/lib/trade-row";
 import { cn } from "@/lib/cn";
 
 /**
@@ -21,23 +30,104 @@ import { cn } from "@/lib/cn";
  * offered.
  *
  * The account column can be turned off, because repeating one account's name down a
- * list filtered to that account is noise.
+ * list filtered to that account is noise. Selection is likewise opt-in: the account
+ * overview shows a handful of recent trades and has no use for a checkbox.
+ *
+ * ─── Opening a trade from anywhere in the row ──────────────────────────────────────
+ *
+ * A row is one thing, so the whole row opens it. That is done with a click handler on
+ * the row rather than by wrapping seven cells in an anchor — a table row cannot legally
+ * contain a link around its cells, and stretching an invisible overlay across the row
+ * would sit on top of the checkbox.
+ *
+ * The handler ignores anything that starts inside a control. That is what keeps a
+ * checkbox a checkbox, and it is written as "did this click begin inside something
+ * interactive" rather than a list of exceptions, so a control added to a row later is
+ * safe by default rather than by somebody remembering this file exists.
+ *
+ * Keyboard access does not depend on any of that: the symbol cell holds a real link, so
+ * a trade is reachable and openable by tab and Enter exactly as before, and the row
+ * click is a convenience layered on top. A selection is not navigation, so clicking a
+ * row never disturbs what is checked.
  */
+/**
+ * The hit area around a row's checkbox.
+ *
+ * A fourteen-pixel square is a small thing to ask somebody to hit, so the label carries
+ * the cell's padding and the whole of it toggles. It is also a <label>, which the row's
+ * interactive check already recognises — so the enlarged target cannot navigate into
+ * the trade, which is exactly what a click near a checkbox must not do.
+ *
+ * Vertical padding is deliberately not set here. The header and the body rows have
+ * different rhythms, and two padding utilities on one element would leave the winner to
+ * be decided by the order of the compiled stylesheet rather than by this file.
+ */
+const CHECKBOX_CELL = "flex cursor-pointer items-center pr-2 pl-5";
+
+export interface TradeSelection {
+  selected: ReadonlySet<string>;
+  onToggle: (tradeId: string, selected: boolean) => void;
+  onToggleAll: (selected: boolean) => void;
+}
+
 export function TradeTable({
   trades,
   accounts,
   showAccount = true,
+  selection,
 }: {
   trades: Trade[];
   accounts: Map<string, TradingAccount>;
   /** Off when every row is already known to belong to the same account. */
   showAccount?: boolean;
+  /** Provided only where selecting trades is useful. Absent means no checkboxes. */
+  selection?: TradeSelection;
 }) {
+  const router = useRouter();
+
+  const openTrade = (event: React.MouseEvent<HTMLTableRowElement>, tradeId: string) => {
+    const target = event.target as HTMLElement | null;
+
+    const open = shouldOpenRow({
+      startedInsideControl: !!target?.closest(ROW_INTERACTIVE_SELECTOR),
+      // A modified click keeps its usual meaning — a new tab, a new window.
+      modifierKey: event.metaKey || event.ctrlKey || event.shiftKey || event.altKey,
+      // Never navigate out from under somebody selecting text in a cell.
+      hasTextSelection: (window.getSelection()?.toString().length ?? 0) > 0,
+    });
+
+    if (open) router.push(`/app/trades/${tradeId}`);
+  };
+
+  const pageIds = trades.map((trade) => trade.id);
+  const headerState = selection
+    ? headerCheckboxState(pageIds, selection.selected)
+    : "none";
+
   return (
     <div className="border-line -mx-5 overflow-x-auto border-y sm:mx-0 sm:rounded-2xl sm:border">
       <table className="w-full min-w-[48rem] border-collapse text-small">
         <thead>
           <tr className="border-line bg-surface/40 border-b">
+            {selection ? (
+              <th scope="col" className="w-10 p-0 align-middle">
+                <label className={`${CHECKBOX_CELL} py-3`}>
+                  <Checkbox
+                    checked={headerState === "all"}
+                    ref={(node) => {
+                      // The third state: some of this page is selected, not all of it.
+                      if (node) node.indeterminate = headerState === "some";
+                    }}
+                    onChange={(event) => selection.onToggleAll(event.target.checked)}
+                    aria-label={
+                      headerState === "all"
+                        ? "Clear selection"
+                        : "Select every trade on this page"
+                    }
+                  />
+                </label>
+              </th>
+            ) : null}
             <th scope="col" className="label text-faint px-5 py-3 text-left">Day</th>
             <th scope="col" className="label text-faint px-5 py-3 text-left">Symbol</th>
             {showAccount ? (
@@ -53,18 +143,41 @@ export function TradeTable({
           {trades.map((trade) => {
             const account = accounts.get(trade.accountId);
             const open = trade.status === "open";
+            const checked = selection?.selected.has(trade.id) ?? false;
 
             return (
-              <tr key={trade.id} className="hover:bg-surface/50 transition-colors duration-150">
-                <td className="px-5 py-3.5 whitespace-nowrap">
-                  <Link href={`/app/trades/${trade.id}`} className="hover:text-accent block transition-colors duration-150">
-                    {trade.tradingDay}
-                  </Link>
-                </td>
+              <tr
+                key={trade.id}
+                onClick={(event) => openTrade(event, trade.id)}
+                className={cn(
+                  "cursor-pointer transition-colors duration-150",
+                  checked ? "bg-accent/[0.06] hover:bg-accent/[0.09]" : "hover:bg-surface/50",
+                )}
+              >
+                {selection ? (
+                  <td className="w-10 p-0 align-middle">
+                    <label className={`${CHECKBOX_CELL} py-3.5`}>
+                      <Checkbox
+                        checked={checked}
+                        onChange={(event) => selection.onToggle(trade.id, event.target.checked)}
+                        aria-label={`Select the ${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`}
+                      />
+                    </label>
+                  </td>
+                ) : null}
+
+                <td className="px-5 py-3.5 whitespace-nowrap">{trade.tradingDay}</td>
 
                 <td className="px-5 py-3.5">
-                  <Link href={`/app/trades/${trade.id}`} className="group block">
-                    <span className="group-hover:text-accent block transition-colors duration-150">
+                  {/*
+                   * The row's keyboard entry point, and the reason this table needs no
+                   * ARIA to be operable: a real link, focusable and openable with Enter.
+                   */}
+                  <Link
+                    href={`/app/trades/${trade.id}`}
+                    className="group block focus-visible:outline-none"
+                  >
+                    <span className="group-hover:text-accent group-focus-visible:text-accent block transition-colors duration-150">
                       {trade.symbol}
                     </span>
                     <span className="text-faint block">
@@ -88,9 +201,7 @@ export function TradeTable({
                   <span className="text-muted">
                     {trade.direction === "long" ? "Long" : "Short"}
                   </span>
-                  {open ? (
-                    <span className="text-accent block">Open</span>
-                  ) : null}
+                  {open ? <span className="text-accent block">Open</span> : null}
                 </td>
 
                 <td className="px-5 py-3.5 text-right whitespace-nowrap tabular-nums">

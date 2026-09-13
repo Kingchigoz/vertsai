@@ -33,6 +33,7 @@ export function DashPanel({
   icon: Icon,
   title,
   action,
+  headerAction,
   tone = "surface",
   textSize = "small",
   children,
@@ -42,6 +43,12 @@ export function DashPanel({
   title: string;
   /** Always a route that exists. No dead affordances. */
   action?: { label: string; href: string };
+  /**
+   * A control in the header rule, for a panel whose action happens in place rather than
+   * somewhere else. Sits in the same slot as `action`, so a panel offers one or the
+   * other and the header keeps its single shape.
+   */
+  headerAction?: React.ReactNode;
   /**
    * `deep` cuts the panel into the page instead of lifting it off, and is reserved for
    * the one region that leads the screen. Seven identical surfaces read as a template;
@@ -83,7 +90,9 @@ export function DashPanel({
           {title}
         </h2>
 
-        {action ? (
+        {headerAction ? (
+          <span className={cn("shrink-0", SECONDARY[textSize])}>{headerAction}</span>
+        ) : action ? (
           <Link
             href={action.href}
             className={cn(

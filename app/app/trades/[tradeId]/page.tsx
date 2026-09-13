@@ -2,7 +2,6 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   AlertTriangle,
-  BookOpen,
   CornerDownRight,
   ListTree,
   Images,
@@ -16,6 +15,7 @@ import { DashPanel } from "@/components/app/DashPanel";
 import { DeleteTradeForm } from "@/components/app/DeleteTradeForm";
 import { TradeDraftCompletion } from "@/components/app/TradeDraftCompletion";
 import { TradeScreenshots } from "@/components/app/TradeScreenshots";
+import { TradeNoteCard } from "@/components/app/TradeNoteCard";
 import {
   abandonScreenshotAction,
   deleteScreenshotAction,
@@ -23,6 +23,7 @@ import {
   finalizeScreenshotAction,
   reserveScreenshotAction,
   signScreenshotOriginalAction,
+  updateTradeNoteAction,
 } from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -382,13 +383,16 @@ export default async function TradeDetailPage({
             />
           </DashPanel>
 
-          {trade.journal.notes ? (
-            <DashPanel icon={BookOpen} title="Notes" textSize="body">
-              <p className="max-w-prose text-body whitespace-pre-wrap">
-                {trade.journal.notes}
-              </p>
-            </DashPanel>
-          ) : null}
+          {/*
+           * Always rendered now, with or without a note — a card that only appeared once
+           * a note existed gave a trader nowhere to write their first one, which is
+           * exactly when they most want to.
+           */}
+          <TradeNoteCard
+            tradeId={trade.id}
+            note={trade.journal.notes}
+            saveNote={updateTradeNoteAction}
+          />
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-4">

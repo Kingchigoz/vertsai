@@ -3,7 +3,8 @@ import { redirect } from "next/navigation";
 import { ArrowRight, LineChart, Plus, Wallet } from "lucide-react";
 
 import { TradeFilters } from "@/components/app/TradeFilters";
-import { TradeTable } from "@/components/app/TradeTable";
+import { TradeListSelection } from "@/components/app/TradeListSelection";
+import { deleteTradesAction } from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -236,7 +237,11 @@ export default async function TradesPage({
                 />
               </div>
             ) : (
-              <TradeTable trades={page.trades} accounts={byId} />
+              <TradeListSelection
+                trades={page.trades}
+                accounts={byId}
+                deleteTrades={deleteTradesAction}
+              />
             )}
           </div>
 

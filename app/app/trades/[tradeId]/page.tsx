@@ -36,6 +36,7 @@ import { describeSetup } from "@/lib/trading/playbook";
 import { listScreenshots, signPreviews } from "@/lib/firestore/screenshots";
 import { accountDisplayName } from "@/lib/trading/accounts";
 import {
+  describeTradeVolume,
   formatInstrumentDecimal,
   formatPrice,
   formatQuantity,
@@ -319,6 +320,22 @@ export default async function TradeDetailPage({
           </DashPanel>
 
           <DashPanel icon={ListTree} title="Fills" textSize="body">
+            {/*
+             * Both units, on the one page where the difference is visible: the table
+             * below is a list of executions, and all of them are this single trade.
+             *
+             * One trade is a fact here rather than a count. deriveTrade refuses a set of
+             * fills that sells through zero and opens the other way, so a stored trade
+             * cannot contain two — splitExecutionsOnFlip is what separates them before
+             * anything is ever saved.
+             */}
+            <p className="text-faint mb-4 text-small">
+              {describeTradeVolume(1, trade.executions.length)}
+              {trade.executions.length > 1
+                ? " — scaling in or out does not make a second trade."
+                : ""}
+            </p>
+
             <div className="-mx-5 overflow-x-auto sm:-mx-6">
               <table className="w-full min-w-[40rem] border-collapse text-small">
                 <thead>

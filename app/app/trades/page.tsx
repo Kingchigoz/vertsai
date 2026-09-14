@@ -13,6 +13,7 @@ import { listAccounts } from "@/lib/firestore/accounts";
 import { getSetupRevision, listSetups } from "@/lib/firestore/setups";
 import { TRADES_PAGE_SIZE, listTradePage } from "@/lib/firestore/trades";
 import { CAPITAL_KINDS, accountDisplayName, type CapitalKind } from "@/lib/trading/accounts";
+import { describeTradeVolume } from "@/lib/trading/formatting";
 import { isMarket, type Market } from "@/lib/trading/markets";
 
 export const metadata = { title: "Trades" };
@@ -236,7 +237,29 @@ export default async function TradesPage({
             </p>
           ) : null}
 
-          <div className="mt-8">
+          {/*
+           * What is on this page, in both units.
+           *
+           * Every row below is one trade, whatever number of fills it took — which is
+           * exactly the distinction a trader loses when a broker statement shows them
+           * forty executions and they read it as forty trades.
+           *
+           * "on this page" is not padding. Firestore has no free total and the reader
+           * above is a page rather than a history, so this counts what is rendered and
+           * says so — the same reason the pager below says "Page 2" and not "26–50 of".
+           */}
+          {page.trades.length > 0 ? (
+            <p className="text-faint mt-6 text-small">
+              {describeTradeVolume(
+                page.trades.length,
+                page.trades.reduce((total, trade) => total + trade.executions.length, 0),
+              )}{" "}
+              on this page.
+            </p>
+          ) : null}
+
+          {/* The empty state keeps its own spacing; the summary supplies it otherwise. */}
+          <div className={page.trades.length > 0 ? "mt-4" : "mt-8"}>
             {page.trades.length === 0 ? (
               <div className="border-line rounded-2xl border p-8">
                 <EmptyState

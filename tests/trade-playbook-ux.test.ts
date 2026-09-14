@@ -235,7 +235,17 @@ describe("the setup in the trades table", () => {
     assert.match(table, /<td className="hidden px-5 py-3\.5 md:table-cell">/);
     // Below md the information moves into the Symbol cell instead of widening the table.
     assert.match(table, /<span className="text-muted block md:hidden">/);
-    assert.match(table, /min-w-\[48rem\]/, "the table's width must not have changed");
+
+    /*
+     * This used to pin min-w-[48rem] outright. That was the right guard for the wrong
+     * thing: the claim is that *the setup column* adds no width below md, not that the
+     * table's minimum is frozen against every later column. The Fills column has since
+     * widened it legitimately, so the claim is now checked directly — both halves of the
+     * setup column are hidden until md, so neither contributes to the narrow layout.
+     */
+    const setupHeader = /<th[^>]*className="([^"]*)"[^>]*>\s*Setup/.exec(table)?.[1] ?? "";
+    assert.match(setupHeader, /\bhidden\b/);
+    assert.match(setupHeader, /\bmd:table-cell\b/);
   });
 
   it("leaves row navigation, selection and bulk deletion exactly as they were", () => {

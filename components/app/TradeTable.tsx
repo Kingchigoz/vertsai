@@ -117,7 +117,7 @@ export function TradeTable({
 
   return (
     <div className="border-line -mx-5 overflow-x-auto border-y sm:mx-0 sm:rounded-2xl sm:border">
-      <table className="w-full min-w-[48rem] border-collapse text-small">
+      <table className="w-full min-w-[51rem] border-collapse text-small">
         <thead>
           <tr className="border-line bg-surface/40 border-b">
             {selection ? (
@@ -158,6 +158,16 @@ export function TradeTable({
             ) : null}
             <th scope="col" className="label text-faint px-5 py-3 text-left">Side</th>
             <th scope="col" className="label text-faint px-5 py-3 text-right">Size</th>
+            {/*
+              * How many executions this one trade took.
+              *
+              * Not a count of trades — the row is the trade. Scaling into a position
+              * with three sells and covering it with one buy is four fills and still one
+              * row, which is exactly the distinction a broker statement loses. A second
+              * trade only ever begins after the position has been flat and is opened
+              * again, and Vertsai has already split those into separate rows by then.
+              */}
+            <th scope="col" className="label text-faint px-5 py-3 text-right">Fills</th>
             <th scope="col" className="label text-faint px-5 py-3 text-right">In / out</th>
             <th scope="col" className="label text-faint px-5 py-3 text-right">Net P&amp;L</th>
           </tr>
@@ -252,6 +262,11 @@ export function TradeTable({
                 <td className="px-5 py-3.5 text-right whitespace-nowrap tabular-nums">
                   {formatQuantity(trade.quantity)}
                   <span className="text-faint block">{trade.quantityUnit}</span>
+                </td>
+
+                {/* Read off the stored fills, never recorded separately. */}
+                <td className="px-5 py-3.5 text-right whitespace-nowrap tabular-nums">
+                  {trade.executions.length}
                 </td>
 
                 <td className="px-5 py-3.5 text-right whitespace-nowrap tabular-nums">

@@ -83,3 +83,25 @@ export function formatInstrumentDecimal(
   }
   return formatQuantity(value);
 }
+
+/**
+ * "1 trade · 3 fills" — the two units a trader must never confuse.
+ *
+ * A fill is one execution. A trade is a position from the moment it opens to the moment
+ * it returns to zero, however many fills that took: scaling into a short with two sells
+ * and covering it with one buy is three fills and one trade. A second trade begins only
+ * when the position has been flat and is opened again.
+ *
+ * Vertsai keeps them apart in storage, not only in wording — deriveTrade refuses a set
+ * of fills that sells through zero and opens the other way, and splitExecutionsOnFlip is
+ * what divides them. So a stored trade is always exactly one trade, and this is counting
+ * rather than asserting only where more than one is possible.
+ */
+export function describeTradeVolume(trades: number, fills: number): string {
+  return `${countOf(trades, "trade")} · ${countOf(fills, "fill")}`;
+}
+
+/** "1 trade", "3 fills". Plain plurals only; every word this is used with takes one. */
+function countOf(count: number, noun: string): string {
+  return `${count.toLocaleString("en-US")} ${noun}${count === 1 ? "" : "s"}`;
+}

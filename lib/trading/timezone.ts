@@ -63,7 +63,12 @@ export function isTimezone(value: unknown): value is string {
   }
 }
 
-export function timezoneOptions(): { common: string[]; others: string[] } {
+export interface TimezoneOptions {
+  common: string[];
+  others: string[];
+}
+
+export function timezoneOptions(): TimezoneOptions {
   const common = [...COMMON_TIMEZONES];
   const known = knownZones();
   const others = known

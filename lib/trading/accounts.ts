@@ -130,7 +130,7 @@ export interface TradingAccount {
   timezone: string;
   dayBoundaryMinutes: number;
 
-  /** Evaluation accounts only, and optional even then. */
+  /** Optional firm rules for Evaluation and Funded accounts; always null for Cash. */
   rules: EvaluationRules | null;
 
   /** Broker identifiers, for future import routing. Metadata, never a permission. */
@@ -400,6 +400,8 @@ export interface FundedAccountSeed {
   category: "prop";
   propFirm: string | null;
   accountSizeMinor: number | null;
+  /** The evaluation's, offered as a starting point. Null seeds a blank field. */
+  startingBalanceMinor: number | null;
   currency: Currency;
   markets: Market[];
   phase: PropPhase;
@@ -464,6 +466,18 @@ export function seedFundedFrom(
     category: "prop",
     propFirm: evaluation.propFirm,
     accountSizeMinor: evaluation.accountSizeMinor,
+    /*
+     * Carried as a starting point, not as a fact. The funded account usually opens at
+     * the same figure the evaluation did, and it is now a required field — so offering
+     * the number the trader already gave beats making them find it again. They can
+     * change it, and null carries across as null so an older evaluation seeds a blank.
+     *
+     * Conspicuously not carried: the rules. A funded account is held to different limits
+     * by the same firm — drawdown usually continues, a profit target usually does not —
+     * and prefilling them would put words in the firm's mouth. The fields are offered
+     * empty, which is the honest default.
+     */
+    startingBalanceMinor: evaluation.startingBalanceMinor,
     currency: evaluation.currency,
     markets: [...evaluation.markets],
     // The only phase a funded account can begin in.
@@ -584,7 +598,19 @@ export interface AccountDraft {
   markets: Market[];
   currency: Currency;
   broker: string | null;
-  startingBalanceMinor: number | null;
+  /*
+   * Required, unlike the stored field it becomes.
+   *
+   * TradingAccount.startingBalanceMinor stays nullable, because accounts written before
+   * this was asked for still exist and still have to open. A *draft* is something being
+   * written now, and nothing is written now without a starting balance — so the write
+   * model says so in its type while the read model keeps admitting the past.
+   *
+   * This does not replace validateAccountInput's check or the repository's guard. A type
+   * is a statement about code that was compiled; neither a Firestore document nor a form
+   * body was, and both still arrive at runtime.
+   */
+  startingBalanceMinor: number;
   propFirm: string | null;
   accountSizeMinor: number | null;
   phase: PropPhase | null;
@@ -662,10 +688,30 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
   // units in JPY and 125000 in USD.
   const money = isCurrency(currency) ? currency : "USD";
 
-  if (input.startingBalance?.trim()) {
-    startingBalanceMinor = parseAmountToMinor(input.startingBalance, money);
+  /*
+   * Required, for every kind of account.
+   *
+   * It used to be optional, which made it absent from most accounts — and it is the
+   * number every later balance, drawdown and evaluation figure is measured from. An
+   * account that does not know what it started with cannot say what it has done.
+   *
+   * Asked of cash accounts too: "what was in it when you began" is a question a personal
+   * account answers as readily as a funded one, and the alternative is a balance curve
+   * that starts at zero and is wrong by exactly the deposit.
+   */
+  if (!input.startingBalance?.trim()) {
+    errors.startingBalance = "Enter what this account started with.";
+  } else {
+    try {
+      startingBalanceMinor = parseAmountToMinor(input.startingBalance, money);
+    } catch {
+      startingBalanceMinor = null;
+    }
     if (startingBalanceMinor === null) {
       errors.startingBalance = "Enter an amount like 25000, using this currency's decimals.";
+    } else if (startingBalanceMinor <= 0) {
+      errors.startingBalance = "Enter a valid positive starting balance.";
+      startingBalanceMinor = null;
     }
   }
 
@@ -678,7 +724,11 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
     const size = input.accountSize?.trim();
     if (!size) errors.accountSize = "Enter an account size.";
     else {
-      accountSizeMinor = parseAmountToMinor(size, money);
+      try {
+        accountSizeMinor = parseAmountToMinor(size, money);
+      } catch {
+        accountSizeMinor = null;
+      }
       if (accountSizeMinor === null || accountSizeMinor <= 0) {
         errors.accountSize = "Enter a valid account size.";
         accountSizeMinor = null;
@@ -718,13 +768,16 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
     else errors.externalIds = "Each identifier needs a provider and an account number.";
   }
 
-  // ── evaluation rules ──
-  // Only evaluation accounts carry rules. A funded account runs under different terms,
-  // and a cash account under none, so silently keeping a rule set on either would encode
-  // something untrue.
+  /*
+   * ── prop rules ──
+   *
+   * Evaluation and funded accounts both carry them; a cash account does not, because
+   * nobody sets a drawdown limit on a trader's own money. Funded used to be excluded
+   * too, which left the traders being held to the strictest limits with nowhere to
+   * write them down. One structure, one validator, a contextual heading.
+   */
   let rules: EvaluationRules | null = null;
-  const wantsRules =
-    input.category === "prop" && phase !== null && isEvaluationPhase(phase);
+  const wantsRules = input.category === "prop" && phase !== null;
 
   if (wantsRules && input.rules) {
     const result = validateRulesInput(input.rules, money);
@@ -757,6 +810,17 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
       return { ok: false, errors: { phase: "Choose the current phase." } };
     }
     capitalKind = deriveCapitalKind({ category: "prop", phase });
+  }
+
+  /*
+   * Unreachable in practice — the check above already recorded an error for a missing or
+   * unreadable balance, and an account with errors returned several lines up. Written as
+   * a real branch rather than a non-null assertion for the same reason the phase check
+   * below it is: the draft's type says a starting balance is always there, and that
+   * claim is worth proving to the compiler rather than asserting past it.
+   */
+  if (startingBalanceMinor === null) {
+    return { ok: false, errors: { startingBalance: "Enter what this account started with." } };
   }
 
   return {

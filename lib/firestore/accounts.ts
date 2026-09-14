@@ -211,11 +211,34 @@ export async function getAccount(
  * has no source — a standalone account is the first member of a lineage of one, and a
  * funded account inherits the lineage of the evaluation it came from.
  */
+/**
+ * The persistence boundary's own copy of the rule.
+ *
+ * validateAccountInput already refuses a draft without a starting balance, and every
+ * form path goes through it. This is here for the paths that do not: a script, an
+ * import, a future action that builds a draft by hand. A requirement that only one
+ * caller checks is a convention, not a requirement.
+ *
+ * Deliberately not applied on read. Accounts written before this was asked for can have
+ * no balance; they still open and still work. New writes require a positive, exact
+ * minor-unit amount.
+ */
+function requireStartingBalance(draft: AccountDraft): void {
+  if (
+    !Number.isSafeInteger(draft.startingBalanceMinor) ||
+    draft.startingBalanceMinor <= 0
+  ) {
+    throw new MalformedAccountError("account needs a valid positive starting balance");
+  }
+}
+
 export async function createAccount(
   uid: string,
   draft: AccountDraft,
   source: TradingAccount | null,
 ): Promise<string> {
+  requireStartingBalance(draft);
+
   const ref = accountsCollection(uid).doc();
   const now = new Date().toISOString();
 
@@ -260,6 +283,8 @@ export async function updateAccount(
   draft: AccountDraft,
   source: TradingAccount | null,
 ): Promise<void> {
+  requireStartingBalance(draft);
+
   await getAdminDb().runTransaction(async (transaction) => {
     const existing = await getAccount(uid, accountId, transaction);
     if (!existing) throw new Error("Account not found.");

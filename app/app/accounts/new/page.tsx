@@ -7,7 +7,9 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { accountsDerivedFrom, seedFundedFrom } from "@/lib/trading/accounts";
+import { currencyOptions } from "@/lib/trading/money";
 import { TRADE_INTENT, isTradeIntent } from "@/lib/trading/onboarding";
+import { timezoneOptions } from "@/lib/trading/timezone";
 
 export const metadata = { title: "Add account" };
 
@@ -61,6 +63,11 @@ export default async function NewAccountPage({
     ? seedFundedFrom(source, accountsDerivedFrom(accounts, source.id))
     : null;
 
+  // A Client Component renders once in Node and again in the browser. Resolve the
+  // runtime-supported lists here so both renders receive the same serialized snapshot.
+  const currencies = currencyOptions();
+  const zones = timezoneOptions();
+
   return (
     <div className="mx-auto w-full max-w-4xl">
       <header className="pt-12 pb-10 lg:pt-14">
@@ -103,6 +110,8 @@ export default async function NewAccountPage({
               : "Create account"
         }
         mode="create"
+        currencies={currencies}
+        zones={zones}
         intent={continuesToTrade ? TRADE_INTENT : undefined}
         cancelHref={continuesToTrade ? "/app/trades/new?restore=1" : "/app/accounts"}
       />

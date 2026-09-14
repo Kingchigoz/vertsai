@@ -11,7 +11,7 @@ import {
   hasTrades,
   isAllowedPhaseTransition,
   marketsRemovable,
-  acceptsEvaluationRules,
+  acceptsAccountRules,
   type AccountUsage,
 } from "../lib/trading/account-lifecycle.ts";
 import {
@@ -19,7 +19,7 @@ import {
   type AccountDraft,
   type TradingAccount,
 } from "../lib/trading/accounts.ts";
-import { validateRulesInput } from "../lib/trading/evaluation-rules.ts";
+import { rulesLabel, rulesPhrase, validateRulesInput } from "../lib/trading/evaluation-rules.ts";
 import {
   externalIdKey,
   isExternalAccountId,
@@ -66,7 +66,13 @@ function draftFrom(source: TradingAccount, overrides: Partial<AccountDraft> = {}
     markets: [...source.markets],
     currency: source.currency,
     broker: source.broker,
-    startingBalanceMinor: source.startingBalanceMinor,
+    /*
+     * The stored account may have none — accounts written before it was required still
+     * exist — but a draft is something being written now, and its type says so. So the
+     * conversion has to decide, which is exactly the decision the edit form makes by
+     * asking. These fixtures are not about the balance, so they supply one.
+     */
+    startingBalanceMinor: source.startingBalanceMinor ?? 1_000_000,
     propFirm: source.propFirm,
     accountSizeMinor: source.accountSizeMinor,
     phase: source.phase,
@@ -223,12 +229,24 @@ describe("market removal", () => {
   });
 });
 
-describe("evaluation rules", () => {
-  it("belong to evaluation accounts only", () => {
-    assert.equal(acceptsEvaluationRules({ category: "prop", phase: "evaluation_active" }), true);
-    assert.equal(acceptsEvaluationRules({ category: "prop", phase: "evaluation_passed" }), true);
-    assert.equal(acceptsEvaluationRules({ category: "prop", phase: "funded_active" }), false);
-    assert.equal(acceptsEvaluationRules({ category: "cash", phase: null }), false);
+describe("prop account rules", () => {
+  /*
+   * Funded accounts used to be excluded, which left the traders held to the strictest
+   * limits with nowhere to record them. Cash stays out: nobody imposes a maximum loss on
+   * a trader's own capital.
+   */
+  it("belong to every prop account, and to no cash account", () => {
+    for (const phase of PROP_PHASES) {
+      assert.equal(acceptsAccountRules({ category: "prop", phase }), true, phase);
+    }
+    assert.equal(acceptsAccountRules({ category: "cash", phase: null }), false);
+    assert.equal(acceptsAccountRules({ category: "prop", phase: null }), false);
+  });
+
+  it("are named for the account they are on", () => {
+    assert.equal(rulesLabel("evaluation"), "Evaluation rules");
+    assert.equal(rulesLabel("funded"), "Funded rules");
+    assert.equal(rulesPhrase("funded"), "funded rules");
   });
 
   it("parses amounts in the account's currency", () => {

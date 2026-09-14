@@ -28,8 +28,11 @@ import {
   type TradingAccount,
 } from "@/lib/trading/accounts";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatCapital, formatMoney } from "@/lib/trading/money";
-import { DRAWDOWN_LABELS } from "@/lib/trading/evaluation-rules";
+import { formatCapital } from "@/lib/trading/money";
+import {
+  ruleDetailRows,
+  rulesDetailPresentation,
+} from "@/lib/trading/evaluation-rules";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 
 export const metadata = { title: "Account" };
@@ -124,33 +127,8 @@ export default async function AccountOverviewPage({
    * the panel states the targets and says plainly that tracking arrives later, rather
    * than implying a calculation that has not been made.
    */
-  const ruleRows: { term: string; value: string }[] = [];
-  if (account.rules) {
-    const amount = (term: string, minor: number | null) => {
-      if (minor == null) return;
-      ruleRows.push({
-        term,
-        value: formatMoney({ minor, currency: account.currency }),
-      });
-    };
-
-    amount("Profit target", account.rules.profitTargetMinor);
-    amount("Maximum loss", account.rules.maxLossMinor);
-    amount("Daily loss limit", account.rules.dailyLossLimitMinor);
-
-    if (account.rules.minTradingDays != null) {
-      ruleRows.push({
-        term: "Minimum trading days",
-        value: String(account.rules.minTradingDays),
-      });
-    }
-    if (account.rules.drawdownType) {
-      ruleRows.push({
-        term: "Drawdown",
-        value: DRAWDOWN_LABELS[account.rules.drawdownType],
-      });
-    }
-  }
+  const rulesPresentation = rulesDetailPresentation(account.capitalKind);
+  const ruleRows = ruleDetailRows(account.rules, account.currency);
 
   return (
     <div className="mx-auto w-full max-w-[1200px] pb-4">
@@ -272,24 +250,23 @@ export default async function AccountOverviewPage({
           </DashPanel>
 
           {/*
-           * Evaluation progress sits beside performance rather than in the reference
-           * sidebar, because that is what it is about — how this account is doing
-           * against the firm's terms, not a static property of it.
+           * Firm rules sit beside performance rather than in the reference sidebar,
+           * because that is what they are about — how this account is doing against the
+           * firm's terms, not a static property of it.
            *
            * Today it shows the configured rules and nothing else. No figure is derived,
            * because deriving one needs trades: a "$0 / $3,000" or "0 / 5 days" would be
            * a calculation presented as fact when nothing has been calculated. When
            * trades and rollups exist this same card grows realised P&L against the
-           * target, remaining loss room and completed trading days — against these same
-           * numbers, in this same place.
-           *
-           * Evaluation accounts only. A funded account runs under different terms and a
-           * cash account under none, so neither renders this at all.
+           * target, remaining loss room and completed trading days — where those measures
+           * genuinely apply, against these same numbers, in this same place. Evaluation
+           * and Funded share this optional structure and receive contextual language;
+           * Cash has no firm rules and renders no panel.
            */}
-          {account.capitalKind === "evaluation" ? (
+          {rulesPresentation ? (
             <DashPanel
               icon={Target}
-              title="Evaluation progress"
+              title={rulesPresentation.title}
               textSize="body"
               action={{ label: "Edit rules", href: `/app/accounts/${account.id}/edit` }}
             >
@@ -308,20 +285,14 @@ export default async function AccountOverviewPage({
                   </dl>
 
                   <p className="text-faint mt-5 max-w-xl text-body">
-                    Progress against these is not calculated yet — it needs the same
-                    running totals Performance is waiting on. Vertsai will flag a target
-                    that looks reached or a limit that looks breached; you confirm the
-                    outcome with your firm either way.
+                    {rulesPresentation.configuredDescription}
                   </p>
                 </>
               ) : (
                 <>
                   <p className="text-[1.0625rem] leading-snug">No rules set yet.</p>
                   <p className="text-muted mt-2.5 max-w-prose text-body">
-                    Add your firm&apos;s profit target and limits under Advanced settings
-                    and they will appear here. Vertsai will flag a target that looks
-                    reached or a limit that looks breached — you confirm the outcome with
-                    your firm.
+                    {rulesPresentation.emptyDescription}
                   </p>
                 </>
               )}

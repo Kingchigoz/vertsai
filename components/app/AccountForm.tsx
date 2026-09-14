@@ -22,20 +22,23 @@ import {
 import { MARKETS, MARKET_SPECS } from "@/lib/trading/markets";
 import {
   currencyExponent,
-  currencyOptions,
   capitalToString,
   DEFAULT_CURRENCY,
   retargetAmountText,
+  type CurrencyOptions,
 } from "@/lib/trading/money";
 import {
   DRAWDOWN_TYPES,
   DRAWDOWN_LABELS,
   type EvaluationRules,
+  rulesDescription,
+  rulesLabel,
+  rulesPhrase,
 } from "@/lib/trading/evaluation-rules";
 import {
   DEFAULT_TIMEZONE,
   formatDayBoundary,
-  timezoneOptions,
+  type TimezoneOptions,
 } from "@/lib/trading/timezone";
 import { COMMON_PROVIDERS, slugifyProvider, type ExternalAccountId } from "@/lib/trading/external-ids";
 import { TRADE_INTENT } from "@/lib/trading/onboarding";
@@ -83,6 +86,8 @@ export function AccountForm({
   usage = UNUSED,
   cancelHref = "/app/accounts",
   intent,
+  currencies,
+  zones,
 }: {
   action: (state: AccountFormState, formData: FormData) => Promise<AccountFormState>;
   account?: TradingAccount;
@@ -115,6 +120,14 @@ export function AccountForm({
    * never a destination — see TRADE_INTENT.
    */
   intent?: typeof TRADE_INTENT;
+  /**
+   * Runtime-supported values are resolved by the Server Component and serialized with
+   * this form. Safari and Node can carry different ICU/CLDR data, so asking both
+   * environments independently would make the first client render disagree with the
+   * server HTML.
+   */
+  currencies: CurrencyOptions;
+  zones: TimezoneOptions;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [state, formAction, pending] = useActionState(action, {
@@ -163,7 +176,8 @@ export function AccountForm({
     propFirm: account?.propFirm ?? seed?.propFirm ?? "",
     broker: account?.broker ?? "",
     accountSizeMinor: account?.accountSizeMinor ?? seed?.accountSizeMinor ?? null,
-    startingBalanceMinor: account?.startingBalanceMinor ?? null,
+    startingBalanceMinor:
+      account?.startingBalanceMinor ?? seed?.startingBalanceMinor ?? null,
     phase: account?.phase ?? seed?.phase ?? ("" as PropPhase | ""),
     currency: account?.currency ?? seed?.currency ?? DEFAULT_CURRENCY,
     markets: account?.markets ?? seed?.markets ?? null,
@@ -194,9 +208,6 @@ export function AccountForm({
    * The account's reporting currency — unrelated to a Forex instrument's base/quote
    * pair, which belongs to the trade, not to the account it was booked in.
    */
-  const currencies = currencyOptions();
-  const zones = timezoneOptions();
-
   /* Frozen only once trades exist; before that an account can simply be corrected. */
   const frozen = hasTrades(usage);
 
@@ -212,8 +223,21 @@ export function AccountForm({
     account?.externalIds?.length ? account.externalIds : [],
   );
 
-  const isEvaluation = category === "prop" && phase.startsWith("evaluation_");
+  /*
+   * Rules belong to every prop account, not only an evaluation. A funded trader is held
+   * to a drawdown limit as surely as a challenge trader is, and for longer — they simply
+   * had nowhere to write it down. One structure, named for the account it is on.
+   */
+  const ruleCapitalKind =
+    category === "prop" && phase !== "" && capitalKind !== "cash"
+      ? capitalKind
+      : null;
+  const hasRules = ruleCapitalKind !== null;
+  const ruleHeading = ruleCapitalKind ? rulesLabel(ruleCapitalKind) : "";
+  const ruleDescription = ruleCapitalKind ? rulesDescription(ruleCapitalKind) : "";
   const rules: EvaluationRules | null = account?.rules ?? null;
+  const accountNameExample =
+    category === "cash" ? "Personal" : isFunded ? "50K Funded #1" : "25K Evaluation #1";
   const dayBoundaryValue = formatDayBoundary(
     account?.dayBoundaryMinutes ?? 0,
   ).replace("Midnight (00:00)", "00:00");
@@ -410,13 +434,13 @@ export function AccountForm({
           id="name"
           label={category === "prop" ? "Account name" : "Account name"}
           error={state.errors.name}
-          hint="How you will recognise it: 25K Evaluation #1"
+          hint={`How you will recognise it: ${accountNameExample}`}
         >
           <Input
             id="name"
             name="name"
             defaultValue={initial.name}
-            placeholder={category === "prop" ? "25K Evaluation #1" : "Personal"}
+            placeholder={accountNameExample}
             autoComplete="off"
             required
           />
@@ -446,7 +470,11 @@ export function AccountForm({
               error={state.errors.phase}
               hint={
                 mode === "create"
-                  ? "Passed, failed and closed are set later, as they happen."
+                  ? isFunded
+                    ? "Closed is set later, if it happens."
+                    : phase.startsWith("evaluation_")
+                      ? "Passed and failed are set later, as they happen."
+                      : "Passed, failed and closed are set later, as they happen."
                   : undefined
               }
             >
@@ -474,12 +502,18 @@ export function AccountForm({
 
         <Field
           id="startingBalance"
-          label="Starting balance (optional)"
+          label="Starting balance"
           error={amountError("startingBalance", state.errors.startingBalance)}
           hint={
+            /*
+             * The prop wording is about drawdown, which is what the number is for there.
+             * On a cash account nobody measures drawdown against it, so saying so would
+             * be describing a relationship that does not exist — it is simply what the
+             * account opened with, and every balance figure is measured from it.
+             */
             category === "prop"
               ? "The balance drawdown is measured from, if it differs from the account size."
-              : undefined
+              : "What this account held when you started trading it."
           }
         >
           <Input
@@ -490,6 +524,7 @@ export function AccountForm({
             onChange={(event) => setAmount("startingBalance", event.target.value)}
             aria-invalid={unrepresentable.includes("startingBalance") ? true : undefined}
             placeholder="10000"
+            required
           />
         </Field>
 
@@ -584,8 +619,10 @@ export function AccountForm({
           <span>
             Advanced settings
             <span className="text-faint ml-2 text-small">
-              Timezone, trading day{isEvaluation ? ", evaluation rules" : ""}, broker
-              identifiers
+              {/* Cash accounts have no rules, so they are not offered any. */}
+              Timezone, trading day
+              {ruleCapitalKind ? `, ${rulesPhrase(ruleCapitalKind)}` : ""},
+              broker identifiers
             </span>
           </span>
           <span
@@ -771,17 +808,15 @@ export function AccountForm({
           </button>
         </fieldset>
 
-        {/* ── evaluation rules ── */}
-        {isEvaluation ? (
+        {/* ── prop rules, evaluation or funded ── */}
+        {hasRules ? (
           <fieldset className="border-line mt-10 border-t pt-8">
-            <legend className="sr-only">Evaluation rules</legend>
+            <legend className="sr-only">{ruleHeading}</legend>
             <SectionLabel as="p" className="mb-1 block">
-              Evaluation rules (optional)
+              {ruleHeading} (optional)
             </SectionLabel>
             <p className="text-faint mb-5 max-w-lg text-small">
-              Your firm&apos;s targets and limits. Vertsai will use them to show progress
-              and flag a possible breach — it will never mark the evaluation passed or
-              failed for you, because your firm&apos;s status is the one that counts.
+              {ruleDescription}
             </p>
 
             <div className="grid gap-6 sm:grid-cols-2">

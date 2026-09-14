@@ -1,6 +1,5 @@
 import {
   deriveCapitalKind,
-  isEvaluationPhase,
   PROP_PHASES,
   type AccountDraft,
   type CapitalKind,
@@ -188,10 +187,17 @@ export function marketsRemovable(usage: AccountUsage, markets: readonly Market[]
   return markets.filter((market) => !usage.marketsInUse.includes(market));
 }
 
-/** Rules belong to evaluation accounts only. */
-export function acceptsEvaluationRules(account: {
+/**
+ * Which accounts carry a rule set.
+ *
+ * Every prop account, evaluation and funded alike — a funded trader is held to a
+ * drawdown limit as surely as a challenge trader is, and for longer. Not a cash account:
+ * nobody imposes a maximum loss on a trader's own capital, so offering the fields there
+ * would be inventing a relationship that does not exist.
+ */
+export function acceptsAccountRules(account: {
   category: string;
   phase: PropPhase | null;
 }): boolean {
-  return account.category === "prop" && account.phase !== null && isEvaluationPhase(account.phase);
+  return account.category === "prop" && account.phase !== null;
 }

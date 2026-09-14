@@ -94,6 +94,10 @@ function harness(
         }
         return { ...snapshot(path, store.get(path)), docs: matches.map(([key, data]) => snapshot(key, data)) };
       },
+      set: async (data: Record<string, unknown>) => {
+        put(path, data);
+        accountWrites.push({ path, data });
+      },
     };
   }
   type Ref = ReturnType<typeof ref>;
@@ -181,6 +185,83 @@ function harness(
 }
 
 const invalidCurrencies: unknown[] = [undefined, null, "", " ", "usd", " USD", "US", "USDD", "ZZZ", 123, {}, ["USD"]];
+
+describe("Account starting-balance persistence", () => {
+  const draft = (startingBalanceMinor: unknown): accounts.AccountDraft => ({
+    name: "New cash account",
+    category: "cash",
+    markets: ["stocks"],
+    currency: "CAD",
+    broker: null,
+    startingBalanceMinor,
+    propFirm: null,
+    accountSizeMinor: null,
+    phase: null,
+    sourceAccountId: null,
+    capitalKind: "cash",
+    timezone: "UTC",
+    dayBoundaryMinutes: 0,
+    rules: null,
+    externalIds: [],
+  } as unknown as accounts.AccountDraft);
+
+  it("persists a valid positive safe-integer balance", async () => {
+    const h = harness();
+    const id = await h.accountsRepo.createAccount("owner", draft(1_000_000), null);
+    assert.equal(id, "new-1");
+    assert.equal(h.accountWrites.length, 1);
+    assert.equal(h.accountWrites[0].path, "users/owner/accounts/new-1");
+    assert.equal(
+      (h.accountWrites[0].data as Record<string, unknown>).startingBalanceMinor,
+      1_000_000,
+    );
+  });
+
+  it("refuses every invalid runtime balance before create or update writes", async () => {
+    for (const value of [null, undefined, 0, -1, 1.5, NaN, Infinity, -Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      for (const operation of ["create", "update"] as const) {
+        const h = harness();
+        const request = operation === "create"
+          ? h.accountsRepo.createAccount("owner", draft(value), null)
+          : h.accountsRepo.updateAccount("owner", "account-1", draft(value), null);
+        await assert.rejects(request, /valid positive starting balance/, `${operation}: ${String(value)}`);
+        assert.equal(h.accountWrites.length, 0, `${operation}: ${String(value)}`);
+      }
+    }
+  });
+
+  it("continues to deserialize a legacy Account whose balance is absent", async () => {
+    const h = harness({ ...account, startingBalanceMinor: undefined });
+    assert.equal((await h.accountsRepo.getAccount("owner", "account-1"))?.startingBalanceMinor, null);
+
+    await h.accountsRepo.updateAccount("owner", "account-1", draft(750_000), null);
+    assert.equal((await h.accountsRepo.getAccount("owner", "account-1"))?.startingBalanceMinor, 750_000);
+  });
+
+  it("round-trips the shared rule schema on a Funded account", async () => {
+    const h = harness();
+    const funded: accounts.AccountDraft = {
+      ...draft(5_000_000),
+      name: "Funded account",
+      category: "prop",
+      capitalKind: "funded",
+      propFirm: "A Firm",
+      accountSizeMinor: 5_000_000,
+      phase: "funded_active",
+      rules: {
+        profitTargetMinor: 300_000,
+        maxLossMinor: 200_000,
+        dailyLossLimitMinor: 50_000,
+        minTradingDays: 5,
+        drawdownType: "trailing",
+      },
+    };
+    const id = await h.accountsRepo.createAccount("owner", funded, null);
+    const saved = await h.accountsRepo.getAccount("owner", id);
+    assert.equal(saved?.capitalKind, "funded");
+    assert.deepEqual(saved?.rules ? { ...saved.rules } : null, funded.rules);
+  });
+});
 
 describe("authoritative account currency", () => {
   it("rejects missing and malformed currencies at the builder without using supplied currency", () => {
@@ -621,7 +702,10 @@ describe("transaction and revision safety", () => {
         h.put(accountPath, { ...account, tradeMutationToken: "concurrent-create" });
       });
       h.put(tradePath);
-      await assert.rejects(h.accountsRepo.updateAccount("owner", "account-1", { ...account, ...mutation }, null), /cannot/);
+      // A starting balance because every written account needs one; this test is about
+      // the stale-usage refusal, and the draft has to get past that guard to reach it.
+      const draft = { ...account, startingBalanceMinor: 1_000_000, ...mutation };
+      await assert.rejects(h.accountsRepo.updateAccount("owner", "account-1", draft, null), /cannot/);
       assert.equal(h.attempts(), 2);
       assert.equal(h.accountWrites.length, 0);
     }

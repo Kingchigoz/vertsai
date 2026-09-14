@@ -80,6 +80,9 @@ function input(overrides: Partial<AccountInput> = {}): AccountInput {
     currency: "USD",
     propFirm: "Trade The Pool",
     accountSize: "25000",
+    // Required of every account now, so the fixture carries one and the tests that are
+    // about its absence say so explicitly.
+    startingBalance: "25000",
     phase: "evaluation_active",
     ...overrides,
   };
@@ -434,18 +437,19 @@ describe("validation", () => {
     }
   });
 
-  it("accepts a cash account with optional broker and balance omitted", () => {
+  it("accepts a cash account with an optional broker omitted", () => {
     const result = validateAccountInput({
       name: "Personal",
       category: "cash",
       markets: ["stocks", "options"],
       currency: "USD",
+      startingBalance: "10000",
     });
     assert.equal(result.ok, true);
     if (!result.ok) return;
     assert.equal(result.draft.capitalKind, "cash");
     assert.equal(result.draft.broker, null);
-    assert.equal(result.draft.startingBalanceMinor, null);
+    assert.equal(result.draft.startingBalanceMinor, 1_000_000);
     assert.equal(result.draft.phase, null);
   });
 
@@ -485,6 +489,7 @@ describe("markets and money parsing", () => {
     assert.deepEqual(common, ["USD", "CAD", "EUR", "GBP", "AUD", "JPY", "CHF", "NZD"]);
     assert.ok(others.length > 50, "the full ISO list should be available");
     assert.equal(others.includes("USD"), false, "common codes are not repeated");
+    assert.deepEqual(others, [...others].sort(), "the server snapshot is ordered by code");
   });
 
   it("keeps two currencies financially separate", () => {
@@ -651,6 +656,7 @@ describe("creating a funded account from a passed evaluation", () => {
     phase: "evaluation_passed",
     propFirm: "Made The Pool",
     accountSizeMinor: 5_000_000,
+    startingBalanceMinor: 5_000_000,
     markets: ["stocks", "forex"],
     currency: "USD",
     lineageId: "eval-1",
@@ -690,6 +696,7 @@ describe("creating a funded account from a passed evaluation", () => {
     assert.equal(seed.sourceAccountId, "eval-1");
     assert.equal(seed.propFirm, "Made The Pool");
     assert.equal(seed.accountSizeMinor, 5_000_000);
+    assert.equal(seed.startingBalanceMinor, 5_000_000);
     assert.equal(seed.currency, "USD");
     assert.deepEqual(seed.markets, ["stocks", "forex"]);
     assert.equal(seed.phase, "funded_active");
@@ -743,6 +750,8 @@ describe("creating a funded account from a passed evaluation", () => {
       currency: seed.currency,
       propFirm: seed.propFirm ?? "",
       accountSize: String((seed.accountSizeMinor ?? 0) / 100),
+      // Seeded from the evaluation, and required like every other account's.
+      startingBalance: String((seed.startingBalanceMinor ?? 0) / 100),
       phase: seed.phase,
       sourceAccountId: seed.sourceAccountId,
     });

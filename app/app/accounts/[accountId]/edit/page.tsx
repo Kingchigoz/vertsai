@@ -13,6 +13,8 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { getAccountUsage, listAccounts } from "@/lib/firestore/accounts";
 import { accountDisplayName, accountsDerivedFrom } from "@/lib/trading/accounts";
+import { currencyOptions } from "@/lib/trading/money";
+import { timezoneOptions } from "@/lib/trading/timezone";
 
 export const metadata = { title: "Edit account" };
 
@@ -54,6 +56,10 @@ export default async function EditAccountPage({
 
   const updateWithId = updateAccountAction.bind(null, account.id);
 
+  // Keep the server-rendered form and its browser hydration on one ICU/CLDR snapshot.
+  const currencies = currencyOptions();
+  const zones = timezoneOptions();
+
   return (
     <div className="mx-auto w-full max-w-4xl">
       <header className="pt-12 pb-10 lg:pt-14">
@@ -91,6 +97,8 @@ export default async function EditAccountPage({
         passedEvaluations={passedEvaluations}
         submitLabel="Save changes"
         mode="edit"
+        currencies={currencies}
+        zones={zones}
         usage={usage}
         cancelHref={`/app/accounts/${account.id}`}
       />

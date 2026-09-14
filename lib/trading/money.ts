@@ -88,7 +88,12 @@ function knownCurrencies(): Set<string> | null {
 }
 
 /** Every code the runtime knows, common ones first, for building a picker. */
-export function currencyOptions(): { common: string[]; others: string[] } {
+export interface CurrencyOptions {
+  common: string[];
+  others: string[];
+}
+
+export function currencyOptions(): CurrencyOptions {
   const common = [...COMMON_CURRENCIES];
   const known = knownCurrencies();
   const others = known

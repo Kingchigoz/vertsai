@@ -15,6 +15,42 @@ const field = readFileSync(
   "utf8",
 );
 const styles = readFileSync(new URL("../app/globals.css", import.meta.url), "utf8");
+const newAccountPage = readFileSync(
+  new URL("../app/app/accounts/new/page.tsx", import.meta.url),
+  "utf8",
+);
+const editAccountPage = readFileSync(
+  new URL("../app/app/accounts/[accountId]/edit/page.tsx", import.meta.url),
+  "utf8",
+);
+const accountDetailPage = readFileSync(
+  new URL("../app/app/accounts/[accountId]/page.tsx", import.meta.url),
+  "utf8",
+);
+
+describe("Account picker hydration", () => {
+  it("renders one server-owned option snapshot in the client form", () => {
+    assert.match(source, /currencies: CurrencyOptions/);
+    assert.match(source, /zones: TimezoneOptions/);
+    assert.doesNotMatch(source, /\bcurrencyOptions\(\)/);
+    assert.doesNotMatch(source, /\btimezoneOptions\(\)/);
+
+    // The existing Common / All grouping still renders directly from that snapshot.
+    assert.match(source, /currencies\.common\.map/);
+    assert.match(source, /currencies\.others\.map/);
+    assert.match(source, /zones\.common\.map/);
+    assert.match(source, /zones\.others\.map/);
+  });
+
+  it("resolves the snapshot in both Account Server Components", () => {
+    for (const page of [newAccountPage, editAccountPage]) {
+      assert.match(page, /const currencies = currencyOptions\(\);/);
+      assert.match(page, /const zones = timezoneOptions\(\);/);
+      assert.match(page, /currencies=\{currencies\}/);
+      assert.match(page, /zones=\{zones\}/);
+    }
+  });
+});
 
 describe("Account Edit frozen-field submission", () => {
   it("submits every disabled financial identity field through a hidden control", () => {
@@ -92,5 +128,84 @@ describe("Account field-validation presentation", () => {
     assert.match(actions, /errors: result\.errors, message: "Check the highlighted fields\."/);
     assert.match(actions, /errors: \{\}, message: "That account no longer exists\."/);
     assert.match(actions, /return \{ errors: \{\}, message \};/);
+  });
+});
+
+/*
+ * The form's half of the two Accounts corrections: the balance is no longer advertised
+ * as optional, and the rules section is named for the account it is on.
+ */
+describe("what the account form asks for", () => {
+  const form = readFileSync(new URL("../components/app/AccountForm.tsx", import.meta.url), "utf8");
+
+  it("no longer calls the starting balance optional", () => {
+    assert.match(form, /label="Starting balance"/);
+    assert.equal(form.includes("Starting balance (optional)"), false);
+
+    const field = form.slice(form.indexOf('id="startingBalance"'), form.indexOf("</Field>", form.indexOf('id="startingBalance"')));
+    assert.match(field, /\brequired\b/);
+
+    // The prop hint is about drawdown; a cash account is told what the number is for.
+    assert.match(form, /The balance drawdown is measured from, if it differs from the account size\./);
+    assert.match(form, /What this account held when you started trading it\./);
+  });
+
+  it("offers rules to every prop account, named for what it is", () => {
+    assert.match(form, /const ruleCapitalKind =/);
+    assert.match(form, /category === "prop" && phase !== "" && capitalKind !== "cash"/);
+    assert.match(form, /const hasRules = ruleCapitalKind !== null;/);
+    assert.match(form, /const ruleHeading = ruleCapitalKind \? rulesLabel\(ruleCapitalKind\) : "";/);
+    assert.match(form, /const ruleDescription = ruleCapitalKind \? rulesDescription\(ruleCapitalKind\) : "";/);
+    assert.match(form, /\{hasRules \? \(/);
+    assert.match(form, /<legend className="sr-only">\{ruleHeading\}<\/legend>/);
+    assert.match(form, /\{ruleHeading\} \(optional\)/);
+
+    // The evaluation-only gate is gone, and no heading is hard-coded.
+    assert.equal(form.includes("const isEvaluation ="), false);
+    assert.equal(form.includes("Evaluation rules (optional)"), false);
+    assert.match(form, /\{ruleDescription\}/);
+  });
+
+  it("describes advanced settings for the account in front of the trader", () => {
+    assert.match(
+      form,
+      /Timezone, trading day\s*\{ruleCapitalKind \? `, \$\{rulesPhrase\(ruleCapitalKind\)\}` : ""\},/,
+    );
+    // A cash account is not advertised rules it cannot have.
+    assert.equal(form.includes('", evaluation rules"'), false);
+  });
+
+  it("uses funded language throughout the fields around Funded rules", () => {
+    assert.match(form, /isFunded \? "50K Funded #1" : "25K Evaluation #1"/);
+    assert.match(form, /isFunded[\s\S]*?"Closed is set later, if it happens\."/);
+    assert.match(
+      form,
+      /phase\.startsWith\("evaluation_"\)[\s\S]*?"Passed and failed are set later, as they happen\."/,
+    );
+  });
+
+  it("puts a passed evaluation's starting balance into the Funded form", () => {
+    assert.match(
+      form,
+      /account\?\.startingBalanceMinor \?\? seed\?\.startingBalanceMinor \?\? null/,
+    );
+  });
+});
+
+describe("Account Detail firm rules", () => {
+  it("uses the shared contextual presentation instead of an Evaluation-only gate", () => {
+    assert.match(accountDetailPage, /rulesDetailPresentation\(account\.capitalKind\)/);
+    assert.match(accountDetailPage, /ruleDetailRows\(account\.rules, account\.currency\)/);
+    assert.match(accountDetailPage, /\{rulesPresentation \? \(/);
+    assert.match(accountDetailPage, /title=\{rulesPresentation\.title\}/);
+    assert.doesNotMatch(accountDetailPage, /account\.capitalKind === "evaluation" \? \(/);
+  });
+
+  it("renders the shared saved values and contextual configured or empty copy", () => {
+    assert.match(accountDetailPage, /ruleRows\.map/);
+    assert.match(accountDetailPage, /\{row\.term\}/);
+    assert.match(accountDetailPage, /\{row\.value\}/);
+    assert.match(accountDetailPage, /\{rulesPresentation\.configuredDescription\}/);
+    assert.match(accountDetailPage, /\{rulesPresentation\.emptyDescription\}/);
   });
 });

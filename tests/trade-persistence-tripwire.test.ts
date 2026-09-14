@@ -184,7 +184,13 @@ function draftFrom(source: TradingAccount, overrides: Partial<AccountDraft> = {}
     markets: [...source.markets],
     currency: source.currency,
     broker: source.broker,
-    startingBalanceMinor: source.startingBalanceMinor,
+    /*
+     * The stored account may have none — accounts written before it was required still
+     * exist — but a draft is something being written now, and its type says so. So the
+     * conversion has to decide, which is exactly the decision the edit form makes by
+     * asking. These fixtures are not about the balance, so they supply one.
+     */
+    startingBalanceMinor: source.startingBalanceMinor ?? 1_000_000,
     propFirm: source.propFirm,
     accountSizeMinor: source.accountSizeMinor,
     phase: source.phase,

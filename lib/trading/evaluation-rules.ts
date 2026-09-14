@@ -232,18 +232,18 @@ export function rulesDetailPresentation(
     return {
       title: "Funded rules",
       configuredDescription:
-        "Progress against these is not calculated yet — it needs the same running totals Performance is waiting on. Vertsai will use those totals to track progress and flag possible breaches; your firm's status is always the one that counts.",
+        "These are the rules you recorded for this account. Performance now reflects its recorded Trades; automated rule progress and possible-breach signals are not calculated here yet. Your firm's status is always the one that counts.",
       emptyDescription:
-        "Add your firm's targets and limits under Advanced settings and they will appear here. Vertsai will use them to track progress and flag possible breaches once account-level running totals exist — your firm's status is always the one that counts.",
+        "Add your firm's targets and limits under Advanced settings and they will appear here. Automated rule progress and possible-breach signals are not calculated here yet; your firm's status is always the one that counts.",
     };
   }
 
   return {
     title: "Evaluation progress",
     configuredDescription:
-      "Progress against these is not calculated yet — it needs the same running totals Performance is waiting on. Vertsai will flag a target that looks reached or a limit that looks breached; you confirm the outcome with your firm either way.",
+      "These are the rules you recorded for this evaluation. Performance now reflects its recorded Trades; automated progress and possible-breach signals are not calculated here yet. You confirm the outcome with your firm.",
     emptyDescription:
-      "Add your firm's profit target and limits under Advanced settings and they will appear here. Vertsai will flag a target that looks reached or a limit that looks breached — you confirm the outcome with your firm.",
+      "Add your firm's profit target and limits under Advanced settings and they will appear here. Automated progress and possible-breach signals are not calculated here yet; you confirm the outcome with your firm.",
   };
 }
 

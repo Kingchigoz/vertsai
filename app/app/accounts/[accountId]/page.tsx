@@ -11,13 +11,13 @@ import {
 } from "lucide-react";
 
 import { CapitalKindBadge, PhaseBadge } from "@/components/app/CapitalKindBadge";
-import { DashPanel, StatSlot } from "@/components/app/DashPanel";
+import { DashPanel, Stat } from "@/components/app/DashPanel";
 import { TradeTable } from "@/components/app/TradeTable";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
-import { listTradePage } from "@/lib/firestore/trades";
+import { accountPerformanceTotals, listTradePage } from "@/lib/firestore/trades";
 import {
   CAPITAL_KIND_MEANING,
   PROP_PHASE_LABELS,
@@ -28,7 +28,8 @@ import {
   type TradingAccount,
 } from "@/lib/trading/accounts";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatCapital } from "@/lib/trading/money";
+import { formatCapital, formatPnl } from "@/lib/trading/money";
+import { accountPerformance, formatWinRate } from "@/lib/trading/performance";
 import {
   ruleDetailRows,
   rulesDetailPresentation,
@@ -47,17 +48,16 @@ export const metadata = { title: "Account" };
  * ─── Nothing here is invented ──────────────────────────────────────────────────────
  *
  * Recent trades are real and come from the same reader and the same row component the
- * Trades workspace uses, so this page cannot drift from that one. Performance is still
- * empty on purpose: account-level summaries belong to running totals, and adding up
- * whichever trades fit in a panel would produce a figure that looks authoritative and
- * is wrong the moment a trader has more than five.
+ * Trades workspace uses, so this page cannot drift from that one. Performance comes
+ * from account-wide Firestore aggregations rather than whichever five Trades happen to
+ * fit below it.
  *
  * ─── On the financial rule ─────────────────────────────────────────────────────────
  *
- * A single account has exactly one capitalKind, so when performance lands it can
- * legitimately show one figure — and the page states which kind of money that is, so
- * "Net P&L" on an evaluation is never mistaken for earnings. Cross-account views keep
- * using the segmented FinancialTotals type, which has no combined member.
+ * A single account has exactly one capitalKind, so performance can legitimately show
+ * one figure — and the page states which kind of money that is, so "Net P&L" on an
+ * evaluation is never mistaken for earnings. Cross-account views keep using the
+ * segmented FinancialTotals type, which has no combined member.
  */
 
 function LineageLink({ account }: { account: TradingAccount }) {
@@ -91,11 +91,17 @@ export default async function AccountOverviewPage({
   if (!account) notFound();
 
   /*
-   * One short page, through the same cursor-paged reader the Trades screen uses. The
-   * cursor it returns is read only to know whether there are more — this panel never
-   * pages, it links.
+   * Two independent reads, on purpose. The table below shows the five most recent
+   * trades; the figures above are counted by Firestore across every trade this account
+   * holds. The recent-trade cursor is used only to say whether more exist; this page
+   * links to the full Trades workspace instead of paging in place.
    */
-  const recent = await listTradePage(user.uid, { accountId: account.id, limit: 5 });
+  const [recent, totals] = await Promise.all([
+    listTradePage(user.uid, { accountId: account.id, limit: 5 }),
+    accountPerformanceTotals(user.uid, account.id),
+  ]);
+
+  const summary = accountPerformance(account, totals);
 
   const source = sourceAccountOf(accounts, account);
   const derived = accountsDerivedFrom(accounts, account.id);
@@ -123,9 +129,9 @@ export default async function AccountOverviewPage({
   ];
 
   /*
-   * Rules are configuration, not progress. Nothing here is measured against trades, so
-   * the panel states the targets and says plainly that tracking arrives later, rather
-   * than implying a calculation that has not been made.
+   * Rules are configuration, not progress. Account-wide P&L is available above, while
+   * the additional daily, drawdown and firm-status semantics needed for rule tracking
+   * are not calculated here.
    */
   const rulesPresentation = rulesDetailPresentation(account.capitalKind);
   const ruleRows = ruleDetailRows(account.rules, account.currency);
@@ -233,20 +239,120 @@ export default async function AccountOverviewPage({
       {/* ──────────────────────────────────────────────────────────── the panels ── */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
+          {/*
+            * Counted by Firestore over every trade in this account, not by adding up the
+            * page of them below — a total taken from whichever trades happened to be on
+            * screen would be wrong in a way nobody could see.
+            *
+            * One account, one currency, never blended with an account holding a
+            * different kind of money.
+            */}
           <DashPanel icon={BarChart3} title="Performance" textSize="body">
-            <div className="grid grid-cols-3 gap-x-6 gap-y-7">
-              <StatSlot label="Net P&L" textSize="body" />
-              <StatSlot label="Win rate" textSize="body" />
-              <StatSlot label="Trades" textSize="body" />
+            <div className="grid grid-cols-2 gap-x-6 gap-y-7 sm:grid-cols-3">
+              {summary.startingBalance ? (
+                <Stat
+                  label="Starting balance"
+                  value={formatCapital(summary.startingBalance)}
+                  textSize="body"
+                />
+              ) : (
+                <Stat label="Starting balance" value="Not set" textSize="body" />
+              )}
+
+              {/*
+                * A balance, not a result — so it takes no gain or loss colour however
+                * the account is doing. Absent rather than invented when the account
+                * never recorded what it started with.
+                */}
+              <Stat
+                label="Current balance"
+                value={
+                  summary.totalsStatus === "available" && summary.currentBalance
+                    ? formatCapital(summary.currentBalance)
+                    : "—"
+                }
+                textSize="body"
+              />
+
+              <Stat
+                label="Net P&L"
+                value={summary.netPnl ? formatPnl(summary.netPnl) : "—"}
+                tone={
+                  summary.netPnl && summary.netPnl.minor > 0
+                    ? "gain"
+                    : summary.netPnl && summary.netPnl.minor < 0
+                      ? "loss"
+                      : "plain"
+                }
+                textSize="body"
+              />
+
+              <Stat
+                label="Trades"
+                value={summary.trades === null ? "—" : String(summary.trades)}
+                textSize="body"
+              />
+
+              <Stat
+                label="Win rate"
+                value={formatWinRate(summary.winRate)}
+                textSize="body"
+              />
+
+              {/* Prop accounts that set a profit target, and only those. */}
+              {summary.targetBalance ? (
+                <Stat
+                  label="Target balance"
+                  value={formatCapital(summary.targetBalance)}
+                  textSize="body"
+                />
+              ) : null}
             </div>
-            <p className="text-faint mt-7 max-w-xl text-body">
-              Not calculated yet. These are account-level summaries, which Vertsai will
-              compute once it keeps running totals rather than by adding up a page of
-              trades — a figure derived from whichever trades happened to be on screen
-              would be wrong in a way nobody could see. When they arrive they describe
-              this account alone, never blended with accounts holding a different kind
-              of money.
-            </p>
+
+            {summary.totalsStatus === "unavailable" ? (
+              <p className="text-faint mt-7 max-w-xl text-body">
+                Performance is unavailable right now. Starting balance is shown exactly
+                as recorded; no Trade totals or current balance have been assumed.
+              </p>
+            ) : null}
+
+            {summary.totalsStatus === "available" && summary.startingBalance === null ? (
+              <p className="text-faint mt-7 max-w-xl text-body">
+                This account was recorded before Vertsai asked what it started with, so
+                its balance cannot be worked out. Everything above that comes from trades
+                is still counted.{" "}
+                <Link
+                  href={`/app/accounts/${account.id}/edit`}
+                  className="text-muted hover:text-accent underline transition-colors duration-150"
+                >
+                  Set a starting balance
+                </Link>
+                .
+              </p>
+            ) : null}
+
+            {summary.totalsStatus === "available" &&
+            summary.startingBalance !== null &&
+            summary.winRate.status === "no-trades" ? (
+              <p className="text-faint mt-7 max-w-xl text-body">
+                No trades yet, so the balance is what you started with.
+              </p>
+            ) : null}
+
+            {summary.totalsStatus === "available" &&
+            summary.winRate.status === "all-breakeven" ? (
+              <p className="text-faint mt-7 max-w-xl text-body">
+                No win rate yet because every recorded Trade is breakeven.
+              </p>
+            ) : null}
+
+            {summary.totalsStatus === "available" &&
+            summary.winRate.status === "unavailable" ? (
+              <p className="text-faint mt-7 max-w-xl text-body">
+                Win rate is unavailable right now. The balance, Net P&amp;L, and Trade
+                count above are still calculated.
+              </p>
+            ) : null}
           </DashPanel>
 
           {/*
@@ -254,14 +360,13 @@ export default async function AccountOverviewPage({
            * because that is what they are about — how this account is doing against the
            * firm's terms, not a static property of it.
            *
-           * Today it shows the configured rules and nothing else. No figure is derived,
-           * because deriving one needs trades: a "$0 / $3,000" or "0 / 5 days" would be
-           * a calculation presented as fact when nothing has been calculated. When
-           * trades and rollups exist this same card grows realised P&L against the
-           * target, remaining loss room and completed trading days — where those measures
-           * genuinely apply, against these same numbers, in this same place. Evaluation
-           * and Funded share this optional structure and receive contextual language;
-           * Cash has no firm rules and renders no panel.
+           * Today it shows the configured rules and nothing else. Account-wide P&L now
+           * exists in Performance, but rule progress needs additional semantics: daily
+           * boundaries, drawdown state, trading-day counts and firm confirmation. Until
+           * those are implemented, a "$0 / $3,000" or breach badge would still present an
+           * incomplete calculation as fact. Evaluation and Funded share this optional
+           * structure and receive contextual language; Cash has no firm rules and renders
+           * no panel.
            */}
           {rulesPresentation ? (
             <DashPanel

@@ -131,6 +131,41 @@ export function Unstarted({ title, body }: { title: string; body: string }) {
 }
 
 /**
+ * A figure and what it is.
+ *
+ * The same shape as StatSlot, which is the placeholder it replaces — so a panel that
+ * gains a real number does not change size or rhythm when it does. `tone` carries the
+ * product's own P&L convention and nothing else: gains take the accent, losses take the
+ * ordinary text colour rather than a red this product does not use, and anything that is
+ * not a result stays plain.
+ */
+export function Stat({
+  label,
+  value,
+  tone = "plain",
+  textSize = "small",
+}: {
+  label: string;
+  value: string;
+  tone?: "plain" | "gain" | "loss";
+  textSize?: PanelTextSize;
+}) {
+  return (
+    <div>
+      <p
+        className={cn(
+          "text-[1.75rem] leading-none font-light tabular-nums",
+          tone === "gain" ? "text-accent" : "text-text",
+        )}
+      >
+        {value}
+      </p>
+      <p className={cn("text-faint mt-2.5", SECONDARY[textSize])}>{label}</p>
+    </div>
+  );
+}
+
+/**
  * A slot where a number will go.
  *
  * The label is real and the value is an em dash. Showing the shape of the metric

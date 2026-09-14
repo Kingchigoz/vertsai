@@ -1,6 +1,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 
+import { AggregateField } from "firebase-admin/firestore";
+
 import { getAdminDb } from "@/lib/firestore/admin";
 import { getAccount } from "@/lib/firestore/accounts";
 import {
@@ -14,6 +16,11 @@ import {
 } from "@/lib/firestore/setups";
 import { setupSuitsTrade, type Setup, type SetupRevision } from "@/lib/trading/playbook";
 import { deleteReviewInTransaction } from "@/lib/firestore/reviews";
+import {
+  NO_TRADES,
+  UNAVAILABLE_TOTALS,
+  type AccountTotalsResult,
+} from "@/lib/trading/performance";
 import { isCurrency } from "@/lib/trading/money";
 import { MARKET_SPECS, MARKETS, isMarket, type Market } from "@/lib/trading/markets";
 import { compareDecimal, parseDecimal } from "@/lib/trading/decimal";
@@ -866,6 +873,147 @@ export async function listTradesForSetup(
 }
 
 /* ─────────────────────────────────────────────────────── account usage ───── */
+
+/**
+ * What one account has done, counted by Firestore rather than downloaded.
+ *
+ * ─── Why aggregation, and not a stored total ───────────────────────────────────────
+ *
+ * The three obvious architectures are: add up the trades on screen, keep a running
+ * total on the account document, or ask the server. The first is wrong and invisibly so
+ * — a page of ten trades cannot produce an account total, and nothing about the answer
+ * would look incorrect. The second is correct only while every write path maintains it,
+ * which means create, edit, delete, refile, and a reconciliation job for the day one of
+ * them misses; it buys speed this product does not yet need at a cost in consistency it
+ * cannot yet afford.
+ *
+ * The third avoids that mutable counter. Firestore computes sum() and count() from the
+ * canonical values on the Trade documents themselves — after a create, edit, delete or
+ * reassignment — with no second write that can fall behind.
+ *
+ * ─── What it costs ────────────────────────────────────────────────────────────────
+ *
+ * This method issues one combined count/sum aggregation and, for a nonempty account,
+ * two outcome counts in parallel. Each query is billed independently from the index
+ * entries it scans, at a minimum of one read. The cost therefore grows with the
+ * account's indexed history but remains far below downloading every Trade document,
+ * and the browser receives totals instead of a history.
+ *
+ * ─── Scope ────────────────────────────────────────────────────────────────────────
+ *
+ * Rooted at users/{uid}/trades, so the widest query it can run is one trader's own
+ * history, and filtered to one accountId within it. There is no ownership field to check
+ * because ownership is the path — the same property every other query here relies on.
+ */
+export async function accountPerformanceTotals(
+  uid: string,
+  accountId: string,
+): Promise<AccountTotalsResult> {
+  if (!accountId) return NO_TRADES;
+
+  const scoped = tradesCollection(uid).where("accountId", "==", accountId);
+
+  /*
+   * netPnlMinor is the canonical persisted result produced by buildTrade and reconciled
+   * on every repository Trade read. Aggregation deliberately consumes that field rather
+   * than downloading an unbounded history and implementing P&L again here. All supported
+   * write paths create it as a safe integer; direct administrative corruption remains a
+   * storage-integrity concern rather than something an index aggregation can re-derive.
+   *
+   * A filtered sum may need the same accountId/netPnlMinor composite index as the
+   * outcome counts below. During deployment that index can be absent or building. Fail
+   * closed to an explicit unavailable result: zero would be a financial claim.
+   */
+  let totals: FirebaseFirestore.AggregateQuerySnapshot<{
+    trades: FirebaseFirestore.AggregateField<number>;
+    net: FirebaseFirestore.AggregateField<number>;
+  }>;
+  try {
+    totals = await scoped
+      .aggregate({ trades: AggregateField.count(), net: AggregateField.sum("netPnlMinor") })
+      .get();
+  } catch (error) {
+    console.error(
+      `[trades] account performance totals unavailable: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+    return UNAVAILABLE_TOTALS;
+  }
+
+  const data = totals.data();
+  if (
+    !Number.isSafeInteger(data.trades) ||
+    data.trades < 0 ||
+    !Number.isSafeInteger(data.net)
+  ) {
+    console.error("[trades] account performance totals returned invalid aggregate data");
+    return UNAVAILABLE_TOTALS;
+  }
+
+  // The core count already proves every outcome count is zero. Besides saving two
+  // queries, this keeps a known-empty account distinct from a secondary-query failure.
+  if (data.trades === 0) return NO_TRADES;
+
+  const outcomes = await countOutcomes(scoped);
+  const validOutcomes =
+    outcomes.status === "available" && outcomes.winning + outcomes.losing > data.trades
+      ? { status: "unavailable" as const }
+      : outcomes;
+
+  return {
+    status: "available",
+    trades: data.trades,
+    netPnlMinor: data.net,
+    outcomes: validOutcomes,
+  };
+}
+
+/**
+ * How many of those trades won and how many lost.
+ *
+ * Two counts rather than a scan: breakeven is the remainder, so a third query would be
+ * asking Firestore something arithmetic already knows.
+ *
+ * These use the accountId/netPnlMinor composite index. If the core aggregate succeeded
+ * but either outcome count does not, the balance, P&L and Trade count remain available
+ * while Win Rate is explicitly unavailable. If the core aggregate itself cannot run,
+ * accountPerformanceTotals returns an unavailable result for every dependent metric.
+ */
+async function countOutcomes(
+  scoped: FirebaseFirestore.Query,
+): Promise<
+  | { status: "available"; winning: number; losing: number }
+  | { status: "unavailable" }
+> {
+  try {
+    const [winning, losing] = await Promise.all([
+      scoped.where("netPnlMinor", ">", 0).count().get(),
+      scoped.where("netPnlMinor", "<", 0).count().get(),
+    ]);
+    if (
+      !Number.isSafeInteger(winning.data().count) ||
+      winning.data().count < 0 ||
+      !Number.isSafeInteger(losing.data().count) ||
+      losing.data().count < 0
+    ) {
+      return { status: "unavailable" };
+    }
+    return {
+      status: "available",
+      winning: winning.data().count,
+      losing: losing.data().count,
+    };
+  } catch (error) {
+    // Field name only, never a uid and never a value.
+    console.error(
+      `[trades] account outcome counts unavailable: ${
+        error instanceof Error ? error.message : "unknown error"
+      }`,
+    );
+    return { status: "unavailable" };
+  }
+}
 
 /**
  * How many trades an account owns.

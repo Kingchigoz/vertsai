@@ -230,7 +230,8 @@ describe("which accounts carry rules", () => {
     const funded = rulesDetailPresentation("funded");
     assert.ok(funded);
     assert.equal(funded.title, "Funded rules");
-    assert.match(funded.configuredDescription, /track progress and flag possible breaches/);
+    assert.match(funded.configuredDescription, /Performance now reflects its recorded Trades/);
+    assert.match(funded.configuredDescription, /automated rule progress.*not calculated/i);
     assert.match(funded.emptyDescription, /Advanced settings/);
     assert.doesNotMatch(
       `${funded.title} ${funded.configuredDescription} ${funded.emptyDescription}`,
@@ -242,7 +243,8 @@ describe("which accounts carry rules", () => {
     const evaluation = rulesDetailPresentation("evaluation");
     assert.ok(evaluation);
     assert.equal(evaluation.title, "Evaluation progress");
-    assert.match(evaluation.configuredDescription, /target that looks reached/);
+    assert.match(evaluation.configuredDescription, /Performance now reflects its recorded Trades/);
+    assert.match(evaluation.configuredDescription, /automated progress.*not calculated/i);
     assert.match(evaluation.emptyDescription, /profit target and limits/);
     assert.equal(rulesDetailPresentation("cash"), null);
   });

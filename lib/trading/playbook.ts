@@ -152,6 +152,33 @@ export interface Setup {
 }
 
 /**
+ * The small, serializable part of a setup that the Trade form's picker needs.
+ *
+ * This projection lives in the shared domain module rather than the Client Component
+ * that renders the form. Server Components prepare it before crossing the React
+ * boundary, and the setup's rules never enter the browser just to render one option.
+ */
+export interface TradeFormSetup {
+  id: string;
+  name: string;
+  market: Market;
+  direction: SetupDirection;
+  status: SetupStatus;
+}
+
+export function toTradeFormSetup(
+  setup: Pick<Setup, "id" | "name" | "market" | "direction" | "status">,
+): TradeFormSetup {
+  return {
+    id: setup.id,
+    name: setup.name,
+    market: setup.market,
+    direction: setup.direction,
+    status: setup.status,
+  };
+}
+
+/**
  * A setup's definition, frozen at the moment a trade was filed under it.
  *
  * ─── Why a copy exists at all ──────────────────────────────────────────────────────

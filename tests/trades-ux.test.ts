@@ -321,3 +321,212 @@ describe("history is only ever read through the paged reader", () => {
     }
   });
 });
+
+/*
+ * The Every Fill interface. Three things a trader kept having to work out for
+ * themselves: what an execution is called in their market, what it did to the position,
+ * and — literally — what date it happened on, which the old six-column grid clipped.
+ */
+describe("recording every fill", () => {
+  const form = read("components/app/TradeForm.tsx");
+
+  it("asks which shape the record should take, rather than naming two", () => {
+    assert.match(form, /How do you want to enter this trade\?/);
+    assert.match(form, /Simple — In and out/);
+    assert.match(form, /Detailed — Every fill/);
+    assert.match(form, /One entry and one exit\./);
+    // The detailed description is the market's own, so options are not told to "buy".
+    assert.match(form, /describeExecutions\(isMarket\(market\) \? market : null\)/);
+    assert.match(form, /aria-pressed=\{entryMode === value\}/);
+  });
+
+  it("presents the executions as one section, not a numbered pile", () => {
+    assert.match(form, /Fills\s*\n\s*<\/SectionLabel>/);
+    assert.equal(form.includes("Fill {index + 1}"), false, "the visible numbering is gone");
+    // Kept where it was actually doing work: naming the group for a screen reader.
+    assert.match(form, /aria-label=\{`Execution \$\{index \+ 1\}`\}/);
+    assert.match(form, /role="group"/);
+    assert.match(form, /Add a fill/);
+  });
+
+  it("names the action in the market's language and derives what it did", () => {
+    assert.match(form, /const steps = walkFills\(fills\);/);
+    assert.match(form, /const \[buyAction, sellAction\] = executionActions\(market, step\.before\);/);
+    assert.match(form, /POSITION_EFFECT_LABELS\[step\.effect\]/);
+
+    // Only ever two options, and their values are the two sides that are stored. The
+    // row shows the code, because "Buy to Open (BTO)" is most of a column and BTO is
+    // what is on the statement; the full wording stays as the option's title.
+    assert.match(form, /\[buyAction, sellAction\]\.map\(\(action\) => \(/);
+    assert.match(form, /<option key=\{action\.side\} value=\{action\.side\} title=\{action\.label\}>/);
+    assert.match(form, /\{action\.code \?\? action\.label\}/);
+    assert.equal(/<option value="buy">/.test(form), false, "the hard-coded pair is gone");
+
+    // The effect is shown, never asked for.
+    for (const asked of ['value="opened"', 'value="added"', 'value="reduced"', 'value="closed"']) {
+      assert.equal(form.includes(asked), false, `${asked} must be derived, not chosen`);
+    }
+  });
+
+  /*
+   * The density correction. One card per fill is fine for the three-fill trade it was
+   * designed against and unusable for the fifty-fill one a scalper has — forty rows of
+   * chrome between the first execution and the last.
+   */
+  /*
+   * The density correction, and then the correction to the correction.
+   *
+   * The first attempt put eight columns behind an `lg:` breakpoint, so one execution per
+   * row existed only above a 1024px CSS viewport — a laptop at 125% browser zoom fell
+   * back to four columns with a label above every cell, which is the vertical stack the
+   * whole change was meant to remove. A ledger must not change shape because somebody
+   * zoomed in.
+   */
+  it("is one execution per row at every width, not above a breakpoint", () => {
+    const fills = form.slice(form.indexOf("const FILL_COLUMNS"), form.indexOf("Add a fill"));
+
+    // A real table: the columns line up because the element does that, not because two
+    // grid templates were kept in agreement by hand.
+    assert.match(fills, /<table className="w-full min-w-\[[\d.]+rem\] table-fixed border-collapse">/);
+    assert.match(fills, /<thead>/);
+    assert.match(fills, /<tbody className="divide-line\/70 divide-y">/);
+    assert.match(fills, /scope="col"/);
+
+    // When it runs out of room it scrolls sideways, as the Trades table already does.
+    assert.match(fills, /className="border-line overflow-x-auto rounded-xl border"/);
+
+    // No responsive variant may decide how many columns an execution has.
+    for (const variant of ["sm:grid-cols", "md:grid-cols", "lg:grid-cols", "lg:hidden", "lg:grid"]) {
+      assert.equal(fills.includes(variant), false, `${variant} must not gate the row shape`);
+    }
+  });
+
+  it("states the column names once", () => {
+    const fills = form.slice(form.indexOf("const FILL_COLUMNS"), form.indexOf("Add a fill"));
+
+    assert.match(fills, /FILL_COLUMNS\.map\(\(column\) => \(/);
+    assert.equal(fills.match(/<th\b/g)?.length, 1, "one th, mapped over the columns");
+    // And nothing repeats them per row.
+    assert.equal(fills.includes("lg:hidden"), false);
+    assert.equal(fills.includes("<Field"), false, "a labelled Field per input is the old shape");
+  });
+
+  it("keeps the row a row: no cards, no tall inputs, no disclosure", () => {
+    const fills = form.slice(form.indexOf("const FILL_COLUMNS"), form.indexOf("Add a fill"));
+
+    assert.match(fills, /const FILL_CONTROL =\n\s+"h-8 w-full min-w-0 rounded-lg border text-small/);
+    assert.equal(/bg-surface\/60 rounded-xl border p-4/.test(fills), false, "the per-fill card is gone");
+    assert.match(fills, /className="hover:bg-surface\/40 transition-colors duration-150"/);
+
+    // Editable in place: nothing between the trader and a mistyped price.
+    for (const indirection of ["<details", "<dialog", "Modal", "accordion"]) {
+      assert.equal(fills.includes(indirection), false, indirection);
+    }
+    assert.match(fills, /onChange=\{\(event\) => setFill\(index, \{ price: event\.target\.value \}\)\}/);
+
+    // Add fill sits directly beneath the list.
+    assert.ok(fills.indexOf("</table>") < fills.indexOf("setFills((current) => [...current, { ...EMPTY_FILL }])"));
+  });
+
+  it("sizes the columns by what they hold, with room for a whole date and time", () => {
+    const fills = form.slice(form.indexOf("const FILL_COLUMNS"), form.indexOf("Add a fill"));
+
+    const widths = [...fills.matchAll(/key: "(\w+)", label: "([^"]+)", width: "w-\[([\d.]+)rem\]"/g)];
+    assert.deepEqual(
+      widths.map((match) => match[1]),
+      ["side", "quantity", "price", "date", "time", "fee", "effect", "remove"],
+      "the reading order is action, size, price, date, time, fee, effect, remove",
+    );
+
+    const rem = Object.fromEntries(widths.map((match) => [match[1], Number(match[3])]));
+    // Not equal widths, and the two that must show a whole value get the most room.
+    assert.ok(rem.date > rem.price * 2, "a date needs more room than a price");
+    assert.ok(rem.time > rem.fee, "a time needs more room than a fee");
+    assert.ok(rem.date >= 10 && rem.time >= 8, "YYYY-MM-DD and a 12-hour time must fit");
+    assert.ok(rem.remove < 3, "remove is a small control at the far right");
+
+    /*
+     * The control, not the column.
+     *
+     * Widening the column alone did not fix this and could not: the extra pixels went to
+     * the select's box while its text still ran to the same right edge, under the native
+     * chevron. So this measures what is actually left for the word — the column, less the
+     * cell's padding, less the select's own — and requires the right padding to be the
+     * larger of the two, which is what holds the text clear of the arrow.
+     */
+    const pad = (cls: string, side: "l" | "r") => {
+      const both = new RegExp(`\\bpx-(\\d+(?:\\.\\d+)?)\\b`).exec(cls);
+      const one = new RegExp(`\\bp${side}-(\\d+(?:\\.\\d+)?)\\b`).exec(cls);
+      return Number(one?.[1] ?? both?.[1] ?? 0) * 0.25;
+    };
+
+    const selectFaceClass = /const FILL_SELECT_FACE =\n\s+`\$\{FILL_CONTROL\} ([^`]+)`/.exec(fills)?.[1];
+    assert.ok(selectFaceClass, "the visible action face must retain its own padding");
+    const cellPad = 2 * 0.5; // the td's px-2, both sides
+
+    const left = pad(selectFaceClass, "l");
+    const right = pad(selectFaceClass, "r");
+    assert.ok(
+      right >= left + 1,
+      `the select's right padding (${right}rem) must clear the chevron, left is ${left}rem`,
+    );
+
+    const usable = rem.side - cellPad - left - right;
+    assert.ok(
+      usable * 16 >= 48,
+      `only ${usable * 16}px is left for the action text; "Sell" and "STC" need ~30px plus room`,
+    );
+
+    // And the text inputs keep the tighter padding, which is right for them.
+    assert.match(fills, /const FILL_INPUT = `\$\{FILL_CONTROL\} px-2`;/);
+
+    /*
+     * The declared minimum must actually cover the columns, or table-fixed squeezes them
+     * back. Read from the source rather than restated, so the two cannot drift apart.
+     */
+    const declared = Number(/min-w-\[([\d.]+)rem\]/.exec(fills)?.[1]);
+    const total = Object.values(rem).reduce((sum, value) => sum + value, 0);
+    assert.equal(total, declared, `columns total ${total}rem, table declares ${declared}rem`);
+
+    // And it still fits the max-w-3xl form, so desktop gets no horizontal scrollbar.
+    assert.ok(declared * 16 <= 766, `${declared}rem does not fit the 768px form`);
+  });
+
+  it("keeps Safari's native closed-select chrome out of the visible action face", () => {
+    const fills = form.slice(form.indexOf("const FILL_COLUMNS"), form.indexOf("Add a fill"));
+    const actionCellStart = fills.indexOf('<td className="px-2 py-1.5 align-middle">');
+    const actionCell = fills.slice(actionCellStart, fills.indexOf("</td>", actionCellStart));
+
+    // This remains a real select and the full interaction target. Its closed rendering
+    // is transparent because Safari has painted native chrome despite appearance-none.
+    assert.match(actionCell, /<div className="relative">/);
+    assert.match(actionCell, /<select[\s\S]*className=\{FILL_SELECT\}/);
+    assert.match(actionCell, /<option key=\{action\.side\}/);
+    assert.match(
+      fills,
+      /const FILL_SELECT =\n\s+"peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0"/,
+    );
+
+    // The face cannot intercept a click and is absent from the accessibility tree. It
+    // owns both the selected text and the one visible indicator on the right.
+    assert.match(actionCell, /aria-hidden="true"/);
+    assert.match(actionCell, /className=\{cn\(\s*FILL_SELECT_FACE/);
+    assert.match(actionCell, /selectedAction\?\.code \?\? selectedAction\?\.label/);
+    assert.match(actionCell, /<ChevronDown/);
+    assert.match(
+      actionCell,
+      /className="text-faint absolute top-1\/2 right-2 size-3\.5 -translate-y-1\/2"/,
+    );
+    assert.match(fills, /FILL_SELECT_FACE[\s\S]*pointer-events-none/);
+    assert.match(fills, /peer-focus-visible:outline-2/);
+
+    // Fix the closed rendering itself; do not make the ledger wider to compensate.
+    assert.match(fills, /key: "side", label: "Action", width: "w-\[7\.5rem\]"/);
+    assert.match(fills, /min-w-\[47\.5rem\]/);
+  });
+
+  it("changes nothing about how a date is stored or read", () => {
+    assert.match(form, /type="date"/);
+    assert.match(form, /setFill\(index, \{ date: event\.target\.value \}\)/);
+  });
+});

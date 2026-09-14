@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { toTradeFormSetup } from "../lib/trading/playbook.ts";
+
 /*
  * Phase 3B, at the surfaces a trader touches.
  *
@@ -21,6 +23,9 @@ const setupPage = read("app/app/playbook/[setupId]/page.tsx");
 const playbookActions = read("app/app/playbook/actions.ts");
 const tradeActions = read("app/app/trades/actions.ts");
 const entry = read("lib/trading/trade-entry.ts");
+const playbook = read("lib/trading/playbook.ts");
+const newTradePage = read("app/app/trades/new/page.tsx");
+const editTradePage = read("app/app/trades/[tradeId]/edit/page.tsx");
 
 /* ───────────────────────────────────────────────────────────── the picker ───── */
 
@@ -63,10 +68,84 @@ describe("choosing a setup on the Add Trade form", () => {
     assert.match(form, /Setup no longer available/);
   });
 
+  /*
+   * A correct filter that says nothing is indistinguishable from a broken one. A trader
+   * whose only setup is long, entering a short, saw an empty list and concluded the
+   * selector did not work.
+   */
+  it("says why the list is short, including when it is empty", () => {
+    assert.match(form, /Only setups that match this trade's market and direction appear here\./);
+    assert.match(form, /None of your setups match this trade's market and direction\./);
+    assert.match(form, /Nothing in your playbook yet\. A trade does not need one\./);
+
+    // The empty-list wording is chosen from the compatible list, not the whole playbook.
+    assert.match(form, /setupGroups\.assignable\.length === 0 && !setupGroups\.retained/);
+  });
+
+  it("offers a way to write a setup without losing the trade", () => {
+    const detour = form.slice(form.indexOf("const leaveToAddSetup"), form.indexOf("</Select>"));
+    // The half-written trade is kept before the navigation, not after it.
+    assert.match(detour, /preserveCreateAttempt\(\);/);
+    assert.match(detour, /router\.push\("\/app\/playbook\/new"\);/);
+    assert.ok(detour.indexOf("preserveCreateAttempt()") < detour.indexOf("router.push"));
+    assert.match(form, /onClick=\{leaveToAddSetup\}/);
+    assert.match(form, />\s*Add setup\s*<\/button>/);
+
+    // The same understated treatment as Add account, not a new one.
+    const affordance = form.slice(form.indexOf("onClick={leaveToAddSetup}"));
+    assert.match(
+      affordance,
+      /className="border-line text-muted hover:text-accent mt-1 inline-flex w-fit items-center gap-1\.5 border-t pt-3 text-small transition-colors duration-150"/,
+    );
+  });
+
+  it("keeps Add setup out of the values the field can hold", () => {
+    const opens = form.indexOf('name="setupId"');
+    assert.ok(opens > -1);
+    const select = form.slice(opens, form.indexOf("</Select>", opens));
+
+    assert.equal(select.includes("Add setup"), false, "it is navigation, never a selection");
+    assert.equal(select.includes("leaveToAddSetup"), false);
+    // Still exactly four options, and every one of them a real stored value: no setup,
+    // a selection that has gone missing, the retained one, and the compatible list.
+    assert.equal(select.match(/<option/g)?.length, 4, "no fifth kind of option appeared");
+    assert.match(select, /<option value="">No setup<\/option>/);
+  });
+
   it("sends the rules nowhere near the browser", () => {
-    assert.match(form, /export function toTradeFormSetup\(setup: Setup\): TradeFormSetup/);
-    const mapper = form.slice(form.indexOf("export function toTradeFormSetup"), form.indexOf("interface TradeFormProps"));
+    const mapperStart = playbook.indexOf("export function toTradeFormSetup");
+    const mapper = playbook.slice(mapperStart, playbook.indexOf("\n}\n", mapperStart) + 3);
+    assert.match(mapper, /export function toTradeFormSetup/);
     assert.equal(mapper.includes("rules"), false, "a dropdown has no use for the rule text");
+    assert.deepEqual(
+      toTradeFormSetup({
+        id: "main-pattern",
+        name: "Main Pattern",
+        market: "stocks",
+        direction: "both",
+        status: "active",
+      }),
+      {
+        id: "main-pattern",
+        name: "Main Pattern",
+        market: "stocks",
+        direction: "both",
+        status: "active",
+      },
+    );
+  });
+
+  it("prepares setup options in a server-safe module for both Trade routes", () => {
+    assert.doesNotMatch(form, /export function toTradeFormSetup/);
+    for (const page of [newTradePage, editTradePage]) {
+      assert.match(page, /import \{ TradeForm \} from "@\/components\/app\/TradeForm"/);
+      assert.match(page, /import \{ toTradeFormSetup \} from "@\/lib\/trading\/playbook"/);
+      assert.doesNotMatch(
+        page,
+        /import \{[^}]*toTradeFormSetup[^}]*\} from "@\/components\/app\/TradeForm"/,
+      );
+      assert.match(page, /setups=\{setups\.map\(toTradeFormSetup\)\}/);
+    }
   });
 
   it("carries the selection in the draft, and nowhere else", () => {

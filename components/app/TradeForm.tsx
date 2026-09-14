@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Fragment,
   useActionState,
   useCallback,
   useEffect,
@@ -11,7 +12,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Images, Plus, X } from "lucide-react";
+import { ChevronDown, Images, Plus, X } from "lucide-react";
 
 import { Checkbox } from "@/components/ui/Checkbox";
 import { Field, Input } from "@/components/ui/Field";
@@ -27,11 +28,15 @@ import {
 import { MARKETS, MARKET_SPECS, isMarket, type Market } from "@/lib/trading/markets";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 import {
+  POSITION_EFFECT_LABELS,
+  describeExecutions,
+  executionActions,
+  walkFills,
+} from "@/lib/trading/execution-language";
+import {
   describeSetup,
   setupSuitsTrade,
-  type Setup,
-  type SetupDirection,
-  type SetupStatus,
+  type TradeFormSetup,
 } from "@/lib/trading/playbook";
 import {
   EMPTY_FILL,
@@ -117,34 +122,6 @@ function Select({
       {children}
     </select>
   );
-}
-
-/**
- * A setup, as the picker needs it. Not the whole Setup: the rules are not a dropdown's
- * business, and shipping two hundred of them to the browser to render one line would be.
- */
-export interface TradeFormSetup {
-  id: string;
-  name: string;
-  market: Market;
-  direction: SetupDirection;
-  status: SetupStatus;
-}
-
-/**
- * Five fields of a setup, and deliberately not the sixth.
- *
- * Called on the server, so the rules stay there. A playbook of thirty setups at forty
- * rules a section is most of a megabyte, and a dropdown needs none of it.
- */
-export function toTradeFormSetup(setup: Setup): TradeFormSetup {
-  return {
-    id: setup.id,
-    name: setup.name,
-    market: setup.market,
-    direction: setup.direction,
-    status: setup.status,
-  };
 }
 
 interface TradeFormProps {
@@ -495,6 +472,22 @@ function TradeFormBody({
     }
   };
 
+  /**
+   * Leaves to write a playbook setup, and takes the half-written trade along.
+   *
+   * The same shape as the account detour above and for the same reason: a trader who
+   * discovers mid-entry that they have not written the setup down should not have to
+   * choose between recording the trade and recording the playbook. The unfinished trade
+   * is kept exactly as an interrupted submission is, so this tab comes back to it.
+   *
+   * A plain navigation rather than a second creation form. There is one Create Setup
+   * flow and it is not worth having two.
+   */
+  const leaveToAddSetup = () => {
+    preserveCreateAttempt();
+    router.push("/app/playbook/new");
+  };
+
   return (
     <form
       action={formAction}
@@ -739,10 +732,20 @@ function TradeFormBody({
             id="setupId"
             label="Setup"
             error={error("setupId")}
+            /*
+             * Say why the list is short before a trader concludes it is broken.
+             *
+             * The picker only offers setups whose market and direction this trade could
+             * actually be, which is right — but silently right. A trader whose one setup
+             * is long, entering a short, sees nothing but "No setup" and has no way to
+             * tell a filter from a fault.
+             */
             hint={
               setups.length === 0
                 ? "Nothing in your playbook yet. A trade does not need one."
-                : "Which playbook setup this was. Leave it as No setup if it was not one."
+                : setupGroups.assignable.length === 0 && !setupGroups.retained
+                  ? "None of your setups match this trade's market and direction. Leave it as No setup."
+                  : "Only setups that match this trade's market and direction appear here. Leave it as No setup if this trade was not one."
             }
           >
             <Select
@@ -779,36 +782,70 @@ function TradeFormBody({
                 </optgroup>
               ) : null}
             </Select>
+
+            {/*
+              * An action, outside the select, exactly as Add account is — and for the
+              * same reason. A setup is not a value this field can hold, and a trader who
+              * chose it from among the options would be navigated off a form they were
+              * filling in. Below the control, under a rule, reading as a different kind
+              * of thing.
+              *
+              * It matters most when the list is empty: that is precisely the moment a
+              * trader needs to know where setups come from.
+              */}
+            <button
+              type="button"
+              onClick={leaveToAddSetup}
+              className="border-line text-muted hover:text-accent mt-1 inline-flex w-fit items-center gap-1.5 border-t pt-3 text-small transition-colors duration-150"
+            >
+              <Plus className="size-3.5 shrink-0" strokeWidth={2} aria-hidden="true" />
+              Add setup
+            </button>
           </Field>
         </div>
       </fieldset>
 
       {/* ── how it went ── */}
       <fieldset className="mt-10">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <legend className="label text-faint">How it went</legend>
+        <legend className="label text-faint mb-4">How it went</legend>
 
-          <div className="border-line flex rounded-full border p-0.5">
-            {(["simple", "fills"] as const).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => {
-                  setEntryMode(value);
-                  setDirty(true);
-                }}
-                aria-pressed={entryMode === value}
-                className={cn(
-                  "rounded-full px-3.5 py-1.5 text-small transition-colors duration-150",
-                  entryMode === value
-                    ? "bg-surface-raised text-text"
-                    : "text-muted hover:text-text",
-                )}
-              >
-                {value === "simple" ? "In and out" : "Every fill"}
-              </button>
-            ))}
-          </div>
+        {/*
+         * The question, then the two answers, rather than a pill toggle labelled with
+         * two nouns. "In and out" and "Every fill" name the two shapes a trade record
+         * can take, which is only obvious to somebody who already knows both — and the
+         * one that matters more, the detailed one, was the one nobody was choosing.
+         */}
+        <p id="entry-mode-question" className="text-muted mb-3 text-small">
+          How do you want to enter this trade?
+        </p>
+
+        <div role="group" aria-labelledby="entry-mode-question" className="mb-8 grid gap-3 sm:grid-cols-2">
+          {(["simple", "fills"] as const).map((value) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => {
+                setEntryMode(value);
+                setDirty(true);
+              }}
+              aria-pressed={entryMode === value}
+              className={cn(
+                "rounded-xl border p-4 text-left transition-colors duration-150",
+                entryMode === value
+                  ? "border-accent/45 bg-accent/[0.06]"
+                  : "border-line hover:border-line-strong",
+              )}
+            >
+              <span className="text-text block text-body">
+                {value === "simple" ? "Simple — In and out" : "Detailed — Every fill"}
+              </span>
+              <span className="text-muted mt-1 block text-small">
+                {value === "simple"
+                  ? "One entry and one exit."
+                  : describeExecutions(isMarket(market) ? market : null)}
+              </span>
+            </button>
+          ))}
         </div>
 
         {entryMode === "simple" ? (
@@ -830,6 +867,7 @@ function TradeFormBody({
             fills={fills}
             setFill={setFill}
             setFills={updateFills}
+            market={isMarket(market) ? market : null}
             spec={spec}
             currency={currency}
             error={error}
@@ -1153,10 +1191,63 @@ function SimpleEntry({
 
 /* ───────────────────────────────────────────────────────────── fills ───── */
 
+/**
+ * The ledger's columns, sized by what they hold.
+ *
+ * Fixed widths rather than fractions, and a table rather than a responsive grid. The
+ * previous attempt put eight tracks behind an `lg:` breakpoint, which meant the one-row
+ * layout existed only above a 1024px *CSS* viewport — so a laptop at 125% browser zoom,
+ * or any narrower window, silently fell back to four columns with a label above every
+ * cell, which is the vertical stack this was meant to replace. A ledger should not
+ * change shape because somebody zoomed in; when it runs out of room it scrolls
+ * sideways, exactly as the Trades table already does.
+ */
+const FILL_COLUMNS = [
+  /*
+   * Wider than the text alone needs. A native select spends roughly twenty pixels of
+   * its content box on the chevron, so a 5rem column left about twenty-eight for the
+   * word itself — enough to draw "Sell" and not enough to read it. The widest labels
+   * here are four characters ("Sell") and three uppercase ("BTO", "STC"), which want
+   * about fifty.
+   */
+  { key: "side", label: "Action", width: "w-[7.5rem]" },
+  { key: "quantity", label: "Size", width: "w-[4.75rem]" },
+  { key: "price", label: "Price", width: "w-[4.75rem]" },
+  { key: "date", label: "Date", width: "w-[10.25rem]" },
+  { key: "time", label: "Time", width: "w-[8rem]" },
+  { key: "fee", label: "Fee", width: "w-[4.75rem]" },
+  { key: "effect", label: "Effect", width: "w-[5rem]" },
+  { key: "remove", label: "Remove", width: "w-[2.5rem]" },
+] as const;
+
+/** Dense enough to scan fifty of them, still a real control at every one. */
+const FILL_CONTROL =
+  "h-8 w-full min-w-0 rounded-lg border text-small bg-surface border-line text-text " +
+  "hover:border-line-strong focus:border-line-strong transition-colors duration-150";
+
+const FILL_INPUT = `${FILL_CONTROL} px-2`;
+
+/**
+ * The action select's invisible interaction layer and visible face.
+ *
+ * Safari can retain native closed-control chrome even after `appearance: none`; in the
+ * compact Action cell that artifact was drawn at the inline start and crossed the first
+ * letter. The real select remains on top for clicks, keyboard input, form submission and
+ * assistive technology, but is transparent. A noninteractive face underneath is the
+ * only closed-state drawing, so both the label and right-hand chevron have known bounds.
+ */
+const FILL_SELECT =
+  "peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0";
+const FILL_SELECT_FACE =
+  `${FILL_CONTROL} pointer-events-none flex items-center pl-2 pr-7 ` +
+  "peer-hover:border-line-strong peer-focus-visible:border-line-strong " +
+  "peer-focus-visible:outline-2 peer-focus-visible:outline-accent peer-focus-visible:outline-offset-2";
+
 function FillsEntry({
   fills,
   setFill,
   setFills,
+  market,
   spec,
   currency,
   error,
@@ -1164,150 +1255,262 @@ function FillsEntry({
   fills: FillInput[];
   setFill: (index: number, patch: Partial<FillInput>) => void;
   setFills: (update: (current: FillInput[]) => FillInput[]) => void;
+  /** Which market's language the executions are named in. */
+  market: Market | null;
   spec: (typeof MARKET_SPECS)[Market] | null;
   currency: string;
   error: (key: string) => string | undefined;
 }) {
+  /*
+   * What each fill landed on, and what it did to the position.
+   *
+   * Recomputed as the trader types, because both answers depend on every fill before
+   * this one: the same Sell is an opening in one sequence and a close in another. It is
+   * read twice below — once to name the action in this market's language, once to say
+   * plainly what happened — and asserted nowhere, because the trader is not the one who
+   * should have to work it out.
+   */
+  const steps = walkFills(fills);
+  const sizeLabel = spec ? spec.quantityUnit.replace(/^./, (c) => c.toUpperCase()) : "Size";
+  const heading = (column: (typeof FILL_COLUMNS)[number]) =>
+    column.key === "quantity"
+      ? sizeLabel
+      : column.key === "fee" && currency
+        ? `Fee (${currency})`
+        : column.label;
+
   return (
     <>
-      <p className="text-muted mb-6 max-w-prose text-small">
-        Every fill, in the order they happened. Scaling in and out is recorded as it was,
-        not averaged into a single entry and exit — and a set of fills that sells through
-        zero and opens the other way is two trades, which Vertsai will say rather than
-        blend.
+      <SectionLabel as="p" className="mb-3 block">
+        Fills
+      </SectionLabel>
+
+      <p className="text-muted mb-5 max-w-prose text-small">
+        Every execution, in the order they happened. Scaling in and out is recorded as it
+        was, not averaged into a single entry and exit — and a set of fills that sells
+        through zero and opens the other way is two trades, which Vertsai will say rather
+        than blend.
       </p>
 
       {error("fills") ? (
-        <p role="alert" className="text-accent mb-4 text-small">
+        <p role="alert" className="text-accent mb-3 text-small">
           {error("fills")}
         </p>
       ) : null}
 
-      <div className="space-y-3">
-        {fills.map((fill, index) => (
-          <div
-            key={index}
-            className="border-line bg-surface/60 rounded-xl border p-4"
-          >
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <SectionLabel tone="faint">Fill {index + 1}</SectionLabel>
-              {fills.length > 1 ? (
-                <button
-                  type="button"
-                  onClick={() => setFills((current) => current.filter((_, i) => i !== index))}
-                  className="text-faint hover:text-text inline-flex items-center gap-1.5 text-small transition-colors duration-150"
+      {/*
+       * A ledger, not a stack of forms.
+       *
+       * One execution is one row, editable where it sits — no expanding, no modal, no
+       * second screen, because correcting a mistyped price is the whole reason anybody
+       * opens this. The column names are stated once, in a real <thead>, which is also
+       * what associates each input with its column for a screen reader.
+       *
+       * Fifty fills is a scalper's ordinary day, so the row is the unit of height and
+       * everything else — card borders, per-field labels, tall inputs — was removed from
+       * it rather than repeated fifty times.
+       */}
+      <div className="border-line overflow-x-auto rounded-xl border">
+        <table className="w-full min-w-[47.5rem] table-fixed border-collapse">
+          <thead>
+            <tr className="border-line bg-surface/40 border-b">
+              {FILL_COLUMNS.map((column) => (
+                <th
+                  key={column.key}
+                  scope="col"
+                  className={cn(
+                    "label text-faint px-2 py-2 text-left font-normal",
+                    column.width,
+                  )}
                 >
-                  <X className="size-3.5" aria-hidden="true" />
-                  Remove
-                </button>
-              ) : null}
-            </div>
+                  {column.key === "remove" ? (
+                    <span className="sr-only">{column.label}</span>
+                  ) : (
+                    heading(column)
+                  )}
+                </th>
+              ))}
+            </tr>
+          </thead>
 
-            <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-6">
-              <Field
-                id={`fill-side-${index}`}
-                label="Side"
-                error={error(`fills.${index}.side`)}
-              >
-                <select
-                  id={`fill-side-${index}`}
-                  name="fill.side"
-                  value={fill.side}
-                  onChange={(event) => setFill(index, { side: event.target.value })}
-                  className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-3 text-body transition-colors duration-150"
-                >
-                  <option value="buy">Buy</option>
-                  <option value="sell">Sell</option>
-                </select>
-              </Field>
+          <tbody className="divide-line/70 divide-y">
+            {fills.map((fill, index) => {
+              const step = steps[index];
+              const [buyAction, sellAction] = executionActions(market, step.before);
+              const named = (what: string) => `${what} for execution ${index + 1}`;
+              const invalid = (field: string) => !!error(`fills.${index}.${field}`);
+              const cell = (field: string) =>
+                cn(FILL_INPUT, invalid(field) && "border-accent/60");
+              const selectedAction = [buyAction, sellAction].find(
+                (action) => action.side === fill.side,
+              );
+              const rowErrors = FILL_COLUMNS.map((column) => error(`fills.${index}.${column.key}`))
+                .filter((message): message is string => !!message);
 
-              <Field
-                id={`fill-quantity-${index}`}
-                label={spec ? spec.quantityUnit.replace(/^./, (c) => c.toUpperCase()) : "Size"}
-                error={error(`fills.${index}.quantity`)}
-              >
-                <Input
-                  id={`fill-quantity-${index}`}
-                  name="fill.quantity"
-                  inputMode="decimal"
-                  value={fill.quantity}
-                  onChange={(event) => setFill(index, { quantity: event.target.value })}
-                  autoComplete="off"
-                  aria-invalid={error(`fills.${index}.quantity`) ? true : undefined}
-                />
-              </Field>
+              return (
+                <Fragment key={index}>
+                  <tr
+                    aria-label={`Execution ${index + 1}`}
+                    className="hover:bg-surface/40 transition-colors duration-150"
+                  >
+                    {/*
+                     * Two choices in every market, because there are only two things
+                     * stored: buy and sell. Options name them for the position this fill
+                     * lands on — BTO and STO from flat, BTO and STC while long, BTC and
+                     * STO while short — so an options trader reads their own language
+                     * without Vertsai keeping a fifth and sixth side to reconcile.
+                     *
+                     * The code alone in the row, because "Buy to Open (BTO)" is most of a
+                     * column and BTO is what is on their statement. The full wording is
+                     * the option's title.
+                    */}
+                    <td className="px-2 py-1.5 align-middle">
+                      <div className="relative">
+                        <select
+                          id={`fill-side-${index}`}
+                          name="fill.side"
+                          aria-label={named("Action")}
+                          aria-invalid={invalid("side") ? true : undefined}
+                          value={fill.side}
+                          onChange={(event) => setFill(index, { side: event.target.value })}
+                          className={FILL_SELECT}
+                        >
+                          {[buyAction, sellAction].map((action) => (
+                            <option key={action.side} value={action.side} title={action.label}>
+                              {action.code ?? action.label}
+                            </option>
+                          ))}
+                        </select>
+                        <div
+                          aria-hidden="true"
+                          className={cn(
+                            FILL_SELECT_FACE,
+                            invalid("side") && "border-accent/60",
+                          )}
+                        >
+                          <span>{selectedAction?.code ?? selectedAction?.label ?? ""}</span>
+                          <ChevronDown
+                            className="text-faint absolute top-1/2 right-2 size-3.5 -translate-y-1/2"
+                            strokeWidth={1.75}
+                          />
+                        </div>
+                      </div>
+                    </td>
 
-              <Field
-                id={`fill-price-${index}`}
-                label="Price"
-                error={error(`fills.${index}.price`)}
-              >
-                <Input
-                  id={`fill-price-${index}`}
-                  name="fill.price"
-                  inputMode="decimal"
-                  value={fill.price}
-                  onChange={(event) => setFill(index, { price: event.target.value })}
-                  autoComplete="off"
-                  aria-invalid={error(`fills.${index}.price`) ? true : undefined}
-                />
-              </Field>
+                    <td className="px-2 py-1.5 align-middle">
+                      <input
+                        id={`fill-quantity-${index}`}
+                        name="fill.quantity"
+                        aria-label={named(sizeLabel)}
+                        inputMode="decimal"
+                        value={fill.quantity}
+                        onChange={(event) => setFill(index, { quantity: event.target.value })}
+                        autoComplete="off"
+                        aria-invalid={invalid("quantity") ? true : undefined}
+                        className={cell("quantity")}
+                      />
+                    </td>
 
-              <Field
-                id={`fill-date-${index}`}
-                label="Date"
-                error={error(`fills.${index}.date`)}
-              >
-                <Input
-                  id={`fill-date-${index}`}
-                  name="fill.date"
-                  type="date"
-                  value={fill.date}
-                  onChange={(event) => setFill(index, { date: event.target.value })}
-                  aria-invalid={error(`fills.${index}.date`) ? true : undefined}
-                />
-              </Field>
+                    <td className="px-2 py-1.5 align-middle">
+                      <input
+                        id={`fill-price-${index}`}
+                        name="fill.price"
+                        aria-label={named("Price")}
+                        inputMode="decimal"
+                        value={fill.price}
+                        onChange={(event) => setFill(index, { price: event.target.value })}
+                        autoComplete="off"
+                        aria-invalid={invalid("price") ? true : undefined}
+                        className={cell("price")}
+                      />
+                    </td>
 
-              <Field
-                id={`fill-time-${index}`}
-                label="Time"
-                error={error(`fills.${index}.time`)}
-              >
-                <Input
-                  id={`fill-time-${index}`}
-                  name="fill.time"
-                  type="time"
-                  value={fill.time}
-                  onChange={(event) => setFill(index, { time: event.target.value })}
-                  aria-invalid={error(`fills.${index}.time`) ? true : undefined}
-                />
-              </Field>
+                    <td className="px-2 py-1.5 align-middle">
+                      <input
+                        id={`fill-date-${index}`}
+                        name="fill.date"
+                        aria-label={named("Date")}
+                        type="date"
+                        value={fill.date}
+                        onChange={(event) => setFill(index, { date: event.target.value })}
+                        aria-invalid={invalid("date") ? true : undefined}
+                        className={cell("date")}
+                      />
+                    </td>
 
-              <Field
-                id={`fill-fee-${index}`}
-                label={`Fee${currency ? ` (${currency})` : ""}`}
-                error={error(`fills.${index}.fee`)}
-              >
-                <Input
-                  id={`fill-fee-${index}`}
-                  name="fill.fee"
-                  inputMode="decimal"
-                  value={fill.fee}
-                  onChange={(event) => setFill(index, { fee: event.target.value })}
-                  placeholder="0"
-                  autoComplete="off"
-                  aria-invalid={error(`fills.${index}.fee`) ? true : undefined}
-                />
-              </Field>
-            </div>
-          </div>
-        ))}
+                    <td className="px-2 py-1.5 align-middle">
+                      <input
+                        id={`fill-time-${index}`}
+                        name="fill.time"
+                        aria-label={named("Time")}
+                        type="time"
+                        value={fill.time}
+                        onChange={(event) => setFill(index, { time: event.target.value })}
+                        aria-invalid={invalid("time") ? true : undefined}
+                        className={cell("time")}
+                      />
+                    </td>
+
+                    <td className="px-2 py-1.5 align-middle">
+                      <input
+                        id={`fill-fee-${index}`}
+                        name="fill.fee"
+                        aria-label={named("Fee")}
+                        inputMode="decimal"
+                        value={fill.fee}
+                        onChange={(event) => setFill(index, { fee: event.target.value })}
+                        placeholder="0"
+                        autoComplete="off"
+                        aria-invalid={invalid("fee") ? true : undefined}
+                        className={cell("fee")}
+                      />
+                    </td>
+
+                    {/* Derived, never asked for. Blank while the sequence cannot be read. */}
+                    <td className="text-faint px-2 py-1.5 align-middle text-small">
+                      {step.effect ? POSITION_EFFECT_LABELS[step.effect] : "—"}
+                    </td>
+
+                    <td className="px-2 py-1.5 text-right align-middle">
+                      {fills.length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setFills((current) => current.filter((_, i) => i !== index))
+                          }
+                          aria-label={`Remove execution ${index + 1}`}
+                          className="text-faint hover:text-text inline-flex size-7 items-center justify-center rounded-lg transition-colors duration-150"
+                        >
+                          <X className="size-4" aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </td>
+                  </tr>
+
+                  {/*
+                   * One line for the whole row. A ledger has no room for eight separate
+                   * error slots, and the fields themselves are already marked.
+                   */}
+                  {rowErrors.length > 0 ? (
+                    <tr>
+                      <td colSpan={FILL_COLUMNS.length} className="px-2 pb-1.5">
+                        <p role="alert" className="text-error text-small">
+                          {rowErrors.join(" ")}
+                        </p>
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
 
       <button
         type="button"
         onClick={() => setFills((current) => [...current, { ...EMPTY_FILL }])}
-        className="border-line text-muted hover:border-line-strong hover:text-text mt-4 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-small transition-colors duration-150"
+        className="border-line text-muted hover:border-line-strong hover:text-text mt-3 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-small transition-colors duration-150"
       >
         <Plus className="size-4" strokeWidth={1.75} aria-hidden="true" />
         Add a fill

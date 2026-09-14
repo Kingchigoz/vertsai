@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { Wallet } from "lucide-react";
 
-import { TradeForm, toTradeFormSetup } from "@/components/app/TradeForm";
+import { TradeForm } from "@/components/app/TradeForm";
 import { createTradeAction } from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -13,6 +13,7 @@ import { listAssignableSetups } from "@/lib/firestore/setups";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { emptyTradeEntry } from "@/lib/trading/trade-entry";
 import type { Market } from "@/lib/trading/markets";
+import { toTradeFormSetup } from "@/lib/trading/playbook";
 import { isTradeCreateRequestId } from "@/lib/trading/trade-request";
 
 export const metadata = { title: "Add trade" };

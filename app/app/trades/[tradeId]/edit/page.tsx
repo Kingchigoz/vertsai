@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { TradeForm, toTradeFormSetup } from "@/components/app/TradeForm";
+import { TradeForm } from "@/components/app/TradeForm";
 import { updateTradeAction } from "@/app/app/trades/actions";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
@@ -9,6 +9,7 @@ import { listAccounts } from "@/lib/firestore/accounts";
 import { listAssignableSetups } from "@/lib/firestore/setups";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
 import { accountDisplayName } from "@/lib/trading/accounts";
+import { toTradeFormSetup } from "@/lib/trading/playbook";
 import { tradeToEntryInput } from "@/lib/trading/trade-entry";
 
 export const metadata = { title: "Edit trade" };

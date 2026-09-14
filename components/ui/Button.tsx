@@ -11,7 +11,14 @@ const VARIANTS: Record<Variant, string> = {
   /* The one emerald action per screen. Gradient sampled from the logo's own stops. */
   primary:
     "bg-linear-to-r from-accent to-accent-deep text-bg hover:from-accent-light hover:to-accent",
-  secondary: "border border-line-strong text-text hover:bg-surface",
+  /*
+   * Raised on hover, not filled to --color-surface.
+   *
+   * It used to hover to bg-surface, which is exactly what a DashPanel already is — so
+   * every secondary button inside a panel had a hover state that changed nothing. The
+   * step above the surface reads on the panel and on the page ground alike.
+   */
+  secondary: "border border-line-strong text-text hover:bg-surface-raised",
   ghost: "text-muted hover:text-text",
 };
 

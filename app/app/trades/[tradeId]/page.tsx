@@ -35,7 +35,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getAccount } from "@/lib/firestore/accounts";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
 import { getSetup, getSetupRevision } from "@/lib/firestore/setups";
-import { getReview } from "@/lib/firestore/reviews";
+import { MalformedReviewError, getReview } from "@/lib/firestore/reviews";
 import { describeSetup } from "@/lib/trading/playbook";
 import { listScreenshots, signPreviews } from "@/lib/firestore/screenshots";
 import { accountDisplayName } from "@/lib/trading/accounts";
@@ -189,7 +189,14 @@ export default async function TradeDetailPage({
    * Its own document beneath this uid, so it is read here rather than carried on the
    * trade — and a review of somebody else's trade is not at this path to be found.
    */
-  const review = await getReview(user.uid, trade.id).catch(() => null);
+  let review = null;
+  let reviewUnavailable = false;
+  try {
+    review = await getReview(user.uid, trade.id);
+  } catch (error) {
+    if (!(error instanceof MalformedReviewError)) throw error;
+    reviewUnavailable = true;
+  }
 
   const screenshots = await listScreenshots(user.uid, trade.id);
   const previews = await signPreviews(screenshots);
@@ -450,6 +457,7 @@ export default async function TradeDetailPage({
             tradeId={trade.id}
             review={review}
             hasSetup={trade.setup !== null}
+            unavailable={reviewUnavailable}
             saveReview={saveTradeReviewAction}
           />
         </div>
@@ -464,7 +472,7 @@ export default async function TradeDetailPage({
             * the only one — this scrolls to it and, when there is nothing written yet,
             * opens it.
             */}
-          <TradeReviewCta reviewed={review !== null} />
+          {reviewUnavailable ? null : <TradeReviewCta reviewed={review !== null} />}
 
           {/*
             * What this trade was supposed to be.

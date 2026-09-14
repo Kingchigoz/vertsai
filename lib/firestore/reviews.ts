@@ -2,14 +2,18 @@ import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
 import {
+  MAX_REVIEW_TEXT,
+  NO_FACTORS,
   isAdherence,
   isExecutionQuality,
   isReviewFactor,
   orderFactors,
+  validateReviewInput,
   type ReviewDraft,
   type ReviewFactor,
   type TradeReview,
 } from "@/lib/trading/review";
+import { isExactInstant } from "@/lib/trading/executions";
 
 /**
  * Review storage.
@@ -81,21 +85,32 @@ function toReview(tradeId: string, data: FirebaseFirestore.DocumentData): TradeR
   if (typeof data.revision !== "number" || !Number.isSafeInteger(data.revision) || data.revision < 1) {
     bad("revision");
   }
-  if (typeof data.createdAt !== "string" || data.createdAt === "") bad("createdAt");
-  if (typeof data.updatedAt !== "string" || data.updatedAt === "") bad("updatedAt");
+  if (!isExactInstant(data.createdAt)) bad("createdAt");
+  if (!isExactInstant(data.updatedAt)) bad("updatedAt");
 
   /*
-   * A factor that is no longer offered is dropped rather than refused. Unlike a missing
-   * revision this is not a corruption: it is a word Vertsai used to have. Losing one
-   * observation is better than making the whole review unreadable.
+   * Factor ids are historical evidence. Retiring one from the picker must leave its id
+   * in the domain vocabulary; silently dropping an unknown persisted id would rewrite
+   * what the trader said and make future aggregation disagree with storage.
    */
-  const stored = Array.isArray(data.factors) ? data.factors : [];
-  const factors = orderFactors(stored.filter((value): value is ReviewFactor => isReviewFactor(value)));
+  if (!Array.isArray(data.factors) || !data.factors.every(isReviewFactor)) bad("factors");
+  const stored = data.factors as ReviewFactor[];
+  if (new Set(stored).size !== stored.length) bad("factors");
+  if (stored.includes(NO_FACTORS) && stored.length !== 1) bad("factors");
+  const factors = orderFactors(stored);
+  if (factors.some((factor, index) => factor !== stored[index])) bad("factors");
 
   const text = (value: unknown, field: string): string | null => {
-    if (value === undefined || value === null) return null;
-    if (typeof value !== "string") bad(field);
-    return value === "" ? null : value;
+    if (value === null) return null;
+    if (
+      typeof value !== "string" ||
+      value === "" ||
+      value !== value.trim() ||
+      value.length > MAX_REVIEW_TEXT
+    ) {
+      bad(field);
+    }
+    return value;
   };
 
   return {
@@ -152,6 +167,7 @@ export async function saveReview(
   if (expectedRevision !== null && (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1)) {
     throw new ReviewConflictError("A valid editing revision is required.");
   }
+  const normalized = normalizeDraft(draft);
 
   await getAdminDb().runTransaction(async (transaction) => {
     const tradeRef = tradesCollection(uid).doc(tradeId);
@@ -171,7 +187,7 @@ export async function saveReview(
       if (expectedRevision !== null) {
         throw new ReviewConflictError("That review has been removed. Reload before saving.");
       }
-      transaction.create(reviewRef, { ...fields(draft), revision: 1, createdAt: now, updatedAt: now });
+      transaction.create(reviewRef, { ...fields(normalized), revision: 1, createdAt: now, updatedAt: now });
       return;
     }
 
@@ -192,12 +208,31 @@ export async function saveReview(
      * carried across because this is the same review, however many times it is rewritten.
      */
     transaction.set(reviewRef, {
-      ...fields(draft),
+      ...fields(normalized),
       revision: stored.revision + 1,
       createdAt: stored.createdAt,
       updatedAt: now,
     });
   });
+}
+
+/** Keep the repository safe when it is called outside the Server Action as well. */
+function normalizeDraft(draft: ReviewDraft): ReviewDraft {
+  const source = draft as unknown;
+  if (typeof source !== "object" || source === null || Array.isArray(source)) {
+    throw new MalformedReviewError("Review draft is invalid.");
+  }
+  const value = source as Record<string, unknown>;
+  const checked = validateReviewInput({
+    adherence: value.adherence,
+    execution: value.execution,
+    factors: value.factors,
+    wentWell: value.wentWell === null ? "" : value.wentWell,
+    differently: value.differently === null ? "" : value.differently,
+    mindset: value.mindset === null ? "" : value.mindset,
+  });
+  if (!checked.ok) throw new MalformedReviewError("Review draft is invalid.");
+  return checked.draft;
 }
 
 function fields(draft: ReviewDraft) {

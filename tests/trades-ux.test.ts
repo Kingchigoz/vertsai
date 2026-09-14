@@ -588,3 +588,43 @@ describe("recording every fill", () => {
     assert.match(form, /setFill\(index, \{ date: event\.target\.value \}\)/);
   });
 });
+
+/*
+ * "This is clickable" is one decision, made once.
+ *
+ * Tailwind v3 gave buttons a pointer cursor and v4's preflight deliberately does not, so
+ * every button in the product was drawing an arrow until the base layer put it back.
+ */
+describe("controls look like controls", () => {
+  const css = read("app/globals.css");
+  const button = read("components/ui/Button.tsx");
+
+  it("gives every enabled button a pointer, in one place", () => {
+    assert.match(css, /button:not\(:disabled\),/);
+    assert.match(css, /\[role="button"\]:not\(button\):not\(\[aria-disabled="true"\]\)/);
+    assert.match(css, /label:has\(> input\[type="radio"\]:not\(:disabled\), > input\[type="checkbox"\]:not\(:disabled\)\)/);
+    assert.match(css, /cursor: pointer;/);
+
+    // Scoped past disabled ones, so a disabled control still says so.
+    assert.match(button, /disabled:cursor-not-allowed/);
+  });
+
+  it("keeps the keyboard's focus ring global rather than per-control", () => {
+    assert.match(css, /:focus-visible \{\n\s*outline: 2px solid var\(--color-accent\);/);
+    assert.match(css, /outline-offset: 2px;/);
+  });
+
+  /*
+   * A DashPanel is bg-surface, so a secondary button inside one that hovered to
+   * bg-surface changed nothing at all — which is most of the secondary buttons in the
+   * product.
+   */
+  it("gives the secondary button a hover that is visible on a panel", () => {
+    assert.match(button, /secondary: "border border-line-strong text-text hover:bg-surface-raised"/);
+    assert.equal(
+      /hover:bg-surface"/.test(button),
+      false,
+      "hovering to the colour underneath is not a hover state",
+    );
+  });
+});

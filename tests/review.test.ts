@@ -80,7 +80,18 @@ describe("choosing what affected a trade", () => {
 
   it("knows only the factors Vertsai offers", () => {
     for (const factor of REVIEW_FACTORS) assert.ok(isReviewFactor(factor.id), factor.id);
-    for (const junk of ["greed", "", "HESITATION", "none ", 7, null, {}]) {
+    for (const junk of [
+      "greed",
+      "",
+      "HESITATION",
+      "none ",
+      "constructor",
+      "toString",
+      "__proto__",
+      7,
+      null,
+      {},
+    ]) {
       assert.equal(isReviewFactor(junk), false, String(junk));
     }
   });
@@ -160,6 +171,21 @@ describe("what the server will accept", () => {
   it("refuses values that are not text at all", () => {
     const result = validateReviewInput(answered({ wentWell: 7 as unknown as string }));
     assert.equal(result.ok, false);
+  });
+
+  it("refuses malformed action payloads without throwing", () => {
+    for (const malformed of [null, undefined, [], "review", 7]) {
+      const result = validateReviewInput(malformed);
+      assert.equal(result.ok, false, String(malformed));
+    }
+  });
+
+  it("applies the text limit to the normalized value it stores", () => {
+    const result = validateReviewInput(
+      answered({ wentWell: `  ${"x".repeat(MAX_REVIEW_TEXT)}  ` }),
+    );
+    assert.ok(result.ok);
+    assert.equal(result.draft.wentWell, "x".repeat(MAX_REVIEW_TEXT));
   });
 });
 

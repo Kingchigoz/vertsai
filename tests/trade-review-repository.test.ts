@@ -503,8 +503,7 @@ describe("reading a stored review back", () => {
     }
   });
 
-  /* A word Vertsai used to offer is not a corruption; losing the whole review would be. */
-  it("drops a factor it no longer offers rather than refusing the review", async () => {
+  it("refuses an unknown persisted factor rather than rewriting what the trader said", async () => {
     const h = harness();
     const id = await h.trades.createTrade("owner", input);
     await h.reviews.saveReview("owner", id, draft(), null);
@@ -514,8 +513,41 @@ describe("reading a stored review back", () => {
       factors: ["hesitation", "a-word-we-retired", "late-entry"],
     });
 
-    const stored = (await h.reviews.getReview("owner", id))!;
-    assert.deepEqual([...stored.factors], ["hesitation", "late-entry"]);
+    await assert.rejects(() => h.reviews.getReview("owner", id), /invalid or missing field: factors/);
+  });
+
+  it("refuses noncanonical persisted factors and reflection fields", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", input);
+    await h.reviews.saveReview("owner", id, draft(), null);
+    const original = h.store.get(`${REVIEW}/${id}`)!;
+
+    for (const patch of [
+      { factors: ["late-entry", "hesitation"] },
+      { factors: ["hesitation", "hesitation"] },
+      { factors: ["none", "hesitation"] },
+      { wentWell: "  changed in storage  " },
+      { mindset: "x".repeat(review.MAX_REVIEW_TEXT + 1) },
+    ]) {
+      h.put(`${REVIEW}/${id}`, { ...original, ...patch });
+      await assert.rejects(() => h.reviews.getReview("owner", id), /invalid or missing field/);
+    }
+  });
+
+  it("validates drafts at the repository boundary too", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", input);
+
+    await assert.rejects(
+      () => h.reviews.saveReview(
+        "owner",
+        id,
+        draft({ factors: ["constructor" as review.ReviewFactor] }),
+        null,
+      ),
+      /Review draft is invalid/,
+    );
+    assert.equal(h.store.has(`${REVIEW}/${id}`), false);
   });
 
   it("does not leak the uid when it logs a malformed review", async () => {

@@ -100,7 +100,13 @@ export const REVIEW_FACTOR_LABELS: Record<ReviewFactor, string> = Object.fromEnt
 ) as Record<ReviewFactor, string>;
 
 export function isReviewFactor(value: unknown): value is ReviewFactor {
-  return typeof value === "string" && value in REVIEW_FACTOR_LABELS;
+  /*
+   * `in` is deliberately not used here. REVIEW_FACTOR_LABELS is an ordinary object,
+   * so inherited names such as `constructor` and `toString` are "in" it even though
+   * Vertsai has never offered them. A direct Server Action request could otherwise get
+   * one of those names through validation and have orderFactors silently drop it.
+   */
+  return typeof value === "string" && Object.hasOwn(REVIEW_FACTOR_LABELS, value);
 }
 
 /**
@@ -192,25 +198,29 @@ const TEXT_FIELDS = [
  * An unrecognised factor is refused rather than dropped. Silently discarding it would
  * mean the trader's record and their screen disagree about what they said.
  */
-export function validateReviewInput(input: ReviewInput): ReviewValidation {
+export function validateReviewInput(input: unknown): ReviewValidation {
   const errors: ReviewFieldErrors = {};
+  const source =
+    typeof input === "object" && input !== null && !Array.isArray(input)
+      ? (input as Record<string, unknown>)
+      : {};
 
-  if (!isAdherence(input.adherence)) {
+  if (!isAdherence(source.adherence)) {
     errors.adherence = "Choose one.";
   }
-  if (!isExecutionQuality(input.execution)) {
+  if (!isExecutionQuality(source.execution)) {
     errors.execution = "Choose one.";
   }
 
-  if (!Array.isArray(input.factors)) {
+  if (!Array.isArray(source.factors)) {
     errors.factors = "Those factors could not be read.";
   } else {
-    const unknown = input.factors.filter((factor) => !isReviewFactor(factor));
+    const unknown = source.factors.filter((factor) => !isReviewFactor(factor));
     if (unknown.length > 0) {
       errors.factors = "One of those factors is not one Vertsai offers.";
     } else if (
-      input.factors.includes(NO_FACTORS) &&
-      input.factors.some((factor) => factor !== NO_FACTORS)
+      source.factors.includes(NO_FACTORS) &&
+      source.factors.some((factor) => factor !== NO_FACTORS)
     ) {
       errors.factors = "None means nothing else affected this trade; choose one or the other.";
     }
@@ -218,16 +228,16 @@ export function validateReviewInput(input: ReviewInput): ReviewValidation {
 
   const text: Record<string, string | null> = {};
   for (const [field, label] of TEXT_FIELDS) {
-    const value = input[field];
+    const value = source[field];
     if (typeof value !== "string") {
       errors[field] = `${label} could not be read.`;
       continue;
     }
-    if (value.length > MAX_REVIEW_TEXT) {
-      errors[field] = `${label} is ${value.length} characters. The limit is ${MAX_REVIEW_TEXT}.`;
+    const trimmed = value.trim();
+    if (trimmed.length > MAX_REVIEW_TEXT) {
+      errors[field] = `${label} is ${trimmed.length} characters. The limit is ${MAX_REVIEW_TEXT}.`;
       continue;
     }
-    const trimmed = value.trim();
     text[field] = trimmed === "" ? null : trimmed;
   }
 
@@ -238,9 +248,9 @@ export function validateReviewInput(input: ReviewInput): ReviewValidation {
   return {
     ok: true,
     draft: {
-      adherence: input.adherence as Adherence,
-      execution: input.execution as ExecutionQuality,
-      factors: orderFactors(input.factors as ReviewFactor[]),
+      adherence: source.adherence as Adherence,
+      execution: source.execution as ExecutionQuality,
+      factors: orderFactors(source.factors as ReviewFactor[]),
       wentWell: text.wentWell ?? null,
       differently: text.differently ?? null,
       mindset: text.mindset ?? null,

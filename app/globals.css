@@ -168,6 +168,21 @@
     color: var(--color-text);
   }
 
+  /*
+   * Tailwind v3 gave buttons a pointer cursor; v4's preflight deliberately does not, and
+   * nothing put it back — so every button in the product has been drawing an arrow. The
+   * rule belongs here rather than in one component, because "this is clickable" is not a
+   * decision any single control gets to make differently.
+   *
+   * Scoped past disabled ones, and in the base layer, so Button's own
+   * disabled:cursor-not-allowed utility still wins.
+   */
+  button:not(:disabled),
+  [role="button"]:not(button):not([aria-disabled="true"]),
+  label:has(> input[type="radio"]:not(:disabled), > input[type="checkbox"]:not(:disabled)) {
+    cursor: pointer;
+  }
+
   :focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;

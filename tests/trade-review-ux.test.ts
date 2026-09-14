@@ -15,6 +15,7 @@ describe("where a review is offered", () => {
     assert.match(detail, /<TradeReview/);
     assert.match(detail, /review=\{review\}/);
     assert.match(detail, /hasSetup=\{trade\.setup !== null\}/);
+    assert.match(detail, /unavailable=\{reviewUnavailable\}/);
 
     // A trade has to exist before it can be reviewed.
     const form = read("components/app/TradeForm.tsx");
@@ -31,10 +32,18 @@ describe("where a review is offered", () => {
   });
 
   it("shows a summary once saved, not the form left standing open", () => {
-    assert.match(panel, /\{editing \? \(\n\s*<ReviewForm/);
+    assert.match(panel, /\) : editing \? \(\n\s*<ReviewForm/);
     assert.match(panel, /\) : review \? \(\n\s*<ReviewSummary/);
     assert.match(panel, /Edit review/);
     assert.match(panel, /Keep reviewing honestly\. Patterns become useful when they repeat\./);
+  });
+
+  it("does not present a malformed stored review as a new unreviewed trade", () => {
+    assert.match(detail, /if \(!\(error instanceof MalformedReviewError\)\) throw error;/);
+    assert.match(detail, /reviewUnavailable = true;/);
+    assert.match(detail, /\{reviewUnavailable \? null : <TradeReviewCta reviewed=\{review !== null\} \/>\}/);
+    assert.match(panel, /This review&apos;s stored record is inconsistent, so it cannot be shown or changed\./);
+    assert.ok(panel.indexOf("unavailable ? (") < panel.indexOf("editing ? ("));
   });
 
   it("prints only the reflections that were written", () => {
@@ -138,8 +147,19 @@ describe("the shortcut to the review", () => {
     assert.match(cta, /hover:border-accent\/60 hover:bg-accent\/\[0\.16\]/);
     assert.match(cta, /h-10 w-full items-center justify-center/);
 
-    // Reviewed, it drops to the ordinary secondary treatment.
-    assert.match(cta, /reviewed\n\s*\? "border-line-strong text-text hover:bg-surface"/);
+    /*
+     * Reviewed, it drops to the ordinary secondary treatment — hovering to the step
+     * above the card rather than to the card's own colour, which would have been a
+     * hover state that changed nothing, since the reviewed card is bg-surface.
+     */
+    assert.match(cta, /reviewed\n\s*\? "border-line-strong text-text hover:border-line-strong hover:bg-surface-raised"/);
+    assert.equal(/hover:bg-surface"/.test(cta), false, "the card is already bg-surface");
+
+    // Both states change something on hover, and the focus ring is the global one.
+    for (const state of ["hover:bg-surface-raised", "hover:bg-accent/[0.16]"]) {
+      assert.ok(cta.includes(state), state);
+    }
+    assert.equal(cta.includes("focus-visible:"), false, "focus is handled once, in globals");
   });
 
   it("says what it will do, and changes once a review exists", () => {
@@ -227,11 +247,13 @@ describe("the questions themselves", () => {
 
 describe("the controls a keyboard has to reach", () => {
   it("uses real radios for the two single choices", () => {
-    assert.match(panel, /<fieldset>/);
+    assert.match(panel, /<fieldset(?:\s|>)/);
     assert.match(panel, /<legend/);
     assert.match(panel, /type="radio"/);
     assert.match(panel, /name=\{name\}/);
     assert.match(panel, /checked=\{active\}/);
+    assert.match(panel, /<fieldset\n\s+aria-invalid=\{error \? true : undefined\}/);
+    assert.match(panel, /border-error\/60 bg-error\/\[0\.04\]/);
   });
 
   it("uses real checkboxes for the factors, not clickable divs", () => {
@@ -240,6 +262,8 @@ describe("the controls a keyboard has to reach", () => {
     assert.match(factors, /checked=\{active\}/);
     assert.match(factors, /<label/);
     assert.equal(/onClick=\{/.test(factors), false, "a div with onClick is not a control");
+    assert.match(panel, /aria-describedby=\{errors\.factors \? "factors-error factors-hint" : "factors-hint"\}/);
+    assert.match(panel, /id="factors-error" role="alert"/);
   });
 
   it("labels and describes every text field", () => {

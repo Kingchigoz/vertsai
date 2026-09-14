@@ -58,6 +58,7 @@ export function TradeReview({
   tradeId,
   review,
   hasSetup,
+  unavailable = false,
   saveReview,
 }: {
   tradeId: string;
@@ -65,6 +66,8 @@ export function TradeReview({
   review: StoredReview | null;
   /** Whether this trade is filed under a playbook setup, which decides the wording. */
   hasSetup: boolean;
+  /** A stored review exists but failed strict deserialization, so it must not look absent. */
+  unavailable?: boolean;
   saveReview: (
     tradeId: string,
     input: ReviewInput,
@@ -158,7 +161,11 @@ export function TradeReview({
         )
       }
     >
-      {editing ? (
+      {unavailable ? (
+        <p role="alert" className="text-error max-w-prose text-body">
+          This review&apos;s stored record is inconsistent, so it cannot be shown or changed.
+        </p>
+      ) : editing ? (
         <ReviewForm
           draft={draft}
           errors={errors}
@@ -306,7 +313,10 @@ function ChoiceRow<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <fieldset>
+    <fieldset
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? `${name}-error` : undefined}
+    >
       <legend className="text-muted mb-3 text-body">{legend}</legend>
 
       <div role="none" className="flex flex-wrap gap-2">
@@ -319,7 +329,9 @@ function ChoiceRow<T extends string>({
                 "cursor-pointer rounded-full border px-4 py-2 text-small transition-colors duration-150",
                 active
                   ? "border-accent/45 bg-accent/[0.08] text-text"
-                  : "border-line text-muted hover:border-line-strong hover:text-text",
+                  : error
+                    ? "border-error/60 bg-error/[0.04] text-muted"
+                    : "border-line text-muted hover:border-line-strong hover:text-text",
                 disabled && "cursor-not-allowed opacity-60",
               )}
             >
@@ -451,7 +463,10 @@ function ReviewForm({
        * about them. Real checkboxes, so the selected state is something a screen reader
        * reports rather than something a colour implies.
        */}
-      <fieldset>
+      <fieldset
+        aria-invalid={errors.factors ? true : undefined}
+        aria-describedby={errors.factors ? "factors-error factors-hint" : "factors-hint"}
+      >
         <legend className="text-muted text-body">What affected this trade?</legend>
         <p id="factors-hint" className="text-faint mt-1 text-small">
           Choose any that mattered.
@@ -486,7 +501,7 @@ function ReviewForm({
         </div>
 
         {errors.factors ? (
-          <p role="alert" className="text-error mt-2 text-small">
+          <p id="factors-error" role="alert" className="text-error mt-2 text-small">
             {errors.factors}
           </p>
         ) : null}

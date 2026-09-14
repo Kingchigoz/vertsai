@@ -94,7 +94,7 @@ export function TradeReviewCta({ reviewed }: { reviewed: boolean }) {
         className={cn(
           "mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border px-5 text-small font-medium whitespace-nowrap transition-colors duration-150 ease-out-soft",
           reviewed
-            ? "border-line-strong text-text hover:bg-surface"
+            ? "border-line-strong text-text hover:border-line-strong hover:bg-surface-raised"
             : "border-accent/40 bg-accent/[0.10] text-accent hover:border-accent/60 hover:bg-accent/[0.16]",
         )}
       >

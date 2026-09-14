@@ -4,6 +4,7 @@ import { ClipboardCheck } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { OPEN_TRADE_REVIEW_EVENT, TRADE_REVIEW_ANCHOR } from "@/components/app/TradeReview";
+import { Button } from "@/components/ui/Button";
 
 /**
  * The shortcut to the review, at the top of the sidebar.
@@ -87,19 +88,16 @@ export function TradeReviewCta({ reviewed }: { reviewed: boolean }) {
         * and it is written out rather than passed as a className because cn() is a plain
         * join and two border-colour utilities would be settled by stylesheet order.
         */}
-      <button
+      <Button
         type="button"
         onClick={go}
         aria-controls={TRADE_REVIEW_ANCHOR}
-        className={cn(
-          "mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full border px-5 text-small font-medium whitespace-nowrap transition-colors duration-150 ease-out-soft",
-          reviewed
-            ? "border-line-strong text-text hover:border-line-strong hover:bg-surface-raised"
-            : "border-accent/40 bg-accent/[0.10] text-accent hover:border-accent/60 hover:bg-accent/[0.16]",
-        )}
+        variant={reviewed ? "secondary" : "accent-subtle"}
+        size="md"
+        className="mt-4 w-full"
       >
         {reviewed ? "View review" : "Review this trade"}
-      </button>
+      </Button>
     </section>
   );
 }

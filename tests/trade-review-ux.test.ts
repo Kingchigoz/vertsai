@@ -112,6 +112,7 @@ describe("where a review is offered", () => {
  */
 describe("the shortcut to the review", () => {
   const cta = read("components/app/TradeReviewCta.tsx");
+  const button = read("components/ui/Button.tsx");
 
   it("is its own card at the top of the sidebar, above Setup", () => {
     const column = detail.slice(detail.indexOf('lg:col-span-4'), detail.indexOf('title="Position"'));
@@ -143,21 +144,23 @@ describe("the shortcut to the review", () => {
     assert.equal(cta.includes('variant="primary"'), false);
 
     // Still the only accented control in the column, and still full width.
-    assert.match(cta, /border-accent\/40 bg-accent\/\[0\.10\] text-accent/);
-    assert.match(cta, /hover:border-accent\/60 hover:bg-accent\/\[0\.16\]/);
-    assert.match(cta, /h-10 w-full items-center justify-center/);
+    assert.match(cta, /variant=\{reviewed \? "secondary" : "accent-subtle"\}/);
+    assert.match(button, /border border-accent\/40 bg-accent\/\[0\.10\] text-accent/);
+    assert.match(button, /hover:border-accent\/60 hover:bg-accent\/\[0\.16\]/);
+    assert.match(cta, /size="md"/);
+    assert.match(cta, /className="mt-4 w-full"/);
 
     /*
      * Reviewed, it drops to the ordinary secondary treatment — hovering to the step
      * above the card rather than to the card's own colour, which would have been a
      * hover state that changed nothing, since the reviewed card is bg-surface.
      */
-    assert.match(cta, /reviewed\n\s*\? "border-line-strong text-text hover:border-line-strong hover:bg-surface-raised"/);
-    assert.equal(/hover:bg-surface"/.test(cta), false, "the card is already bg-surface");
+    assert.match(button, /secondary: "border border-line-strong text-text hover:bg-surface-raised"/);
+    assert.equal(/hover:bg-surface"/.test(button), false, "the card is already bg-surface");
 
     // Both states change something on hover, and the focus ring is the global one.
     for (const state of ["hover:bg-surface-raised", "hover:bg-accent/[0.16]"]) {
-      assert.ok(cta.includes(state), state);
+      assert.ok(button.includes(state), state);
     }
     assert.equal(cta.includes("focus-visible:"), false, "focus is handled once, in globals");
   });
@@ -172,6 +175,13 @@ describe("the shortcut to the review", () => {
     }
     assert.match(cta, /OPEN_TRADE_REVIEW_EVENT/);
     assert.match(cta, /TRADE_REVIEW_ANCHOR/);
+  });
+
+  it("uses the same interaction primitive as the detail-page actions", () => {
+    assert.match(cta, /import \{ Button \} from "@\/components\/ui\/Button"/);
+    assert.match(cta, /<Button\n\s+type="button"/);
+    assert.match(button, /inline-flex cursor-pointer/);
+    assert.match(detail, /<ButtonLink href=\{`\/app\/trades\/\$\{trade\.id\}\/edit`\}/);
   });
 
   it("opens the panel before measuring where to scroll", () => {

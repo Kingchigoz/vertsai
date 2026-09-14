@@ -606,6 +606,7 @@ describe("controls look like controls", () => {
     assert.match(css, /cursor: pointer;/);
 
     // Scoped past disabled ones, so a disabled control still says so.
+    assert.match(button, /inline-flex cursor-pointer/);
     assert.match(button, /disabled:cursor-not-allowed/);
   });
 

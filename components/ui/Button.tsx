@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { cn } from "@/lib/cn";
 
-type Variant = "primary" | "secondary" | "ghost";
+type Variant = "primary" | "secondary" | "ghost" | "accent-subtle";
 type Size = "sm" | "md" | "lg";
 
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-150 ease-out-soft disabled:cursor-not-allowed disabled:opacity-45";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-150 ease-out-soft disabled:cursor-not-allowed disabled:opacity-45";
 
 const VARIANTS: Record<Variant, string> = {
   /* The one emerald action per screen. Gradient sampled from the logo's own stops. */
@@ -20,6 +20,8 @@ const VARIANTS: Record<Variant, string> = {
    */
   secondary: "border border-line-strong text-text hover:bg-surface-raised",
   ghost: "text-muted hover:text-text",
+  "accent-subtle":
+    "border border-accent/40 bg-accent/[0.10] text-accent hover:border-accent/60 hover:bg-accent/[0.16]",
 };
 
 const SIZES: Record<Size, string> = {

@@ -1,15 +1,16 @@
+import Link from "next/link";
 import { Plus, Wallet } from "lucide-react";
 
+import { AccountFilters } from "@/components/app/AccountFilters";
 import { AccountList } from "@/components/app/AccountList";
-import { AccountScopeSelect } from "@/components/app/AccountScopeSelect";
-import { setScopeAction } from "@/app/app/accounts/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
-import { getScopePreference } from "@/lib/firestore/preferences";
-import { isScopeValid, scopeMixesCapitalKinds, resolveScope } from "@/lib/trading/scope";
+import { accountTotalsFor } from "@/lib/firestore/trades";
+import { accountPerformance } from "@/lib/trading/performance";
+import { applyAccountFilters, readAccountFilters } from "@/lib/trading/account-filters";
 import { redirect } from "next/navigation";
 
 export const metadata = { title: "Accounts" };
@@ -24,19 +25,47 @@ export const metadata = { title: "Accounts" };
  * the only thing the repository is given. Every account on this page is by construction
  * the caller's own.
  */
-export default async function AccountsPage() {
+export default async function AccountsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const params = await searchParams;
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Faccounts");
 
-  const [accounts, storedScope] = await Promise.all([
-    listAccounts(user.uid),
-    getScopePreference(user.uid),
-  ]);
+  const accounts = await listAccounts(user.uid);
 
-  // A stored scope naming an account that has since been archived away or deleted
-  // resolves to nothing rather than silently widening to everything.
-  const scope = isScopeValid(storedScope, accounts) ? storedScope : { kind: "all" as const };
-  const inScope = resolveScope(scope, accounts);
+  /*
+   * A balance and a trade count for each account, from the same calculation the
+   * account's own page uses — accountPerformanceTotals, then accountPerformance. There
+   * is no second idea of what an account is worth anywhere in Vertsai.
+   *
+   * Every one of those totals is scoped to its own accountId beneath this uid, so a
+   * trade counts towards exactly one account and never towards another.
+   *
+   * One query per account rather than three: the win rate, the target and the rules
+   * belong to the account's own page, so this does not pay for counts it will not draw.
+   */
+  /*
+   * Checked against this trader's own accounts, so an id from a hand-edited URL that is
+   * not one of theirs narrows to nothing rather than being carried through.
+   */
+  const filters = readAccountFilters(params, accounts);
+  const filtered = applyAccountFilters(accounts, filters);
+
+  /* Only for the accounts actually shown: a narrowed page costs fewer queries, not the same. */
+  const totals = await accountTotalsFor(
+    user.uid,
+    filtered.map((account) => account.id),
+  );
+
+  const performance = new Map(
+    filtered.map((account) => [
+      account.id,
+      accountPerformance(account, totals.get(account.id) ?? { status: "unavailable" }),
+    ]),
+  );
 
   return (
     <div className="mx-auto w-full max-w-4xl">
@@ -78,17 +107,39 @@ export default async function AccountsPage() {
         </div>
       ) : (
         <>
-          <div className="border-line mb-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border px-4 py-3">
-            <AccountScopeSelect scope={scope} accounts={accounts} action={setScopeAction} />
+          {/*
+            * The filter bar is how accounts are browsed now.
+            *
+            * A working-scope control sat above it and answered the same question twice —
+            * two ways to narrow one list, and no way to tell which one had. The scope
+            * itself is untouched: the preference, its action and its reader all remain
+            * for whatever reads it next, and nothing else renders it today.
+            */}
+          <AccountFilters accounts={accounts} value={filters} />
 
-            <p className="text-faint text-small">
-              {scopeMixesCapitalKinds(inScope)
-                ? "Spans more than one kind of money — figures stay separated."
-                : `${inScope.length} account${inScope.length === 1 ? "" : "s"} in scope.`}
-            </p>
-          </div>
+          <p className="text-faint mt-3 mb-8 text-small">
+            {filtered.length === accounts.length
+              ? `${accounts.length} account${accounts.length === 1 ? "" : "s"}.`
+              : `${filtered.length} of ${accounts.length} accounts.`}
+          </p>
 
-          <AccountList accounts={accounts} />
+          {filtered.length === 0 ? (
+            <div className="border-line rounded-2xl border p-8">
+              <EmptyState
+                icon={Wallet}
+                label="Nothing matches"
+                title="No account matches these filters."
+                description="Widen the market or the status, or clear the filters to see every account you have."
+                action={
+                  <Link href="/app/accounts" className="text-accent text-small underline">
+                    Clear the filters
+                  </Link>
+                }
+              />
+            </div>
+          ) : (
+            <AccountList accounts={filtered} performance={performance} />
+          )}
         </>
       )}
     </div>

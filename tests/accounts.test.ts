@@ -22,6 +22,9 @@ import {
   isPropPhase,
   populatedSegments,
   PROP_PHASES,
+  PROP_PHASE_LABELS,
+  PROP_PHASE_SHORT_LABELS,
+  isLivePhase,
   resolveLineageId,
   CAPITAL_KINDS,
   PROP_STARTING_PHASES,
@@ -934,5 +937,38 @@ describe("scope", () => {
     assert.deepEqual(grouped.cash.map((a) => a.id), ["cash-1"]);
     assert.deepEqual(grouped.funded.map((a) => a.id), ["funded-1"]);
     assert.deepEqual(grouped.evaluation.map((a) => a.id), ["eval-1"]);
+  });
+});
+
+/*
+ * The short phase label, for a list already grouped by the kind of account.
+ */
+describe("naming a phase where the kind is already known", () => {
+  it("drops the half the surrounding context already says", () => {
+    assert.equal(PROP_PHASE_SHORT_LABELS.evaluation_active, "Active");
+    assert.equal(PROP_PHASE_SHORT_LABELS.evaluation_passed, "Passed");
+    assert.equal(PROP_PHASE_SHORT_LABELS.evaluation_failed, "Failed");
+    assert.equal(PROP_PHASE_SHORT_LABELS.funded_active, "Active");
+    assert.equal(PROP_PHASE_SHORT_LABELS.funded_closed, "Closed");
+  });
+
+  it("covers every phase, and leaves the full label alone", () => {
+    for (const phase of PROP_PHASES) {
+      assert.ok(PROP_PHASE_SHORT_LABELS[phase], phase);
+      assert.ok(
+        PROP_PHASE_LABELS[phase].endsWith(PROP_PHASE_SHORT_LABELS[phase]),
+        `${phase}: the short label must be the tail of the long one`,
+      );
+      assert.notEqual(PROP_PHASE_LABELS[phase], PROP_PHASE_SHORT_LABELS[phase]);
+    }
+  });
+
+  /* Only the two a trader is still trading get the live treatment. */
+  it("knows which phases are still live", () => {
+    assert.equal(isLivePhase("evaluation_active"), true);
+    assert.equal(isLivePhase("funded_active"), true);
+    for (const done of ["evaluation_passed", "evaluation_failed", "funded_closed"] as const) {
+      assert.equal(isLivePhase(done), false, done);
+    }
   });
 });

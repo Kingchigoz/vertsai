@@ -581,3 +581,80 @@ describe("when the outcome counts cannot be read", () => {
     assert.match(h.errors[0], /account performance totals unavailable/);
   });
 });
+
+/*
+ * The accounts list wants a balance and a trade count per account and leaves the win
+ * rate to the account's own page — so it must not pay for counts it will not draw, and
+ * it must not grow a second idea of what an account is worth.
+ */
+describe("totals for a list of accounts", () => {
+  it("answers for each account independently", async () => {
+    const h = withTrades(
+      trade("a1", "account-1", 10_000),
+      trade("a2", "account-1", -3_000),
+      trade("b1", "account-2", 250),
+    );
+
+    const totals = await h.trades.accountTotalsFor("owner", ["account-1", "account-2", "account-3"]);
+
+    /** Narrowed rather than asserted past: "unavailable" carries no figures at all. */
+    const figures = (accountId: string) => {
+      const result = totals.get(accountId);
+      assert.ok(result, accountId);
+      assert.equal(result.status, "available", accountId);
+      assert.ok(result.status === "available");
+      return { net: result.netPnlMinor, trades: result.trades };
+    };
+
+    assert.deepEqual(figures("account-1"), { net: 7_000, trades: 2 });
+    assert.deepEqual(figures("account-2"), { net: 250, trades: 1 });
+    // An account with nothing in it is a real answer, not a missing one.
+    assert.deepEqual(figures("account-3"), { net: 0, trades: 0 });
+  });
+
+  it("asks one query per account, not three", async () => {
+    const h = withTrades(
+      trade("a1", "account-1", 10_000),
+      trade("b1", "account-2", 250),
+      trade("c1", "account-3", -80),
+    );
+
+    await h.trades.accountTotalsFor("owner", ["account-1", "account-2", "account-3"]);
+
+    // Three sum-and-count aggregations, and no winner/loser counts at all.
+    assert.equal(h.aggregates.length, 3);
+    assert.equal(
+      h.queries.some((q) => q.filters.some(([field]) => field === "netPnlMinor")),
+      false,
+      "the list must not pay for outcome counts it does not draw",
+    );
+  });
+
+  it("reports outcomes as unavailable, since it did not ask", async () => {
+    const h = withTrades(trade("a1", "account-1", 10_000));
+    const totals = await h.trades.accountTotalsFor("owner", ["account-1"]);
+
+    const one = totals.get("account-1");
+    assert.equal(one?.status, "available", "the figures it did ask for are there");
+    assert.equal(one?.status === "available" && one.outcomes.status, "unavailable");
+  });
+
+  it("scopes every query to its own account, beneath this uid", async () => {
+    const h = withTrades(trade("a1", "account-1", 10_000));
+    h.put("users/stranger/trades/x1", { accountId: "account-1", netPnlMinor: 500_000 });
+
+    await h.trades.accountTotalsFor("owner", ["account-1", "account-2"]);
+
+    for (const issued of h.aggregates) {
+      assert.match(issued.path, /^users\/owner\/trades$/);
+      assert.ok(issued.filters.some(([field, op]) => field === "accountId" && op === "=="));
+    }
+  });
+
+  it("is empty for an empty list", async () => {
+    const h = withTrades(trade("a1", "account-1", 10_000));
+    const totals = await h.trades.accountTotalsFor("owner", []);
+    assert.equal(totals.size, 0);
+    assert.equal(h.aggregates.length, 0, "and costs nothing");
+  });
+});

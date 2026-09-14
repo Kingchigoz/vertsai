@@ -71,6 +71,26 @@ export const PROP_PHASE_LABELS: Record<PropPhase, string> = {
 };
 
 /**
+ * The same phase where the kind of account is already established.
+ *
+ * In a list grouped under "Evaluation", a badge reading "Evaluation — Active" says the
+ * word twice and the useful half quietly. Only where the surrounding context already
+ * names the kind: the full label stays the default everywhere else.
+ */
+export const PROP_PHASE_SHORT_LABELS: Record<PropPhase, string> = {
+  evaluation_active: "Active",
+  evaluation_passed: "Passed",
+  evaluation_failed: "Failed",
+  funded_active: "Active",
+  funded_closed: "Closed",
+};
+
+/** Whether this phase is one the trader is still trading. */
+export function isLivePhase(phase: PropPhase): boolean {
+  return phase === "evaluation_active" || phase === "funded_active";
+}
+
+/**
  * What the money in this account actually is.
  *
  * Three kinds, not two. Funded prop profit is a real economic outcome, but it is not

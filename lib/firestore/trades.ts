@@ -908,8 +908,10 @@ export async function listTradesForSetup(
 export async function accountPerformanceTotals(
   uid: string,
   accountId: string,
+  options: { outcomes?: boolean } = {},
 ): Promise<AccountTotalsResult> {
   if (!accountId) return NO_TRADES;
+  const { outcomes: wantOutcomes = true } = options;
 
   const scoped = tradesCollection(uid).where("accountId", "==", accountId);
 
@@ -955,7 +957,14 @@ export async function accountPerformanceTotals(
   // queries, this keeps a known-empty account distinct from a secondary-query failure.
   if (data.trades === 0) return NO_TRADES;
 
-  const outcomes = await countOutcomes(scoped);
+  /*
+   * Skipped where no win rate is drawn. The accounts list wants a balance and a count
+   * per account, so asking for winners and losers would be two queries per account whose
+   * answers are thrown away. "Unavailable" is the honest result of not having asked — it
+   * claims no reason, and the caller that does ask still tells all-breakeven apart from
+   * a failure through WinRateResult.
+   */
+  const outcomes = wantOutcomes ? await countOutcomes(scoped) : { status: "unavailable" as const };
   const validOutcomes =
     outcomes.status === "available" && outcomes.winning + outcomes.losing > data.trades
       ? { status: "unavailable" as const }
@@ -967,6 +976,31 @@ export async function accountPerformanceTotals(
     netPnlMinor: data.net,
     outcomes: validOutcomes,
   };
+}
+
+/**
+ * The same totals for several accounts at once, without the outcome counts.
+ *
+ * For the accounts list, which shows a balance and a trade count per account and leaves
+ * the win rate to the account's own page. One aggregation query per account rather than
+ * three, each a handful of index entries — so a trader with six accounts adds six cheap
+ * queries to a page that previously made none.
+ *
+ * Issued together rather than in sequence: they are independent, and a list should not
+ * cost six round trips end to end to draw one screen.
+ */
+export async function accountTotalsFor(
+  uid: string,
+  accountIds: readonly string[],
+): Promise<Map<string, AccountTotalsResult>> {
+  const totals = await Promise.all(
+    accountIds.map(
+      async (accountId) =>
+        [accountId, await accountPerformanceTotals(uid, accountId, { outcomes: false })] as const,
+    ),
+  );
+
+  return new Map(totals);
 }
 
 /**

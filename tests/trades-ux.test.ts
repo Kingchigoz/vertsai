@@ -239,7 +239,7 @@ describe("Add Trade save completion", () => {
   it("autosaves edits and resumes the active browser-session draft", () => {
     assert.equal(form.includes("saveTradeSubmissionDraft(createRequestId, currentDraft)"), true);
     assert.equal(form.includes("readActiveTradeSubmissionRequestId()"), true);
-    assert.equal(form.includes('onChange={() => setDirty(true)}'), true);
+    assert.match(form, /onChange=\{\(event\) => \{[\s\S]*setDirty\(true\)/);
     assert.equal(form.includes('if (dirty && mode === "create" && createRequestId)'), true);
   });
 
@@ -279,6 +279,64 @@ describe("Add Trade save completion", () => {
     }
     assert.equal(form.includes('aria-describedby={describedBy}'), true);
     assert.equal(form.includes('aria-invalid={ariaInvalid ??'), true);
+  });
+});
+
+describe("Trade field-validation presentation", () => {
+  const form = read("components/app/TradeForm.tsx");
+  const actions = read("app/app/trades/actions.ts");
+  const addPage = read("app/app/trades/new/page.tsx");
+  const editPage = read("app/app/trades/[tradeId]/edit/page.tsx");
+
+  it("uses the same server error map and form for Add and Edit", () => {
+    assert.equal(
+      actions.match(/if \(!result\.ok\) return \{ errors: result\.errors, message: result\.message \};/g)?.length,
+      2,
+    );
+    for (const page of [addPage, editPage]) assert.match(page, /<TradeForm/);
+    assert.match(addPage, /action=\{createTradeAction\}/);
+    assert.match(editPage, /action=\{updateWithId\}/);
+  });
+
+  it("submits missing values to the shared validation path and preserves controlled values", () => {
+    assert.match(form, /<form[\s\S]*noValidate/);
+    assert.equal(form.includes("defaultValue="), false);
+    assert.match(form, /const \[simple, setSimple\] = useState/);
+    assert.match(form, /const \[fills, setFills\] = useState/);
+  });
+
+  it("maps each dynamic fill error to the exact row control and inline message", () => {
+    assert.match(form, /function fillErrorKey\(index: number, field: FillErrorField\)/);
+    assert.match(form, /return `fills\.\$\{index\}\.\$\{field\}`/);
+    assert.match(form, /data-error-key=\{fillErrorKey\(index, "quantity"\)\}/);
+    assert.match(form, /aria-invalid=\{invalid\("quantity"\) \? true : undefined\}/);
+    assert.match(form, /aria-describedby=\{describedBy\("quantity"\)\}/);
+    assert.match(form, /id=\{fillErrorId\(index, item\.field\)\}/);
+    assert.match(form, /Execution \{index \+ 1\}:/);
+    assert.match(form, /\{item\.label\}: \{item\.message\}/);
+  });
+
+  it("uses an unambiguous error border instead of competing plain border colours", () => {
+    const control = /const FILL_CONTROL =([\s\S]*?)const FILL_INPUT/.exec(form)?.[1] ?? "";
+    assert.equal(control.includes("border-line"), false);
+    assert.match(form, /const FILL_INVALID_BORDER = "border-error hover:border-error focus:border-error"/);
+    assert.match(form, /invalid\(field\) \? FILL_INVALID_BORDER : FILL_VALID_BORDER/);
+    assert.match(
+      form,
+      /invalid\("side"\)[\s\S]*?"border-error peer-hover:border-error peer-focus-visible:border-error"/,
+    );
+  });
+
+  it("focuses the first invalid control and clears only stale errors as values change", () => {
+    assert.match(form, /querySelector<HTMLElement>\([\s\S]*aria-invalid/);
+    assert.match(form, /invalid\.focus\(\{ preventScroll: true \}\)/);
+    assert.match(
+      form,
+      /invalid\.scrollIntoView\(\{ behavior: "smooth", block: "center", inline: "center" \}\)/,
+    );
+    assert.match(form, /control\.dataset\.errorKey \?\? control\.name/);
+    assert.match(form, /if \(key\) dismissError\(key\)/);
+    assert.match(form, /state\.message === "Check the highlighted fields\." && !hasFieldErrors/);
   });
 });
 

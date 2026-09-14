@@ -144,6 +144,29 @@ describe("simple entry", () => {
     assert.equal(trade.quantity, "1000");
     assert.equal(trade.avgEntry, "118.2");
   });
+
+  it("returns a specific field error for every missing required value", () => {
+    const cases: Array<{
+      field: "quantity" | "entryPrice" | "entryDate" | "entryTime" | "exitPrice" | "exitTime";
+      message: string;
+    }> = [
+      { field: "quantity", message: "Size is required." },
+      { field: "entryPrice", message: "Entry price is required." },
+      { field: "entryDate", message: "Entry date is required." },
+      { field: "entryTime", message: "Entry time is required." },
+      { field: "exitPrice", message: "Exit price is required." },
+      { field: "exitTime", message: "Exit time is required." },
+    ];
+
+    for (const { field, message } of cases) {
+      const result = buildTradeEntry(form({ [field]: "" }), account());
+      assert.equal(result.ok, false, field);
+      assert.ok(!result.ok);
+      assert.equal(result.message, "Check the highlighted fields.", field);
+      assert.equal(result.errors[field], message, field);
+      if (field === "entryDate") assert.equal(result.errors.exitDate, undefined);
+    }
+  });
 });
 
 describe("what a trader may not record", () => {
@@ -153,10 +176,10 @@ describe("what a trader may not record", () => {
     assert.ok(!result.ok && result.errors.mode);
   });
 
-  it("refuses an invalid direction instead of treating it as long", () => {
-    const result = buildTradeEntry(form({ direction: "unknown" }), account());
+  it("still requires an explicit long or short direction in Simple mode", () => {
+    const result = buildTradeEntry(form({ direction: "" }), account());
     assert.equal(result.ok, false);
-    assert.ok(!result.ok && result.errors.direction);
+    assert.equal(!result.ok && result.errors.direction, "Choose long or short.");
   });
 
   it("refuses invalid select values instead of applying an instrument default", () => {
@@ -242,6 +265,26 @@ describe("what a trader may not record", () => {
     assert.ok(!result.ok && result.errors["instrument.root"]);
   });
 
+  it("maps deeper instrument validation back to the rendered field", () => {
+    const result = buildTradeEntry(
+      form({
+        market: "futures",
+        symbol: "ESZ6",
+        instrument: {
+          root: "ES",
+          contractMonth: "2026-12",
+          tickSize: "0",
+          tickValue: "12.50",
+        },
+      }),
+      account(),
+    );
+    assert.equal(result.ok, false);
+    assert.ok(!result.ok);
+    assert.equal(result.message, "Check the highlighted fields.");
+    assert.equal(result.errors["instrument.tickSize"], "Tick size must be greater than zero.");
+  });
+
   it("refuses an instrument whose P&L would settle in another currency", () => {
     const result = buildTradeEntry(
       form({
@@ -313,6 +356,115 @@ describe("fills", () => {
     assert.equal(trade.netPnlMinor, 140_000 - 800);
   });
 
+  it("derives a Sell then Buy sequence as short without a manual direction", () => {
+    const trade = derived(
+      scaled({
+        direction: "",
+        fills: [
+          { side: "sell", quantity: "1000", price: "2.50", date: "2026-07-15", time: "09:35", fee: "" },
+          { side: "buy", quantity: "1000", price: "2.20", date: "2026-07-15", time: "11:02", fee: "" },
+        ],
+      }),
+    );
+    assert.equal(trade.direction, "short");
+    assert.equal(trade.grossPnlMinor, 30_000);
+  });
+
+  it("derives a Buy then Sell sequence as long without a manual direction", () => {
+    const trade = derived(
+      scaled({
+        direction: "",
+        fills: [
+          { side: "buy", quantity: "1000", price: "2.20", date: "2026-07-15", time: "09:35", fee: "" },
+          { side: "sell", quantity: "1000", price: "2.50", date: "2026-07-15", time: "11:02", fee: "" },
+        ],
+      }),
+    );
+    assert.equal(trade.direction, "long");
+    assert.equal(trade.grossPnlMinor, 30_000);
+  });
+
+  it("derives a scaled-in short from its opening sells", () => {
+    const trade = derived(
+      scaled({
+        direction: "",
+        fills: [
+          { side: "sell", quantity: "500", price: "2.50", date: "2026-07-15", time: "09:35", fee: "" },
+          { side: "sell", quantity: "500", price: "2.40", date: "2026-07-15", time: "09:40", fee: "" },
+          { side: "buy", quantity: "1000", price: "2.20", date: "2026-07-15", time: "11:02", fee: "" },
+        ],
+      }),
+    );
+    assert.equal(trade.direction, "short");
+    assert.equal(trade.avgEntry, "2.4500000000");
+  });
+
+  it("derives a scaled-in long from its opening buys", () => {
+    const trade = derived(
+      scaled({
+        direction: "",
+        fills: [
+          { side: "buy", quantity: "500", price: "2.20", date: "2026-07-15", time: "09:35", fee: "" },
+          { side: "buy", quantity: "500", price: "2.30", date: "2026-07-15", time: "09:40", fee: "" },
+          { side: "sell", quantity: "1000", price: "2.50", date: "2026-07-15", time: "11:02", fee: "" },
+        ],
+      }),
+    );
+    assert.equal(trade.direction, "long");
+    assert.equal(trade.avgEntry, "2.2500000000");
+  });
+
+  it("never asks Every Fill for a hidden long or short value", () => {
+    const result = buildTradeEntry(scaled({ direction: "" }), account());
+    assert.equal(result.ok, true, result.ok ? "" : result.message);
+    assert.ok(result.ok);
+    assert.equal(result.input.executions[0].side, "buy");
+
+    const invalidFill = buildTradeEntry(
+      scaled({
+        direction: "",
+        fills: [
+          { side: "sell", quantity: "1000", price: "", date: "2026-07-15", time: "09:35", fee: "" },
+          { side: "buy", quantity: "1000", price: "2.20", date: "2026-07-15", time: "11:02", fee: "" },
+        ],
+      }),
+      account(),
+    );
+    assert.equal(invalidFill.ok, false);
+    assert.ok(!invalidFill.ok);
+    assert.equal(invalidFill.errors.direction, undefined);
+    assert.equal(invalidFill.errors["fills.0.price"], "Price is required.");
+    assert.doesNotMatch(invalidFill.message, /long or short/i);
+  });
+
+  it("reopens an existing detailed trade without needing its direction field", () => {
+    const existing = derived(scaled());
+    const edit = tradeToEntryInput(existing, account().timezone, account().currency);
+    assert.equal(edit.mode, "fills");
+
+    const result = buildTradeEntry({ ...edit, direction: "" }, account());
+    assert.equal(result.ok, true, result.ok ? "" : result.message);
+    assert.ok(result.ok);
+    const rebuilt = buildTrade(result.input, account());
+    assert.ok(rebuilt.ok);
+    assert.equal(rebuilt.trade.direction, "long");
+  });
+
+  it("recomputes direction after fills change instead of retaining stale form state", () => {
+    const trade = derived(
+      scaled({
+        /* This is deliberately the opposite of the executions and must be ignored. */
+        direction: "long",
+        fills: [
+          { side: "sell", quantity: "500", price: "2.50", date: "2026-07-15", time: "09:35", fee: "" },
+          { side: "sell", quantity: "500", price: "2.40", date: "2026-07-15", time: "09:40", fee: "" },
+          { side: "buy", quantity: "1000", price: "2.20", date: "2026-07-15", time: "11:02", fee: "" },
+        ],
+      }),
+    );
+    assert.equal(trade.direction, "short");
+  });
+
   it("orders fills by when they happened, not by row order", () => {
     const trade = derived(
       scaled({
@@ -382,6 +534,55 @@ describe("fills", () => {
     );
     assert.equal(result.ok, false);
     assert.ok(!result.ok && result.errors["fills.1.quantity"]);
+  });
+
+  it("maps each missing value to its exact execution and field", () => {
+    const complete = {
+      side: "sell",
+      quantity: "100",
+      price: "105.00",
+      date: "2026-07-15",
+      time: "11:02",
+      fee: "",
+    };
+    const cases = [
+      ["quantity", "Size is required."],
+      ["price", "Price is required."],
+      ["date", "Date is required."],
+      ["time", "Time is required."],
+    ] as const;
+
+    for (const [field, message] of cases) {
+      const result = buildTradeEntry(
+        scaled({
+          fills: [
+            { side: "buy", quantity: "100", price: "100.00", date: "2026-07-15", time: "09:35", fee: "" },
+            { ...complete, [field]: "" },
+          ],
+        }),
+        account(),
+      );
+      assert.equal(result.ok, false, field);
+      assert.ok(!result.ok);
+      assert.equal(result.errors[`fills.1.${field}`], message, field);
+      assert.equal(result.errors[`fills.0.${field}`], undefined, field);
+      assert.deepEqual(Object.keys(result.errors), [`fills.1.${field}`], field);
+    }
+  });
+
+  it("identifies all required controls on the initial blank fill", () => {
+    const result = buildTradeEntry(
+      scaled({ fills: [{ side: "buy", quantity: "", price: "", date: "", time: "", fee: "" }] }),
+      account(),
+    );
+    assert.equal(result.ok, false);
+    assert.ok(!result.ok);
+    assert.deepEqual(result.errors, {
+      "fills.0.quantity": "Size is required.",
+      "fills.0.price": "Price is required.",
+      "fills.0.date": "Date is required.",
+      "fills.0.time": "Time is required.",
+    });
   });
 
   it("refuses an invalid fill side instead of coercing it to buy", () => {

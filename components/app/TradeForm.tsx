@@ -44,6 +44,7 @@ import {
   INSTRUMENT_FIELDS,
   initialInstrumentFields,
   type FillInput,
+  type TradeEntryErrors,
   type TradeEntryInput,
   type TradeFormState,
 } from "@/lib/trading/trade-entry";
@@ -115,7 +116,9 @@ function Select({
       aria-invalid={ariaInvalid ?? (invalid ? true : undefined)}
       className={cn(
         "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150",
-        invalid ? "border-accent/60" : "border-line",
+        invalid
+          ? "border-error hover:border-error focus:border-error"
+          : "border-line",
         className,
       )}
     >
@@ -289,6 +292,7 @@ function TradeFormBody({
   createRequestId,
 }: TradeFormProps) {
   const router = useRouter();
+  const formRef = useRef<HTMLFormElement>(null);
   const messageRef = useRef<HTMLParagraphElement>(null);
   const [state, formAction, pending] = useActionState(action, EMPTY_TRADE_FORM_STATE);
 
@@ -316,11 +320,32 @@ function TradeFormBody({
   const [notes, setNotes] = useState(initial.notes);
   const [dirty, setDirty] = useState(false);
 
-  useEffect(() => {
-    if (!state.message) return;
-    messageRef.current?.focus({ preventScroll: true });
-    messageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
-  }, [state.message]);
+  /*
+   * A Server Action result describes the submitted values. Once one of those values is
+   * edited, its old error no longer describes what is on screen. Keep that distinction
+   * locally instead of mutating the action state: a later response is a new errors
+   * object and therefore starts with every error visible again.
+   */
+  const [dismissedErrors, setDismissedErrors] = useState<{
+    source: TradeEntryErrors;
+    keys: string[];
+  }>({ source: state.errors, keys: [] });
+
+  const isDismissed = (key: string) =>
+    dismissedErrors.source === state.errors && dismissedErrors.keys.includes(key);
+
+  const dismissErrors = (matches: (key: string) => boolean) => {
+    setDismissedErrors((current) => {
+      const keys = current.source === state.errors ? current.keys : [];
+      const next = Array.from(
+        new Set([...keys, ...Object.keys(state.errors).filter(matches)]),
+      );
+      if (current.source === state.errors && next.length === keys.length) return current;
+      return { source: state.errors, keys: next };
+    });
+  };
+
+  const dismissError = (key: string) => dismissErrors((candidate) => candidate === key);
 
   const account = useMemo(
     () => accounts.find((candidate) => candidate.id === accountId) ?? null,
@@ -366,6 +391,8 @@ function TradeFormBody({
   const updateFills = (update: (current: FillInput[]) => FillInput[]) => {
     setFills(update);
     setDirty(true);
+    /* Row indexes are financial error addresses. After add/remove, none may be reused. */
+    dismissErrors((key) => key === "fills" || key.startsWith("fills."));
   };
 
   const movingCapitalKind =
@@ -375,7 +402,66 @@ function TradeFormBody({
     account.id !== existingAccountId &&
     account.capitalKind !== existingCapitalKind;
 
-  const error = (key: string) => state.errors[key];
+  const error = (key: string) => (isDismissed(key) ? undefined : state.errors[key]);
+
+  const simpleErrorKeys = new Set([
+    "direction",
+    "entryDate",
+    "entryTime",
+    "entryPrice",
+    "quantity",
+    "exitDate",
+    "exitTime",
+    "exitPrice",
+  ]);
+  const commonErrorKeys = new Set(["accountId", "market", "symbol", "setupId", "fees"]);
+  const errorIsRendered = (key: string) => {
+    if (isDismissed(key)) return false;
+    if (key === "mode") return true;
+    if (key === "fills" || key.startsWith("fills.")) {
+      if (entryMode !== "fills") return false;
+      /* A root list message is identified inline, but it is not a highlighted field. */
+      if (key === "fills") return false;
+      const row = Number(key.split(".")[1]);
+      return Number.isSafeInteger(row) && row >= 0 && row < fills.length;
+    }
+    if (simpleErrorKeys.has(key)) {
+      if (entryMode !== "simple") return false;
+      return stillOpen ? !key.startsWith("exit") : true;
+    }
+    if (key.startsWith("instrument.")) {
+      return (
+        isMarket(market) &&
+        INSTRUMENT_FIELDS[market].some((field) => `instrument.${field.name}` === key)
+      );
+    }
+    return commonErrorKeys.has(key);
+  };
+  const hasFieldErrors = Object.entries(state.errors).some(
+    ([key, message]) => !!message && errorIsRendered(key),
+  );
+  const firstUndismissedError = Object.entries(state.errors).find(
+    ([key, message]) => !!message && !isDismissed(key),
+  )?.[1];
+  const visibleMessage =
+    state.message === "Check the highlighted fields." && !hasFieldErrors
+      ? (firstUndismissedError ?? null)
+      : state.message;
+
+  /* A save failure belongs at its field; a non-field failure belongs at the banner. */
+  useEffect(() => {
+    if (!state.message) return;
+    const invalid = formRef.current?.querySelector<HTMLElement>(
+      '[aria-invalid="true"]:not([type="hidden"]), [data-validation-invalid="true"]',
+    );
+    if (invalid) {
+      invalid.focus({ preventScroll: true });
+      invalid.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" });
+      return;
+    }
+    messageRef.current?.focus({ preventScroll: true });
+    messageRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [state.errors, state.message]);
 
   /*
    * Only active setups compatible with this trade are offered for a new association.
@@ -490,10 +576,20 @@ function TradeFormBody({
 
   return (
     <form
+      ref={formRef}
       action={formAction}
       onSubmit={preserveCreateAttempt}
-      onChange={() => setDirty(true)}
+      onChange={(event) => {
+        setDirty(true);
+        const control = event.target as unknown as
+          | HTMLInputElement
+          | HTMLSelectElement
+          | HTMLTextAreaElement;
+        const key = control.dataset.errorKey ?? control.name;
+        if (key) dismissError(key);
+      }}
       aria-busy={pending}
+      noValidate
       className="max-w-3xl"
     >
       <input type="hidden" name="mode" value={entryMode} />
@@ -504,7 +600,7 @@ function TradeFormBody({
         <input type="hidden" name="revision" value={revision} />
       ) : null}
 
-      {state.message ? (
+      {visibleMessage ? (
         <p
           ref={messageRef}
           role="alert"
@@ -516,7 +612,7 @@ function TradeFormBody({
               : "border-error/50 bg-error/[0.06] text-text",
           )}
         >
-          {state.message}
+          {visibleMessage}
           {state.conflict ? (
             <>
               {" "}
@@ -819,7 +915,14 @@ function TradeFormBody({
           How do you want to enter this trade?
         </p>
 
-        <div role="group" aria-labelledby="entry-mode-question" className="mb-8 grid gap-3 sm:grid-cols-2">
+        <div
+          role="group"
+          aria-labelledby="entry-mode-question"
+          aria-describedby={error("mode") ? "entry-mode-error" : undefined}
+          data-validation-invalid={error("mode") ? true : undefined}
+          tabIndex={error("mode") ? -1 : undefined}
+          className="mb-8 grid gap-3 sm:grid-cols-2"
+        >
           {(["simple", "fills"] as const).map((value) => (
             <button
               key={value}
@@ -827,13 +930,17 @@ function TradeFormBody({
               onClick={() => {
                 setEntryMode(value);
                 setDirty(true);
+                /* Errors from controls that are about to be hidden cannot stay active. */
+                dismissErrors(() => true);
               }}
               aria-pressed={entryMode === value}
               className={cn(
                 "rounded-xl border p-4 text-left transition-colors duration-150",
-                entryMode === value
-                  ? "border-accent/45 bg-accent/[0.06]"
-                  : "border-line hover:border-line-strong",
+                error("mode")
+                  ? "border-error bg-error/[0.04]"
+                  : entryMode === value
+                    ? "border-accent/45 bg-accent/[0.06]"
+                    : "border-line hover:border-line-strong",
               )}
             >
               <span className="text-text block text-body">
@@ -848,6 +955,12 @@ function TradeFormBody({
           ))}
         </div>
 
+        {error("mode") ? (
+          <p id="entry-mode-error" role="alert" className="text-error -mt-5 mb-8 text-small">
+            {error("mode")}
+          </p>
+        ) : null}
+
         {entryMode === "simple" ? (
           <SimpleEntry
             values={simple}
@@ -859,7 +972,11 @@ function TradeFormBody({
             direction={direction}
             setDirection={setDirection}
             stillOpen={stillOpen}
-            setStillOpen={setStillOpen}
+            setStillOpen={(value) => {
+              setStillOpen(value);
+              if (value) dismissErrors((key) => key.startsWith("exit"));
+            }}
+            directionError={error("direction")}
             error={error}
           />
         ) : (
@@ -1007,6 +1124,7 @@ function SimpleEntry({
   setDirection,
   stillOpen,
   setStillOpen,
+  directionError,
   error,
 }: {
   values: Pick<
@@ -1026,19 +1144,28 @@ function SimpleEntry({
   setDirection: (value: string) => void;
   stillOpen: boolean;
   setStillOpen: (value: boolean) => void;
+  directionError?: string;
   error: (key: string) => string | undefined;
 }) {
   return (
     <>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div
+        role="radiogroup"
+        aria-describedby={directionError ? "direction-error" : undefined}
+        data-validation-invalid={directionError ? true : undefined}
+        tabIndex={directionError ? -1 : undefined}
+        className="grid gap-3 sm:grid-cols-2"
+      >
         {(["long", "short"] as const).map((value) => (
           <label
             key={value}
             className={cn(
               "cursor-pointer rounded-xl border px-4 py-3.5 transition-colors duration-150",
-              direction === value
-                ? "border-accent/45 bg-accent/[0.07]"
-                : "border-line bg-surface hover:border-line-strong",
+              directionError
+                ? "border-error bg-error/[0.04]"
+                : direction === value
+                  ? "border-accent/45 bg-accent/[0.07]"
+                  : "border-line bg-surface hover:border-line-strong",
             )}
           >
             <input
@@ -1047,6 +1174,7 @@ function SimpleEntry({
               value={value}
               checked={direction === value}
               onChange={() => setDirection(value)}
+              aria-describedby={directionError ? "direction-error" : undefined}
               className="sr-only"
             />
             <span className="block text-[1.0625rem]">
@@ -1058,6 +1186,12 @@ function SimpleEntry({
           </label>
         ))}
       </div>
+
+      {directionError ? (
+        <p id="direction-error" role="alert" className="text-error mt-2 text-small">
+          {directionError}
+        </p>
+      ) : null}
 
       <div className="mt-6 grid gap-6 sm:grid-cols-3">
         <Field id="entryDate" label="Date in" error={error("entryDate")}>
@@ -1222,10 +1356,11 @@ const FILL_COLUMNS = [
 
 /** Dense enough to scan fifty of them, still a real control at every one. */
 const FILL_CONTROL =
-  "h-8 w-full min-w-0 rounded-lg border text-small bg-surface border-line text-text " +
-  "hover:border-line-strong focus:border-line-strong transition-colors duration-150";
+  "h-8 w-full min-w-0 rounded-lg border text-small bg-surface text-text transition-colors duration-150";
 
 const FILL_INPUT = `${FILL_CONTROL} px-2`;
+const FILL_VALID_BORDER = "border-line hover:border-line-strong focus:border-line-strong";
+const FILL_INVALID_BORDER = "border-error hover:border-error focus:border-error";
 
 /**
  * The action select's invisible interaction layer and visible face.
@@ -1240,8 +1375,18 @@ const FILL_SELECT =
   "peer absolute inset-0 z-10 h-full w-full cursor-pointer opacity-0";
 const FILL_SELECT_FACE =
   `${FILL_CONTROL} pointer-events-none flex items-center pl-2 pr-7 ` +
-  "peer-hover:border-line-strong peer-focus-visible:border-line-strong " +
   "peer-focus-visible:outline-2 peer-focus-visible:outline-accent peer-focus-visible:outline-offset-2";
+
+const FILL_ERROR_FIELDS = ["side", "quantity", "price", "date", "time", "fee"] as const;
+type FillErrorField = (typeof FILL_ERROR_FIELDS)[number];
+
+function fillErrorKey(index: number, field: FillErrorField) {
+  return `fills.${index}.${field}`;
+}
+
+function fillErrorId(index: number, field: FillErrorField) {
+  return `fill-${index}-${field}-error`;
+}
 
 function FillsEntry({
   fills,
@@ -1338,14 +1483,21 @@ function FillsEntry({
               const step = steps[index];
               const [buyAction, sellAction] = executionActions(market, step.before);
               const named = (what: string) => `${what} for execution ${index + 1}`;
-              const invalid = (field: string) => !!error(`fills.${index}.${field}`);
-              const cell = (field: string) =>
-                cn(FILL_INPUT, invalid(field) && "border-accent/60");
+              const fieldError = (field: FillErrorField) => error(fillErrorKey(index, field));
+              const invalid = (field: FillErrorField) => !!fieldError(field);
+              const describedBy = (field: FillErrorField) =>
+                invalid(field) ? fillErrorId(index, field) : undefined;
+              const cell = (field: FillErrorField) =>
+                cn(FILL_INPUT, invalid(field) ? FILL_INVALID_BORDER : FILL_VALID_BORDER);
               const selectedAction = [buyAction, sellAction].find(
                 (action) => action.side === fill.side,
               );
-              const rowErrors = FILL_COLUMNS.map((column) => error(`fills.${index}.${column.key}`))
-                .filter((message): message is string => !!message);
+              const rowErrors = FILL_ERROR_FIELDS.flatMap((field) => {
+                const message = fieldError(field);
+                if (!message) return [];
+                const column = FILL_COLUMNS.find((candidate) => candidate.key === field);
+                return [{ field, label: column ? heading(column) : field, message }];
+              });
 
               return (
                 <Fragment key={index}>
@@ -1369,8 +1521,10 @@ function FillsEntry({
                         <select
                           id={`fill-side-${index}`}
                           name="fill.side"
+                          data-error-key={fillErrorKey(index, "side")}
                           aria-label={named("Action")}
                           aria-invalid={invalid("side") ? true : undefined}
+                          aria-describedby={describedBy("side")}
                           value={fill.side}
                           onChange={(event) => setFill(index, { side: event.target.value })}
                           className={FILL_SELECT}
@@ -1385,7 +1539,9 @@ function FillsEntry({
                           aria-hidden="true"
                           className={cn(
                             FILL_SELECT_FACE,
-                            invalid("side") && "border-accent/60",
+                            invalid("side")
+                              ? "border-error peer-hover:border-error peer-focus-visible:border-error"
+                              : "border-line peer-hover:border-line-strong peer-focus-visible:border-line-strong",
                           )}
                         >
                           <span>{selectedAction?.code ?? selectedAction?.label ?? ""}</span>
@@ -1401,12 +1557,14 @@ function FillsEntry({
                       <input
                         id={`fill-quantity-${index}`}
                         name="fill.quantity"
+                        data-error-key={fillErrorKey(index, "quantity")}
                         aria-label={named(sizeLabel)}
                         inputMode="decimal"
                         value={fill.quantity}
                         onChange={(event) => setFill(index, { quantity: event.target.value })}
                         autoComplete="off"
                         aria-invalid={invalid("quantity") ? true : undefined}
+                        aria-describedby={describedBy("quantity")}
                         className={cell("quantity")}
                       />
                     </td>
@@ -1415,12 +1573,14 @@ function FillsEntry({
                       <input
                         id={`fill-price-${index}`}
                         name="fill.price"
+                        data-error-key={fillErrorKey(index, "price")}
                         aria-label={named("Price")}
                         inputMode="decimal"
                         value={fill.price}
                         onChange={(event) => setFill(index, { price: event.target.value })}
                         autoComplete="off"
                         aria-invalid={invalid("price") ? true : undefined}
+                        aria-describedby={describedBy("price")}
                         className={cell("price")}
                       />
                     </td>
@@ -1429,11 +1589,13 @@ function FillsEntry({
                       <input
                         id={`fill-date-${index}`}
                         name="fill.date"
+                        data-error-key={fillErrorKey(index, "date")}
                         aria-label={named("Date")}
                         type="date"
                         value={fill.date}
                         onChange={(event) => setFill(index, { date: event.target.value })}
                         aria-invalid={invalid("date") ? true : undefined}
+                        aria-describedby={describedBy("date")}
                         className={cell("date")}
                       />
                     </td>
@@ -1442,11 +1604,13 @@ function FillsEntry({
                       <input
                         id={`fill-time-${index}`}
                         name="fill.time"
+                        data-error-key={fillErrorKey(index, "time")}
                         aria-label={named("Time")}
                         type="time"
                         value={fill.time}
                         onChange={(event) => setFill(index, { time: event.target.value })}
                         aria-invalid={invalid("time") ? true : undefined}
+                        aria-describedby={describedBy("time")}
                         className={cell("time")}
                       />
                     </td>
@@ -1455,6 +1619,7 @@ function FillsEntry({
                       <input
                         id={`fill-fee-${index}`}
                         name="fill.fee"
+                        data-error-key={fillErrorKey(index, "fee")}
                         aria-label={named("Fee")}
                         inputMode="decimal"
                         value={fill.fee}
@@ -1462,6 +1627,7 @@ function FillsEntry({
                         placeholder="0"
                         autoComplete="off"
                         aria-invalid={invalid("fee") ? true : undefined}
+                        aria-describedby={describedBy("fee")}
                         className={cell("fee")}
                       />
                     </td>
@@ -1488,14 +1654,20 @@ function FillsEntry({
                   </tr>
 
                   {/*
-                   * One line for the whole row. A ledger has no room for eight separate
-                   * error slots, and the fields themselves are already marked.
+                   * One line for the whole row keeps the ledger compact, while each
+                   * message names its column and is linked to that exact control.
                    */}
                   {rowErrors.length > 0 ? (
                     <tr>
                       <td colSpan={FILL_COLUMNS.length} className="px-2 pb-1.5">
                         <p role="alert" className="text-error text-small">
-                          {rowErrors.join(" ")}
+                          <span className="font-medium">Execution {index + 1}:</span>{" "}
+                          {rowErrors.map((item, errorIndex) => (
+                            <span key={item.field} id={fillErrorId(index, item.field)}>
+                              {errorIndex > 0 ? " " : ""}
+                              {item.label}: {item.message}
+                            </span>
+                          ))}
                         </p>
                       </td>
                     </tr>

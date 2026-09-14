@@ -381,7 +381,18 @@ export function buildTradeEntry(
     errors.mode = "Choose an entry mode.";
   }
 
-  if (raw.direction !== "long" && raw.direction !== "short") {
+  /*
+   * Simple entry needs the trader to say which side opened the position because it
+   * supplies one size and two prices rather than explicit sides. Every Fill already
+   * supplies those sides; validating the absent radio value there would make a valid
+   * Sell → Buy short impossible to save. Direction remains absent from TradeInput and
+   * is derived by buildTrade from the ordered executions below.
+   */
+  if (
+    raw.mode === "simple" &&
+    raw.direction !== "long" &&
+    raw.direction !== "short"
+  ) {
     errors.direction = "Choose long or short.";
   }
 
@@ -455,6 +466,23 @@ export function buildTradeEntry(
   const built = buildTrade(input, account, now);
   if (!built.ok) {
     const message = describeTradeFailure(built);
+    if (built.reason === "invalid-instrument") {
+      return {
+        ok: false,
+        errors: Object.fromEntries(
+          built.issues.map((issue) => {
+            const label = INSTRUMENT_FIELDS[market].find(
+              (field) => field.name === issue.field,
+            )?.label;
+            return [
+              `instrument.${issue.field}`,
+              label ? issue.message.replace(issue.field, label) : issue.message,
+            ];
+          }),
+        ),
+        message: "Check the highlighted fields.",
+      };
+    }
     const field =
       built.reason === "invalid-symbol"
         ? "symbol"
@@ -483,19 +511,29 @@ function readSimple(
 
   const quantity = canonicalQuantity(raw.quantity, market);
   if (quantity === null) {
-    errors.quantity = `A positive size in ${MARKET_SPECS[market].quantityUnit}, to at most ${MARKET_SPECS[market].quantityScale} decimal places.`;
+    errors.quantity = raw.quantity.trim() === ""
+      ? "Size is required."
+      : `Enter a positive size in ${MARKET_SPECS[market].quantityUnit}, to at most ${MARKET_SPECS[market].quantityScale} decimal places.`;
   }
 
   const entryPrice = canonicalPrice(raw.entryPrice, market);
   if (entryPrice === null) {
-    errors.entryPrice = `A price to at most ${MARKET_SPECS[market].priceScale} decimal places.`;
+    errors.entryPrice = raw.entryPrice.trim() === ""
+      ? "Entry price is required."
+      : `Enter a price to at most ${MARKET_SPECS[market].priceScale} decimal places.`;
   }
 
+  const missingEntryDate = raw.entryDate.trim() === "";
+  const missingEntryTime = raw.entryTime.trim() === "";
   const entry = resolveLocalInstant(raw.entryDate, raw.entryTime, account.timezone);
   if (entry === null) {
     // Pointed at whichever box is actually wrong, not at the pair.
-    if (!isCalendarDate(raw.entryDate)) errors.entryDate = "Enter the date you got in.";
-    if (!isClockTime(raw.entryTime)) errors.entryTime = "Enter the time you got in.";
+    if (!isCalendarDate(raw.entryDate)) {
+      errors.entryDate = missingEntryDate ? "Entry date is required." : "Enter a valid entry date.";
+    }
+    if (!isClockTime(raw.entryTime)) {
+      errors.entryTime = missingEntryTime ? "Entry time is required." : "Enter a valid entry time.";
+    }
   }
   const entryNotice = describeDayNotice(entry, "The entry time");
   if (entryNotice) notices.push(entryNotice);
@@ -518,15 +556,23 @@ function readSimple(
 
   const exitPrice = canonicalPrice(raw.exitPrice, market);
   if (exitPrice === null) {
-    errors.exitPrice = `A price to at most ${MARKET_SPECS[market].priceScale} decimal places.`;
+    errors.exitPrice = raw.exitPrice.trim() === ""
+      ? "Exit price is required."
+      : `Enter a price to at most ${MARKET_SPECS[market].priceScale} decimal places.`;
   }
 
   // An exit on the same day is the common case, so the date is optional and inherited.
   const exitDate = raw.exitDate.trim() === "" ? raw.entryDate : raw.exitDate;
+  const missingExitTime = raw.exitTime.trim() === "";
   const exit = resolveLocalInstant(exitDate, raw.exitTime, account.timezone);
   if (exit === null) {
-    if (!isCalendarDate(exitDate)) errors.exitDate = "Enter the date you got out.";
-    if (!isClockTime(raw.exitTime)) errors.exitTime = "Enter the time you got out.";
+    /* A blank exit date inherits the entry date, so it is not a second invalid field. */
+    if (raw.exitDate.trim() !== "" && !isCalendarDate(raw.exitDate)) {
+      errors.exitDate = "Enter a valid exit date.";
+    }
+    if (!isClockTime(raw.exitTime)) {
+      errors.exitTime = missingExitTime ? "Exit time is required." : "Enter a valid exit time.";
+    }
   }
   const exitNotice = describeDayNotice(exit, "The exit time");
   if (exitNotice) notices.push(exitNotice);
@@ -580,7 +626,14 @@ function readFills(
     );
 
   if (rows.length === 0) {
-    errors["fills"] = "Add at least one fill.";
+    if (raw.fills.length === 0) {
+      errors["fills"] = "Add at least one fill.";
+    } else {
+      errors["fills.0.quantity"] = "Size is required.";
+      errors["fills.0.price"] = "Price is required.";
+      errors["fills.0.date"] = "Date is required.";
+      errors["fills.0.time"] = "Time is required.";
+    }
     return null;
   }
 
@@ -616,15 +669,27 @@ function readFills(
 
     const quantity = canonicalQuantity(fill.quantity, market);
     if (quantity === null) {
-      errors[`${at}.quantity`] = "Positive size, within this market's precision.";
+      errors[`${at}.quantity`] = fill.quantity.trim() === ""
+        ? "Size is required."
+        : "Enter a positive size within this market's precision.";
     }
 
     const price = canonicalPrice(fill.price, market);
-    if (price === null) errors[`${at}.price`] = "Price within this market's precision.";
+    if (price === null) {
+      errors[`${at}.price`] = fill.price.trim() === ""
+        ? "Price is required."
+        : "Enter a price within this market's precision.";
+    }
 
+    const missingDate = fill.date.trim() === "";
+    const missingTime = fill.time.trim() === "";
     if (when === null) {
-      if (!isCalendarDate(fill.date)) errors[`${at}.date`] = "A date is required.";
-      if (!isClockTime(fill.time)) errors[`${at}.time`] = "A time is required.";
+      if (!isCalendarDate(fill.date)) {
+        errors[`${at}.date`] = missingDate ? "Date is required." : "Enter a valid date.";
+      }
+      if (!isClockTime(fill.time)) {
+        errors[`${at}.time`] = missingTime ? "Time is required." : "Enter a valid time.";
+      }
     }
     const notice = describeDayNotice(when, `Fill ${row + 1}'s time`);
     if (notice) notices.push(notice);

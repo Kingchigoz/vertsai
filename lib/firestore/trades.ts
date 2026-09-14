@@ -13,6 +13,7 @@ import {
   touchSetupForTrade,
 } from "@/lib/firestore/setups";
 import { setupSuitsTrade, type Setup, type SetupRevision } from "@/lib/trading/playbook";
+import { deleteReviewInTransaction } from "@/lib/firestore/reviews";
 import { isCurrency } from "@/lib/trading/money";
 import { MARKET_SPECS, MARKETS, isMarket, type Market } from "@/lib/trading/markets";
 import { compareDecimal, parseDecimal } from "@/lib/trading/decimal";
@@ -813,6 +814,14 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
     const existing = toTrade(doc.id, doc.data() ?? {});
     await validateAgainstOwnedAccount(uid, existing, undefined, transaction);
     transaction.delete(ref);
+    /*
+     * The review goes with the trade, in the same commit.
+     *
+     * Here rather than in the action layer so every caller gets it: the detail page's
+     * delete and the list's bulk delete both arrive through this function, and a review
+     * whose trade is gone is an orphan no screen would ever show again.
+     */
+    deleteReviewInTransaction(transaction, uid, tradeId);
     touchTradeAccount(transaction, uid, existing.accountId);
   });
 }

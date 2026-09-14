@@ -17,6 +17,8 @@ import { DeleteTradeForm } from "@/components/app/DeleteTradeForm";
 import { TradeDraftCompletion } from "@/components/app/TradeDraftCompletion";
 import { TradeScreenshots } from "@/components/app/TradeScreenshots";
 import { TradeNoteCard } from "@/components/app/TradeNoteCard";
+import { TradeReview } from "@/components/app/TradeReview";
+import { TradeReviewCta } from "@/components/app/TradeReviewCta";
 import {
   abandonScreenshotAction,
   deleteScreenshotAction,
@@ -24,6 +26,7 @@ import {
   finalizeScreenshotAction,
   reserveScreenshotAction,
   signScreenshotOriginalAction,
+  saveTradeReviewAction,
   updateTradeNoteAction,
 } from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
@@ -32,6 +35,7 @@ import { getSessionUser } from "@/lib/auth/session";
 import { getAccount } from "@/lib/firestore/accounts";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
 import { getSetup, getSetupRevision } from "@/lib/firestore/setups";
+import { getReview } from "@/lib/firestore/reviews";
 import { describeSetup } from "@/lib/trading/playbook";
 import { listScreenshots, signPreviews } from "@/lib/firestore/screenshots";
 import { accountDisplayName } from "@/lib/trading/accounts";
@@ -178,6 +182,14 @@ export default async function TradeDetailPage({
         getSetupRevision(user.uid, trade.setup.setupId, trade.setup.revision).catch(() => null),
       ])
     : [null, null];
+
+  /*
+   * The trader's own account of this trade, if they have written one.
+   *
+   * Its own document beneath this uid, so it is read here rather than carried on the
+   * trade — and a review of somebody else's trade is not at this path to be found.
+   */
+  const review = await getReview(user.uid, trade.id).catch(() => null);
 
   const screenshots = await listScreenshots(user.uid, trade.id);
   const previews = await signPreviews(screenshots);
@@ -427,9 +439,33 @@ export default async function TradeDetailPage({
             note={trade.journal.notes}
             saveNote={updateTradeNoteAction}
           />
+
+          {/*
+            * Below the notes, where the trader is already writing about this trade, and
+            * after the fills and screenshots they would want to look at first. The
+            * wording follows the trade's own playbook link — a trade with no setup is
+            * asked about its plan instead, and is not asked to acquire one.
+            */}
+          <TradeReview
+            tradeId={trade.id}
+            review={review}
+            hasSetup={trade.setup !== null}
+            saveReview={saveTradeReviewAction}
+          />
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-4">
+          {/*
+            * The way into the review, at the top of the column.
+            *
+            * Its own card rather than a line inside Setup: reviewing a trade is not a
+            * fact about which playbook entry it was, and burying the action in a panel
+            * about something else is how it goes unnoticed. The panel it opens is still
+            * the only one — this scrolls to it and, when there is nothing written yet,
+            * opens it.
+            */}
+          <TradeReviewCta reviewed={review !== null} />
+
           {/*
             * What this trade was supposed to be.
             *

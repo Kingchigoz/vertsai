@@ -16,6 +16,7 @@ import * as tradeRequests from "../lib/trading/trade-request.ts";
 import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as trades from "../lib/trading/trades.ts";
 import * as playbook from "../lib/trading/playbook.ts";
+import * as review from "../lib/trading/review.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
@@ -187,6 +188,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     "@/lib/trading/money": money, "@/lib/trading/decimal": decimal,
     "@/lib/trading/instruments": instruments, "@/lib/trading/trades": trades,
     "@/lib/trading/playbook": playbook,
+    "@/lib/trading/review": review,
     "@/lib/trading/executions": executions,
     "@/lib/trading/trade-derivation": tradeDerivation,
     "@/lib/trading/trade-request": tradeRequests,
@@ -198,7 +200,12 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
   function load(name: string): unknown {
     if (name in modules) return modules[name];
     assert.ok(
-      ["@/lib/firestore/accounts", "@/lib/firestore/trades", "@/lib/firestore/setups"].includes(name),
+      [
+        "@/lib/firestore/accounts",
+        "@/lib/firestore/trades",
+        "@/lib/firestore/setups",
+        "@/lib/firestore/reviews",
+      ].includes(name),
       name,
     );
     const exports = {};

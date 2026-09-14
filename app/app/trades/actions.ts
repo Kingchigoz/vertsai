@@ -4,6 +4,17 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import {
+  MalformedReviewError,
+  ReviewConflictError,
+  ReviewTradeMissingError,
+  saveReview,
+} from "@/lib/firestore/reviews";
+import {
+  validateReviewInput,
+  type ReviewFieldErrors,
+  type ReviewInput,
+} from "@/lib/trading/review";
 import { getAccount } from "@/lib/firestore/accounts";
 import {
   MalformedTradeError,
@@ -573,6 +584,71 @@ export async function updateTradeNoteAction(
  * points. None of them reads or writes a trade document, so none of them can move a
  * P&L figure, an account, a capital kind or a revision.
  */
+/* ─────────────────────────────────────────────────────────────── review ───── */
+
+export interface ReviewFormState {
+  ok: boolean;
+  errors: ReviewFieldErrors;
+  message: string | null;
+  /** Set when the review moved underneath this form; the browser reloads rather than overwrite. */
+  conflict?: boolean;
+}
+
+/**
+ * Saves the trader's review of a trade they already own.
+ *
+ * Deliberately not part of creating or editing the trade. It writes a different document
+ * entirely, so there is no path from here to a fill, a P&L figure, a screenshot or the
+ * playbook link — not by care, but because this action never touches the record they
+ * live in.
+ *
+ * Ownership is the path: users/{uid}/reviews/{tradeId} beneath the verified session uid,
+ * with the trade re-read inside the write transaction. A trade id belonging to somebody
+ * else is not at that path, so there is nothing to check and nothing to forget.
+ */
+export async function saveTradeReviewAction(
+  tradeId: string,
+  input: ReviewInput,
+  expectedRevision: number | null,
+): Promise<ReviewFormState> {
+  const uid = await requireUid();
+
+  if (!isSafeTradeId(tradeId)) {
+    return { ok: false, errors: {}, message: "That trade no longer exists." };
+  }
+
+  // The same rules the form applies, applied again where they cannot be bypassed.
+  const checked = validateReviewInput(input);
+  if (!checked.ok) return { ok: false, errors: checked.errors, message: checked.message };
+
+  try {
+    await saveReview(uid, tradeId, checked.draft, expectedRevision);
+  } catch (error) {
+    if (error instanceof ReviewConflictError) {
+      return { ok: false, errors: {}, message: error.message, conflict: true };
+    }
+    if (error instanceof ReviewTradeMissingError) {
+      return { ok: false, errors: {}, message: error.message };
+    }
+    if (error instanceof MalformedReviewError) {
+      console.error(`[reviews] ${error.message}`);
+      return {
+        ok: false,
+        errors: {},
+        message: "This review's stored record is inconsistent and was not changed.",
+      };
+    }
+    return {
+      ok: false,
+      errors: {},
+      message: "That review could not be saved. Your answers are still here; try again.",
+    };
+  }
+
+  revalidatePath(`/app/trades/${tradeId}`);
+  return { ok: true, errors: {}, message: null };
+}
+
 export async function reserveScreenshotAction(
   tradeId: string,
   input: { declaredType: string; byteSize: number; filename: string | null },

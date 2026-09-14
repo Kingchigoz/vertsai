@@ -16,6 +16,7 @@ import * as tradeDerivation from "../lib/trading/trade-derivation.ts";
 import * as tradeRequests from "../lib/trading/trade-request.ts";
 import * as trades from "../lib/trading/trades.ts";
 import * as playbook from "../lib/trading/playbook.ts";
+import * as review from "../lib/trading/review.ts";
 import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
@@ -183,7 +184,8 @@ function harness() {
     "@/lib/trading/markets": markets, "@/lib/trading/money": money,
     "@/lib/trading/decimal": decimal, "@/lib/trading/instruments": instruments,
     "@/lib/trading/trades": trades,
-    "@/lib/trading/playbook": playbook, "@/lib/trading/executions": executions,
+    "@/lib/trading/playbook": playbook,
+    "@/lib/trading/review": review, "@/lib/trading/executions": executions,
     "@/lib/trading/trade-derivation": tradeDerivation, "@/lib/trading/trading-day": tradingDay,
     "@/lib/trading/trade-request": tradeRequests,
     "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
@@ -192,7 +194,12 @@ function harness() {
 
   function load(name: string): unknown {
     if (name in modules) return modules[name];
-    assert.ok(["@/lib/firestore/accounts", "@/lib/firestore/trades", "@/lib/firestore/setups"].includes(name), name);
+    assert.ok([
+        "@/lib/firestore/accounts",
+        "@/lib/firestore/trades",
+        "@/lib/firestore/setups",
+        "@/lib/firestore/reviews",
+      ].includes(name), name);
     const exports = {};
     modules[name] = exports;
     const source = readFileSync(new URL(`../${name.slice(2)}.ts`, import.meta.url), "utf8");

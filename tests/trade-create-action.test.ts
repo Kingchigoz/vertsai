@@ -92,6 +92,20 @@ function harness() {
     },
     "@/lib/trading/trades": {},
     // Pure note rules, shared with the browser so both apply the same limit.
+    /*
+     * The review layer, registered rather than waved through. The action imports these
+     * because saving a review is a trades action; stubbing them keeps this suite about
+     * the action's own behaviour without letting an unnoticed new dependency in.
+     */
+    "@/lib/firestore/reviews": {
+      MalformedReviewError: class extends Error {},
+      ReviewConflictError: class extends Error {},
+      ReviewTradeMissingError: class extends Error {},
+      saveReview: async () => {},
+    },
+    "@/lib/trading/review": {
+      validateReviewInput: () => ({ ok: false, errors: {}, message: "not under test" }),
+    },
     "@/lib/trading/trade-notes": {
       checkNote: (value: unknown) =>
         typeof value === "string"

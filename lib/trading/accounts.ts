@@ -132,7 +132,7 @@ export interface TradingAccount {
    * The balance the account actually opened with, for either category.
    *
    * Not the same concept as accountSizeMinor. A firm's "50K account" names the buying
-   * power it grants; the balance a drawdown is measured from can differ, and on a scaled
+   * power it grants; the balance its rules are measured from can differ, and on a scaled
    * account it usually does. Keeping them apart now avoids a rule engine later having to
    * guess which number a limit was written against.
    */
@@ -152,6 +152,15 @@ export interface TradingAccount {
 
   /** Optional firm rules for Evaluation and Funded accounts; always null for Cash. */
   rules: EvaluationRules | null;
+
+  /**
+   * Published generation of the derived per-day rollup.
+   *
+   * Null means historical days have not been rebuilt yet. A generation is switched
+   * only after a complete rebuild, so an interrupted rebuild can never masquerade as a
+   * complete count.
+   */
+  dayRollupGeneration?: string | null;
 
   /** Broker identifiers, for future import routing. Metadata, never a permission. */
   externalIds: ExternalAccountId[];
@@ -493,8 +502,7 @@ export function seedFundedFrom(
      * change it, and null carries across as null so an older evaluation seeds a blank.
      *
      * Conspicuously not carried: the rules. A funded account is held to different limits
-     * by the same firm — drawdown usually continues, a profit target usually does not —
-     * and prefilling them would put words in the firm's mouth. The fields are offered
+     * by the same firm, and prefilling them would put words in the firm's mouth. The fields are offered
      * empty, which is the honest default.
      */
     startingBalanceMinor: evaluation.startingBalanceMinor,
@@ -638,7 +646,10 @@ export interface AccountDraft {
   capitalKind: CapitalKind;
   timezone: string;
   dayBoundaryMinutes: number;
-  rules: EvaluationRules | null;
+  rules: (EvaluationRules & {
+    /** @deprecated Compatibility input only; current product code ignores this field. */
+    drawdownType?: string | null;
+  }) | null;
   externalIds: ExternalAccountId[];
 }
 
@@ -712,7 +723,7 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
    * Required, for every kind of account.
    *
    * It used to be optional, which made it absent from most accounts — and it is the
-   * number every later balance, drawdown and evaluation figure is measured from. An
+   * number every later balance and evaluation figure is measured from. An
    * account that does not know what it started with cannot say what it has done.
    *
    * Asked of cash accounts too: "what was in it when you began" is a question a personal
@@ -792,8 +803,8 @@ export function validateAccountInput(input: AccountInput): ValidationResult {
    * ── prop rules ──
    *
    * Evaluation and funded accounts both carry them; a cash account does not, because
-   * nobody sets a drawdown limit on a trader's own money. Funded used to be excluded
-   * too, which left the traders being held to the strictest limits with nowhere to
+   * nobody sets firm limits on a trader's own money. Funded used to be excluded too,
+   * which left the traders being held to the strictest limits with nowhere to
    * write them down. One structure, one validator, a contextual heading.
    */
   let rules: EvaluationRules | null = null;
@@ -871,8 +882,7 @@ function hasAnyRuleValue(rules: EvaluationRules): boolean {
     rules.profitTargetMinor !== null ||
     rules.maxLossMinor !== null ||
     rules.dailyLossLimitMinor !== null ||
-    rules.minTradingDays !== null ||
-    rules.drawdownType !== null
+    rules.minTradingDays !== null
   );
 }
 

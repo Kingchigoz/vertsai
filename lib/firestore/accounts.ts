@@ -20,7 +20,7 @@ import {
   isExternalAccountId,
   type ExternalAccountId,
 } from "@/lib/trading/external-ids";
-import { isDrawdownType, type EvaluationRules } from "@/lib/trading/evaluation-rules";
+import type { EvaluationRules } from "@/lib/trading/evaluation-rules";
 import {
   isDayBoundaryMinutes,
   isTimezone,
@@ -127,6 +127,7 @@ function toAccount(id: string, data: FirebaseFirestore.DocumentData): TradingAcc
     timezone: data.timezone,
     dayBoundaryMinutes: data.dayBoundaryMinutes,
     rules: readRules(data.rules),
+    dayRollupGeneration: readDayRollupGeneration(data.dayRollupGeneration),
     externalIds,
     createdAt: typeof data.createdAt === "string" ? data.createdAt : "",
     updatedAt: typeof data.updatedAt === "string" ? data.updatedAt : "",
@@ -141,6 +142,14 @@ function optionalSafeInteger(value: unknown, field: string): number | null {
   return value as number;
 }
 
+const DAY_ROLLUP_GENERATION = /^[A-Za-z0-9_-]{1,80}$/u;
+
+function readDayRollupGeneration(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value !== "string" || !DAY_ROLLUP_GENERATION.test(value)) return null;
+  return value;
+}
+
 /** Rules are optional and every field within them is optional, so read defensively. */
 function readRules(raw: unknown): EvaluationRules | null {
   if (raw === undefined || raw === null) return null;
@@ -151,20 +160,13 @@ function readRules(raw: unknown): EvaluationRules | null {
 
   const amount = (key: string) => optionalSafeInteger(data[key], `rules.${key}`);
 
-  if (
-    data.drawdownType !== undefined &&
-    data.drawdownType !== null &&
-    !isDrawdownType(data.drawdownType)
-  ) {
-    throw new MalformedAccountError("account has invalid rules.drawdownType");
-  }
-
+  // Legacy drawdownType is intentionally ignored. It is no longer an active rule, but
+  // its presence must not make an otherwise valid historical Account unreadable.
   return {
     profitTargetMinor: amount("profitTargetMinor"),
     maxLossMinor: amount("maxLossMinor"),
     dailyLossLimitMinor: amount("dailyLossLimitMinor"),
     minTradingDays: amount("minTradingDays"),
-    drawdownType: isDrawdownType(data.drawdownType) ? data.drawdownType : null,
   };
 }
 
@@ -232,6 +234,17 @@ function requireStartingBalance(draft: AccountDraft): void {
   }
 }
 
+/** Persist only the four rules the current product supports. */
+function writableRules(rules: AccountDraft["rules"]): EvaluationRules | null {
+  if (!rules) return null;
+  return {
+    profitTargetMinor: rules.profitTargetMinor,
+    maxLossMinor: rules.maxLossMinor,
+    dailyLossLimitMinor: rules.dailyLossLimitMinor,
+    minTradingDays: rules.minTradingDays,
+  };
+}
+
 export async function createAccount(
   uid: string,
   draft: AccountDraft,
@@ -256,7 +269,10 @@ export async function createAccount(
     phase: draft.phase,
     timezone: draft.timezone,
     dayBoundaryMinutes: draft.dayBoundaryMinutes,
-    rules: draft.rules,
+    rules: writableRules(draft.rules),
+    // A new Account has a complete empty rollup. Legacy Accounts have no generation
+    // until their historical Trades are rebuilt from source.
+    dayRollupGeneration: "initial-v1",
     externalIds: draft.externalIds,
     lineageId: resolveLineageId(ref.id, source),
     sourceAccountId: source?.id ?? null,
@@ -304,7 +320,7 @@ export async function updateAccount(
       phase: draft.phase,
       timezone: draft.timezone,
       dayBoundaryMinutes: draft.dayBoundaryMinutes,
-      rules: draft.rules,
+      rules: writableRules(draft.rules),
       externalIds: draft.externalIds,
       sourceAccountId: source?.id ?? null,
       updatedAt: new Date().toISOString(),

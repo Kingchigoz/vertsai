@@ -284,9 +284,15 @@ describe("prop account rules", () => {
     assert.equal(partial.ok && partial.rules.minTradingDays, 5);
   });
 
-  it("validates the drawdown type", () => {
-    assert.equal(validateRulesInput({ drawdownType: "trailing" }, "USD").ok, true);
-    assert.equal(validateRulesInput({ drawdownType: "sideways" }, "USD").ok, false);
+  it("keeps all four supported rules optional independently", () => {
+    for (const input of [
+      { profitTarget: "3000" },
+      { maxLoss: "2000" },
+      { dailyLossLimit: "500" },
+      { minTradingDays: "5" },
+    ]) {
+      assert.equal(validateRulesInput(input, "USD").ok, true, JSON.stringify(input));
+    }
   });
 
   it("rejects a nonsense day count", () => {

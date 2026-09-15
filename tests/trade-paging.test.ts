@@ -17,6 +17,7 @@ import * as tradeRequests from "../lib/trading/trade-request.ts";
 import * as trades from "../lib/trading/trades.ts";
 import * as playbook from "../lib/trading/playbook.ts";
 import * as performance from "../lib/trading/performance.ts";
+import * as accountDays from "../lib/trading/account-days.ts";
 import * as review from "../lib/trading/review.ts";
 import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
@@ -187,6 +188,7 @@ function harness() {
     "@/lib/trading/trades": trades,
     "@/lib/trading/playbook": playbook,
     "@/lib/trading/performance": performance,
+    "@/lib/trading/account-days": accountDays,
     /*
      * Firestore's own server-side aggregation, which the account totals use. Registered
      * rather than waved through: the stub below is what lets a test assert the query the
@@ -212,6 +214,7 @@ function harness() {
         "@/lib/firestore/trades",
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
+        "@/lib/firestore/account-days",
       ].includes(name), name);
     const exports = {};
     modules[name] = exports;

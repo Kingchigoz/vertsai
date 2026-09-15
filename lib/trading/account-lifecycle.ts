@@ -190,9 +190,8 @@ export function marketsRemovable(usage: AccountUsage, markets: readonly Market[]
 /**
  * Which accounts carry a rule set.
  *
- * Every prop account, evaluation and funded alike — a funded trader is held to a
- * drawdown limit as surely as a challenge trader is, and for longer. Not a cash account:
- * nobody imposes a maximum loss on a trader's own capital, so offering the fields there
+ * Every prop account, evaluation and funded alike. Not a cash account: nobody imposes
+ * firm rules on a trader's own capital, so offering the fields there
  * would be inventing a relationship that does not exist.
  */
 export function acceptsAccountRules(account: {

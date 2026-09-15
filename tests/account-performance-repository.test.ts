@@ -17,6 +17,7 @@ import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as trades from "../lib/trading/trades.ts";
 import * as playbook from "../lib/trading/playbook.ts";
 import * as performance from "../lib/trading/performance.ts";
+import * as accountDays from "../lib/trading/account-days.ts";
 import * as review from "../lib/trading/review.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
@@ -36,9 +37,22 @@ const account: accounts.TradingAccount = {
   markets: ["stocks"], currency: "CAD", status: "active", broker: null,
   startingBalanceMinor: null, propFirm: null, accountSizeMinor: null, phase: null,
   lineageId: "account-1", sourceAccountId: null, timezone: "UTC", dayBoundaryMinutes: 0,
+  dayRollupGeneration: "initial-v1",
   rules: null, externalIds: [], createdAt: "2026-01-02T10:00:00Z", updatedAt: "2026-01-02T10:00:00Z",
 };
 
+
+/** One closed short, flat the same day, so its trading day is unambiguous. */
+const input: trades.TradeInput = {
+  accountId: account.id,
+  market: "stocks",
+  symbol: "ABC",
+  instrument: { market: "stocks", settlementCurrency: "CAD" },
+  executions: [
+    { sequence: 0, side: "sell", quantity: "1", price: "11", at: "2026-01-02T11:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+    { sequence: 1, side: "buy", quantity: "1", price: "10", at: "2026-01-02T12:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+  ],
+};
 
 function rules(entryText: string): Record<string, { id: string; text: string }[]> {
   const empty = playbook.emptyRules();
@@ -226,6 +240,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     "@/lib/trading/instruments": instruments, "@/lib/trading/trades": trades,
     "@/lib/trading/playbook": playbook,
     "@/lib/trading/performance": performance,
+    "@/lib/trading/account-days": accountDays,
     /*
      * Firestore's own server-side aggregation, which the account totals use. Registered
      * rather than waved through: the stub below is what lets a test assert the query the
@@ -254,6 +269,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
         "@/lib/firestore/trades",
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
+        "@/lib/firestore/account-days",
       ].includes(name),
       name,
     );
@@ -273,6 +289,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     trades: load("@/lib/firestore/trades") as typeof import("../lib/firestore/trades.ts"),
     setups: load("@/lib/firestore/setups") as typeof import("../lib/firestore/setups.ts"),
     reviews: load("@/lib/firestore/reviews") as typeof import("../lib/firestore/reviews.ts"),
+    days: load("@/lib/firestore/account-days") as typeof import("../lib/firestore/account-days.ts"),
     aggregates,
     store, put, reads, writes, queries, errors,
     failInitialAggregate(error = new Error("FAILED_PRECONDITION: The query requires an index.")) {
@@ -656,5 +673,181 @@ describe("totals for a list of accounts", () => {
     const totals = await h.trades.accountTotalsFor("owner", []);
     assert.equal(totals.size, 0);
     assert.equal(h.aggregates.length, 0, "and costs nothing");
+  });
+});
+
+const DAYS = (accountId: string) => `users/owner/accounts/${accountId}/days`;
+
+/*
+ * The rollup, through the real repository. Every one of these is a case the brief named:
+ * a trade created, edited, deleted, refiled to another account, or moved to another day.
+ * Each asserts what the days hold afterwards, because that is the only thing that makes
+ * a stored total safe to keep.
+ */
+describe("the day rollup follows the trades", () => {
+  const day = (h: ReturnType<typeof harness>, accountId: string, tradingDay: string) =>
+    h.store.get(`${DAYS(accountId)}/initial-v1--${tradingDay}`);
+
+  const daysOf = (h: ReturnType<typeof harness>, accountId: string) =>
+    [...h.store.keys()].filter((key) => key.startsWith(`${DAYS(accountId)}/`)).sort();
+
+  it("records the day a created trade landed on", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", input);
+
+    const trade = (await h.trades.getTrade("owner", id))!;
+    const stored = day(h, "account-1", trade.tradingDay)!;
+    assert.equal(stored.trades, 1);
+    assert.equal(stored.netPnlMinor, trade.netPnlMinor);
+    assert.equal(stored.tradingDay, trade.tradingDay);
+  });
+
+  it("accumulates several trades on the same day", async () => {
+    const h = harness();
+    const first = await h.trades.createTrade("owner", input);
+    await h.trades.createTrade("owner", input);
+
+    const trade = (await h.trades.getTrade("owner", first))!;
+    const stored = day(h, "account-1", trade.tradingDay)!;
+    assert.equal(stored.trades, 2);
+    assert.equal(stored.netPnlMinor, trade.netPnlMinor * 2);
+    assert.equal(daysOf(h, "account-1").length, 1, "one day, not one per trade");
+  });
+
+  it("follows an edit that changed the result", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", input);
+    const before = (await h.trades.getTrade("owner", id))!;
+
+    await h.trades.updateTrade("owner", id, { ...input, otherFeesMinor: 250 }, before.revision);
+
+    const after = (await h.trades.getTrade("owner", id))!;
+    const stored = day(h, "account-1", after.tradingDay)!;
+    assert.equal(stored.trades, 1, "still one trade, not two");
+    assert.equal(stored.netPnlMinor, after.netPnlMinor);
+    assert.notEqual(after.netPnlMinor, before.netPnlMinor, "the edit did change it");
+  });
+
+  it("moves a trade from one day to another", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", input);
+    const before = (await h.trades.getTrade("owner", id))!;
+
+    // The same trade, a day later.
+    const moved = {
+      ...input,
+      executions: input.executions.map((execution) => ({
+        ...execution,
+        at: execution.at.replace("2026-01-02", "2026-01-05"),
+      })),
+    };
+    await h.trades.updateTrade("owner", id, moved, before.revision);
+
+    const after = (await h.trades.getTrade("owner", id))!;
+    assert.notEqual(after.tradingDay, before.tradingDay, "the day did move");
+    assert.equal(day(h, "account-1", before.tradingDay), undefined, "the old day is gone");
+    assert.equal(day(h, "account-1", after.tradingDay)!.trades, 1);
+    assert.equal(daysOf(h, "account-1").length, 1, "one day, not two");
+  });
+
+  it("moves a trade refiled to another account", async () => {
+    const h = harness();
+    h.put("users/owner/accounts/account-2", { ...h.store.get("users/owner/accounts/account-1")!, id: "account-2" });
+
+    const id = await h.trades.createTrade("owner", input);
+    const before = (await h.trades.getTrade("owner", id))!;
+
+    await h.trades.updateTrade("owner", id, { ...input, accountId: "account-2" }, before.revision);
+
+    assert.deepEqual(daysOf(h, "account-1"), [], "the first account keeps no day");
+    assert.equal(daysOf(h, "account-2").length, 1, "the second gains one");
+    assert.equal(day(h, "account-2", before.tradingDay)!.trades, 1);
+  });
+
+  it("takes a deleted trade off its day, and removes the day with its last trade", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", input);
+    const trade = (await h.trades.getTrade("owner", id))!;
+    assert.ok(day(h, "account-1", trade.tradingDay));
+
+    await h.trades.deleteTrade("owner", id);
+
+    assert.equal(day(h, "account-1", trade.tradingDay), undefined);
+    assert.deepEqual(daysOf(h, "account-1"), [], "no day survives with nothing on it");
+  });
+
+  it("leaves the day standing while another trade is still on it", async () => {
+    const h = harness();
+    const first = await h.trades.createTrade("owner", input);
+    await h.trades.createTrade("owner", input);
+    const trade = (await h.trades.getTrade("owner", first))!;
+
+    await h.trades.deleteTrade("owner", first);
+
+    const stored = day(h, "account-1", trade.tradingDay)!;
+    assert.equal(stored.trades, 1);
+    assert.equal(stored.netPnlMinor, trade.netPnlMinor);
+  });
+
+  /*
+   * Derived data must not be able to veto a write to the source it is derived from.
+   * Every trade recorded before the rollup existed has no day behind it.
+   */
+  it("still deletes a trade that predates the rollup", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", input);
+    const trade = (await h.trades.getTrade("owner", id))!;
+
+    // Exactly the state an older account is in: the trade, and no day.
+    h.put("users/owner/accounts/account-1", {
+      ...h.store.get("users/owner/accounts/account-1")!,
+      dayRollupGeneration: null,
+    });
+    h.put(`${DAYS("account-1")}/initial-v1--${trade.tradingDay}`);
+    assert.equal(day(h, "account-1", trade.tradingDay), undefined);
+
+    await h.trades.deleteTrade("owner", id);
+    assert.equal(h.store.has(`users/owner/trades/${id}`), false, "the trade still went");
+  });
+
+  it("counts the days an account has traded", async () => {
+    const h = harness();
+    await h.trades.createTrade("owner", input);
+    await h.trades.createTrade("owner", input);
+    assert.equal(await h.days.countAccountTradingDays("owner", "account-1", "initial-v1"), 1);
+
+    const later = {
+      ...input,
+      executions: input.executions.map((execution) => ({
+        ...execution,
+        at: execution.at.replace("2026-01-02", "2026-01-06"),
+      })),
+    };
+    await h.trades.createTrade("owner", later);
+    assert.equal(await h.days.countAccountTradingDays("owner", "account-1", "initial-v1"), 2);
+
+    // And never another account's days.
+    assert.equal(await h.days.countAccountTradingDays("owner", "account-2", "initial-v1"), 0);
+  });
+
+  it("uses the Account timezone and custom session boundary before counting a day", async () => {
+    const h = harness();
+    h.put("users/owner/accounts/account-1", {
+      ...h.store.get("users/owner/accounts/account-1")!,
+      timezone: "America/New_York",
+      dayBoundaryMinutes: 17 * 60,
+    });
+    const eveningSession = {
+      ...input,
+      executions: [
+        { ...input.executions[0], at: "2026-01-02T22:30:00Z" },
+        { ...input.executions[1], at: "2026-01-02T23:00:00Z" },
+      ],
+    };
+
+    const id = await h.trades.createTrade("owner", eveningSession);
+    const saved = (await h.trades.getTrade("owner", id))!;
+    assert.equal(saved.tradingDay, "2026-01-03");
+    assert.equal(day(h, "account-1", "2026-01-03")?.trades, 1);
   });
 });

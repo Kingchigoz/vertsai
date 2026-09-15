@@ -25,33 +25,14 @@ import { formatMoney, parseAmountToMinor } from "./money.ts";
  *
  * These belong to prop accounts, evaluation and funded alike.
  *
- * They were evaluation-only at first, on the reasoning that a funded account runs under
- * different terms — drawdown usually continues, a profit target usually does not — and
- * that one structure describing both would encode a falsehood. That reasoning was about
- * which fields a firm *typically* uses, which is not Vertsai's to decide: every field
- * here is already optional, so a funded trader who has no profit target simply leaves it
- * empty, exactly as an evaluation trader with no minimum trading days does.
- *
- * What the earlier shape actually did was leave funded traders with nowhere to record
- * the drawdown limit they are being held to, which is the rule most likely to end their
- * account. The naming is contextual — "Evaluation rules" or "Funded rules" — and the
- * structure is one.
+ * Evaluation and Funded accounts share this structure. The naming is contextual —
+ * "Evaluation rules" or "Funded rules" — while each rule remains optional.
  */
-export const DRAWDOWN_TYPES = ["static", "trailing", "eod-trailing"] as const;
-export type DrawdownType = (typeof DRAWDOWN_TYPES)[number];
-
-export const DRAWDOWN_LABELS: Record<DrawdownType, string> = {
-  static: "Static — measured from the starting balance",
-  trailing: "Trailing — follows your highest equity",
-  "eod-trailing": "End-of-day trailing — follows your highest closing balance",
-};
-
 export interface EvaluationRules {
   profitTargetMinor: number | null;
   maxLossMinor: number | null;
   dailyLossLimitMinor: number | null;
   minTradingDays: number | null;
-  drawdownType: DrawdownType | null;
 }
 
 export const EMPTY_RULES: EvaluationRules = {
@@ -59,14 +40,7 @@ export const EMPTY_RULES: EvaluationRules = {
   maxLossMinor: null,
   dailyLossLimitMinor: null,
   minTradingDays: null,
-  drawdownType: null,
 };
-
-export function isDrawdownType(value: unknown): value is DrawdownType {
-  return (
-    typeof value === "string" && (DRAWDOWN_TYPES as readonly string[]).includes(value)
-  );
-}
 
 export function hasAnyRule(rules: EvaluationRules | null): boolean {
   if (!rules) return false;
@@ -74,8 +48,7 @@ export function hasAnyRule(rules: EvaluationRules | null): boolean {
     rules.profitTargetMinor !== null ||
     rules.maxLossMinor !== null ||
     rules.dailyLossLimitMinor !== null ||
-    rules.minTradingDays !== null ||
-    rules.drawdownType !== null
+    rules.minTradingDays !== null
   );
 }
 
@@ -84,7 +57,6 @@ export interface RulesInput {
   maxLoss?: string;
   dailyLossLimit?: string;
   minTradingDays?: string;
-  drawdownType?: string;
 }
 
 export type RulesFieldErrors = Partial<Record<keyof RulesInput, string>>;
@@ -156,11 +128,6 @@ export function validateRulesInput(
     }
   }
 
-  const drawdownType = isDrawdownType(input.drawdownType) ? input.drawdownType : null;
-  if (input.drawdownType && !drawdownType) {
-    errors.drawdownType = "Choose a drawdown type.";
-  }
-
   // A daily limit larger than the overall limit can never bind, which is almost always
   // a typo rather than an intention.
   if (
@@ -181,7 +148,6 @@ export function validateRulesInput(
       maxLossMinor,
       dailyLossLimitMinor,
       minTradingDays,
-      drawdownType,
     },
   };
 }
@@ -189,7 +155,7 @@ export function validateRulesInput(
 /**
  * What this account's rule set is called.
  *
- * The same five fields either way. Only the heading changes, because a trader in a
+ * The same four fields either way. Only the heading changes, because a trader in a
  * funded account is not in an evaluation and should not be told they are.
  */
 export type RulesCapitalKind = "funded" | "evaluation";
@@ -232,48 +198,152 @@ export function rulesDetailPresentation(
     return {
       title: "Funded rules",
       configuredDescription:
-        "These are the rules you recorded for this account. Performance now reflects its recorded Trades; automated rule progress and possible-breach signals are not calculated here yet. Your firm's status is always the one that counts.",
+        "Progress shown here uses recorded, realised account results. Daily-loss and historical breach interpretation still depend on your firm's records, and your firm's status is always the one that counts.",
       emptyDescription:
-        "Add your firm's targets and limits under Advanced settings and they will appear here. Automated rule progress and possible-breach signals are not calculated here yet; your firm's status is always the one that counts.",
+        "Add your firm's targets and limits under Advanced settings. Vertsai will compare what it can prove from recorded, realised results; your firm's status is always the one that counts.",
     };
   }
 
   return {
     title: "Evaluation progress",
     configuredDescription:
-      "These are the rules you recorded for this evaluation. Performance now reflects its recorded Trades; automated progress and possible-breach signals are not calculated here yet. You confirm the outcome with your firm.",
+      "Progress shown here uses recorded, realised account results. Daily-loss and historical breach interpretation still depend on your firm's records. You confirm the outcome with your firm.",
     emptyDescription:
-      "Add your firm's profit target and limits under Advanced settings and they will appear here. Automated progress and possible-breach signals are not calculated here yet; you confirm the outcome with your firm.",
+      "Add your firm's profit target and limits under Advanced settings. Vertsai will compare what it can prove from recorded, realised results; you confirm the outcome with your firm.",
   };
 }
 
 export interface RuleDetailRow {
   term: string;
   value: string;
+  /** Where the account stands against this rule, when that can be said exactly. */
+  progress?: string;
+  /**
+   * Set where the rule is configured but tracking it needs data Vertsai does not keep.
+   *
+   * Deliberately a short phrase rather than an apology. The trader configured the rule
+   * and their firm still enforces it; what is missing is Vertsai's ability to follow it,
+   * which is worth stating once, quietly, beside the rule it concerns.
+   */
+  pending?: string;
 }
 
-/** Formats configured rules for display without deriving progress that does not exist. */
+/** What the account has actually done, for rules that can be measured against it. */
+export interface RuleStanding {
+  /** Realised net P&L across the account. Null when the totals could not be read. */
+  netPnlMinor: number | null;
+  startingBalanceMinor: number | null;
+  /** Days with at least one trade, from the day rollup. Null when not yet built. */
+  tradingDays: number | null;
+}
+
+/** Said once, wherever a rule needs an equity curve Vertsai does not keep. */
+export const TRACKING_NEEDS_BALANCE_HISTORY = "Tracking requires balance history";
+
+/**
+ * Configured rules, with progress only where progress is knowable.
+ *
+ * Every rule stays optional and unconfigured ones are simply absent, exactly as before.
+ * `standing` is optional too, so a caller with nothing to measure against gets the plain
+ * list it always got.
+ *
+ * ─── What can be said, and what cannot ─────────────────────────────────────────────
+ *
+ * A profit target and maximum loss can be compared with realised account performance,
+ * which Vertsai has exactly. Minimum trading days is a count of days traded, which the
+ * day rollup has exactly. These are present-state measurements, not proof about an
+ * account's intraday or historical equity.
+ *
+ * A daily loss limit is a different problem — a firm may measure
+ * the equity swing within the day, including positions still open, while a trade's
+ * result is booked whole on the day it closed.
+ *
+ * Those rules are shown as configured, with a short note, and no progress is guessed.
+ *
+ */
 export function ruleDetailRows(
   rules: EvaluationRules | null,
   currency: string,
+  standing?: RuleStanding,
 ): RuleDetailRow[] {
   if (!rules) return [];
 
   const rows: RuleDetailRow[] = [];
-  const amount = (term: string, minor: number | null) => {
-    if (minor == null) return;
-    rows.push({ term, value: formatMoney({ minor, currency }) });
-  };
+  const money = (minor: number) => formatMoney({ minor, currency });
 
-  amount("Profit target", rules.profitTargetMinor);
-  amount("Maximum loss", rules.maxLossMinor);
-  amount("Daily loss limit", rules.dailyLossLimitMinor);
+  /*
+   * Optional keys are omitted rather than set to undefined. A row without progress and a
+   * row whose progress is undefined are the same thing to a reader and different things
+   * to a deep comparison, and these rows are compared.
+   */
+  const row = (
+    term: string,
+    value: string,
+    extra: { progress?: string; pending?: string } = {},
+  ): RuleDetailRow => ({
+    term,
+    value,
+    ...(extra.progress === undefined ? {} : { progress: extra.progress }),
+    ...(extra.pending === undefined ? {} : { pending: extra.pending }),
+  });
+
+  if (rules.profitTargetMinor != null) {
+    const target = rules.profitTargetMinor;
+    const net = standing?.netPnlMinor ?? null;
+
+    rows.push(
+      row("Profit target", money(target), {
+        progress:
+          net === null
+            ? undefined
+            : net >= target
+              ? `Reached — ${money(net)}`
+              : `${money(net)} of ${money(target)}`,
+      }),
+    );
+  }
+
+  if (rules.maxLossMinor != null) {
+    const maxLoss = rules.maxLossMinor;
+    const net = standing?.netPnlMinor ?? null;
+    const candidate = net === null ? null : maxLoss + net;
+    const headroom = candidate !== null && Number.isSafeInteger(candidate) ? candidate : null;
+
+    rows.push(
+      row("Maximum loss", money(maxLoss), {
+        progress:
+          headroom === null
+            ? undefined
+            : headroom >= 0
+              ? `${money(headroom)} realised-balance cushion remaining`
+              : `${money(Math.abs(headroom))} beyond the configured maximum loss`,
+      }),
+    );
+  }
+
+  if (rules.dailyLossLimitMinor != null) {
+    rows.push(
+      row("Daily loss limit", money(rules.dailyLossLimitMinor), {
+        pending: TRACKING_NEEDS_BALANCE_HISTORY,
+      }),
+    );
+  }
 
   if (rules.minTradingDays != null) {
-    rows.push({ term: "Minimum trading days", value: String(rules.minTradingDays) });
-  }
-  if (rules.drawdownType) {
-    rows.push({ term: "Drawdown", value: DRAWDOWN_LABELS[rules.drawdownType] });
+    const required = rules.minTradingDays;
+    const traded = standing?.tradingDays ?? null;
+
+    rows.push(
+      row("Minimum trading days", String(required), {
+        progress:
+          traded === null
+            ? undefined
+            : traded >= required
+              ? `Met — ${traded} of ${required}`
+              : `${traded} of ${required} trading days`,
+        pending: traded === null ? "Trading-day count unavailable" : undefined,
+      }),
+    );
   }
 
   return rows;

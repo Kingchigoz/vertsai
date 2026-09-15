@@ -16,6 +16,8 @@ import {
 } from "@/lib/firestore/setups";
 import { setupSuitsTrade, type Setup, type SetupRevision } from "@/lib/trading/playbook";
 import { deleteReviewInTransaction } from "@/lib/firestore/reviews";
+import { commitDays, readDays } from "@/lib/firestore/account-days";
+import { dayDeltas, type DayContribution } from "@/lib/trading/account-days";
 import {
   NO_TRADES,
   UNAVAILABLE_TOTALS,
@@ -26,7 +28,7 @@ import { MARKET_SPECS, MARKETS, isMarket, type Market } from "@/lib/trading/mark
 import { compareDecimal, parseDecimal } from "@/lib/trading/decimal";
 import { isInstrument, validateInstrument, type Instrument } from "@/lib/trading/instruments";
 import { executionFingerprint, isExactInstant, type Execution } from "@/lib/trading/executions";
-import { computeTradingDay } from "@/lib/trading/trading-day";
+import { computeTradingDay, isTradingDay } from "@/lib/trading/trading-day";
 import {
   EMPTY_JOURNAL,
   buildTrade,
@@ -82,7 +84,6 @@ const PNL_SOURCES = ["derived"] as const;
 const PNL_METHODS = ["weighted-average"] as const;
 const GROUPING_STRATEGIES = ["manual", "flat-to-flat"] as const;
 
-const TRADING_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const CURSOR_ID = /^(?!\.\.?$)(?!__.*__$)[^/]{1,1500}$/u;
 
 function bad(field: string): never {
@@ -139,13 +140,8 @@ function optInstantOrNull(value: unknown, field: string): string | null {
 }
 
 function reqTradingDay(value: unknown, field: string): string {
-  const text = reqText(value, field);
-  if (!TRADING_DAY.test(text)) bad(field);
-  const [year, month, day] = text.split("-").map(Number);
-  const leap = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0);
-  const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  if (year < 1 || month < 1 || month > 12 || day < 1 || day > days[month - 1]) bad(field);
-  return text;
+  if (!isTradingDay(value)) bad(field);
+  return value;
 }
 
 function toExecution(raw: unknown, index: number): Execution {
@@ -383,6 +379,24 @@ async function buildOwnedTrade(uid: string, input: TradeInput, transaction: Fire
 export class TradeSetupError extends Error {}
 
 /**
+ * What a trade contributes to a day's rollup.
+ *
+ * One function, used by all three write paths, so a create, an edit and a delete cannot
+ * disagree about which day a trade belongs to or what it was worth. The day is the
+ * trade's own tradingDay — derived in the account's timezone and boundary, and already
+ * reconciled on every read — so nothing here decides it a second time.
+ */
+function contributionOf(
+  trade: { accountId: string; tradingDay: string; netPnlMinor: number },
+): DayContribution {
+  return {
+    accountId: trade.accountId,
+    tradingDay: trade.tradingDay,
+    netPnlMinor: trade.netPnlMinor,
+  };
+}
+
+/**
  * The setup half of a trade write, in two halves of its own.
  *
  * Firestore requires every read in a transaction to precede every write, and freezing a
@@ -553,8 +567,13 @@ export async function createTrade(
       trade,
     );
 
+    // The day this trade lands on, read while reads are still allowed.
+    const deltas = dayDeltas(null, contributionOf(trade));
+    const days = await readDays(transaction, uid, deltas);
+
     const setup = commitSetupLink(transaction, uid, resolvedSetup, trade.createdAt);
     transaction.create(ref, { ...trade, setup });
+    commitDays(transaction, uid, days, deltas);
     touchTradeAccount(transaction, uid, input.accountId);
   });
   return ref.id;
@@ -801,12 +820,21 @@ export async function updateTrade(
       rebuilt,
     );
 
+    /*
+     * An edit can move the trade's day, its account, its result, or none of them. The
+     * deltas net by day, so an edit that stayed put writes nothing, and one that moved
+     * takes the trade off the day it left and puts it on the day it joined.
+     */
+    const deltas = dayDeltas(contributionOf(existing), contributionOf(rebuilt));
+    const days = await readDays(transaction, uid, deltas);
+
     transaction.set(ref, {
       ...rebuilt,
       setup: commitSetupLink(transaction, uid, resolvedSetup, rebuilt.updatedAt),
       createdAt: existing.createdAt,
       revision: existing.revision + 1,
     });
+    commitDays(transaction, uid, days, deltas);
     for (const accountId of new Set([existing.accountId, input.accountId])) {
       touchTradeAccount(transaction, uid, accountId);
     }
@@ -820,7 +848,11 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
     if (!doc.exists) return;
     const existing = toTrade(doc.id, doc.data() ?? {});
     await validateAgainstOwnedAccount(uid, existing, undefined, transaction);
+    const deltas = dayDeltas(contributionOf(existing), null);
+    const days = await readDays(transaction, uid, deltas);
+
     transaction.delete(ref);
+    commitDays(transaction, uid, days, deltas);
     /*
      * The review goes with the trade, in the same commit.
      *

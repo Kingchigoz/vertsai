@@ -145,8 +145,7 @@ describe("what the account form asks for", () => {
     const field = form.slice(form.indexOf('id="startingBalance"'), form.indexOf("</Field>", form.indexOf('id="startingBalance"')));
     assert.match(field, /\brequired\b/);
 
-    // The prop hint is about drawdown; a cash account is told what the number is for.
-    assert.match(form, /The balance drawdown is measured from, if it differs from the account size\./);
+    assert.match(form, /The balance your firm's limits are measured from, if it differs from the account size\./);
     assert.match(form, /What this account held when you started trading it\./);
   });
 
@@ -164,6 +163,8 @@ describe("what the account form asks for", () => {
     assert.equal(form.includes("const isEvaluation ="), false);
     assert.equal(form.includes("Evaluation rules (optional)"), false);
     assert.match(form, /\{ruleDescription\}/);
+    assert.equal(form.includes("rules.drawdownType"), false);
+    assert.equal(form.includes("Drawdown type"), false);
   });
 
   it("describes advanced settings for the account in front of the trader", () => {
@@ -195,7 +196,11 @@ describe("what the account form asks for", () => {
 describe("Account Detail firm rules", () => {
   it("uses the shared contextual presentation instead of an Evaluation-only gate", () => {
     assert.match(accountDetailPage, /rulesDetailPresentation\(account\.capitalKind\)/);
-    assert.match(accountDetailPage, /ruleDetailRows\(account\.rules, account\.currency\)/);
+    // The rows now carry what the account has actually done, so the rules can say where
+    // it stands — the same call, with the standing it is measured against.
+    assert.match(accountDetailPage, /ruleDetailRows\(account\.rules, account\.currency, \{/);
+    assert.match(accountDetailPage, /startingBalanceMinor: account\.startingBalanceMinor,/);
+    assert.match(accountDetailPage, /tradingDays,/);
     assert.match(accountDetailPage, /\{rulesPresentation \? \(/);
     assert.match(accountDetailPage, /title=\{rulesPresentation\.title\}/);
     assert.doesNotMatch(accountDetailPage, /account\.capitalKind === "evaluation" \? \(/);

@@ -14,6 +14,7 @@ import {
   setAccountStatus,
   updateAccount,
 } from "@/lib/firestore/accounts";
+import { rebuildAccountDays } from "@/lib/firestore/account-days";
 import { getScopePreference, setScopePreference } from "@/lib/firestore/preferences";
 import {
   accountsDerivedFrom,
@@ -87,7 +88,6 @@ function readForm(formData: FormData) {
       maxLoss: value("rules.maxLoss"),
       dailyLossLimit: value("rules.dailyLossLimit"),
       minTradingDays: value("rules.minTradingDays"),
-      drawdownType: value("rules.drawdownType"),
     },
   };
 }
@@ -240,6 +240,33 @@ export async function updateAccountAction(
   revalidatePath(`/app/accounts/${accountId}`);
   revalidatePath(`/app/accounts/${accountId}/edit`);
   redirect(`/app/accounts/${accountId}`);
+}
+
+/**
+ * Recomputes an account's day rollup from its trades.
+ *
+ * The rollup is maintained inside every trade transaction, so it does not drift on its
+ * own. What it cannot do is exist for trades recorded before it did — so an account with
+ * history from before this arrived shows no days traded until this has run once.
+ *
+ * Safe to run at any time and safe to run twice: it recomputes every day from the trades
+ * and removes the days they no longer support, so running it on a correct rollup leaves
+ * it exactly as it was. The trades are the truth; this only ever restates them.
+ *
+ * Ownership is the path — the account is re-read beneath the verified uid, so an id that
+ * is not this trader's is simply not found.
+ */
+export async function rebuildAccountDaysAction(
+  formData: FormData,
+): Promise<void> {
+  const uid = await requireUid();
+  const accountId = String(formData.get("accountId") ?? "");
+
+  if (!accountId || !(await getAccount(uid, accountId))) return;
+
+  await rebuildAccountDays(uid, accountId);
+
+  revalidatePath(`/app/accounts/${accountId}`);
 }
 
 export async function archiveAccountAction(formData: FormData) {

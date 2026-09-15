@@ -18,6 +18,9 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { accountPerformanceTotals, listTradePage } from "@/lib/firestore/trades";
+import { countAccountTradingDays } from "@/lib/firestore/account-days";
+import { accountTradingDaysState } from "@/lib/trading/account-days";
+import { rebuildAccountDaysAction } from "@/app/app/accounts/actions";
 import {
   CAPITAL_KIND_MEANING,
   PROP_PHASE_LABELS,
@@ -96,9 +99,17 @@ export default async function AccountOverviewPage({
    * holds. The recent-trade cursor is used only to say whether more exist; this page
    * links to the full Trades workspace instead of paging in place.
    */
-  const [recent, totals] = await Promise.all([
+  const [recent, totals, storedTradingDays] = await Promise.all([
     listTradePage(user.uid, { accountId: account.id, limit: 5 }),
     accountPerformanceTotals(user.uid, account.id),
+    /* Null rather than nought if it cannot be read: nought is a claim about the trader. */
+    account.dayRollupGeneration
+      ? countAccountTradingDays(
+          user.uid,
+          account.id,
+          account.dayRollupGeneration,
+        ).catch(() => null)
+      : Promise.resolve(null),
   ]);
 
   const summary = accountPerformance(account, totals);
@@ -128,13 +139,24 @@ export default async function AccountOverviewPage({
     { term: "Status", value: account.status === "archived" ? "Archived" : "Active" },
   ];
 
-  /*
-   * Rules are configuration, not progress. Account-wide P&L is available above, while
-   * the additional daily, drawdown and firm-status semantics needed for rule tracking
-   * are not calculated here.
-   */
+  /* Firm rules share the account's canonical realised Performance where that is enough. */
   const rulesPresentation = rulesDetailPresentation(account.capitalKind);
-  const ruleRows = ruleDetailRows(account.rules, account.currency);
+
+  const dayState = accountTradingDaysState(
+    summary.totalsStatus === "available" ? summary.trades : null,
+    account.dayRollupGeneration != null,
+    storedTradingDays,
+  );
+  const tradingDays = dayState.days;
+  const needsDayRebuild =
+    account.rules?.minTradingDays != null &&
+    dayState.status === "rebuild-required";
+
+  const ruleRows = ruleDetailRows(account.rules, account.currency, {
+    netPnlMinor: summary.totalsStatus === "available" ? summary.netPnl.minor : null,
+    startingBalanceMinor: account.startingBalanceMinor,
+    tradingDays,
+  });
 
   return (
     <div className="mx-auto w-full max-w-[1200px] pb-4">
@@ -360,13 +382,10 @@ export default async function AccountOverviewPage({
            * because that is what they are about — how this account is doing against the
            * firm's terms, not a static property of it.
            *
-           * Today it shows the configured rules and nothing else. Account-wide P&L now
-           * exists in Performance, but rule progress needs additional semantics: daily
-           * boundaries, drawdown state, trading-day counts and firm confirmation. Until
-           * those are implemented, a "$0 / $3,000" or breach badge would still present an
-           * incomplete calculation as fact. Evaluation and Funded share this optional
-           * structure and receive contextual language; Cash has no firm rules and renders
-           * no panel.
+           * Progress uses only facts Vertsai has: canonical realised account P&L and a
+           * complete published trading-day rollup. Daily firm-loss semantics still need
+           * balance/equity history and remain explicitly unavailable. Evaluation and
+           * Funded share this optional structure; Cash renders no firm-rules panel.
            */}
           {rulesPresentation ? (
             <DashPanel
@@ -384,10 +403,50 @@ export default async function AccountOverviewPage({
                         className="flex items-baseline justify-between gap-4 py-3 first:pt-0"
                       >
                         <dt className="text-faint shrink-0 text-body">{row.term}</dt>
-                        <dd className="text-right text-body">{row.value}</dd>
+                        <dd className="text-right text-body">
+                          {row.value}
+                          {/*
+                            * Where the account stands, under the figure it is measured
+                            * against — and where Vertsai cannot follow the rule, one
+                            * quiet line saying so rather than a figure it guessed.
+                            */}
+                          {row.progress ? (
+                            <span className="text-muted mt-0.5 block text-small">
+                              {row.progress}
+                            </span>
+                          ) : null}
+                          {row.pending ? (
+                            <span className="text-faint mt-0.5 block text-small">
+                              {row.pending}
+                            </span>
+                          ) : null}
+                        </dd>
                       </div>
                     ))}
                   </dl>
+
+                  {/*
+                    * Offered only when it is the answer.
+                    *
+                    * Legacy history has no published rollup generation. The action
+                    * recomputes it from source Trades before exposing the count.
+                    */}
+                  {needsDayRebuild ? (
+                    <form action={rebuildAccountDaysAction} className="mt-5">
+                      <input type="hidden" name="accountId" value={account.id} />
+                      <p className="text-faint max-w-xl text-body">
+                        Days traded have not been counted for trades recorded before
+                        Vertsai kept them.{" "}
+                        <button
+                          type="submit"
+                          className="text-muted hover:text-accent underline transition-colors duration-150"
+                        >
+                          Count them now
+                        </button>
+                        .
+                      </p>
+                    </form>
+                  ) : null}
 
                   <p className="text-faint mt-5 max-w-xl text-body">
                     {rulesPresentation.configuredDescription}

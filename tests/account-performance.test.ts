@@ -215,7 +215,7 @@ describe("a target balance", () => {
   const evaluation = account({
     category: "prop", capitalKind: "evaluation", phase: "evaluation_active",
     propFirm: "A Firm", accountSizeMinor: 5_000_000,
-    rules: { profitTargetMinor: 300_000, maxLossMinor: 200_000, dailyLossLimitMinor: null, minTradingDays: null, drawdownType: null },
+    rules: { profitTargetMinor: 300_000, maxLossMinor: 200_000, dailyLossLimitMinor: null, minTradingDays: null },
   });
 
   /*

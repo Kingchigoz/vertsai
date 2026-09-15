@@ -28,8 +28,6 @@ import {
   type CurrencyOptions,
 } from "@/lib/trading/money";
 import {
-  DRAWDOWN_TYPES,
-  DRAWDOWN_LABELS,
   type EvaluationRules,
   rulesDescription,
   rulesLabel,
@@ -224,9 +222,8 @@ export function AccountForm({
   );
 
   /*
-   * Rules belong to every prop account, not only an evaluation. A funded trader is held
-   * to a drawdown limit as surely as a challenge trader is, and for longer — they simply
-   * had nowhere to write it down. One structure, named for the account it is on.
+   * Rules belong to every prop account, not only an evaluation. Evaluation and Funded
+   * use one optional structure, named for the account it is on.
    */
   const ruleCapitalKind =
     category === "prop" && phase !== "" && capitalKind !== "cash"
@@ -505,14 +502,8 @@ export function AccountForm({
           label="Starting balance"
           error={amountError("startingBalance", state.errors.startingBalance)}
           hint={
-            /*
-             * The prop wording is about drawdown, which is what the number is for there.
-             * On a cash account nobody measures drawdown against it, so saying so would
-             * be describing a relationship that does not exist — it is simply what the
-             * account opened with, and every balance figure is measured from it.
-             */
             category === "prop"
-              ? "The balance drawdown is measured from, if it differs from the account size."
+              ? "The balance your firm's limits are measured from, if it differs from the account size."
               : "What this account held when you started trading it."
           }
         >
@@ -885,26 +876,6 @@ export function AccountForm({
                 />
               </Field>
 
-              <Field
-                id="rules.drawdownType"
-                label="Drawdown type"
-                error={state.errors["rules.drawdownType"]}
-                className="sm:col-span-2"
-              >
-                <select
-                  id="rules.drawdownType"
-                  name="rules.drawdownType"
-                  defaultValue={rules?.drawdownType ?? ""}
-                  className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150"
-                >
-                  <option value="">Not specified</option>
-                  {DRAWDOWN_TYPES.map((type) => (
-                    <option key={type} value={type}>
-                      {DRAWDOWN_LABELS[type]}
-                    </option>
-                  ))}
-                </select>
-              </Field>
             </div>
           </fieldset>
         ) : null}

@@ -17,6 +17,7 @@ import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as trades from "../lib/trading/trades.ts";
 import * as playbook from "../lib/trading/playbook.ts";
 import * as performance from "../lib/trading/performance.ts";
+import * as accountDays from "../lib/trading/account-days.ts";
 import * as review from "../lib/trading/review.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
@@ -52,6 +53,7 @@ function harness(
   const reads: string[] = [];
   const writes: { path: string; data: unknown }[] = [];
   const accountWrites: { path: string; data: unknown }[] = [];
+  const dayWrites: { path: string; data: unknown }[] = [];
   const queries: { path: string; filters: unknown[][] }[] = [];
   const errors: string[] = [];
   const store = new Map<string, Record<string, unknown>>([
@@ -137,7 +139,16 @@ function harness(
           const data = mutation.kind === "delete" ? undefined :
             mutation.kind === "update" ? { ...store.get(path), ...mutation.data } : mutation.data;
           put(path, data);
-          (path.includes("/trades/") ? writes : accountWrites).push({ path, data });
+          /*
+           * Three kinds of write now, and they are counted apart: the trade itself, the
+           * account's coordination token, and the day rollup the trade moves.
+           */
+          const bucket = path.includes("/trades/")
+            ? writes
+            : path.includes("/days/")
+              ? dayWrites
+              : accountWrites;
+          bucket.push({ path, data });
         }
         return result;
       }
@@ -154,6 +165,7 @@ function harness(
     "@/lib/trading/instruments": instruments, "@/lib/trading/trades": trades,
     "@/lib/trading/playbook": playbook,
     "@/lib/trading/performance": performance,
+    "@/lib/trading/account-days": accountDays,
     /*
      * Firestore's own server-side aggregation, which the account totals use. Registered
      * rather than waved through: the stub below is what lets a test assert the query the
@@ -180,6 +192,7 @@ function harness(
         "@/lib/firestore/trades",
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
+        "@/lib/firestore/account-days",
       ].includes(name), name);
     const exports = {};
     modules[name] = exports;
@@ -193,7 +206,7 @@ function harness(
   return {
     repo: load("@/lib/firestore/trades") as typeof import("../lib/firestore/trades.ts"),
     accountsRepo: load("@/lib/firestore/accounts") as typeof import("../lib/firestore/accounts.ts"),
-    reads, writes, accountWrites, queries, errors, store, put, attempts: () => attempts,
+    reads, writes, accountWrites, dayWrites, queries, errors, store, put, attempts: () => attempts,
   };
 }
 
@@ -228,6 +241,11 @@ describe("Account starting-balance persistence", () => {
       (h.accountWrites[0].data as Record<string, unknown>).startingBalanceMinor,
       1_000_000,
     );
+    assert.equal(
+      (h.accountWrites[0].data as Record<string, unknown>).dayRollupGeneration,
+      "initial-v1",
+      "a new Account publishes a complete empty rollup",
+    );
   });
 
   it("refuses every invalid runtime balance before create or update writes", async () => {
@@ -251,6 +269,11 @@ describe("Account starting-balance persistence", () => {
     assert.equal((await h.accountsRepo.getAccount("owner", "account-1"))?.startingBalanceMinor, 750_000);
   });
 
+  it("marks a legacy Account without rollup metadata as not yet rebuilt", async () => {
+    const h = harness({ ...account, dayRollupGeneration: undefined });
+    assert.equal((await h.accountsRepo.getAccount("owner", "account-1"))?.dayRollupGeneration, null);
+  });
+
   it("round-trips the shared rule schema on a Funded account", async () => {
     const h = harness();
     const funded: accounts.AccountDraft = {
@@ -266,13 +289,37 @@ describe("Account starting-balance persistence", () => {
         maxLossMinor: 200_000,
         dailyLossLimitMinor: 50_000,
         minTradingDays: 5,
-        drawdownType: "trailing",
       },
     };
     const id = await h.accountsRepo.createAccount("owner", funded, null);
     const saved = await h.accountsRepo.getAccount("owner", id);
     assert.equal(saved?.capitalKind, "funded");
-    assert.deepEqual(saved?.rules ? { ...saved.rules } : null, funded.rules);
+    assert.deepEqual(saved?.rules ? { ...saved.rules } : null, {
+      profitTargetMinor: 300_000,
+      maxLossMinor: 200_000,
+      dailyLossLimitMinor: 50_000,
+      minTradingDays: 5,
+    });
+  });
+
+  it("reads legacy drawdownType data without restoring it to the active rule model", async () => {
+    const h = harness({
+      ...account,
+      rules: {
+        profitTargetMinor: 300_000,
+        maxLossMinor: 200_000,
+        dailyLossLimitMinor: 50_000,
+        minTradingDays: 5,
+        drawdownType: "eod-trailing",
+      },
+    });
+    const saved = await h.accountsRepo.getAccount("owner", "account-1");
+    assert.deepEqual(saved?.rules ? { ...saved.rules } : null, {
+      profitTargetMinor: 300_000,
+      maxLossMinor: 200_000,
+      dailyLossLimitMinor: 50_000,
+      minTradingDays: 5,
+    });
   });
 });
 

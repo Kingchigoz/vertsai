@@ -118,7 +118,18 @@ function harness(
             return target.get();
           },
           create: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "create", ref: target, data }),
-          set: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "set", ref: target, data }),
+          /* set(ref, data, { merge: true }) merges into whatever is there and creates it if it
+             * is not — which is how a token is written onto an account without replacing it. */
+            set: (
+              target: Ref,
+              data: Record<string, unknown>,
+              options?: { merge?: boolean },
+            ) =>
+              pending.push({
+                kind: options?.merge ? "merge" : "set",
+                ref: target,
+                data,
+              }),
           update: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "update", ref: target, data }),
           delete: (target: Ref) => pending.push({ kind: "delete", ref: target }),
         };
@@ -133,11 +144,14 @@ function harness(
         for (const mutation of pending) {
           if (mutation.kind === "create") assert.equal(store.has(mutation.ref.path), false);
           if (mutation.kind === "update") assert.equal(store.has(mutation.ref.path), true);
+          // merge needs no precondition: it creates the document when absent.
         }
         for (const mutation of pending) {
           const { path } = mutation.ref;
           const data = mutation.kind === "delete" ? undefined :
-            mutation.kind === "update" ? { ...store.get(path), ...mutation.data } : mutation.data;
+            mutation.kind === "update" || mutation.kind === "merge"
+              ? { ...store.get(path), ...mutation.data }
+              : mutation.data;
           put(path, data);
           /*
            * Three kinds of write now, and they are counted apart: the trade itself, the

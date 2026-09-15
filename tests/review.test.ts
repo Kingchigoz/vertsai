@@ -195,6 +195,7 @@ describe("editing an existing review", () => {
   const stored: TradeReview = {
     tradeId: "trade-1",
     revision: 3,
+    setupContext: { state: "setup", setup: { setupId: "setup-1", revision: 2 } },
     adherence: "yes",
     execution: "clean",
     factors: ["hesitation", "late-entry"],

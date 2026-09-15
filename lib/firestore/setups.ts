@@ -9,6 +9,7 @@ import {
   emptyRules,
   isRuleId,
   isSetupDirection,
+  isSetupId,
   isSetupStatus,
   freezeSetup,
   sameSetupDefinition,
@@ -57,8 +58,9 @@ function setupsCollection(uid: string) {
   return getAdminDb().collection("users").doc(uid).collection("setups");
 }
 
+/** The canonical rule, which the pure domain also needs. Defined once, in playbook.ts. */
 export function isSafeId(value: unknown): value is string {
-  return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+  return isSetupId(value);
 }
 
 function bad(field: string): never {

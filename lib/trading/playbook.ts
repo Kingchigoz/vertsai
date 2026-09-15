@@ -471,6 +471,29 @@ export function isRuleId(value: unknown): value is string {
   return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
 }
 
+/**
+ * What a setup's identity is allowed to look like.
+ *
+ * The same rule the setup repository enforces on the document id, stated here so the
+ * parts of the domain that cannot import a server-only module — provenance, above all —
+ * validate a setup id against the real definition rather than a second, laxer one that
+ * happens to live nearer to them.
+ */
+export function isSetupId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+}
+
+/**
+ * What a setup's revision is allowed to be.
+ *
+ * Revisions begin at 1 and only ever count upward. A zero or a negative names a
+ * definition that has never existed, so it is not a weaker piece of evidence about which
+ * rules a trader was following — it is not evidence at all.
+ */
+export function isSetupRevision(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 1;
+}
+
 /** "Stocks · Short", the one line that identifies a setup in a list. */
 export function describeSetup(setup: Pick<Setup, "market" | "direction">): string {
   // The market's own label, so Playbook says "CFDs" exactly as Trades does.

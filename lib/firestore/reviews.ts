@@ -1,4 +1,5 @@
 import "server-only";
+import { randomUUID } from "node:crypto";
 
 import { getAdminDb } from "@/lib/firestore/admin";
 import {
@@ -7,13 +8,48 @@ import {
   isAdherence,
   isExecutionQuality,
   isReviewFactor,
+  isReviewedSetup,
   orderFactors,
+  storedSetupContext,
+  UNKNOWN_SETUP,
   validateReviewInput,
   type ReviewDraft,
+  type ReviewedSetup,
   type ReviewFactor,
+  type StoredSetupContext,
   type TradeReview,
 } from "@/lib/trading/review";
 import { isExactInstant } from "@/lib/trading/executions";
+
+/**
+ * Renders the stored context onto a document, preserving which of the states it is.
+ *
+ * ─── Why unknown is written down rather than left out ──────────────────────────────
+ *
+ * Omitting the field would make this review indistinguishable from one written before
+ * provenance existed, and those are the only reviews the inference path may act on. A
+ * trade repaired months later would then hand a setup to an answer that was given while
+ * Vertsai could see nothing trustworthy — historical uncertainty quietly upgraded into
+ * certainty by an edit to a different document.
+ *
+ * So absence is reserved for reviews that genuinely predate capture, and everything this
+ * code writes says what it found, including that it found nothing it could trust. An
+ * unreadable value is recorded the same way for the same reason: dropping the field is
+ * the one outcome that is not merely lossy but wrong.
+ */
+function setupFields(context: StoredSetupContext): { reviewedSetup?: ReviewedSetup | null | string } {
+  switch (context.state) {
+    case "absent":
+      return {};
+    case "none":
+      return { reviewedSetup: null };
+    case "setup":
+      return { reviewedSetup: context.setup };
+    case "unknown":
+    case "unreadable":
+      return { reviewedSetup: UNKNOWN_SETUP };
+  }
+}
 
 /**
  * Review storage.
@@ -113,9 +149,24 @@ function toReview(tradeId: string, data: FirebaseFirestore.DocumentData): TradeR
     return value;
   };
 
+  /*
+   * Four states, preserved exactly: an object is the setup the answer was about, null is
+   * a recorded answer about having no setup, the sentinel is a recorded finding that it
+   * could not be established, and absent is a review written before any of this was
+   * kept. None of them collapses into another — each is a different thing to know.
+   *
+   * A fifth possibility is rejected outright. A present-but-unparseable value is refused
+   * here for the same reason a malformed adherence is: this boundary returns one trader's
+   * own record to them, and quietly reinterpreting a value it cannot read would hand back
+   * a history that was never written. Nothing Vertsai writes can produce one.
+   */
+  const context = storedSetupContext(data);
+  if (context.state === "unreadable") bad("reviewedSetup");
+
   return {
     tradeId,
     revision: data.revision,
+    setupContext: context,
     adherence: data.adherence,
     execution: data.execution,
     factors,
@@ -125,6 +176,89 @@ function toReview(tradeId: string, data: FirebaseFirestore.DocumentData): TradeR
     createdAt: data.createdAt,
     updatedAt: data.updatedAt,
   };
+}
+
+/**
+ * What the trade says about a review being written against it.
+ *
+ * Read off the trade document already fetched in the transaction, and validated shallowly
+ * rather than through toTrade(): a corrupt field elsewhere on the trade should not stop a
+ * trader saving a reflection about how they executed it.
+ *
+ * ─── Three answers, and the third is not the first ─────────────────────────────────
+ *
+ * A trade with no setup gives `none`, which is recorded as a null — the trader really was
+ * asked about their own plan. A trade with a readable link gives that link. A trade whose
+ * link is present but cannot be read gives `unknown`, which is written down as such.
+ *
+ * Collapsing the third into the first is the failure this distinction exists to prevent.
+ * "There was no setup" is a specific claim about what the trader was asked, and deriving
+ * it from data Vertsai could not parse would be inventing history rather than recording
+ * the absence of it. The trade domain already takes this position — toSetupLink() refuses
+ * a link naming a setup without its revision rather than reading it as no setup — and
+ * this is the same rule applied where the review is written.
+ */
+function reviewContext(
+  data: FirebaseFirestore.DocumentData,
+): { accountId: string | null; context: StoredSetupContext } {
+  const accountId = typeof data.accountId === "string" && data.accountId !== "" ? data.accountId : null;
+  const setup: unknown = data.setup;
+
+  const context: StoredSetupContext =
+    setup === undefined || setup === null
+      ? { state: "none" }
+      : isReviewedSetup(setup)
+        ? { state: "setup", setup: { setupId: setup.setupId, revision: setup.revision } }
+        : { state: "unknown" };
+
+  return { accountId, context };
+}
+
+/**
+ * Marks this account's review-derived figures as out of date.
+ *
+ * Insights are cached on a key built from an account's mutation tokens, so a trader who
+ * reviews a trade and opens Insights sees the answer they just gave rather than a figure
+ * from before it. The trade path already keeps `tradeMutationToken`; this is its
+ * counterpart for the review side, and the two invalidate independently.
+ *
+ * A merge-set rather than an update: update() throws on a missing document, and saving a
+ * reflection must never fail over a cache token. It also makes an account written before
+ * this field existed valid without a migration.
+ *
+ * The value is a nonce, not a counter. Two concurrent writes each produce a fresh one and
+ * the last wins — there is nothing to lose or decrement, and any value the reader has not
+ * seen invalidates correctly.
+ */
+function touchReviewedAccount(
+  transaction: FirebaseFirestore.Transaction,
+  account: FirebaseFirestore.DocumentReference | null,
+): void {
+  if (!account) return;
+  transaction.set(account, { reviewMutationToken: randomUUID() }, { merge: true });
+}
+
+/**
+ * The account this review's evidence belongs to, if it is really there.
+ *
+ * Read inside the transaction and only then written to. A merge-set creates the document
+ * when it is missing, so touching an id that no account answers to would leave a thing in
+ * the accounts collection holding nothing but a cache token — a half-account conjured out
+ * of a stale or malformed trade, which every reader of that collection would then have to
+ * defend itself against.
+ *
+ * An account that exists but predates the field is the ordinary case and merges cleanly.
+ */
+async function reviewedAccountRef(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  accountId: string | null,
+): Promise<FirebaseFirestore.DocumentReference | null> {
+  if (!accountId || !isSafeId(accountId)) return null;
+
+  const ref = getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId);
+  const snapshot = await transaction.get(ref);
+  return snapshot.exists ? ref : null;
 }
 
 /** The review of one trade, or null. Beneath this uid, so no other owner's is reachable. */
@@ -181,13 +315,30 @@ export async function saveReview(
       throw new ReviewTradeMissingError("That trade no longer exists.");
     }
 
+    /*
+     * Both taken from the trade, which is authoritative for each: the account a review's
+     * evidence belongs to, and the playbook context the answer was about. Neither is
+     * accepted from the caller, and neither is stored on the review as a mirror of
+     * something the trade owns — the account is not stored here at all.
+     */
+    const { accountId, context: tradeContext } = reviewContext(trade.data() ?? {});
+
+    // The last read. Everything below this line writes.
+    const account = await reviewedAccountRef(transaction, uid, accountId);
+
     const now = new Date().toISOString();
 
     if (!existing.exists) {
       if (expectedRevision !== null) {
         throw new ReviewConflictError("That review has been removed. Reload before saving.");
       }
-      transaction.create(reviewRef, { ...fields(normalized), revision: 1, createdAt: now, updatedAt: now });
+      transaction.create(reviewRef, {
+        ...fields(normalized, tradeContext),
+        revision: 1,
+        createdAt: now,
+        updatedAt: now,
+      });
+      touchReviewedAccount(transaction, account);
       return;
     }
 
@@ -206,13 +357,30 @@ export async function saveReview(
      * set, not update: the review is replaced whole, so clearing a reflection field
      * removes it rather than leaving yesterday's answer behind a blank box. createdAt is
      * carried across because this is the same review, however many times it is rewritten.
+     *
+     * ─── Why the context comes from the review and not the trade ───────────────────
+     *
+     * An edit rewrites what the trader now says about how they executed. It does not
+     * re-ask which setup they were answering about, and it must not answer that question
+     * on their behalf with whatever the trade happens to name today.
+     *
+     * A trade reviewed against Setup A and later refiled to Setup B still holds an answer
+     * about A. Recomputing the context on every save would quietly reassign that answer to
+     * B the next time a typo was fixed in the notes — destroying the one record of what
+     * the trader was actually asked, which is the entire reason this field exists. So the
+     * stored context is carried across verbatim, including its absence.
+     *
+     * Re-reviewing the current setup would be a different action, with its own name and
+     * its own question put to the trader. There is no such action, and until there is,
+     * nothing here may perform one silently.
      */
     transaction.set(reviewRef, {
-      ...fields(normalized),
+      ...fields(normalized, storedSetupContext(existing.data() ?? {})),
       revision: stored.revision + 1,
       createdAt: stored.createdAt,
       updatedAt: now,
     });
+    touchReviewedAccount(transaction, account);
   });
 }
 
@@ -235,8 +403,13 @@ function normalizeDraft(draft: ReviewDraft): ReviewDraft {
   return checked.draft;
 }
 
-function fields(draft: ReviewDraft) {
+function fields(draft: ReviewDraft, context: StoredSetupContext) {
   return {
+    /*
+     * What the adherence answer was about. Captured from the trade when the review is
+     * first written and never recomputed afterwards — see saveReview.
+     */
+    ...setupFields(context),
     adherence: draft.adherence,
     execution: draft.execution,
     factors: draft.factors,

@@ -153,7 +153,18 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
             return target.get();
           },
           create: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "create", ref: target, data }),
-          set: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "set", ref: target, data }),
+          /* set(ref, data, { merge: true }) merges into whatever is there and creates it if it
+             * is not — which is how a token is written onto an account without replacing it. */
+            set: (
+              target: Ref,
+              data: Record<string, unknown>,
+              options?: { merge?: boolean },
+            ) =>
+              pending.push({
+                kind: options?.merge ? "merge" : "set",
+                ref: target,
+                data,
+              }),
           update: (target: Ref, data: Record<string, unknown>) => pending.push({ kind: "update", ref: target, data }),
           delete: (target: Ref) => pending.push({ kind: "delete", ref: target }),
         };
@@ -170,8 +181,9 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
             throw new Error(`Document already exists: ${path}`);
           }
           const data = mutation.kind === "delete" ? undefined
-            : mutation.kind === "update" ? { ...store.get(path), ...mutation.data }
-            : mutation.data;
+            : mutation.kind === "update" || mutation.kind === "merge"
+              ? { ...store.get(path), ...mutation.data }
+              : mutation.data;
           put(path, data);
           writes.push({ path, data });
         }

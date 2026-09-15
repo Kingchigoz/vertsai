@@ -1,5 +1,6 @@
 import { ADHERENCE_VALUES, EXECUTION_VALUES, NO_FACTORS, REVIEW_FACTORS } from "./review.ts";
 import { addMoney, money } from "./money.ts";
+import { isTradingDay } from "./trading-day.ts";
 import type { Adherence, ExecutionQuality, ReviewFactor } from "./review.ts";
 
 /**
@@ -71,7 +72,7 @@ export function evidenceWindow(
   tradingDays: readonly string[],
   tradesTotal: number,
 ): EvidenceWindow {
-  const sorted = [...tradingDays].sort();
+  const sorted = tradingDays.filter(isTradingDay).sort();
   return {
     tradesRead: tradingDays.length,
     tradesTotal,
@@ -79,6 +80,98 @@ export function evidenceWindow(
     oldestTradingDay: sorted[0] ?? null,
     newestTradingDay: sorted[sorted.length - 1] ?? null,
   };
+}
+
+/* ────────────────────────────────────────────────────────── the record's shape ───── */
+
+/**
+ * One calendar month of the window, counted.
+ *
+ * ─── A census, and deliberately nothing more ───────────────────────────────────────
+ *
+ * This says how much trading the window holds and how much of it was reviewed, month by
+ * month. It says nothing whatever about whether the trader is improving. That distinction
+ * is the whole reason this is allowed to exist without an evidence tier behind it: a
+ * count of rows is not a claim about a person, in exactly the way "the most recent 400 of
+ * 1,204 trades" is not a claim about a person.
+ *
+ * Nothing downstream may compare two of these and call the difference a trend. Twenty
+ * reviewed trades in March against twenty-six in April is noise wearing a shape, and the
+ * floors in EVIDENCE exist precisely because differences that size mean nothing. If
+ * Vertsai is ever to say a trader's discipline is changing, it needs its own eligibility
+ * rules, its own vetoes and its own tests — not a line drawn between two census figures.
+ */
+export interface ActivityPeriod {
+  /** "2026-03", from the trading day the account keeps in its own timezone. */
+  month: string;
+  /** Trades from the window that fall in this month. */
+  trades: number;
+  /** How many of those carry a review. Never more than `trades`. */
+  reviewed: number;
+}
+
+/** The month a trading day belongs to, or null where the day is not a day. */
+function monthOf(tradingDay: string): string | null {
+  return isTradingDay(tradingDay) ? tradingDay.slice(0, 7) : null;
+}
+
+/** The month after this one, so a gap in the record can be drawn as a gap. */
+function nextMonth(month: string): string {
+  const year = Number(month.slice(0, 4));
+  const index = Number(month.slice(5, 7));
+  return index === 12
+    ? `${year + 1}-01`
+    : `${year}-${String(index + 1).padStart(2, "0")}`;
+}
+
+/**
+ * The window's months, oldest first, with the quiet ones kept.
+ *
+ * ─── Why empty months are filled in ────────────────────────────────────────────────
+ *
+ * A trader who traded in January and again in June did not trade for four months, and
+ * that is a fact about their record worth seeing. Listing only the months that hold
+ * trades would put January and June side by side and draw a continuous run, which is a
+ * shape the record does not have — the one way a census can end up lying.
+ *
+ * ─── Trades with no readable day ───────────────────────────────────────────────────
+ *
+ * Placed nowhere. A trade whose stored trading day is not a day cannot be put in time,
+ * and putting it in the nearest month would invent the one fact this function is for.
+ * It still counts everywhere else it counts; only its position is unknown, so only its
+ * position is withheld.
+ */
+export function activityPeriods(
+  reviewed: readonly ReviewedTrade[],
+  counted: readonly CountedTrade[],
+): ActivityPeriod[] {
+  const months = new Map<string, { trades: number; reviewed: number }>();
+
+  const place = (tradingDay: string, wasReviewed: boolean) => {
+    const month = monthOf(tradingDay);
+    if (month === null) return;
+    const entry = months.get(month) ?? { trades: 0, reviewed: 0 };
+    entry.trades += 1;
+    if (wasReviewed) entry.reviewed += 1;
+    months.set(month, entry);
+  };
+
+  for (const trade of reviewed) place(trade.tradingDay, true);
+  for (const trade of counted) place(trade.tradingDay, false);
+
+  if (months.size === 0) return [];
+
+  const present = [...months.keys()].sort();
+  const last = present[present.length - 1]!;
+
+  const periods: ActivityPeriod[] = [];
+  for (let month = present[0]!; ; month = nextMonth(month)) {
+    const entry = months.get(month) ?? { trades: 0, reviewed: 0 };
+    periods.push({ month, trades: entry.trades, reviewed: entry.reviewed });
+    if (month === last) break;
+  }
+
+  return periods;
 }
 
 /* ───────────────────────────────────────────────────────────── the evidence ───── */
@@ -567,6 +660,8 @@ export interface InsightFacts {
   quality: QualityFacts;
   setups: SetupFacts[];
   money: AssessedMoney;
+  /** The window's shape over time. A census of the record, never a claim about it. */
+  activity: ActivityPeriod[];
 }
 
 /** Everything 4A produces, from evidence the caller has already scoped and read. */
@@ -587,6 +682,7 @@ export function buildInsightFacts(
     window: evidenceWindow(days, Math.max(tradesTotal, tradesRead)),
     quality: qualityFacts(reviewed, tradesRead),
     setups: setupFacts(reviewed),
+    activity: activityPeriods(reviewed, counted),
     money:
       compared.state === "available"
         ? {
@@ -618,7 +714,7 @@ export function namedFactors(quality: QualityFacts): { factor: ReviewFactor; n: 
  * one way a stale answer can survive a deployment, which is why it sits directly beneath
  * the things it describes rather than in a config file.
  */
-export const INSIGHTS_CONFIG_VERSION = 1;
+export const INSIGHTS_CONFIG_VERSION = 2;
 
 /**
  * The identity of one computed answer.

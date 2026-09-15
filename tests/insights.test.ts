@@ -5,6 +5,7 @@ import {
   EVIDENCE,
   INSIGHTS_LIMITS,
   assessEvidence,
+  activityPeriods,
   buildInsightFacts,
   concentrationOf,
   evidenceWindow,
@@ -323,6 +324,17 @@ describe("the evidence window", () => {
     assert.equal(evidenceWindow([], 0).truncated, false);
   });
 
+  it("does not turn an unreadable trading day into a date boundary", () => {
+    const window = evidenceWindow(
+      ["2026-03-10", "2026-13-01", "2026-02-30", "not-a-day"],
+      4,
+    );
+
+    assert.equal(window.tradesRead, 4, "the unreadable trades still belong to the evidence window");
+    assert.equal(window.oldestTradingDay, "2026-03-10");
+    assert.equal(window.newestTradingDay, "2026-03-10");
+  });
+
   /* Operational, not semantic: no figure above is defined in terms of it. */
   it("keeps the cap in one place, and out of every metric", () => {
     assert.equal(INSIGHTS_LIMITS.maxTrades, 400);
@@ -601,5 +613,94 @@ describe("money that was stored but cannot be read", () => {
       "out-of-safe-range",
     );
     assert.equal(reason([trade({ netPnlMinor: 1_000 })]), "available");
+  });
+});
+
+/* ──────────────────────────────────────────────────────── the record's shape ───── */
+
+describe("the record's shape over time", () => {
+  const at = (day: string): ReviewedTrade => ({
+    tradeId: `r-${day}`,
+    accountId: "acc-1",
+    currency: "USD",
+    netPnlMinor: 1_000,
+    tradingDay: day,
+    adherence: "yes",
+    execution: "clean",
+    factors: [],
+    attributableSetupId: null,
+  });
+
+  it("counts reviewed and unreviewed trades into their own month", () => {
+    const periods = activityPeriods(
+      [at("2026-03-04"), at("2026-03-19")],
+      [{ tradeId: "c1", tradingDay: "2026-03-22" }],
+    );
+
+    assert.deepEqual(periods, [{ month: "2026-03", trades: 3, reviewed: 2 }]);
+  });
+
+  /*
+   * A trader who traded in January and again in June did not trade for four months.
+   * Listing only the months that hold trades would draw a continuous run the record does
+   * not have, which is the one way a census can lie.
+   */
+  it("keeps the months with nothing in them", () => {
+    const periods = activityPeriods([at("2026-01-06"), at("2026-06-02")], []);
+
+    assert.deepEqual(
+      periods.map((period) => [period.month, period.trades]),
+      [
+        ["2026-01", 1],
+        ["2026-02", 0],
+        ["2026-03", 0],
+        ["2026-04", 0],
+        ["2026-05", 0],
+        ["2026-06", 1],
+      ],
+    );
+  });
+
+  it("crosses a year boundary without losing December or January", () => {
+    const periods = activityPeriods([at("2025-11-28"), at("2026-02-03")], []);
+    assert.deepEqual(periods.map((period) => period.month), [
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+    ]);
+  });
+
+  /* A trade whose day is not a day cannot be put in time, so it is put nowhere. */
+  it("places no trade it cannot place, and invents no month for it", () => {
+    const periods = activityPeriods(
+      [at("2026-04-09"), at(""), at("2026-13-01")],
+      [
+        { tradeId: "c1", tradingDay: "not-a-day" },
+        { tradeId: "c2", tradingDay: "2026-02-30" },
+      ],
+    );
+
+    assert.deepEqual(periods, [{ month: "2026-04", trades: 1, reviewed: 1 }]);
+  });
+
+  it("has nothing to say about an account with no trades", () => {
+    assert.deepEqual(activityPeriods([], []), []);
+  });
+
+  it("never counts a month as more reviewed than it is traded", () => {
+    const periods = activityPeriods(
+      [at("2026-05-01"), at("2026-05-02")],
+      [{ tradeId: "c1", tradingDay: "2026-05-03" }],
+    );
+
+    for (const period of periods) {
+      assert.ok(period.reviewed <= period.trades, period.month);
+    }
+  });
+
+  it("is carried on the facts the page is built from", () => {
+    const facts = buildInsightFacts([at("2026-02-10")], [], 1);
+    assert.deepEqual(facts.activity, [{ month: "2026-02", trades: 1, reviewed: 1 }]);
   });
 });

@@ -200,9 +200,19 @@ describe("add trade still accepts a preselected account", () => {
   });
 
   it("keeps one stable create attempt across reloads", () => {
-    assert.equal(page.includes("isTradeCreateRequestId(attempt)"), true);
-    assert.equal(page.includes("new URLSearchParams({ attempt: randomUUID() })"), true);
+    assert.equal(page.includes("isTradeCreateRequestId(requestedAttempt)"), true);
+    assert.equal(page.includes(": randomUUID()"), true);
     assert.equal(page.includes("createRequestId={attempt}"), true);
+  });
+
+  it("renders in one navigation and records that attempt in the current history entry", () => {
+    const form = read("components/app/TradeForm.tsx");
+
+    assert.equal(page.includes("redirect(`/app/trades/new?"), false);
+    assert.equal(form.includes("window.history.replaceState("), true);
+    assert.equal(form.includes('query.set("attempt", createRequestId)'), true);
+    assert.equal(form.includes("router.replace("), false);
+    assert.equal(form.includes("router.push(`/app/trades/new"), false);
   });
 });
 

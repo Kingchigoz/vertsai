@@ -46,15 +46,27 @@ export default async function NewTradePage({
     attempt?: string | string[];
   }>;
 }) {
-  const user = await getSessionUser();
-  if (!user) redirect("/login?next=%2Fapp%2Ftrades%2Fnew");
-
   const params = await searchParams;
   const requested = typeof params.account === "string" ? params.account : "";
 
   // A flag, not data. It only says "look for a draft you left in this tab"; the draft
   // itself never travels through the URL.
   const restore = params.restore === "1";
+
+  /*
+   * One idempotency key follows this form through submission and a hard reload. A fresh
+   * visit needs a new one, but redirecting to put it in the URL made Add Trade resolve as
+   * two consecutive navigations. Render the form in this first response instead; the
+   * client records the server-generated key in this same history entry after hydration,
+   * without requesting the route again. A valid key already in the URL is preserved.
+   */
+  const requestedAttempt = typeof params.attempt === "string" ? params.attempt : "";
+  const attempt = isTradeCreateRequestId(requestedAttempt)
+    ? requestedAttempt
+    : randomUUID();
+
+  const user = await getSessionUser();
+  if (!user) redirect("/login?next=%2Fapp%2Ftrades%2Fnew");
 
   const accounts = (await listAccounts(user.uid)).filter(
     (account) => account.status === "active",
@@ -88,20 +100,6 @@ export default async function NewTradePage({
         </div>
       </div>
     );
-  }
-
-  /*
-   * The attempt id is part of this form's URL so a hard reload keeps it. That matters
-   * when an old browser bundle submits a Server Action after a deployment: the browser
-   * may reload before it learns whether Firestore committed. Retrying this same page
-   * must resolve the same Trade rather than minting another document.
-   */
-  const attempt = typeof params.attempt === "string" ? params.attempt : "";
-  if (!isTradeCreateRequestId(attempt)) {
-    const next = new URLSearchParams({ attempt: randomUUID() });
-    if (requested) next.set("account", requested);
-    if (restore) next.set("restore", "1");
-    redirect(`/app/trades/new?${next.toString()}`);
   }
 
   // Resolved against this trader's own accounts; an id that is not one simply is not used.

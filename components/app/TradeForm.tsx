@@ -236,6 +236,28 @@ export function TradeForm({ restore = false, ...props }: TradeFormProps) {
   const seed = recovery?.draft ?? props.initial;
 
   /*
+   * The server gives a fresh Add Trade form its idempotency key in the response that
+   * contains the form. Keep that key across a hard reload by adding it to the current
+   * URL, but do not ask Next to navigate to the same route again: that second navigation
+   * used to discard the prefetched loading shell and made entering Add Trade feel like a
+   * stop followed by a restart. Native replaceState is integrated with the App Router
+   * and changes only this history entry.
+  */
+  useEffect(() => {
+    if (!recovery || props.mode !== "create" || !createRequestId) return;
+
+    const query = new URLSearchParams(window.location.search);
+    if (query.get("attempt") === createRequestId) return;
+
+    query.set("attempt", createRequestId);
+    window.history.replaceState(
+      null,
+      "",
+      `${window.location.pathname}?${query.toString()}${window.location.hash}`,
+    );
+  }, [createRequestId, props.mode, recovery]);
+
+  /*
    * The key is what does the restoring. Every value in the body is state seeded from
    * `initial`, so a remount restores all of it at once, including how many fill rows
    * there were.

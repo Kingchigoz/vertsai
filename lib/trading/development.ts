@@ -99,8 +99,53 @@ export type DevelopmentScope =
   | { kind: "all" }
   | { kind: "account"; accountId: string };
 
-/** Where a Development came from. 5A writes only `declared`; proposals arrive in 5C. */
-export type DevelopmentOrigin = { kind: "declared" };
+/**
+ * Where a Development came from, and what stood behind it at the time.
+ *
+ * ─── Why the evidence is frozen onto the record ────────────────────────────────────
+ *
+ * A trader looking at a finished Development a year from now should be able to tell
+ * whether they chose it or Vertsai raised it, and if Vertsai raised it, what the record
+ * was saying at the moment it did. Insights is a live reading of a moving window: by then
+ * it will say something else, and re-deriving the justification would answer a different
+ * question than the one that was actually asked.
+ *
+ * ─── Why there is no money in it ───────────────────────────────────────────────────
+ *
+ * Counts and shares only. A Development is about process, and a figure in currency stored
+ * on one would be the first crack in that — the place a later feature would reach for when
+ * it wanted to rank a trader's commitments by what they were worth.
+ */
+export type DevelopmentOrigin =
+  | { kind: "declared" }
+  | { kind: "proposed"; evidence: ProposalEvidence };
+
+/**
+ * What the record said when Vertsai raised it, kept exactly as it was.
+ *
+ * Every figure here is a count or a share of counts. `policyVersion` is stored so a record
+ * stays legible after the thresholds move: without it, a Development proposed under one
+ * policy would be read years later against another and appear to have been raised on
+ * evidence that would not qualify today.
+ */
+export interface ProposalEvidence {
+  /** The measure this became, as the proposal was identified. */
+  measureKey: string;
+  /** Where the evidence was read. Kept whatever scope the trader then chose. */
+  originAccountId: string;
+  observations: number;
+  occurrences: number;
+  tradingDays: number;
+  weeks: number;
+  occurrenceWeeks: number;
+  oldestTradingDay: string | null;
+  newestTradingDay: string | null;
+  /** True where the account held more trades than the reading was allowed to read. */
+  truncated: boolean;
+  proposedAt: string;
+  acceptedAt: string;
+  policyVersion: number;
+}
 
 /**
  * What the baseline was drawn from, kept with the baseline itself.

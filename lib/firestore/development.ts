@@ -27,6 +27,7 @@ import {
   type ReviewFacts,
   type Development,
   type DevelopmentCounters,
+  type DevelopmentOrigin,
   type DevelopmentDraft,
   type DevelopmentReading,
   type DevelopmentState,
@@ -211,6 +212,73 @@ function readCounters(value: unknown): DevelopmentCounters | null {
 }
 
 /**
+ * Where a Development came from, read tolerantly in one direction only.
+ *
+ * ─── Why an unknown kind is not a refusal ──────────────────────────────────────────
+ *
+ * This is the one field a future build is expected to widen. A record written by a newer
+ * deploy and read by an older one would otherwise throw, and the page a trader depends on
+ * would go down during the minutes a rollback takes. An origin this build does not
+ * recognise is read as `declared`: the record is still theirs, still measured, still
+ * comparable — only the account of how it began is lost, and losing that is survivable in
+ * a way that losing the page is not.
+ *
+ * The tolerance runs one way. A `proposed` origin whose evidence cannot be read whole is
+ * refused, because a half-read justification is worse than no justification: it would put
+ * counts on screen that nothing produced.
+ */
+function readOrigin(value: unknown): DevelopmentOrigin {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) bad("origin");
+  const held = value as { kind?: unknown; evidence?: unknown };
+
+  if (held.kind !== "proposed") return { kind: "declared" };
+
+  const evidence = held.evidence;
+  if (typeof evidence !== "object" || evidence === null || Array.isArray(evidence)) {
+    bad("origin.evidence");
+  }
+  const e = evidence as Record<string, unknown>;
+
+  const count = (field: string): number => {
+    const held2 = e[field];
+    if (!Number.isSafeInteger(held2) || (held2 as number) < 0) bad(`origin.evidence.${field}`);
+    return held2 as number;
+  };
+  const day = (field: string): string | null => {
+    const held2 = e[field];
+    if (held2 === null || held2 === undefined) return null;
+    if (typeof held2 !== "string") bad(`origin.evidence.${field}`);
+    return held2;
+  };
+
+  if (typeof e.measureKey !== "string" || e.measureKey === "") bad("origin.evidence.measureKey");
+  if (!isSafeId(e.originAccountId)) bad("origin.evidence.originAccountId");
+  if (typeof e.truncated !== "boolean") bad("origin.evidence.truncated");
+  if (!isExactInstant(e.proposedAt)) bad("origin.evidence.proposedAt");
+  if (!isExactInstant(e.acceptedAt)) bad("origin.evidence.acceptedAt");
+  if (!Number.isSafeInteger(e.policyVersion)) bad("origin.evidence.policyVersion");
+
+  return {
+    kind: "proposed",
+    evidence: {
+      measureKey: e.measureKey,
+      originAccountId: e.originAccountId,
+      observations: count("observations"),
+      occurrences: count("occurrences"),
+      tradingDays: count("tradingDays"),
+      weeks: count("weeks"),
+      occurrenceWeeks: count("occurrenceWeeks"),
+      oldestTradingDay: day("oldestTradingDay"),
+      newestTradingDay: day("newestTradingDay"),
+      truncated: e.truncated,
+      proposedAt: e.proposedAt,
+      acceptedAt: e.acceptedAt,
+      policyVersion: e.policyVersion as number,
+    },
+  };
+}
+
+/**
  * One stored Development, or a refusal.
  *
  * Strict in the way getReview is strict and for the same reason: this hands a trader back
@@ -222,8 +290,7 @@ function toDevelopment(id: string, data: FirebaseFirestore.DocumentData): Develo
   if (typeof title !== "string" || title === "" || title.trim() !== title) bad("title");
   if (title.length > MAX_DEVELOPMENT_TITLE) bad("title");
 
-  const origin = data.origin;
-  if (typeof origin !== "object" || origin === null || origin.kind !== "declared") bad("origin");
+  const origin = readOrigin(data.origin);
 
   /*
    * parseMeasure separates the two nulls that matter: `undefined` is a value this build
@@ -273,7 +340,7 @@ function toDevelopment(id: string, data: FirebaseFirestore.DocumentData): Develo
   return {
     id,
     title,
-    origin: { kind: "declared" },
+    origin,
     measure,
     scope,
     startedAt: data.startedAt,

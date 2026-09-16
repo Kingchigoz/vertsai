@@ -2445,6 +2445,85 @@ describe("what a trader actually sees as they live with a Development", () => {
   });
 });
 
+describe("a record written by a build that came later", () => {
+  /*
+   * The failure this exists to prevent, and it happened: a Development written with an
+   * origin a deployed build did not recognise took the whole page down, because the strict
+   * reader refused it and Home renders on the server.
+   *
+   * Origin is the one field a future build is expected to widen. An unknown kind is read as
+   * `declared` — the record is still theirs, still measured, still comparable, and only the
+   * account of how it began is lost. Losing that is survivable; losing the page is not.
+   */
+  it("reads an origin it does not recognise rather than refusing the record", async () => {
+    const h = harness();
+    const started = await h.development.startDevelopment("owner", draft(), baseline(), START);
+    h.put(`${RECORDS}/${started.id}`, {
+      ...h.store.get(`${RECORDS}/${started.id}`)!,
+      origin: { kind: "a-kind-from-2027", evidence: { anything: true } },
+    });
+
+    const current = await h.development.readCurrentDevelopment("owner");
+    assert.ok(current, "the page still renders");
+    assert.deepEqual(plain(current!.development.origin), { kind: "declared" });
+    assert.deepEqual(plain(current!.development.baseline), plain(baseline()), "and nothing else moved");
+  });
+
+  it("keeps a proposed origin whole when it can be read", async () => {
+    const h = harness();
+    const started = await h.development.startDevelopment("owner", draft(), baseline(), START);
+    const evidence = {
+      measureKey: "factor:impatience", originAccountId: "account-1",
+      observations: 12, occurrences: 6, tradingDays: 12, weeks: 12, occurrenceWeeks: 6,
+      oldestTradingDay: "2026-06-29", newestTradingDay: "2026-09-14",
+      truncated: false, proposedAt: START, acceptedAt: START, policyVersion: 1,
+    };
+    h.put(`${RECORDS}/${started.id}`, {
+      ...h.store.get(`${RECORDS}/${started.id}`)!,
+      origin: { kind: "proposed", evidence },
+    });
+
+    const current = await h.development.readCurrentDevelopment("owner");
+    assert.equal(current!.development.origin.kind, "proposed");
+    assert.deepEqual(
+      plain(current!.development.origin).evidence,
+      evidence,
+      "the justification is returned exactly as it was frozen",
+    );
+  });
+
+  /*
+   * The tolerance runs one way. A half-read justification is worse than none: it would put
+   * counts on screen that nothing produced.
+   */
+  it("still refuses a proposed origin whose evidence cannot be read", async () => {
+    const h = harness();
+    const started = await h.development.startDevelopment("owner", draft(), baseline(), START);
+    h.put(`${RECORDS}/${started.id}`, {
+      ...h.store.get(`${RECORDS}/${started.id}`)!,
+      origin: { kind: "proposed", evidence: { measureKey: "factor:impatience" } },
+    });
+
+    await assert.rejects(
+      h.development.getDevelopment("owner", started.id),
+      (error: Error) => error instanceof h.development.MalformedDevelopmentError,
+    );
+  });
+
+  it("does not let an unknown origin stop a review being saved", async () => {
+    const h = harness();
+    const started = await h.development.startDevelopment("owner", draft(), baseline(), START);
+    h.put(`${RECORDS}/${started.id}`, {
+      ...h.store.get(`${RECORDS}/${started.id}`)!,
+      origin: { kind: "something-newer" },
+    });
+
+    await reviewed(h, "t1", "2026-09-21");
+    assert.ok(h.store.has(`${REVIEWS}/t1`));
+    assert.equal(counters(h, started.id).reviewsSince, 1, "and the count still follows it");
+  });
+});
+
 /* ──────────────────────────────────────────────────────────────── no money ───── */
 
 describe("no money reaches Development storage", () => {

@@ -374,6 +374,37 @@ export async function getDevelopment(uid: string, id: string): Promise<Developme
   return doc.exists ? readOrRefuse(doc) : null;
 }
 
+/**
+ * The one Development this trader ended most recently, or nothing.
+ *
+ * ─── Deliberately one, and deliberately thin ───────────────────────────────────────
+ *
+ * Not a history, not an archive, and not the beginning of one. It exists for a single
+ * product reason: closing a Development frees the claim, so without this the record a trader
+ * has just spent six weeks on vanishes the moment they finish it. One record answers that;
+ * a list would be Phase 5F arriving early and without the context it needs.
+ *
+ * ─── Why this needs no index and no second field ───────────────────────────────────
+ *
+ * Firestore orders null before every other value, so descending on `closedAt` puts the
+ * active record — whose `closedAt` is an explicit null — last, and the newest close first.
+ * One document, served by the automatic single-field index. Filtering on `state` instead
+ * would have meant a composite index for a query that runs on an otherwise empty screen.
+ *
+ * Every record this file writes carries `closedAt`, so none is skipped for want of the
+ * field. The state is checked on the way out rather than in the query: a trader with one
+ * active Development and nothing finished gets that record back, and gets nothing instead.
+ */
+export async function readRecentlyEnded(uid: string): Promise<Development | null> {
+  const snapshot = await developmentCollection(uid).orderBy("closedAt", "desc").limit(1).get();
+
+  const doc = snapshot.docs[0];
+  if (!doc) return null;
+
+  const development = readOrRefuse(doc);
+  return development.state === "active" ? null : development;
+}
+
 /* ───────────────────────────────────────────────────────────────── starting ───── */
 
 /**

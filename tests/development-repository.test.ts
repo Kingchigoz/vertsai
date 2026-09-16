@@ -21,6 +21,11 @@ import * as accountDays from "../lib/trading/account-days.ts";
 import * as insights from "../lib/trading/insights.ts";
 import * as review from "../lib/trading/review.ts";
 import * as development from "../lib/trading/development.ts";
+import {
+  activeView,
+  endedView,
+  panelView,
+} from "../lib/trading/development-presentation.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
@@ -2148,6 +2153,295 @@ describe("nothing after the first write may even name a frozen field", () => {
     assert.deepEqual(stored.measure, { kind: "factor", factor: "hesitation" });
     assert.deepEqual(stored.scope, { kind: "all" });
     assert.equal(stored.startedAt, START);
+  });
+});
+
+describe("the last thing a trader finished", () => {
+  /*
+   * Deliberately one record, not a history. Closing frees the claim, so without this the
+   * Development somebody has just spent six weeks on disappears at the moment they complete
+   * it — which is the wrong lesson to teach about finishing something.
+   */
+  it("returns the most recently ended, not the oldest and not a list", async () => {
+    const h = harness({
+      [`${RECORDS}/first`]: {
+        ...activeRecord({ title: "First" }), state: "completed",
+        closedAt: "2026-05-01T09:00:00.000Z", revision: 2,
+      },
+      [`${RECORDS}/second`]: {
+        ...activeRecord({ title: "Second" }), state: "retired",
+        closedAt: "2026-09-01T09:00:00.000Z", revision: 2,
+      },
+      [`${RECORDS}/middle`]: {
+        ...activeRecord({ title: "Middle" }), state: "completed",
+        closedAt: "2026-07-01T09:00:00.000Z", revision: 2,
+      },
+    });
+
+    const ended = await h.development.readRecentlyEnded("owner");
+    assert.equal(ended!.title, "Second");
+    assert.equal(ended!.state, "retired");
+  });
+
+  /*
+   * Firestore orders null before every other value, so descending on closedAt puts the
+   * active record last. The state is checked on the way out rather than in the query, which
+   * is what lets this run on one automatic index instead of a composite one.
+   */
+  it("returns nothing when the only Development is still running", async () => {
+    const h = harness();
+    await h.development.startDevelopment("owner", draft(), baseline(), START);
+    assert.equal(await h.development.readRecentlyEnded("owner"), null);
+  });
+
+  it("returns nothing when the trader has never started anything", async () => {
+    const h = harness();
+    assert.equal(await h.development.readRecentlyEnded("owner"), null);
+  });
+
+  it("finds the ended one even while something else is running", async () => {
+    const h = harness({
+      [`${RECORDS}/done`]: {
+        ...activeRecord({ title: "Done" }), state: "completed",
+        closedAt: "2026-05-01T09:00:00.000Z", revision: 2,
+      },
+    });
+    await h.development.startDevelopment("owner", draft({ title: "Running" }), baseline(), START);
+
+    const ended = await h.development.readRecentlyEnded("owner");
+    assert.equal(ended!.title, "Done", "the active record sorts last and is refused anyway");
+  });
+
+  it("costs one read", async () => {
+    const h = harness({
+      [`${RECORDS}/done`]: {
+        ...activeRecord(), state: "completed", closedAt: "2026-05-01T09:00:00.000Z", revision: 2,
+      },
+    });
+    h.reads.length = 0;
+    await h.development.readRecentlyEnded("owner");
+    assert.equal(h.reads.length, 1);
+  });
+
+  it("never leaves the uid it was given", async () => {
+    const h = harness({
+      "users/stranger/development/theirs": {
+        ...activeRecord({ title: "Not mine" }), state: "completed",
+        closedAt: "2027-01-01T09:00:00.000Z", revision: 2,
+      },
+    });
+    assert.equal(await h.development.readRecentlyEnded("owner"), null);
+  });
+
+  /* A trader's own record handed back wrong is worse than not handed back. */
+  it("refuses a record it cannot read whole", async () => {
+    const h = harness({
+      [`${RECORDS}/broken`]: {
+        ...activeRecord(), state: "completed", closedAt: "2026-05-01T09:00:00.000Z",
+        revision: 2, measure: { kind: "pnl" },
+      },
+    });
+    await assert.rejects(
+      h.development.readRecentlyEnded("owner"),
+      (error: Error) => error instanceof h.development.MalformedDevelopmentError,
+    );
+  });
+
+  it("finds what a trader has just ended through the ordinary path", async () => {
+    const h = harness();
+    const started = await h.development.startDevelopment("owner", draft(), baseline(), START);
+    await h.development.closeDevelopment("owner", started.id, {
+      state: "completed", closingNote: "Held it for six weeks.", expectedRevision: 1,
+    });
+
+    const ended = await h.development.readRecentlyEnded("owner");
+    assert.equal(ended!.id, started.id);
+    assert.equal(ended!.closingNote, "Held it for six weeks.");
+    assert.equal(await h.development.readCurrentDevelopment("owner"), null, "and the slot is free");
+  });
+});
+
+/* ────────────────────────────────────────────── living with one, end to end ───── */
+
+describe("what a trader actually sees as they live with a Development", () => {
+  /** The screen, as the route would build it: real writes, real reading, real words. */
+  function screen(h: ReturnType<typeof harness>, id: string, accountName: string | null = null) {
+    const stored = plain(h.store.get(`${RECORDS}/${id}`)!) as unknown as development.Development;
+    const record = { ...stored, id };
+    return activeView(record, development.readDevelopment(record), accountName);
+  }
+
+  const say = (value: unknown) => JSON.stringify(value);
+
+  /*
+   * The journey in §30, walked through the real repository rather than described. Every
+   * transition below is a write a trader could actually make, and the assertion is on the
+   * sentence the page would show them afterwards.
+   */
+  it("moves from waiting, to an answer, to a finished record", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment("owner", draft(), START);
+
+    /* Just started: the before is frozen and drawn, the since side is a countable wait. */
+    const fresh = screen(h, started.id);
+    assert.equal(fresh.standing.kind, "waiting");
+    assert.equal(fresh.boundary.before!.figure, "50%", "the frozen half is there from the first second");
+    assert.match(say(fresh.standing), /"have":0/);
+
+    /*
+     * Twenty reviews since, every one of them naming the thing they are working on — so the
+     * rate went the opposite way to their intent. The page reports the movement and restates
+     * what they said they were working toward. It does not call them worse, because that
+     * would be a verdict and this product does not pass them.
+     */
+    for (let n = 0; n < 20; n += 1) {
+      await tradeAndReview(h, "2026-09-21", "account-1");
+    }
+    const answered = screen(h, started.id);
+    assert.equal(answered.standing.kind, "moved");
+    assert.match(say(answered.standing), /You noted Hesitation on 50% of the 30 reviews before/);
+    assert.match(say(answered.standing), /working toward less of it/);
+
+    /* And ended: the record stays, the slot frees, the page returns to its argument. */
+    const current = (await h.development.readCurrentDevelopment("owner"))!.development;
+    await h.development.closeDevelopment("owner", started.id, {
+      state: "completed", closingNote: "Held it.", expectedRevision: current.revision,
+    });
+
+    assert.equal(await h.development.readCurrentDevelopment("owner"), null);
+    const ended = endedView((await h.development.readRecentlyEnded("owner"))!)!;
+    assert.equal(ended.ending, "Completed");
+    assert.equal(ended.note, "Held it.");
+    assert.doesNotMatch(say(ended), /50%|%/, "a finished record carries no figures");
+  });
+
+  /*
+   * §30.6 — the invariant a trader would never think to test, shown as a screen. A review
+   * written today about a trade dated before the boundary must not move a single word.
+   */
+  it("does not move one word when history is imported after the fact", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment("owner", draft(), START);
+    const before = say(screen(h, started.id));
+
+    await tradeAndReview(h, "2026-02-04");
+    await tradeAndReview(h, "2026-01-15");
+
+    assert.equal(say(screen(h, started.id)), before, "the page is identical");
+  });
+
+  /* §30.7 — a trade's day is derived, so an edit can carry its review across the line. */
+  it("follows a trade edited across the day it started", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment("owner", draft(), START);
+
+    const id = await tradeAndReview(h, "2026-09-21");
+    assert.match(say(screen(h, started.id).standing), /"have":1/);
+
+    const read = (await h.trades.getTrade("owner", id))!;
+    await h.trades.updateTrade("owner", id, tradeOn("2026-09-15"), read.revision);
+    assert.match(say(screen(h, started.id).standing), /"have":0/, "it went back before the line");
+
+    const moved = (await h.trades.getTrade("owner", id))!;
+    await h.trades.updateTrade("owner", id, tradeOn("2026-09-22"), moved.revision);
+    assert.match(say(screen(h, started.id).standing), /"have":1/, "and came back");
+  });
+
+  /* §30.8 — the review leaves with the trade, so the count it fed leaves too. */
+  it("falls when a reviewed trade is deleted", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment("owner", draft(), START);
+
+    const id = await tradeAndReview(h, "2026-09-21");
+    await h.trades.deleteTrade("owner", id);
+    assert.match(say(screen(h, started.id).standing), /"have":0/);
+  });
+
+  /* §30.9 — the words improve; nothing they are checked against moves. */
+  it("keeps the before, the measure and the day when the words are reworded", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment("owner", draft(), START);
+    const before = screen(h, started.id);
+
+    await h.development.renameDevelopment("owner", started.id, "Wait for the reclaim", 1);
+    const after = screen(h, started.id);
+
+    assert.equal(after.header.title, "Wait for the reclaim");
+    assert.equal(after.header.startedOn, before.header.startedOn);
+    assert.equal(after.header.measure, before.header.measure);
+    assert.deepEqual(after.boundary.before, before.boundary.before);
+  });
+
+  /* §30.10 — a restricted Development ignores every other account, and says where it is. */
+  it("counts only the account it is restricted to, and names it", async () => {
+    const h = harness();
+    h.put("users/owner/accounts/account-2", { ...plain(account), id: "account-2", name: "Evaluation" });
+    seedHistory(h, 30);
+
+    const started = await h.development.declareDevelopment(
+      "owner", draft({ scope: { kind: "account", accountId: "account-1" } }), START,
+    );
+
+    await tradeAndReview(h, "2026-09-21", "account-2");
+    assert.match(say(screen(h, started.id, "Cash").standing), /"have":0/, "another account does not count");
+
+    await tradeAndReview(h, "2026-09-21", "account-1");
+    assert.match(say(screen(h, started.id, "Cash").standing), /"have":1/);
+    assert.equal(screen(h, started.id, "Cash").header.scope, "in Cash");
+  });
+
+  /* §30.11 — no money reaches any of it, whatever the trader records. */
+  it("shows no money at any point in the journey", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment("owner", draft(), START);
+    for (let n = 0; n < 22; n += 1) await tradeAndReview(h, "2026-09-21");
+
+    assert.doesNotMatch(say(screen(h, started.id)), /\$|pnl|currency|CAD|profit|win rate/i);
+  });
+
+  /* An unmeasured Development lives the same life and is never quietly given a figure. */
+  it("holds an unmeasured Development through everything without inventing one", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment(
+      "owner", draft({ title: "Execute my L Shape without hesitation", measure: null }), START,
+    );
+
+    for (let n = 0; n < 25; n += 1) await tradeAndReview(h, "2026-09-21");
+
+    const shown = screen(h, started.id);
+    assert.equal(shown.standing.kind, "unmeasured");
+    assert.deepEqual(shown.boundary, { before: null, since: null });
+    assert.doesNotMatch(say(shown), /\d+%/, "twenty-five reviews later, still no number");
+    assert.match(say(shown.standing), /yours to judge/i);
+  });
+
+  /* And Home says the same thing, one line shorter. */
+  it("says the same on Home as on the page, without duplicating it", async () => {
+    const h = harness();
+    seedHistory(h, 30);
+    const started = await h.development.declareDevelopment("owner", draft(), START);
+
+    const waiting = plain(h.store.get(`${RECORDS}/${started.id}`)!) as unknown as development.Development;
+    assert.equal(
+      panelView({ ...waiting, id: started.id }, development.readDevelopment(waiting)).kind,
+      "active",
+    );
+
+    for (let n = 0; n < 20; n += 1) await tradeAndReview(h, "2026-09-21");
+    const answered = plain(h.store.get(`${RECORDS}/${started.id}`)!) as unknown as development.Development;
+    const panel = panelView({ ...answered, id: started.id }, development.readDevelopment(answered));
+
+    assert.equal(panel.kind, "active");
+    if (panel.kind !== "active") return;
+    assert.equal(panel.title, "Stop hesitating on qualified setups");
+    assert.match(panel.line, /50% of 30 reviews before/);
   });
 });
 

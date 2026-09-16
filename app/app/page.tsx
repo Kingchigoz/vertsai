@@ -10,15 +10,17 @@ import {
 
 import { AppHeroField } from "@/components/app/AppHeroField";
 import { ConsistencyFrame } from "@/components/app/ConsistencyFrame";
+import { CurrentDevelopmentPanel } from "@/components/app/CurrentDevelopmentPanel";
 import { DashPanel, StatSlot, Unstarted } from "@/components/app/DashPanel";
-import { FocusRing } from "@/components/app/FocusRing";
 import { RecentTradesTable } from "@/components/app/RecentTradesTable";
 import { StartSteps } from "@/components/app/StartSteps";
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
+import { readCurrentDevelopment } from "@/lib/firestore/development";
 import { listTradePage } from "@/lib/firestore/trades";
+import { panelView } from "@/lib/trading/development-presentation";
 import {
   SECONDARY_CALL,
   onboardingStage,
@@ -47,34 +49,38 @@ export const metadata = { title: "Home" };
  *     trader's plan and their execution — so signing in lands you inside the same
  *     argument the marketing site makes, rather than in a generic shell behind it.
  *   · Current development is materially different from its neighbours: cut into the
- *     page rather than lifted off it, with an emerald edge and a dial. One region
- *     leading gives the grid a subject.
+ *     page rather than lifted off it, with an emerald edge. It is also the one region
+ *     here that reads its own state, which is what gives the grid a subject.
  *   · An ordered three-step rail sits above the grid, because an empty dashboard's real
  *     job is to stop being empty, and its order is the product's own dependency:
  *     account, then trade, then setup.
  *
  * ─── Nothing on this page is invented ──────────────────────────────────────────────
  *
- * The panels have no data layer yet, so every region below renders unstarted. The trades table
- * shows its real column headers over an empty body, the performance slots show real
- * labels against em dashes, the consistency plot draws its own axes with no series,
- * and the dial is a dashed track with no arc — a gauge waiting for a reading rather
- * than one reporting zero. Showing the shape of a measurement without inventing its
- * value teaches the reader what the panel will tell them; a plausible-looking number
- * in a product built on a trader's own history would poison everything else here.
+ * Current development now reads what a trader is actually working on. Every other panel
+ * still renders unstarted, because it still has no data layer: the trades table shows its
+ * real column headers over an empty body, the performance slots show real labels against em
+ * dashes, and the consistency plot draws its own axes with no series. Showing the shape of a
+ * measurement without inventing its value teaches the reader what the panel will tell them;
+ * a plausible-looking number in a product built on a trader's own history would poison
+ * everything else here.
  *
- * Insights is not designed yet, so its panel states what it is waiting for rather than
- * mocking up a finding.
+ * The development dial went for that reason rather than despite it. A ring promises a
+ * percentage of something being finished, and Phase 5A defines no such figure — a change in
+ * a behavioural rate is not a fraction of a trader being complete. Keeping the ring would
+ * have meant finding a number to fill it.
  *
- * ─── The one thing that does read the database ─────────────────────────────────────
+ * ─── What this page reads ──────────────────────────────────────────────────────────
  *
- * Two booleans: does this trader have an account, and do they have a trade. They decide
- * the action this page leads with and whether the getting-started rail is still worth
- * showing. Nothing else here is data-driven yet.
+ * Two booleans — does this trader have an account, and do they have a trade — which decide
+ * the action the page leads with and whether the getting-started rail is still worth showing.
+ * And what they are currently working on, which is the subject of the leading panel.
  *
- * They are asked for as cheaply as the question allows — the accounts list is already
- * a small collection, and the trade question is answered by asking the paged reader for
- * a single record rather than by counting a history nobody is going to read.
+ * All three are asked for together and as cheaply as the question allows: the accounts list
+ * is already a small collection, the trade question is answered by asking the paged reader
+ * for a single record rather than by counting a history nobody is going to read, and the
+ * Development is two flat documents whose cost does not grow with how long it has been
+ * running.
  *
  * Every link points at a route that exists. There are no dead controls: no search that
  * searches nothing, no reflection field that saves nowhere, no market-status badge
@@ -90,13 +96,19 @@ export default async function HomePage() {
    * A layout-rejected request never reaches here, so a missing user is impossible in
    * practice; the guard exists so this page never queries with an undefined uid.
    */
-  const [accounts, firstPage] = user
+  const [accounts, firstPage, current] = user
     ? await Promise.all([
         listAccounts(user.uid),
         // One record answers "is there any history"; a count would read the lot.
         listTradePage(user.uid, { limit: 1 }),
+        /*
+         * Two flat documents, asked for alongside the other two questions rather than after
+         * them. What a trader is working on is the subject of this page's leading panel, so
+         * it is the one region here that reads its own state.
+         */
+        readCurrentDevelopment(user.uid),
       ])
-    : [[], { trades: [] }];
+    : [[], { trades: [] }, null];
 
   const facts = {
     hasAccounts: accounts.length > 0,
@@ -177,15 +189,9 @@ export default async function HomePage() {
             tone="deep"
             action={{ label: "Development", href: "/app/development" }}
           >
-            <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
-              <div className="min-w-0">
-                <Unstarted
-                  title="One focus at a time."
-                  body="When there is enough history to show a behaviour repeating rather than a single bad morning, Vertsai will propose one thing worth working on — and always show the trades behind the proposal."
-                />
-              </div>
-              <FocusRing />
-            </div>
+            <CurrentDevelopmentPanel
+              view={panelView(current?.development ?? null, current?.reading ?? null)}
+            />
 
             {/* The two halves this product measures a focus against. */}
             <div className="border-line mt-8 grid gap-4 border-t pt-6 sm:grid-cols-2">

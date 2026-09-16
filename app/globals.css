@@ -40,7 +40,21 @@
   --color-accent-deep: #079b7d;
   --color-accent-light: #39e6bc;
 
-  /* Validation only. Kept separate from the emerald action and success accent. */
+  /*
+   * Red, and what it is for.
+   *
+   * Two things, and only two: a field a trader must correct, and a financial figure that
+   * is negative. A loss is red for the same reason a gain is emerald — the sign of money
+   * is the first thing read on a page of it, and leaving a loss in ordinary ink makes a
+   * trader work out from a minus sign what a colour could have told them.
+   *
+   * It is deliberately not the colour for things that went badly. A failed evaluation,
+   * poor execution, a retired Development, an unmet firm rule and a refused comparison are
+   * states rather than losses; painting them red would turn a product that reports into one
+   * that scolds, and would spend the alarm long before anything alarming happened.
+   *
+   * Kept separate from the emerald action and success accent.
+   */
   --color-error: #ff7a85;
 
   /* --- Hairlines. In a dark UI these do more separating than the surface steps. --- */

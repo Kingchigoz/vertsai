@@ -207,3 +207,125 @@ export function accountPerformance(
     targetBalance: targetBalance(account.category, startingBalance, account.rules),
   };
 }
+
+/* ────────────────────────────────────────────────── standing against a target ───── */
+
+/**
+ * Where an account stands against the profit target its trader configured.
+ *
+ * ─── Why this is a shape and not a sentence ────────────────────────────────────────
+ *
+ * `ruleDetailRows` already says "$500 of $5,000" for the account's own page, and that is
+ * the right answer for a definition list. A list of accounts wants to *draw* the same
+ * relationship, which needs the ratio rather than the phrase — and computing that ratio
+ * inside a component would put arithmetic about money in a place no test of the money
+ * ever looks.
+ *
+ * ─── Nothing new is decided here ───────────────────────────────────────────────────
+ *
+ * Both figures already exist: the target is what the trader typed into their firm's rules,
+ * and the progress is the account's own realised net P&L — the same figure the balance is
+ * built from. This divides them and says how far along that is. It introduces no second
+ * idea of what an account is worth.
+ *
+ * ─── Why a loss is nought and not a negative share ─────────────────────────────────
+ *
+ * A trader down $400 has not made −8% of their target; they have made none of it and have
+ * a loss, which the Net P&L figure beside this already states plainly. Drawing a bar
+ * backwards would say the same thing twice and invent a direction the target does not
+ * have. The share is clamped, and `behind` carries the fact a caller may want to word.
+ */
+export interface TargetProgress {
+  /** Realised net P&L, the figure being measured. Never clamped. */
+  made: Money;
+  /** The profit the firm requires. What the trader typed, unchanged. */
+  target: Money;
+  /** made / target, clamped to [0, 1]. Safe to draw directly. */
+  share: number;
+  /**
+   * The same share as a whole percentage, and never a misleading one.
+   *
+   * Rounding a share to a percentage can state something that is not true at both ends.
+   * $2,990 of a $3,000 target rounds to 100, and a trader reading "100% of the target"
+   * while their firm still says no has been told a falsehood about the one figure they
+   * would act on. A single cent of profit rounds to 0, which reads as a trader who has
+   * made nothing when they have in fact started.
+   *
+   * So the endpoints are reserved for the states they describe: 100 only once the target
+   * is genuinely reached, and 0 only when genuinely nothing has been made.
+   */
+  percent: number;
+  /** True once the target has been reached or passed. */
+  reached: boolean;
+  /** True while the account is down, where no part of the target has been made. */
+  behind: boolean;
+}
+
+export function targetProgress(
+  performance: AccountPerformance,
+  rules: EvaluationRules | null,
+): TargetProgress | null {
+  if (performance.totalsStatus !== "available") return null;
+
+  const targetMinor = rules?.profitTargetMinor ?? null;
+  /* A target of nothing has no progress to measure, and dividing by it has no answer. */
+  if (targetMinor === null || targetMinor <= 0) return null;
+
+  const made = performance.netPnl;
+  const share = Math.min(Math.max(made.minor / targetMinor, 0), 1);
+  const reached = made.minor >= targetMinor;
+
+  return {
+    made,
+    target: money(targetMinor, performance.currency),
+    share,
+    percent: percentOf(share, reached),
+    reached,
+    behind: made.minor < 0,
+  };
+}
+
+/** A share as a percentage that cannot claim an endpoint it has not reached. */
+function percentOf(share: number, reached: boolean): number {
+  if (reached) return 100;
+
+  const rounded = Math.round(share * 100);
+  if (rounded >= 100) return 99;
+  if (rounded === 0 && share > 0) return 1;
+  return rounded;
+}
+
+/**
+ * What is left before the configured maximum loss is reached, from realised results.
+ *
+ * ─── What this is, and what it is emphatically not ─────────────────────────────────
+ *
+ * It is the configured maximum loss plus the account's realised net P&L: how far the
+ * realised balance could still fall before it met the figure the trader typed. It is not
+ * drawdown. Vertsai keeps no equity curve, so it cannot know how far an account fell
+ * inside a day, how far an open position was down before it closed, or whether a firm's
+ * own trailing measure has already been touched.
+ *
+ * That distinction is the whole reason this returns a cushion rather than a status. A
+ * caller may say "$2,500 of realised cushion remaining" and be exactly right; saying
+ * "drawdown untouched" would be a claim about an equity curve this product does not have,
+ * on the one figure a trader would act on hardest. `ruleDetailRows` draws the same line
+ * for the account's own page, and this keeps the list on the same side of it.
+ */
+export function realisedCushion(
+  performance: AccountPerformance,
+  rules: EvaluationRules | null,
+): { remaining: Money; exceeded: boolean } | null {
+  if (performance.totalsStatus !== "available") return null;
+
+  const maxLossMinor = rules?.maxLossMinor ?? null;
+  if (maxLossMinor === null) return null;
+
+  const remainingMinor = maxLossMinor + performance.netPnl.minor;
+  if (!Number.isSafeInteger(remainingMinor)) return null;
+
+  return {
+    remaining: money(Math.abs(remainingMinor), performance.currency),
+    exceeded: remainingMinor < 0,
+  };
+}

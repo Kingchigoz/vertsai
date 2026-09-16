@@ -20,6 +20,13 @@ import {
   type TradeReview,
 } from "@/lib/trading/review";
 import { isExactInstant } from "@/lib/trading/executions";
+import {
+  applyDevelopmentDelta,
+  boundaryAccountFrom,
+  readActiveDevelopment,
+  reviewFactsFrom,
+  type EvidenceSide,
+} from "@/lib/firestore/development";
 
 /**
  * Renders the stored context onto a document, preserving which of the states it is.
@@ -232,14 +239,18 @@ function reviewContext(
  */
 function touchReviewedAccount(
   transaction: FirebaseFirestore.Transaction,
-  account: FirebaseFirestore.DocumentReference | null,
+  account: { ref: FirebaseFirestore.DocumentReference } | null,
 ): void {
   if (!account) return;
-  transaction.set(account, { reviewMutationToken: randomUUID() }, { merge: true });
+  transaction.set(account.ref, { reviewMutationToken: randomUUID() }, { merge: true });
 }
 
 /**
  * The account this review's evidence belongs to, if it is really there.
+ *
+ * The snapshot comes back rather than only the reference, because the same read already
+ * holds the timezone and day boundary a Development needs to place this review against
+ * its boundary. Fetching it twice would cost a second read for a fact already in hand.
  *
  * Read inside the transaction and only then written to. A merge-set creates the document
  * when it is missing, so touching an id that no account answers to would leave a thing in
@@ -249,16 +260,16 @@ function touchReviewedAccount(
  *
  * An account that exists but predates the field is the ordinary case and merges cleanly.
  */
-async function reviewedAccountRef(
+async function reviewedAccount(
   transaction: FirebaseFirestore.Transaction,
   uid: string,
   accountId: string | null,
-): Promise<FirebaseFirestore.DocumentReference | null> {
+): Promise<{ ref: FirebaseFirestore.DocumentReference; data: FirebaseFirestore.DocumentData } | null> {
   if (!accountId || !isSafeId(accountId)) return null;
 
   const ref = getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId);
   const snapshot = await transaction.get(ref);
-  return snapshot.exists ? ref : null;
+  return snapshot.exists ? { ref, data: snapshot.data() ?? {} } : null;
 }
 
 /** The review of one trade, or null. Beneath this uid, so no other owner's is reachable. */
@@ -323,22 +334,51 @@ export async function saveReview(
      */
     const { accountId, context: tradeContext } = reviewContext(trade.data() ?? {});
 
-    // The last read. Everything below this line writes.
-    const account = await reviewedAccountRef(transaction, uid, accountId);
+    const account = await reviewedAccount(transaction, uid, accountId);
 
+    /*
+     * The last reads. A trader's running count has to move in the same commit as the
+     * evidence it counts, or the Development page would show a figure that disagrees with
+     * the reviews beneath it until something else happened to correct it.
+     */
+    const tracked = await readActiveDevelopment(transaction, uid);
+
+    /*
+     * The trade's own trading day, which is what places this review relative to a
+     * boundary. Taken from the trade because the trade owns it — a review written today
+     * about a trade dated in February is evidence about February, and must not count
+     * toward a commitment made in September.
+     */
+    const tradingDay = typeof (trade.data() ?? {}).tradingDay === "string"
+      ? ((trade.data() ?? {}).tradingDay as string)
+      : "";
+    const boundaryAccount =
+      account && accountId ? boundaryAccountFrom(accountId, account.data) : null;
+
+    const side = (data: FirebaseFirestore.DocumentData | null): EvidenceSide | null => {
+      if (!boundaryAccount || !accountId || tradingDay === "" || data === null) return null;
+      const facts = reviewFactsFrom(accountId, tradingDay, data);
+      return facts === null ? null : { facts, account: boundaryAccount };
+    };
+
+    const before = side(existing.exists ? (existing.data() ?? {}) : null);
+
+    // Everything below this line writes.
     const now = new Date().toISOString();
 
     if (!existing.exists) {
       if (expectedRevision !== null) {
         throw new ReviewConflictError("That review has been removed. Reload before saving.");
       }
+      const written = fields(normalized, tradeContext);
       transaction.create(reviewRef, {
-        ...fields(normalized, tradeContext),
+        ...written,
         revision: 1,
         createdAt: now,
         updatedAt: now,
       });
       touchReviewedAccount(transaction, account);
+      applyDevelopmentDelta(transaction, tracked, { before, after: side(written) });
       return;
     }
 
@@ -374,13 +414,15 @@ export async function saveReview(
      * its own question put to the trader. There is no such action, and until there is,
      * nothing here may perform one silently.
      */
+    const written = fields(normalized, storedSetupContext(existing.data() ?? {}));
     transaction.set(reviewRef, {
-      ...fields(normalized, storedSetupContext(existing.data() ?? {})),
+      ...written,
       revision: stored.revision + 1,
       createdAt: stored.createdAt,
       updatedAt: now,
     });
     touchReviewedAccount(transaction, account);
+    applyDevelopmentDelta(transaction, tracked, { before, after: side(written) });
   });
 }
 
@@ -417,6 +459,24 @@ function fields(draft: ReviewDraft, context: StoredSetupContext) {
     differently: draft.differently,
     mindset: draft.mindset,
   };
+}
+
+/**
+ * A trade's stored review, read inside the caller's transaction, or nothing.
+ *
+ * Raw, and deliberately: the caller is a trade write that needs to know what the review
+ * says only so a Development's running count can follow the trade's day, its account, or
+ * its removal. toReview()'s strictness is right for handing a trader their own record back
+ * and wrong here, where an unreadable review must cost its own evidence and never an edit.
+ */
+export async function readReviewInTransaction(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  tradeId: string,
+): Promise<FirebaseFirestore.DocumentData | null> {
+  if (!isSafeId(tradeId)) return null;
+  const doc = await transaction.get(reviewsCollection(uid).doc(tradeId));
+  return doc.exists ? (doc.data() ?? {}) : null;
 }
 
 /**

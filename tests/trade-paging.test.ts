@@ -23,6 +23,8 @@ import * as tradingDay from "../lib/trading/trading-day.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
+import * as insights from "../lib/trading/insights.ts";
+import * as development from "../lib/trading/development.ts";
 
 /**
  * Paging through history.
@@ -205,6 +207,8 @@ function harness() {
     "@/lib/trading/trade-request": tradeRequests,
     "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
     "@/lib/trading/timezone": timezone,
+    "@/lib/trading/insights": insights,
+    "@/lib/trading/development": development,
   };
 
   function load(name: string): unknown {
@@ -214,6 +218,7 @@ function harness() {
         "@/lib/firestore/trades",
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
+        "@/lib/firestore/development",
         "@/lib/firestore/account-days",
       ].includes(name), name);
     const exports = {};

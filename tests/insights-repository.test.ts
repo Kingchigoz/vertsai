@@ -20,6 +20,7 @@ import * as performance from "../lib/trading/performance.ts";
 import * as accountDays from "../lib/trading/account-days.ts";
 import * as insights from "../lib/trading/insights.ts";
 import * as review from "../lib/trading/review.ts";
+import * as development from "../lib/trading/development.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
@@ -286,6 +287,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     "@/lib/trading/performance": performance,
     "@/lib/trading/account-days": accountDays,
     "@/lib/trading/insights": insights,
+    "@/lib/trading/development": development,
     /*
      * Firestore's own server-side aggregation, which the account totals use. Registered
      * rather than waved through: the stub below is what lets a test assert the query the
@@ -314,6 +316,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
         "@/lib/firestore/trades",
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
+        "@/lib/firestore/development",
         "@/lib/firestore/account-days",
         "@/lib/firestore/insights",
       ].includes(name),

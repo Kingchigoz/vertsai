@@ -22,6 +22,8 @@ import * as review from "../lib/trading/review.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
+import * as insights from "../lib/trading/insights.ts";
+import * as development from "../lib/trading/development.ts";
 
 const account: accounts.TradingAccount = {
   id: "account-1", name: "Cash", category: "cash", capitalKind: "cash",
@@ -198,6 +200,8 @@ function harness(
     "@/lib/trading/trading-day": tradingDay,
     "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
     "@/lib/trading/timezone": timezone,
+    "@/lib/trading/insights": insights,
+    "@/lib/trading/development": development,
   };
   function load(name: string): unknown {
     if (name in modules) return modules[name];
@@ -206,6 +210,7 @@ function harness(
         "@/lib/firestore/trades",
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
+        "@/lib/firestore/development",
         "@/lib/firestore/account-days",
       ].includes(name), name);
     const exports = {};

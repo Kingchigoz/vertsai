@@ -71,6 +71,21 @@
    */
   --color-caution: #fbae2b;
 
+  /*
+   * The rail's own ground.
+   *
+   * Everywhere but the signed-in rail this is simply the page's ground, and the token
+   * exists so that one surface can be keyed to something the page is not: the sky of the
+   * photograph the rail carries. See the depth environment below for why.
+   */
+  --color-rail: #15191a;
+
+  /*
+   * The selected navigation surface. Outside the signed-in rail it is simply the raised
+   * surface; inside it, the approved design tints it toward the accent — see below.
+   */
+  --color-selected: #2b3234;
+
   /* --- Hairlines. In a dark UI these do more separating than the surface steps. --- */
   --color-line: rgba(245, 247, 250, 0.12);
   --color-line-strong: rgba(245, 247, 250, 0.22);
@@ -99,6 +114,8 @@
 
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  /* The brand's hand-lettered accents. Never structural type. */
+  --font-hand: var(--font-hand);
 
   --ease-out-soft: cubic-bezier(0.22, 0.61, 0.36, 1);
 
@@ -203,21 +220,57 @@
  * design's own colour.
  */
 [data-environment="depth"] {
-  --color-bg: #0d1519;
-  --color-surface: #131e23;
-  --color-surface-raised: #17242a;
+  /*
+   * ─── Midnight navy, not charcoal ──────────────────────────────────────────────
+   *
+   * Sampled from the approved Coach design rather than chosen. What separates that
+   * environment from the one this replaced is not lightness but hue: every surface in it
+   * runs its blue channel about thirty levels above its red, where the old system sat
+   * around twelve and read as charcoal with a green cast. The ladder below keeps that
+   * spread on every step, so the atmosphere is consistent from the deepest ground to the
+   * most raised panel rather than drifting toward grey as it lightens.
+   */
+  /*
+   * Every value below is the modal colour of a large uninterrupted area of the approved
+   * design, found by scanning it for low-variance blocks rather than by sampling points —
+   * point samples land in gutters and next to lit artwork, and that is how an earlier pass
+   * ended up too light and too obviously blue.
+   *
+   * The thing that separates this environment from a blue one is where the red sits. In the
+   * reference red runs 0 to 12 across every surface while green and blue climb; an earlier
+   * attempt had red at 12 to 22, which made it read as navy fill rather than as a near-black
+   * with a blue undertone. Deep midnight first, blue-teal depth second, emerald third.
+   *
+   * The card value is measured off a card's own fill, read along a horizontal profile of a
+   * whole row rather than from a swatch inside it. Sampling by picking the flattest, least
+   * varying blocks finds the darkest corners of a panel instead of its body, and a pass done
+   * that way put this a whole step too dark — every surface collapsed toward the ground and
+   * the hierarchy went with it.
+   */
+  --color-bg: #001119;
+  --color-surface: #071d27;
+  --color-surface-raised: #0c2833;
 
   /*
-   * Opaque hairlines, not white at low alpha. On a ground this dark a translucent rule
-   * picks up whatever is behind it, and the design's rims are a flat, slightly blue grey
-   * that stays the same over a card, over a photograph and over the chart's fill.
+   * Hairlines are the one place the reference lets a surface lift clearly: a card's rim
+   * measures a full step above both the card and the ground. That rim is doing the work of
+   * separating panels, which is why the surfaces themselves can stay as dark as they are.
    */
-  --color-line: #1c292f;
-  --color-line-strong: #233037;
+  --color-line: #102b36;
+  --color-line-strong: #1a3d4a;
 
-  --color-muted: #96a1a9;
-  --color-faint: #828f9a;
-  --color-error: #f54c55;
+  --color-muted: #9db0c4;
+  --color-faint: #8fa2b7;
+  --color-error: #f8717f;
+
+  /* The selected nav item is tinted toward the accent, not merely raised. */
+  --color-selected: #002128;
+
+  /*
+   * The rail is the darkest surface in the product, and the artwork's sky is darkened to
+   * meet it exactly at the join. See Sidebar.tsx for how.
+   */
+  --color-rail: #001018;
 }
 
 @layer base {

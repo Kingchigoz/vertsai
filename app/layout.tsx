@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Caveat, Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -9,6 +9,19 @@ const geistSans = Geist({
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
+  subsets: ["latin"],
+});
+
+/**
+ * The brand's handwriting.
+ *
+ * Vertsai's artwork carries hand-lettered lines — on the coffee cups, across the coach
+ * cards, over the whiteboard — and the Coach screen sets two of them as live type. A serif
+ * italic stands in for that badly: the point of the lettering is that a person wrote it.
+ * Rationed to those accents; nothing structural is ever set in it.
+ */
+const caveat = Caveat({
+  variable: "--font-hand",
   subsets: ["latin"],
 });
 
@@ -26,7 +39,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full`}
+      className={`${geistSans.variable} ${geistMono.variable} ${caveat.variable} h-full`}
     >
       <body className="bg-bg text-text min-h-full font-sans">{children}</body>
     </html>

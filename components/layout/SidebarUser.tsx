@@ -16,9 +16,18 @@ import { cn } from "@/lib/cn";
 export function SidebarUser({
   name,
   email,
+  bordered = true,
 }: {
   name: string | null;
   email: string | null;
+  /**
+   * The rule above this block.
+   *
+   * The mobile sheet needs it — there the account block really is a separate section. The
+   * desktop rail does not: its lower half is one continuous surface with artwork running
+   * behind it, and a hairline across that reads as the seam we are trying not to have.
+   */
+  bordered?: boolean;
 }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -44,7 +53,7 @@ export function SidebarUser({
   }
 
   return (
-    <div className="border-line border-t px-4 py-4">
+    <div className={cn("px-4 py-3", bordered && "border-line border-t")}>
       <div className="flex items-center gap-3 px-3 py-2">
         <span
           aria-hidden="true"

@@ -60,6 +60,114 @@ export function Sidebar({
         className="from-accent/4 pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b to-transparent"
       />
 
+      {/*
+       * ─── The mountain ──────────────────────────────────────────────────────────────
+       *
+       * The lower part of the rail, not a picture sitting in it.
+       *
+       * ─── Its size and place are solved off the reference, not chosen ─────────────
+       *
+       * Aligning the reference's rail against this plate — searching scale, and both offsets,
+       * for the best correlation — puts the picture at 280 by 420 inside a rail 223 wide,
+       * its top two fifths of the way down and its foot short of the floor. So: a shade
+       * under half the rail's height, four fifths of the plate's width, and a band of the
+       * rail's own ground beneath it. Those three numbers are this block.
+       *
+       * The width is the one that is easy to get wrong, and it is what makes the difference
+       * between a ridge in the distance and a photograph of a mountain. A window that runs
+       * to the floor is taller, so covering it scales the plate up until only the middle
+       * half of its width fits the rail — and the peak fills the frame. Held to the
+       * reference's proportions the same plate shows four fifths of its width, and the
+       * mountain sits back where it belongs.
+       *
+       * It is placed against the rail rather than under the navigation because the picture's
+       * top is the darkest part of its sky and reads as ground, so where exactly it begins
+       * is not visible — what must not happen is the mountain itself arriving at an edge.
+       */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-[44dvh] h-[47dvh] min-h-[16rem] overflow-hidden"
+      >
+        {/*
+         * The plate, carried down to the rail's own weight.
+         *
+         * Straight, this photograph is a photograph: measured against the reference its
+         * darks sat at 41 where the reference's sit at 15, and a quarter of the lower rail
+         * was brighter than 100 against the reference's eleventh. It read as a bright
+         * rectangle of mountain rather than as a mountain coming through a dark rail.
+         *
+         * ─── Why these three functions and not an SVG filter ─────────────────────────
+         *
+         * The curve this wants is a gamma, and CSS has no gamma, so this was an SVG filter
+         * referenced by id. It produced the right picture and it is the wrong mechanism: a
+         * filter reference that fails to resolve does not fall back, it stops the element
+         * being rendered at all. That is a single point at which the artwork vanishes while
+         * the DOM still says everything is fine — every rect right, the image loaded, the
+         * filter string still reading url(#...) — which is exactly the failure that cannot
+         * be seen from here and was reported from a real browser.
+         *
+         * So it is brightness and contrast instead, fitted to the same curve at the two
+         * points that matter, with saturation doing what it did before. The picture is a
+         * hair different and the difference is not visible; what is different is that no
+         * value here can hide it. If any of them were dropped the mountain would come out
+         * slightly brighter, which is a flaw someone can see and report, rather than an
+         * absence that looks like a layout bug.
+         */}
+        <Image
+          src="/brand/mountain.png"
+          alt=""
+          fill
+          sizes="420px"
+          priority
+          className="object-cover object-left-top [filter:saturate(0.54)_brightness(0.87)_contrast(1.15)]"
+        />
+
+        {/*
+         * Ground under the words.
+         *
+         * The lettering and the account block both sit on this picture. Heavy at the floor
+         * where the account name and sign-out control are, thinning upward so the trees
+         * behind the lettering are still plainly there rather than blacked out — the
+         * reference lets its terrain show through the type.
+         */}
+        {/*
+         * The top edge, dissolved.
+         *
+         * Without it the picture arrives at a step: measured across the join, the rail goes
+         * from its own 13 to 26 in one row, which is exactly the "here begins an image" line
+         * the reference does not have. Its sky comes up out of the ground instead. A share of
+         * the window rather than a fixed run, so it holds at every rail height, and long
+         * enough to cover the whole of the plate's upper sky — which is the part that has to
+         * read as rail rather than as weather.
+         */}
+        <div className="from-rail absolute inset-x-0 top-0 h-[30%] bg-linear-to-b to-transparent" />
+
+        {/*
+         * And the foot, for the same reason at the other end.
+         */}
+        <div className="from-rail via-rail/45 absolute inset-x-0 bottom-0 h-44 bg-linear-to-t to-transparent" />
+      </div>
+
+      {/*
+       * Where the picture is allowed to start.
+       *
+       * Measured off the rail's top rather than the picture's, because what it has to clear
+       * is the navigation, and the navigation begins at the top. The reference is explicit
+       * about this once it is read rather than looked at: across its last three links the
+       * rail measures 20 to 23, which is its own ground, and forty pixels below the last one
+       * it measures 97. The sky does not glow behind the links; the mountain simply starts
+       * under them.
+       *
+       * So this is flat to where the links end and open by the time the picture proper
+       * begins. It also does the blending at the top of the window on a tall screen, where
+       * the window starts below this line — one gradient for both, since both are the same
+       * thing: the rail deciding where it becomes a photograph.
+       */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[31rem] bg-[linear-gradient(to_bottom,var(--color-rail)_0px,var(--color-rail)_402px,transparent_496px)]"
+      />
+
       <div className="relative z-10 shrink-0 px-7 pt-6 pb-5">
         <Link href="/app" aria-label="Vertsai home">
           <Logo variant="horizontal" className="h-7 w-auto" priority />
@@ -117,104 +225,11 @@ export function Sidebar({
       </nav>
 
       {/*
-       * ─── The mountain ──────────────────────────────────────────────────────────────
-       *
-       * The lower half of the rail, not a picture sitting in it.
-       *
-       * It used to be a band in the column, which is why the rail read as four stacked
-       * sections — navigation, then an image, then a dark strip with a line of copy, then a
-       * bordered account block. The reference has none of those seams: the photograph simply
-       * continues to the bottom edge, darkening as it goes, and the words and the controls
-       * sit on top of it.
-       *
-       * So this is out of the flow entirely. It fills the space the navigation does not use
-       * and then keeps going, past the brand lettering and the account block, to the rail's
-       * own floor and a little beyond — that is what the negative bottom is for, and why it
-       * overshoots rather than being measured: the rail clips its own overflow, so a value
-       * past the floor costs nothing, while one short of it leaves the account block sitting
-       * on bare ground with the photograph ending in a line above it. Being absolute, it
-       * also cannot push anything: the navigation's height is its own, and nothing below
-       * moves because of it. It begins exactly where the navigation ends, because it is
-       * positioned inside the gap rather than at a guessed offset.
-       *
-       * How much room that gap leaves is a property of the window, not of this file. With
-       * eight sections and an account group the rail is nearly full at laptop height, so the
-       * picture is mostly the region behind the lettering and the account block; on a taller
-       * screen the same crop opens upward and more of the peak comes in. That is why it is
-       * anchored near its foot — the hillside is the part that has to be there at every
-       * height, because it is what the words are read against.
-       *
-       * ─── Covered, then pushed in, from the foot ──────────────────────────────────
-       *
-       * Covering the slot exactly was the obvious thing and it was wrong. Fitted to the gap
-       * the whole plate lands in it at once, and the gap is short — so the sunrise, the
-       * brightest part of the picture, arrives directly behind the lettering. The words went
-       * illegible over lit cloud, and the reference does the opposite: its type is read
-       * against dark hillside with the lit peak above it.
-       *
-       * Sizing the plate off the rail's width instead fixed that and broke something else:
-       * a picture with a height of its own is right for one window and wrong for every other
-       * one. It was a little taller than the gap on a laptop and shorter than it on a large
-       * display, where the rail ran out of picture and the sky began at a line partway down.
-       *
-       * So it covers — which is the only rule that holds at every height — and is then
-       * pushed in by half from its foot. Cover guarantees the gap is always full, and the
-       * scale decides how much of the plate that means: the foot stays put and the top is
-       * what is given up, so the ground under the lettering is dark whatever the window
-       * does, and more of the peak comes back as the rail grows.
-       *
-       * ─── The sky has to be faded, not clamped ────────────────────────────────────
-       *
-       * The previous plate opened on deep space, which was already this rail's colour, so
-       * its join could be clamped to the ground exactly and needed no fade. A sunrise has no
-       * such luxury: the top of this picture is lit, twenty to forty levels above the rail,
-       * and any hard stop across it reads as the edge of a photograph.
-       *
-       * The fade belongs to this window, not to the image inside it. Put on the image it
-       * measured from the image's own top edge — which, now that the plate is drawn taller
-       * than the slot, is above the visible area and clipped away, so the fade ran entirely
-       * off-screen and left exactly the hard line it was there to prevent. On the window it
-       * measures from where the picture actually starts, which is the edge a person sees.
+       * The slack. It is what keeps the lettering and the account block at the rail's foot;
+       * the artwork no longer lives in here, because where the picture starts is a property
+       * of the rail rather than of whatever the navigation happens to leave over.
        */}
-      <div className="relative z-0 min-h-0 flex-1">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 -bottom-72 top-0 overflow-hidden"
-        >
-          <Image
-            src="/brand/mountain.png"
-            alt=""
-            fill
-            sizes="420px"
-            priority
-            className="origin-bottom scale-150 object-cover object-bottom"
-          />
-
-          {/*
-           * The sky, brought up out of the rail.
-           *
-           * Painted rather than masked. A mask on this window should have done the same job
-           * in one declaration, and measured against the render it did not ramp the way its
-           * own gradient reads — the picture arrived at a step instead of a fade. A gradient
-           * in the rail's colour is the technique already holding the foot of this artwork,
-           * it composites the same way every time, and it can be measured. Predictability
-           * wins over elegance on the one edge in this rail that has to be invisible.
-           */}
-          <div className="from-rail via-rail/70 absolute inset-x-0 top-0 h-40 bg-linear-to-b to-transparent" />
-
-          {/*
-           * Ground under the words.
-           *
-           * The lettering and the account block both sit on this picture, and the hillside
-           * behind them is lit in places. Heavy at the floor where the account name and
-           * sign-out control are, thinning upward so the trees behind the lettering are
-           * still plainly there rather than blacked out — the reference lets its terrain
-           * show through the type, and darkening the photograph until a grey worked would
-           * mean losing the thing we just put in.
-           */}
-          <div className="from-rail via-rail/45 absolute inset-x-0 bottom-0 h-44 bg-linear-to-t to-transparent" />
-        </div>
-      </div>
+      <div className="min-h-0 flex-1" />
 
       {/*
        * ─── The brand lettering ───────────────────────────────────────────────────────

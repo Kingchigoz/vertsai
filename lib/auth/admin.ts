@@ -3,6 +3,8 @@ import "server-only";
 import { cert, getApp, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
 
+import { assertEnvironment } from "@/lib/environment";
+
 /**
  * Firebase Admin.
  *
@@ -35,6 +37,21 @@ function adminCredentials() {
         "Set these as server-only variables locally and in your hosting provider.",
     );
   }
+
+  /*
+   * Which Vertsai this is, checked before a connection is opened rather than after.
+   *
+   * The server is the only place that can see both halves of the configuration, so it is
+   * the only place that can catch a browser pointed at one project while Admin is pointed
+   * at another. Checked here, at the single point where a credential is read, so no caller
+   * can reach Firestore or Auth by a path that skipped it.
+   */
+  assertEnvironment({
+    declared: process.env.VERTSAI_ENV,
+    adminProjectId: projectId,
+    clientProjectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    allowProduction: process.env.VERTSAI_ALLOW_PRODUCTION,
+  });
 
   return { projectId, clientEmail, privateKey } as {
     projectId: string;

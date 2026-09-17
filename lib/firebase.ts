@@ -3,6 +3,8 @@ import { getAuth, type Auth } from "firebase/auth";
 import { getFirestore, type Firestore } from "firebase/firestore";
 import { getStorage, type FirebaseStorage } from "firebase/storage";
 
+import { assertEnvironment } from "@/lib/environment";
+
 /**
  * Firebase for Vertsai.
  *
@@ -35,6 +37,43 @@ function assertConfigured() {
         "variables in your hosting provider.",
     );
   }
+
+  /*
+   * The browser's half of the same check the server performs.
+   *
+   * It can only see the public config, so it cannot catch a mismatch between the two
+   * halves — that is the server's job, in lib/auth/admin. What it can catch is a build
+   * pointing at the production project from a machine that is not production, which is the
+   * mistake a developer is most likely to make and the one caught earliest here. It also
+   * covers the sign-in pages, which reach Firebase Auth before any server code has run.
+   *
+   * ─── Why this no longer skips ────────────────────────────────────────────────────
+   *
+   * It used to run only when NEXT_PUBLIC_VERTSAI_ENV was set, so that a deployment without
+   * that variable kept working. That variable has never been set in production, which
+   * meant the browser's half of the guardrail had never once run there — a check that
+   * exists and does nothing, which is worse than not having it, because it reads as
+   * covered.
+   *
+   * NODE_ENV closes it without asking for a new variable. It is not a guess standing in
+   * for a missing answer: `next dev` builds with "development" and `next build` with
+   * "production", so it is a second source for the same fact, decided at build time and
+   * not forgettable. An explicit NEXT_PUBLIC_VERTSAI_ENV still wins, which is how a
+   * preview or any other environment says what it is.
+   *
+   * The server deliberately has no such fallback. VERTSAI_ENV is required there and an
+   * absent one is refused, because that is the side holding the credential.
+   */
+  assertEnvironment({
+    declared: process.env.NEXT_PUBLIC_VERTSAI_ENV ?? inferredFromBuild(),
+    clientProjectId: firebaseConfig.projectId,
+    allowProduction: process.env.NEXT_PUBLIC_VERTSAI_ALLOW_PRODUCTION,
+  });
+}
+
+/** What the build itself says this is, when nothing has been declared. */
+function inferredFromBuild(): "development" | "production" {
+  return process.env.NODE_ENV === "production" ? "production" : "development";
 }
 
 /**

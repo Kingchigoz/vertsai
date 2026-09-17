@@ -328,11 +328,34 @@ export default async function TradeDetailPage({
                       value={pnl(trade.reportedNetPnlMinor)}
                     />
                   ) : null}
+                  {/*
+                    * Shown only where it changed the answer. An adjustment of zero is every
+                    * manual trade and most imported ones, and a row saying so on all of them
+                    * would be noise standing in for information.
+                    */}
+                  {trade.pnlAdjustmentMinor !== 0 ? (
+                    <Row
+                      term="Source precision adjustment"
+                      value={pnl(trade.pnlAdjustmentMinor)}
+                    />
+                  ) : null}
                 </dl>
 
                 <p className="text-faint mt-6 max-w-prose text-body">
-                  Derived from the fills below by {trade.pnlMethod.replace("-", " ")}, not
-                  entered. {CAPITAL_NOTE[trade.capitalKind]}
+                  {trade.pnlSource === "reported" ? (
+                    <>
+                      Realised P&amp;L is the figure the source reported. Its export rounds
+                      prices, so the fills below come to{" "}
+                      {pnl(trade.netPnlMinor - trade.pnlAdjustmentMinor)} — a difference small
+                      enough to be that rounding and nothing else.{" "}
+                    </>
+                  ) : (
+                    <>
+                      Derived from the fills below by {trade.pnlMethod.replace("-", " ")}, not
+                      entered.{" "}
+                    </>
+                  )}
+                  {CAPITAL_NOTE[trade.capitalKind]}
                 </p>
               </>
             )}

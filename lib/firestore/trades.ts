@@ -34,7 +34,7 @@ import { isCurrency } from "@/lib/trading/money";
 import { MARKET_SPECS, MARKETS, isMarket, type Market } from "@/lib/trading/markets";
 import { compareDecimal, parseDecimal } from "@/lib/trading/decimal";
 import { isInstrument, validateInstrument, type Instrument } from "@/lib/trading/instruments";
-import { executionFingerprint, isExactInstant, type Execution } from "@/lib/trading/executions";
+import { executionFingerprints, isExactInstant, type Execution } from "@/lib/trading/executions";
 import { computeTradingDay, isTradingDay } from "@/lib/trading/trading-day";
 import {
   EMPTY_JOURNAL,
@@ -87,7 +87,12 @@ const CAPITAL_KINDS = ["cash", "funded", "evaluation"] as const;
 const DIRECTIONS = ["long", "short"] as const;
 const STATUSES = ["open", "closed"] as const;
 const SOURCES = ["manual", "import"] as const;
-const PNL_SOURCES = ["derived"] as const;
+/*
+ * Both, now that both can be written. It held only "derived" while that was the only
+ * value buildTrade produced — and a whitelist narrower than what the writer can emit is
+ * a document that saves and then refuses to open.
+ */
+const PNL_SOURCES = ["derived", "reported"] as const;
 const PNL_METHODS = ["weighted-average"] as const;
 const GROUPING_STRATEGIES = ["manual", "flat-to-flat"] as const;
 
@@ -214,16 +219,47 @@ function reconcileDerivedFields(trade: Trade): void {
   if (!Number.isSafeInteger(feesTotalMinor) || trade.feesTotalMinor !== feesTotalMinor) {
     bad("feesTotalMinor");
   }
-  const netPnlMinor = trade.grossPnlMinor - feesTotalMinor;
+  /*
+   * The identity, with the one honest exception.
+   *
+   * Every figure above still has to be exactly what the fills produce. What may differ is
+   * the net, and only by a named adjustment that the trade carries with it — so the sum
+   * still closes, and a reader can see both what the executions said and what was
+   * actually realised without either being hidden inside the other.
+   */
+  const netPnlMinor = trade.grossPnlMinor - feesTotalMinor + trade.pnlAdjustmentMinor;
   if (!Number.isSafeInteger(netPnlMinor) || trade.netPnlMinor !== netPnlMinor) {
     bad("netPnlMinor");
   }
 
-  for (const execution of trade.executions) {
-    if (execution.fingerprint !== executionFingerprint(trade.accountId, trade.symbol, execution)) {
-      bad("executions.fingerprint");
-    }
+  if (trade.pnlSource === "derived" && trade.pnlAdjustmentMinor !== 0) {
+    bad("pnlAdjustmentMinor");
   }
+  if (trade.pnlSource === "reported") {
+    /*
+     * An adopted figure has to still be the figure that was adopted, and still inside the
+     * bound that admitted it. Checked here rather than trusted, because the adapter, the
+     * file and the capabilities that produced this decision are all long gone by now.
+     */
+    if (trade.reportedNetPnlMinor === null) bad("reportedNetPnlMinor");
+    if (trade.netPnlMinor !== trade.reportedNetPnlMinor) bad("netPnlMinor");
+    if (trade.pnlBoundMinor === null || trade.pnlBoundMinor < 0) bad("pnlBoundMinor");
+    if (Math.abs(trade.pnlAdjustmentMinor) > trade.pnlBoundMinor) bad("pnlAdjustmentMinor");
+  }
+
+  /*
+   * Fingerprinted as a set, exactly as buildTrade wrote them.
+   *
+   * One at a time was wrong and dangerously so: a trade holding two fills identical in
+   * every published field has an occurrence number on the second, and recomputing them
+   * individually produced the unnumbered form for both. The trade wrote cleanly and then
+   * could not be read back — a document that only fails on the way out, which is the worst
+   * shape a bug of this kind can take.
+   */
+  const fingerprints = executionFingerprints(trade.accountId, trade.symbol, trade.executions);
+  trade.executions.forEach((execution, index) => {
+    if (execution.fingerprint !== fingerprints[index]) bad("executions.fingerprint");
+  });
 }
 
 function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
@@ -287,6 +323,16 @@ function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
     netPnlMinor: reqInt(data.netPnlMinor, "netPnlMinor"),
     reportedNetPnlMinor: optIntOrNull(data.reportedNetPnlMinor, "reportedNetPnlMinor"),
     pnlSource: reqEnum(data.pnlSource, PNL_SOURCES, "pnlSource"),
+    /*
+     * Absent on every trade written before provenance existed, which is all of them.
+     * Read as "no adjustment, derived", because that is exactly what those trades are —
+     * not a default standing in for a missing answer, but the answer itself. Nothing has
+     * to be migrated for this to be true.
+     */
+    pnlAdjustmentMinor: data.pnlAdjustmentMinor === undefined
+      ? 0
+      : reqInt(data.pnlAdjustmentMinor, "pnlAdjustmentMinor"),
+    pnlBoundMinor: optIntOrNull(data.pnlBoundMinor, "pnlBoundMinor"),
     pnlMethod: reqEnum(data.pnlMethod, PNL_METHODS, "pnlMethod") as PnlMethod,
 
     executions,
@@ -550,10 +596,26 @@ export async function createTrade(
   uid: string,
   input: TradeInput,
   requestId?: string,
+  /**
+   * An id the caller has already derived, for a write that must be idempotent on its
+   * own content rather than on a request.
+   *
+   * An import uses this: its id is a hash of the trade's own fingerprinted fills, so the
+   * same file read twice addresses the same document and the second write finds it
+   * already there. Mutually exclusive with `requestId` — a trade has one identity, and
+   * two ways of deciding it would eventually disagree.
+   */
+  documentId?: string,
 ): Promise<string> {
+  if (requestId !== undefined && documentId !== undefined) {
+    throw new Error("A trade cannot be identified by both a request and an explicit id.");
+  }
+
   const ref = requestId !== undefined
     ? tradesCollection(uid).doc(tradeIdForCreateRequest(requestId))
-    : tradesCollection(uid).doc();
+    : documentId !== undefined
+      ? tradesCollection(uid).doc(documentId)
+      : tradesCollection(uid).doc();
   await getAdminDb().runTransaction(async (transaction) => {
     /*
      * A manual save carries the same request id across retries and hard reloads. Read
@@ -561,8 +623,11 @@ export async function createTrade(
      * committed but its response was lost, the retry confirms that document and does
      * not create another Trade. Concurrent requests for the same save are serialized by
      * Firestore's read/write conflict retry.
+     *
+     * A caller-supplied id is read for the same reason and with the same effect: an
+     * import that is re-run finds its own earlier work rather than duplicating it.
      */
-    if (requestId !== undefined) {
+    if (requestId !== undefined || documentId !== undefined) {
       const existing = await transaction.get(ref);
       if (existing.exists) {
         toTrade(existing.id, existing.data() ?? {});

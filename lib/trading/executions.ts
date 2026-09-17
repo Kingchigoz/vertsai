@@ -181,6 +181,35 @@ export function executionFingerprint(
   ].join("|");
 }
 
+/**
+ * Fingerprints for a whole set of fills, with repeats told apart.
+ *
+ * ─── Why one at a time was not enough ──────────────────────────────────────────────
+ *
+ * A source with no execution ids leaves the content as the only identity, and content
+ * can legitimately repeat: one order filled as two lots of two hundred and fifty at the
+ * same price in the same second is two fills that are identical in every field a file
+ * publishes. Fingerprinted alone they collide, and a duplicate check would quietly drop
+ * the second — a real fill disappearing with nothing on screen looking wrong.
+ *
+ * So identical content within a set is numbered. The first occurrence keeps exactly the
+ * fingerprint it always had, which is what lets this land without reinterpreting a
+ * single fill already stored.
+ */
+export function executionFingerprints(
+  accountId: string,
+  symbol: string,
+  executions: readonly Execution[],
+): string[] {
+  const seen = new Map<string, number>();
+  return executions.map((execution) => {
+    const base = executionFingerprint(accountId, symbol, execution);
+    const occurrence = seen.get(base) ?? 0;
+    seen.set(base, occurrence + 1);
+    return occurrence === 0 ? base : `${base}|#${occurrence}`;
+  });
+}
+
 /** "118.20" and "118.2" are the same fill; the fingerprint must not disagree. */
 function normaliseNumeric(text: string): string {
   const value = parseDecimal(text);

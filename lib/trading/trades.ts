@@ -1,6 +1,7 @@
 import type { CapitalKind, TradingAccount } from "./accounts.ts";
 import { deriveTrade, type DerivationFailure, type Direction, type PnlMethod, type TradeStatus } from "./trade-derivation.ts";
-import { executionFingerprint, type Execution } from "./executions.ts";
+import { executionFingerprints, type Execution } from "./executions.ts";
+import { isSourcePrecision, reconcilePnl, type SourcePrecision } from "./pnl-reconciliation.ts";
 import { isInstrument, validateInstrument, type Instrument } from "./instruments.ts";
 import { MARKET_SPECS, isMarket, type Market } from "./markets.ts";
 import { computeTradingDay } from "./trading-day.ts";
@@ -99,7 +100,36 @@ export interface Trade {
   netPnlMinor: number;
   /** A broker's own figure, kept for comparison. Never overwrites the derived one. */
   reportedNetPnlMinor: number | null;
+  /**
+   * Which figure `netPnlMinor` was taken from.
+   *
+   * "derived" for every manual trade and for every import whose own prices reproduce the
+   * source's result. "reported" only where the source published a realised figure, its
+   * prices were too coarse to reproduce it, and the whole difference was inside what that
+   * coarseness could account for.
+   */
   pnlSource: PnlSource;
+  /**
+   * The named difference between what the executions support and what was realised.
+   *
+   * ─── Why an adjustment and not a corrected gross ─────────────────────────────────
+   *
+   * The alternative was to bend `grossPnlMinor` until the identity came out right, which
+   * would mean storing a gross the fills do not produce — inventing a figure to hide that
+   * another one was adopted. This keeps every derived number exactly what the executions
+   * say, and puts the difference where it can be seen, signed, bounded and explained.
+   *
+   * Zero for every manual trade, and for every import that needed no reconciliation.
+   */
+  pnlAdjustmentMinor: number;
+  /**
+   * The furthest the source's own price precision could have moved a correct result.
+   *
+   * Kept so the decision stays checkable long after the file is gone: an adjustment is
+   * only legitimate while it sits inside the bound that admitted it, and a reader can
+   * verify that without the adapter, the export, or any knowledge of which broker it was.
+   */
+  pnlBoundMinor: number | null;
   pnlMethod: PnlMethod;
 
   executions: Execution[];
@@ -164,6 +194,15 @@ export interface TradeInput {
   otherFeesMinor?: number;
   reportedNetPnlMinor?: number | null;
   journal?: Partial<TradeJournal>;
+  /**
+   * What the source could and could not represent — facts about a file, never a figure.
+   *
+   * Set only by an importer, from its adapter's declared capabilities. Manual entry omits
+   * it, which is read as "these prices are exact" and leaves the net P&L derived. It is
+   * deliberately not a P&L: a caller cannot assert what a trade made, only how precisely
+   * the numbers it came from were written down.
+   */
+  sourcePrecision?: SourcePrecision;
   source?: TradeSource;
   importId?: string | null;
   grouping?: TradeGrouping;
@@ -272,12 +311,37 @@ export function buildTrade(
     return { ok: false, reason: "derivation", failure: derived as DerivationFailure };
   }
 
+  if (input.sourcePrecision !== undefined && !isSourcePrecision(input.sourcePrecision)) {
+    return { ok: false, reason: "invalid-metadata" };
+  }
+
   const trade = derived.trade;
   const feesTotalMinor = trade.commissionMinor + otherFeesMinor;
-  const netPnlMinor = trade.grossPnlMinor - feesTotalMinor;
-  if (!Number.isSafeInteger(feesTotalMinor) || !Number.isSafeInteger(netPnlMinor)) {
+  const derivedNetMinor = trade.grossPnlMinor - feesTotalMinor;
+  if (!Number.isSafeInteger(feesTotalMinor) || !Number.isSafeInteger(derivedNetMinor)) {
     return { ok: false, reason: "invalid-money" };
   }
+
+  /*
+   * What the executions support, against what the source says was realised.
+   *
+   * Decided here rather than by any caller, from the source's declared precision and
+   * nothing else. A trade with no reported figure, an open position, or a source whose
+   * prices are exact all come back derived with a zero adjustment, which is every manual
+   * trade and most imported ones.
+   */
+  const reconciliation = reconcilePnl({
+    derivedNetMinor,
+    reportedNetMinor: input.reportedNetPnlMinor ?? null,
+    closed: trade.status === "closed",
+    quantity: trade.quantity,
+    instrument: input.instrument,
+    currency: account.currency,
+    precision: input.sourcePrecision,
+  });
+
+  const netPnlMinor = derivedNetMinor + reconciliation.adjustmentMinor;
+  if (!Number.isSafeInteger(netPnlMinor)) return { ok: false, reason: "invalid-money" };
 
   const symbol = input.symbol.toUpperCase();
   const timestamp = now.toISOString();
@@ -326,18 +390,23 @@ export function buildTrade(
       feesTotalMinor,
       netPnlMinor,
       reportedNetPnlMinor: input.reportedNetPnlMinor ?? null,
-      /*
-       * Always "derived" today. A broker's own figure is kept beside ours for
-       * comparison rather than replacing it — when the import phase lands, a trader who
-       * prefers the broker's number can adopt it and this field records that choice.
-       */
-      pnlSource: "derived",
+      pnlSource: reconciliation.source,
+      pnlAdjustmentMinor: reconciliation.adjustmentMinor,
+      pnlBoundMinor: reconciliation.boundMinor,
       pnlMethod: trade.pnlMethod,
 
-      executions: input.executions.map((execution) => ({
-        ...execution,
-        fingerprint: executionFingerprint(account.id, symbol, execution),
-      })),
+      /*
+       * Fingerprinted as a set rather than one at a time, so two fills that are
+       * identical in every published field are still told apart. A unique fill's
+       * fingerprint is unchanged by this.
+       */
+      executions: (() => {
+        const prints = executionFingerprints(account.id, symbol, input.executions);
+        return input.executions.map((execution, index) => ({
+          ...execution,
+          fingerprint: prints[index]!,
+        }));
+      })(),
       journal: { ...EMPTY_JOURNAL, ...input.journal },
 
       source: input.source ?? "manual",

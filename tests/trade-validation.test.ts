@@ -464,10 +464,15 @@ describe("persisted trade fields must not be invented", () => {
     );
   });
 
-  it("rejects a persisted reported P&L source until that method is implemented", async () => {
+  /*
+   * Replaces a test that refused "reported" outright, which was right while buildTrade
+   * could never produce it. It can now — but only alongside the figure it adopted and the
+   * bound that admitted it, so the claim on its own is still worth nothing.
+   */
+  it("rejects a reported P&L source that carries none of its evidence", async () => {
     await assert.rejects(
       harness({ ...account }, { ...built(), pnlSource: "reported" }).repo.getTrade("owner", "trade-1"),
-      /pnlSource/,
+      /reportedNetPnlMinor/,
     );
   });
 
@@ -806,5 +811,133 @@ describe("transaction and revision safety", () => {
     assert.equal((await h.repo.getTrade("owner", "trade-1"))?.grossPnlMinor, 2000);
     const tampered = { ...built({ executions }), executions: built({ executions: reordered }).executions };
     await assert.rejects(harness({ ...account }, tampered).repo.getTrade("owner", "trade-1"), /grossPnlMinor/);
+  });
+});
+
+/* ────────────────────────────────── P&L provenance, through the repository ───── */
+
+/**
+ * Everything here goes through the real reader, because the failures it guards against
+ * only happen on the way out. A document that writes cleanly and cannot be read back is
+ * the worst shape a defect of this kind takes: nothing looks wrong until the page it is
+ * needed on refuses to open.
+ */
+describe("P&L provenance and fingerprints on the way back out", () => {
+  const repeated: trades.TradeInput = {
+    ...input,
+    executions: [
+      { sequence: 0, side: "buy", quantity: "250", price: "2.00", at: "2026-03-10T11:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+      { sequence: 1, side: "buy", quantity: "250", price: "2.00", at: "2026-03-10T11:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+      { sequence: 2, side: "sell", quantity: "500", price: "2.10", at: "2026-03-10T12:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+    ],
+  };
+
+  /*
+   * The regression. Two fills identical in every published field get an occurrence number
+   * on the second, and the reader used to recompute them one at a time — producing the
+   * unnumbered form for both and rejecting a trade it had just written.
+   */
+  it("reads back a trade holding two identical fills", async () => {
+    const trade = built(repeated);
+    assert.equal(trade.executions[0].fingerprint !== trade.executions[1].fingerprint, true,
+      "the two are told apart when written");
+
+    const read = await harness({ ...account }, { ...trade }).repo.getTrade("owner", "trade-1");
+    assert.ok(read, "and the trade opens again afterwards");
+    assert.equal(read!.executions.length, 3);
+    assert.equal(read!.quantity, "500", "neither fill was lost");
+  });
+
+  it("still refuses a fingerprint that was tampered with", async () => {
+    const trade = built(repeated);
+    const tampered = { ...trade, executions: trade.executions.map((e, i) => i === 1 ? { ...e, fingerprint: "nonsense" } : e) };
+    await assert.rejects(
+      harness({ ...account }, tampered).repo.getTrade("owner", "trade-1"),
+      /fingerprint/,
+    );
+  });
+
+  /*
+   * A thousand shares, so one tick of the source's own precision is ten dollars and there
+   * is room for a difference that is neither rounding in the last place nor absurd.
+   */
+  const sized: trades.TradeInput = {
+    ...input,
+    executions: [
+      { sequence: 0, side: "buy", quantity: "1000", price: "10.00", at: "2026-03-10T11:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+      { sequence: 1, side: "sell", quantity: "1000", price: "10.10", at: "2026-03-10T12:00:00Z", feeMinor: 0, externalId: null, fingerprint: null },
+    ],
+  };
+  const sourced = {
+    ...sized,
+    source: "import" as const,
+    reportedNetPnlMinor: 9780,
+    sourcePrecision: { pricesAreExact: false, priceScale: 2 },
+  };
+
+  /* Every trade written before provenance existed, which is all of them. */
+  it("reads a legacy trade with no provenance fields as derived and unadjusted", async () => {
+    const trade = built() as Record<string, unknown>;
+    delete trade.pnlAdjustmentMinor;
+    delete trade.pnlBoundMinor;
+
+    const read = await harness({ ...account }, trade).repo.getTrade("owner", "trade-1");
+    assert.ok(read);
+    assert.equal(read!.pnlAdjustmentMinor, 0);
+    assert.equal(read!.pnlBoundMinor, null);
+    assert.equal(read!.pnlSource, "derived");
+    assert.equal(read!.netPnlMinor, read!.grossPnlMinor - read!.feesTotalMinor);
+  });
+
+  it("round-trips a trade whose figure came from its source", async () => {
+    const trade = built(sourced);
+    assert.equal(trade.grossPnlMinor, 10_000, "(10.10 − 10.00) × 1000");
+    assert.equal(trade.pnlSource, "reported");
+    assert.equal(trade.pnlAdjustmentMinor, -220);
+    assert.equal(trade.pnlBoundMinor, 1000);
+    assert.equal(trade.netPnlMinor, 9780);
+
+    const read = await harness({ ...account }, { ...trade }).repo.getTrade("owner", "trade-1");
+    assert.ok(read);
+    assert.equal(read!.netPnlMinor, 9780);
+    assert.equal(read!.pnlSource, "reported");
+    assert.equal(read!.pnlAdjustmentMinor, trade.pnlAdjustmentMinor);
+    assert.equal(
+      read!.netPnlMinor,
+      read!.grossPnlMinor - read!.feesTotalMinor + read!.pnlAdjustmentMinor,
+      "and the identity still closes",
+    );
+  });
+
+  /* An adjustment is only ever legitimate inside the bound that admitted it. */
+  it("refuses an adjustment that no longer sits inside its own bound", async () => {
+    const trade = built(sourced);
+    await assert.rejects(
+      harness({ ...account }, { ...trade, pnlBoundMinor: 1 }).repo.getTrade("owner", "trade-1"),
+      /pnlAdjustmentMinor/,
+    );
+  });
+
+  it("refuses an adjustment on a trade claiming to be derived", async () => {
+    await assert.rejects(
+      harness({ ...account }, { ...built(), pnlAdjustmentMinor: 25 }).repo.getTrade("owner", "trade-1"),
+      /netPnlMinor|pnlAdjustmentMinor/,
+    );
+  });
+
+  it("refuses a reported figure with nothing reported", async () => {
+    const trade = built(sourced);
+    await assert.rejects(
+      harness({ ...account }, { ...trade, reportedNetPnlMinor: null }).repo.getTrade("owner", "trade-1"),
+      /reportedNetPnlMinor/,
+    );
+  });
+
+  it("refuses a net that does not close the identity", async () => {
+    const trade = built(sourced);
+    await assert.rejects(
+      harness({ ...account }, { ...trade, netPnlMinor: 999 }).repo.getTrade("owner", "trade-1"),
+      /netPnlMinor/,
+    );
   });
 });

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, LineChart, Plus, Wallet } from "lucide-react";
+import { ArrowRight, LineChart, Plus, Upload, Wallet } from "lucide-react";
 
 import { TradeFilters } from "@/components/app/TradeFilters";
 import { TradeListSelection } from "@/components/app/TradeListSelection";
@@ -168,18 +168,25 @@ export default async function TradesPage({
           </div>
 
           {accounts.length > 0 ? (
-            <ButtonLink
-              href={
-                accountFilter
-                  ? `/app/trades/new?account=${accountFilter}`
-                  : "/app/trades/new"
-              }
-              variant="primary"
-              size="md"
-            >
-              <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-              Add trade
-            </ButtonLink>
+            <div className="flex shrink-0 flex-wrap items-center gap-3">
+              {/* Quieter than Add trade: importing is the occasional act, typing is the daily one. */}
+              <ButtonLink href="/app/trades/import" variant="secondary" size="md">
+                <Upload className="size-4" strokeWidth={2} aria-hidden="true" />
+                Import trades
+              </ButtonLink>
+              <ButtonLink
+                href={
+                  accountFilter
+                    ? `/app/trades/new?account=${accountFilter}`
+                    : "/app/trades/new"
+                }
+                variant="primary"
+                size="md"
+              >
+                <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+                Add trade
+              </ButtonLink>
+            </div>
           ) : null}
         </div>
       </header>

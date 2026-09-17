@@ -57,6 +57,20 @@
    */
   --color-error: #ff7a85;
 
+  /*
+   * Amber, and why it is not red.
+   *
+   * For a measure that runs towards something bad but cannot see all of it. The daily loss
+   * limit is the case that forced it: a firm checks that rule against equity through the
+   * day — open positions and the low the account touched — and Vertsai stores neither, so
+   * a bar drawn from closed trades is a floor and never a verdict. Red would state a
+   * certainty the figure cannot support; leaving it emerald would say the opposite.
+   *
+   * It is not a second error colour and it is not for things that went badly. Red still
+   * means exactly the two things above.
+   */
+  --color-caution: #fbae2b;
+
   /* --- Hairlines. In a dark UI these do more separating than the surface steps. --- */
   --color-line: rgba(245, 247, 250, 0.12);
   --color-line-strong: rgba(245, 247, 250, 0.22);
@@ -158,6 +172,52 @@
       opacity: 1;
     }
   }
+}
+
+/*
+ * The authenticated environment.
+ *
+ * ─── What this is ─────────────────────────────────────────────────────────────────
+ *
+ * A second, deeper reading of the same tokens, entered by putting data-environment="depth"
+ * on a subtree. Every value below is measured off the approved Simple design rather than
+ * chosen: a near-black ground with a blue-green cast, cards a single quiet step above it,
+ * and hairlines faint enough that a card is separated by its fill rather than by its
+ * outline. The marketing site and the signed-out pages keep the lighter, greyer system
+ * defined above.
+ *
+ * ─── Why it overrides names instead of adding them ────────────────────────────────
+ *
+ * Nothing inside a subtree that opts in needs to know it has. A panel styled bg-surface, a
+ * rule bar, a chart reading var(--color-accent), the trades table — all of them resolve to
+ * the new values with no variant, no prop and no second component. That is also what makes
+ * the direction cheap to extend or to abandon: one attribute moves a whole screen into it,
+ * and removing that attribute moves it back.
+ *
+ * ─── The one place it departs from the design ─────────────────────────────────────
+ *
+ * The design's secondary label grey is #5b6773, which measures 3.19:1 on this ground and
+ * 2.75:1 on a raised surface — below the 4.5:1 this file already holds itself to, and the
+ * reason the earlier #8A9199 was rejected. --color-faint is lifted to the nearest value
+ * that clears AA on all three surfaces (5.57:1 / 5.13:1 / 4.80:1). Everything else is the
+ * design's own colour.
+ */
+[data-environment="depth"] {
+  --color-bg: #0d1519;
+  --color-surface: #131e23;
+  --color-surface-raised: #17242a;
+
+  /*
+   * Opaque hairlines, not white at low alpha. On a ground this dark a translucent rule
+   * picks up whatever is behind it, and the design's rims are a flat, slightly blue grey
+   * that stays the same over a card, over a photograph and over the chart's fill.
+   */
+  --color-line: #1c292f;
+  --color-line-strong: #233037;
+
+  --color-muted: #96a1a9;
+  --color-faint: #828f9a;
+  --color-error: #f54c55;
 }
 
 @layer base {

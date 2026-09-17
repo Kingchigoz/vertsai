@@ -137,6 +137,59 @@ export async function countAccountTradingDays(
   return count;
 }
 
+/**
+ * Every day this account has traded, oldest first.
+ *
+ * ─── Why a whole read rather than a window ─────────────────────────────────────────
+ *
+ * One document per trading day, and a day only exists once a trade landed on it — so this
+ * is bounded by how often the trader actually trades, not by how long they have been
+ * trading. A year of daily trading is a few hundred small documents, which is cheaper than
+ * the composite index a date-range query here would want, and it lets the caller choose a
+ * window without a second round trip.
+ *
+ * The cap is a ceiling, not a page: past it the earliest days are the ones dropped, because
+ * a curve that silently began in the middle would be a claim about when trading started.
+ * The caller is told which happened.
+ */
+export const MAX_ACCOUNT_DAYS = 800;
+
+export interface AccountDayPoint extends AccountDayTotals {
+  tradingDay: string;
+}
+
+export async function listAccountDays(
+  uid: string,
+  accountId: string,
+  generation: string,
+): Promise<{ days: AccountDayPoint[]; truncated: boolean }> {
+  if (!GENERATION.test(generation)) {
+    throw new MalformedAccountDayError("account has no valid day-rollup generation");
+  }
+
+  const snapshot = await daysCollection(uid, accountId)
+    .where("generation", "==", generation)
+    .orderBy("tradingDay", "desc")
+    .limit(MAX_ACCOUNT_DAYS + 1)
+    .get();
+
+  const truncated = snapshot.size > MAX_ACCOUNT_DAYS;
+  const rows = snapshot.docs.slice(0, MAX_ACCOUNT_DAYS);
+
+  const days = rows
+    .map((doc) => {
+      const data = doc.data();
+      if (!isTradingDay(data?.tradingDay)) {
+        throw new MalformedAccountDayError("account day has an invalid trading day");
+      }
+      return { tradingDay: data.tradingDay as string, ...toTotals(data) };
+    })
+    /* Read newest-first so the cap drops the oldest; returned oldest-first to be read. */
+    .reverse();
+
+  return { days, truncated };
+}
+
 export async function getAccountDay(
   uid: string,
   accountId: string,

@@ -114,3 +114,38 @@ export function computeTradingDay(
 
   return isoDate(civil.year, civil.month, civil.day + (rollsForward ? 1 : 0));
 }
+
+/**
+ * The ISO-8601 calendar week a trading day falls in, as "2026-W38".
+ *
+ * ─── Why it lives here ─────────────────────────────────────────────────────────────
+ *
+ * It began in the Phase 5C proposal engine, where weeks are how persistence is told apart
+ * from one bad fortnight. Development's evidence maturity needs the same question answered
+ * about its own record, and development-proposal.ts already imports from development.ts —
+ * so leaving it there and importing it back would have closed a cycle. It is a pure
+ * function of a date and belongs beside the other one.
+ *
+ * ISO rather than "seven days from the commitment": a trader's week is Monday to Sunday
+ * whatever day they happened to start, and two records of the same behaviour should agree
+ * about which week a Tuesday is in regardless of when each Development began.
+ */
+export function calendarWeek(tradingDay: string): string | null {
+  if (!isTradingDay(tradingDay)) return null;
+
+  const at = new Date(`${tradingDay}T00:00:00Z`);
+  if (Number.isNaN(at.getTime())) return null;
+
+  /* ISO-8601: weeks start Monday, and week 1 is the one holding the first Thursday. */
+  const thursday = new Date(at.getTime());
+  const weekday = (at.getUTCDay() + 6) % 7;
+  thursday.setUTCDate(thursday.getUTCDate() - weekday + 3);
+
+  const firstThursday = new Date(Date.UTC(thursday.getUTCFullYear(), 0, 4));
+  const firstWeekday = (firstThursday.getUTCDay() + 6) % 7;
+  firstThursday.setUTCDate(firstThursday.getUTCDate() - firstWeekday + 3);
+
+  const DAY = 86_400_000;
+  const week = 1 + Math.round((thursday.getTime() - firstThursday.getTime()) / (7 * DAY));
+  return `${thursday.getUTCFullYear()}-W${String(week).padStart(2, "0")}`;
+}

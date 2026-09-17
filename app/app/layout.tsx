@@ -34,8 +34,21 @@ export default async function AppLayout({
     redirect("/login");
   }
 
+  /*
+   * data-environment is what makes the signed-in product one place.
+   *
+   * It re-points the theme's own token names — ground, surfaces, hairlines, the two greys —
+   * at the deeper values the approved Account design is drawn in, for everything inside the
+   * shell and nothing outside it. Marketing, the login screen and the error pages keep the
+   * lighter system, which is what they were designed against.
+   *
+   * It is declared here rather than page by page so a route added tomorrow is in the same
+   * environment without being told: a page styled bg-surface or border-line is already
+   * correct, and no page needs a colour of its own. Lifting it off this one element is also
+   * the whole of the way back, which is what makes a direction this broad safe to take.
+   */
   return (
-    <div className="flex min-h-screen flex-col lg:flex-row">
+    <div data-environment="depth" className="bg-bg flex min-h-screen flex-col lg:flex-row">
       <SessionSync />
       <Sidebar userName={user.name} userEmail={user.email} />
       <div className="flex min-w-0 flex-1 flex-col">

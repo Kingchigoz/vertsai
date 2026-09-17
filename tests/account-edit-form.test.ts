@@ -23,6 +23,10 @@ const editAccountPage = readFileSync(
   new URL("../app/app/accounts/[accountId]/edit/page.tsx", import.meta.url),
   "utf8",
 );
+const simpleView = readFileSync(
+  new URL("../components/app/AccountSimple.tsx", import.meta.url),
+  "utf8",
+);
 const accountDetailPage = readFileSync(
   new URL("../app/app/accounts/[accountId]/page.tsx", import.meta.url),
   "utf8",
@@ -196,21 +200,34 @@ describe("what the account form asks for", () => {
 describe("Account Detail firm rules", () => {
   it("uses the shared contextual presentation instead of an Evaluation-only gate", () => {
     assert.match(accountDetailPage, /rulesDetailPresentation\(account\.capitalKind\)/);
-    // The rows now carry what the account has actually done, so the rules can say where
-    // it stands — the same call, with the standing it is measured against.
+    // The rows carry what the account has actually done, so the rules can say where it
+    // stands — the same call, with the standing it is measured against.
     assert.match(accountDetailPage, /ruleDetailRows\(account\.rules, account\.currency, \{/);
     assert.match(accountDetailPage, /startingBalanceMinor: account\.startingBalanceMinor,/);
     assert.match(accountDetailPage, /tradingDays,/);
-    assert.match(accountDetailPage, /\{rulesPresentation \? \(/);
-    assert.match(accountDetailPage, /title=\{rulesPresentation\.title\}/);
     assert.doesNotMatch(accountDetailPage, /account\.capitalKind === "evaluation" \? \(/);
   });
 
-  it("renders the shared saved values and contextual configured or empty copy", () => {
+  /*
+   * The panel moved into the Simple view, so the assertions follow it. What must not move
+   * is where its words come from: a funded account's rules are not an evaluation's, and
+   * the title is still the contextual one rather than a heading typed into the layout.
+   */
+  it("keeps the rules panel contextual wherever it is drawn", () => {
+    assert.match(accountDetailPage, /rulesTitle=\{rulesPresentation\?\.title/);
+    assert.match(accountDetailPage, /rules=\{rulesPresentation \? rules : \[\]\}/,
+      "a cash account has no firm rules, so it gets no panel");
+    assert.match(accountDetailPage, /rulesPresentation\?\.configuredDescription/);
+    assert.match(simpleView, /\{rulesTitle\}/);
+  });
+
+  it("renders the shared saved values rather than rewording them", () => {
     assert.match(accountDetailPage, /ruleRows\.map/);
-    assert.match(accountDetailPage, /\{row\.term\}/);
-    assert.match(accountDetailPage, /\{row\.value\}/);
-    assert.match(accountDetailPage, /\{rulesPresentation\.configuredDescription\}/);
-    assert.match(accountDetailPage, /\{rulesPresentation\.emptyDescription\}/);
+    assert.match(accountDetailPage, /term: row\.term/);
+    assert.match(accountDetailPage, /value: row\.value/);
+    assert.match(accountDetailPage, /progress: row\.progress/);
+    assert.match(accountDetailPage, /pending: row\.pending/);
+    assert.match(simpleView, /\{rule\.term\}/);
+    assert.match(simpleView, /\{rule\.value\}/);
   });
 });

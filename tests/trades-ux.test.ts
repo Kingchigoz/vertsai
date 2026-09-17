@@ -171,13 +171,21 @@ describe("the account overview keeps its Phase 3 links", () => {
     assert.equal(overview.includes("/app/trades/new?account=${account.id}"), true);
   });
 
+  /* The link lives in the Simple view now; what matters is that it is still filtered. */
   it("views all trades filtered to the account", () => {
-    assert.equal(overview.includes("/app/trades?account=${account.id}"), true);
+    const simple = read("components/app/AccountSimple.tsx");
+    assert.equal(simple.includes("/app/trades?account=${accountId}"), true);
   });
 
+  /*
+   * The point was never that it share a table — it is that it not re-implement reading
+   * trades. The overview now draws its five rows itself, at a size and weight the Trades
+   * workspace has no reason to carry, but the rows still come from the shared reader.
+   */
   it("does not list trades with its own query", () => {
     assert.equal(overview.includes("listTradePage"), true);
-    assert.equal(overview.includes("TradeTable"), true);
+    assert.equal(overview.includes("AccountRecentTrades"), true);
+    assert.equal(overview.includes("getAdminDb"), false, "no Firestore query of its own");
     assert.equal(overview.includes("listTrades("), false);
   });
 });

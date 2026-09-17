@@ -235,6 +235,13 @@ export interface RuleStanding {
   startingBalanceMinor: number | null;
   /** Days with at least one trade, from the day rollup. Null when not yet built. */
   tradingDays: number | null;
+  /**
+   * The most recent trading day the rollup holds, for the daily limit.
+   *
+   * Absent when no day has been counted, which is not the same as a day that made nothing —
+   * so the rule says nothing at all rather than reporting nought used.
+   */
+  latestDay?: { tradingDay: string; netPnlMinor: number } | null;
 }
 
 /** Said once, wherever a rule needs an equity curve Vertsai does not keep. */
@@ -322,9 +329,25 @@ export function ruleDetailRows(
   }
 
   if (rules.dailyLossLimitMinor != null) {
+    /*
+     * The one rule Vertsai cannot fully see.
+     *
+     * A firm measures it against equity through the day — open positions and the low the
+     * account touched — and Vertsai keeps neither, so what it says here can only ever be a
+     * floor: this much was realised and closed, and there may have been more. It is
+     * therefore phrased as what was realised on a named day, never as headroom remaining,
+     * because a trader reading "X left" would be reading a number that cannot support it.
+     *
+     * With no day counted it falls back to saying the tracking is not there, which is what
+     * it said before any of this and is still true.
+     */
+    const latest = standing?.latestDay ?? null;
+    const realisedLoss = latest && latest.netPnlMinor < 0 ? -latest.netPnlMinor : 0;
+
     rows.push(
       row("Daily loss limit", money(rules.dailyLossLimitMinor), {
-        pending: TRACKING_NEEDS_BALANCE_HISTORY,
+        progress: latest ? `${money(realisedLoss)} realised on ${latest.tradingDay}` : undefined,
+        pending: latest ? undefined : TRACKING_NEEDS_BALANCE_HISTORY,
       }),
     );
   }

@@ -1,8 +1,19 @@
-import { Bell, Globe2, SlidersHorizontal } from "lucide-react";
+import { cookies } from "next/headers";
+import { Bell, Globe2, Moon, SlidersHorizontal, Sun } from "lucide-react";
 
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { getSessionUser } from "@/lib/auth/session";
+import { getThemePreference } from "@/lib/firestore/preferences";
+import { cn } from "@/lib/cn";
+import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
+import { setThemeAction } from "./actions";
 
 export const metadata = { title: "Settings" };
+
+const THEME_CHOICES = [
+  { id: "light" as const, label: "Light", icon: Sun },
+  { id: "dark" as const, label: "Dark", icon: Moon },
+];
 
 /**
  * Settings index.
@@ -33,7 +44,20 @@ const SETTINGS = [
   },
 ];
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  /*
+   * Which one to show as chosen. The cookie is what the page is currently rendered in, so it
+   * answers first; the stored preference covers the case of a browser that has never been
+   * told — a second machine, or a cleared cookie jar — where the control should still show
+   * what this trader actually decided rather than the default.
+   */
+  const user = await getSessionUser();
+  const cookieTheme = (await cookies()).get(THEME_COOKIE)?.value;
+  const theme = resolveTheme(
+    cookieTheme,
+    readTheme(cookieTheme) || !user ? null : await getThemePreference(user.uid),
+  );
+
   return (
     <div className="mx-auto w-full max-w-3xl">
       <header className="pt-12 pb-10 lg:pt-14">
@@ -46,6 +70,56 @@ export default function SettingsPage() {
           <span className="text-text">Accounts</span>, in the sidebar.
         </p>
       </header>
+
+      {/*
+       * ─── Appearance ────────────────────────────────────────────────────────────────
+       *
+       * The first thing on this page that is actually built, and the reason it sits above
+       * the list rather than in it: the rows below describe preferences that do not exist
+       * yet, and putting a working control among them would make the page read as though
+       * they all worked.
+       *
+       * A form with two submit buttons, so it works with no client JavaScript at all. The
+       * theme is a server-rendered attribute; a control that needed to hydrate before it
+       * could change one would be slower than the thing it is changing.
+       */}
+      <section className="border-line border-t py-8" aria-labelledby="appearance">
+        <h2 id="appearance" className="text-[1.0625rem]">
+          Appearance
+        </h2>
+        <p className="text-muted mt-1.5 max-w-xl text-small">
+          Vertsai opens in light. Choose dark and it stays dark — on this browser and on your
+          account, until you change it back.
+        </p>
+
+        <form action={setThemeAction} className="mt-5">
+          <fieldset className="border-line bg-surface inline-flex gap-1 rounded-xl border p-1">
+            <legend className="sr-only">Theme</legend>
+            {THEME_CHOICES.map(({ id, label, icon: Icon }) => {
+              const active = id === theme;
+
+              return (
+                <button
+                  key={id}
+                  type="submit"
+                  name="theme"
+                  value={id}
+                  aria-pressed={active}
+                  className={cn(
+                    "flex items-center gap-2 rounded-lg px-4 py-2 text-small transition-colors duration-150",
+                    active
+                      ? "bg-selected text-accent"
+                      : "text-muted hover:bg-surface-raised hover:text-text",
+                  )}
+                >
+                  <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  {label}
+                </button>
+              );
+            })}
+          </fieldset>
+        </form>
+      </section>
 
       <ul className="border-line border-t">
         {SETTINGS.map((item) => {

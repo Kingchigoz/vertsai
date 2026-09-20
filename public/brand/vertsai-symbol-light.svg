@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 165 150" role="img" aria-label="Vertsai symbol">
+<!--
+  The mark for a light ground.
+
+  Identical geometry to vertsai-symbol.svg — the same three paths, the same coordinates,
+  nothing redrawn. Only the fills differ, and for the same reason the wordmark already ships
+  in two versions: the standard mark gives its left face a white-to-silver gradient, which is
+  a highlight against a dark rail and is very nearly invisible against a white one. Here that
+  face takes the emerald, and the fold beneath it takes the deep blue the design uses, so the
+  mark reads at the same weight on paper as it does in the dark.
+-->
+<defs>
+  <linearGradient id="emerald" x1="0" y1="1" x2="1" y2="0">
+    <stop offset="0" stop-color="#079B7D"/>
+    <stop offset="0.55" stop-color="#14D1A1"/>
+    <stop offset="1" stop-color="#39E6BC"/>
+  </linearGradient>
+  <linearGradient id="emeraldFace" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#39E6BC"/>
+    <stop offset="0.55" stop-color="#14D1A1"/>
+    <stop offset="1" stop-color="#0BBFA6"/>
+  </linearGradient>
+  <linearGradient id="fold" x1="0" y1="0" x2="0.4" y2="1">
+    <stop offset="0" stop-color="#0A93A6"/>
+    <stop offset="1" stop-color="#021029"/>
+  </linearGradient>
+</defs>
+<path d="M28 22 L54 22 L82 78 L68 104 Z" fill="url(#emeraldFace)"/>
+<path d="M67 52 L82 82 L111 22 L137 22 L95 108 Z" fill="url(#emerald)"/>
+<path d="M68 104 L82 78 L95 108 L82 132 Z" fill="url(#fold)"/>
+</svg>

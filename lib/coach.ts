@@ -16,6 +16,8 @@
  * is described by. They are deliberately not drawn over the card a second time.
  */
 
+import type { Theme } from "@/lib/theme";
+
 export const COACH_IDS = ["male", "female"] as const;
 export type CoachId = (typeof COACH_IDS)[number];
 
@@ -25,7 +27,21 @@ export interface Coach {
   name: string;
   /** The three words under the name, likewise already in the picture. */
   tagline: string;
+  /**
+   * The card, in each environment.
+   *
+   * Two fields rather than one because the name and the line are lettered into the picture —
+   * white over a dark foot in the approved artwork — and no filter turns that into dark type
+   * on a light foot; it would fade the writing along with everything else. A light card has
+   * to be a different render, not a treated one.
+   *
+   * Both currently point at the same file. The light renders were withdrawn, and rather than
+   * invent one the product shows the approved card in both environments until a light one
+   * exists. Keeping the field is the point: when that render arrives it is one path here, and
+   * nothing else in the product has to know.
+   */
   art: string;
+  artLight: string;
   /** Everything the card says, for anyone who cannot see it. */
   alt: string;
 }
@@ -36,6 +52,7 @@ export const COACHES: readonly Coach[] = [
     name: "Male Coach",
     tagline: "Supportive. Strategic. Motivating.",
     art: "/brand/coach-male.png",
+    artLight: "/brand/coach-male.png",
     alt: "Male Coach — supportive, strategic, motivating. Discipline creates freedom.",
   },
   {
@@ -43,6 +60,7 @@ export const COACHES: readonly Coach[] = [
     name: "Female Coach",
     tagline: "Insightful. Encouraging. Focused.",
     art: "/brand/coach-female.png",
+    artLight: "/brand/coach-female.png",
     alt: "Female Coach — insightful, encouraging, focused. Progress looks good on you.",
   },
 ];
@@ -58,6 +76,11 @@ export function readCoachId(value: unknown): CoachId | null {
   return typeof value === "string" && (COACH_IDS as readonly string[]).includes(value)
     ? (value as CoachId)
     : null;
+}
+
+/** Which of a coach's two cards this environment shows. */
+export function coachArt(coach: Coach, theme: Theme): string {
+  return theme === "light" ? coach.artLight : coach.art;
 }
 
 export function coachById(id: CoachId | null): Coach | null {

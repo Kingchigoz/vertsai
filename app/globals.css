@@ -86,6 +86,24 @@
    */
   --color-selected: #2b3234;
 
+  /*
+   * The ink that goes on an emerald fill.
+   *
+   * It was the page's ground, which is correct only for as long as the ground is dark: on a
+   * light system the same rule puts near-white text on a mid-emerald button and the contrast
+   * collapses to about 1.9:1. It cannot be derived from --color-bg either, because a custom
+   * property that reads another one is substituted where it is declared, not where it is
+   * used — so a theme re-pointing the ground would not move it. It is therefore its own
+   * name, stated once per environment.
+   */
+  --color-on-accent: #15191a;
+
+  /*
+   * The lettering across the rail's photograph. Lit against the dark plate, and the
+   * page's own ink against the light one — see the two environments below.
+   */
+  --color-rail-ink: #f5f7fa;
+
   /* --- Hairlines. In a dark UI these do more separating than the surface steps. --- */
   --color-line: rgba(245, 247, 250, 0.12);
   --color-line-strong: rgba(245, 247, 250, 0.22);
@@ -271,6 +289,247 @@
    * meet it exactly at the join. See Sidebar.tsx for how.
    */
   --color-rail: #001018;
+
+  /*
+   * The environment states its own ink.
+   *
+   * <body> carries the base theme's text colour, and everything inside the shell used to
+   * inherit it — which was invisible only because the base ink and this environment's ink
+   * are both near-white. The moment an environment is light, inherited near-white type on a
+   * white page is unreadable. An environment that re-points the ground must re-point what is
+   * read against it, in the same place, or the two can drift apart again.
+   */
+  color: var(--color-text);
+
+  /*
+   * Exactly the ground, which is what this environment's emerald buttons already put on
+   * themselves — so naming it changes nothing here and makes the light system possible.
+   */
+  --color-on-accent: #001119;
+
+  /* The rail's lettering is lit, because it is read against a photograph. */
+  --color-rail-ink: #39e6bc;
+  --rail-ink-glow: 0 0 20px color-mix(in oklab, var(--color-accent) 40%, transparent);
+
+  /*
+   * The plate, carried down to the rail's own weight — the curve solved against the approved
+   * design. It lives here rather than in the component because it is a property of the
+   * environment, and it is the only thing about the photograph that either theme changes.
+   */
+  --rail-plate-filter: saturate(0.54) brightness(0.87) contrast(1.15);
+
+  /*
+   * A breath of emerald at the head of the rail. It is a device for a dark ground, where a
+   * tint this faint reads as depth.
+   */
+  --rail-wash: 1;
+
+  /*
+   * How far down the rail the navigation is kept on flat ground before the photograph is
+   * allowed to begin. Measured off the approved design and unchanged here.
+   */
+  --rail-clear-to: 402px;
+  --rail-clear-end: 496px;
+
+  /* Where the picture's window begins, as a share of the rail. */
+  --rail-plate-top: 44dvh;
+  --rail-plate-h: 47dvh;
+
+  /*
+   * A floor under the window, so a height that fails to resolve can never make the picture
+   * nothing. Comfortably below what the share gives it at any real viewport.
+   */
+  --rail-plate-min: 16rem;
+
+  /*
+   * The mark's height in the rail — structural, and therefore shared.
+   *
+   * Deliberately not restated by the light layer. A theme decides what the mark is drawn in,
+   * because contrast demands it: silver on a dark rail, ink on a white one. It does not get
+   * to decide how much of the rail the mark occupies. This was briefly set larger for light
+   * to match the reference, and the cost was a shell that changed shape when the theme
+   * changed — the logo block grew, the navigation moved down with it, and the same rail read
+   * as two different sizes. The reference's own lockup is larger than either of ours; that is
+   * a question about the rail, not about the theme, and it is answered in one place or not
+   * at all.
+   */
+  --rail-logo-h: 1.75rem;
+
+  /* The lettering's weight over the photograph. Bold, because it is read against terrain. */
+  --rail-ink-weight: 600;
+
+  /*
+   * The two fades inside the picture's own window, which make its top and foot meet the rail.
+   * This plate is opaque to its edges, so without them it would begin and end at a line.
+   */
+  --rail-plate-fade: 1;
+
+  /*
+   * How far the fade at the picture's foot reaches — the approved run, unchanged. It is a
+   * fixed length here because this window's height is a fixed share of the viewport, so the
+   * same number of pixels always covers the same part of the picture.
+   */
+  --rail-plate-foot: 11rem;
+
+  /* A chosen card glows, because glow is what reads on a dark ground. */
+  --coach-card-selected: 0 0 0 1px var(--color-accent), 0 0 22px -10px var(--color-accent);
+
+  color-scheme: dark;
+}
+
+/*
+ * ─── The light environment ─────────────────────────────────────────────────────────
+ *
+ * The same names again, and nothing but the names. This block is additive and sits after
+ * the one above deliberately: the environment's own values stay the dark system, so a rail
+ * or a card or a chart that was approved in dark is still, character for character, the
+ * thing that was approved. Light is a layer on top, and lifting one attribute is the whole
+ * of the way back.
+ *
+ * The attribute sits on the same element as the environment, not on an ancestor, and that is
+ * deliberate. The shell is the only thing that knows the whole answer: the cookie says what
+ * this browser was told, but a trader signing in on a machine that has never been told still
+ * has a preference on their account, and only the shell has read it. Keying the layer to the
+ * element that resolved it means there is exactly one place the theme is decided.
+ *
+ * Every value is sampled from the approved light design rather than chosen — and the first
+ * thing sampling says is that this is not the dark system inverted. Two of the relationships
+ * change shape:
+ *
+ *   The rail is not a deeper surface. In dark it is the darkest thing in the product; here
+ *   it is exactly the page, and the only thing separating them is the hairline. A rail
+ *   tinted away from the page reads as a panel bolted to the side.
+ *
+ *   The hairlines have to be stated. In the base theme they are white at low alpha, which on
+ *   a white ground is not a faint line but no line at all.
+ */
+[data-environment="depth"][data-theme="light"] {
+  --color-bg: #fcfcfe;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f5f9fd;
+
+  /* Opaque, for the reason in the note above. */
+  --color-line: #e7edf4;
+  --color-line-strong: #d7e0ec;
+
+  /*
+   * Ink, and why it is navy rather than black. The design's darkest text measures a red
+   * channel of 1 against a blue of 38 — the same blue undertone the dark system runs, read
+   * from the other end. Pure black would be the one colour in the product that belongs to
+   * neither environment.
+   */
+  --color-text: #010d26;
+  --color-muted: #485773;
+  --color-faint: #5b6e8c;
+
+  /*
+   * The accent moves, slightly. On a dark ground the emerald is the brightest thing on the
+   * screen and can afford to be green; on white it is read against paper and the design
+   * takes it a step toward cyan so it still separates from the ink around it.
+   */
+  --color-accent: #00c3ae;
+  --color-accent-deep: #099b8c;
+  --color-accent-light: #2fd9c4;
+
+  --color-error: #d53f4c;
+  --color-caution: #b5741a;
+
+  /* The rail is the page. */
+  --color-rail: #fcfcfe;
+
+  /* As above: the ink belongs to the environment, not to the document. */
+  color: var(--color-text);
+
+  /* Selected navigation is a wash of the accent, not a raised surface. */
+  --color-selected: #e0f9f9;
+
+  /* Ink on emerald, for the reason stated where the token is declared. */
+  --color-on-accent: #04202a;
+
+  /*
+   * The rail's lettering is the page's own ink here, and unlit. The glow in the dark system
+   * exists because the type sits on a photograph; this photograph fades to white underneath
+   * it, so the lettering is simply read.
+   */
+  --color-rail-ink: #010d26;
+  --rail-ink-glow: none;
+
+  /*
+   * The light plate needs no correction. It was made pale, and it carries its own fades in
+   * its alpha, which is why the rail draws no gradients over it in this environment.
+   */
+  --rail-plate-filter: none;
+
+  /*
+   * And none of the emerald breath. At four percent over a near-black it is depth; over
+   * white it is a stain — measured against the design, whose rail is one flat tone from the
+   * mark to the photograph, it put the top of the rail four levels off the page.
+   */
+  --rail-wash: 0;
+
+  /*
+   * The light picture starts below the navigation instead of being covered until it has
+   * cleared it, which is also where the design puts it — a little over half way down.
+   *
+   * The dark photograph is at its darkest where it meets the navigation, so a link sitting on
+   * it is still a light word on a dark ground. The light one is at its *brightest* there —
+   * sunlit snow — and a dark word laid across that is the one place in either theme where a
+   * link stops being readable. Painting the rail over it until it clears worked and showed
+   * its seams: a wash ending against a bright, flat sky is a line, and the plate's own fade
+   * was already running underneath it. Moving the window down instead means there is nothing
+   * to cover, so the clearance is switched off here and the picture blends by its own alpha.
+   */
+  --rail-clear-to: 0px;
+  --rail-clear-end: 0px;
+  --rail-plate-top: 54dvh;
+
+  /*
+   * And it stops above the lettering rather than running under it. In the dark rail the
+   * words are read against the photograph — that is the composition. Here the design puts
+   * the mountain above and the words on clean ground beneath it, so the picture is given
+   * only the band it occupies in the reference and its own fade closes before the type
+   * begins.
+   */
+  --rail-plate-h: 25dvh;
+
+  /*
+   * And a lower floor, because this band is half the height. Sixteen rems is under the dark
+   * window at every viewport but over this one below about a thousand pixels — where it
+   * stopped being a floor and started setting the height, pushing the mountain down across
+   * the lettering it is supposed to sit above.
+   */
+  --rail-plate-min: 9rem;
+
+  /*
+   * And the lettering is lighter here. Over a photograph the words need weight to survive the
+   * detail behind them; on clean ground that same weight reads as shouting, and the design
+   * sets them in a medium.
+   */
+  --rail-ink-weight: 500;
+
+  /*
+   * The rail paints its own fades here after all, and the reason is the band above.
+   *
+   * The plate carries fades in its alpha, and while the window was tall enough to show the
+   * whole picture those were the only ones needed. Held to the band the design gives it, the
+   * window is shorter than the plate is tall, so covering it crops the plate's top and foot —
+   * and its fades go with them, leaving the mountain to stop at a line. What the alpha can no
+   * longer do, the rail's own colour does.
+   */
+  --rail-plate-fade: 1;
+
+  /*
+   * Measured as a share, not a run. The same eleven rems that cover a little over a third of
+   * the dark window cover two thirds of this one, which is the whole picture washed to
+   * nothing — the band the design gives the mountain here is half the height.
+   */
+  --rail-plate-foot: 30%;
+
+  /* A chosen card lifts instead of glowing, because glow does not exist on paper. */
+  --coach-card-selected:
+    0 0 0 1px var(--color-accent), 0 10px 28px -14px rgb(1 13 38 / 0.28);
+
+  color-scheme: light;
 }
 
 @layer base {

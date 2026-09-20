@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
+import { readTheme, type Theme } from "@/lib/theme";
 import { parseScope, serialiseScope, type AccountScope } from "@/lib/trading/scope";
 
 /**
@@ -26,6 +27,32 @@ export async function setScopePreference(
 ): Promise<void> {
   await preferencesDoc(uid).set(
     { scope: serialiseScope(scope), updatedAt: new Date().toISOString() },
+    { merge: true },
+  );
+}
+
+/**
+ * Which of the two visual systems this trader has chosen.
+ *
+ * ─── Why it is on the account and not only in a cookie ─────────────────────────────
+ *
+ * A cookie is a fact about a browser; this is a fact about a person. Someone who has told
+ * Vertsai they read it in dark has said something that should still be true on their laptop
+ * tomorrow, so the cookie renders the page and this remembers the decision.
+ *
+ * Read through the same parser the rest of the product uses, so a value written by a future
+ * version — or by nothing at all — resolves to "no opinion" rather than to a theme nobody
+ * picked. Absence is the answer for a trader who has never chosen, and it is deliberately
+ * distinguishable from having chosen light.
+ */
+export async function getThemePreference(uid: string): Promise<Theme | null> {
+  const doc = await preferencesDoc(uid).get();
+  return readTheme(doc.exists ? doc.data()?.theme : undefined);
+}
+
+export async function setThemePreference(uid: string, theme: Theme): Promise<void> {
+  await preferencesDoc(uid).set(
+    { theme, updatedAt: new Date().toISOString() },
     { merge: true },
   );
 }

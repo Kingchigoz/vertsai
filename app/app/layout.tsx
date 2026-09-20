@@ -1,9 +1,12 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { Sidebar } from "@/components/layout/Sidebar";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { SessionSync } from "@/components/auth/SessionSync";
 import { getSessionUser } from "@/lib/auth/session";
+import { getThemePreference } from "@/lib/firestore/preferences";
+import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 
 /**
  * The private application shell, and the authoritative authentication gate.
@@ -35,6 +38,20 @@ export default async function AppLayout({
   }
 
   /*
+   * The theme, resolved once for the whole signed-in surface.
+   *
+   * The cookie decides, because it is what <html> was already stamped with in the root
+   * layout and the two must agree. The stored preference is the fallback for a browser that
+   * has never been told — a second machine, or a cleared cookie jar — so the account's
+   * choice is honoured there too rather than silently becoming the default.
+   */
+  const cookieTheme = (await cookies()).get(THEME_COOKIE)?.value;
+  const theme = resolveTheme(
+    cookieTheme,
+    readTheme(cookieTheme) ? null : await getThemePreference(user.uid),
+  );
+
+  /*
    * data-environment is what makes the signed-in product one place.
    *
    * It re-points the theme's own token names — ground, surfaces, hairlines, the two greys —
@@ -48,9 +65,13 @@ export default async function AppLayout({
    * the whole of the way back, which is what makes a direction this broad safe to take.
    */
   return (
-    <div data-environment="depth" className="bg-bg flex min-h-screen flex-col lg:flex-row">
+    <div
+      data-environment="depth"
+      data-theme={theme}
+      className="bg-bg flex min-h-screen flex-col lg:flex-row"
+    >
       <SessionSync />
-      <Sidebar userName={user.name} userEmail={user.email} />
+      <Sidebar userName={user.name} userEmail={user.email} theme={theme} />
       <div className="flex min-w-0 flex-1 flex-col">
         <MobileNav userName={user.name} userEmail={user.email} />
         <main className="flex-1 px-5 pb-24 sm:px-10">{children}</main>

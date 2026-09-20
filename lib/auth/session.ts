@@ -47,6 +47,12 @@ export class SessionError extends Error {
 /** Outcome of a successful mint, so callers can log which path was taken. */
 export type SessionMintKind = "initial" | "renewal";
 
+/** What the session route needs after a successful, already-verified mint. */
+export interface SessionMint {
+  kind: SessionMintKind;
+  uid: string;
+}
+
 /**
  * Decide whether this request may skip the sign-in freshness requirement.
  *
@@ -88,7 +94,7 @@ async function verifiedSessionUid(): Promise<string | null> {
  *
  * Throws `SessionError` with a reason; the route maps every reason to an opaque 401.
  */
-export async function createSession(idToken: string): Promise<SessionMintKind> {
+export async function createSession(idToken: string): Promise<SessionMint> {
   const auth = getAdminAuth();
 
   let decoded;
@@ -122,7 +128,7 @@ export async function createSession(idToken: string): Promise<SessionMintKind> {
   const store = await cookies();
   store.set(SESSION_COOKIE, sessionCookie, cookieOptions(SESSION_MAX_AGE_SECONDS));
 
-  return decision.kind;
+  return { kind: decision.kind, uid: decoded.uid };
 }
 
 /**

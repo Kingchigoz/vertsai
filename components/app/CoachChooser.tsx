@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, UsersRound } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import { COACHES, type CoachId } from "@/lib/coach";
+import { COACHES, coachArt, type CoachId } from "@/lib/coach";
+import type { Theme } from "@/lib/theme";
 
 /**
  * Choosing the coach who sits beside you.
@@ -35,7 +36,14 @@ import { COACHES, type CoachId } from "@/lib/coach";
  * somewhere to keep it, only the destination of this one call changes. Nothing is persisted
  * here, because there is nothing yet to persist into.
  */
-export function CoachChooser({ initial }: { initial: CoachId | null }) {
+export function CoachChooser({
+  initial,
+  theme,
+}: {
+  initial: CoachId | null;
+  /* Which of the two card renders to fetch — see the note on Coach.artLight. */
+  theme: Theme;
+}) {
   const router = useRouter();
   const [chosen, setChosen] = useState<CoachId | null>(initial);
 
@@ -74,8 +82,13 @@ export function CoachChooser({ initial }: { initial: CoachId | null }) {
                   "aspect-[454/525] sm:w-auto sm:max-w-[28rem] sm:flex-1",
                   "xl:h-full xl:max-h-[34rem] xl:min-h-[19rem] xl:w-auto xl:flex-none",
                   "focus-within:ring-accent/70 focus-within:ring-2 focus-within:ring-offset-0",
+                  /*
+                   * Chosen. What that looks like belongs to the environment: a glow reads on
+                   * a dark ground and does nothing on paper, where a lift is what the eye
+                   * takes for "in front".
+                   */
                   selected
-                    ? "border-accent shadow-[0_0_0_1px_var(--color-accent),0_0_22px_-10px_var(--color-accent)]"
+                    ? "border-accent shadow-[var(--coach-card-selected)]"
                     : "border-line-strong hover:border-muted/50",
                 )}
               >
@@ -96,7 +109,7 @@ export function CoachChooser({ initial }: { initial: CoachId | null }) {
                  */}
                 <span className="relative block h-full w-full">
                   <Image
-                    src={coach.art}
+                    src={coachArt(coach, theme)}
                     alt={coach.alt}
                     fill
                     sizes="(min-width: 640px) 28rem, 90vw"
@@ -129,7 +142,7 @@ export function CoachChooser({ initial }: { initial: CoachId | null }) {
             "inline-flex h-14 w-full max-w-[21rem] items-center justify-center gap-2.5 rounded-xl text-[1.0625rem] font-semibold transition-opacity duration-150",
             chosen === null
               ? "bg-surface-raised text-faint cursor-not-allowed"
-              : "bg-accent text-bg hover:opacity-90",
+              : "bg-accent text-on-accent hover:opacity-90",
           )}
         >
           Continue

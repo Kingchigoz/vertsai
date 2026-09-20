@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 import { SessionError, clearSession, createSession } from "@/lib/auth/session";
+import { getThemePreference } from "@/lib/firestore/preferences";
+import { DEFAULT_THEME } from "@/lib/theme";
+import { clearThemeCookie, setThemeCookie } from "@/lib/theme-cookie";
 
 /**
  * Session lifecycle.
@@ -49,8 +52,9 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Missing credentials." }, { status: 400 });
   }
 
+  let uid: string;
   try {
-    await createSession(idToken);
+    ({ uid } = await createSession(idToken));
   } catch (error) {
     /*
      * Server-side diagnostics only. The reason is a fixed enum — never a token, a
@@ -68,6 +72,26 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Could not start a session." }, { status: 401 });
   }
 
+  /*
+   * A theme cookie is a rendering hint for one authenticated user, not a browser-wide
+   * identity. Refresh it from the account whenever the session is established or renewed:
+   * this prevents a previous user's cookie from winning, and lets a choice made on another
+   * device take effect on the next normal session sync rather than a year later.
+   *
+   * Theme persistence must never decide whether authentication succeeds. If the optional
+   * preference read is unavailable, a valid session still starts in the safe default.
+   */
+  try {
+    await setThemeCookie((await getThemePreference(uid)) ?? DEFAULT_THEME);
+  } catch {
+    /* A response-cookie failure is no reason to turn a valid login into a half-login. */
+    try {
+      await setThemeCookie(DEFAULT_THEME);
+    } catch {
+      // The signed-in shell can still resolve the account preference directly.
+    }
+  }
+
   return NextResponse.json({ ok: true });
 }
 
@@ -79,6 +103,7 @@ export async function DELETE(request: NextRequest) {
   // Normal sign-out clears this device only. Refresh tokens are left intact so other
   // devices stay signed in; revoking everywhere is a separate, deliberate action.
   await clearSession();
+  await clearThemeCookie();
 
   return NextResponse.json({ ok: true });
 }

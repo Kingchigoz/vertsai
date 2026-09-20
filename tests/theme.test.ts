@@ -1,0 +1,260 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { describe, it } from "node:test";
+
+import {
+  DEFAULT_THEME,
+  THEMES,
+  readTheme,
+  resolveTheme,
+} from "../lib/theme.ts";
+
+const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+const css = read("app/globals.css");
+const shell = read("app/app/layout.tsx");
+const root = read("app/layout.tsx");
+const sidebar = read("components/layout/Sidebar.tsx");
+const chooser = read("components/app/CoachChooser.tsx");
+const coachPage = read("app/app/ai-coach/page.tsx");
+const settings = read("app/app/settings/page.tsx");
+const action = read("app/app/settings/actions.ts");
+const sessionRoute = read("app/api/auth/session/route.ts");
+const session = read("lib/auth/session.ts");
+const themeCookie = read("lib/theme-cookie.ts");
+
+describe("the two themes", () => {
+  it("offers exactly light and dark, and opens in light", () => {
+    assert.deepEqual([...THEMES], ["light", "dark"]);
+    assert.equal(DEFAULT_THEME, "light");
+  });
+
+  it("accepts the ids it issued", () => {
+    assert.equal(readTheme("light"), "light");
+    assert.equal(readTheme("dark"), "dark");
+  });
+
+  /*
+   * A cookie is user-writable, so every value that is not one of the two must land on "no
+   * opinion" rather than on a theme. Null and not "light" specifically: the caller has to be
+   * able to tell "never chose" from "chose light", because the stored account preference is
+   * only consulted for the first of those.
+   */
+  it("returns nothing rather than guessing", () => {
+    for (const bad of ["", "LIGHT", "system", "auto", "light ", undefined, null, 1, ["dark"], {}]) {
+      assert.equal(readTheme(bad), null, `${JSON.stringify(bad)} is not a choice`);
+    }
+  });
+});
+
+describe("deciding which theme to render", () => {
+  it("prefers what this browser was told", () => {
+    assert.equal(resolveTheme("dark", "light"), "dark");
+    assert.equal(resolveTheme("light", "dark"), "light");
+  });
+
+  it("falls back to the account when the browser has never been told", () => {
+    assert.equal(resolveTheme(undefined, "dark"), "dark");
+    assert.equal(resolveTheme("nonsense", "dark"), "dark");
+  });
+
+  it("gives light to someone who has never chosen anywhere", () => {
+    assert.equal(resolveTheme(undefined, null), "light");
+    assert.equal(resolveTheme(undefined, undefined), "light");
+  });
+
+  /*
+   * The operating system is never an input. A laptop that turns dark at sunset must not
+   * overrule a trader who chose light, so there is deliberately nothing to consult.
+   */
+  it("never consults the operating system", () => {
+    for (const source of [css, root, shell, sidebar]) {
+      assert.doesNotMatch(source, /prefers-color-scheme/);
+    }
+  });
+});
+
+/* ── the token layer ──────────────────────────────────────────────────────────── */
+
+describe("the theme layer", () => {
+  /*
+   * The approved dark environment is the unqualified block and must stay that way. Light is
+   * added after it, so lifting the light block is the whole of the way back and dark cannot
+   * regress by accident — which is why these assert the literal text rather than the effect.
+   */
+  it("leaves the approved dark environment as the plain environment", () => {
+    assert.match(css, /\[data-environment="depth"\] \{/, "the environment is still a theme layer");
+    for (const [token, value] of [
+      ["--color-bg", "#001119"],
+      ["--color-surface", "#071d27"],
+      ["--color-line", "#102b36"],
+      ["--color-rail", "#001018"],
+      ["--color-selected", "#002128"],
+    ]) {
+      assert.ok(
+        css.includes(`${token}: ${value};`),
+        `${token} is still the approved ${value}`,
+      );
+    }
+  });
+
+  it("adds light as a layer on the same element, after dark", () => {
+    const depth = css.indexOf('[data-environment="depth"] {');
+    const light = css.indexOf('[data-environment="depth"][data-theme="light"] {');
+    assert.ok(light > depth, "light is declared after dark, so it wins when present");
+  });
+
+  /*
+   * The hairlines are the trap. In the base theme they are white at low alpha, which on a
+   * white ground is not a faint line — it is no line at all.
+   */
+  it("restates the hairlines for light rather than inheriting them", () => {
+    const block = css.slice(css.indexOf('[data-environment="depth"][data-theme="light"] {'));
+    for (const token of ["--color-line", "--color-line-strong", "--color-text", "--color-bg"]) {
+      assert.ok(block.includes(`${token}:`), `light restates ${token}`);
+    }
+  });
+
+  /*
+   * An environment that re-points the ground has to re-point what is read against it. This
+   * was a real bug: the shell set a background and inherited <body>'s ink, which was
+   * invisible only for as long as both themes were dark.
+   */
+  it("makes each environment state its own ink", () => {
+    const blockAfter = (selector: string) => {
+      const start = css.indexOf(selector);
+      return css.slice(start, css.indexOf("\n}", start));
+    };
+    for (const selector of [
+      '[data-environment="depth"] {',
+      '[data-environment="depth"][data-theme="light"] {',
+    ]) {
+      assert.match(
+        blockAfter(selector),
+        /\n {2}color: var\(--color-text\);/,
+        `${selector} declares the ink read against its own ground`,
+      );
+    }
+  });
+
+  /* Ink on an emerald fill cannot be the ground once the ground is white. */
+  it("gives emerald fills an ink of their own", () => {
+    assert.match(css, /--color-on-accent:/);
+    assert.doesNotMatch(read("components/ui/Button.tsx"), /text-bg\b/);
+    assert.doesNotMatch(chooser, /text-bg\b/);
+  });
+});
+
+/* ── artwork ──────────────────────────────────────────────────────────────────── */
+
+describe("the two sets of artwork", () => {
+  /*
+   * The cards letter the coach's name into the picture — white over a dark foot in one, navy
+   * over a light one in the other. No filter turns one into the other; it would fade the
+   * writing along with everything else. So they are two files, chosen, not one file treated.
+   */
+  it("chooses a plate per theme instead of filtering one into the other", () => {
+    assert.match(sidebar, /mountain-light\.png/);
+    assert.match(sidebar, /brand\/mountain\.png/);
+    assert.match(read("lib/coach.ts"), /artLight/);
+    assert.match(chooser, /coachArt\(coach, theme\)/);
+  });
+
+  /* The correction belongs to the environment, so the component carries no branch for it. */
+  it("keeps the plate's correction in the environment, not the component", () => {
+    assert.match(css, /--rail-plate-filter:/);
+    assert.match(sidebar, /\[filter:var\(--rail-plate-filter\)\]/);
+    assert.doesNotMatch(sidebar, /saturate\(0\.54\)/, "no hardcoded correction left behind");
+  });
+});
+
+/* ── choosing, and remembering ────────────────────────────────────────────────── */
+
+describe("choosing a theme", () => {
+  it("is a real control in Settings, working without client javascript", () => {
+    assert.match(settings, /action=\{setThemeAction\}/);
+    assert.match(settings, /name="theme"/);
+    assert.match(settings, /aria-pressed/);
+    assert.doesNotMatch(settings, /"use client"/);
+  });
+
+  /* Identity comes from the session and never from the form. */
+  it("takes no uid from the caller", () => {
+    assert.match(action, /requireUid/);
+    assert.match(action, /getSessionUser/);
+    assert.doesNotMatch(action, /formData\.get\("uid"\)/);
+  });
+
+  it("writes both the cookie that renders and the preference that remembers", () => {
+    assert.match(action, /setThemeCookie\(theme\)/);
+    assert.match(action, /setThemePreference/);
+    assert.match(action, /revalidatePath\("\/", "layout"\)/);
+  });
+
+  it("does not publish a browser choice when the account write failed", () => {
+    assert.ok(
+      action.indexOf("await setThemePreference(uid, theme)") <
+        action.indexOf("await setThemeCookie(theme)"),
+    );
+  });
+
+  /* A value that was never issued is not a choice, and nothing is written for it. */
+  it("writes nothing for a value it never issued", () => {
+    assert.match(action, /readTheme\(formData\.get\("theme"\)\)/);
+    assert.match(action, /if \(!theme\) return;/);
+  });
+
+  /* Server-rendered, so the page cannot arrive in one theme and repaint into the other. */
+  it("decides the theme on the server, before any markup is sent", () => {
+    assert.match(root, /await cookies\(\)/);
+    assert.match(root, /data-theme=\{theme\}/);
+    assert.match(shell, /data-theme=\{theme\}/);
+  });
+
+  it("uses the account preference for theme-specific Coach artwork when no cookie exists", () => {
+    assert.match(coachPage, /readTheme\(cookieTheme\)/);
+    assert.match(coachPage, /getSessionUser\(\)/);
+    assert.match(coachPage, /getThemePreference\(user\.uid\)/);
+    assert.match(coachPage, /<CoachChooser initial=\{chosen\} theme=\{theme\}/);
+  });
+
+  it("does not read Firestore when a valid cookie has already decided the shell", () => {
+    assert.match(shell, /readTheme\(cookieTheme\) \? null : await getThemePreference/);
+  });
+});
+
+describe("a theme cookie belongs to the authenticated session", () => {
+  it("uses one protected cookie policy everywhere", () => {
+    assert.match(themeCookie, /httpOnly: true/);
+    assert.match(themeCookie, /secure: process\.env\.NODE_ENV === "production"/);
+    assert.match(themeCookie, /sameSite: "lax"/);
+    assert.match(themeCookie, /path: "\/"/);
+  });
+
+  it("returns the verified uid from session minting rather than accepting one from input", () => {
+    assert.match(session, /return \{ kind: decision\.kind, uid: decoded\.uid \}/);
+    assert.match(sessionRoute, /\(\{ idToken \} = await request\.json\(\)\)/);
+    assert.doesNotMatch(sessionRoute, /\(\{[^}]*uid[^}]*\} = await request\.json\(\)\)/);
+  });
+
+  it("refreshes the cookie from the account on sign-in and normal session renewal", () => {
+    assert.match(sessionRoute, /getThemePreference\(uid\)/);
+    assert.match(sessionRoute, /setThemeCookie/);
+    assert.match(sessionRoute, /\?\? DEFAULT_THEME/);
+  });
+
+  it("clears the browser hint on logout so it cannot leak to the next user", () => {
+    const clear = sessionRoute.slice(sessionRoute.indexOf("export async function DELETE"));
+    assert.match(clear, /await clearSession\(\)/);
+    assert.match(clear, /await clearThemeCookie\(\)/);
+  });
+
+  it("never lets optional theme synchronization reject a valid session", () => {
+    const afterMint = sessionRoute.slice(sessionRoute.indexOf("let uid: string"));
+    assert.match(afterMint, /try \{[\s\S]*getThemePreference\(uid\)[\s\S]*\} catch \{/);
+    assert.match(afterMint, /The signed-in shell can still resolve the account preference directly/);
+    assert.ok(
+      afterMint.indexOf("return NextResponse.json({ ok: true })") >
+        afterMint.indexOf("getThemePreference(uid)"),
+    );
+  });
+});

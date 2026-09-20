@@ -8,8 +8,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { cookies } from "next/headers";
+
 import { CoachChooser } from "@/components/app/CoachChooser";
+import { getSessionUser } from "@/lib/auth/session";
 import { readCoachId } from "@/lib/coach";
+import { getThemePreference } from "@/lib/firestore/preferences";
+import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 
 export const metadata = { title: "Vertsai Coach" };
 
@@ -45,6 +50,13 @@ export default async function AICoachPage({
 }) {
   const query = await searchParams;
   const chosen = readCoachId(query.coach);
+  const cookieTheme = (await cookies()).get(THEME_COOKIE)?.value;
+  const cookieChoice = readTheme(cookieTheme);
+  const user = cookieChoice ? null : await getSessionUser();
+  const theme = resolveTheme(
+    cookieTheme,
+    user ? await getThemePreference(user.uid) : null,
+  );
 
   return (
     /*
@@ -91,7 +103,7 @@ export default async function AICoachPage({
           </header>
 
           <div className="mx-auto mt-6 flex min-h-0 w-full max-w-[58rem] flex-1 flex-col">
-            <CoachChooser initial={chosen} />
+            <CoachChooser initial={chosen} theme={theme} />
           </div>
         </div>
 

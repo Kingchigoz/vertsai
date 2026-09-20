@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/Logo";
 import { SidebarUser } from "@/components/layout/SidebarUser";
 import { NAV_GROUPS, navInGroup, isActiveRoute } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
+import type { Theme } from "@/lib/theme";
 
 /**
  * The desktop rail.
@@ -38,9 +39,17 @@ import { cn } from "@/lib/cn";
 export function Sidebar({
   userName,
   userEmail,
+  theme,
 }: {
   userName: string | null;
   userEmail: string | null;
+  /*
+   * The one thing this component is told about the theme, and the only thing it could not
+   * work out from tokens: which photograph to fetch, and which lockup. Everything else here
+   * — ground, hairlines, ink, the plate's correction, whether the fades are painted — is a
+   * token that re-points itself, which is why there is no other branch in this file.
+   */
+  theme: Theme;
 }) {
   const pathname = usePathname();
 
@@ -57,7 +66,7 @@ export function Sidebar({
        */}
       <div
         aria-hidden="true"
-        className="from-accent/4 pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b to-transparent"
+        className="from-accent/4 pointer-events-none absolute inset-x-0 top-0 h-96 bg-linear-to-b to-transparent [opacity:var(--rail-wash)]"
       />
 
       {/*
@@ -86,7 +95,7 @@ export function Sidebar({
        */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-[44dvh] h-[47dvh] min-h-[16rem] overflow-hidden"
+        className="pointer-events-none absolute inset-x-0 top-[var(--rail-plate-top)] h-[var(--rail-plate-h)] min-h-[var(--rail-plate-min)] overflow-hidden"
       >
         {/*
          * The plate, carried down to the rail's own weight.
@@ -114,12 +123,12 @@ export function Sidebar({
          * absence that looks like a layout bug.
          */}
         <Image
-          src="/brand/mountain.png"
+          src={theme === "light" ? "/brand/mountain-light.png" : "/brand/mountain.png"}
           alt=""
           fill
           sizes="420px"
           priority
-          className="object-cover object-left-top [filter:saturate(0.54)_brightness(0.87)_contrast(1.15)]"
+          className="object-cover object-left-top [filter:var(--rail-plate-filter)]"
         />
 
         {/*
@@ -140,12 +149,12 @@ export function Sidebar({
          * enough to cover the whole of the plate's upper sky — which is the part that has to
          * read as rail rather than as weather.
          */}
-        <div className="from-rail absolute inset-x-0 top-0 h-[30%] bg-linear-to-b to-transparent" />
+        <div className="from-rail absolute inset-x-0 top-0 h-[30%] bg-linear-to-b to-transparent [opacity:var(--rail-plate-fade)]" />
 
         {/*
          * And the foot, for the same reason at the other end.
          */}
-        <div className="from-rail via-rail/45 absolute inset-x-0 bottom-0 h-44 bg-linear-to-t to-transparent" />
+        <div className="from-rail via-rail/45 absolute inset-x-0 bottom-0 h-[var(--rail-plate-foot)] bg-linear-to-t to-transparent [opacity:var(--rail-plate-fade)]" />
       </div>
 
       {/*
@@ -165,12 +174,12 @@ export function Sidebar({
        */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-[31rem] bg-[linear-gradient(to_bottom,var(--color-rail)_0px,var(--color-rail)_402px,transparent_496px)]"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[31rem] bg-[linear-gradient(to_bottom,var(--color-rail)_0px,var(--color-rail)_var(--rail-clear-to),transparent_var(--rail-clear-end))]"
       />
 
       <div className="relative z-10 shrink-0 px-7 pt-6 pb-5">
         <Link href="/app" aria-label="Vertsai home">
-          <Logo variant="horizontal" className="h-7 w-auto" priority />
+          <Logo variant="horizontal" theme={theme} className="h-[var(--rail-logo-h)] w-auto" priority />
         </Link>
       </div>
 
@@ -266,7 +275,7 @@ export function Sidebar({
        * the statement it is.
        */}
       <div className="relative z-10 shrink-0 px-7 pt-3 pb-2 [@media(max-height:759px)]:hidden">
-        <p className="text-accent-light text-[1rem] leading-[1.42] font-semibold tracking-[0.1em] uppercase [text-shadow:0_0_20px_color-mix(in_oklab,var(--color-accent)_40%,transparent)]">
+        <p className="text-rail-ink text-[1rem] leading-[1.42] tracking-[0.1em] uppercase [font-weight:var(--rail-ink-weight)] [text-shadow:var(--rail-ink-glow)]">
           Same
           <br />
           Discipline

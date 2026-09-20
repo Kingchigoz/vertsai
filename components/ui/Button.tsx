@@ -10,7 +10,7 @@ const BASE =
 const VARIANTS: Record<Variant, string> = {
   /* The one emerald action per screen. Gradient sampled from the logo's own stops. */
   primary:
-    "bg-linear-to-r from-accent to-accent-deep text-bg hover:from-accent-light hover:to-accent",
+    "bg-linear-to-r from-accent to-accent-deep text-on-accent hover:from-accent-light hover:to-accent",
   /*
    * Raised on hover, not filled to --color-surface.
    *

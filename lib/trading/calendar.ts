@@ -1,0 +1,317 @@
+import { isTradingDay } from "./trading-day.ts";
+import { addMoney, money } from "./money.ts";
+import type { Trade } from "./trades.ts";
+
+/**
+ * The calendar's own arithmetic: months, grids, and what a day of trading came to.
+ *
+ * ─── The one date rule this file exists to protect ─────────────────────────────────
+ *
+ * A Vertsai calendar day is a *trading day*, never a UTC date and never the browser's
+ * local date. Every trade already carries `tradingDay`, computed once at write time from
+ * the account's own IANA timezone and its day boundary — that is what puts a Sunday
+ * evening futures fill on Monday's session, and it is the only definition the product
+ * has. Nothing here recomputes it. This module groups by the string the trade already
+ * stores, so a trade can never appear on one day in Trades and a different day here.
+ *
+ * The grid is built from civil date arithmetic through Date.UTC for the same reason
+ * trading-day.ts uses it: a day is not always 24 hours long, and stepping a calendar by
+ * adding milliseconds is wrong twice a year. Date.UTC never observes daylight saving, so
+ * used purely as civil arithmetic — year, month, day in, year, month, day out — it is
+ * exact. No value produced here is ever treated as an instant.
+ *
+ * ─── And the one money rule ────────────────────────────────────────────────────────
+ *
+ * Every figure is a minor-unit integer in a single account's currency. Nothing in this
+ * file adds money from two accounts, because performance.ts already established that the
+ * product never does: addMoney refuses a currency mismatch outright. The calendar is
+ * therefore scoped to one account at a time, and these totals inherit that scope rather
+ * than re-deciding it.
+ */
+
+const MONTH = /^\d{4}-\d{2}$/u;
+
+/** A month, as "YYYY-MM". The calendar's unit of navigation. */
+export type MonthKey = string;
+
+export function isMonthKey(value: unknown): value is MonthKey {
+  if (typeof value !== "string" || !MONTH.test(value)) return false;
+  const year = Number(value.slice(0, 4));
+  const month = Number(value.slice(5, 7));
+  return year >= 100 && month >= 1 && month <= 12;
+}
+
+/** The month a trading day belongs to. */
+export function monthOf(tradingDay: string): MonthKey | null {
+  return isTradingDay(tradingDay) ? tradingDay.slice(0, 7) : null;
+}
+
+function parts(month: MonthKey): { year: number; month: number } {
+  return { year: Number(month.slice(0, 4)), month: Number(month.slice(5, 7)) };
+}
+
+function isoDate(year: number, month: number, day: number): string {
+  return new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10);
+}
+
+/** Moves a month forward or back. Civil arithmetic; Date.UTC normalises the overflow. */
+export function shiftMonth(month: MonthKey, delta: number): MonthKey {
+  if (!isMonthKey(month) || !Number.isInteger(delta)) return month;
+  const { year, month: index } = parts(month);
+  return isoDate(year, index + delta, 1).slice(0, 7);
+}
+
+/** The inclusive trading-day bounds of a month, for a repository query. */
+export function monthBounds(month: MonthKey): { from: string; to: string } | null {
+  if (!isMonthKey(month)) return null;
+  const { year, month: index } = parts(month);
+  /* Day 0 of the next month is the last day of this one, whatever its length. */
+  return { from: isoDate(year, index, 1), to: isoDate(year, index + 1, 0) };
+}
+
+/* ─────────────────────────────────────────────────────────────── the grid ───── */
+
+export interface CalendarCell {
+  /** The trading-day key this cell stands for, "YYYY-MM-DD". */
+  tradingDay: string;
+  /** Day of the month, for display. */
+  day: number;
+  /** False for the leading and trailing days borrowed from the neighbouring months. */
+  inMonth: boolean;
+}
+
+/**
+ * The month as weeks of seven days, Sunday first.
+ *
+ * Always whole weeks, so the grid is rectangular and the header row means the same thing
+ * in every column. The borrowed days at each end are real dates rather than blanks, so
+ * selecting one can navigate to the correct neighbouring month rather than landing on a
+ * placeholder with no calendar identity.
+ */
+export function monthGrid(month: MonthKey): CalendarCell[][] {
+  if (!isMonthKey(month)) return [];
+  const { year, month: index } = parts(month);
+
+  const first = new Date(`${isoDate(year, index, 1)}T00:00:00Z`);
+  const lead = first.getUTCDay(); // 0 = Sunday
+  const start = new Date(first.getTime());
+  start.setUTCDate(start.getUTCDate() - lead);
+
+  const bounds = monthBounds(month) as { from: string; to: string };
+  const daysInMonth = Number(bounds.to.slice(8, 10));
+
+  /*
+   * Exactly the rows the month needs: the days it has, plus the blanks its first weekday
+   * pushes it along by, divided into weeks. Computed rather than built-then-trimmed, so a
+   * February that starts on a Sunday yields four rows and never a fifth row of March.
+   */
+  const rows = Math.ceil((lead + daysInMonth) / 7);
+
+  const weeks: CalendarCell[][] = [];
+  const cursor = new Date(start.getTime());
+
+  for (let week = 0; week < rows; week += 1) {
+    const row: CalendarCell[] = [];
+    for (let slot = 0; slot < 7; slot += 1) {
+      const tradingDay = cursor.toISOString().slice(0, 10);
+      row.push({
+        tradingDay,
+        day: cursor.getUTCDate(),
+        inMonth: tradingDay.slice(0, 7) === month,
+      });
+      cursor.setUTCDate(cursor.getUTCDate() + 1);
+    }
+    weeks.push(row);
+  }
+
+  return weeks;
+}
+
+/* ──────────────────────────────────────────────────────── what a day came to ───── */
+
+export interface DayAggregate {
+  tradingDay: string;
+  /** The one account currency represented by this aggregate. */
+  currency: string;
+  /** Minor units of the account's currency. Canonical: summed from Trade.netPnlMinor. */
+  netPnlMinor: number;
+  trades: number;
+  winning: number;
+  losing: number;
+  /** Trades still open on this day. Their canonical realised result remains included. */
+  open: number;
+}
+
+export type DayOutcome = "profit" | "loss" | "scratch";
+
+/**
+ * Whether a day made money.
+ *
+ * Exactly zero is its own outcome rather than a loss. A day that netted nothing is a real
+ * result a trader recognises, and colouring it red would be a lie about what happened.
+ */
+export function dayOutcome(netPnlMinor: number): DayOutcome {
+  if (netPnlMinor > 0) return "profit";
+  if (netPnlMinor < 0) return "loss";
+  return "scratch";
+}
+
+/**
+ * Groups trades onto their own trading days.
+ *
+ * ─── Why open trades still contribute their canonical result ──────────────────────
+ *
+ * `netPnlMinor` never contains mark-to-market P&L. On an open Trade it contains only what
+ * the executions have already realised, less fees incurred so far. A partially closed
+ * position can therefore have a real realised result while its status is still open, and
+ * a newly opened position can already have fees. Account Performance consumes that same
+ * canonical number; Calendar must not invent a second definition by throwing it away.
+ */
+export function aggregateDays(trades: readonly Trade[]): Map<string, DayAggregate> {
+  const days = new Map<string, DayAggregate>();
+
+  for (const trade of trades) {
+    if (!isTradingDay(trade.tradingDay)) continue;
+
+    const day = days.get(trade.tradingDay) ?? {
+      tradingDay: trade.tradingDay,
+      currency: trade.currency,
+      netPnlMinor: 0,
+      trades: 0,
+      winning: 0,
+      losing: 0,
+      open: 0,
+    };
+
+    day.trades += 1;
+    day.netPnlMinor = addMoney(
+      money(day.netPnlMinor, day.currency),
+      money(trade.netPnlMinor, trade.currency),
+    ).minor;
+    if (trade.status === "closed") {
+      if (trade.netPnlMinor > 0) day.winning += 1;
+      else if (trade.netPnlMinor < 0) day.losing += 1;
+    } else {
+      /*
+       * Its realised money and fees belong in P&L above, but an unfinished position is
+       * not yet a winning or losing Trade. The separate open count states what is known.
+       */
+      day.open += 1;
+    }
+
+    days.set(trade.tradingDay, day);
+  }
+
+  return days;
+}
+
+/** The month's own totals, from the days it contains. */
+export interface MonthTotals {
+  netPnlMinor: number;
+  trades: number;
+  tradedDays: number;
+  winning: number;
+  losing: number;
+}
+
+export function monthTotals(
+  month: MonthKey,
+  days: ReadonlyMap<string, DayAggregate>,
+): MonthTotals {
+  const totals: MonthTotals = {
+    netPnlMinor: 0,
+    trades: 0,
+    tradedDays: 0,
+    winning: 0,
+    losing: 0,
+  };
+  let currency: string | null = null;
+
+  for (const day of days.values()) {
+    if (day.tradingDay.slice(0, 7) !== month) continue;
+    currency ??= day.currency;
+    totals.netPnlMinor = addMoney(
+      money(totals.netPnlMinor, currency),
+      money(day.netPnlMinor, day.currency),
+    ).minor;
+    totals.trades += day.trades;
+    totals.winning += day.winning;
+    totals.losing += day.losing;
+    totals.tradedDays += 1;
+  }
+
+  return totals;
+}
+
+/* ────────────────────────────────────────────────────────── days without trades ───── */
+
+/**
+ * The stretch of calendar an account was actually trading across.
+ *
+ * Its own first and last trading day, inclusive. Null when the account has never traded,
+ * which is different from an empty span: there is no stretch at all, so no day inside it.
+ */
+export interface TradedSpan {
+  first: string;
+  last: string;
+}
+
+/**
+ * Whether a day is one this account traded through and did not trade.
+ *
+ * ─── Why the span, and not "every past weekday" ────────────────────────────────────
+ *
+ * Because Vertsai holds no market calendar. Given only the trades, the product cannot
+ * tell a genuinely flat session from a public holiday, an early close, or a market this
+ * account does not follow — so "every past weekday with no trades" would assert a fact
+ * about the market that nothing here knows.
+ *
+ * What the trades *do* establish is when this account was in play: between its own first
+ * and last trade it was demonstrably trading, so a day inside that stretch with nothing
+ * on it is a day this trader had the opportunity and did not take it. Before the first
+ * trade and after the last, the account simply was not running, and an empty day says
+ * nothing about behaviour. That is the honest line, and it is drawn from data the product
+ * actually has.
+ *
+ * ─── And why Saturday and Sunday are excluded ─────────────────────────────────────
+ *
+ * A weekend with nothing on it is not a day a trader passed up; for almost every market
+ * it is a day there was nothing to pass up. Marking it would put eight or nine grey
+ * labels on every month that say nothing about behaviour, and drown the handful that do.
+ * The weekday test is a property of the date itself, so it needs no market calendar and
+ * no external service — unlike a public holiday, which genuinely cannot be known here and
+ * is therefore still counted. That remains the honest limit of this rule.
+ *
+ * Excluding a weekend from *this classification* hides nothing: a weekend that really
+ * holds a trade, an event or a note still renders all three, because each is drawn from
+ * its own record rather than from this function. What a quiet weekend loses is only the
+ * "no trades" label it had no business carrying.
+ *
+ * A future date can never qualify either, because no trade can be later than the last one.
+ */
+export function isNoTradeDay(
+  tradingDay: string,
+  days: ReadonlyMap<string, DayAggregate>,
+  span: TradedSpan | null,
+): boolean {
+  if (span === null) return false;
+  if (!isTradingDay(tradingDay)) return false;
+  if (days.has(tradingDay)) return false;
+  if (isWeekend(tradingDay)) return false;
+
+  /* ISO dates compare lexicographically, which for this shape is chronological. */
+  return tradingDay >= span.first && tradingDay <= span.last;
+}
+
+/**
+ * Whether a civil date is a Saturday or a Sunday.
+ *
+ * Read through Date.UTC as pure civil arithmetic, the same way the grid is built: the
+ * string names a square on a calendar, never an instant, so no zone is involved and no
+ * daylight-saving boundary can move it.
+ */
+export function isWeekend(tradingDay: string): boolean {
+  if (!isTradingDay(tradingDay)) return false;
+  const weekday = new Date(`${tradingDay}T00:00:00Z`).getUTCDay();
+  return weekday === 0 || weekday === 6;
+}

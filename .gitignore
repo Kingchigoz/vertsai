@@ -52,3 +52,10 @@ next-env.d.ts
 
 # local design + product source material (not part of the application)
 /Trading web vision/
+
+# Local-only preview routes. Scratch harnesses for looking at a component in the browser
+# without a signed-in session — they mount real components with hand-written props and, in
+# the Development one, a placeholder user. Useful locally, never part of the product, and
+# ignored here so they cannot be swept into a commit by `git add -A`.
+/app/zz-preview/
+/app/zz-*/

@@ -691,6 +691,62 @@ export async function getTrade(uid: string, tradeId: string): Promise<Trade | nu
   }
 }
 
+/**
+ * Resolves stored Trade references for display without turning a missing or unreadable
+ * target into a page failure.
+ *
+ * Calendar Notes keep ids rather than copied symbols or money. A Trade can later move to
+ * another month or be deleted, so the month query is not enough to render those links.
+ * Firestore getAll batches the direct document reads; each surviving document is still
+ * parsed as a canonical Trade and checked against an Account beneath this uid. Missing,
+ * orphaned and malformed records remain unresolved for the caller to label unavailable.
+ */
+export async function resolveTradeReferences(
+  uid: string,
+  tradeIds: readonly string[],
+  accountId: string,
+): Promise<Trade[]> {
+  if (!CURSOR_ID.test(accountId)) {
+    throw new MalformedTradeError("invalid account reference");
+  }
+  const ids = [...new Set(tradeIds)];
+  if (ids.some((id) => !CURSOR_ID.test(id))) {
+    throw new MalformedTradeError("invalid trade reference");
+  }
+  if (ids.length === 0) return [];
+
+  const db = getAdminDb();
+  const docs: FirebaseFirestore.DocumentSnapshot[] = [];
+  const BATCH_SIZE = 100;
+  for (let offset = 0; offset < ids.length; offset += BATCH_SIZE) {
+    const refs = ids
+      .slice(offset, offset + BATCH_SIZE)
+      .map((id) => tradesCollection(uid).doc(id));
+    docs.push(...(await db.getAll(...refs)));
+  }
+
+  const trades: Trade[] = [];
+  const accounts = new Map<string, ReturnType<typeof getAccount>>();
+  for (const doc of docs) {
+    if (!doc.exists) continue;
+    try {
+      const trade = toTrade(doc.id, doc.data() ?? {});
+      await validateAgainstOwnedAccount(uid, trade, accounts);
+      /*
+       * A Calendar Note belongs to one account. New writes already enforce this, but a
+       * malformed historical document must not make an owned Trade from another account
+       * appear in the selected account merely because its id still resolves.
+       */
+      if (trade.accountId !== accountId) continue;
+      trades.push(trade);
+    } catch (error) {
+      if (!(error instanceof MalformedTradeError)) throw error;
+      console.error(`[trades] unresolved referenced document ${doc.id}: ${error.message}`);
+    }
+  }
+  return trades;
+}
+
 export interface TradeQuery {
   accountId?: string;
   capitalKind?: CapitalKind;
@@ -766,14 +822,14 @@ function matchesQuery(trade: Trade, query: TradeQuery): boolean {
  */
 async function hydrate(
   uid: string,
-  docs: readonly FirebaseFirestore.QueryDocumentSnapshot[],
+  docs: readonly FirebaseFirestore.DocumentSnapshot[],
 ): Promise<Trade[]> {
   const trades: Trade[] = [];
   const accounts = new Map<string, ReturnType<typeof getAccount>>();
 
   for (const doc of docs) {
     try {
-      const trade = toTrade(doc.id, doc.data());
+      const trade = toTrade(doc.id, doc.data() ?? {});
       await validateAgainstOwnedAccount(uid, trade, accounts);
       trades.push(trade);
     } catch (error) {
@@ -1185,6 +1241,42 @@ export async function countTradesForAccount(
   const snapshot = transaction ? await transaction.get(query) : await query.get();
 
   return snapshot.data().count;
+}
+
+/**
+ * The first and last trading day an account has any trade on.
+ *
+ * ─── Why two one-document reads ────────────────────────────────────────────────────
+ *
+ * Firestore has no MIN/MAX, but it does have ordering, and the ends of an ordered range
+ * are the first row read from each direction. Firestore needs one
+ * [accountId ASC, tradingDay ASC] composite and one
+ * [accountId ASC, tradingDay DESC] composite for those two directions. Both are checked
+ * into firestore.indexes.json, and each probe returns a single document, so this costs
+ * two document reads regardless of how much history the account has.
+ *
+ * Read-only, and additive: nothing about how trades are written, derived or priced is
+ * touched here. The calendar needs it to know which empty days fall inside an account's
+ * own trading life and which are simply before it began or after it stopped.
+ */
+export async function accountTradedSpan(
+  uid: string,
+  accountId: string,
+): Promise<{ first: string; last: string } | null> {
+  const ends = tradesCollection(uid).where("accountId", "==", accountId);
+
+  const [earliest, latest] = await Promise.all([
+    ends.orderBy("tradingDay", "asc").limit(1).get(),
+    ends.orderBy("tradingDay", "desc").limit(1).get(),
+  ]);
+
+  const first = earliest.docs[0]?.data()?.tradingDay;
+  const last = latest.docs[0]?.data()?.tradingDay;
+
+  /* An account with no trades has no span at all — not an empty one. */
+  if (!isTradingDay(first) || !isTradingDay(last)) return null;
+
+  return { first, last };
 }
 
 /**

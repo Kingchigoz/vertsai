@@ -177,7 +177,19 @@ function harness() {
     return self;
   }
 
-  const db = { collection: (name: string) => ref(name), runTransaction: async () => undefined };
+  const db = {
+    collection: (name: string) => ref(name),
+    runTransaction: async () => undefined,
+    getAll: async (...refs: Array<{ path: string; id: string }>) =>
+      refs.map((entry) => ({
+        id: entry.id,
+        exists: store.has(entry.path),
+        data: () => {
+          const data = store.get(entry.path);
+          return data === undefined ? undefined : structuredClone(data);
+        },
+      })),
+  };
 
   const modules: Record<string, unknown> = {
     "server-only": {}, "node:crypto": crypto,
@@ -389,5 +401,42 @@ describe("cursor paging", () => {
     await h.repo.listTradePage("owner", { limit: 7 });
     // One query for the page; the account is a document read, not a query.
     assert.equal(h.queries() - before, 1);
+  });
+});
+
+describe("Calendar Trade reference reads", () => {
+  it("finds the real first and last account trading days in both index directions", async () => {
+    const h = harness();
+
+    assert.deepEqual(
+      { ...(await h.repo.accountTradedSpan("owner", "account-1")) },
+      { first: "2026-03-01", last: "2026-03-03" },
+    );
+    assert.equal(await h.repo.accountTradedSpan("owner", "account-missing"), null);
+  });
+
+  it("bulk-resolves only canonical Trades beneath the supplied uid", async () => {
+    const h = harness();
+    h.store.set("users/owner/trades/malformed-reference", {});
+    h.store.set(
+      "users/owner/trades/other-account",
+      tradeDoc("2026-03-04", "OTH", "stocks", "account-2"),
+    );
+
+    const resolved = await h.repo.resolveTradeReferences(
+      "owner",
+      ["t1", "t1", "other-account", "foreign", "missing", "malformed-reference"],
+      "account-1",
+    );
+
+    assert.deepEqual([...resolved.map((trade) => trade.id)], ["t1"]);
+    await assert.rejects(
+      h.repo.resolveTradeReferences("owner", ["../other/trades/foreign"], "account-1"),
+      /invalid trade reference/u,
+    );
+    await assert.rejects(
+      h.repo.resolveTradeReferences("owner", ["t1"], "../other/accounts/foreign"),
+      /invalid account reference/u,
+    );
   });
 });

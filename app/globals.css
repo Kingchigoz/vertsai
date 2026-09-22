@@ -270,6 +270,23 @@
   --color-surface-raised: #0c2833;
 
   /*
+   * ─── Calendar day and marker classification ────────────────────────────────────
+   *
+   * Semantic indicators for one feature, not brand colour. The month grid has to
+   * distinguish five things at a glance — a day that made money, a day that lost, a day
+   * with no trading, an earnings marker and a note marker — and three of those have no
+   * existing token because nothing else in the product needed them.
+   *
+   * Profit and loss deliberately do NOT get their own values here: they resolve to the
+   * accent and the error token the rest of the product already colours P&L with, so the
+   * calendar cannot drift from the Trades table. What is defined below is only the three
+   * that are genuinely new, and none of them is referenced outside the calendar.
+   */
+  --calendar-flat: #64748b;
+  --calendar-earnings: #fbae2b;
+  --calendar-note: #a78bfa;
+
+  /*
    * Hairlines are the one place the reference lets a surface lift clearly: a card's rim
    * measures a full step above both the card and the ground. That rim is doing the work of
    * separating panels, which is why the surfaces themselves can stay as dark as they are.
@@ -407,6 +424,11 @@
   --color-bg: #fcfcfe;
   --color-surface: #ffffff;
   --color-surface-raised: #f5f9fd;
+
+  /* Calendar indicators, darkened for a light ground. See the note in the dark block. */
+  --calendar-flat: #64748b;
+  --calendar-earnings: #b5741a;
+  --calendar-note: #7c5cd6;
 
   /* Opaque, for the reason in the note above. */
   --color-line: #e7edf4;

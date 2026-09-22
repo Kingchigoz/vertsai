@@ -16,7 +16,6 @@
  * is described by. They are deliberately not drawn over the card a second time.
  */
 
-import type { Theme } from "@/lib/theme";
 
 export const COACH_IDS = ["male", "female"] as const;
 export type CoachId = (typeof COACH_IDS)[number];
@@ -28,19 +27,20 @@ export interface Coach {
   /** The three words under the name, likewise already in the picture. */
   tagline: string;
   /**
-   * The card, in each environment.
+   * The card. One image, in both themes.
    *
-   * Two fields rather than one because the name and the line are lettered into the picture —
-   * white over a dark foot in the approved artwork — and no filter turns that into dark type
-   * on a light foot; it would fade the writing along with everything else. A light card has
-   * to be a different render, not a treated one.
+   * ─── Why there is no light variant ────────────────────────────────────────────────
    *
-   * The light renders are clean crops from the approved `light2` source. They live in the
-   * application with the dark cards, so rendering never depends on a designer's Downloads
-   * folder and neither theme has to treat the other theme's artwork with a CSS filter.
+   * There was, and it was wrong: switching the theme swapped the coach for a different
+   * render, so the character a trader had chosen changed appearance when they turned the
+   * lights on. A coach is a character, not a surface — the theme dresses the room around
+   * them, never them. This is the approved artwork, and it is what both themes show.
+   *
+   * So there is deliberately no second field and no helper that takes a theme. Selecting
+   * artwork by theme is the bug, and the way to keep it fixed is for the choice not to
+   * exist anywhere to be made.
    */
   art: string;
-  artLight: string;
   /** Everything the card says, for anyone who cannot see it. */
   alt: string;
 }
@@ -51,7 +51,6 @@ export const COACHES: readonly Coach[] = [
     name: "Male Coach",
     tagline: "Supportive. Strategic. Motivating.",
     art: "/brand/coach-male.png",
-    artLight: "/brand/coach-male-light.png",
     alt: "Male Coach — supportive, strategic, motivating. Discipline creates freedom.",
   },
   {
@@ -59,7 +58,6 @@ export const COACHES: readonly Coach[] = [
     name: "Female Coach",
     tagline: "Insightful. Encouraging. Focused.",
     art: "/brand/coach-female.png",
-    artLight: "/brand/coach-female-light.png",
     alt: "Female Coach — insightful, encouraging, focused. Progress looks good on you.",
   },
 ];
@@ -75,11 +73,6 @@ export function readCoachId(value: unknown): CoachId | null {
   return typeof value === "string" && (COACH_IDS as readonly string[]).includes(value)
     ? (value as CoachId)
     : null;
-}
-
-/** Which of a coach's two cards this environment shows. */
-export function coachArt(coach: Coach, theme: Theme): string {
-  return theme === "light" ? coach.artLight : coach.art;
 }
 
 export function coachById(id: CoachId | null): Coach | null {

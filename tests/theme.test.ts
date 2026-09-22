@@ -149,20 +149,34 @@ describe("the theme layer", () => {
 
 describe("the two sets of artwork", () => {
   /*
-   * The cards letter the coach's name into the picture — white over a dark foot in one, navy
-   * over a light one in the other. No filter turns one into the other; it would fade the
-   * writing along with everything else. So they are two files, chosen, not one file treated.
+   * The rail's plate letters nothing, and the two renders of it are a surface: a mountain
+   * lit for a dark room and one lit for a bright one. That one is chosen per theme is right.
    */
-  it("chooses a plate per theme instead of filtering one into the other", () => {
+  it("chooses a rail plate per theme instead of filtering one into the other", () => {
     assert.match(sidebar, /import mountainDark from "@\/public\/brand\/mountain\.png"/);
     assert.match(sidebar, /import mountainLight from "@\/public\/brand\/mountain-light\.png"/);
     assert.match(sidebar, /const mountain = theme === "light" \? mountainLight : mountainDark/);
-    assert.match(read("lib/coach.ts"), /artLight/);
-    assert.match(chooser, /import coachMaleDark from "@\/public\/brand\/coach-male\.png"/);
-    assert.match(chooser, /import coachMaleLight from "@\/public\/brand\/coach-male-light\.png"/);
-    assert.match(chooser, /import coachFemaleDark from "@\/public\/brand\/coach-female\.png"/);
-    assert.match(chooser, /import coachFemaleLight from "@\/public\/brand\/coach-female-light\.png"/);
-    assert.match(chooser, /const artwork = COACH_ART\[coach\.id\]\[theme\]/);
+  });
+
+  /*
+   * ─── The coach is not a surface ──────────────────────────────────────────────────
+   *
+   * The cards used to be chosen per theme too, and that was the bug: turning the lights on
+   * swapped the character a trader had picked for a different render of them. A coach is
+   * who they are in both themes. This asserts the choice cannot be made — one import per
+   * coach, no light file named anywhere, and no theme reaching the component at all — which
+   * is the only version of this that stays fixed.
+   */
+  it("shows the same coach artwork in both themes", () => {
+    assert.match(chooser, /import coachMale from "@\/public\/brand\/coach-male\.png"/);
+    assert.match(chooser, /import coachFemale from "@\/public\/brand\/coach-female\.png"/);
+    assert.match(chooser, /const artwork = COACH_ART\[coach\.id\];/);
+
+    assert.doesNotMatch(chooser, /coach-male-light|coach-female-light/);
+    /* No theme prop, no theme key, no theme branch — checked as code, not as prose. */
+    assert.doesNotMatch(chooser, /theme:|theme=\{|\[theme\]|theme === "light"/);
+    assert.doesNotMatch(read("lib/coach.ts"), /artLight|coachArt/);
+    assert.doesNotMatch(read("app/app/ai-coach/page.tsx"), /theme=\{/);
   });
 
   it("content-hashes fixed artwork in production and serves it directly in development", () => {
@@ -175,7 +189,6 @@ describe("the two sets of artwork", () => {
     assert.match(developmentFirstRun, /unoptimized=\{DEVELOPMENT_ARTWORK_IS_DIRECT\}/);
     assert.match(sidebar, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);
     assert.match(chooser, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);
-    assert.doesNotMatch(chooser, /src=\{coachArt\(/);
   });
 
   /* The correction belongs to the environment, so the component carries no branch for it. */
@@ -229,11 +242,15 @@ describe("choosing a theme", () => {
     assert.match(shell, /data-theme=\{theme\}/);
   });
 
-  it("uses the account preference for theme-specific Coach artwork when no cookie exists", () => {
-    assert.match(coachPage, /readTheme\(cookieTheme\)/);
-    assert.match(coachPage, /getSessionUser\(\)/);
-    assert.match(coachPage, /getThemePreference\(user\.uid\)/);
-    assert.match(coachPage, /<CoachChooser initial=\{chosen\} theme=\{theme\}/);
+  /*
+   * The Coach page used to resolve the theme — cookie, then session, then stored
+   * preference — for the sole purpose of picking which render of the coach to show. The
+   * coach is one picture in both themes now, so the page asks nothing and reads nothing:
+   * three round trips removed along with the bug that needed them.
+   */
+  it("reads no theme on the Coach page, because the artwork does not depend on one", () => {
+    assert.match(coachPage, /<CoachChooser initial=\{chosen\} \/>/);
+    assert.doesNotMatch(coachPage, /getThemePreference|readTheme|resolveTheme|THEME_COOKIE/);
   });
 
   it("does not read Firestore when a valid cookie has already decided the shell", () => {

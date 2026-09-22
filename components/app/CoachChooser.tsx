@@ -7,21 +7,20 @@ import { ArrowRight, UsersRound } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { COACHES, type CoachId } from "@/lib/coach";
-import type { Theme } from "@/lib/theme";
-import coachFemaleDark from "@/public/brand/coach-female.png";
-import coachFemaleLight from "@/public/brand/coach-female-light.png";
-import coachMaleDark from "@/public/brand/coach-male.png";
-import coachMaleLight from "@/public/brand/coach-male-light.png";
+import coachFemale from "@/public/brand/coach-female.png";
+import coachMale from "@/public/brand/coach-male.png";
 
+/**
+ * One image per coach, in both themes.
+ *
+ * There is no theme key here on purpose. This used to hold a dark render and a light one
+ * and pick between them, which meant turning the lights on changed the character rather
+ * than the room — the coach a trader chose looked like a different person. The theme is
+ * for the surfaces around the card; the card itself is the approved artwork, always.
+ */
 const COACH_ART = {
-  male: {
-    dark: { imported: coachMaleDark, direct: "/brand/coach-male.png" },
-    light: { imported: coachMaleLight, direct: "/brand/coach-male-light.png" },
-  },
-  female: {
-    dark: { imported: coachFemaleDark, direct: "/brand/coach-female.png" },
-    light: { imported: coachFemaleLight, direct: "/brand/coach-female-light.png" },
-  },
+  male: { imported: coachMale, direct: "/brand/coach-male.png" },
+  female: { imported: coachFemale, direct: "/brand/coach-female.png" },
 } as const;
 
 const FIXED_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
@@ -53,14 +52,7 @@ const FIXED_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
  * somewhere to keep it, only the destination of this one call changes. Nothing is persisted
  * here, because there is nothing yet to persist into.
  */
-export function CoachChooser({
-  initial,
-  theme,
-}: {
-  initial: CoachId | null;
-  /* Which of the two card renders to fetch — see the note on Coach.artLight. */
-  theme: Theme;
-}) {
+export function CoachChooser({ initial }: { initial: CoachId | null }) {
   const router = useRouter();
   const [chosen, setChosen] = useState<CoachId | null>(initial);
 
@@ -81,7 +73,7 @@ export function CoachChooser({
         <div className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:items-stretch xl:h-full xl:min-h-0 xl:items-center">
           {COACHES.map((coach) => {
             const selected = chosen === coach.id;
-            const artwork = COACH_ART[coach.id][theme];
+            const artwork = COACH_ART[coach.id];
             return (
               <label
                 key={coach.id}

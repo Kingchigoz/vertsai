@@ -15,14 +15,7 @@ import {
   touchSetupForTrade,
 } from "@/lib/firestore/setups";
 import { setupSuitsTrade, type Setup, type SetupRevision } from "@/lib/trading/playbook";
-import { deleteReviewInTransaction, readReviewInTransaction } from "@/lib/firestore/reviews";
-import {
-  applyDevelopmentDelta,
-  readActiveDevelopment,
-  reviewFactsFrom,
-  type EvidenceSide,
-  type TrackedDevelopment,
-} from "@/lib/firestore/development";
+import { deleteReviewInTransaction } from "@/lib/firestore/reviews";
 import { commitDays, readDays } from "@/lib/firestore/account-days";
 import { dayDeltas, type DayContribution } from "@/lib/trading/account-days";
 import {
@@ -873,65 +866,6 @@ export async function listTradePage(
   };
 }
 
-/**
- * A trade write's effect on what the trader is working on.
- *
- * ─── Why the trade paths have to carry this at all ─────────────────────────────────
- *
- * A trade's tradingDay is derived from its executions, in its account's timezone and
- * boundary, and reconciled on every read. So an edit can move a reviewed trade across a
- * Development's boundary, or into a different account, without the review being touched —
- * and a delete removes the review outright. None of that reaches the review write path,
- * which is why the count cannot be maintained there alone.
- *
- * ─── What it costs ────────────────────────────────────────────────────────────────
- *
- * One read for the claim. Two more only when something measured is actually running: the
- * Development, and the trade's review. A trader with nothing active pays one read per
- * trade edit, and createTrade pays nothing at all — a trade that has just been created has
- * no review, so there is no evidence for a count to follow.
- */
-async function trackedForTrade(
-  transaction: FirebaseFirestore.Transaction,
-  uid: string,
-  tradeId: string,
-): Promise<{ tracked: TrackedDevelopment; review: FirebaseFirestore.DocumentData } | null> {
-  const tracked = await readActiveDevelopment(transaction, uid);
-  if (!tracked || tracked.development.measure === null) return null;
-
-  const review = await readReviewInTransaction(transaction, uid, tradeId);
-  return review === null ? null : { tracked, review };
-}
-
-/** Where one side of a trade edit sits, for the Development that is counting it. */
-async function evidenceSide(
-  uid: string,
-  trade: { accountId: string; tradingDay: string },
-  review: FirebaseFirestore.DocumentData,
-  cache: Map<string, ReturnType<typeof getAccount>>,
-  transaction: FirebaseFirestore.Transaction,
-): Promise<EvidenceSide | null> {
-  let accountPromise = cache.get(trade.accountId);
-  if (!accountPromise) {
-    accountPromise = getAccount(uid, trade.accountId, transaction);
-    cache.set(trade.accountId, accountPromise);
-  }
-  const account = await accountPromise;
-  if (!account) return null;
-
-  const facts = reviewFactsFrom(trade.accountId, trade.tradingDay, review);
-  if (facts === null) return null;
-
-  return {
-    facts,
-    account: {
-      id: account.id,
-      timezone: account.timezone,
-      dayBoundaryMinutes: account.dayBoundaryMinutes,
-    },
-  };
-}
-
 /** expectedRevision is the revision returned when the caller read its editing basis. */
 export async function updateTrade(
   uid: string,
@@ -975,13 +909,6 @@ export async function updateTrade(
      * of a Development's boundary its review sits on, and the count has to follow in the
      * same commit as the trade that moved it.
      */
-    const followed = await trackedForTrade(transaction, uid, tradeId);
-    const before = followed
-      ? await evidenceSide(uid, existing, followed.review, accounts, transaction)
-      : null;
-    const after = followed
-      ? await evidenceSide(uid, rebuilt, followed.review, accounts, transaction)
-      : null;
 
     transaction.set(ref, {
       ...rebuilt,
@@ -993,7 +920,6 @@ export async function updateTrade(
     for (const accountId of new Set([existing.accountId, input.accountId])) {
       touchTradeAccount(transaction, uid, accountId);
     }
-    if (followed) applyDevelopmentDelta(transaction, followed.tracked, { before, after });
   });
 }
 
@@ -1013,10 +939,6 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
      * running count has to leave with it — otherwise the count would keep summarising a
      * reflection that no longer exists.
      */
-    const followed = await trackedForTrade(transaction, uid, tradeId);
-    const before = followed
-      ? await evidenceSide(uid, existing, followed.review, accounts, transaction)
-      : null;
 
     transaction.delete(ref);
     commitDays(transaction, uid, days, deltas);
@@ -1029,7 +951,6 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
      */
     deleteReviewInTransaction(transaction, uid, tradeId);
     touchTradeAccount(transaction, uid, existing.accountId);
-    if (followed) applyDevelopmentDelta(transaction, followed.tracked, { before, after: null });
   });
 }
 

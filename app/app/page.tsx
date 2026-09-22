@@ -1,7 +1,6 @@
 import {
   BarChart3,
   CalendarDays,
-  Compass,
   LineChart,
   NotebookPen,
   Sparkles,
@@ -10,7 +9,6 @@ import {
 
 import { AppHeroField } from "@/components/app/AppHeroField";
 import { ConsistencyFrame } from "@/components/app/ConsistencyFrame";
-import { CurrentDevelopmentPanel } from "@/components/app/CurrentDevelopmentPanel";
 import { DashPanel, StatSlot, Unstarted } from "@/components/app/DashPanel";
 import { RecentTradesTable } from "@/components/app/RecentTradesTable";
 import { StartSteps } from "@/components/app/StartSteps";
@@ -18,9 +16,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
-import { readCurrentDevelopment } from "@/lib/firestore/development";
 import { listTradePage } from "@/lib/firestore/trades";
-import { panelView } from "@/lib/trading/development-presentation";
 import {
   SECONDARY_CALL,
   onboardingStage,
@@ -96,19 +92,13 @@ export default async function HomePage() {
    * A layout-rejected request never reaches here, so a missing user is impossible in
    * practice; the guard exists so this page never queries with an undefined uid.
    */
-  const [accounts, firstPage, current] = user
+  const [accounts, firstPage] = user
     ? await Promise.all([
         listAccounts(user.uid),
         // One record answers "is there any history"; a count would read the lot.
         listTradePage(user.uid, { limit: 1 }),
-        /*
-         * Two flat documents, asked for alongside the other two questions rather than after
-         * them. What a trader is working on is the subject of this page's leading panel, so
-         * it is the one region here that reads its own state.
-         */
-        readCurrentDevelopment(user.uid),
       ])
-    : [[], { trades: [] }, null];
+    : [[], { trades: [] }];
 
   const facts = {
     hasAccounts: accounts.length > 0,
@@ -183,33 +173,6 @@ export default async function HomePage() {
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* ── the working column ── */}
         <div className="flex flex-col gap-4 lg:col-span-8">
-          <DashPanel
-            icon={Compass}
-            title="Current development"
-            tone="deep"
-            action={{ label: "Development", href: "/app/development" }}
-          >
-            <CurrentDevelopmentPanel
-              view={panelView(current?.development ?? null, current?.reading ?? null)}
-            />
-
-            {/* The two halves this product measures a focus against. */}
-            <div className="border-line mt-8 grid gap-4 border-t pt-6 sm:grid-cols-2">
-              <div>
-                <SectionLabel tone="faint">In trading</SectionLabel>
-                <p className="text-faint mt-2.5 text-small">
-                  Whether the behaviour changed in your execution.
-                </p>
-              </div>
-              <div>
-                <SectionLabel tone="faint">In life</SectionLabel>
-                <p className="text-faint mt-2.5 text-small">
-                  Whether it resonates anywhere outside the screen.
-                </p>
-              </div>
-            </div>
-          </DashPanel>
-
           <DashPanel
             icon={LineChart}
             title="Recent trades"

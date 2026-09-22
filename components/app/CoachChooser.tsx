@@ -6,8 +6,25 @@ import { useRouter } from "next/navigation";
 import { ArrowRight, UsersRound } from "lucide-react";
 
 import { cn } from "@/lib/cn";
-import { COACHES, coachArt, type CoachId } from "@/lib/coach";
+import { COACHES, type CoachId } from "@/lib/coach";
 import type { Theme } from "@/lib/theme";
+import coachFemaleDark from "@/public/brand/coach-female.png";
+import coachFemaleLight from "@/public/brand/coach-female-light.png";
+import coachMaleDark from "@/public/brand/coach-male.png";
+import coachMaleLight from "@/public/brand/coach-male-light.png";
+
+const COACH_ART = {
+  male: {
+    dark: { imported: coachMaleDark, direct: "/brand/coach-male.png" },
+    light: { imported: coachMaleLight, direct: "/brand/coach-male-light.png" },
+  },
+  female: {
+    dark: { imported: coachFemaleDark, direct: "/brand/coach-female.png" },
+    light: { imported: coachFemaleLight, direct: "/brand/coach-female-light.png" },
+  },
+} as const;
+
+const FIXED_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
 
 /**
  * Choosing the coach who sits beside you.
@@ -64,6 +81,7 @@ export function CoachChooser({
         <div className="flex flex-col items-center justify-center gap-6 sm:flex-row sm:items-stretch xl:h-full xl:min-h-0 xl:items-center">
           {COACHES.map((coach) => {
             const selected = chosen === coach.id;
+            const artwork = COACH_ART[coach.id][theme];
             return (
               <label
                 key={coach.id}
@@ -109,12 +127,13 @@ export function CoachChooser({
                  */}
                 <span className="relative block h-full w-full">
                   <Image
-                    src={coachArt(coach, theme)}
+                    src={FIXED_ARTWORK_IS_DIRECT ? artwork.direct : artwork.imported}
                     alt={coach.alt}
                     fill
                     sizes="(min-width: 640px) 28rem, 90vw"
                     className="object-cover object-[50%_35%]"
                     priority
+                    unoptimized={FIXED_ARTWORK_IS_DIRECT}
                   />
                 </span>
 

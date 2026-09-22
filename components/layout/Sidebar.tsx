@@ -9,6 +9,10 @@ import { SidebarUser } from "@/components/layout/SidebarUser";
 import { NAV_GROUPS, navInGroup, isActiveRoute } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
+import mountainDark from "@/public/brand/mountain.png";
+import mountainLight from "@/public/brand/mountain-light.png";
+
+const FIXED_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
 
 /**
  * The desktop rail.
@@ -52,6 +56,12 @@ export function Sidebar({
   theme: Theme;
 }) {
   const pathname = usePathname();
+  const mountain = theme === "light" ? mountainLight : mountainDark;
+  const mountainSource = FIXED_ARTWORK_IS_DIRECT
+    ? theme === "light"
+      ? "/brand/mountain-light.png"
+      : "/brand/mountain.png"
+    : mountain;
 
   return (
     <aside className="border-line bg-rail sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start overflow-hidden border-r lg:flex">
@@ -123,11 +133,12 @@ export function Sidebar({
          * absence that looks like a layout bug.
          */}
         <Image
-          src={theme === "light" ? "/brand/mountain-light.png" : "/brand/mountain.png"}
+          src={mountainSource}
           alt=""
           fill
           sizes="420px"
           priority
+          unoptimized={FIXED_ARTWORK_IS_DIRECT}
           className="object-cover object-left-top [filter:var(--rail-plate-filter)]"
         />
 

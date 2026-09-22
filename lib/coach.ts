@@ -35,10 +35,9 @@ export interface Coach {
    * on a light foot; it would fade the writing along with everything else. A light card has
    * to be a different render, not a treated one.
    *
-   * Both currently point at the same file. The light renders were withdrawn, and rather than
-   * invent one the product shows the approved card in both environments until a light one
-   * exists. Keeping the field is the point: when that render arrives it is one path here, and
-   * nothing else in the product has to know.
+   * The light renders are clean crops from the approved `light2` source. They live in the
+   * application with the dark cards, so rendering never depends on a designer's Downloads
+   * folder and neither theme has to treat the other theme's artwork with a CSS filter.
    */
   art: string;
   artLight: string;
@@ -52,7 +51,7 @@ export const COACHES: readonly Coach[] = [
     name: "Male Coach",
     tagline: "Supportive. Strategic. Motivating.",
     art: "/brand/coach-male.png",
-    artLight: "/brand/coach-male.png",
+    artLight: "/brand/coach-male-light.png",
     alt: "Male Coach — supportive, strategic, motivating. Discipline creates freedom.",
   },
   {
@@ -60,7 +59,7 @@ export const COACHES: readonly Coach[] = [
     name: "Female Coach",
     tagline: "Insightful. Encouraging. Focused.",
     art: "/brand/coach-female.png",
-    artLight: "/brand/coach-female.png",
+    artLight: "/brand/coach-female-light.png",
     alt: "Female Coach — insightful, encouraging, focused. Progress looks good on you.",
   },
 ];

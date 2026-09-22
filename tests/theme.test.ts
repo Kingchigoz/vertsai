@@ -15,6 +15,7 @@ const shell = read("app/app/layout.tsx");
 const root = read("app/layout.tsx");
 const sidebar = read("components/layout/Sidebar.tsx");
 const chooser = read("components/app/CoachChooser.tsx");
+const developmentFirstRun = read("components/app/DevelopmentFirstRun.tsx");
 const coachPage = read("app/app/ai-coach/page.tsx");
 const settings = read("app/app/settings/page.tsx");
 const action = read("app/app/settings/actions.ts");
@@ -153,10 +154,28 @@ describe("the two sets of artwork", () => {
    * writing along with everything else. So they are two files, chosen, not one file treated.
    */
   it("chooses a plate per theme instead of filtering one into the other", () => {
-    assert.match(sidebar, /mountain-light\.png/);
-    assert.match(sidebar, /brand\/mountain\.png/);
+    assert.match(sidebar, /import mountainDark from "@\/public\/brand\/mountain\.png"/);
+    assert.match(sidebar, /import mountainLight from "@\/public\/brand\/mountain-light\.png"/);
+    assert.match(sidebar, /const mountain = theme === "light" \? mountainLight : mountainDark/);
     assert.match(read("lib/coach.ts"), /artLight/);
-    assert.match(chooser, /coachArt\(coach, theme\)/);
+    assert.match(chooser, /import coachMaleDark from "@\/public\/brand\/coach-male\.png"/);
+    assert.match(chooser, /import coachMaleLight from "@\/public\/brand\/coach-male-light\.png"/);
+    assert.match(chooser, /import coachFemaleDark from "@\/public\/brand\/coach-female\.png"/);
+    assert.match(chooser, /import coachFemaleLight from "@\/public\/brand\/coach-female-light\.png"/);
+    assert.match(chooser, /const artwork = COACH_ART\[coach\.id\]\[theme\]/);
+  });
+
+  it("content-hashes fixed artwork in production and serves it directly in development", () => {
+    assert.match(
+      developmentFirstRun,
+      /import developmentHero from "@\/public\/brand\/development-hero-scene\.png"/,
+    );
+    assert.match(developmentFirstRun, /: developmentHero/);
+    assert.doesNotMatch(developmentFirstRun, /src="\/brand\/development-hero-scene\.png"/);
+    assert.match(developmentFirstRun, /unoptimized=\{DEVELOPMENT_ARTWORK_IS_DIRECT\}/);
+    assert.match(sidebar, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);
+    assert.match(chooser, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);
+    assert.doesNotMatch(chooser, /src=\{coachArt\(/);
   });
 
   /* The correction belongs to the environment, so the component carries no branch for it. */

@@ -20,13 +20,6 @@ import {
   type TradeReview,
 } from "@/lib/trading/review";
 import { isExactInstant } from "@/lib/trading/executions";
-import {
-  applyDevelopmentDelta,
-  boundaryAccountFrom,
-  readActiveDevelopment,
-  reviewFactsFrom,
-  type EvidenceSide,
-} from "@/lib/firestore/development";
 
 /**
  * Renders the stored context onto a document, preserving which of the states it is.
@@ -336,33 +329,6 @@ export async function saveReview(
 
     const account = await reviewedAccount(transaction, uid, accountId);
 
-    /*
-     * The last reads. A trader's running count has to move in the same commit as the
-     * evidence it counts, or the Development page would show a figure that disagrees with
-     * the reviews beneath it until something else happened to correct it.
-     */
-    const tracked = await readActiveDevelopment(transaction, uid);
-
-    /*
-     * The trade's own trading day, which is what places this review relative to a
-     * boundary. Taken from the trade because the trade owns it — a review written today
-     * about a trade dated in February is evidence about February, and must not count
-     * toward a commitment made in September.
-     */
-    const tradingDay = typeof (trade.data() ?? {}).tradingDay === "string"
-      ? ((trade.data() ?? {}).tradingDay as string)
-      : "";
-    const boundaryAccount =
-      account && accountId ? boundaryAccountFrom(accountId, account.data) : null;
-
-    const side = (data: FirebaseFirestore.DocumentData | null): EvidenceSide | null => {
-      if (!boundaryAccount || !accountId || tradingDay === "" || data === null) return null;
-      const facts = reviewFactsFrom(accountId, tradingDay, data);
-      return facts === null ? null : { facts, account: boundaryAccount };
-    };
-
-    const before = side(existing.exists ? (existing.data() ?? {}) : null);
-
     // Everything below this line writes.
     const now = new Date().toISOString();
 
@@ -378,7 +344,6 @@ export async function saveReview(
         updatedAt: now,
       });
       touchReviewedAccount(transaction, account);
-      applyDevelopmentDelta(transaction, tracked, { before, after: side(written) });
       return;
     }
 
@@ -422,7 +387,6 @@ export async function saveReview(
       updatedAt: now,
     });
     touchReviewedAccount(transaction, account);
-    applyDevelopmentDelta(transaction, tracked, { before, after: side(written) });
   });
 }
 
@@ -459,24 +423,6 @@ function fields(draft: ReviewDraft, context: StoredSetupContext) {
     differently: draft.differently,
     mindset: draft.mindset,
   };
-}
-
-/**
- * A trade's stored review, read inside the caller's transaction, or nothing.
- *
- * Raw, and deliberately: the caller is a trade write that needs to know what the review
- * says only so a Development's running count can follow the trade's day, its account, or
- * its removal. toReview()'s strictness is right for handing a trader their own record back
- * and wrong here, where an unreadable review must cost its own evidence and never an edit.
- */
-export async function readReviewInTransaction(
-  transaction: FirebaseFirestore.Transaction,
-  uid: string,
-  tradeId: string,
-): Promise<FirebaseFirestore.DocumentData | null> {
-  if (!isSafeId(tradeId)) return null;
-  const doc = await transaction.get(reviewsCollection(uid).doc(tradeId));
-  return doc.exists ? (doc.data() ?? {}) : null;
 }
 
 /**

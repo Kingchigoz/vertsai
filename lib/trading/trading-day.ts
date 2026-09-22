@@ -120,11 +120,9 @@ export function computeTradingDay(
  *
  * ─── Why it lives here ─────────────────────────────────────────────────────────────
  *
- * It began in the Phase 5C proposal engine, where weeks are how persistence is told apart
- * from one bad fortnight. Development's evidence maturity needs the same question answered
- * about its own record, and development-proposal.ts already imports from development.ts —
- * so leaving it there and importing it back would have closed a cycle. It is a pure
- * function of a date and belongs beside the other one.
+ * A pure function of a date, so it belongs beside the other one. It has had more than one
+ * caller and will have more again; account analytics asks it which week a day falls in when
+ * it summarises a week of trading.
  *
  * ISO rather than "seven days from the commitment": a trader's week is Monday to Sunday
  * whatever day they happened to start, and two records of the same behaviour should agree

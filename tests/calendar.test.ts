@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import {
   aggregateDays,
   dayOutcome,
+  weekSummaries,
   isMonthKey,
   monthBounds,
   monthGrid,
@@ -157,8 +158,8 @@ describe("what a day came to", () => {
     );
 
     const days = new Map([
-      ["2026-03-02", { tradingDay: "2026-03-02", currency: "CAD", netPnlMinor: Number.MAX_SAFE_INTEGER, trades: 1, winning: 1, losing: 0, open: 0 }],
-      ["2026-03-03", { tradingDay: "2026-03-03", currency: "CAD", netPnlMinor: 1, trades: 1, winning: 1, losing: 0, open: 0 }],
+      ["2026-03-02", { tradingDay: "2026-03-02", currency: "CAD", netPnlMinor: Number.MAX_SAFE_INTEGER, trades: 1, winning: 1, losing: 0, open: 0, grossProfitMinor: Number.MAX_SAFE_INTEGER, grossLossMinor: 0 }],
+      ["2026-03-03", { tradingDay: "2026-03-03", currency: "CAD", netPnlMinor: 1, trades: 1, winning: 1, losing: 0, open: 0, grossProfitMinor: 1, grossLossMinor: 0 }],
     ]);
     assert.throws(() => monthTotals("2026-03", days), /safe integer range/u);
   });
@@ -281,5 +282,124 @@ describe("days the account traded through and did not trade", () => {
   it("knows a weekday is not a weekend, and refuses a non-date", () => {
     assert.equal(isWeekend("2026-03-06"), false);
     assert.equal(isWeekend("2026-13-40"), false);
+  });
+});
+
+/*
+ * ─── What the month rail adds up ───────────────────────────────────────────────────
+ *
+ * Month stats and the weekly breakdown are summed from the same day aggregates the grid is
+ * drawn from. These are the sums that could be silently wrong: a week that stops at the
+ * month edge, a gross pair that disagrees with the net beside it, a row whose boundaries
+ * drift away from the calendar the trader is reading them off.
+ */
+describe("the month rail's figures", () => {
+  /* September 2026 runs Tue 1 – Wed 30, so its grid reaches back to Aug 30 and on to Oct 3. */
+  const days = aggregateDays([
+    trade("2026-08-31", 1_000), // first row, previous month
+    trade("2026-09-15", 2_000),
+    trade("2026-09-15", -500),
+    trade("2026-09-16", -1_500),
+    trade("2026-09-28", 4_000),
+    trade("2026-10-01", 250), // last row, next month
+  ]);
+
+  it("splits winners from losers without losing the net between them", () => {
+    const day = days.get("2026-09-15")!;
+    assert.equal(day.grossProfitMinor, 2_000);
+    assert.equal(day.grossLossMinor, 500, "a loss is carried as a positive magnitude");
+    assert.equal(day.netPnlMinor, 1_500, "the net is still their difference");
+  });
+
+  /* An open trade's realised result is in the net, so it must be in the gross pair too. */
+  it("counts an open trade's realised result on the side its sign puts it", () => {
+    const open = aggregateDays([trade("2026-09-15", -800, "open")]).get("2026-09-15")!;
+    assert.equal(open.grossLossMinor, 800);
+    assert.equal(open.netPnlMinor, -800);
+    assert.equal(open.losing, 0, "but it is not yet a losing trade");
+    assert.equal(open.open, 1);
+  });
+
+  it("totals the month from its own days and no others", () => {
+    const month = monthTotals("2026-09", days);
+    assert.equal(month.netPnlMinor, 2_000 - 500 - 1_500 + 4_000);
+    assert.equal(month.trades, 4, "August's and October's trades are not September's");
+    assert.equal(month.grossProfitMinor, 6_000);
+    assert.equal(month.grossLossMinor, 2_000);
+  });
+
+  it("gives one week per row of the calendar, on the row's own dates", () => {
+    const weeks = weekSummaries("2026-09", days);
+    const grid = monthGrid("2026-09");
+
+    assert.equal(weeks.length, grid.length, "a week for every row and no more");
+    weeks.forEach((week, index) => {
+      assert.equal(week.index, index + 1);
+      assert.equal(week.from, grid[index][0].tradingDay, "the row's first cell");
+      assert.equal(week.to, grid[index].at(-1)!.tradingDay, "the row's last cell");
+    });
+  });
+
+  /*
+   * The reason the page reads across the grid rather than the month: a row that starts in
+   * August is still that row, and summing only its September part would be a short total
+   * printed as a week.
+   */
+  it("counts the neighbouring month's days that share a row", () => {
+    const weeks = weekSummaries("2026-09", days);
+
+    const first = weeks[0];
+    assert.equal(first.from, "2026-08-30");
+    assert.equal(first.netPnlMinor, 1_000, "August 31 belongs to this row");
+    assert.equal(first.trades, 1);
+    assert.equal(first.tradedDays, 1);
+
+    const last = weeks.at(-1)!;
+    assert.equal(last.to, "2026-10-03");
+    /* Sep 28 and Oct 1 share this row, so the week is both of them. */
+    assert.equal(last.netPnlMinor, 4_000 + 250, "October 1 belongs to this row");
+    assert.equal(last.trades, 2);
+    assert.equal(last.tradedDays, 2);
+  });
+
+  it("reports a week with nothing in it as nothing, not as missing", () => {
+    const quiet = weekSummaries("2026-09", days).find((week) => week.from === "2026-09-06")!;
+    assert.equal(quiet.netPnlMinor, 0);
+    assert.equal(quiet.trades, 0);
+    assert.equal(quiet.tradedDays, 0);
+  });
+
+  it("counts a day once however many trades it holds", () => {
+    const week = weekSummaries("2026-09", days).find((w) => w.from === "2026-09-13")!;
+    assert.equal(week.trades, 3, "two on the 15th and one on the 16th");
+    assert.equal(week.tradedDays, 2);
+  });
+
+  it("draws a week's sign from its own net", () => {
+    const weeks = weekSummaries("2026-09", days);
+    assert.equal(dayOutcome(weeks[0].netPnlMinor), "profit");
+    assert.equal(dayOutcome(weeks.find((w) => w.from === "2026-09-13")!.netPnlMinor), "scratch");
+    assert.equal(dayOutcome(weeks.find((w) => w.from === "2026-09-06")!.netPnlMinor), "scratch");
+    assert.equal(
+      dayOutcome(weekSummaries("2026-09", aggregateDays([trade("2026-09-15", -10)]))[2].netPnlMinor),
+      "loss",
+    );
+  });
+
+  it("refuses to add two currencies into one week", () => {
+    const mixed = aggregateDays([trade("2026-09-15", 100, "closed", "CAD")]);
+    mixed.set("2026-09-16", {
+      tradingDay: "2026-09-16",
+      currency: "USD",
+      netPnlMinor: 100,
+      trades: 1,
+      winning: 1,
+      losing: 0,
+      open: 0,
+      grossProfitMinor: 100,
+      grossLossMinor: 0,
+    });
+
+    assert.throws(() => weekSummaries("2026-09", mixed));
   });
 });

@@ -8,12 +8,14 @@ import { isExactInstant } from "@/lib/trading/executions";
 import { isTradingDay } from "@/lib/trading/trading-day";
 import {
   MAX_BODY,
+  MAX_LINK,
   MAX_MARKETS,
   MAX_TITLE,
   MAX_TRADE_LINKS,
   isEventCategory,
   isEventImportance,
   isEventTime,
+  parseLink,
   validateEvent,
   validateEventEdit,
   validateNote,
@@ -126,6 +128,25 @@ function readOptionalBounded(value: unknown, field: string, max: number): string
   return result;
 }
 
+function readLink(value: unknown): string | null {
+  const stored = readOptionalBounded(value, "link", MAX_LINK);
+  if (stored === null) return null;
+  const safe = parseLink(stored);
+  if (safe === null) bad("link");
+  return safe;
+}
+
+/** A bounded list of safe ids. Absent reads as none, which is what a legacy record has. */
+function readIdList(value: unknown, field: string): string[] {
+  const raw = value === undefined || value === null ? [] : value;
+  if (!Array.isArray(raw)) bad(field);
+  if (raw.length > MAX_TRADE_LINKS) bad(field);
+  return raw.map((entry: unknown) => {
+    if (!isCalendarEntryId(entry)) bad(field);
+    return entry;
+  });
+}
+
 function readInstant(value: unknown, field: string): string {
   if (!isExactInstant(value)) bad(field);
   return value;
@@ -163,6 +184,15 @@ function toEvent(id: string, data: FirebaseFirestore.DocumentData | undefined): 
     importance: data.importance,
     markets: readOptionalBounded(data.markets, "markets", MAX_MARKETS),
     notes: readOptionalBounded(data.notes, "notes", MAX_BODY),
+    /*
+     * Both absent on every event written before they existed, which is not corruption —
+     * they read as null and the panel simply omits those sections. A stored link is
+     * re-checked on the way out as well as in: what reaches an href has been proved to be
+     * http or https on this read, not merely on the write that put it there.
+     */
+    description: readOptionalBounded(data.description, "description", MAX_BODY),
+    link: readLink(data.link),
+    tradeIds: readIdList(data.tradeIds, "tradeIds"),
     createdAt: readInstant(data.createdAt, "createdAt"),
     updatedAt: readInstant(data.updatedAt, "updatedAt"),
   };
@@ -177,7 +207,8 @@ function toEvent(id: string, data: FirebaseFirestore.DocumentData | undefined): 
  */
 export async function createEvent(uid: string, draft: EventDraft): Promise<string> {
   const accounts = await ownedAccountIds(uid, draft.accountId);
-  const validated = validateEvent(draft, accounts);
+  const trades = await ownedTradeIds(uid, draft.tradeIds, draft.accountId);
+  const validated = validateEvent(draft, accounts, trades);
   if (!validated.ok) throw new MalformedCalendarEntryError(validated.errors[0].message);
 
   const id = randomUUID();
@@ -195,6 +226,9 @@ export async function createEvent(uid: string, draft: EventDraft): Promise<strin
       importance: event.importance,
       markets: event.markets,
       notes: event.notes,
+      description: event.description,
+      link: event.link,
+      tradeIds: event.tradeIds,
       createdAt: now,
       updatedAt: now,
     });
@@ -222,6 +256,13 @@ export async function getEvent(uid: string, eventId: string): Promise<CalendarEv
  * An event cannot be moved between accounts by editing it, and a legacy event with no
  * account is not quietly adopted by one either: update() touches only the named fields, so
  * an absent accountId stays absent until a deliberate migration assigns it.
+ *
+ * ─── And the stored account is what the trade links are proved against ─────────────
+ *
+ * Read from the document, never taken from the caller. So an edit can neither move the
+ * event nor attach a trade belonging to a different account: a link that does not resolve
+ * to a trade of *this event's* account is refused, whatever the form submitted. A legacy
+ * event with no account keeps that, and its links are still proved to be this trader's.
  */
 export async function updateEvent(
   uid: string,
@@ -230,12 +271,14 @@ export async function updateEvent(
 ): Promise<boolean> {
   if (!isCalendarEntryId(eventId)) throw new MalformedCalendarEntryError("Unsafe identifier.");
 
-  const validated = validateEventEdit(edit);
-  if (!validated.ok) throw new MalformedCalendarEntryError(validated.errors[0].message);
-
   const ref = eventsCollection(uid).doc(eventId);
   const existing = await ref.get();
   if (!existing.exists) return false;
+
+  const stored = toEvent(existing.id, existing.data());
+  const trades = await ownedTradeIds(uid, edit.tradeIds, stored.accountId);
+  const validated = validateEventEdit(edit, trades);
+  if (!validated.ok) throw new MalformedCalendarEntryError(validated.errors[0].message);
 
   const event = validated.draft;
   await ref.update({
@@ -246,6 +289,9 @@ export async function updateEvent(
     importance: event.importance,
     markets: event.markets,
     notes: event.notes,
+    description: event.description,
+    link: event.link,
+    tradeIds: event.tradeIds,
     updatedAt: new Date().toISOString(),
   });
 
@@ -298,20 +344,16 @@ function toNote(id: string, data: FirebaseFirestore.DocumentData | undefined): C
   const accountId = readOptional(data.accountId, "accountId");
   if (accountId !== null && !isCalendarEntryId(accountId)) bad("accountId");
 
-  const rawTradeIds = data.tradeIds === undefined || data.tradeIds === null ? [] : data.tradeIds;
-  if (!Array.isArray(rawTradeIds)) bad("tradeIds");
-  if (rawTradeIds.length > MAX_TRADE_LINKS) bad("tradeIds");
-  const tradeIds = rawTradeIds.map((entry: unknown) => {
-    if (!isCalendarEntryId(entry)) bad("tradeIds");
-    return entry;
-  });
+  const eventId = readOptional(data.eventId, "eventId");
+  if (eventId !== null && !isCalendarEntryId(eventId)) bad("eventId");
 
   return {
     id,
     date,
     body: readBoundedString(data.body, "body", MAX_BODY),
     accountId,
-    tradeIds,
+    eventId,
+    tradeIds: readIdList(data.tradeIds, "tradeIds"),
     createdAt: readInstant(data.createdAt, "createdAt"),
     updatedAt: readInstant(data.updatedAt, "updatedAt"),
   };
@@ -360,6 +402,34 @@ async function ownedTradeIds(
   return owned;
 }
 
+/**
+ * Whether this event id is one this trader may link a note to.
+ *
+ * Proved by reading it under this uid — so another trader's event resolves to nothing —
+ * and then by requiring it to sit on the same account as the note. Two accounts belonging
+ * to the same person are still two accounts: a note filed under one may not point at an
+ * event of the other, or the Calendar would show it on a day it has no business being on.
+ */
+async function ownedEventIds(
+  uid: string,
+  eventId: string | null,
+  accountId: string | null,
+): Promise<string[]> {
+  if (eventId === null) return [];
+  if (!isCalendarEntryId(eventId)) return [];
+
+  let event;
+  try {
+    event = await getEvent(uid, eventId);
+  } catch {
+    /* A malformed event document is not something to hang a note on. Fail closed. */
+    return [];
+  }
+  if (!event) return [];
+  if (event.accountId !== accountId) return [];
+  return [event.id];
+}
+
 /** The account ids this trader owns, among the one a draft names. */
 async function ownedAccountIds(uid: string, accountId: string | null): Promise<string[]> {
   if (accountId === null) return [];
@@ -370,7 +440,8 @@ async function ownedAccountIds(uid: string, accountId: string | null): Promise<s
 export async function createNote(uid: string, draft: NoteDraft): Promise<string> {
   const accounts = await ownedAccountIds(uid, draft.accountId);
   const trades = await ownedTradeIds(uid, draft.tradeIds, draft.accountId);
-  const validated = validateNote(draft, accounts, trades);
+  const events = await ownedEventIds(uid, draft.eventId, draft.accountId);
+  const validated = validateNote(draft, accounts, trades, events);
   if (!validated.ok) throw new MalformedCalendarEntryError(validated.errors[0].message);
   const note = validated.draft;
 
@@ -383,6 +454,7 @@ export async function createNote(uid: string, draft: NoteDraft): Promise<string>
       date: note.date,
       body: note.body,
       accountId: note.accountId,
+      eventId: note.eventId,
       tradeIds: note.tradeIds,
       createdAt: now,
       updatedAt: now,

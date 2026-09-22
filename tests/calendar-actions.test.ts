@@ -229,3 +229,49 @@ describe("Calendar Server Actions and the selected account", () => {
     assert.equal("accountId" in (h.calls[1].draft ?? {}), false);
   });
 });
+
+/*
+ * ─── A note written from an event's panel ──────────────────────────────────────────
+ *
+ * The panel supplies the account and the event as hidden fields; the trader is never asked
+ * to pick either again. Both are claims, and both are proved in the repository — what this
+ * asserts is that the action passes them through intact and refuses a malformed one rather
+ * than storing it.
+ */
+describe("adding a note from Event Details", () => {
+  function eventNoteForm(): FormData {
+    const form = new FormData();
+    form.set("accountId", "account-1");
+    form.set("eventId", "event-1");
+    form.set("date", "2026-03-04");
+    form.set("body", "Stood aside for the release.");
+    return form;
+  }
+
+  it("carries the event and the account the panel was opened on", async () => {
+    const h = harness();
+    await h.actions.addNoteAction({}, eventNoteForm());
+
+    assert.equal(h.calls[0].operation, "create-note");
+    assert.equal(h.calls[0].draft?.eventId, "event-1");
+    assert.equal(h.calls[0].draft?.accountId, "account-1");
+  });
+
+  it("stores no event link when the note was not written from an event", async () => {
+    const h = harness();
+    const form = eventNoteForm();
+    form.delete("eventId");
+    await h.actions.addNoteAction({}, form);
+
+    assert.equal(h.calls[0].draft?.eventId, null);
+  });
+
+  it("drops an unsafe event id rather than passing it to a repository path", async () => {
+    const h = harness();
+    const form = eventNoteForm();
+    form.set("eventId", "../../other/event-9");
+    await h.actions.addNoteAction({}, form);
+
+    assert.equal(h.calls[0].draft?.eventId, null);
+  });
+});

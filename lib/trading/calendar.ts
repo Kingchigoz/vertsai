@@ -140,6 +140,17 @@ export interface DayAggregate {
   losing: number;
   /** Trades still open on this day. Their canonical realised result remains included. */
   open: number;
+  /**
+   * What the winners made and what the losers cost, kept apart.
+   *
+   * Net P&L is their difference and is already above; profit factor needs them separately.
+   * Both are sums over the same canonical `Trade.netPnlMinor` this file groups by — the
+   * same rule account analytics applies — so they cannot disagree with the net beside them.
+   * Gross loss is a positive magnitude, because every caller wants the size of the hole
+   * rather than its sign.
+   */
+  grossProfitMinor: number;
+  grossLossMinor: number;
 }
 
 export type DayOutcome = "profit" | "loss" | "scratch";
@@ -181,6 +192,8 @@ export function aggregateDays(trades: readonly Trade[]): Map<string, DayAggregat
       winning: 0,
       losing: 0,
       open: 0,
+      grossProfitMinor: 0,
+      grossLossMinor: 0,
     };
 
     day.trades += 1;
@@ -188,6 +201,14 @@ export function aggregateDays(trades: readonly Trade[]): Map<string, DayAggregat
       money(day.netPnlMinor, day.currency),
       money(trade.netPnlMinor, trade.currency),
     ).minor;
+    /*
+     * Sign decides the side, on every trade including an open one — the realised money is
+     * already in the net above, so leaving it out of the gross pair would make profit
+     * factor disagree with the P&L printed beside it.
+     */
+    if (trade.netPnlMinor > 0) day.grossProfitMinor += trade.netPnlMinor;
+    else if (trade.netPnlMinor < 0) day.grossLossMinor += Math.abs(trade.netPnlMinor);
+
     if (trade.status === "closed") {
       if (trade.netPnlMinor > 0) day.winning += 1;
       else if (trade.netPnlMinor < 0) day.losing += 1;
@@ -212,6 +233,8 @@ export interface MonthTotals {
   tradedDays: number;
   winning: number;
   losing: number;
+  grossProfitMinor: number;
+  grossLossMinor: number;
 }
 
 export function monthTotals(
@@ -224,6 +247,8 @@ export function monthTotals(
     tradedDays: 0,
     winning: 0,
     losing: 0,
+    grossProfitMinor: 0,
+    grossLossMinor: 0,
   };
   let currency: string | null = null;
 
@@ -237,10 +262,77 @@ export function monthTotals(
     totals.trades += day.trades;
     totals.winning += day.winning;
     totals.losing += day.losing;
+    totals.grossProfitMinor += day.grossProfitMinor;
+    totals.grossLossMinor += day.grossLossMinor;
     totals.tradedDays += 1;
   }
 
   return totals;
+}
+
+/* ─────────────────────────────────────────────────────────────── weeks ───── */
+
+/** One row of the month's grid, and what it came to. */
+export interface WeekSummary {
+  /** 1-based, counting the rows of the displayed month. */
+  index: number;
+  /** Civil dates, inclusive. The row's own first and last cell. */
+  from: string;
+  to: string;
+  netPnlMinor: number;
+  trades: number;
+  /** Days in this row that have any trade on them. */
+  tradedDays: number;
+}
+
+/**
+ * The month's weeks, as the calendar actually draws them.
+ *
+ * ─── Why the rows come from monthGrid and not from arithmetic ──────────────────────
+ *
+ * Because the trader is reading them off the grid. A week here is a row up there — same
+ * first cell, same last cell, including the neighbouring month's days that fill the ends.
+ * Computing "weeks" separately would be a second definition of where a week starts, and
+ * the two would disagree the first time one of them was changed.
+ *
+ * That the first and last rows reach into the neighbouring month is the reason the page
+ * reads trades across the whole grid rather than the month alone: a row summed from only
+ * the part of it inside this month would be a total that is short, presented as a week.
+ *
+ * The money is summed through addMoney, so a row mixing two currencies throws rather than
+ * quietly adding them — the same rule the month totals are held to.
+ */
+export function weekSummaries(
+  month: MonthKey,
+  days: ReadonlyMap<string, DayAggregate>,
+): WeekSummary[] {
+  return monthGrid(month).map((row, index) => {
+    const from = row[0]?.tradingDay ?? "";
+    const to = row.at(-1)?.tradingDay ?? "";
+    const week: WeekSummary = {
+      index: index + 1,
+      from,
+      to,
+      netPnlMinor: 0,
+      trades: 0,
+      tradedDays: 0,
+    };
+    let currency: string | null = null;
+
+    for (const cell of row) {
+      const day = days.get(cell.tradingDay);
+      if (!day) continue;
+      currency ??= day.currency;
+      week.netPnlMinor = addMoney(
+        money(week.netPnlMinor, currency),
+        money(day.netPnlMinor, day.currency),
+      ).minor;
+      week.trades += day.trades;
+      week.tradedDays += 1;
+    }
+
+    return week;
+  });
 }
 
 /* ────────────────────────────────────────────────────────── days without trades ───── */

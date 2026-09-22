@@ -9,6 +9,7 @@ import {
   validateEventEdit,
   validateNote,
   validateNoteEdit,
+  parseLink,
   type CalendarEvent,
   type EventInput,
   type NoteInput,
@@ -90,6 +91,65 @@ describe("an event a trader writes", () => {
     it("refuses an account the trader does not own", () => {
       assert.equal(validateEvent({ ...valid, accountId: "acc-999" }, owned).ok, false);
       assert.equal(validateEvent({ ...valid, accountId: "acc-1" }, []).ok, false);
+    });
+
+    it("keeps an optional description and a safe link", () => {
+      const result = validateEvent(
+        {
+          ...valid,
+          accountId: "acc-1",
+          description: "  What this is about.  ",
+          link: "https://example.test/a?b=1",
+        },
+        owned,
+      );
+      assert.equal(result.ok, true);
+      if (!result.ok) return;
+      assert.equal(result.draft.description, "What this is about.");
+      assert.equal(result.draft.link, "https://example.test/a?b=1");
+    });
+
+    it("treats an absent description and link as absent, not as empty strings", () => {
+      const result = validateEvent({ ...valid, accountId: "acc-1" }, owned);
+      assert.equal(result.ok, true);
+      if (!result.ok) return;
+      assert.equal(result.draft.description, null);
+      assert.equal(result.draft.link, null);
+    });
+
+    /*
+     * ─── The link is the one field that can execute ────────────────────────────────
+     *
+     * javascript: and data: are well-formed URLs, so a shape check passes them and an href
+     * built from one runs in the trader's own session. Only http and https are admitted,
+     * and the refusal is said out loud rather than silently dropping what was typed.
+     */
+    it("refuses a link that is not plainly http or https", () => {
+      for (const link of [
+        "javascript:alert(1)",
+        "JavaScript:alert(1)",
+        "data:text/html;base64,PHN2Zz4=",
+        "vbscript:msgbox",
+        "file:///etc/passwd",
+        "not a url",
+        "example.test",
+      ]) {
+        assert.equal(parseLink(link), null, `${link} must not be storable`);
+        assert.equal(
+          validateEvent({ ...valid, accountId: "acc-1", link }, owned).ok,
+          false,
+          `${link} must not validate`,
+        );
+      }
+    });
+
+    it("refuses a description or a link longer than the model allows", () => {
+      const base = { ...valid, accountId: "acc-1" };
+      assert.equal(validateEvent({ ...base, description: "x".repeat(2001) }, owned).ok, false);
+      assert.equal(
+        validateEvent({ ...base, link: `https://example.test/${"x".repeat(500)}` }, owned).ok,
+        false,
+      );
     });
 
     /*
@@ -236,14 +296,59 @@ describe("Calendar route wiring", () => {
    * account they are not looking at. The account is the page's, carried hidden and proved
    * on the server; these forms must offer no way to choose another.
    */
-  it("offers no account chooser in either form", () => {
+  /*
+   * ─── A resolved product decision, pinned ─────────────────────────────────────────
+   *
+   * Event Details shows the notes about this event *from the month on screen*. The reading
+   * is deliberately month-bounded, so this asserts the filter is taken from the month's own
+   * account-scoped list — the shape that would have to change to widen it, and therefore
+   * the thing to fail if someone widens it by accident.
+   */
+  it("reads an event's notes from the displayed month, not from every month", () => {
+    assert.match(page, /notes\.filter\(\(note\) => note\.eventId === selectedEvent\.id\)/u);
+    assert.match(page, /listNotes\(user\.uid, account\.id, bounds\.from, bounds\.to\)/u);
+    assert.doesNotMatch(page, /listNotesForEvent|notesByEvent|eventId.*==.*where/u);
+  });
+
+  /*
+   * ─── The month rail, as the page wires it ────────────────────────────────────────
+   *
+   * Three things could go wrong here without any domain test noticing: the rail summing a
+   * different account's month, the read narrowing back to the month so the edge weeks come
+   * up short, and a partial read being presented as a real total.
+   */
+  it("builds the month rail from the selected account's own grid span", () => {
+    assert.match(page, /readMonthTrades\(user\.uid, account\.id, span\.from, span\.to\)/u);
+    assert.match(page, /weeks=\{weekSummaries\(month, days\)\}/u);
+    assert.match(page, /totals=\{totals\}/u);
+    assert.match(page, /currency=\{account\.currency\}/u);
+  });
+
+  it("withholds the month's figures when the month could not be read completely", () => {
+    assert.match(page, /available=\{tradeDataAvailable\}/u);
+  });
+
+  /* The grid shows this month's days; the read is wider so the weeks can be whole. */
+  it("keeps a neighbouring month's money out of the calendar cells", () => {
+    const monthGrid = read("components/app/CalendarMonthGrid.tsx");
+    assert.match(monthGrid, /cell\.inMonth \? days\.get\(cell\.tradingDay\) : undefined/u);
+  });
+
+  it("offers no account chooser in any form", () => {
     const notes = read("components/app/CalendarNotesTab.tsx");
-    const hidden = /<input type="hidden" name="accountId" value=\{accountId\} \/>/u;
 
     for (const source of [events, notes]) {
-      /* Exactly one accountId field per form, and it is the hidden one the page fills. */
-      assert.equal((source.match(/name="accountId"/gu) ?? []).length, 1);
-      assert.match(source, hidden);
+      /*
+       * Every accountId field is a hidden one the page fills — there may be several forms
+       * in a file, and what matters is that none of them lets a trader pick an account.
+       */
+      const fields = (source.match(/name="accountId"/gu) ?? []).length;
+      const hidden = (
+        source.match(/<input type="hidden" name="accountId" value=\{accountId\} \/>/gu) ?? []
+      ).length;
+
+      assert.ok(fields > 0, "the account must be carried");
+      assert.equal(hidden, fields, "every accountId field is the hidden one");
       assert.doesNotMatch(source, /<select[^>]*name="accountId"/u);
     }
   });
@@ -266,7 +371,7 @@ describe("no reference data reached the product", () => {
     "app/app/calendar/page.tsx",
     "app/app/calendar/actions.ts",
     "components/app/CalendarMonthGrid.tsx",
-    "components/app/CalendarDayPanel.tsx",
+    "components/app/CalendarMonthStats.tsx",
     "components/app/CalendarChrome.tsx",
     "components/app/CalendarEventsTab.tsx",
     "components/app/CalendarNotesTab.tsx",

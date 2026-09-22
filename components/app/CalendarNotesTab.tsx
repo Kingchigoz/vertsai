@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ConfirmDelete } from "@/components/app/ConfirmDelete";
+import { CalendarLayout, type CalendarTabLink } from "@/components/app/CalendarLayout";
+import { CalendarToolbar, type CalendarToolbarLinks } from "@/components/app/CalendarToolbar";
 import { addNoteAction, deleteNoteAction, editNoteAction } from "@/app/app/calendar/actions";
 import type { CalendarNote } from "@/lib/trading/calendar-entries";
 
@@ -54,6 +56,8 @@ export function CalendarNotesTab({
   trades,
   resolvedTrades,
   defaultDate,
+  tabs,
+  toolbarLinks,
 }: {
   notes: readonly CalendarNote[];
   /** The account this calendar is showing. New notes are written against it. */
@@ -63,6 +67,8 @@ export function CalendarNotesTab({
   /** Current authoritative details for existing links, including Trades moved later. */
   resolvedTrades: readonly LinkableTrade[];
   defaultDate: string;
+  tabs: readonly CalendarTabLink[];
+  toolbarLinks: CalendarToolbarLinks;
 }) {
   const [state, formAction, pending] = useActionState(addNoteAction, {});
   const [editing, setEditing] = useState<string | null>(null);
@@ -70,8 +76,34 @@ export function CalendarNotesTab({
   const tradeById = new Map(resolvedTrades.map((trade) => [trade.id, trade]));
 
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <div className="border-line overflow-hidden rounded-2xl border">
+    <CalendarLayout
+      tabs={tabs}
+      activeTab="notes"
+      toolbar={<CalendarToolbar links={toolbarLinks} />}
+      rail={
+        <form
+          action={formAction}
+          className="bg-surface border-line flex h-fit flex-col gap-3 rounded-2xl border p-4"
+        >
+          <h2 className="text-text text-[0.875rem] font-semibold">Add note</h2>
+
+          {/* The page's own selection, re-proved against this trader's accounts server-side. */}
+          <input type="hidden" name="accountId" value={accountId} />
+          <NoteFields trades={trades} defaultDate={defaultDate} />
+
+          {state.error ? (
+            <p role="alert" className="text-error text-[0.8125rem]">
+              {state.error}
+            </p>
+          ) : null}
+
+          <Button type="submit" variant="primary" size="sm" disabled={pending}>
+            {pending ? "Saving…" : "Save note"}
+          </Button>
+        </form>
+      }
+    >
+      <div className="border-line bg-surface/40 overflow-hidden rounded-2xl border">
         {notes.length === 0 ? (
           <div className="p-8">
             <EmptyState
@@ -147,27 +179,7 @@ export function CalendarNotesTab({
         )}
       </div>
 
-      <form
-        action={formAction}
-        className="bg-surface border-line flex h-fit flex-col gap-4 rounded-2xl border p-5"
-      >
-        <h2 className="text-text text-[1.0625rem] font-semibold">Add note</h2>
-
-        {/* The page's own selection, re-proved against this trader's accounts server-side. */}
-        <input type="hidden" name="accountId" value={accountId} />
-        <NoteFields trades={trades} defaultDate={defaultDate} />
-
-        {state.error ? (
-          <p role="alert" className="text-error text-[0.8125rem]">
-            {state.error}
-          </p>
-        ) : null}
-
-        <Button type="submit" variant="primary" disabled={pending}>
-          {pending ? "Saving…" : "Save note"}
-        </Button>
-      </form>
-    </div>
+    </CalendarLayout>
   );
 }
 

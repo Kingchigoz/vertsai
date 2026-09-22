@@ -66,6 +66,7 @@ export async function addEventAction(
   if (!user) return { error: "Sign in to add an event." };
 
   const accounts = await listAccounts(user.uid);
+  const eventTradeIds = parseTradeIds(form.getAll("tradeIds"));
 
   const result = validateEvent(
     {
@@ -77,6 +78,8 @@ export async function addEventAction(
       importance: form.get("importance"),
       markets: form.get("markets"),
       notes: form.get("notes"),
+      description: form.get("description"),
+      link: form.get("link"),
     },
     accounts.map((account) => account.id),
   );
@@ -84,7 +87,7 @@ export async function addEventAction(
   if (!result.ok) return { error: firstError(result.errors) };
 
   try {
-    await createEvent(user.uid, result.draft);
+    await createEvent(user.uid, { ...result.draft, tradeIds: eventTradeIds });
   } catch (error) {
     if (error instanceof MalformedCalendarEntryError) return { error: error.message };
     console.error("[calendar] event create failed", error);
@@ -114,6 +117,16 @@ export async function addNoteAction(
    * only about the fields this layer can actually judge.
    */
   const tradeIds = parseTradeIds(form.getAll("tradeIds"));
+
+  /*
+   * An event id arrives when the note was written from that event's panel. Like the trade
+   * ids, it is shaped here and proved in the repository — the only layer that can read the
+   * event and check it sits on this note's account. This layer is asked only about the
+   * fields it can actually judge.
+   */
+  const submittedEvent = form.get("eventId");
+  const eventId = isCalendarEntryId(submittedEvent) ? submittedEvent : null;
+
   const result = validateNote(
     { date: form.get("date"), body: form.get("body"), accountId: form.get("accountId") },
     accounts.map((account) => account.id),
@@ -122,7 +135,7 @@ export async function addNoteAction(
   if (!result.ok) return { error: firstError(result.errors) };
 
   try {
-    await createNote(user.uid, { ...result.draft, tradeIds });
+    await createNote(user.uid, { ...result.draft, tradeIds, eventId });
   } catch (error) {
     if (error instanceof MalformedCalendarEntryError) return { error: error.message };
     console.error("[calendar] note create failed", error);
@@ -175,12 +188,17 @@ export async function editEventAction(
     importance: form.get("importance"),
     markets: form.get("markets"),
     notes: form.get("notes"),
+    description: form.get("description"),
+    link: form.get("link"),
   });
 
   if (!result.ok) return { error: firstError(result.errors) };
 
   try {
-    const changed = await updateEvent(user.uid, id, result.draft);
+    const changed = await updateEvent(user.uid, id, {
+      ...result.draft,
+      tradeIds: parseTradeIds(form.getAll("tradeIds")),
+    });
     if (!changed) return { error: "That event no longer exists." };
   } catch (error) {
     if (error instanceof MalformedCalendarEntryError) return { error: error.message };

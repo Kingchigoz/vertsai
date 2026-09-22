@@ -1,0 +1,167 @@
+import Link from "next/link";
+
+import { cn } from "@/lib/cn";
+
+/**
+ * The shape every Calendar tab is laid out in.
+ *
+ * ─── One grid, four placements ─────────────────────────────────────────────────────
+ *
+ * Calendar View, Events and Notes are the same composition with different contents: tabs,
+ * a control row, a dominant main area, and a narrow rail of context beside it. That was
+ * previously rebuilt per tab, which is how they drifted apart — so it lives here once, and
+ * a tab supplies only what goes in each slot.
+ *
+ * ─── When the two columns share rows ───────────────────────────────────────────────
+ *
+ * Calendar View passes `weekRows`, and the grid then gets a track per week: tabs, control
+ * row, weekday header, one per week, legend. The calendar card and the rail both become
+ * subgrids of those tracks, so week three of the month and the summary of week three sit on
+ * the same track and line up because they are the same row — not because their heights were
+ * matched. A track is as tall as the taller of its two sides, so neither column can drift.
+ *
+ * Row gaps are zero in that mode, because a bordered calendar cannot have gaps between its
+ * own rows; the spacing that used to come from the gap now sits inside the cells above.
+ *
+ * Events and Notes pass no week count and keep the plain three-row shape.
+ *
+ * ─── Where the rail starts ─────────────────────────────────────────────────────────
+ *
+ * At the very top of this block, beside the tabs — not below them. The month's figures are
+ * the page's other half rather than a footnote to its calendar, and starting them level
+ * with the first thing in the main column is what lets the whole screen be read at once
+ * instead of scrolled through.
+ *
+ * That is placement, not a nudge: three explicit rows, the tabs and the control row each
+ * occupying one of them in the main column alone, and the rail spanning all three in the
+ * second column with no padding of its own. Everything in the main column is pushed down
+ * by its own row's top padding; the rail has none, so it begins where the grid does. No
+ * margin, no translate, nothing positioned out of flow.
+ *
+ * ─── And why there is no hairline between the columns ──────────────────────────────
+ *
+ * There was one, and it was wrong: the design separates the calendar from its context with
+ * empty space, not with a rule. A column gap does that, so the gap is the only separator and
+ * the tabs' underline simply ends where the main column ends.
+ *
+ * Below xl there is no second column: the grid collapses and everything stacks in source
+ * order — tabs, controls, content, then the rail underneath, which is also the order a
+ * screen reader has always read them in.
+ */
+
+export interface CalendarTabLink {
+  id: string;
+  label: string;
+  href: string;
+}
+
+export function CalendarLayout({
+  tabs,
+  activeTab,
+  toolbar,
+  rail,
+  railWidth = "compact",
+  weekRows,
+  children,
+}: {
+  tabs: readonly CalendarTabLink[];
+  activeTab: string;
+  toolbar: React.ReactNode;
+  /** The contextual column. Omitted entirely by a tab that has no context to show. */
+  rail?: React.ReactNode;
+  /**
+   * How many week rows the calendar is showing, when it is showing one.
+   *
+   * A count, not a measurement: it decides how many tracks the shared grid has, and the
+   * tracks size themselves. Absent for the tabs that have no calendar.
+   */
+  weekRows?: number;
+  /**
+   * How much room the rail takes. "compact" is the standing width — a margin note beside
+   * the main area. "wide" is for an inspector: a panel the trader is reading *as* the
+   * content, which borrows width from the main column for as long as it is open.
+   */
+  railWidth?: "compact" | "wide";
+  children: React.ReactNode;
+}) {
+  const columns = !rail
+    ? "xl:grid-cols-[minmax(0,1fr)]"
+    : railWidth === "wide"
+      ? "xl:grid-cols-[minmax(0,1fr)_26rem]"
+      : "xl:grid-cols-[minmax(0,1fr)_19rem]";
+
+  /* tabs · control row · weekday header · one per week · legend. */
+  const aligned = weekRows !== undefined && weekRows > 0;
+
+  return (
+    <div
+      className={cn(
+        "xl:grid xl:items-start xl:gap-x-5",
+        columns,
+        aligned
+          ? "xl:gap-y-0 xl:[grid-template-rows:var(--calendar-tracks)]"
+          : "xl:grid-rows-[auto_auto_1fr]",
+      )}
+      style={
+        aligned
+          ? ({
+              "--calendar-tracks": `auto auto auto repeat(${weekRows}, auto) auto`,
+            } as React.CSSProperties)
+          : undefined
+      }
+    >
+      <nav
+        aria-label="Calendar sections"
+        className="border-line flex items-center gap-1 border-b xl:col-start-1 xl:row-start-1"
+      >
+        {tabs.map((item) => {
+          const active = item.id === activeTab;
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "ease-out-soft -mb-px border-b-2 px-3 py-2.5 text-[0.9375rem] transition-colors duration-150",
+                active ? "border-accent text-text" : "text-muted hover:text-text border-transparent",
+              )}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className={cn("pt-4 xl:col-start-1 xl:row-start-2", aligned && "xl:pb-4")}>
+        {toolbar}
+      </div>
+
+      {/*
+       * In aligned mode this wrapper steps out of the box tree so the calendar card becomes
+       * a direct item of the shared grid — the spacing it used to provide moved up to the
+       * control row above.
+       */}
+      <div
+        className={cn(
+          "min-w-0 pt-4 xl:col-start-1",
+          aligned ? "xl:contents" : "xl:row-start-3",
+        )}
+      >
+        {children}
+      </div>
+
+      {rail ? (
+        <aside
+          className={cn(
+            "mt-6 flex flex-col gap-3 xl:col-start-2 xl:row-start-1 xl:mt-0",
+            aligned
+              ? "xl:grid xl:grid-rows-subgrid xl:gap-y-0 xl:[grid-row:1/-1]"
+              : "xl:row-span-3",
+          )}
+        >
+          {rail}
+        </aside>
+      ) : null}
+    </div>
+  );
+}

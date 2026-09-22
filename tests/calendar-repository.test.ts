@@ -132,6 +132,9 @@ const validEvent = {
   importance: "medium" as const,
   markets: null,
   notes: null,
+  description: null,
+  link: null,
+  tradeIds: [] as string[],
 };
 
 /** The editable half of an event — what an edit may send, with no account in it. */
@@ -144,6 +147,9 @@ const eventEdit = (over: Data = {}) =>
     importance: validEvent.importance,
     markets: validEvent.markets,
     notes: validEvent.notes,
+    description: validEvent.description,
+    link: validEvent.link,
+    tradeIds: validEvent.tradeIds,
     ...over,
   }) as calendarEntries.EventEdit;
 
@@ -172,6 +178,7 @@ describe("Calendar persistence", () => {
       date: "2026-03-04",
       body: "Waited for confirmation.",
       accountId: "account-1",
+      eventId: null,
       tradeIds: [],
     });
     assert.equal(h.store.has("users/owner/calendarNotes/generated-id"), true);
@@ -181,6 +188,7 @@ describe("Calendar persistence", () => {
         date: "2026-03-04",
         body: "Not mine.",
         accountId: "account-9",
+        eventId: null,
         tradeIds: [],
       }),
       /Choose one of your accounts/u,
@@ -350,6 +358,7 @@ describe("linking a note to real trades", () => {
     date: "2026-03-04",
     body: "Hesitated on the first setup.",
     accountId: "account-1",
+    eventId: null,
     tradeIds: [],
     ...over,
   });
@@ -525,6 +534,7 @@ describe("Calendar entries belong to one account", () => {
       date: "2026-03-04",
       body: "Followed the plan.",
       accountId: "account-2",
+      eventId: null,
       tradeIds: [],
     });
     const stored = h.store.get("users/owner/calendarNotes/generated-id") as Data;
@@ -697,5 +707,239 @@ describe("Calendar entries belong to one account", () => {
 
     const after = h.store.get("users/owner/calendarEvents/old") as Data;
     assert.equal("accountId" in after, false, "still unassigned, still awaiting a migration");
+  });
+});
+
+/*
+ * ─── Events written before description and link existed ────────────────────────────
+ *
+ * They have neither field. They must read cleanly — the panel omits those sections — and
+ * nothing here writes a null into an old document to tidy it up.
+ */
+describe("an event stored before it could carry a description or a link", () => {
+  it("reads without either field", async () => {
+    const legacy = storedEvent();
+    delete legacy.description;
+    delete legacy.link;
+    const h = harness({ "users/owner/calendarEvents/old": legacy });
+
+    const event = await h.repo.getEvent("owner", "old");
+    assert.equal(event?.description, null);
+    assert.equal(event?.link, null);
+    assert.equal(event?.title, "Desk review");
+  });
+
+  /* A link that somehow reached storage unsafe never reaches an href. */
+  it("refuses to read back a stored link that is not http or https", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/bad": storedEvent({ link: "javascript:alert(1)" }),
+    });
+    await assert.rejects(h.repo.getEvent("owner", "bad"), /link/u);
+  });
+
+  it("stores both when they are given", async () => {
+    const h = harness();
+    await h.repo.createEvent("owner", {
+      ...validEvent,
+      description: "Context for this one.",
+      link: "https://example.test/notes",
+    });
+    const stored = h.store.get("users/owner/calendarEvents/generated-id") as Data;
+    assert.equal(stored.description, "Context for this one.");
+    assert.equal(stored.link, "https://example.test/notes");
+  });
+});
+
+/*
+ * ─── An event and the records that point at it ─────────────────────────────────────
+ *
+ * Two relationships, both stored as ids and both proved the same way: the referenced
+ * document must resolve under this uid, and it must sit on the same account. Two accounts
+ * belonging to one person are still two accounts, which is what most of these assert.
+ */
+describe("linking an event to notes and trades", () => {
+  const storedNote = (over: Data = {}): Data => ({
+    date: "2026-03-04",
+    body: "Kept.",
+    accountId: "account-1",
+    eventId: null,
+    tradeIds: [],
+    createdAt: "2026-03-01T10:00:00.000Z",
+    updatedAt: "2026-03-01T10:00:00.000Z",
+    ...over,
+  });
+
+  const seeded = () =>
+    harness({
+      "users/owner/calendarEvents/event-1": storedEvent({ accountId: "account-1" }),
+      "users/owner/calendarEvents/event-b": storedEvent({ accountId: "account-2" }),
+      "users/other/calendarEvents/event-9": storedEvent({ accountId: "account-1" }),
+    });
+
+  /* ── Note → Event ─────────────────────────────────────────────────────────── */
+
+  it("stores a note against an event of its own account", async () => {
+    const h = seeded();
+    await h.repo.createNote("owner", {
+      date: "2026-03-04",
+      body: "Stood aside for the release.",
+      accountId: "account-1",
+      eventId: "event-1",
+      tradeIds: [],
+    });
+
+    const stored = h.store.get("users/owner/calendarNotes/generated-id") as Data;
+    assert.equal(stored.eventId, "event-1");
+    assert.equal(stored.accountId, "account-1");
+  });
+
+  it("refuses a note pointing at an event of a different account", async () => {
+    const h = seeded();
+    await assert.rejects(
+      h.repo.createNote("owner", {
+        date: "2026-03-04",
+        body: "Wrong calendar.",
+        accountId: "account-1",
+        eventId: "event-b",
+        tradeIds: [],
+      }),
+      /Link only to an event on this account/u,
+    );
+    assert.equal(h.store.has("users/owner/calendarNotes/generated-id"), false);
+  });
+
+  it("refuses a note pointing at another trader's event, and at one that is not there", async () => {
+    const h = seeded();
+    for (const eventId of ["event-9", "event-missing", "../../other/event"]) {
+      await assert.rejects(
+        h.repo.createNote("owner", {
+          date: "2026-03-04",
+          body: "Not mine.",
+          accountId: "account-1",
+          eventId,
+          tradeIds: [],
+        }),
+        /Link only to an event on this account/u,
+      );
+    }
+  });
+
+  it("keeps a note on its event through an edit", async () => {
+    const h = harness({
+      "users/owner/calendarNotes/note-1": storedNote({ eventId: "event-1" }),
+    });
+
+    await h.repo.updateNote("owner", "note-1", {
+      date: "2026-03-05",
+      body: "Edited.",
+      tradeIds: [],
+    });
+
+    const after = h.store.get("users/owner/calendarNotes/note-1") as Data;
+    assert.equal(after.body, "Edited.");
+    assert.equal(after.eventId, "event-1", "an edit does not move a note between events");
+  });
+
+  it("reads a note written before notes could name an event", async () => {
+    const legacy = storedNote();
+    delete legacy.eventId;
+    const h = harness({ "users/owner/calendarNotes/old": legacy });
+
+    const note = await h.repo.getNote("owner", "old");
+    assert.equal(note?.eventId, null);
+    assert.equal(note?.body, "Kept.");
+  });
+
+  /* ── Event → Trade ────────────────────────────────────────────────────────── */
+
+  it("stores trade links on an event of the same account", async () => {
+    const h = seeded();
+    await h.repo.createEvent("owner", { ...validEvent, tradeIds: ["trade-1"] });
+    const stored = h.store.get("users/owner/calendarEvents/generated-id") as Data;
+    assert.deepEqual([...(stored.tradeIds as string[])], ["trade-1"]);
+  });
+
+  /* trade-2 is this trader's own, on account-2 — owned, and still not linkable here. */
+  it("refuses a trade belonging to a different account than the event", async () => {
+    const h = seeded();
+    await assert.rejects(
+      h.repo.createEvent("owner", { ...validEvent, tradeIds: ["trade-2"] }),
+      /Link only your own trades/u,
+    );
+
+    await assert.rejects(
+      h.repo.updateEvent("owner", "event-1", eventEdit({ tradeIds: ["trade-2"] })),
+      /Link only your own trades/u,
+    );
+  });
+
+  it("refuses a trade that does not resolve to one of this trader's", async () => {
+    const h = seeded();
+    await assert.rejects(
+      h.repo.createEvent("owner", { ...validEvent, tradeIds: ["trade-someone-else"] }),
+      /Link only your own trades/u,
+    );
+  });
+
+  it("changes and clears an event's trade links on edit", async () => {
+    const h = seeded();
+    await h.repo.updateEvent("owner", "event-1", eventEdit({ tradeIds: ["trade-1"] }));
+    assert.deepEqual(
+      [...((h.store.get("users/owner/calendarEvents/event-1") as Data).tradeIds as string[])],
+      ["trade-1"],
+    );
+
+    await h.repo.updateEvent("owner", "event-1", eventEdit({ tradeIds: [] }));
+    assert.deepEqual(
+      [...((h.store.get("users/owner/calendarEvents/event-1") as Data).tradeIds as string[])],
+      [],
+    );
+
+    /* Nothing was written to a trade to record any of this. */
+    assert.equal([...h.store.keys()].some((key) => key.includes("/trades/")), false);
+  });
+
+  it("caps how many trades one event may name", async () => {
+    const h = seeded();
+    const many = Array.from({ length: 21 }, (_, i) => `trade-${i}`);
+    await assert.rejects(
+      h.repo.createEvent("owner", { ...validEvent, tradeIds: many }),
+      /at most 20/u,
+    );
+  });
+
+  it("reads an event written before it could name trades", async () => {
+    const legacy = storedEvent({ accountId: "account-1" });
+    delete legacy.tradeIds;
+    const h = harness({ "users/owner/calendarEvents/old": legacy });
+
+    const event = await h.repo.getEvent("owner", "old");
+    assert.deepEqual([...(event?.tradeIds ?? [])], []);
+    assert.equal(event?.title, "Desk review");
+  });
+
+  /*
+   * A trade deleted after an event linked to it leaves an id behind. Reading the event
+   * must still succeed — the panel resolves what it can and reports the rest.
+   */
+  it("reads an event whose linked trade has since been deleted", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/event-1": storedEvent({
+        accountId: "account-1",
+        tradeIds: ["trade-since-deleted"],
+      }),
+    });
+
+    const event = await h.repo.getEvent("owner", "event-1");
+    assert.deepEqual([...(event?.tradeIds ?? [])], ["trade-since-deleted"]);
+  });
+
+  it("refuses a stored link list that is not a bounded array of safe ids", async () => {
+    for (const tradeIds of ["trade-1", [{}], [""], Array.from({ length: 21 }, () => "trade-1")]) {
+      const h = harness({
+        "users/owner/calendarEvents/event-1": storedEvent({ accountId: "account-1", tradeIds }),
+      });
+      await assert.rejects(h.repo.getEvent("owner", "event-1"), /tradeIds/u);
+    }
   });
 });

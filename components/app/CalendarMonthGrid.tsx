@@ -38,6 +38,19 @@ const DAY_LABEL = new Intl.DateTimeFormat("en-US", {
  * placeholder. An empty day is the most common day in any month and dressing it up as a
  * result would be a lie told thirty times a screen.
  *
+ * ─── Why each week is its own element ──────────────────────────────────────────────
+ *
+ * So that a week is a thing the page can lay out. The card is a subgrid of the Calendar's
+ * own grid from xl up, which is what lets each week here share a row track with its summary
+ * in the rail — the two columns line up because they sit on the same tracks, not because
+ * anyone matched their heights. That needs one box per week; a single seven-column grid of
+ * N×7 cells has rows you can see but cannot address.
+ *
+ * The two wrappers below go to `display: contents` at the same breakpoint, because subgrid
+ * needs an unbroken chain of grid parents. They are a horizontal scroller for narrow
+ * screens, and at xl the column is always wider than the grid's minimum, so there is
+ * nothing to scroll and nothing lost by removing their boxes.
+ *
  * ─── Why a marker is a dot and a word ──────────────────────────────────────────────
  *
  * Six or seven of these can land in one cell, and each one wrapped in its own filled pill
@@ -69,9 +82,14 @@ export function CalendarMonthGrid({
   hrefFor: (tradingDay: string) => string;
 }) {
   return (
-    <div className="border-line bg-surface/40 overflow-hidden rounded-2xl border">
-      <div className="overflow-x-auto">
-        <div className="min-w-[42rem]">
+    <div
+      className={cn(
+        "border-line bg-surface/40 overflow-hidden rounded-2xl border",
+        "xl:grid xl:grid-rows-subgrid xl:[grid-row:3/-1]",
+      )}
+    >
+      <div className="overflow-x-auto xl:contents">
+        <div className="min-w-[42rem] xl:contents">
           <div className="border-line text-muted grid grid-cols-7 border-b">
             {WEEKDAYS.map((weekday) => (
               <div key={weekday} className="px-3 py-2 text-center text-[0.8125rem] font-medium">
@@ -80,9 +98,16 @@ export function CalendarMonthGrid({
             ))}
           </div>
 
-          <div className="grid grid-cols-7">
-            {weeks.flat().map((cell) => {
-              const totals = days.get(cell.tradingDay);
+          {weeks.map((week) => (
+            <div key={week[0].tradingDay} className="grid grid-cols-7">
+              {week.map((cell) => {
+              /*
+               * Only this month's own days carry figures. The read spans the whole grid so
+               * the weekly breakdown can sum entire rows, which means a neighbouring
+               * month's cell now *has* an aggregate — and showing it here would put
+               * August's money in September's calendar.
+               */
+              const totals = cell.inMonth ? days.get(cell.tradingDay) : undefined;
               const dayEvents = events.get(cell.tradingDay) ?? [];
               const dayNotes = notes.get(cell.tradingDay) ?? [];
               const outcome = totals ? dayOutcome(totals.netPnlMinor) : null;
@@ -183,9 +208,10 @@ export function CalendarMonthGrid({
                     </span>
                   ) : null}
                 </Link>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+          ))}
         </div>
       </div>
 

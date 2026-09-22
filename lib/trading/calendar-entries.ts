@@ -103,6 +103,24 @@ export interface CalendarEvent {
   /** Free text the trader types, e.g. an index or a currency. Never parsed, only shown. */
   markets: string | null;
   notes: string | null;
+  /** What this event is. Longer prose than `notes`, shown as the event's description. */
+  description: string | null;
+  /**
+   * Trades the trader has associated with this event. Ids and nothing else.
+   *
+   * The same rule as a note's links, for the same reason: the trade owns its own figures,
+   * and a copy kept here would be a second version of a number that gets corrected when an
+   * import is re-run. Empty on every event written before the field existed.
+   */
+  tradeIds: string[];
+  /**
+   * Somewhere to read more: an http(s) address the trader saved.
+   *
+   * Null on anything written before the field existed, and never anything but http or
+   * https — see validateLink. A stored value is opened in a new tab with the opener
+   * severed, because it is a destination the product does not control.
+   */
+  link: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -120,6 +138,14 @@ export interface CalendarNote {
    * Null only for a legacy record, exactly as on CalendarEvent. New notes require one.
    */
   accountId: string | null;
+  /**
+   * The event this note was written about, if it was written about one.
+   *
+   * Null for a note about the day rather than about an event — which is most of them, and
+   * remains the normal case. A note may only point at an event of its own account; that is
+   * proved when it is written, never assumed from the fact that both ids exist.
+   */
+  eventId: string | null;
   /**
    * Real trade ids this note is about. A reference and nothing else.
    *
@@ -139,6 +165,8 @@ export interface CalendarNote {
 export const MAX_TITLE = 120;
 export const MAX_MARKETS = 80;
 export const MAX_BODY = 2000;
+/** Long enough for a real article URL, short enough not to be a payload. */
+export const MAX_LINK = 500;
 /** A note is a remark, not a report. More links than this is a different feature. */
 export const MAX_TRADE_LINKS = 20;
 
@@ -163,6 +191,10 @@ export interface EventEdit {
   importance: EventImportance;
   markets: string | null;
   notes: string | null;
+  description: string | null;
+  link: string | null;
+  /** Trades to associate. Proven to be this event's account's own before storing. */
+  tradeIds: string[];
 }
 
 export interface EventDraft extends EventEdit {
@@ -178,6 +210,13 @@ export interface NoteEdit {
 
 export interface NoteDraft extends NoteEdit {
   accountId: string;
+  /**
+   * The event this note is about, or null.
+   *
+   * Absent from NoteEdit on purpose, exactly like accountId: an edit changes what the note
+   * says, never what it is about. Moving a note between events is not an edit.
+   */
+  eventId: string | null;
 }
 
 export type DraftFailure = { field: string; message: string };
@@ -194,11 +233,47 @@ export interface EventInput {
   importance?: unknown;
   markets?: unknown;
   notes?: unknown;
+  description?: unknown;
+  link?: unknown;
+  tradeIds?: unknown;
 }
 
-/** Everything about an event except which account it belongs to. */
+/**
+ * A link the product is willing to store and later hand a browser.
+ *
+ * ─── Why a scheme allow-list and not a pattern ─────────────────────────────────────
+ *
+ * Because the dangerous values are not malformed — they are well-formed URLs of the wrong
+ * kind. `javascript:` and `data:` both parse; rendered into an href they execute in the
+ * trader's session. So this parses the value properly and then admits exactly two schemes,
+ * which is the only form of this check that cannot be talked around by a clever string.
+ *
+ * Returns the parsed form, so what is stored is what a browser would actually navigate to
+ * rather than the raw text somebody typed.
+ */
+export function parseLink(value: string): string | null {
+  if (value.length > MAX_LINK) return null;
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  const href = url.toString();
+  return href.length > MAX_LINK ? null : href;
+}
+
+/**
+ * Everything about an event except which account it belongs to.
+ *
+ * @param ownedTradeIds Trade ids the caller has already proven belong to this trader *and*
+ * to this event's account. Absent means the caller cannot prove it, so every link is
+ * refused — the same fail-closed contract a note's links are held to.
+ */
 export function validateEventEdit(
   input: EventInput,
+  ownedTradeIds: readonly string[] = [],
 ): { ok: true; draft: EventEdit } | { ok: false; errors: DraftFailure[] } {
   const errors: DraftFailure[] = [];
 
@@ -238,6 +313,29 @@ export function validateEventEdit(
     errors.push({ field: "notes", message: `Keep event notes under ${MAX_BODY} characters.` });
   }
 
+  const descriptionText = text(input.description);
+  if (descriptionText.length > MAX_BODY) {
+    errors.push({
+      field: "description",
+      message: `Keep the description under ${MAX_BODY} characters.`,
+    });
+  }
+
+  /* Absent is fine; present and unusable is not, and is said rather than silently dropped. */
+  const linkText = text(input.link);
+  const link = linkText ? parseLink(linkText) : null;
+  if (linkText && link === null) {
+    errors.push({ field: "link", message: "Use a full http or https web address." });
+  }
+
+  const tradeIds = parseTradeIds(input.tradeIds);
+  if (tradeIds.length > MAX_TRADE_LINKS) {
+    errors.push({ field: "tradeIds", message: `Link at most ${MAX_TRADE_LINKS} trades.` });
+  }
+  if (tradeIds.some((id) => !ownedTradeIds.includes(id))) {
+    errors.push({ field: "tradeIds", message: "Link only your own trades." });
+  }
+
   if (errors.length > 0) return { ok: false, errors };
 
   return {
@@ -250,6 +348,9 @@ export function validateEventEdit(
       importance: importance as EventImportance,
       markets: marketsText || null,
       notes: notesText || null,
+      description: descriptionText || null,
+      link,
+      tradeIds,
     },
   };
 }
@@ -266,8 +367,9 @@ export function validateEvent(
   input: EventInput & { accountId?: unknown },
   /** Ids the trader actually owns. */
   ownedAccountIds: readonly string[],
+  ownedTradeIds: readonly string[] = [],
 ): { ok: true; draft: EventDraft } | { ok: false; errors: DraftFailure[] } {
-  const edit = validateEventEdit(input);
+  const edit = validateEventEdit(input, ownedTradeIds);
   const errors: DraftFailure[] = edit.ok ? [] : [...edit.errors];
 
   const accountId = text(input.accountId);
@@ -339,10 +441,16 @@ export function validateNoteEdit(
  * honestly be shown.
  */
 export function validateNote(
-  input: NoteInput & { accountId?: unknown },
+  input: NoteInput & { accountId?: unknown; eventId?: unknown },
   /** Ids the trader actually owns. A note may only point at one of these. */
   ownedAccountIds: readonly string[],
   ownedTradeIds: readonly string[] = [],
+  /**
+   * Event ids the caller has already proven belong to this trader *and* to this note's
+   * account. Absent means no event link may be stored, for the same reason an unproven
+   * trade link may not be.
+   */
+  ownedEventIds: readonly string[] = [],
 ): { ok: true; draft: NoteDraft } | { ok: false; errors: DraftFailure[] } {
   const edit = validateNoteEdit(input, ownedTradeIds);
   const errors: DraftFailure[] = edit.ok ? [] : [...edit.errors];
@@ -354,8 +462,14 @@ export function validateNote(
     errors.push({ field: "accountId", message: "Choose one of your accounts." });
   }
 
+  const rawEvent = text(input.eventId);
+  const eventId = rawEvent ? rawEvent : null;
+  if (eventId !== null && !ownedEventIds.includes(eventId)) {
+    errors.push({ field: "eventId", message: "Link only to an event on this account." });
+  }
+
   if (!edit.ok || errors.length > 0) return { ok: false, errors };
-  return { ok: true, draft: { ...edit.draft, accountId } };
+  return { ok: true, draft: { ...edit.draft, accountId, eventId } };
 }
 
 /** Accepts a repeated form field, a single value, or an already-parsed array. */

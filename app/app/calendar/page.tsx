@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { CalendarRange } from "lucide-react";
 
+import { cn } from "@/lib/cn";
+
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { readAccountTradedSpan, readMonthTrades } from "@/lib/firestore/calendar-month";
@@ -15,13 +17,16 @@ import {
   monthOf,
   monthTotals,
   shiftMonth,
+  weekSummaries,
 } from "@/lib/trading/calendar";
 import { byDate, compareEvents } from "@/lib/trading/calendar-entries";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 import { CalendarMonthGrid } from "@/components/app/CalendarMonthGrid";
-import { CalendarDayPanel, CalendarMonthSummary } from "@/components/app/CalendarDayPanel";
-import { CalendarChrome } from "@/components/app/CalendarChrome";
+import { CalendarMonthStats } from "@/components/app/CalendarMonthStats";
+import { CalendarHeader } from "@/components/app/CalendarChrome";
+import { CalendarLayout } from "@/components/app/CalendarLayout";
+import { CalendarToolbar, CalendarViewSwitch } from "@/components/app/CalendarToolbar";
 import { CalendarEventsTab } from "@/components/app/CalendarEventsTab";
 import { CalendarNotesTab } from "@/components/app/CalendarNotesTab";
 
@@ -29,6 +34,17 @@ export const metadata = { title: "Calendar" };
 
 const TABS = ["calendar", "events", "notes"] as const;
 type Tab = (typeof TABS)[number];
+
+const TAB_LABELS = [
+  { id: "calendar", label: "Calendar View" },
+  { id: "events", label: "Events" },
+  { id: "notes", label: "Notes" },
+] as const;
+
+const MONTH_LABELS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
 
 function one(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
@@ -113,6 +129,21 @@ export default async function CalendarPage({
   const bounds = monthBounds(month);
   if (!bounds) redirect("/app/calendar");
 
+  /*
+   * The grid, and the span it actually covers.
+   *
+   * Its first and last rows reach into the neighbouring months, and the weekly breakdown
+   * sums those rows — so trades are read across the whole grid rather than the month
+   * alone, or the first and last week would each come up short. The month's own totals are
+   * unaffected: monthTotals takes them by month bounds from the same map, and the grid
+   * still shows figures only for days inside the month.
+   */
+  const grid = monthGrid(month);
+  const span = {
+    from: grid[0]?.[0]?.tradingDay ?? bounds.from,
+    to: grid.at(-1)?.at(-1)?.tradingDay ?? bounds.to,
+  };
+
   const requestedDay = one(params.day);
   const selected =
     isTradingDay(requestedDay) && monthOf(requestedDay) === month
@@ -134,14 +165,13 @@ export default async function CalendarPage({
    */
   const [monthTrades, eventPage, notePage, tradedSpanRead] = await Promise.all([
     tab !== "events"
-      ? readMonthTrades(user.uid, account.id, bounds.from, bounds.to)
+      ? readMonthTrades(user.uid, account.id, span.from, span.to)
       : Promise.resolve({ status: "complete" as const, trades: [] }),
     tab !== "notes"
       ? listEvents(user.uid, account.id, bounds.from, bounds.to)
       : Promise.resolve({ entries: [], truncated: false }),
-    tab !== "events"
-      ? listNotes(user.uid, account.id, bounds.from, bounds.to)
-      : Promise.resolve({ entries: [], truncated: false }),
+    /* All three tabs need notes now: Events reads the ones written against an event. */
+    listNotes(user.uid, account.id, bounds.from, bounds.to),
     /*
      * The account's own trading life, two index probes. Needed to tell an empty day the
      * trader traded through from one before they started or after they stopped. Only the
@@ -181,12 +211,15 @@ export default async function CalendarPage({
    * nothing more. This is display data — the server proves ownership again before any id
    * reaches storage, so this list is a convenience, never the authority.
    */
-  const linkableTrades = monthTradeRecords.map((trade) => ({
-    id: trade.id,
-    tradingDay: trade.tradingDay,
-    symbol: trade.symbol,
-    accountId: trade.accountId,
-  }));
+  const linkableTrades = monthTradeRecords
+    /* The read spans the grid; the picker offers this month, as its label promises. */
+    .filter((trade) => monthOf(trade.tradingDay) === month)
+    .map((trade) => ({
+      id: trade.id,
+      tradingDay: trade.tradingDay,
+      symbol: trade.symbol,
+      accountId: trade.accountId,
+    }));
   const linkableIds = new Set(linkableTrades.map((trade) => trade.id));
   const linkedIdsOutsideMonth = [
     ...new Set(notes.flatMap((note) => note.tradeIds).filter((id) => !linkableIds.has(id))),
@@ -194,6 +227,56 @@ export default async function CalendarPage({
   const resolvedLinkedTrades =
     tab === "notes" && linkedIdsOutsideMonth.length > 0
       ? (await resolveTradeReferences(user.uid, linkedIdsOutsideMonth, account.id)).map((trade) => ({
+          id: trade.id,
+          tradingDay: trade.tradingDay,
+          symbol: trade.symbol,
+          accountId: trade.accountId,
+        }))
+      : [];
+
+  /*
+   * Which event the inspector is open on, if any.
+   *
+   * In the URL like every other piece of this page's state, which buys three things: the
+   * panel survives a reload and can be linked to, the page itself knows it is open and can
+   * give it room, and — the part that matters most — the id is resolved against the
+   * account-scoped list rather than fetched on its own. An id belonging to another account
+   * simply does not resolve here, so there is no route through this panel to another
+   * account's event, and nothing to weaken by getting a lookup wrong.
+   */
+  const selectedEvent =
+    tab === "events"
+      ? (events.find((entry) => entry.id === one(params.event)) ?? null)
+      : null;
+
+  /*
+   * What the inspector shows about the selected event, both sides of it resolved here.
+   *
+   * ─── The month is the boundary, and that is the product rule ─────────────────────
+   *
+   * The notes are filtered out of this account's own displayed month rather than fetched
+   * by event id. That is deliberate, not a shortcut: the Calendar's window is a month, and
+   * the panel is a view onto the month being read — selected account, displayed month,
+   * selected event. Viewing September shows September's notes about this event and no
+   * others, which is why a note written from this panel takes the event's own date.
+   *
+   * So this must not become a [accountId, eventId] query. Doing so would pull every month
+   * into a panel the trader opened from one, and would add a composite index to carry data
+   * nobody asked to see. If that ever changes it is a product decision, not a refactor.
+   *
+   * The trades are resolved by id through the Trades repository, which reads them under
+   * this uid and enforces the account itself; ids that no longer resolve simply do not come
+   * back, and the panel reports the shortfall rather than showing a remembered ghost.
+   */
+  const selectedEventNotes = selectedEvent
+    ? notes.filter((note) => note.eventId === selectedEvent.id)
+    : [];
+
+  const selectedEventTrades =
+    selectedEvent && selectedEvent.tradeIds.length > 0
+      ? (
+          await resolveTradeReferences(user.uid, selectedEvent.tradeIds, account.id)
+        ).map((trade) => ({
           id: trade.id,
           tradingDay: trade.tradingDay,
           symbol: trade.symbol,
@@ -210,14 +293,6 @@ export default async function CalendarPage({
     timeZone: "UTC",
   }).format(new Date(`${bounds.from}T00:00:00Z`));
 
-  const dayLabel = new Intl.DateTimeFormat("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${selected}T00:00:00Z`));
-
   /*
    * The month-picker's own state is a year in the URL. Keeping it there rather than in a
    * client component means the panel survives the navigations it makes — stepping a year
@@ -226,56 +301,79 @@ export default async function CalendarPage({
    */
   const picker = isMonthKey(`${one(params.picker)}-01`) ? one(params.picker) : "";
 
-  const shortDayLabel = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  }).format(new Date(`${selected}T00:00:00Z`));
-
-  /*
-   * The neighbouring days, as civil arithmetic through Date.UTC — never by adding hours,
-   * which is wrong on the two nights a year a day is not 24 hours long. Null at the edges
-   * of the month: this panel belongs to the month on screen, and stepping past it is what
-   * the month arrows are for.
-   */
-  const step = (days: number): string | null => {
-    const at = new Date(`${selected}T00:00:00Z`);
-    at.setUTCDate(at.getUTCDate() + days);
-    const next = at.toISOString().slice(0, 10);
-    return monthOf(next) === month ? next : null;
-  };
-
-  const previousDay = step(-1);
-  const nextDay = step(1);
-
   const href = (
-    next: Partial<{ tab: string; month: string; day: string; account: string; picker: string }>,
+    next: Partial<{
+      tab: string;
+      month: string;
+      day: string;
+      account: string;
+      picker: string;
+      event: string;
+    }>,
   ) => {
     const query = new URLSearchParams();
-    const merged = { tab, month, day: selected, account: account.id, picker: "", ...next };
+    const merged = {
+      tab,
+      month,
+      day: selected,
+      account: account.id,
+      picker: "",
+      event: selectedEvent?.id ?? "",
+      ...next,
+    };
     if (merged.tab !== "calendar") query.set("tab", merged.tab);
     if (merged.account) query.set("account", merged.account);
     if (merged.month) query.set("month", merged.month);
     if (merged.day) query.set("day", merged.day);
     if (merged.picker) query.set("picker", merged.picker);
+    if (merged.event) query.set("event", merged.event);
     const search = query.toString();
     return search ? `/app/calendar?${search}` : "/app/calendar";
   };
 
+  /*
+   * Every URL this page emits, built here and handed down as data.
+   *
+   * The Events and Notes tabs are client components — they hold filter and edit state — so
+   * the chrome they render cannot be given an href() function to call. The page owns the
+   * query-string shape either way; this just hands over the finished links instead of the
+   * means to build them.
+   */
+  const tabs = TAB_LABELS.map((item) => ({
+    id: item.id,
+    label: item.label,
+    href: href({ tab: item.id }),
+  }));
+
+  const pickerYearShown = picker === "" ? Number(month.slice(0, 4)) : Number(picker);
+
+  const toolbarLinks = {
+    todayHref: href({ month: monthOf(today) as string, day: today }),
+    previousHref: href({ month: shiftMonth(month, -1), day: "" }),
+    nextHref: href({ month: shiftMonth(month, 1), day: "" }),
+    picker: {
+      month,
+      monthLabel,
+      openYear: picker === "" ? null : pickerYearShown,
+      previousYearHref: href({ picker: String(pickerYearShown - 1) }),
+      nextYearHref: href({ picker: String(pickerYearShown + 1) }),
+      months: MONTH_LABELS.map((label, index) => {
+        const key = `${pickerYearShown}-${String(index + 1).padStart(2, "0")}`;
+        /* Choosing a month clears the day, so the new month picks its own. */
+        return { key, label, href: href({ month: key, day: "", picker: "" }) };
+      }),
+    },
+  };
+
   return (
-    <div className="flex flex-col gap-5 py-6">
-      <CalendarChrome
-        tab={tab}
-        accounts={accounts}
-        account={account}
-        monthLabel={monthLabel}
-        month={month}
-        pickerYear={picker}
-        href={href}
-        todayHref={href({ month: monthOf(today) as string, day: today })}
-        previousHref={href({ month: shiftMonth(month, -1), day: "" })}
-        nextHref={href({ month: shiftMonth(month, 1), day: "" })}
-      />
+    /*
+     * The inspector is a full-height panel fixed to the right of the viewport, so the page
+     * reserves the width rather than the panel overlapping it. Reserving it here, above the
+     * header, is what keeps the account selector and the tabs clear of it — the whole
+     * content area narrows, exactly as the approved design shows.
+     */
+    <div className={cn("flex flex-col gap-5 py-6", selectedEvent && "xl:pr-[27rem]")}>
+      <CalendarHeader tab={tab} accounts={accounts} account={account} href={href} />
 
       {!tradeDataAvailable || !tradedSpanAvailable || eventPage.truncated || notePage.truncated ? (
         <div
@@ -304,14 +402,27 @@ export default async function CalendarPage({
       ) : null}
 
       {tab === "calendar" ? (
-        /*
-         * The calendar is the page; the day rail is the margin note beside it. The ratio is
-         * fixed rather than fractional so the rail stays the width of the figures it holds
-         * while the month takes every pixel the viewport can spare.
-         */
-        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
-          <div className="min-w-0">
-            <CalendarMonthGrid
+        <CalendarLayout
+          tabs={tabs}
+          activeTab="calendar"
+          /* One shared row per week, so the rail's summaries line up with the grid. */
+          weekRows={grid.length}
+          toolbar={
+            <CalendarToolbar links={toolbarLinks}>
+              <CalendarViewSwitch />
+            </CalendarToolbar>
+          }
+          rail={
+            <CalendarMonthStats
+              monthLabel={monthLabel}
+              totals={totals}
+              weeks={weekSummaries(month, days)}
+              currency={account.currency}
+              available={tradeDataAvailable}
+            />
+          }
+        >
+          <CalendarMonthGrid
               weeks={monthGrid(month)}
               days={days}
               events={eventsByDate}
@@ -320,45 +431,9 @@ export default async function CalendarPage({
               today={today}
               tradedSpan={tradeDataAvailable && tradedSpanAvailable ? tradedSpan : null}
               currency={account.currency}
-              hrefFor={(day) => href({ month: monthOf(day) ?? month, day })}
-            />
-          </div>
-
-          <div className="flex flex-col gap-4">
-            {tradeDataAvailable && days.size === 0 ? (
-              <CalendarMonthSummary
-                monthLabel={monthLabel}
-                month={totals}
-                currency={account.currency}
-                hasAnyTrades={false}
-              />
-            ) : null}
-
-            <CalendarDayPanel
-              label={dayLabel}
-              shortLabel={shortDayLabel}
-              monthLabel={monthLabel}
-              totals={days.get(selected)}
-              month={totals}
-              events={eventsByDate.get(selected) ?? []}
-              notes={notesByDate.get(selected) ?? []}
-              currency={account.currency}
-              accountName={account.name}
-              tradeDataAvailable={tradeDataAvailable}
-              links={{
-                previousDay: previousDay ? href({ day: previousDay }) : null,
-                nextDay: nextDay ? href({ day: nextDay }) : null,
-                /*
-                 * A real destination today: this account's trades on this trading day, in
-                 * the Trades screen that already knows how to show them. When the Day view
-                 * exists this is the one line that changes.
-                 */
-                dayDetails: `/app/trades?account=${encodeURIComponent(account.id)}&from=${selected}&to=${selected}`,
-                allNotes: href({ tab: "notes" }),
-              }}
-            />
-          </div>
-        </div>
+            hrefFor={(day) => href({ month: monthOf(day) ?? month, day })}
+          />
+        </CalendarLayout>
       ) : null}
 
       {tab === "events" ? (
@@ -366,6 +441,17 @@ export default async function CalendarPage({
           events={[...events].sort(compareEvents)}
           accountId={account.id}
           defaultDate={selected}
+          monthLabel={monthLabel}
+          tabs={tabs}
+          toolbarLinks={toolbarLinks}
+          selectedEvent={selectedEvent}
+          selectedEventNotes={selectedEventNotes}
+          selectedEventTrades={selectedEventTrades}
+          linkableTrades={linkableTrades}
+          detailsHrefs={Object.fromEntries(
+            events.map((entry) => [entry.id, href({ event: entry.id })]),
+          )}
+          closeDetailsHref={href({ event: "" })}
         />
       ) : null}
 
@@ -376,6 +462,8 @@ export default async function CalendarPage({
           trades={linkableTrades}
           resolvedTrades={[...linkableTrades, ...resolvedLinkedTrades]}
           defaultDate={selected}
+          tabs={tabs}
+          toolbarLinks={toolbarLinks}
         />
       ) : null}
     </div>

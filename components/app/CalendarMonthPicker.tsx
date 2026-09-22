@@ -3,11 +3,6 @@ import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
-const MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-];
-
 /**
  * The month and year, as something a trader can actually move through.
  *
@@ -25,23 +20,36 @@ const MONTHS = [
  * times. Twelve months as a grid makes any month of a year one click; the year arrows
  * make any year a click each. Nothing here can reach a month that has no data — the
  * calendar is honest about empty months, so being able to land on one is not a problem.
+ *
+ * ─── Why the links arrive already built ────────────────────────────────────────────
+ *
+ * They used to be built here from an href() the page passed down. That works only while
+ * every ancestor is a server component, and the Events tab now renders this toolbar from
+ * inside a client component — a function prop cannot cross that boundary. So the page,
+ * which owns every URL this feature emits, computes these fifteen links and hands them
+ * over as data. Nothing about the behaviour changes; they are the same URLs, serialisable.
  */
-export function CalendarMonthPicker({
-  month,
-  monthLabel,
-  pickerYear,
-  href,
-}: {
+
+export interface MonthPickerLink {
+  /** "YYYY-MM", used as the key and to mark the current month. */
+  key: string;
+  label: string;
+  href: string;
+}
+
+export interface MonthPickerLinks {
   /** The month being displayed, "YYYY-MM". */
   month: string;
   monthLabel: string;
-  /** The year the panel is browsing. Empty when the panel is closed. */
-  pickerYear: string;
-  href: (next: { month?: string; picker?: string; day?: string }) => string;
-}) {
-  const open = pickerYear !== "";
-  const year = Number(open ? pickerYear : month.slice(0, 4));
-  const currentMonth = month.slice(0, 7);
+  /** The year the panel is browsing. Null when the panel is closed. */
+  openYear: number | null;
+  previousYearHref: string;
+  nextYearHref: string;
+  months: MonthPickerLink[];
+}
+
+export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
+  const open = links.openYear !== null;
 
   return (
     <details open={open} className="relative">
@@ -52,31 +60,35 @@ export function CalendarMonthPicker({
           "hover:bg-surface-raised ease-out-soft transition-colors duration-150",
           "focus-visible:outline-accent focus-visible:outline-2",
         )}
-        aria-label={`${monthLabel}. Choose a different month`}
+        aria-label={`${links.monthLabel}. Choose a different month`}
       >
-        {monthLabel}
+        {links.monthLabel}
         <ChevronDown className="text-muted size-4 shrink-0" aria-hidden="true" />
       </summary>
 
       {/*
        * Rendered after the summary so it sits under the control. Absolute, so opening it
-       * never reflows the toolbar or the calendar beneath it.
+       * never reflows the toolbar or the calendar beneath it — and anchored to its right
+       * edge on a narrow screen, because the control sits part-way across the toolbar and a
+       * panel that always opened rightward would hang off a phone-width viewport.
        */}
       <div className="border-line bg-surface absolute top-full right-0 z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border p-3 shadow-lg sm:right-auto sm:left-0">
         <div className="flex items-center justify-between">
           <Link
-            href={href({ picker: String(year - 1) })}
-            aria-label={`Show ${year - 1}`}
+            href={links.previousYearHref}
+            aria-label="Previous year"
             className="text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-8 items-center justify-center rounded-lg transition-colors duration-150"
           >
             <ChevronLeft className="size-4" aria-hidden="true" />
           </Link>
 
-          <p className="text-text text-[0.9375rem] font-medium tabular-nums">{year}</p>
+          <p className="text-text text-[0.9375rem] font-medium tabular-nums">
+            {links.openYear ?? links.month.slice(0, 4)}
+          </p>
 
           <Link
-            href={href({ picker: String(year + 1) })}
-            aria-label={`Show ${year + 1}`}
+            href={links.nextYearHref}
+            aria-label="Next year"
             className="text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-8 items-center justify-center rounded-lg transition-colors duration-150"
           >
             <ChevronRight className="size-4" aria-hidden="true" />
@@ -84,14 +96,12 @@ export function CalendarMonthPicker({
         </div>
 
         <div className="mt-2 grid grid-cols-3 gap-1">
-          {MONTHS.map((label, index) => {
-            const key = `${year}-${String(index + 1).padStart(2, "0")}`;
-            const active = key === currentMonth;
+          {links.months.map((entry) => {
+            const active = entry.key === links.month;
             return (
               <Link
-                key={key}
-                /* Choosing a month clears the day, so the new month picks its own. */
-                href={href({ month: key, day: "", picker: "" })}
+                key={entry.key}
+                href={entry.href}
                 aria-current={active ? "true" : undefined}
                 className={cn(
                   "ease-out-soft rounded-lg px-2 py-2 text-center text-[0.875rem] transition-colors duration-150",
@@ -100,7 +110,7 @@ export function CalendarMonthPicker({
                     : "text-muted hover:text-text hover:bg-surface-raised",
                 )}
               >
-                {label}
+                {entry.label}
               </Link>
             );
           })}

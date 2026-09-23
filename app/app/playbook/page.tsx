@@ -8,7 +8,6 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cookies } from "next/headers";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { listAccounts } from "@/lib/firestore/accounts";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 import { PlaybookFirstRun } from "@/components/app/PlaybookFirstRun";
@@ -62,7 +61,7 @@ export default async function PlaybookPage({
    * different things to say, and each would be a lie in the other's words.
    */
   if (setups.length === 0) {
-    return <PlaybookFirstRunScreen uid={user.uid} accountParam={one(params.account)} />;
+    return <PlaybookFirstRunScreen uid={user.uid} />;
   }
 
   const active = setups.filter((setup) => setup.status === "active");
@@ -173,56 +172,27 @@ export default async function PlaybookPage({
   );
 }
 
-function one(value: string | string[] | undefined): string {
-  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
-}
-
 /**
- * The first-run screen's own reads.
+ * The first-run screen's one read: the theme, which decides which of the two desks is on
+ * the page. By the same precedence the shell itself used — the cookie first, because it
+ * is what this response was already stamped with, then the stored choice for a browser
+ * that has never been told. Settings reads it the same way and for the same reason: a
+ * layout cannot hand props to the page inside it.
  *
- * The trader's accounts, through the same listAccounts every other section uses, so the
- * chooser in the header is the real one rather than a drawing of it; and the theme, by
- * the same precedence the shell itself used — the cookie first, because it is what this
- * response was already stamped with, then the account's stored choice for a browser that
- * has never been told. Settings reads it the same way and for the same reason: a layout
- * cannot hand props to the page inside it.
- *
- * The chosen account rides in the URL as it does elsewhere, and an id this trader does
- * not own simply does not resolve — it falls back to their first account rather than
- * being trusted, so no account id from outside this trader's own list is ever honoured.
- *
- * One thing the chooser does not yet do, and which should be known: a Setup is stored at
- * users/{uid}/setups and carries no accountId, so a playbook in this product is the
- * trader's rather than the account's. The control selects the account the rest of the
- * product is in; it does not select a different playbook. Changing that is a change to
- * the stored shape of a Setup and a migration of every existing one, which is not a
- * decision to take while building a first-run screen.
+ * Nothing about accounts, and deliberately. A playbook is the trader's, not an account's
+ * — a Setup lives at users/{uid}/setups with no accountId, and one setup is used across
+ * every account the trader holds — so there is no account for this screen to choose
+ * between and none it needs to exist. A trader who has not added an account yet reaches
+ * this screen and the create flow behind it exactly as one with five does.
  */
-async function PlaybookFirstRunScreen({
-  uid,
-  accountParam,
-}: {
-  uid: string;
-  accountParam: string;
-}) {
-  const accounts = await listAccounts(uid);
-  const account = accounts.find((candidate) => candidate.id === accountParam) ?? accounts[0];
-
+async function PlaybookFirstRunScreen({ uid }: { uid: string }) {
   const cookieTheme = (await cookies()).get(THEME_COOKIE)?.value;
   const theme = resolveTheme(
     cookieTheme,
     readTheme(cookieTheme) ? null : await getThemePreference(uid),
   );
 
-  return (
-    <PlaybookFirstRun
-      theme={theme}
-      accounts={accounts}
-      account={account}
-      accountHref={(next) => `/app/playbook?account=${encodeURIComponent(next.account)}`}
-      createHref="/app/playbook/new"
-    />
-  );
+  return <PlaybookFirstRun theme={theme} createHref="/app/playbook/new" />;
 }
 
 function SetupRow({

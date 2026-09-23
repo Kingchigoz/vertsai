@@ -313,3 +313,40 @@ describe("deleting a setup that trades depend on", () => {
     assert.match(playbookActions, /could not check which trades use this setup\. Nothing was deleted/);
   });
 });
+
+/* ─────────────────────────────────────────────── a playbook is the trader's ───── */
+
+/*
+ * A playbook belongs to the trader, not to an account: a setup lives at
+ * users/{uid}/setups with no accountId, and one setup is used across every account the
+ * trader holds. That is a decision, not an omission, and these pin its two visible
+ * consequences — the Playbook page offers no account to choose between, and it needs no
+ * account to exist, so a trader with none can still open it and start writing.
+ */
+describe("the playbook is trader-wide", () => {
+  const playbookPage = read("app/app/playbook/page.tsx");
+  const firstRun = read("components/app/PlaybookFirstRun.tsx");
+  const newSetupPage = read("app/app/playbook/new/page.tsx");
+
+  it("shows no account chooser on the Playbook page", () => {
+    for (const source of [playbookPage, firstRun]) {
+      assert.doesNotMatch(source, /CalendarAccountSelect|AccountSelect/);
+    }
+  });
+
+  it("reads no accounts and honours no account query to render it", () => {
+    assert.doesNotMatch(playbookPage, /listAccounts|params\.account|\?account=/);
+    assert.doesNotMatch(firstRun, /TradingAccount|accountHref|accounts=/);
+  });
+
+  it("stores and lists setups under the trader, with no account on them", () => {
+    assert.match(playbookPage, /listSetups\(user\.uid\)/);
+    assert.doesNotMatch(playbook, /accountId/);
+  });
+
+  it("lets a trader with no accounts reach the first run and the create flow", () => {
+    assert.match(playbookPage, /if \(setups\.length === 0\)/);
+    assert.match(firstRun, /createHref/);
+    assert.doesNotMatch(newSetupPage, /listAccounts|accounts\.length|account/i);
+  });
+});

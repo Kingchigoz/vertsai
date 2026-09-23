@@ -3,8 +3,6 @@ import { BarChart3, FileText, Plus, Target } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
 import type { Theme } from "@/lib/theme";
-import type { TradingAccount } from "@/lib/trading/accounts";
-import { CalendarAccountSelect } from "@/components/app/CalendarAccountSelect";
 import playbookDesk from "@/public/brand/playbook-desk.png";
 import playbookDeskLight from "@/public/brand/playbook-desk-light.png";
 
@@ -64,21 +62,18 @@ const BENEFITS = [
  * ─── Why the whole screen is this component ────────────────────────────────────────
  *
  * Because the reference gives the plate the top of the page, the full width of it, and
- * the room behind the heading, the subtitle and the account chooser. That is the reason
+ * the room behind the heading and the subtitle. That is the reason
  * it has no seam to solve: there is no band of page above the picture to join it to, and
  * the header is simply lit by the same room it is standing in. Leaving the header outside
  * this component would put a strip of page ground above the plate and reintroduce exactly
  * the edge this composition does not have.
  *
- * Nothing is baked in. The heading, the subtitle, the chooser, every word underneath and
- * the button are all real markup over the picture — which is also why they can be read in
+ * Nothing is baked in. The heading, the subtitle, every word underneath and the button
+ * are all real markup over the picture — which is also why they can be read in
  * both themes without the artwork being touched.
  */
 export function PlaybookFirstRun({
   theme,
-  accounts,
-  account,
-  accountHref,
   createHref,
 }: {
   /*
@@ -89,10 +84,6 @@ export function PlaybookFirstRun({
    * block, one button, one layout, in both themes.
    */
   theme: Theme;
-  accounts: readonly TradingAccount[];
-  /** Absent only for a trader with no accounts at all, who gets no chooser. */
-  account: TradingAccount | undefined;
-  accountHref: (next: { account: string }) => string;
   /**
    * Where the one action goes. Passed in rather than written here because it is the
    * product's existing route, not this screen's invention — the same /app/playbook/new
@@ -124,26 +115,27 @@ export function PlaybookFirstRun({
       }
     >
       {/*
-       * The real header, standing in the room rather than above it. Same shape as every
-       * other section's, and the chooser is the product's own control.
+       * The real header, standing in the room rather than above it: the heading and the
+       * line under it, and nothing on the right.
+       *
+       * ─── Why there is no account chooser here ─────────────────────────────────────
+       *
+       * Because a playbook is not an account's. A setup is the trader's strategy — it is
+       * stored at users/{uid}/setups with no account on it, deliberately, and one setup
+       * is taken on as many accounts as the trader holds. A chooser in this corner would
+       * say the opposite: that switching it would show a different playbook. It would
+       * not, so it is not here, and the room the picture has in that corner is simply
+       * the room.
+       *
+       * It also means this screen needs no account at all. A trader who has not added
+       * one yet can open it, read it and start writing, which is the right order: the
+       * plan comes before the account it is traded on.
        */}
-      <header className="relative flex flex-wrap items-start justify-between gap-4 px-5 pt-6 sm:px-10">
-        <div className="min-w-0">
-          <h1 className="text-text text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
-            Playbook
-          </h1>
-          <p className="text-muted mt-1 text-[0.9375rem]">
-            Turn your trading plan into action.
-          </p>
-        </div>
-
-        {/*
-         * A trader with no accounts gets no chooser, because there is nothing to choose
-         * between and an empty control is furniture.
-         */}
-        {account ? (
-          <CalendarAccountSelect accounts={accounts} account={account} href={accountHref} />
-        ) : null}
+      <header className="relative px-5 pt-6 sm:px-10">
+        <h1 className="text-text text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
+          Playbook
+        </h1>
+        <p className="text-muted mt-1 text-[0.9375rem]">Turn your trading plan into action.</p>
       </header>
 
       {/*

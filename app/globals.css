@@ -320,6 +320,19 @@
   --development-rule: var(--color-line-strong);
 
   /*
+   * ─── The Playbook desk ───────────────────────────────────────────────────────────
+   *
+   * No surface token in this theme, deliberately. The lamplit plate's wall measures
+   * rgb(6, 27, 42) at the top of its frame and this theme's ground is rgb(0, 17, 25) —
+   * near enough that the page the plate's foot fades into is simply the ground, and the
+   * header standing in the room needs nothing laid under it. The light block states a
+   * surface because there the two are fifty levels apart.
+   *
+   * The rims and dividers under the copy are the product's own strong rule, as drawn.
+   */
+  --playbook-rule: var(--color-line-strong);
+
+  /*
    * Hairlines are the one place the reference lets a surface lift clearly: a card's rim
    * measures a full step above both the card and the ground. That rim is doing the work of
    * separating panels, which is why the surfaces themselves can stay as dark as they are.
@@ -521,6 +534,29 @@
    * without becoming a border, which is a different mark entirely.
    */
   --development-rule: #9ba6b4;
+
+  /*
+   * ─── The Playbook desk, in daylight ──────────────────────────────────────────────
+   *
+   * The page this screen stands on, and the colour its plate is allowed to end on.
+   *
+   * Measured, the daylit plate's wall is rgb(206, 207, 210) at the top of its frame and
+   * its bare desk is rgb(197, 172, 155) at the foot — a warm neutral, nothing like this
+   * theme's rgb(252, 252, 254) ground. Fading a warm desk into near-white paper is the
+   * edge Development taught us not to draw, so the page wears the room instead: a light
+   * warm neutral of the plate's own family, which the desk can fall away into without a
+   * join and which the three notes below the plate then sit on.
+   *
+   * Why this level and not the desk's own: type. Everything on it is --color-text or
+   * --color-muted, and this carries the quieter of the two at better than 5.5 to 1 while
+   * still reading as the room rather than as paper.
+   *
+   * Scoped to Playbook. Every other route keeps the ground it was designed on.
+   */
+  --playbook-surface: #eae6e2;
+
+  /* The product's strong rule is drawn for paper; on this surface it barely registers. */
+  --playbook-rule: #b4aca4;
 
   /* Opaque, for the reason in the note above. */
   --color-line: #e7edf4;

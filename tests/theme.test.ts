@@ -16,6 +16,7 @@ const root = read("app/layout.tsx");
 const sidebar = read("components/layout/Sidebar.tsx");
 const chooser = read("components/app/CoachChooser.tsx");
 const developmentFirstRun = read("components/app/DevelopmentFirstRun.tsx");
+const playbookFirstRun = read("components/app/PlaybookFirstRun.tsx");
 const coachPage = read("app/app/ai-coach/page.tsx");
 const settings = read("app/app/settings/page.tsx");
 const action = read("app/app/settings/actions.ts");
@@ -202,6 +203,30 @@ describe("the two sets of artwork", () => {
       developmentFirstRun,
       /\[filter|filter:|\bgrayscale-|\binvert-|\bsaturate-|\bbrightness-|\bcontrast-/,
     );
+  });
+
+  /*
+   * The Playbook desk, on the same terms as the Development room. One plate per theme:
+   * the notebook photographed by lamplight and the same notebook in daylight, which
+   * differ by where the light falls rather than by how much of it there is.
+   */
+  it("chooses a Playbook desk per theme instead of filtering one into the other", () => {
+    assert.match(
+      playbookFirstRun,
+      /import playbookDesk from "@\/public\/brand\/playbook-desk\.png"/,
+    );
+    assert.match(
+      playbookFirstRun,
+      /import playbookDeskLight from "@\/public\/brand\/playbook-desk-light\.png"/,
+    );
+    assert.match(playbookFirstRun, /dark: \{ asset: playbookDesk,/);
+    assert.match(playbookFirstRun, /light: \{ asset: playbookDeskLight,/);
+    /* The code, not the prose: a filter would arrive as a utility or an inline style. */
+    assert.doesNotMatch(
+      playbookFirstRun,
+      /\[filter|filter:|\bgrayscale-|\binvert-|\bsaturate-|\bbrightness-|\bcontrast-/,
+    );
+    assert.match(playbookFirstRun, /unoptimized=\{PLAYBOOK_ARTWORK_IS_DIRECT\}/);
   });
 
   it("content-hashes fixed artwork in production and serves it directly in development", () => {

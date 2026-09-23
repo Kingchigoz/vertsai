@@ -183,22 +183,31 @@ export function TradesLoading() {
   );
 }
 
+/**
+ * Playbook, while it is being read.
+ *
+ * The library of setup rows this used to stand in for is no longer what the route
+ * renders, and a fallback that draws four cards before a page with none in it is not a
+ * loading state — it is a flicker of a screen that never arrives. So it is now the shape
+ * the route actually has: the heading, the line under it, and the account chooser beside
+ * it. Nothing below, because there is nothing below.
+ *
+ * It will want rebuilding alongside the design that replaces the page. Until then this at
+ * least does not promise something the next frame takes away.
+ */
 export function PlaybookLoading() {
   return (
-    <LoadingRegion label="Playbook" className="mx-auto w-full max-w-4xl pb-4">
-      <PageHeading label="Playbook" action />
-      <div className="space-y-3">
-        {[0, 1, 2, 3].map((row) => (
-          <Panel key={row} className="flex items-center gap-5 px-5 py-4 sm:px-6">
-            <div className="min-w-0 flex-1">
-              <SkeletonLine className="h-5 w-48 max-w-full" />
-              <SkeletonLine className="mt-3 h-3 w-64 max-w-full" />
-              <SkeletonLine className="mt-3 h-3 w-32" />
-            </div>
-            <div className="border-line bg-hero-ground h-16 w-24 shrink-0 rounded-lg border" />
-          </Panel>
-        ))}
-      </div>
+    <LoadingRegion label="Playbook" className="flex flex-col gap-6 pt-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="text-text text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
+            Playbook
+          </h1>
+          <SkeletonLine className="mt-3 h-3 w-64 max-w-full" />
+        </div>
+
+        <SkeletonLine className="h-14 w-60 max-w-full rounded-xl" />
+      </header>
     </LoadingRegion>
   );
 }

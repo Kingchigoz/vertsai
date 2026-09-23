@@ -41,13 +41,14 @@ test("primary loading compositions are static, accessible, and destination-speci
     assert.match(file, new RegExp(`export function ${component}\\(`), component);
   }
 
-  // Route-specific structural anchors: dashboard, table, library, current placeholders,
-  // current Development room, coach cards, month grid, and settings rows.
+  // Route-specific structural anchors: dashboard, table, the Playbook shell while its
+  // design is replaced, current placeholders, current Development room, coach cards,
+  // month grid, and settings rows.
   for (const marker of [
     "Discipline today. A better tomorrow.",
     '<PageHeading label="Accounts"',
     '<PageHeading label="Trades"',
-    '<PageHeading label="Playbook"',
+    '<LoadingRegion label="Playbook"',
     "This section isn&apos;t built yet.",
     "What are you",
     "working on?",

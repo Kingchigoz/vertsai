@@ -5,7 +5,13 @@ import { Archive, BookOpen, Plus } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { cookies } from "next/headers";
+
 import { getSessionUser } from "@/lib/auth/session";
+import { listAccounts } from "@/lib/firestore/accounts";
+import { getThemePreference } from "@/lib/firestore/preferences";
+import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
+import { PlaybookFirstRun } from "@/components/app/PlaybookFirstRun";
 import { listSetups } from "@/lib/firestore/setups";
 import {
   signSetupExamplePreviews,
@@ -43,6 +49,22 @@ export default async function PlaybookPage({
   const showArchived = params.archived === "1";
 
   const setups = await listSetups(user.uid);
+
+  /*
+   * ─── The first run ─────────────────────────────────────────────────────────────
+   *
+   * Nothing written down yet. It is its own screen rather than a panel inside this one —
+   * it takes the whole content area, including the room behind the header — so it returns
+   * before the library's shape is built.
+   *
+   * Reached only when the read has completed and come back empty. A pending read is the
+   * route's loading state and never this: "we do not know yet" and "there is nothing" are
+   * different things to say, and each would be a lie in the other's words.
+   */
+  if (setups.length === 0) {
+    return <PlaybookFirstRunScreen uid={user.uid} accountParam={one(params.account)} />;
+  }
+
   const active = setups.filter((setup) => setup.status === "active");
   const archived = setups.filter((setup) => setup.status === "archived");
   const shown = showArchived ? archived : active;
@@ -74,12 +96,11 @@ export default async function PlaybookPage({
             </p>
           </div>
 
-          {setups.length > 0 ? (
-            <ButtonLink href="/app/playbook/new" variant="primary" size="md">
-              <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-              Create setup
-            </ButtonLink>
-          ) : null}
+          {/* Unconditional: the no-setups case returned its own screen further up. */}
+          <ButtonLink href="/app/playbook/new" variant="primary" size="md">
+            <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+            Create setup
+          </ButtonLink>
         </div>
       </header>
 
@@ -89,22 +110,7 @@ export default async function PlaybookPage({
         </p>
       ) : null}
 
-      {setups.length === 0 ? (
-        <div className="border-line rounded-2xl border p-8">
-          <EmptyState
-            icon={BookOpen}
-            label="Nothing written down yet"
-            title="Define your first setup."
-            description="Write down what has to be present, what gets you in, and what tells you the idea is wrong. It becomes the thing you read before a trade and the thing you check yourself against afterwards."
-            action={
-              <ButtonLink href="/app/playbook/new" variant="primary" size="sm">
-                Create setup
-              </ButtonLink>
-            }
-          />
-        </div>
-      ) : (
-        <>
+      <>
           {/*
            * The archived view is a filter on the same library, not a second page. A
            * retired setup is still part of a trader's history and should read like one.
@@ -162,9 +168,60 @@ export default async function PlaybookPage({
               ))}
             </ul>
           )}
-        </>
-      )}
+      </>
     </div>
+  );
+}
+
+function one(value: string | string[] | undefined): string {
+  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
+}
+
+/**
+ * The first-run screen's own reads.
+ *
+ * The trader's accounts, through the same listAccounts every other section uses, so the
+ * chooser in the header is the real one rather than a drawing of it; and the theme, by
+ * the same precedence the shell itself used — the cookie first, because it is what this
+ * response was already stamped with, then the account's stored choice for a browser that
+ * has never been told. Settings reads it the same way and for the same reason: a layout
+ * cannot hand props to the page inside it.
+ *
+ * The chosen account rides in the URL as it does elsewhere, and an id this trader does
+ * not own simply does not resolve — it falls back to their first account rather than
+ * being trusted, so no account id from outside this trader's own list is ever honoured.
+ *
+ * One thing the chooser does not yet do, and which should be known: a Setup is stored at
+ * users/{uid}/setups and carries no accountId, so a playbook in this product is the
+ * trader's rather than the account's. The control selects the account the rest of the
+ * product is in; it does not select a different playbook. Changing that is a change to
+ * the stored shape of a Setup and a migration of every existing one, which is not a
+ * decision to take while building a first-run screen.
+ */
+async function PlaybookFirstRunScreen({
+  uid,
+  accountParam,
+}: {
+  uid: string;
+  accountParam: string;
+}) {
+  const accounts = await listAccounts(uid);
+  const account = accounts.find((candidate) => candidate.id === accountParam) ?? accounts[0];
+
+  const cookieTheme = (await cookies()).get(THEME_COOKIE)?.value;
+  const theme = resolveTheme(
+    cookieTheme,
+    readTheme(cookieTheme) ? null : await getThemePreference(uid),
+  );
+
+  return (
+    <PlaybookFirstRun
+      theme={theme}
+      accounts={accounts}
+      account={account}
+      accountHref={(next) => `/app/playbook?account=${encodeURIComponent(next.account)}`}
+      createHref="/app/playbook/new"
+    />
   );
 }
 

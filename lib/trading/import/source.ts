@@ -86,6 +86,23 @@ export interface SourceCapabilities {
    */
   pricesAreExact: boolean;
   reportedPnl: "per-execution" | "per-trade" | "none";
+  /**
+   * How one row's reported figure divides when reconstruction splits that row across a
+   * flip — one piece closing the old position, one opening the new.
+   *
+   * Declared per source because it is a claim about what that source's number means, and
+   * only a source's own files can establish it. Never inferred, and never shared between
+   * sources on the strength of a similar-looking column.
+   *
+   * "realised-net-of-row-fee": the figure is what the row realised on the quantity it
+   * closed, less the row's own fee. The opening piece realised nothing, so its share is
+   * minus the fee it was apportioned, and the closing piece takes the rest.
+   *
+   * Absent: no division is known, so none is guessed. Any trade a split row touched then
+   * carries no reported figure at all — never a partial sum, which would read as a
+   * disagreement with Vertsai's own arithmetic, or as grounds to adopt one.
+   */
+  reportedPnlSplit?: "realised-net-of-row-fee";
 }
 
 export interface SourceFile {

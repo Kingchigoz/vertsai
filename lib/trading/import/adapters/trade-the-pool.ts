@@ -23,6 +23,14 @@ import type {
  * number. Prices rounded to two decimal places. Wall-clock times carrying no zone at
  * all.
  *
+ * ─── Two verified variants of the same export ──────────────────────────────────────
+ *
+ * The web platform's export is the one above. The desktop platform writes the same
+ * activity rows with a byte-order mark, its columns in another order, quantities with a
+ * thousands separator, and times as "2026-09-23 8:16:53 AM" — all of which this reads.
+ * It also leaves out the Execution fee column entirely, which is the one difference that
+ * is not formatting: see requireFees.
+ *
  * Not one of those facts is visible to the reconstruction engine, the preview, the
  * duplicate check or the Trade domain. They are the price of reading this one file, and
  * they are paid in this one file.
@@ -46,18 +54,48 @@ import type {
  * without anything looking wrong. The caller supplies it, the trader confirms it, and
  * the preview keeps showing it.
  */
-export const TTP_HEADER = [
+/**
+ * The columns that say a file is this export. Every variant verified so far has all six,
+ * under exactly these names, whatever order it puts them in.
+ */
+export const TTP_IDENTITY = [
   "Date/Time",
   "Symbol",
   "Side",
   "Quantity",
   "Price",
-  "Execution fee",
   "Net P/L",
 ] as const;
 
-/** "16.09.2026  08:28:50" — day first, and the gap between the two halves may vary. */
-const TTP_DATE_TIME = /^(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/;
+/** The column one variant omits, and without which nothing can be imported. */
+export const TTP_FEE = "Execution fee";
+
+/** Everything a file must carry to be read. */
+export const TTP_HEADER = [...TTP_IDENTITY, TTP_FEE] as const;
+
+/**
+ * The desktop export's header, exactly as verified: these six, in this order, and
+ * nothing else beyond the trailing delimiter's empty column.
+ *
+ * Recognised only in this exact form. It is recognised at all so that the trader can be
+ * told the real reason it cannot be imported; it is recognised this narrowly so that
+ * dropping the fee from the signature does not turn "has these six names somewhere" into
+ * a way of being taken for this broker.
+ */
+export const TTP_DESKTOP_WITHOUT_FEES = [
+  "Date/Time",
+  "Symbol",
+  "Side",
+  "Quantity",
+  "Net P/L",
+  "Price",
+] as const;
+
+/** "16.09.2026  08:28:50" — web. Day first, and the gap between the halves may vary. */
+const TTP_WEB_STAMP = /^(\d{2})\.(\d{2})\.(\d{4})\s+(\d{2}):(\d{2})(?::(\d{2}))?$/;
+
+/** "2026-09-23 8:16:53 AM" — desktop. Year first, a twelve-hour clock, seconds always. */
+const TTP_DESKTOP_STAMP = /^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2}):(\d{2}) (AM|PM)$/;
 
 /** "-2.50 USD", "22.50 USD". The currency is stated and has to agree with the account. */
 const TTP_MONEY = /^(-?[\d.,]+)\s*([A-Z]{3})$/;
@@ -65,7 +103,16 @@ const TTP_MONEY = /^(-?[\d.,]+)\s*([A-Z]{3})$/;
 export const tradeThePool: ImportAdapter = {
   provider: "trade-the-pool",
   label: "Trade The Pool",
-  parserVersion: 1,
+  /*
+   * 2: the same rows read the same way, but what an import makes of them changed. A row
+   * that crosses through flat used to have its reported P&L counted in both trades it
+   * touched, which could store an adopted figure that was wrong and flag a false
+   * disagreement; it is now divided between them (reportedPnlSplit below). The version is
+   * recorded only on the import record, as provenance — it takes no part in any
+   * fingerprint or trade id, so a file imported under 1 is still recognised under 2 and
+   * nothing already stored is touched.
+   */
+  parserVersion: 2,
   market: "stocks",
 
   capabilities: {
@@ -86,33 +133,49 @@ export const tradeThePool: ImportAdapter = {
      */
     pricesAreExact: false,
     reportedPnl: "per-execution",
+    /*
+     * Verified row by row against a real export: every row that opened a position
+     * reported exactly minus its own fee, and every row that closed one reported what it
+     * realised on the closed quantity less its own fee. So a row split across a flip
+     * divides by that rule. A statement about this broker's number, not a general one —
+     * another source has to verify its own before it may declare the same.
+     */
+    reportedPnlSplit: "realised-net-of-row-fee",
   },
 
   detect(source): Detection {
     const table = readCsv(source.text);
     if (!table.ok) return { matches: false, confidence: "weak", reason: "Not a delimited file." };
 
-    const present = new Set(table.table.header);
-    const missing = TTP_HEADER.filter((name) => !present.has(name));
-
-    if (missing.length > 0) {
-      return {
-        matches: false,
-        confidence: "weak",
-        reason: `Missing ${missing.join(", ")}.`,
-      };
-    }
-
+    const header = table.table.header;
+    const present = new Set(header);
     /*
      * The file names neither the firm nor a version, so the header is the whole of the
      * evidence. Semicolons alongside it is the strongest signal available, and it is
      * still only a strong guess — which is what `confidence` is for.
      */
-    return {
-      matches: true,
-      confidence: table.table.delimiter === ";" ? "strong" : "weak",
-      reason: "Filled orders header.",
-    };
+    const confidence = table.table.delimiter === ";" ? "strong" : "weak";
+
+    /* The full header, in any order: the web export, and anything carrying all of it. */
+    if (TTP_HEADER.every((name) => present.has(name))) {
+      return { matches: true, confidence, reason: "Filled orders header." };
+    }
+
+    /*
+     * The desktop export, which has no fee column — recognised only in its exact verified
+     * form, so the trader is told the real reason it cannot be imported rather than that
+     * the format is unknown. Recognising it is not accepting it: parse refuses it by name.
+     */
+    const named = header.filter((name) => name !== "");
+    if (
+      named.length === TTP_DESKTOP_WITHOUT_FEES.length &&
+      TTP_DESKTOP_WITHOUT_FEES.every((name, index) => named[index] === name)
+    ) {
+      return { matches: true, confidence, reason: "Filled orders header, without execution fees." };
+    }
+
+    const missing = TTP_HEADER.filter((name) => !present.has(name));
+    return { matches: false, confidence: "weak", reason: `Missing ${missing.join(", ")}.` };
   },
 
   parse(source, context): ParseResult {
@@ -120,6 +183,9 @@ export const tradeThePool: ImportAdapter = {
     if (!table.ok) {
       return { ok: false, reason: "unreadable", message: describeCsvFailure(table.reason) };
     }
+
+    const withoutFees = requireFees(table.table.header);
+    if (withoutFees) return withoutFees;
 
     const missing = TTP_HEADER.filter((name) => !table.table.header.includes(name));
     if (missing.length > 0) {
@@ -149,6 +215,40 @@ export const tradeThePool: ImportAdapter = {
   },
 };
 
+/**
+ * Refuses an export that carries no fees, and says so.
+ *
+ * ─── Why this is a refusal and not a zero ──────────────────────────────────────────
+ *
+ * Every fill has a fee field downstream, and it is a number: there is no way, anywhere
+ * between here and the stored trade, to say "not supplied". Writing zero would therefore
+ * not mean "unknown" — it would mean "free", and every trade from the file would carry a
+ * net P&L better than the one the trader actually had, with nothing on it to say so. The
+ * matching web export of the same afternoon proves those fills were not free.
+ *
+ * Nor can the fees be worked back out. The file's Net P/L is net of each row's fee, so an
+ * opening row's fee is exactly minus its figure — but a closing row's is its realised
+ * gross less its figure, and that gross can only be computed from prices published to two
+ * places, so it is out by up to the rounding. Some fees would be exact and some would be
+ * estimates, with nothing to tell them apart.
+ *
+ * Until the model can carry an unknown fee as unknown, the honest answer is to name what
+ * is missing and where a complete export comes from.
+ */
+function requireFees(header: readonly string[]): ParseResult | null {
+  const hasIdentity = TTP_IDENTITY.every((name) => header.includes(name));
+  if (!hasIdentity || header.includes(TTP_FEE)) return null;
+
+  return {
+    ok: false,
+    reason: "unreadable",
+    message:
+      "This Trade The Pool export has no Execution fee column, so it doesn't say what each fill cost. " +
+      "Vertsai won't import trades with unknown fees as if they were free. " +
+      "Export your Filled orders from Trade The Pool's web platform instead — that export includes fees.",
+  };
+}
+
 function describeCsvFailure(reason: string): string {
   if (reason === "empty") return "That file is empty.";
   if (reason === "no-data-rows") return "That file has a header and no rows.";
@@ -165,18 +265,17 @@ function readRow(
     error: { line: row.line, field, message, raw: row.fields },
   });
 
-  const stamp = TTP_DATE_TIME.exec(row.fields["Date/Time"] ?? "");
+  const stamp = readTtpWallClock(row.fields["Date/Time"] ?? "");
   if (!stamp) return fail("Date/Time", "The date and time could not be read.");
 
-  const [, day, month, year, hour, minute, second] = stamp;
-  const resolved = resolveLocalInstant(`${year}-${month}-${day}`, `${hour}:${minute}`, context.timezone);
+  const resolved = resolveLocalInstant(stamp.date, stamp.time, context.timezone);
   if (resolved === null) return fail("Date/Time", "That is not a real date and time.");
 
   /*
    * resolveLocalInstant works to the minute; the seconds are added back here so two
    * fills in the same minute keep their order and their exact instant.
    */
-  const at = withSeconds(resolved.instant, Number(second ?? "0"));
+  const at = withSeconds(resolved.instant, stamp.second);
   if (at === null) return fail("Date/Time", "That timestamp could not be resolved.");
 
   if (resolved.shifted) {
@@ -255,6 +354,50 @@ function readMoney(text: string, currency: string): number | null | "mismatch" {
   if (match[2] !== currency) return "mismatch";
 
   return parseAmountToMinor(match[1]!.replace(/,/g, ""), currency);
+}
+
+/** A wall-clock reading from the file, before any timezone has been applied. */
+export interface TtpWallClock {
+  /** YYYY-MM-DD. Shaped, not yet checked against the calendar — resolveLocalInstant does that. */
+  date: string;
+  /** HH:mm on a twenty-four-hour clock. */
+  time: string;
+  second: number;
+}
+
+/**
+ * Either verified way this export writes a moment, and nothing else.
+ *
+ * Two explicit shapes rather than Date.parse. A general parser would accept this file and
+ * a great many that only resemble it, reading "03.04" as March or April depending on
+ * where it ran, and supplying a timezone of its own when the file has none. Here the
+ * shape decides the meaning, and a stamp in any other shape is an error on its row.
+ *
+ * The twelve-hour clock is converted with its two edges stated rather than assumed:
+ * 12:xx AM is the first hour of the day and 12:xx PM is noon. An hour of 0 or above 12
+ * is not a twelve-hour reading, so it is refused rather than wrapped.
+ */
+export function readTtpWallClock(text: string): TtpWallClock | null {
+  const web = TTP_WEB_STAMP.exec(text);
+  if (web) {
+    const [, day, month, year, hour, minute, second] = web;
+    return { date: `${year}-${month}-${day}`, time: `${hour}:${minute}`, second: Number(second ?? "0") };
+  }
+
+  const desktop = TTP_DESKTOP_STAMP.exec(text);
+  if (desktop) {
+    const [, year, month, day, hourText, minute, second, meridiem] = desktop;
+    const hour12 = Number(hourText);
+    if (hour12 < 1 || hour12 > 12) return null;
+    const hour = (hour12 % 12) + (meridiem === "PM" ? 12 : 0);
+    return {
+      date: `${year}-${month}-${day}`,
+      time: `${String(hour).padStart(2, "0")}:${minute}`,
+      second: Number(second),
+    };
+  }
+
+  return null;
 }
 
 /** Puts the seconds back onto an instant resolved to the minute. */

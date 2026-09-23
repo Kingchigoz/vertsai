@@ -132,7 +132,12 @@ export async function previewImportAction(
     return fail(message, { accountId });
   }
 
-  const { trades, failures } = reconstruct(parsed.executions, account.id, adapter.market);
+  const { trades, failures } = reconstruct(
+    parsed.executions,
+    account.id,
+    adapter.market,
+    adapter.capabilities,
+  );
 
   const preview = buildPreview(trades, {
     account,

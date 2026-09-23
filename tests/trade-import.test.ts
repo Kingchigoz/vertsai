@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { detectDelimiter, readCsv } from "../lib/trading/import/csv.ts";
-import { tradeThePool } from "../lib/trading/import/adapters/trade-the-pool.ts";
+import { readTtpWallClock, tradeThePool } from "../lib/trading/import/adapters/trade-the-pool.ts";
 import { detectSource } from "../lib/trading/import/registry.ts";
 import { reconstruct } from "../lib/trading/import/reconstruct.ts";
 import { buildPreview, isImportable } from "../lib/trading/import/preview.ts";
@@ -75,7 +75,7 @@ function parse(text: string) {
 
 function preview(text: string, known = new Map<string, string>()) {
   const parsed = parse(text);
-  const { trades, failures } = reconstruct(parsed.executions, account.id, "stocks");
+  const { trades, failures } = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities);
   return {
     failures,
     view: buildPreview(trades, {
@@ -241,6 +241,169 @@ describe("reading Trade The Pool's fills", () => {
     assert.equal(result.ok, false);
     if (result.ok) return;
     assert.match((result as { message: string }).message, /Price|Execution fee|Net P\/L/);
+  });
+});
+
+/* ─────────────────────────────────────────── the desktop variant of the export ───── */
+
+/*
+ * Trade The Pool's desktop platform writes the same activity rows as its web platform
+ * with different formatting: a byte-order mark, the columns in another order, a
+ * thousands separator in quantities, a twelve-hour clock with the year first — and no
+ * Execution fee column at all. Verified against a matching pair of real exports; every
+ * value below is invented.
+ */
+describe("reading the time as Trade The Pool writes it", () => {
+  it("keeps reading the web export's day-first stamps exactly as before", () => {
+    assert.deepEqual(readTtpWallClock("16.09.2026  08:28:50"), { date: "2026-09-16", time: "08:28", second: 50 });
+    assert.deepEqual(readTtpWallClock("16.09.2026 08:28"), { date: "2026-09-16", time: "08:28", second: 0 });
+  });
+
+  it("reads the desktop export's morning times", () => {
+    assert.deepEqual(readTtpWallClock("2026-09-23 8:16:53 AM"), { date: "2026-09-23", time: "08:16", second: 53 });
+    assert.deepEqual(readTtpWallClock("2026-09-23 11:59:59 AM"), { date: "2026-09-23", time: "11:59", second: 59 });
+  });
+
+  it("reads the desktop export's afternoon times on a twenty-four-hour clock", () => {
+    assert.deepEqual(readTtpWallClock("2026-09-23 1:05:07 PM"), { date: "2026-09-23", time: "13:05", second: 7 });
+    assert.deepEqual(readTtpWallClock("2026-09-23 11:59:59 PM"), { date: "2026-09-23", time: "23:59", second: 59 });
+  });
+
+  /* The two edges of a twelve-hour clock, stated rather than assumed. */
+  it("reads 12 PM as noon and 12 AM as the first hour of the day", () => {
+    assert.deepEqual(readTtpWallClock("2026-09-23 12:00:00 PM"), { date: "2026-09-23", time: "12:00", second: 0 });
+    assert.deepEqual(readTtpWallClock("2026-09-23 12:30:15 PM"), { date: "2026-09-23", time: "12:30", second: 15 });
+    assert.deepEqual(readTtpWallClock("2026-09-23 12:00:00 AM"), { date: "2026-09-23", time: "00:00", second: 0 });
+    assert.deepEqual(readTtpWallClock("2026-09-23 12:30:15 AM"), { date: "2026-09-23", time: "00:30", second: 15 });
+  });
+
+  it("refuses anything that is not one of the two verified shapes", () => {
+    for (const text of [
+      "2026-09-23 0:15:00 AM", // there is no hour 0 on a twelve-hour clock
+      "2026-09-23 13:00:00 PM", // nor an hour 13
+      "2026-09-23 8:16:53", // a twelve-hour reading without its half of the day
+      "2026-09-23 8:16 AM", // the desktop export always writes seconds
+      "2026-09-23 8:16:53 am",
+      "2026-09-23T08:16:53",
+      "23/09/2026 8:16:53 AM",
+      "09/23/2026 08:16:53",
+      "",
+    ]) {
+      assert.equal(readTtpWallClock(text), null, text);
+    }
+  });
+
+  /* Through the whole parser: a bad stamp is an error on its own row, and the rest still read. */
+  it("refuses desktop stamps with impossible minutes or seconds, row by row", () => {
+    const result = tradeThePool.parse(
+      file(csv([
+        "2026-09-18 9:60:00 AM;AAA;Sell;100;1.00;-0.50 USD;-0.50 USD;",
+        "2026-09-18 9:30:60 AM;AAA;Sell;100;1.00;-0.50 USD;-0.50 USD;",
+        "2026-09-18 13:30:00 PM;AAA;Sell;100;1.00;-0.50 USD;-0.50 USD;",
+        "2026-09-18 9:31:00 AM;AAA;Buy;100;0.99;-0.50 USD;0.00 USD;",
+      ])),
+      { timezone: TZ, currency: "USD" },
+    );
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.executions.length, 1, "only the valid row is read");
+    assert.deepEqual(result.errors.map((e) => e.field), ["Date/Time", "Date/Time", "Date/Time"]);
+  });
+
+  /* Shape is checked here; whether the day exists is the calendar's question. */
+  it("refuses a desktop stamp that names a day that does not exist", () => {
+    const result = tradeThePool.parse(
+      file(csv(["2026-02-30 9:00:00 AM;AAA;Sell;100;1.00;-0.50 USD;-0.50 USD;"])),
+      { timezone: TZ, currency: "USD" },
+    );
+    assert.equal(result.ok, false);
+    if (result.ok || result.reason !== "no-usable-rows") throw new Error("expected a row error");
+    assert.equal(result.errors[0]!.field, "Date/Time");
+    assert.match(result.errors[0]!.message, /not a real date/);
+  });
+
+  it("resolves desktop stamps in the trader's own zone, second by second across noon", () => {
+    const parsed = parse(
+      csv([
+        "2026-09-18 11:59:59 AM;AAA;Sell;100;1.00;-0.50 USD;-0.50 USD;",
+        "2026-09-18 12:00:00 PM;AAA;Buy;100;0.99;-0.50 USD;0.00 USD;",
+      ]),
+    );
+    const [first, second] = parsed.executions;
+    /* Mountain Daylight Time in September: UTC−6. */
+    assert.equal(first!.at, "2026-09-18T17:59:59.000Z");
+    assert.equal(second!.at, "2026-09-18T18:00:00.000Z");
+  });
+
+  /* 2026 in America/Edmonton: clocks go forward at 2 AM on 8 March and back at 2 AM on 1 November. */
+  it("says so when a desktop stamp falls in the hour the clocks skipped or repeated", () => {
+    const skipped = parse(csv(["2026-03-08 2:30:00 AM;AAA;Sell;100;1.00;-0.50 USD;-0.50 USD;"]));
+    assert.deepEqual(skipped.warnings.map((w) => w.code), ["clock-shifted"]);
+
+    const repeated = parse(csv(["2026-11-01 1:30:00 AM;AAA;Sell;100;1.00;-0.50 USD;-0.50 USD;"]));
+    assert.deepEqual(repeated.warnings.map((w) => w.code), ["clock-ambiguous"]);
+  });
+});
+
+describe("the desktop export, which carries no fees", () => {
+  /* Its real shape: BOM, reordered columns, 1,100, twelve-hour times, and no fee column. */
+  const DESKTOP_HEADER = "\uFEFFDate/Time;Symbol;Side;Quantity;Net P/L;Price;";
+  const desktop = [
+    DESKTOP_HEADER,
+    "2026-09-18 9:31:00 AM;AAA;Buy;1,100;120.00 USD;4.00;",
+    "2026-09-18 9:30:00 AM;AAA;Sell;1,100;-5.50 USD;4.11;",
+  ].join("\r\n") + "\r\n\r\n";
+
+  it("is recognised as Trade The Pool, so the trader is told the real problem", () => {
+    const found = detectSource(file(desktop));
+    assert.ok(found, "not reported as an unknown format");
+    assert.equal(found!.adapter.provider, "trade-the-pool");
+    assert.match(found!.detection.reason, /without execution fees/);
+  });
+
+  /* Zero would mean "free", not "unknown", and every net P&L would be better than it was. */
+  it("is refused rather than imported with its fees as zero", () => {
+    const result = tradeThePool.parse(file(desktop), { timezone: TZ, currency: "USD" });
+    assert.equal(result.ok, false);
+    if (result.ok || result.reason !== "unreadable") throw new Error("expected a refusal");
+    assert.match(result.message, /no Execution fee column/);
+    assert.match(result.message, /won't import trades with unknown fees/);
+    assert.match(result.message, /web platform/);
+  });
+
+  /*
+   * Everything else about the variant is formatting, and is read. The same two fills with
+   * a fee column added parse to exactly what the web export gives for them.
+   */
+  it("reads everything but the fee the same way the web export is read", () => {
+    const desktopWithFees = [
+      "\uFEFFDate/Time;Symbol;Side;Quantity;Net P/L;Price;Execution fee;",
+      "2026-09-18 9:31:00 AM;AAA;Buy;1,100;120.00 USD;4.00;-5.50 USD;",
+      "2026-09-18 9:30:00 AM;AAA;Sell;1,100;-5.50 USD;4.11;-5.50 USD;",
+    ].join("\r\n") + "\r\n";
+    const web = csv([
+      "18.09.2026  09:30:00;AAA;Sell;1100;4.11;-5.50 USD;-5.50 USD;",
+      "18.09.2026  09:31:00;AAA;Buy;1100;4.00;-5.50 USD;120.00 USD;",
+    ]);
+
+    const strip = (text: string) =>
+      parse(text).executions.map(({ side, quantity, price, at, feeMinor, reportedPnlMinor, sequence }) => ({
+        side, quantity, price, at, feeMinor, reportedPnlMinor, sequence,
+      }));
+    assert.deepEqual(strip(desktopWithFees), strip(web));
+  });
+
+  /* Recognised only in its verified form: dropping the fee must not widen the net. */
+  it("is recognised only in the exact shape verified, not from the six names in any form", () => {
+    const body = "2026-09-18 9:30:00 AM;AAA;Sell;100;-0.50 USD;1.00\r\n";
+    assert.ok(detectSource(file("Date/Time;Symbol;Side;Quantity;Net P/L;Price\r\n" + body)), "without the trailing delimiter too");
+    assert.equal(detectSource(file("Symbol;Date/Time;Side;Quantity;Net P/L;Price;\r\n" + body)), null, "another order");
+    assert.equal(detectSource(file("Date/Time;Symbol;Side;Quantity;Net P/L;Price;Account;\r\n" + body.replace("\r\n", ";X\r\n"))), null, "an extra column");
+    assert.equal(detectSource(file("Date/Time;Symbol;Side;Quantity;Net P/L;\r\n2026-09-18 9:30:00 AM;AAA;Sell;100;-0.50 USD\r\n")), null, "a column short");
+  });
+
+  it("still refuses a file that is not this export at all", () => {
+    assert.equal(detectSource(file("Date/Time;Symbol;Side;Quantity\r\n2026-09-18 9:30:00 AM;AAA;Buy;1\r\n")), null);
   });
 });
 
@@ -528,6 +691,356 @@ describe("Vertsai's arithmetic against the broker's", () => {
 });
 
 /* ───────────────────────────────────────────────────── duplicate detection ───── */
+
+/*
+ * A row whose fill crosses through flat is split into two pieces, and both pieces keep
+ * the row. The row's reported figure must still be counted once.
+ *
+ * Synthetic, but shaped exactly like the case found in a real export: a short built in
+ * three sells, covered by one buy that is larger than the short — closing it and opening
+ * a small long in the same fill — and the long then sold. Every figure below follows the
+ * semantics that export was checked against row by row: an opening row reports minus its
+ * own fee, and a closing row reports what it realised less its own fee.
+ *
+ *   sell 160 @ 15.00  fee 0.80  Net -0.80     opens the short
+ *   sell 160 @ 15.00  fee 0.80  Net -0.80
+ *   sell 160 @ 15.00  fee 0.80  Net -0.80
+ *   buy  500 @ 14.00  fee 2.50  Net 477.50    closes 480 (+480.00), opens 20 long
+ *   sell  20 @ 14.50  fee 0.75  Net   9.25    closes the long (+10.00)
+ *
+ * The buy's fee is apportioned 2.40 to the 480 it closed and 0.10 to the 20 it opened.
+ */
+describe("a fill that crosses through flat", () => {
+  const crossing = (buyNet = "477.50 USD") =>
+    csv([
+      "18.09.2026  09:30:00;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+      "18.09.2026  09:30:10;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+      "18.09.2026  09:30:20;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+      `18.09.2026  09:31:00;XYZ;Buy;500;14.00;-2.50 USD;${buyNet};`,
+      "18.09.2026  09:32:00;XYZ;Sell;20;14.50;-0.75 USD;9.25 USD;",
+    ]);
+
+  it("counts the crossing row's reported figure once across the file, not once per trade", () => {
+    const parsed = parse(crossing());
+    const { trades } = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities);
+
+    const fileTotal = parsed.executions.reduce((sum, row) => sum + (row.reportedPnlMinor ?? 0), 0);
+    const tradeTotal = trades.reduce((sum, trade) => sum + (trade.reportedNetPnlMinor ?? 0), 0);
+
+    assert.equal(trades.length, 2, "the flip splits one fill across two trades");
+    assert.equal(fileTotal, 48435);
+    assert.equal(tradeTotal, fileTotal, "no row is counted twice");
+  });
+
+  it("gives what the row realised to the position it closed, and only its fee share to the one it opened", () => {
+    const { trades } = reconstruct(parse(crossing()).executions, account.id, "stocks", tradeThePool.capabilities);
+    const [short, long] = trades;
+
+    /* 3 × −0.80, plus the buy's 477.50 less the 0.10 of fee that went with the long. */
+    assert.equal(short!.reportedNetPnlMinor, -240 + 47760);
+    /* −0.10 for its share of the buy's fee, plus 9.25 when it was closed. */
+    assert.equal(long!.reportedNetPnlMinor, -10 + 925);
+  });
+
+  it("stores its own arithmetic for both trades, because both now agree with the source", () => {
+    const { view } = preview(crossing());
+    const [short, long] = view.trades;
+
+    for (const trade of [short!, long!]) {
+      assert.equal(trade.reconciliation, "agrees");
+      assert.equal(trade.pnlSource, "derived", "nothing adopted");
+      assert.equal(trade.unexplained, false, "no false alarm");
+      assert.equal(trade.discrepancyMinor, 0);
+    }
+    /* 480 × 1.00 gross, less 2.40 + 3 × 0.80 in fees. */
+    assert.equal(short!.netPnlMinor, 47520);
+    assert.equal(short!.feesTotalMinor, 480);
+    /* 20 × 0.50 gross, less 0.10 + 0.75. */
+    assert.equal(long!.netPnlMinor, 915);
+    assert.equal(long!.feesTotalMinor, 85);
+    assert.equal(view.counts.reconciled, 0);
+    assert.equal(view.counts.unexplained, 0);
+  });
+
+  /* The source said nothing about that row, so neither half is given a figure for it. */
+  it("invents no share for a crossing row the source reported nothing for", () => {
+    const { trades } = reconstruct(parse(crossing("")).executions, account.id, "stocks", tradeThePool.capabilities);
+    const [short, long] = trades;
+
+    assert.equal(short!.reportedNetPnlMinor, -240, "only the three sells it did report");
+    assert.equal(long!.reportedNetPnlMinor, 925, "only the sell that closed it");
+  });
+});
+
+/*
+ * The same property from every other direction a crossing row can come from. Each fixture
+ * follows the semantics verified for this source: an opening row reports minus its own
+ * fee, and a closing row reports what it realised on the closed quantity less its fee.
+ */
+describe("a crossing row, from every direction", () => {
+  function reconstructed(rows: string[]) {
+    const parsed = parse(csv(rows));
+    const { trades } = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities);
+    return { parsed, trades };
+  }
+  const fileReported = (parsed: ReturnType<typeof parse>) =>
+    parsed.executions.reduce((sum, row) => sum + (row.reportedPnlMinor ?? 0), 0);
+  const fileFees = (parsed: ReturnType<typeof parse>) =>
+    parsed.executions.reduce((sum, row) => sum + row.feeMinor, 0);
+  const tradesReported = (trades: ReturnType<typeof reconstruct>["trades"]) =>
+    trades.reduce((sum, trade) => sum + (trade.reportedNetPnlMinor ?? 0), 0);
+  const tradesFees = (trades: ReturnType<typeof reconstruct>["trades"]) =>
+    trades.reduce((sum, trade) => sum + trade.executions.reduce((s, e) => s + e.feeMinor, 0), 0);
+
+  /*
+   *   sell 200 @ 10.00  fee 1.00  Net   -1.00    opens a short
+   *   buy  250 @ 10.50  fee 1.25  Net -101.25    closes 200 at a loss (−100.00), opens 50 long
+   *   sell  50 @ 10.40  fee 0.75  Net   -5.75    closes the long at a loss (−5.00)
+   */
+  it("conserves a losing crossing row without inverting it or repeating the loss", () => {
+    const { parsed, trades } = reconstructed([
+      "18.09.2026  10:00:00;LOS;Sell;200;10.00;-1.00 USD;-1.00 USD;",
+      "18.09.2026  10:01:00;LOS;Buy;250;10.50;-1.25 USD;-101.25 USD;",
+      "18.09.2026  10:02:00;LOS;Sell;50;10.40;-0.75 USD;-5.75 USD;",
+    ]);
+    const [short, long] = trades;
+
+    assert.equal(tradesReported(trades), fileReported(parsed), "the loss is counted once");
+    assert.equal(fileReported(parsed), -10800);
+    /* −1.00, plus the row's −101.25 less the 0.25 of fee that went with the long. */
+    assert.equal(short!.reportedNetPnlMinor, -10200);
+    assert.equal(long!.reportedNetPnlMinor, -600, "−0.25 of fee, then −5.75: not the row's loss again");
+    assert.ok(short!.reportedNetPnlMinor! < 0 && long!.reportedNetPnlMinor! < 0, "no sign flipped");
+
+    const { view } = preview(csv([
+      "18.09.2026  10:00:00;LOS;Sell;200;10.00;-1.00 USD;-1.00 USD;",
+      "18.09.2026  10:01:00;LOS;Buy;250;10.50;-1.25 USD;-101.25 USD;",
+      "18.09.2026  10:02:00;LOS;Sell;50;10.40;-0.75 USD;-5.75 USD;",
+    ]));
+    assert.deepEqual(view.trades.map((t) => [t.direction, t.netPnlMinor, t.reconciliation]), [
+      ["short", -10200, "agrees"],
+      ["long", -600, "agrees"],
+    ]);
+  });
+
+  /*
+   *   buy  300 @ 20.00  fee 1.50  Net  -1.50    opens a long
+   *   sell 400 @ 20.30  fee 2.00  Net  88.00    closes 300 (+90.00), opens 100 short
+   *   buy  100 @ 20.10  fee 0.75  Net  19.25    closes the short (+20.00)
+   */
+  it("conserves fees and reported P&L when a long reverses into a short", () => {
+    const rows = [
+      "18.09.2026  11:00:00;REV;Buy;300;20.00;-1.50 USD;-1.50 USD;",
+      "18.09.2026  11:01:00;REV;Sell;400;20.30;-2.00 USD;88.00 USD;",
+      "18.09.2026  11:02:00;REV;Buy;100;20.10;-0.75 USD;19.25 USD;",
+    ];
+    const { parsed, trades } = reconstructed(rows);
+    const [long, short] = trades;
+
+    assert.equal(tradesFees(trades), fileFees(parsed));
+    assert.equal(tradesReported(trades), fileReported(parsed));
+    assert.equal(long!.reportedNetPnlMinor, -150 + 8800 + 50);
+    assert.equal(short!.reportedNetPnlMinor, -50 + 1925);
+
+    const { view } = preview(csv(rows));
+    assert.deepEqual(view.trades.map((t) => [t.direction, t.feesTotalMinor, t.netPnlMinor, t.reconciliation]), [
+      ["long", 300, 8700, "agrees"],
+      ["short", 125, 1875, "agrees"],
+    ]);
+  });
+
+  /*
+   * A fee that does not divide evenly between the closed and opened quantity leaves a
+   * rounding residue in minor units. Whatever the split does with it, the two shares of
+   * the reported figure are drawn from the same division, so both totals stay exact and
+   * each trade still agrees with its own arithmetic to the cent.
+   */
+  it("keeps fees and reported P&L exact across a fee that does not divide evenly", () => {
+    for (const fee of ["0.01", "0.07", "0.77", "1.01", "3.33", "9.99"]) {
+      const feeMinor = Math.round(Number(fee) * 100);
+      /* Closes 100 at +0.10 and opens 200: realised 10.00, less this row's fee. */
+      const crossingNet = ((1000 - feeMinor) / 100).toFixed(2);
+      const rows = [
+        "18.09.2026  12:00:00;ODD;Sell;100;5.00;-0.50 USD;-0.50 USD;",
+        `18.09.2026  12:01:00;ODD;Buy;300;4.90;-${fee} USD;${crossingNet} USD;`,
+        "18.09.2026  12:02:00;ODD;Sell;200;4.95;-1.00 USD;9.00 USD;",
+      ];
+      const { parsed, trades } = reconstructed(rows);
+
+      assert.equal(tradesFees(trades), fileFees(parsed), `fees at ${fee}`);
+      assert.equal(tradesReported(trades), fileReported(parsed), `reported at ${fee}`);
+
+      const { view } = preview(csv(rows));
+      for (const trade of view.trades) {
+        assert.equal(trade.discrepancyMinor, 0, `${trade.direction} at ${fee}`);
+      }
+    }
+  });
+});
+
+describe("a reported figure that is absent, and one that is zero", () => {
+  const rows = (net: string) => [
+    `18.09.2026  13:00:00;NIL;Buy;100;2.00;-0.00 USD;${net};`,
+    `18.09.2026  13:01:00;NIL;Sell;100;2.00;-0.00 USD;${net};`,
+  ];
+
+  it("is null when the source reported nothing for any row", () => {
+    const { view } = preview(csv(rows("")));
+    assert.equal(view.trades[0]!.reportedNetPnlMinor, null, "not zero");
+    assert.equal(view.trades[0]!.reconciliation, "no-reported-figure");
+  });
+
+  it("stays zero when the source reported zero", () => {
+    const { view } = preview(csv(rows("0.00 USD")));
+    assert.equal(view.trades[0]!.reportedNetPnlMinor, 0, "not null");
+    assert.equal(view.trades[0]!.reconciliation, "agrees");
+  });
+
+  /* An explicit zero on a crossing row is still a figure, and still divides to zero. */
+  it("divides an explicit zero on a crossing row into shares that still add to zero", () => {
+    const parsed = parse(csv([
+      "18.09.2026  13:10:00;NIL;Sell;100;3.00;-0.50 USD;-0.50 USD;",
+      "18.09.2026  13:11:00;NIL;Buy;200;3.00;-1.00 USD;0.00 USD;",
+    ]));
+    const { trades } = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities);
+    const [closed, opened] = trades;
+    assert.equal(opened!.reportedNetPnlMinor, -50, "its half of the fee");
+    assert.equal(closed!.reportedNetPnlMinor, -50 + 50, "the rest of the row's zero");
+    assert.equal(closed!.reportedNetPnlMinor! + opened!.reportedNetPnlMinor!, -50, "the file's −0.50 and 0.00, once each");
+  });
+});
+
+/*
+ * The source's own sequence decides order, not where a fill happens to sit in the array
+ * reconstruction is handed — so any arrangement of the same parsed fills is the same
+ * result, to the fingerprint.
+ */
+describe("the order fills arrive in", () => {
+  it("does not change what they reconstruct to", () => {
+    const parsed = parse(csv([
+      "18.09.2026  09:30:00;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+      "18.09.2026  09:30:05;ABC;Buy;100;7.00;-0.50 USD;-0.50 USD;",
+      "18.09.2026  09:30:10;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+      "18.09.2026  09:30:20;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+      "18.09.2026  09:30:30;ABC;Sell;100;7.10;-0.50 USD;9.50 USD;",
+      "18.09.2026  09:31:00;XYZ;Buy;500;14.00;-2.50 USD;477.50 USD;",
+      "18.09.2026  09:32:00;XYZ;Sell;20;14.50;-0.75 USD;9.25 USD;",
+    ]));
+    const summary = (executions: typeof parsed.executions) =>
+      reconstruct(executions, account.id, "stocks", tradeThePool.capabilities).trades.map((t) => ({
+        symbol: t.symbol,
+        lines: t.lines,
+        fingerprints: t.fingerprints,
+        reported: t.reportedNetPnlMinor,
+        pieces: t.executions.map((e) => [e.side, e.quantity, e.feeMinor]),
+      }));
+    const expected = summary(parsed.executions);
+
+    /* A fixed, seeded shuffle, so a failure reproduces. */
+    let seed = 7;
+    const random = () => ((seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31);
+    for (let round = 0; round < 25; round += 1) {
+      const shuffled = [...parsed.executions];
+      for (let i = shuffled.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j]!, shuffled[i]!];
+      }
+      assert.deepEqual(summary(shuffled), expected, `round ${round}`);
+    }
+  });
+});
+
+/*
+ * What identifies an imported fill and an imported trade. Neither may move because of
+ * how reported P&L is divided, or because the parser's version changed — either would
+ * turn the next import of an already-imported file into duplicates.
+ */
+describe("what identifies an imported trade", () => {
+  const rows = [
+    "18.09.2026  09:30:00;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+    "18.09.2026  09:30:10;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+    "18.09.2026  09:30:20;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+    "18.09.2026  09:31:00;XYZ;Buy;500;14.00;-2.50 USD;477.50 USD;",
+    "18.09.2026  09:32:00;XYZ;Sell;20;14.50;-0.75 USD;9.25 USD;",
+  ];
+
+  /*
+   * Pinned. These are the ids this file produced before the reported-P&L fix as well as
+   * after it, and they must keep producing them: a change here re-imports history.
+   */
+  it("keeps the same deterministic trade ids for the same fills", () => {
+    const { trades } = reconstruct(parse(csv(rows)).executions, account.id, "stocks", tradeThePool.capabilities);
+    assert.deepEqual(trades.map((t) => tradeIdForImportedTrade(t.fingerprints)), [
+      "import-9c9eb0f1eb5ac59b73aedc001c3b52b2b896c2d2",
+      "import-528f7af97b444529e2b218de1ad0c87bc191f280",
+    ]);
+  });
+
+  it("does not let the reported figures touch a fingerprint or an id", () => {
+    const parsed = parse(csv(rows));
+    const withFigures = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities).trades;
+    const without = reconstruct(
+      parsed.executions.map((row) => ({ ...row, reportedPnlMinor: null })),
+      account.id,
+      "stocks",
+      tradeThePool.capabilities,
+    ).trades;
+    assert.deepEqual(without.map((t) => t.fingerprints), withFigures.map((t) => t.fingerprints));
+    assert.notDeepEqual(without.map((t) => t.reportedNetPnlMinor), withFigures.map((t) => t.reportedNetPnlMinor));
+  });
+
+  /* The version is provenance on the import record, never an input to identity. */
+  it("does not let the parser's version touch a fingerprint or an id", () => {
+    const parsed = parse(csv(rows));
+    const { trades } = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities);
+    const at = (parserVersion: number) =>
+      buildPreview(trades, {
+        account, provider: "trade-the-pool", providerLabel: "Trade The Pool", parserVersion,
+        timezone: TZ, file: { name: "f", bytes: 0, sha256: "x".repeat(64) }, instrument: STOCKS,
+        precision: { pricesAreExact: false, priceScale: 2 }, known: new Map(),
+        warnings: [], rowErrors: [], fills: parsed.executions.length,
+      });
+    const one = at(1);
+    const two = at(2);
+
+    assert.equal(tradeThePool.parserVersion, 2);
+    assert.notEqual(one.parserVersion, two.parserVersion);
+    const identity = (view: typeof one) =>
+      view.trades.map((t) => tradeIdForImportedTrade(t.input.executions.map((e) => e.fingerprint ?? "")));
+    assert.deepEqual(identity(two), identity(one));
+  });
+
+  /* Already in the account under the old version: recognised, and not written again. */
+  it("still recognises fills imported before the version changed", () => {
+    const parsed = parse(csv(rows));
+    const { trades } = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities);
+    const known = new Map(trades.flatMap((t) => t.fingerprints.map((print) => [print, "existing-trade"] as const)));
+    const { view } = preview(csv(rows), known);
+    assert.equal(view.counts.alreadyImported, 2);
+    assert.equal(view.counts.importable, 0, "nothing would be written twice");
+  });
+});
+
+/*
+ * A source that has not declared how its per-row figure divides gets no division
+ * guessed. The rule verified for Trade The Pool is not lent to anyone else.
+ */
+describe("a source that has not declared how a split row divides", () => {
+  it("gives the trades a split row touched no reported figure, rather than a partial one", () => {
+    const parsed = parse(csv([
+      "18.09.2026  09:30:00;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;",
+      "18.09.2026  09:31:00;XYZ;Buy;200;14.00;-1.00 USD;159.00 USD;",
+      "18.09.2026  09:32:00;XYZ;Sell;40;14.50;-0.75 USD;19.25 USD;",
+      "18.09.2026  09:40:00;ABC;Buy;100;7.00;-0.50 USD;-0.50 USD;",
+      "18.09.2026  09:41:00;ABC;Sell;100;7.10;-0.50 USD;9.50 USD;",
+    ]));
+    const { trades } = reconstruct(parsed.executions, account.id, "stocks", {});
+    const bySymbol = (symbol: string) => trades.filter((t) => t.symbol === symbol);
+
+    assert.deepEqual(bySymbol("XYZ").map((t) => t.reportedNetPnlMinor), [null, null]);
+    assert.deepEqual(bySymbol("ABC").map((t) => t.reportedNetPnlMinor), [900], "an unsplit trade is unaffected");
+  });
+});
 
 describe("importing the same history twice", () => {
   const DAY = [

@@ -2,7 +2,7 @@ import "server-only";
 
 import { accountTradedSpan, listTradePage } from "@/lib/firestore/trades";
 import type { Trade } from "@/lib/trading/trades";
-import type { TradedSpan } from "@/lib/trading/calendar";
+import type { CalendarTradeRanges, TradedSpan } from "@/lib/trading/calendar";
 
 /**
  * Every trade of one account in one month.
@@ -38,6 +38,12 @@ export type MonthTrades =
 export type AccountTradedSpanRead =
   | { status: "complete"; span: TradedSpan | null }
   | { status: "unavailable" };
+
+export interface CalendarTradeReads {
+  month: MonthTrades;
+  leadingEdge: MonthTrades;
+  trailingEdge: MonthTrades;
+}
 
 /**
  * The account's trading span is useful classification data, never a reason to lose the
@@ -106,4 +112,32 @@ export async function readMonthTrades(
   }
 
   return { status: "unavailable", reason: "limit" };
+}
+
+/**
+ * Reads the displayed month and only the neighboring cells borrowed by its grid.
+ *
+ * The month owns its own 40-page allowance. Combining these ranges into one query would
+ * let a busy neighboring date make an otherwise valid 8,000-trade month unavailable.
+ * Reading the two disjoint edges separately avoids both that regression and a duplicate
+ * read of the month. Each edge still uses the same fail-closed paging contract.
+ */
+export async function readCalendarTrades(
+  uid: string,
+  accountId: string,
+  ranges: CalendarTradeRanges,
+): Promise<CalendarTradeReads> {
+  const empty = (): MonthTrades => ({ status: "complete", trades: [] });
+
+  const [month, leadingEdge, trailingEdge] = await Promise.all([
+    readMonthTrades(uid, accountId, ranges.month.from, ranges.month.to),
+    ranges.leadingEdge
+      ? readMonthTrades(uid, accountId, ranges.leadingEdge.from, ranges.leadingEdge.to)
+      : Promise.resolve(empty()),
+    ranges.trailingEdge
+      ? readMonthTrades(uid, accountId, ranges.trailingEdge.from, ranges.trailingEdge.to)
+      : Promise.resolve(empty()),
+  ]);
+
+  return { month, leadingEdge, trailingEdge };
 }

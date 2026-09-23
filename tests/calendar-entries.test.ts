@@ -26,16 +26,15 @@ describe("an event a trader writes", () => {
     time: "14:30",
     title: "Desk review",
     category: "personal",
-    importance: "medium",
   };
 
   it("accepts a complete one and normalises its optionals to null", () => {
-    const result = validateEventEdit({ ...valid, markets: "  ", notes: "" });
+    const result = validateEventEdit({ ...valid, markets: "  ", description: "" });
     assert.equal(result.ok, true);
     if (!result.ok) return;
 
     assert.equal(result.draft.markets, null);
-    assert.equal(result.draft.notes, null);
+    assert.equal(result.draft.description, null);
     assert.equal(result.draft.time, "14:30");
   });
 
@@ -55,12 +54,39 @@ describe("an event a trader writes", () => {
     assert.equal(validateEventEdit({ ...valid, date: "2026-02-30" }).ok, false);
     assert.equal(validateEventEdit({ ...valid, title: "   " }).ok, false);
     assert.equal(validateEventEdit({ ...valid, category: "macro" }).ok, false);
-    assert.equal(validateEventEdit({ ...valid, importance: "critical" }).ok, false);
+  });
+
+  /*
+   * ─── Importance is out of the workflow too ───────────────────────────────────────
+   *
+   * Events were ranked low, medium or high, and the ranking was chosen before the event
+   * happened by the one person who could not yet know. It is absent from the edit shape,
+   * so a submitted one has nowhere to go — and an event without one is now perfectly
+   * valid, which is what the second assertion says.
+   */
+  it("neither asks for an importance nor accepts one", () => {
+    const result = validateEventEdit({ ...valid, importance: "high" } as EventInput);
+    assert.equal(result.ok, true, "an event needs no importance to be valid");
+    if (result.ok) assert.equal("importance" in result.draft, false);
   });
 
   it("rejects overlong optional text instead of silently truncating what was submitted", () => {
     assert.equal(validateEventEdit({ ...valid, markets: "x".repeat(81) }).ok, false);
-    assert.equal(validateEventEdit({ ...valid, notes: "x".repeat(2001) }).ok, false);
+    assert.equal(validateEventEdit({ ...valid, description: "x".repeat(2001) }).ok, false);
+  });
+
+  /*
+   * ─── The event's own free-text note is gone from the workflow ─────────────────────
+   *
+   * Events used to carry one, and it did the job CalendarNote.eventId does properly: a
+   * trader's observations are notes, with their own timestamps. The field is absent from
+   * the shape an event is written from, so a submitted one is not merely ignored — there
+   * is nowhere for it to go.
+   */
+  it("has no note of its own to write", () => {
+    const result = validateEventEdit({ ...valid, notes: "smuggled" } as EventInput);
+    assert.equal(result.ok, true);
+    if (result.ok) assert.equal("notes" in result.draft, false);
   });
 
   /*
@@ -132,7 +158,7 @@ describe("an event a trader writes", () => {
         "vbscript:msgbox",
         "file:///etc/passwd",
         "not a url",
-        "example.test",
+        "word",
       ]) {
         assert.equal(parseLink(link), null, `${link} must not be storable`);
         assert.equal(
@@ -141,6 +167,37 @@ describe("an event a trader writes", () => {
           `${link} must not validate`,
         );
       }
+    });
+
+    /*
+     * ─── An address typed the way people say it ──────────────────────────────────
+     *
+     * Nobody says "https://" out loud, and requiring it made the field feel broken. A
+     * value with no scheme is retried as https — but only after failing to parse as a URL
+     * at all, which is why nothing with a scheme of its own is ever re-prefixed.
+     */
+    it("fills in a missing scheme rather than refusing the address", () => {
+      const cases: [string, string][] = [
+        ["google.com", "https://google.com/"],
+        ["www.google.com", "https://www.google.com/"],
+        ["finance.yahoo.test/calendar", "https://finance.yahoo.test/calendar"],
+        ["example.test/a?b=1#c", "https://example.test/a?b=1#c"],
+      ];
+      for (const [typed, stored] of cases) {
+        assert.equal(parseLink(typed), stored, typed);
+      }
+    });
+
+    it("leaves a scheme that is already there alone", () => {
+      assert.equal(parseLink("https://google.com"), "https://google.com/");
+      assert.equal(parseLink("http://google.com"), "http://google.com/");
+      assert.doesNotMatch(parseLink("http://google.com") ?? "", /https:\/\/http/u);
+    });
+
+    it("treats a blank link as no link at all", () => {
+      const result = validateEvent({ ...valid, accountId: "acc-1", link: "   " }, owned);
+      assert.equal(result.ok, true);
+      if (result.ok) assert.equal(result.draft.link, null);
     });
 
     it("refuses a description or a link longer than the model allows", () => {
@@ -253,19 +310,36 @@ describe("Calendar route wiring", () => {
   const page = read("app/app/calendar/page.tsx");
   const events = read("components/app/CalendarEventsTab.tsx");
 
-  it("moves an adjacent-month day into that day's actual month", () => {
-    assert.match(page, /hrefFor=\{\(day\) => href\(\{ month: monthOf\(day\) \?\? month, day \}\)\}/u);
+  /*
+   * A day used to be a link that selected itself. Nothing reads that selection any more,
+   * so the cell is a plain block: no href, no focus, no hover, no selected ring. What is
+   * asserted here is the absence of the control, not the absence of the marks inside it.
+   */
+  it("draws a day as a block rather than as a control", () => {
+    const grid = read("components/app/CalendarMonthGrid.tsx");
+    assert.doesNotMatch(grid, /hrefFor/u);
+    assert.doesNotMatch(grid, /<Link/u);
+    assert.doesNotMatch(grid, /ring-accent|aria-current="date"/u);
+    assert.doesNotMatch(grid, /hover:bg-surface\b/u);
+    assert.doesNotMatch(page, /hrefFor=/u);
+  });
+
+  it("keeps the marks that report real state inside the cell", () => {
+    const grid = read("components/app/CalendarMonthGrid.tsx");
+    assert.match(grid, /cell\.tradingDay === today/u, "today is still lettered differently");
+    assert.match(grid, /No trades/u);
+    assert.match(grid, /calendar-note/u);
   });
 
   it("does not aggregate or present partial Trade pages as complete money", () => {
-    assert.match(page, /monthTrades\.status === "complete"/u);
+    assert.match(page, /tradeReads\.month\.status === "complete"/u);
+    assert.match(page, /tradeDataAvailable = financials\.monthAvailable/u);
     assert.match(page, /Partial financial results are hidden\./u);
     assert.match(page, /month aggregation unavailable/u);
-    assert.match(page, /tradeDataAvailable = false/u);
   });
 
   it("reads month Trades for the Notes picker and keeps the selected day across tabs", () => {
-    assert.match(page, /tab !== "events"\s*\? readMonthTrades/u);
+    assert.match(page, /tab === "notes"[\s\S]*?readMonthTrades/u);
     assert.match(page, /if \(merged\.day\) query\.set\("day", merged\.day\)/u);
   });
 
@@ -314,24 +388,85 @@ describe("Calendar route wiring", () => {
    * ─── The month rail, as the page wires it ────────────────────────────────────────
    *
    * Three things could go wrong here without any domain test noticing: the rail summing a
-   * different account's month, the read narrowing back to the month so the edge weeks come
-   * up short, and a partial read being presented as a real total.
+   * different account's month, edge dates consuming the month's protected paging budget,
+   * and a partial read being presented as a real total.
    */
-  it("builds the month rail from the selected account's own grid span", () => {
-    assert.match(page, /readMonthTrades\(user\.uid, account\.id, span\.from, span\.to\)/u);
-    assert.match(page, /weeks=\{weekSummaries\(month, days\)\}/u);
+  it("builds the month rail from separate account-scoped month and edge reads", () => {
+    assert.match(page, /readCalendarTrades\(user\.uid, account\.id, tradeRanges\)/u);
+    assert.match(page, /const financials = buildCalendarFinancials\(month, tradeReads\)/u);
+    assert.match(page, /weeks=\{financials\.weeks\}/u);
     assert.match(page, /totals=\{totals\}/u);
     assert.match(page, /currency=\{account\.currency\}/u);
   });
 
-  it("withholds the month's figures when the month could not be read completely", () => {
-    assert.match(page, /available=\{tradeDataAvailable\}/u);
+  it("separates month availability from each weekly row's completeness", () => {
+    assert.match(page, /monthAvailable=\{tradeDataAvailable\}/u);
+    assert.match(page, /weekAvailability=\{financials\.weekAvailability\}/u);
   });
 
   /* The grid shows this month's days; the read is wider so the weeks can be whole. */
   it("keeps a neighbouring month's money out of the calendar cells", () => {
     const monthGrid = read("components/app/CalendarMonthGrid.tsx");
     assert.match(monthGrid, /cell\.inMonth \? days\.get\(cell\.tradingDay\) : undefined/u);
+  });
+
+  /*
+   * ─── What the Event form asks for, and in what order ─────────────────────────────
+   *
+   * Description and link describe the event, so they sit with its name rather than behind
+   * a disclosure at the foot of the form. And the form no longer offers the event a note
+   * of its own: that idea is CalendarNote.eventId now, which is a different thing with its
+   * own timestamps — these assert the two have not quietly merged back together.
+   */
+  it("asks for the description and the link directly after the event name", () => {
+    /* The event's own fields — the file also holds a note form with a date of its own. */
+    const fields = events.slice(events.indexOf("function EventFields("));
+    const at = (name: string) => fields.indexOf(`name="${name}"`);
+
+    assert.ok(at("title") > 0, "the form asks for a name");
+    assert.ok(at("description") > at("title"), "description follows the name");
+    assert.ok(at("link") > at("description"), "the link follows the description");
+    assert.ok(at("date") > at("link"), "and the date comes after both");
+  });
+
+  it("no longer folds the description and link behind a disclosure", () => {
+    assert.doesNotMatch(events, /More about this event/u);
+    assert.doesNotMatch(events, /<details/u);
+  });
+
+  it("offers the event no free-text note of its own, in either form", () => {
+    assert.doesNotMatch(events, /name="notes"/u);
+    assert.doesNotMatch(events, /event\.notes/u);
+  });
+
+  /* Importance is gone from the form, the table, the panel and the month summary. */
+  it("presents no importance anywhere in the Events tab", () => {
+    assert.doesNotMatch(events, /name="importance"/u);
+    assert.doesNotMatch(events, /EVENT_IMPORTANCE|ImpactBadge|IMPORTANCE_COLOR/u);
+    assert.doesNotMatch(events, />Impact</u);
+    assert.doesNotMatch(events, /High impact|Medium impact|Low impact/u);
+  });
+
+  it("summarises the month by how many events it holds and nothing else", () => {
+    const summary = events.slice(events.indexOf("function MonthSummary("));
+    assert.match(summary, /This month&rsquo;s events/u);
+    assert.match(summary, /\{monthLabel\}/u);
+    assert.match(summary, /\{events\.length\}/u);
+    assert.doesNotMatch(summary.slice(0, summary.indexOf("function ")), /importance/u);
+  });
+
+  /* My notes stays what it is: CalendarNote records that name this event. */
+  it("keeps My notes on the note records rather than the removed field", () => {
+    assert.match(events, /My notes \(\$\{notes\.length\}\)/u);
+    assert.match(events, /addNoteAction/u);
+    assert.match(events, /name="eventId"/u);
+    assert.match(page, /note\.eventId === selectedEvent\.id/u);
+  });
+
+  it("builds the market filter from the registry, never from what a trader typed", () => {
+    assert.match(events, /MARKETS\.map\(\(id\) => \(\{ value: id, label: MARKET_SPECS\[id\]\.label \}\)\)/u);
+    assert.match(events, /event\.market !== market/u);
+    assert.doesNotMatch(events, /splitMarkets/u);
   });
 
   it("offers no account chooser in any form", () => {

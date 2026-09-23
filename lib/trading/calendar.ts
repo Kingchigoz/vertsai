@@ -127,6 +127,48 @@ export function monthGrid(month: MonthKey): CalendarCell[][] {
   return weeks;
 }
 
+export interface CalendarTradeRange {
+  from: string;
+  to: string;
+}
+
+export interface CalendarTradeRanges {
+  /** The protected primary read. Its 8,000-trade budget belongs to this range alone. */
+  month: CalendarTradeRange;
+  /** Borrowed dates before the first of the month, needed only by the first weekly row. */
+  leadingEdge: CalendarTradeRange | null;
+  /** Borrowed dates after the last of the month, needed only by the final weekly row. */
+  trailingEdge: CalendarTradeRange | null;
+}
+
+/**
+ * The three disjoint ranges needed to render a month and its whole-row weekly summaries.
+ *
+ * Keeping the month separate is a correctness boundary, not just a query optimisation:
+ * neighboring dates must not consume the displayed month's paging allowance or enter its
+ * totals. The two edges contain at most the borrowed cells the grid actually draws.
+ */
+export function calendarTradeRanges(month: MonthKey): CalendarTradeRanges | null {
+  const bounds = monthBounds(month);
+  if (!bounds) return null;
+
+  const cells = monthGrid(month).flat();
+  const leading = cells.filter((cell) => cell.tradingDay < bounds.from);
+  const trailing = cells.filter((cell) => cell.tradingDay > bounds.to);
+
+  return {
+    month: bounds,
+    leadingEdge:
+      leading.length > 0
+        ? { from: leading[0].tradingDay, to: leading.at(-1)!.tradingDay }
+        : null,
+    trailingEdge:
+      trailing.length > 0
+        ? { from: trailing[0].tradingDay, to: trailing.at(-1)!.tradingDay }
+        : null,
+  };
+}
+
 /* ──────────────────────────────────────────────────────── what a day came to ───── */
 
 export interface DayAggregate {
@@ -285,6 +327,40 @@ export interface WeekSummary {
   tradedDays: number;
 }
 
+function emptyWeekSummary(row: readonly CalendarCell[], index: number): WeekSummary {
+  return {
+    index: index + 1,
+    from: row[0]?.tradingDay ?? "",
+    to: row.at(-1)?.tradingDay ?? "",
+    netPnlMinor: 0,
+    trades: 0,
+    tradedDays: 0,
+  };
+}
+
+function summarizeWeek(
+  row: readonly CalendarCell[],
+  index: number,
+  days: ReadonlyMap<string, DayAggregate>,
+): WeekSummary {
+  const week = emptyWeekSummary(row, index);
+  let currency: string | null = null;
+
+  for (const cell of row) {
+    const day = days.get(cell.tradingDay);
+    if (!day) continue;
+    currency ??= day.currency;
+    week.netPnlMinor = addMoney(
+      money(week.netPnlMinor, currency),
+      money(day.netPnlMinor, day.currency),
+    ).minor;
+    week.trades += day.trades;
+    week.tradedDays += 1;
+  }
+
+  return week;
+}
+
 /**
  * The month's weeks, as the calendar actually draws them.
  *
@@ -295,9 +371,9 @@ export interface WeekSummary {
  * Computing "weeks" separately would be a second definition of where a week starts, and
  * the two would disagree the first time one of them was changed.
  *
- * That the first and last rows reach into the neighbouring month is the reason the page
- * reads trades across the whole grid rather than the month alone: a row summed from only
- * the part of it inside this month would be a total that is short, presented as a week.
+ * The first and last rows reach into the neighbouring month, so their summaries also
+ * require the borrowed leading/trailing dates. Those edge slices remain separate from the
+ * displayed month so they cannot affect its totals or consume its paging allowance.
  *
  * The money is summed through addMoney, so a row mixing two currencies throws rather than
  * quietly adding them — the same rule the month totals are held to.
@@ -306,33 +382,125 @@ export function weekSummaries(
   month: MonthKey,
   days: ReadonlyMap<string, DayAggregate>,
 ): WeekSummary[] {
-  return monthGrid(month).map((row, index) => {
-    const from = row[0]?.tradingDay ?? "";
-    const to = row.at(-1)?.tradingDay ?? "";
-    const week: WeekSummary = {
-      index: index + 1,
-      from,
-      to,
-      netPnlMinor: 0,
-      trades: 0,
-      tradedDays: 0,
-    };
-    let currency: string | null = null;
+  return monthGrid(month).map((row, index) => summarizeWeek(row, index, days));
+}
 
-    for (const cell of row) {
-      const day = days.get(cell.tradingDay);
-      if (!day) continue;
-      currency ??= day.currency;
-      week.netPnlMinor = addMoney(
-        money(week.netPnlMinor, currency),
-        money(day.netPnlMinor, day.currency),
-      ).minor;
-      week.trades += day.trades;
-      week.tradedDays += 1;
+export type CalendarTradeSlice =
+  | { status: "complete"; trades: readonly Trade[] }
+  | { status: "unavailable" };
+
+export interface CalendarTradeSlices {
+  month: CalendarTradeSlice;
+  leadingEdge: CalendarTradeSlice;
+  trailingEdge: CalendarTradeSlice;
+}
+
+export interface CalendarFinancials {
+  /** Displayed-month days only; this is the map used by the month grid. */
+  days: ReadonlyMap<string, DayAggregate>;
+  totals: MonthTotals;
+  weeks: WeekSummary[];
+  /** False for a failed read or unsafe/mixed-currency primary aggregation. */
+  monthAvailable: boolean;
+  /** One completeness flag per visible grid row. */
+  weekAvailability: boolean[];
+  monthAggregationFailed: boolean;
+  weekAggregationFailed: boolean;
+}
+
+/**
+ * Builds the two deliberately separate financial views of a Calendar month.
+ *
+ * Month figures and grid cells consume only the protected primary month slice. Edge
+ * slices are admitted only to weekly summaries. If an edge read is incomplete, the row
+ * that needs it is marked unavailable even though its partial arithmetic is still present
+ * internally; callers must use weekAvailability before displaying it. A currency or safe
+ * integer failure fails closed as well.
+ */
+export function buildCalendarFinancials(
+  month: MonthKey,
+  slices: CalendarTradeSlices,
+): CalendarFinancials {
+  const grid = monthGrid(month);
+  const bounds = monthBounds(month);
+  const emptyDays = aggregateDays([]);
+
+  let days: ReadonlyMap<string, DayAggregate> = emptyDays;
+  let totals = monthTotals(month, emptyDays);
+  let monthAvailable = slices.month.status === "complete";
+  let monthAggregationFailed = false;
+
+  if (slices.month.status === "complete") {
+    try {
+      days = aggregateDays(slices.month.trades);
+      totals = monthTotals(month, days);
+    } catch {
+      monthAvailable = false;
+      monthAggregationFailed = true;
+      days = emptyDays;
+      totals = monthTotals(month, emptyDays);
     }
+  }
 
-    return week;
+  let weeks = grid.map(emptyWeekSummary);
+  const needsLeadingEdge = grid.map((row) =>
+    bounds ? row.some((cell) => cell.tradingDay < bounds.from) : false,
+  );
+  const needsTrailingEdge = grid.map((row) =>
+    bounds ? row.some((cell) => cell.tradingDay > bounds.to) : false,
+  );
+  const weekAvailability = grid.map((_row, index) => {
+    if (!monthAvailable || !bounds) return false;
+    return (
+      (!needsLeadingEdge[index] || slices.leadingEdge.status === "complete") &&
+      (!needsTrailingEdge[index] || slices.trailingEdge.status === "complete")
+    );
   });
+  let weekAggregationFailed = false;
+
+  if (monthAvailable && slices.month.status === "complete") {
+    const weeklyDays = new Map(days);
+    const mergeEdge = (
+      slice: CalendarTradeSlice,
+      neededByRow: readonly boolean[],
+    ): void => {
+      if (slice.status !== "complete") return;
+      try {
+        for (const [tradingDay, day] of aggregateDays(slice.trades)) {
+          weeklyDays.set(tradingDay, day);
+        }
+      } catch {
+        weekAggregationFailed = true;
+        neededByRow.forEach((needed, index) => {
+          if (needed) weekAvailability[index] = false;
+        });
+      }
+    };
+
+    mergeEdge(slices.leadingEdge, needsLeadingEdge);
+    mergeEdge(slices.trailingEdge, needsTrailingEdge);
+
+    weeks = grid.map((row, index) => {
+      try {
+        return summarizeWeek(row, index, weeklyDays);
+      } catch {
+        /* A mixed-currency or unsafe row is unavailable; unrelated rows stay valid. */
+        weekAggregationFailed = true;
+        weekAvailability[index] = false;
+        return emptyWeekSummary(row, index);
+      }
+    });
+  }
+
+  return {
+    days,
+    totals,
+    weeks,
+    monthAvailable,
+    weekAvailability,
+    monthAggregationFailed,
+    weekAggregationFailed,
+  };
 }
 
 /* ────────────────────────────────────────────────────────── days without trades ───── */

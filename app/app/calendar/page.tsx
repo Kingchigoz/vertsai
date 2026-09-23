@@ -5,19 +5,22 @@ import { cn } from "@/lib/cn";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
-import { readAccountTradedSpan, readMonthTrades } from "@/lib/firestore/calendar-month";
+import {
+  readAccountTradedSpan,
+  readCalendarTrades,
+  readMonthTrades,
+} from "@/lib/firestore/calendar-month";
 import { resolveTradeReferences } from "@/lib/firestore/trades";
 import { listEvents, listNotes } from "@/lib/firestore/calendar";
 import { computeTradingDay, isTradingDay } from "@/lib/trading/trading-day";
 import {
-  aggregateDays,
+  buildCalendarFinancials,
+  calendarTradeRanges,
   isMonthKey,
   monthBounds,
   monthGrid,
   monthOf,
-  monthTotals,
   shiftMonth,
-  weekSummaries,
 } from "@/lib/trading/calendar";
 import { byDate, compareEvents } from "@/lib/trading/calendar-entries";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -26,7 +29,7 @@ import { CalendarMonthGrid } from "@/components/app/CalendarMonthGrid";
 import { CalendarMonthStats } from "@/components/app/CalendarMonthStats";
 import { CalendarHeader } from "@/components/app/CalendarChrome";
 import { CalendarLayout } from "@/components/app/CalendarLayout";
-import { CalendarToolbar, CalendarViewSwitch } from "@/components/app/CalendarToolbar";
+import { CalendarToolbar } from "@/components/app/CalendarToolbar";
 import { CalendarEventsTab } from "@/components/app/CalendarEventsTab";
 import { CalendarNotesTab } from "@/components/app/CalendarNotesTab";
 
@@ -130,19 +133,15 @@ export default async function CalendarPage({
   if (!bounds) redirect("/app/calendar");
 
   /*
-   * The grid, and the span it actually covers.
+   * The grid and its three disjoint financial ranges.
    *
-   * Its first and last rows reach into the neighbouring months, and the weekly breakdown
-   * sums those rows — so trades are read across the whole grid rather than the month
-   * alone, or the first and last week would each come up short. The month's own totals are
-   * unaffected: monthTotals takes them by month bounds from the same map, and the grid
-   * still shows figures only for days inside the month.
+   * The displayed month keeps the 40×200 protection to itself. Only the borrowed cells
+   * before and after it are separate reads, used by the two cross-month weekly rows and by
+   * nothing else. A busy neighboring date therefore cannot consume the month's allowance.
    */
   const grid = monthGrid(month);
-  const span = {
-    from: grid[0]?.[0]?.tradingDay ?? bounds.from,
-    to: grid.at(-1)?.at(-1)?.tradingDay ?? bounds.to,
-  };
+  const tradeRanges = calendarTradeRanges(month);
+  if (!tradeRanges) redirect("/app/calendar");
 
   const requestedDay = one(params.day);
   const selected =
@@ -163,10 +162,24 @@ export default async function CalendarPage({
    * its link picker — and being account-scoped is what keeps that picker from offering a
    * trade the note would not be allowed to link to.
    */
-  const [monthTrades, eventPage, notePage, tradedSpanRead] = await Promise.all([
-    tab !== "events"
-      ? readMonthTrades(user.uid, account.id, span.from, span.to)
-      : Promise.resolve({ status: "complete" as const, trades: [] }),
+  const emptyTradeRead = { status: "complete" as const, trades: [] };
+  const tradeReadsPromise =
+    tab === "calendar"
+      ? readCalendarTrades(user.uid, account.id, tradeRanges)
+      : tab === "notes"
+        ? readMonthTrades(user.uid, account.id, bounds.from, bounds.to).then((monthRead) => ({
+            month: monthRead,
+            leadingEdge: emptyTradeRead,
+            trailingEdge: emptyTradeRead,
+          }))
+        : Promise.resolve({
+            month: emptyTradeRead,
+            leadingEdge: emptyTradeRead,
+            trailingEdge: emptyTradeRead,
+          });
+
+  const [tradeReads, eventPage, notePage, tradedSpanRead] = await Promise.all([
+    tradeReadsPromise,
     tab !== "notes"
       ? listEvents(user.uid, account.id, bounds.from, bounds.to)
       : Promise.resolve({ entries: [], truncated: false }),
@@ -182,27 +195,19 @@ export default async function CalendarPage({
       : Promise.resolve({ status: "complete" as const, span: null }),
   ]);
 
-  const monthTradeRecords = monthTrades.status === "complete" ? monthTrades.trades : [];
-  let tradeDataAvailable = monthTrades.status === "complete";
+  const monthTradeRecords =
+    tradeReads.month.status === "complete" ? tradeReads.month.trades : [];
+  const financials = buildCalendarFinancials(month, tradeReads);
+  const tradeDataAvailable = financials.monthAvailable;
+  const weeklyDataAvailable = financials.weekAvailability.every(Boolean);
   const tradedSpanAvailable = tradedSpanRead.status === "complete";
   const tradedSpan = tradedSpanAvailable ? tradedSpanRead.span : null;
-  let days = aggregateDays([]);
-  let totals = monthTotals(month, days);
-  if (tradeDataAvailable) {
-    try {
-      days = aggregateDays(monthTradeRecords);
-      totals = monthTotals(month, days);
-    } catch (error) {
-      /* Currency mismatch or unsafe minor-unit accumulation: never show partial money. */
-      console.error(
-        `[calendar] month aggregation unavailable: ${
-          error instanceof Error ? error.message : "unknown error"
-        }`,
-      );
-      tradeDataAvailable = false;
-      days = aggregateDays([]);
-      totals = monthTotals(month, days);
-    }
+  const { days, totals } = financials;
+  if (financials.monthAggregationFailed) {
+    console.error("[calendar] month aggregation unavailable: unsafe or mixed-currency data");
+  }
+  if (financials.weekAggregationFailed) {
+    console.error("[calendar] weekly aggregation unavailable: unsafe or mixed-currency data");
   }
   const events = eventPage.entries;
   const notes = notePage.entries;
@@ -212,7 +217,7 @@ export default async function CalendarPage({
    * reaches storage, so this list is a convenience, never the authority.
    */
   const linkableTrades = monthTradeRecords
-    /* The read spans the grid; the picker offers this month, as its label promises. */
+    /* Defensive even though the primary read is already bounded to this month. */
     .filter((trade) => monthOf(trade.tradingDay) === month)
     .map((trade) => ({
       id: trade.id,
@@ -375,7 +380,11 @@ export default async function CalendarPage({
     <div className={cn("flex flex-col gap-5 py-6", selectedEvent && "xl:pr-[27rem]")}>
       <CalendarHeader tab={tab} accounts={accounts} account={account} href={href} />
 
-      {!tradeDataAvailable || !tradedSpanAvailable || eventPage.truncated || notePage.truncated ? (
+      {!tradeDataAvailable ||
+      (tab === "calendar" && tradeDataAvailable && !weeklyDataAvailable) ||
+      !tradedSpanAvailable ||
+      eventPage.truncated ||
+      notePage.truncated ? (
         <div
           role="status"
           className="border-caution/40 bg-caution/8 text-muted rounded-xl border px-4 py-3 text-[0.8125rem]"
@@ -384,6 +393,12 @@ export default async function CalendarPage({
             <span className="block">
               Trade totals are unavailable because this month could not be read completely.
               Partial financial results are hidden.
+            </span>
+          ) : null}
+          {tab === "calendar" && tradeDataAvailable && !weeklyDataAvailable ? (
+            <span className="block">
+              One or more cross-month weekly totals could not be read completely. Affected
+              weekly figures are withheld; Month stats remain complete.
             </span>
           ) : null}
           {!tradedSpanAvailable ? (
@@ -407,31 +422,26 @@ export default async function CalendarPage({
           activeTab="calendar"
           /* One shared row per week, so the rail's summaries line up with the grid. */
           weekRows={grid.length}
-          toolbar={
-            <CalendarToolbar links={toolbarLinks}>
-              <CalendarViewSwitch />
-            </CalendarToolbar>
-          }
+          toolbar={<CalendarToolbar links={toolbarLinks} />}
           rail={
             <CalendarMonthStats
               monthLabel={monthLabel}
               totals={totals}
-              weeks={weekSummaries(month, days)}
+              weeks={financials.weeks}
               currency={account.currency}
-              available={tradeDataAvailable}
+              monthAvailable={tradeDataAvailable}
+              weekAvailability={financials.weekAvailability}
             />
           }
         >
           <CalendarMonthGrid
-              weeks={monthGrid(month)}
-              days={days}
-              events={eventsByDate}
-              notes={notesByDate}
-              selected={selected}
-              today={today}
-              tradedSpan={tradeDataAvailable && tradedSpanAvailable ? tradedSpan : null}
-              currency={account.currency}
-            hrefFor={(day) => href({ month: monthOf(day) ?? month, day })}
+            weeks={monthGrid(month)}
+            days={days}
+            events={eventsByDate}
+            notes={notesByDate}
+            today={today}
+            tradedSpan={tradeDataAvailable && tradedSpanAvailable ? tradedSpan : null}
+            currency={account.currency}
           />
         </CalendarLayout>
       ) : null}

@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { cn } from "@/lib/cn";
 import { formatPnl, money } from "@/lib/trading/money";
 import {
@@ -12,24 +10,19 @@ import {
 import type { CalendarEvent, CalendarNote } from "@/lib/trading/calendar-entries";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const DAY_LABEL = new Intl.DateTimeFormat("en-US", {
-  weekday: "long",
-  month: "long",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 /**
  * The month, as the calendar a trader recognises.
  *
- * ─── Every cell is a link ──────────────────────────────────────────────────────────
+ * ─── Why a cell is not a control ───────────────────────────────────────────────────
  *
- * Selecting a day is a navigation, not a client state: the selected day lives in the URL,
- * so the day panel beside this grid is rendered on the server from the same read as the
- * grid. That costs a round trip and buys three things — a selected day survives a reload,
- * it can be linked to, and there is no second copy of "what day is chosen" that can drift
- * from the first.
+ * A day used to be a link that selected it, back when a panel beside the grid described
+ * the selected day. That panel is now the month's own figures, so selecting a day changed
+ * nothing on screen — and a cell that highlights itself, takes focus and offers a pointer
+ * while doing nothing teaches a trader that this product's controls are decorative. So the
+ * cell is a plain block until there is something for clicking a day to do.
+ *
+ * What stays is the marking that reports real state: today is still lettered in the accent,
+ * a quiet day still says "No trades", and events and notes still show their own dots.
  *
  * ─── What a cell shows, and what it refuses to show ────────────────────────────────
  *
@@ -64,22 +57,18 @@ export function CalendarMonthGrid({
   days,
   events,
   notes,
-  selected,
   today,
   tradedSpan,
   currency,
-  hrefFor,
 }: {
   weeks: CalendarCell[][];
   days: ReadonlyMap<string, DayAggregate>;
   events: ReadonlyMap<string, CalendarEvent[]>;
   notes: ReadonlyMap<string, CalendarNote[]>;
-  selected: string;
   today: string;
   /** The account's own first and last traded day, or null if it has never traded. */
   tradedSpan: TradedSpan | null;
   currency: string;
-  hrefFor: (tradingDay: string) => string;
 }) {
   return (
     <div
@@ -102,16 +91,14 @@ export function CalendarMonthGrid({
             <div key={week[0].tradingDay} className="grid grid-cols-7">
               {week.map((cell) => {
               /*
-               * Only this month's own days carry figures. The read spans the whole grid so
-               * the weekly breakdown can sum entire rows, which means a neighbouring
-               * month's cell now *has* an aggregate — and showing it here would put
-               * August's money in September's calendar.
+               * Only this month's protected day map reaches the grid. Neighboring edge
+               * trades are kept separate for the cross-month weekly summaries, so borrowed
+               * cells never receive or display another month's financial aggregate.
                */
               const totals = cell.inMonth ? days.get(cell.tradingDay) : undefined;
               const dayEvents = events.get(cell.tradingDay) ?? [];
               const dayNotes = notes.get(cell.tradingDay) ?? [];
               const outcome = totals ? dayOutcome(totals.netPnlMinor) : null;
-              const isSelected = cell.tradingDay === selected;
               /*
                * Only a day inside this month, inside the account's trading life, with
                * nothing on it. A filler day borrowed from a neighbouring month is never
@@ -121,18 +108,24 @@ export function CalendarMonthGrid({
               const noTrades = cell.inMonth && isNoTradeDay(cell.tradingDay, days, tradedSpan);
 
               return (
-                <Link
+                <div
                   key={cell.tradingDay}
-                  href={hrefFor(cell.tradingDay)}
-                  scroll={false}
-                  aria-label={`${DAY_LABEL.format(new Date(`${cell.tradingDay}T00:00:00Z`))}${cell.tradingDay === today ? ", today" : ""}`}
-                  aria-current={isSelected ? "date" : undefined}
                   className={cn(
-                    "border-line ease-out-soft relative flex min-h-[6.5rem] flex-col gap-1 border-r border-b p-2 transition-colors duration-150 last:border-r-0",
-                    "focus-visible:outline-accent focus-visible:z-10 focus-visible:outline-2",
-                    cell.inMonth ? "hover:bg-surface" : "opacity-45",
-                    isSelected && "ring-accent bg-surface z-10 ring-2 ring-inset",
+                    "border-line relative flex min-h-[6.5rem] flex-col gap-1 border-r border-b p-2 last:border-r-0",
+                    cell.inMonth ? "" : "opacity-45",
                   )}
+                  /*
+                   * A day that made or lost money says so with its ground as well as its
+                   * figure. Purely a reading of the P&L already computed above — no state,
+                   * nothing clickable, and a day that netted nothing keeps the plain cell.
+                   */
+                  style={
+                    outcome === "profit"
+                      ? { background: "var(--calendar-profit-wash)" }
+                      : outcome === "loss"
+                        ? { background: "var(--calendar-loss-wash)" }
+                        : undefined
+                  }
                 >
                   <span
                     className={cn(
@@ -207,7 +200,7 @@ export function CalendarMonthGrid({
                       ) : null}
                     </span>
                   ) : null}
-                </Link>
+                </div>
                 );
               })}
             </div>
@@ -235,28 +228,34 @@ function Dot({ color }: { color: string }) {
  *
  * ─── Why impact is not in here ─────────────────────────────────────────────────────
  *
- * An event's importance is still recorded and still shown in the Events tab, where a
- * trader is reading events as events. On the month grid it was doing a different job —
- * colouring every marker by a scale most markers do not need — so the grid classifies by
- * what an event *is* instead, and the only kind that earns its own colour here is an
- * earnings date. Nothing was removed from the model to achieve that.
+ * Importance is no longer part of the Event UI. The grid classifies a marker by what the
+ * event *is* instead, and the only kind that earns its own colour here is an earnings date;
+ * every other event keeps the neutral marker.
  *
- * "No trades" means a day inside this account's own first-to-last trading span that has
- * nothing on it — see isNoTradeDay. It is not "every empty weekday", because without a
- * market calendar the product cannot tell a flat session from a holiday.
+ * ─── Why this lists four marks and the grid draws six ──────────────────────────────
+ *
+ * "No trades" and the plain marker every non-earnings event carries are both still drawn
+ * above — isNoTradeDay still classifies a quiet day inside the account's trading span, and
+ * an economic or personal event still gets its dot. They are simply not explained here:
+ * the legend names the marks a trader has to be told the meaning of, and a grey day with
+ * "No trades" written in it, or an event showing its own title, says what it is already.
  */
 function Legend() {
   const items = [
     { label: "Profitable day", color: "var(--color-accent)" },
     { label: "Losing day", color: "var(--color-error)" },
-    { label: "No trades", color: "var(--calendar-flat)" },
     { label: "Earnings event", color: "var(--calendar-earnings)" },
-    { label: "Other event", color: "var(--calendar-flat)" },
     { label: "Note", color: "var(--calendar-note)" },
   ];
 
   return (
-    <ul className="border-line text-muted flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t px-3 py-2.5 text-[0.75rem]">
+    /*
+     * Spread across the footer rather than bunched at its left: equal columns, so the four
+     * marks divide the calendar's own width and the row reads as a key to the month above
+     * it. Two columns on a narrow screen, where four would squeeze the labels — the count
+     * changes, the spacing never becomes a measurement.
+     */
+    <ul className="border-line text-muted grid grid-cols-2 gap-x-4 gap-y-1.5 border-t px-4 py-2.5 text-[0.75rem] sm:grid-cols-4">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <Dot color={item.color} />

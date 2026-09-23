@@ -381,7 +381,7 @@ describe("history is only ever read through the paged reader", () => {
   });
 
   it("and the paged reader is what they use instead", () => {
-    for (const file of ["app/app/trades/page.tsx", "app/app/accounts/[accountId]/page.tsx", "app/app/page.tsx"]) {
+    for (const file of ["app/app/trades/page.tsx", "app/app/accounts/[accountId]/page.tsx", "app/app/(home)/page.tsx"]) {
       assert.equal(read(file).includes("listTradePage"), true, file);
     }
   });

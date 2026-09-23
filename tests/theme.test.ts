@@ -179,13 +179,34 @@ describe("the two sets of artwork", () => {
     assert.doesNotMatch(read("app/app/ai-coach/page.tsx"), /theme=\{/);
   });
 
-  it("content-hashes fixed artwork in production and serves it directly in development", () => {
+  /*
+   * The same reasoning as the rail's, for the same kind of subject. The Development room is
+   * a place, not a person: a night room lit by its lamp and a day room lit through its
+   * window, which differ by where the light comes from and not by how much of it there is.
+   * A filtered copy of either would keep the other's shadows, so this asserts that the
+   * choice is made from two files and that no filter is reachable from this component.
+   */
+  it("chooses a Development room per theme instead of filtering one into the other", () => {
     assert.match(
       developmentFirstRun,
-      /import developmentHero from "@\/public\/brand\/development-hero-scene\.png"/,
+      /import developmentRoom from "@\/public\/brand\/development-room\.png"/,
     );
-    assert.match(developmentFirstRun, /: developmentHero/);
-    assert.doesNotMatch(developmentFirstRun, /src="\/brand\/development-hero-scene\.png"/);
+    assert.match(
+      developmentFirstRun,
+      /import developmentRoomLight from "@\/public\/brand\/development-room-light\.png"/,
+    );
+    assert.match(developmentFirstRun, /dark: \{ asset: developmentRoom,/);
+    assert.match(developmentFirstRun, /light: \{ asset: developmentRoomLight,/);
+    /* The code, not the prose: a filter would arrive as a utility or an inline style. */
+    assert.doesNotMatch(
+      developmentFirstRun,
+      /\[filter|filter:|\bgrayscale-|\binvert-|\bsaturate-|\bbrightness-|\bcontrast-/,
+    );
+  });
+
+  it("content-hashes fixed artwork in production and serves it directly in development", () => {
+    assert.match(developmentFirstRun, /DEVELOPMENT_ARTWORK_IS_DIRECT \? room\.path : room\.asset/);
+    assert.doesNotMatch(developmentFirstRun, /src="\/brand\/development-room/);
     assert.match(developmentFirstRun, /unoptimized=\{DEVELOPMENT_ARTWORK_IS_DIRECT\}/);
     assert.match(sidebar, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);
     assert.match(chooser, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);

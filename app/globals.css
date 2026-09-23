@@ -287,6 +287,39 @@
   --calendar-note: #a78bfa;
 
   /*
+   * The wash behind a day that made or lost money.
+   *
+   * Mixed from the same accent and error the figure inside the cell is lettered in — for
+   * the reason stated above, so a tinted day cannot drift from the number it is tinted
+   * for. Deliberately weak: it has to read as a property of the day at a glance across a
+   * whole month, while leaving the P&L, the trade count and the event and note markers on
+   * top of it exactly as legible as they are on an untinted cell.
+   */
+  --calendar-profit-wash: color-mix(in oklab, var(--color-accent) 11%, transparent);
+  --calendar-loss-wash: color-mix(in oklab, var(--color-error) 11%, transparent);
+
+  /*
+   * How much of the page's ground is left lying over the Development room at the narrow
+   * widths where the copy runs across it rather than beside it.
+   *
+   * The veil exists for one reason: type has to stay readable over a photograph, and on a
+   * phone there is no empty wall left to stand it on. In this theme the type is light and
+   * the room is the night one, so the pairing already works and the veil only has to
+   * settle the room back far enough to read as a background — barely any. The other theme
+   * pairs dark type with the daylit room and needs a great deal more, which is the whole
+   * reason this is a token and not a number in the markup.
+   */
+  --development-room-veil: color-mix(in oklab, var(--color-bg) 22%, transparent);
+
+  /*
+   * The hairlines the Development hero hangs its type from. In this theme they are the
+   * product's own strong rule and nothing else — the token exists so the markup can stay
+   * single while the light theme, whose Development page stands on a grey wall rather than
+   * on paper, states a rule that can actually be seen on it.
+   */
+  --development-rule: var(--color-line-strong);
+
+  /*
    * Hairlines are the one place the reference lets a surface lift clearly: a card's rim
    * measures a full step above both the card and the ground. That rim is doing the work of
    * separating panels, which is why the surfaces themselves can stay as dark as they are.
@@ -429,6 +462,65 @@
   --calendar-flat: #64748b;
   --calendar-earnings: #b5741a;
   --calendar-note: #7c5cd6;
+
+  /*
+   * Weaker than the dark block's. The same proportion of colour that reads as a whisper
+   * over a near-black cell reads as a printed panel over white, so paper gets less of it.
+   */
+  --calendar-profit-wash: color-mix(in oklab, var(--color-accent) 7%, transparent);
+  --calendar-loss-wash: color-mix(in oklab, var(--color-error) 7%, transparent);
+
+  /*
+   * ─── The Development wall ────────────────────────────────────────────────────────
+   *
+   * The one surface in the light product that is not the page's ground, and it exists
+   * because on Development the ground and the artwork are not the same room.
+   *
+   * Measured: the day plate's wall up near the ceiling is rgb(133, 142, 151), and this
+   * theme's ground is rgb(252, 252, 254). Closing that inside the hero was the mistake —
+   * a hundred and nineteen levels has to go somewhere, and wherever it goes it reads as a
+   * band of white sitting on a band of grey. The reference does not close it at all: the
+   * wall simply carries on above the desk, and the heading, the subtitle and the account
+   * chooser are set on the wall rather than on a page that happens to be behind it.
+   *
+   * So this is that wall, sampled from the reference's own header band — a light cool grey
+   * in the plate's family rather than a tint of the product's ground. It is scoped to
+   * Development and used nowhere else: the rail, every other page and both marketing
+   * surfaces keep the ground they were designed on.
+   *
+   * Why this exact level and not the wall's own: type. The subtitle and the mark opposite
+   * it are set in --color-muted, and this is the darkest member of the family that still
+   * carries it past 4.5 to 1 — the reference's own band sits slightly under. The gradient
+   * over the plate closes what is left, which is now a third of what it was and falls
+   * across bare wall before the framed print begins.
+   */
+  --development-wall: #d4d8de;
+
+  /*
+   * The same wall, at the two strengths the hero lays it back over the plate at: the body
+   * of the reading wash, and the veil that never clears on a phone. Stated here because a
+   * gradient stop cannot mix a colour itself, and because the wash and the surface must be
+   * the same colour exactly — that identity is what makes the hero's top and left edges
+   * disappear instead of merely being close.
+   */
+  --development-wall-soft: color-mix(in oklab, var(--development-wall) 80%, transparent);
+
+  /*
+   * Far heavier than the dark block's, and for the opposite reason. This theme's room is
+   * the daylit one, and on a phone the crop has thrown away its empty wall and kept the
+   * desk — so dark type is left standing on a monitor, a chair and a stack of books rather
+   * than on anything it could be read against. Most of the wall has to be between them.
+   * See the note in the dark block.
+   */
+  --development-room-veil: color-mix(in oklab, var(--development-wall) 88%, transparent);
+
+  /*
+   * The product's strong rule is drawn for paper: on this page's wall it measures 1.14 to
+   * 1 and is simply not there. This is the same hairline taken down into the wall's own
+   * family until it reads as a drawn line again — the weight the reference gives it —
+   * without becoming a border, which is a different mark entirely.
+   */
+  --development-rule: #9ba6b4;
 
   /* Opaque, for the reason in the note above. */
   --color-line: #e7edf4;

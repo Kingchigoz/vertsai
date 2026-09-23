@@ -2,17 +2,22 @@ import Link from "next/link";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { Dropdown } from "@/components/ui/Dropdown";
 
 /**
  * The month and year, as something a trader can actually move through.
  *
- * ─── Why a disclosure and not a client dropdown ────────────────────────────────────
+ * ─── Why the panel holds state, and the URL still does too ─────────────────────────
  *
- * Everything else on this page navigates by URL, and a menu that held its own open/closed
- * state in React would be the one control that stopped working with JavaScript disabled —
- * and the one whose state could disagree with the address bar. <details> gives the same
- * affordance natively, and the year being browsed rides in the URL as `picker`, so
- * stepping a year is an ordinary navigation that leaves the panel open where it was.
+ * It was a <details>, which opens without script — but a disclosure only closes when its
+ * own summary is clicked again, and a trader who clicks a day on the calendar expects the
+ * month picker to be gone. So the panel is a Dropdown, which dismisses on an outside press
+ * and on Escape.
+ *
+ * The year being browsed still rides in the URL as `picker`. Stepping a year is a real
+ * navigation, and the panel has to survive it — the URL is what tells the server to render
+ * it open again on the other side. Choosing a month clears `picker` *and* carries
+ * data-dismiss, so it closes at once rather than a round trip later.
  *
  * ─── Why a year stepper and a month grid ───────────────────────────────────────────
  *
@@ -49,31 +54,32 @@ export interface MonthPickerLinks {
 }
 
 export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
-  const open = links.openYear !== null;
-
   return (
-    <details open={open} className="relative">
-      <summary
-        className={cn(
-          "text-text marker:content-none flex cursor-pointer list-none items-center gap-1.5",
-          "ml-1 rounded-lg px-2 py-1 text-[1.25rem] font-medium tracking-[-0.01em]",
-          "hover:bg-surface-raised ease-out-soft transition-colors duration-150",
-          "focus-visible:outline-accent focus-visible:outline-2",
-        )}
-        aria-label={`${links.monthLabel}. Choose a different month`}
-      >
-        {links.monthLabel}
-        <ChevronDown className="text-muted size-4 shrink-0" aria-hidden="true" />
-      </summary>
-
-      {/*
-       * Rendered after the summary so it sits under the control. Absolute, so opening it
-       * never reflows the toolbar or the calendar beneath it — and anchored to its right
-       * edge on a narrow screen, because the control sits part-way across the toolbar and a
-       * panel that always opened rightward would hang off a phone-width viewport.
-       */}
-      <div className="border-line bg-surface absolute top-full right-0 z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border p-3 shadow-lg sm:right-auto sm:left-0">
-        <div className="flex items-center justify-between">
+    <Dropdown
+      defaultOpen={links.openYear !== null}
+      label={`${links.monthLabel}. Choose a different month`}
+      trigger={
+        <>
+          {links.monthLabel}
+          <ChevronDown className="text-muted size-4 shrink-0" aria-hidden="true" />
+        </>
+      }
+      triggerClassName={cn(
+        "text-text flex cursor-pointer items-center gap-1.5",
+        "ml-1 rounded-lg px-2 py-1 text-[1.25rem] font-medium tracking-[-0.01em]",
+        "hover:bg-surface-raised ease-out-soft transition-colors duration-150",
+        "focus-visible:outline-accent focus-visible:outline-2",
+      )}
+      /*
+       * Absolute, so opening it never reflows the toolbar or the calendar beneath it — and
+       * anchored to its right edge on a narrow screen, because the control sits part-way
+       * across the toolbar and a panel that always opened rightward would hang off a
+       * phone-width viewport.
+       */
+      panelClassName="border-line bg-surface absolute top-full right-0 z-20 mt-2 w-64 max-w-[calc(100vw-2rem)] rounded-xl border p-3 shadow-lg sm:right-auto sm:left-0"
+    >
+      {/* No data-dismiss on the year arrows: stepping a year keeps the panel open. */}
+      <div className="flex items-center justify-between">
           <Link
             href={links.previousYearHref}
             aria-label="Previous year"
@@ -102,6 +108,7 @@ export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
               <Link
                 key={entry.key}
                 href={entry.href}
+                data-dismiss
                 aria-current={active ? "true" : undefined}
                 className={cn(
                   "ease-out-soft rounded-lg px-2 py-2 text-center text-[0.875rem] transition-colors duration-150",
@@ -115,7 +122,6 @@ export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
             );
           })}
         </div>
-      </div>
-    </details>
+    </Dropdown>
   );
 }

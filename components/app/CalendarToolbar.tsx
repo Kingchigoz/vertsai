@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-import { cn } from "@/lib/cn";
 import { CalendarMonthPicker, type MonthPickerLinks } from "@/components/app/CalendarMonthPicker";
 
 /**
@@ -56,49 +55,6 @@ export function CalendarToolbar({
       <CalendarMonthPicker links={links.picker} />
 
       {children ? <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div> : null}
-    </div>
-  );
-}
-
-/**
- * Month, Week, Day — with only Month built.
- *
- * ─── Why the other two are shown at all ────────────────────────────────────────────
- *
- * Because the approved design puts them here, and leaving the row empty until they exist
- * would mean re-composing this toolbar twice. They are real <button disabled> elements: a
- * disabled control is honest in a way a dead link is not — it cannot be clicked, it is
- * announced as unavailable rather than as a destination, and the title says when it will
- * mean something. What it must never become is a control that *looks* live and changes
- * nothing, which is why neither is a link and neither carries a view parameter.
- */
-export function CalendarViewSwitch() {
-  return (
-    <div
-      role="group"
-      aria-label="Calendar view"
-      className="border-line-strong bg-surface flex items-center gap-0.5 rounded-lg border p-0.5"
-    >
-      <span
-        aria-current="true"
-        className="bg-accent text-on-accent inline-flex h-8 items-center rounded-md px-3.5 text-[0.8125rem] font-medium"
-      >
-        Month
-      </span>
-      {["Week", "Day"].map((view) => (
-        <button
-          key={view}
-          type="button"
-          disabled
-          title={`${view} view is not built yet`}
-          className={cn(
-            "text-faint inline-flex h-8 cursor-not-allowed items-center rounded-md px-3.5",
-            "text-[0.8125rem]",
-          )}
-        >
-          {view}
-        </button>
-      ))}
     </div>
   );
 }

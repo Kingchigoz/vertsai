@@ -5,6 +5,7 @@ import { getAdminDb } from "@/lib/firestore/admin";
 import { getAccount } from "@/lib/firestore/accounts";
 import { getTrade } from "@/lib/firestore/trades";
 import { isExactInstant } from "@/lib/trading/executions";
+import { isMarket } from "@/lib/trading/markets";
 import { isTradingDay } from "@/lib/trading/trading-day";
 import {
   MAX_BODY,
@@ -172,7 +173,17 @@ function toEvent(id: string, data: FirebaseFirestore.DocumentData | undefined): 
   if (time !== null && !isEventTime(time)) bad("time");
 
   if (!isEventCategory(data.category)) bad("category");
-  if (!isEventImportance(data.importance)) bad("importance");
+  /*
+   * Absent on anything written since importance left the product, and that is not
+   * corruption. A stored value must still be one of the three it could ever have been.
+   */
+  const importance =
+    data.importance === undefined || data.importance === null ? null : data.importance;
+  if (importance !== null && !isEventImportance(importance)) bad("importance");
+
+  /* Absent on an event written before the field, which is not corruption. */
+  const market = data.market === undefined || data.market === null ? null : data.market;
+  if (market !== null && !isMarket(market)) bad("market");
 
   return {
     id,
@@ -181,8 +192,10 @@ function toEvent(id: string, data: FirebaseFirestore.DocumentData | undefined): 
     time,
     title: readBoundedString(data.title, "title", MAX_TITLE),
     category: data.category,
-    importance: data.importance,
+    importance,
+    market,
     markets: readOptionalBounded(data.markets, "markets", MAX_MARKETS),
+    /* Legacy, read so an older document still parses. Nothing writes or shows it. */
     notes: readOptionalBounded(data.notes, "notes", MAX_BODY),
     /*
      * Both absent on every event written before they existed, which is not corruption —
@@ -223,9 +236,8 @@ export async function createEvent(uid: string, draft: EventDraft): Promise<strin
       time: event.time,
       title: event.title,
       category: event.category,
-      importance: event.importance,
+      market: event.market,
       markets: event.markets,
-      notes: event.notes,
       description: event.description,
       link: event.link,
       tradeIds: event.tradeIds,
@@ -286,9 +298,10 @@ export async function updateEvent(
     time: event.time,
     title: event.title,
     category: event.category,
-    importance: event.importance,
+    /* `importance` is absent here too: an edit leaves a legacy ranking untouched. */
+    market: event.market,
     markets: event.markets,
-    notes: event.notes,
+    /* `notes` is deliberately absent: update() leaves a legacy value where it is. */
     description: event.description,
     link: event.link,
     tradeIds: event.tradeIds,

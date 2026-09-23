@@ -5,6 +5,7 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
 import * as calendarEntries from "../lib/trading/calendar-entries.ts";
+import * as markets from "../lib/trading/markets.ts";
 import * as executions from "../lib/trading/executions.ts";
 import * as tradingDay from "../lib/trading/trading-day.ts";
 
@@ -100,6 +101,7 @@ function harness(seed: Record<string, Data> = {}) {
       },
     },
     "@/lib/trading/calendar-entries": calendarEntries,
+    "@/lib/trading/markets": markets,
     "@/lib/trading/executions": executions,
     "@/lib/trading/trading-day": tradingDay,
   };
@@ -129,9 +131,8 @@ const validEvent = {
   time: null,
   title: "Desk review",
   category: "personal" as const,
-  importance: "medium" as const,
+  market: null,
   markets: null,
-  notes: null,
   description: null,
   link: null,
   tradeIds: [] as string[],
@@ -144,9 +145,8 @@ const eventEdit = (over: Data = {}) =>
     time: validEvent.time,
     title: validEvent.title,
     category: validEvent.category,
-    importance: validEvent.importance,
+    market: validEvent.market,
     markets: validEvent.markets,
-    notes: validEvent.notes,
     description: validEvent.description,
     link: validEvent.link,
     tradeIds: validEvent.tradeIds,
@@ -941,5 +941,159 @@ describe("linking an event to notes and trades", () => {
       });
       await assert.rejects(h.repo.getEvent("owner", "event-1"), /tradeIds/u);
     }
+  });
+});
+
+/*
+ * ─── The note an event used to carry itself ────────────────────────────────────────
+ *
+ * Events had a free-text `notes` field before a note could name the event it was written
+ * about. It is out of the workflow now — nothing writes it and nothing shows it — but the
+ * documents that have one are still out there, and they must read, and an edit must leave
+ * what they hold exactly where it is.
+ */
+describe("an event stored with its own legacy note", () => {
+  it("reads without complaint", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/old": storedEvent({ notes: "written before notes moved" }),
+    });
+
+    const event = await h.repo.getEvent("owner", "old");
+    assert.equal(event?.notes, "written before notes moved");
+    assert.equal(event?.title, "Desk review");
+  });
+
+  it("keeps it through an edit rather than erasing or rewriting it", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/old": storedEvent({
+        accountId: "account-1",
+        notes: "written before notes moved",
+      }),
+    });
+
+    await h.repo.updateEvent("owner", "old", eventEdit({ title: "Renamed" }));
+
+    const after = h.store.get("users/owner/calendarEvents/old") as Data;
+    assert.equal(after.title, "Renamed");
+    assert.equal(after.notes, "written before notes moved", "an edit does not touch it");
+  });
+
+  /* A new event has no such field at all — there is nothing in the draft to write. */
+  it("is never created on a new event", async () => {
+    const h = harness();
+    await h.repo.createEvent("owner", { ...validEvent, tradeIds: [] });
+
+    const stored = h.store.get("users/owner/calendarEvents/generated-id") as Data;
+    assert.equal("notes" in stored, false);
+    assert.equal(stored.description, null, "description is the field that survived");
+  });
+});
+
+/*
+ * ─── The ranking an event used to carry ────────────────────────────────────────────
+ *
+ * Importance is out of the product, but documents written while it existed still hold one.
+ * They must read, an edit must leave the value alone, and a new event must be valid
+ * without one — which is the part that would break loudly if parsing still required it.
+ */
+describe("an event stored with a legacy importance", () => {
+  it("reads it back rather than refusing the document", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/old": storedEvent({ importance: "high" }),
+    });
+
+    const event = await h.repo.getEvent("owner", "old");
+    assert.equal(event?.importance, "high");
+    assert.equal(event?.title, "Desk review");
+  });
+
+  it("still refuses a stored value that was never one of the three", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/bad": storedEvent({ importance: "critical" }),
+    });
+    await assert.rejects(h.repo.getEvent("owner", "bad"), /importance/u);
+  });
+
+  it("leaves it untouched through an edit", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/old": storedEvent({
+        accountId: "account-1",
+        importance: "medium",
+      }),
+    });
+
+    await h.repo.updateEvent("owner", "old", eventEdit({ title: "Renamed" }));
+
+    const after = h.store.get("users/owner/calendarEvents/old") as Data;
+    assert.equal(after.title, "Renamed");
+    assert.equal(after.importance, "medium");
+  });
+
+  it("creates a new event without one, and reads it as absent", async () => {
+    const h = harness();
+    await h.repo.createEvent("owner", { ...validEvent, tradeIds: [] });
+
+    const stored = h.store.get("users/owner/calendarEvents/generated-id") as Data;
+    assert.equal("importance" in stored, false);
+    assert.equal((await h.repo.getEvent("owner", "generated-id"))?.importance, null);
+  });
+});
+
+/*
+ * ─── The asset class an event is about ─────────────────────────────────────────────
+ *
+ * Structured, from the product's own registry, and separate from the free text beside it.
+ * Absent on everything written before the field, which must read rather than refuse.
+ */
+describe("an event's market", () => {
+  it("stores one of the product's markets", async () => {
+    const h = harness();
+    await h.repo.createEvent("owner", { ...validEvent, market: "futures", tradeIds: [] });
+
+    const stored = h.store.get("users/owner/calendarEvents/generated-id") as Data;
+    assert.equal(stored.market, "futures");
+  });
+
+  it("reads an event written before the field as having none", async () => {
+    const legacy = storedEvent();
+    delete legacy.market;
+    const h = harness({ "users/owner/calendarEvents/old": legacy });
+
+    assert.equal((await h.repo.getEvent("owner", "old"))?.market, null);
+  });
+
+  /* Free text never becomes a market: a stored "trh" is not one of the six. */
+  it("refuses a stored value the registry never issued", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/bad": storedEvent({ market: "trh" }),
+    });
+    await assert.rejects(h.repo.getEvent("owner", "bad"), /market/u);
+  });
+
+  it("changes and clears it on an edit", async () => {
+    const h = harness({
+      "users/owner/calendarEvents/e": storedEvent({ accountId: "account-1", market: "stocks" }),
+    });
+
+    await h.repo.updateEvent("owner", "e", eventEdit({ market: "crypto" }));
+    assert.equal((h.store.get("users/owner/calendarEvents/e") as Data).market, "crypto");
+
+    await h.repo.updateEvent("owner", "e", eventEdit({ market: null }));
+    assert.equal((h.store.get("users/owner/calendarEvents/e") as Data).market, null);
+  });
+
+  /* The free-text field is untouched by any of this. */
+  it("keeps market and the free-text symbols apart", async () => {
+    const h = harness();
+    await h.repo.createEvent("owner", {
+      ...validEvent,
+      market: "options",
+      markets: "SPY, QQQ",
+      tradeIds: [],
+    });
+
+    const stored = h.store.get("users/owner/calendarEvents/generated-id") as Data;
+    assert.equal(stored.market, "options");
+    assert.equal(stored.markets, "SPY, QQQ");
   });
 });

@@ -1,13 +1,43 @@
 import Image from "next/image";
 import { Plus } from "lucide-react";
 
-import { SectionLabel } from "@/components/ui/SectionLabel";
-import developmentHero from "@/public/brand/development-hero-scene.png";
+import { cn } from "@/lib/cn";
 
+import type { Theme } from "@/lib/theme";
+import developmentRoom from "@/public/brand/development-room.png";
+import developmentRoomLight from "@/public/brand/development-room-light.png";
+
+/*
+ * Next fingerprints an imported asset and serves it immutably, which is what production
+ * wants. The dev server does not fingerprint, and a stale entry for the old file was the
+ * cause of an afternoon of "the artwork did not change" — so development asks for the file
+ * by path and skips the optimiser. Same picture, two ways of fetching it.
+ */
 const DEVELOPMENT_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
-const DEVELOPMENT_HERO_SOURCE = DEVELOPMENT_ARTWORK_IS_DIRECT
-  ? "/brand/development-hero-scene.png"
-  : developmentHero;
+
+/**
+ * Two rooms, not one room and a filter.
+ *
+ * The same desk photographed under two lights: a night room lit by a lamp, and a day room
+ * lit through the window. Neither is derived from the other — there is no filter, no
+ * inversion and no recolouring anywhere in this file — because the thing that changes
+ * between them is not brightness. The shadow the window throws across the left wall only
+ * exists in daylight; the lamp's pool on the desk only exists at night. A filtered version
+ * of either would keep the wrong light and simply raise it, which is what makes filtered
+ * artwork look like a photograph of the other theme.
+ *
+ * This is the rail's own arrangement — one plate per theme, chosen by the theme the server
+ * already resolved — and for the same reason.
+ */
+const DEVELOPMENT_ROOM = {
+  dark: { asset: developmentRoom, path: "/brand/development-room.png" },
+  light: { asset: developmentRoomLight, path: "/brand/development-room-light.png" },
+} as const;
+
+function roomFor(theme: Theme) {
+  const room = DEVELOPMENT_ROOM[theme];
+  return DEVELOPMENT_ARTWORK_IS_DIRECT ? room.path : room.asset;
+}
 
 /**
  * Development, before there is a Development.
@@ -23,225 +53,255 @@ const DEVELOPMENT_HERO_SOURCE = DEVELOPMENT_ARTWORK_IS_DIRECT
  * precisely why they are on this screen, and an imperative would be restating their problem
  * back at them as an order.
  *
- * ─── One tree, and later two environments ──────────────────────────────────────────
+ * ─── The room, and why the copy sits inside it ─────────────────────────────────────
  *
- * Built against the dark reference, but not built *into* it. Ground, ink, hairlines and the
- * ink on the emerald resolve through names the shell already re-points, and the artwork is one
- * cutout again rather than two — the figures and the table they sit at composed onto the same
- * transparent plate, so there is nothing in it for a second environment to disagree with and
- * nothing left to keep in register against anything else. It sits directly on this page's own
- * ground. Nothing below branches on a theme and no second copy of this page has to exist for
- * the light one.
+ * The artwork is not an illustration beside the text; it is the room the text is spoken in.
+ * So it is the section's own ground rather than a picture in a card — no rim, no radius, no
+ * inner margin — and it runs out to the edges the shell would otherwise pad, because a desk
+ * that stops short of the window looks like a photograph of a desk.
+ *
+ * The left third of the plate is empty wall by design, which is where the copy goes. A wash
+ * of the page's own ground is laid over that side so the words keep their contrast at every
+ * width, including the ones where the crop has pulled the desk further left than the design
+ * drew it. It fades out before the plant, so nothing that is actually drawn is dimmed.
  */
-export function DevelopmentFirstRun() {
+export function DevelopmentFirstRun({
+  theme,
+}: {
+  /*
+   * The one thing this component is told, and the only thing it could not work out from
+   * tokens: which room it is standing in. Ink, hairlines, the accent and the button are all
+   * tokens that re-point themselves, which is why the branch below reaches the plate and
+   * the two washes laid over it and nothing else — one copy block, one button, one layout,
+   * in both themes.
+   */
+  theme: Theme;
+}) {
+  const light = theme === "light";
+
   return (
     /*
-     * ─── One screen ────────────────────────────────────────────────────────────────
+     * The hero owns the rest of the window.
      *
-     * The reference is a composition for a whole window, not a page that happens to start at
-     * the top of one: label, hero, question, copy, button and the quieter line under it are
-     * all meant to be seen together, with air left over.
+     * Its height is the viewport's remainder rather than a number: the header above it is a
+     * known block, so subtracting it leaves the hero exactly the room that is left and the
+     * room reaches the bottom of the window instead of ending in a horizontal seam — which
+     * is what makes it the page's ground rather than a picture on it. The floor stops it
+     * collapsing to a band in a short window, where the page scrolls instead.
      *
-     * So the window is the canvas, and every block on it — the artwork included — is sized to
-     * share it rather than to individually fill it. The artwork sits inset in the column, not
-     * flush to its edges, which is the same restraint the invitation below it is held to: each
-     * reads at the size its place in the hierarchy earns rather than the size the space would
-     * allow.
-     *
-     * The content is budgeted against the window's own height — every gap below is a clamp
-     * with a dvh term, so a short window pulls them in together rather than one gap alone
-     * taking the loss, and the artwork's own cap is stated the same way.
-     *
-     * The shell's closing pb-24 is cancelled again. It was left in place for one pass, on the
-     * argument that a scrollbar is a fair price for air under the last line — but with the
-     * footnote gone the last line is the button, the page otherwise ends inside the window,
-     * and that padding was the only thing still producing a scrollbar. Ninety-six pixels of
-     * empty padding is not worth making a screen that fits look like a screen that does not.
-     * The air under the button is the window's own remainder now, which is the same air
-     * without the scroll.
-    */
-    <div className="-mb-24">
-      {/*
-       * The label, and the mark opposite it. The reference sets them across the top of the
-       * content area, above the artwork rather than over it, and they stay off it here for
-       * the same reason: the band is cropped, so what is along its top edge changes with the
-       * window, and type laid over that would be legible at one height and not at another.
-       */}
-      <header className="flex items-start justify-between gap-8 pt-[clamp(1rem,2.2dvh,1.5rem)]">
-        <SectionLabel as="p" tone="muted">
-          Development
-        </SectionLabel>
+     * The negative margins cancel the shell's own padding — the one the app frame puts on
+     * every page — so this section can reach the window's right and bottom edges. That is
+     * the difference between a room and a picture of one; it is not positioning the artwork
+     * by eye, and nothing inside depends on either number.
+     */
+    <section className="relative isolate -mr-5 -mb-24 flex min-h-[max(26rem,calc(100dvh-7rem))] items-center overflow-hidden sm:-mr-10">
+      <Image
+        src={roomFor(theme)}
+        alt=""
+        aria-hidden="true"
+        fill
+        priority
+        sizes="100vw"
+        /*
+         * Anchored to its right: the desk, the chair and the window are what must survive a
+         * crop, and the empty wall on the left is what can be given up when the column is
+         * narrower than the plate. object-cover keeps the room's own proportions at every
+         * width, so nothing in it is ever stretched.
+         */
+        className="-z-20 object-cover object-[78%_50%]"
+        unoptimized={DEVELOPMENT_ARTWORK_IS_DIRECT}
+      />
+
+      {light ? (
+        <>
+          {/*
+           * ─── The day room's top blend ────────────────────────────────────────────
+           *
+           * Almost nothing to do, now that the page above it is the wall rather than the
+           * product's ground. What is left is the difference between the wall the header
+           * is set on, rgb(206, 210, 216), and the wall at the top of the plate, which the
+           * window's light never reaches at rgb(133, 142, 151) — about seventy levels
+           * instead of a hundred and nineteen, and no change of hue at all.
+           *
+           * It is spent on bare wall. The framed print's top edge is a tenth of the way
+           * down and the plant a little below that; the blend is all but finished before
+           * either, so the gradient is blending two greys rather than hiding a mismatch.
+           * Its slope tapers to nothing so the end of it is not a line of its own.
+           */}
+          <div
+            aria-hidden="true"
+            className="from-[var(--development-wall)] via-[var(--development-wall-soft)] absolute inset-0 -z-10 bg-linear-to-b via-5% to-transparent to-15%"
+          />
+
+          {/*
+           * ─── The day room's reading wash ─────────────────────────────────────────
+           *
+           * The night room needed this to keep light type off a lit monitor. The day room
+           * needs it for the opposite pairing: dark type on a wall that is rgb(120, 130,
+           * 140) in its own shadow, which measures about 4.5 to 1 — enough for a heading
+           * and not enough for the sentence underneath it.
+           *
+           * It is also weaker than the night room's, and it has to be. The left of this
+           * plate is not empty: it carries the shadow the window throws across the wall,
+           * which is the day room's equivalent of the lamp and the best thing in it. A wash
+           * strong enough to guarantee the type would flatten that shadow into paper. So it
+           * is laid as daylight rather than as a panel — full at the very edge where the
+           * copy begins, thinning through the shadow, gone before the plant — and the type
+           * gets its contrast from the brightest part of the wall rather than from a rim.
+           *
+           * It is the wall, not the page, for the same reason the blend above it is: the
+           * section's left edge sits against the surface the header is set on, and two
+           * different greys meeting there would put a vertical line where the horizontal
+           * one used to be. One colour, laid in two directions.
+           */}
+          <div
+            aria-hidden="true"
+            className="from-[var(--development-wall)] via-[var(--development-wall-soft)] absolute inset-0 -z-10 bg-linear-to-r via-46% to-[var(--development-room-veil)] md:via-46% md:to-transparent md:to-70% xl:via-36% xl:to-62%"
+          />
+        </>
+      ) : (
+        <>
+        {/*
+         * ─── The top blend ───────────────────────────────────────────────────────────
+         *
+         * The room's wall is not the page's ground. Measured, the plate's upper band is
+         * rgb(3, 21, 35) and the ground behind the header above it is rgb(0, 17, 25) — three
+         * red, four green and ten blue apart. Ten units of blue is nothing as a colour and a
+         * great deal as an *edge*: laid side by side at this luminance it draws a hard
+         * horizontal rule across the page and announces where the picture starts, which is
+         * the one thing this section must not do.
+         *
+         * So the plate does not start; it arrives. The page's own ground lies over the top of
+         * it at full strength — so the first row of the section is the same colour as the row
+         * above it, by construction rather than by matching — and lifts off over the top
+         * sixth. Closing a ten-unit gap over that distance is a change of well under one unit
+         * per row: there is no edge left to find.
+         *
+         * The distance is the reference's. In dev.jpeg the wall is still the page's ground at
+         * the top of the frame and the window behind the desk only resolves about a sixth of
+         * the way down; the framed print's lit border, the first genuinely bright thing in
+         * the room, sits below that and is never touched.
+         */}
+        <div
+          aria-hidden="true"
+          className="from-bg absolute inset-0 -z-10 bg-linear-to-b to-transparent to-16%"
+        />
 
         {/*
-         * Presentational, and hidden from anything that reads the page aloud — it is a mark,
-         * not a sentence, and it is said properly elsewhere in the product.
+         * The reading wash: the page's own ground laid over the wall so the copy keeps its
+         * contrast against a plate that is dark in both themes.
+         *
+         * Its stops move with the width rather than being set once, because the thing they
+         * have to cover moves too. In a wide window the copy sits well inside the empty left
+         * of the room and the wash can end early, leaving the desk untouched. In a narrower
+         * one the same words occupy proportionally more of the section — and the crop has
+         * pulled the monitor further left to meet them — so the wash reaches further before
+         * it clears.
+         *
+         * On a phone it never clears. There is no empty side left to run along: the crop has
+         * thrown away the wall and kept the lit half of the desk, and the copy runs the width
+         * of it, so the wash thins to a veil rather than to nothing and the room is a texture
+         * behind the words instead of a scene beside them. How much veil is the theme's to
+         * say — light type over a dark room needs almost none, dark type over the same room
+         * needs most of the page laid over it — so it is a token rather than a number here.
+         *
+         * Light mode is what decides all three. Dark type on a lit monitor is the pairing
+         * that fails first, and it fails at the end of a line — which is exactly where a
+         * stop that was set once stops covering.
+         *
+         * It and the top blend are the same colour, which is why there are two of them and
+         * no seam between them. Two layers of one ground can only ever add up to more of
+         * that ground: wherever they overlap the result is still the page's own colour, so
+         * there is no line to find where one ends and the other begins.
          */}
-        <p aria-hidden="true" className="label text-muted hidden text-right leading-[2.1] sm:block">
-          A better
+        <div
+          aria-hidden="true"
+          className="from-bg via-bg/90 absolute inset-0 -z-10 bg-linear-to-r via-55% to-[var(--development-room-veil)] md:via-45% md:to-transparent md:to-85% xl:via-35% xl:to-65%"
+        />
+        </>
+      )}
+
+      {/*
+       * Centred in the room, then lifted: the extra padding underneath is what raises the
+       * block's optical centre above the section's, which is where the reference sets it.
+       * The quote and its rule are part of the block, so they rise with it.
+       *
+       * The width has three settings for three situations. On a phone the crop has left a
+       * strip of the room rather than a scene, the copy is the page, and it takes the
+       * column. Between there and a wide window the two compete, so the copy takes a share
+       * of the section instead of a fixed width — narrower lines, not smaller type — and
+       * stays inside the wash that makes it readable rather than running out over the desk.
+       * In a wide window there is room for both and the reference's own width is right
+       * again. The low end is a floor as much as a cap: one line of this is a button, and a
+       * share of a phone is narrower than the words on it.
+       */}
+      <div
+        className={cn(
+          "relative max-w-[34rem] px-1 pt-8 pb-24 sm:pl-2 xl:max-w-[34rem]",
+          /*
+           * The middle band is the only place the two rooms want different room.
+           *
+           * Between a phone and a wide window the crop has to give something up, and what
+           * it gives up is the empty wall the copy stands on — so the copy takes a share of
+           * the section rather than a fixed width, and the share is the width of the wall
+           * that is left. The day room's wall runs out sooner: its desk and plant sit
+           * further into the frame, so the same share of it would put the last words of a
+           * sentence on a monitor, which is a contrast failure in a theme whose type is
+           * dark. It takes the narrower share and keeps its feet on the wall.
+           */
+          light ? "md:max-w-[46%]" : "md:max-w-[54%]",
+        )}
+      >
+        {/*
+         * The rule above the eyebrow is the reference's, and it is drawn rather than
+         * written: a short hairline the type hangs from. Hidden from anything reading the
+         * page aloud, because it says nothing.
+         */}
+        <span aria-hidden="true" className="mb-5 block h-px w-10 bg-[var(--development-rule)]" />
+
+        <p className="label text-muted leading-[1.9] tracking-[0.18em]">
+          A better trader
           <br />
-          trader
-          <br />
-          a brighter you.
-          <span className="bg-accent mt-3 ml-auto block h-px w-14" />
+          builds daily
         </p>
-      </header>
 
-      {/*
-       * ─── The hero ────────────────────────────────────────────────────────────────
-       *
-       * Large and edge-to-edge in the column, because a small centred illustration was the
-       * actual complaint this pass exists to fix — not the desk, not the fade, the scale. The
-       * fix for "the hero reads as floating in empty space" is not a shorter frame with more
-       * air trimmed out of everything below it; it is a frame the artwork actually fills.
-       *
-       * ── Why this is contain, and stays contain ──
-       *
-       * A previous pass got the scale right by cropping to a 5:2 frame with cover, on the
-       * theory that what a 2:1 plate loses at that ratio is only the air it carries above the
-       * chart. That theory was wrong and the render proved it: the plate's own content starts
-       * a tenth of the way down, the crop took a sixth off the top, and the difference came
-       * out of the candles and both heads. Cover cannot be trusted with a plate whose subject
-       * reaches this close to its own edges, at any object-position — there is no setting that
-       * trims air on one side without taking content from the other.
-       *
-       * So the frame is the plate's own 2:1 and the fit is contain, which cannot crop by
-       * definition. Scale is bought with width instead — 92% of the column, near enough the
-       * full content area — and the height that implies is affordable now only because the
-       * footnote that used to sit under the button is gone. When a short window makes even
-       * that too tall, max-height takes it, and contain answers by drawing the whole scene
-       * smaller with a sliver of the column's own ground either side. Smaller, never cut.
-       *
-       * Production uses the import's dimensions and content-hashed URL. During development,
-       * the same file is served directly without image optimization so an in-place artwork
-       * replacement is revalidated instead of remaining behind an immutable optimized URL.
-       *
-       * ── One wash, weighted toward the table ──
-       *
-       * The figures were already lit close to this room's own tone. The desk was not — it was
-       * rendered brighter and warmer than anything else in the plate, which is exactly the
-       * "second, different-coloured surface" this page keeps having to fade out. A flat wash
-       * strong enough to correct the desk would grey the faces doing nothing to deserve it, so
-       * there are two: a faint one over the whole plate, the same small correction the figures
-       * have always worn, and a second that only exists from the middle of the frame down,
-       * strengthening toward the bottom edge — exactly where the desk is and the faces are not.
-       * Both are the page's own ground, so what they add is never a colour of their own, only
-       * less of the plate's. A narrow fade at the plate's own left, right and bottom edges does
-       * the last of it: the desk's own render has a real edge, a few crisp pixels rather than a
-       * soft one, and even correctly toned that edge is a line the wash alone will not dissolve.
-       * The fade lets alpha do what colour-matching cannot — reach zero. Both fades are held
-       * narrow and kept off the subject: the sides run out inside the plate's own transparent
-       * margin, and the bottom one starts below the desk's front lip rather than across it, so
-       * what dissolves is the edge of the render and never the edge of the table.
-       */}
-      <div className="relative mx-auto mt-[clamp(0.25rem,1dvh,0.625rem)] w-[92%]">
-        {/*
-         * ─── The room the scene is in ──────────────────────────────────────────────
-         *
-         * The plate is a clean cutout, which is what stopped it reading as a pasted
-         * rectangle — and is also why the desk kept reading as a standalone slab. A cutout
-         * meets flat ground along a perfectly legible silhouette; there is nothing between
-         * the table and the page for the eye to lose the edge in, so it finds it every time.
-         *
-         * The reference does not solve that at the artwork's edge, and measuring it says
-         * why: its ground is not flat. Behind the scene the content area sits a few levels
-         * up and falls back to the page's own ground toward the margins and by the time it
-         * reaches the copy — a pool the scene is in rather than on. This is that pool, and
-         * the whole of its craft is restraint: a few levels at its centre, no more, on an
-         * ellipse wide and soft enough that it has no locatable edge of its own, reaching a
-         * little past the plate on both sides and further below it so the desk's ends and
-         * the ground under the headline are the same continuous tone. It is the
-         * environment's own surface token, never a colour invented for this page.
-         */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -inset-x-[4%] -top-[6%] -bottom-[52%] bg-[radial-gradient(ellipse_64%_54%_at_50%_40%,color-mix(in_oklab,var(--color-surface-raised)_30%,transparent)_0%,color-mix(in_oklab,var(--color-surface-raised)_18%,transparent)_46%,color-mix(in_oklab,var(--color-surface-raised)_6%,transparent)_74%,transparent_100%)]"
-        />
-        <Image
-          src={DEVELOPMENT_HERO_SOURCE}
-          alt=""
-          width={developmentHero.width}
-          height={developmentHero.height}
-          sizes="(min-width: 1024px) calc(0.92 * (100vw - 21rem)), 92vw"
-          priority
-          unoptimized={DEVELOPMENT_ARTWORK_IS_DIRECT}
-          className="relative mx-auto block h-auto w-auto max-h-[clamp(9rem,53dvh,32rem)] max-w-full object-contain object-center [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent_0%,#000_6.5%,#000_94%,transparent_100%),linear-gradient(to_bottom,#000_0%,#000_95%,transparent_100%)]"
-        />
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[var(--color-bg)] opacity-[0.08]" />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_0%,transparent_52%,var(--color-bg)_100%)] opacity-[0.26]"
-        />
-      </div>
-
-      {/*
-       * The question, and the one thing there is to do about it. Centred under the middle of
-       * the artwork rather than ranged left, because the two people in it are looking at each
-       * other across that centre line and the type belongs on it.
-       *
-       * A large hero earns the headline a real gap off it rather than a token one — the two
-       * need to read as separate weights in the composition, not as one block running into
-       * the next. Under the headline, though, the copy sits close: it is a single supporting
-       * line, not a second thought, and the tight rhythm there is what keeps the eye moving
-       * heading → copy → button rather than resting between each one.
-       */}
-      <div className="mx-auto mt-[clamp(0.5rem,1.4dvh,1rem)] max-w-[42rem] text-center">
-        <h1 className="text-[clamp(1.875rem,2.6vw,2.5rem)] leading-[1.2] font-semibold tracking-[-0.02em] text-balance">
-          What are you working on?
+        <h1 className="text-text mt-5 text-[clamp(2.125rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.03em]">
+          What are you
+          <br />
+          {/* The question is the accent, not the whole heading: one emphasis, on the ask. */}
+          <span className="text-accent">working on?</span>
         </h1>
 
-        {/*
-         * Secondary, not quiet: a trader still has to read this to know what the button
-         * commits them to, so it stays at a size that asks to be read rather than skimmed —
-         * the demotion from the heading comes from weight and from the plain colour, not
-         * from shrinking it toward the footnote two sections down.
-         */}
-        <p className="text-muted mx-auto mt-[clamp(0.5rem,1.4dvh,0.875rem)] max-w-[34rem] text-[1.0625rem] leading-[1.6] font-normal text-pretty">
-          Choose something in your trading you want to improve. Vertsai will help you follow it
-          through your trades and reviews.
+        <p className="text-muted mt-6 max-w-[30rem] text-[1.0625rem] leading-[1.65]">
+          Choose one behavior you want to improve. Vertsai will help you follow it through
+          your trades and reviews.
         </p>
 
-        <div className="mt-[clamp(1.25rem,3.2dvh,2rem)]">
-          {/*
-           * ─── Why this does nothing yet ─────────────────────────────────────────────
-           *
-           * What happens after a trader presses this is a product decision that has not been
-           * made: what a focus is, what it is measured against, and what it costs to change
-           * one. Building a destination now would be inventing that answer in passing and
-           * then living with it.
-           *
-           * So it is drawn exactly as the design draws it and announces itself as not yet
-           * available to anything reading the page aloud, rather than leading somewhere that
-           * does not exist or quietly swallowing the press.
-           *
-           * ── And why it is sized to lead ──
-           *
-           * A fixed 400px box read as a bar stretched to a number rather than a button asking
-           * to be pressed. Letting its own padding set the width, at a height that matches the
-           * headline's own weight rather than a form control's, is what makes this the one
-           * thing on the screen besides the heading that a glance lands on.
-           */}
-          <button
-            type="button"
-            aria-disabled="true"
-            className="from-accent-light to-accent text-on-accent ease-out-soft inline-flex h-14 max-w-full cursor-default items-center justify-center gap-2.5 rounded-xl bg-linear-to-r px-9 text-base font-semibold whitespace-nowrap transition-colors duration-150 hover:from-accent hover:to-accent-deep"
-          >
-            <Plus className="size-[18px]" strokeWidth={2.5} aria-hidden="true" />
-            Start a development focus
-            <span className="sr-only">— not available yet</span>
-          </button>
-        </div>
-      </div>
+        {/*
+         * ─── The one action, and what it does today ──────────────────────────────────
+         *
+         * Nothing. There is no Development record, no claim and no workflow behind it yet —
+         * that is the next thing to be designed, deliberately, rather than invented here to
+         * make a button feel alive. So it is marked unavailable to assistive technology and
+         * says so out loud to anyone who cannot see that it does not move, instead of
+         * navigating somewhere that would have to be unbuilt later.
+         */}
+        <button
+          type="button"
+          aria-disabled="true"
+          className="from-accent-light to-accent text-on-accent ease-out-soft mt-8 inline-flex h-14 max-w-full cursor-default items-center justify-center gap-2.5 rounded-xl bg-linear-to-r px-8 text-base font-semibold whitespace-nowrap transition-colors duration-150 hover:from-accent hover:to-accent-deep"
+        >
+          <Plus className="size-[18px]" strokeWidth={2.5} aria-hidden="true" />
+          Start a development focus
+          <span className="sr-only">— not available yet</span>
+        </button>
 
-      {/*
-       * ─── What used to be here ────────────────────────────────────────────────────
-       *
-       * A quieter second door — "not sure where to start?", and a line pointing at the
-       * record — used to close this screen. It is gone deliberately, not lost: on a first
-       * run there is exactly one thing to do, and a second suggestion under the button was
-       * asking a trader to weigh an alternative before they had considered the first. The
-       * height it was taking is what now pays for the artwork above being whole and large,
-       * which is the better use of it.
-       */}
-    </div>
+        <p className="text-muted mt-8 text-[0.9375rem] italic">
+          &ldquo;A little progress each day adds up to big results.&rdquo;
+        </p>
+
+        <span aria-hidden="true" className="mt-5 ml-8 block h-px w-12 bg-[var(--development-rule)]" />
+      </div>
+    </section>
   );
 }

@@ -16,7 +16,7 @@ const trade = (id: string): Trade => ({ id }) as Trade;
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
 function loadReader(
-  readPage: (query: Record<string, unknown>) => Promise<Page>,
+  readPage: (query: Record<string, unknown>, uid: string) => Promise<Page>,
   readSpan: () => Promise<{ first: string; last: string } | null> = async () => null,
 ) {
   const exports = {};
@@ -34,7 +34,7 @@ function loadReader(
       if (name === "server-only") return {};
       if (name === "@/lib/firestore/trades") {
         return {
-          listTradePage: (_uid: string, query: Record<string, unknown>) => readPage(query),
+          listTradePage: (uid: string, query: Record<string, unknown>) => readPage(query, uid),
           accountTradedSpan: () => readSpan(),
         };
       }
@@ -48,6 +48,110 @@ function loadReader(
 }
 
 describe("the Calendar month Trade reader", () => {
+  it("keeps exactly 8,000 displayed-month trades complete when both edges have trades", async () => {
+    const calls = new Map<string, number>();
+    const scopes: Array<{ uid: string; accountId: unknown; from: unknown; to: unknown }> = [];
+    const reader = loadReader(async (query, uid) => {
+      const key = `${query.fromTradingDay}:${query.toTradingDay}`;
+      const page = (calls.get(key) ?? 0) + 1;
+      calls.set(key, page);
+      scopes.push({
+        uid,
+        accountId: query.accountId,
+        from: query.fromTradingDay,
+        to: query.toTradingDay,
+      });
+
+      if (query.fromTradingDay === "2026-09-01") {
+        return {
+          trades: Array.from({ length: 200 }, (_, index) =>
+            trade(`month-${page}-${index}`),
+          ),
+          nextCursor: page < 40 ? `month-${page}` : null,
+          cursorMissing: false,
+        };
+      }
+
+      return {
+        trades: [trade(`${query.fromTradingDay}-edge`)],
+        nextCursor: null,
+        cursorMissing: false,
+      };
+    });
+
+    const result = await reader.readCalendarTrades("owner", "account-1", {
+      month: { from: "2026-09-01", to: "2026-09-30" },
+      leadingEdge: { from: "2026-08-30", to: "2026-08-31" },
+      trailingEdge: { from: "2026-10-01", to: "2026-10-03" },
+    });
+
+    assert.equal(result.month.status, "complete");
+    assert.equal(result.month.status === "complete" ? result.month.trades.length : 0, 8_000);
+    assert.equal(result.leadingEdge.status, "complete");
+    assert.equal(result.trailingEdge.status, "complete");
+    assert.equal(calls.get("2026-09-01:2026-09-30"), 40);
+    assert.equal(calls.get("2026-08-30:2026-08-31"), 1);
+    assert.equal(calls.get("2026-10-01:2026-10-03"), 1);
+    assert.equal(
+      scopes.every(({ uid, accountId }) => uid === "owner" && accountId === "account-1"),
+      true,
+      "every range stays rooted in the selected owner and account",
+    );
+  });
+
+  it("still withholds a displayed month when a forty-first page would be required", async () => {
+    let monthPages = 0;
+    const reader = loadReader(async (query) => {
+      if (query.fromTradingDay !== "2026-09-01") {
+        return { trades: [], nextCursor: null, cursorMissing: false };
+      }
+      monthPages += 1;
+      return {
+        trades: Array.from({ length: 200 }, (_, index) =>
+          trade(`month-${monthPages}-${index}`),
+        ),
+        /* On page forty this proves at least one more displayed-month Trade exists. */
+        nextCursor: `month-${monthPages}`,
+        cursorMissing: false,
+      };
+    });
+
+    const result = await reader.readCalendarTrades("owner", "account-1", {
+      month: { from: "2026-09-01", to: "2026-09-30" },
+      leadingEdge: { from: "2026-08-30", to: "2026-08-31" },
+      trailingEdge: { from: "2026-10-01", to: "2026-10-03" },
+    });
+
+    assert.deepEqual(plain(result.month), { status: "unavailable", reason: "limit" });
+    assert.equal(monthPages, reader.CALENDAR_TRADE_MAX_PAGES);
+  });
+
+  it("fails an unreliable edge closed without invalidating the complete month read", async () => {
+    let leadingPages = 0;
+    const reader = loadReader(async (query) => {
+      if (query.fromTradingDay === "2026-08-30") {
+        leadingPages += 1;
+        return leadingPages === 1
+          ? { trades: [trade("edge-a")], nextCursor: "edge-a", cursorMissing: false }
+          : { trades: [trade("edge-a")], nextCursor: "edge-a", cursorMissing: true };
+      }
+      return { trades: [trade("complete")], nextCursor: null, cursorMissing: false };
+    });
+
+    const result = await reader.readCalendarTrades("owner", "account-1", {
+      month: { from: "2026-09-01", to: "2026-09-30" },
+      leadingEdge: { from: "2026-08-30", to: "2026-08-31" },
+      trailingEdge: { from: "2026-10-01", to: "2026-10-03" },
+    });
+
+    assert.equal(result.month.status, "complete");
+    assert.deepEqual(plain(result.leadingEdge), {
+      status: "unavailable",
+      reason: "cursor-changed",
+    });
+    assert.equal(result.trailingEdge.status, "complete");
+  });
+
   it("drains the bounded account/date query through every cursor", async () => {
     const calls: Record<string, unknown>[] = [];
     const reader = loadReader(async (query) => {

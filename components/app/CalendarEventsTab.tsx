@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import {
   BarChart3,
@@ -33,15 +33,13 @@ import {
   deleteNoteAction,
   editEventAction,
 } from "@/app/app/calendar/actions";
+import { MARKETS, MARKET_SPECS } from "@/lib/trading/markets";
 import {
   EVENT_CATEGORIES,
   EVENT_CATEGORY_LABELS,
-  EVENT_IMPORTANCE,
-  EVENT_IMPORTANCE_LABELS,
   type CalendarEvent,
   type CalendarNote,
   type EventCategory,
-  type EventImportance,
 } from "@/lib/trading/calendar-entries";
 
 /**
@@ -79,7 +77,7 @@ import {
  * ─── What the panel shows, and what it refuses to ──────────────────────────────────
  *
  * Only fields a Vertsai event actually has: its title, date, time, category, markets, its
- * importance, and the notes the trader typed. The reference also shows a source, a
+ * importance, its description and its link. The reference also shows a source, a
  * previous/forecast/actual triplet, a description and an outbound link — Vertsai stores
  * none of those, and rendering placeholders where a released figure belongs would be
  * inventing market data. Each section here is conditional on the field existing, so an
@@ -101,12 +99,6 @@ const CATEGORY_ICONS: Record<EventCategory, typeof Globe> = {
   market: LineChart,
   personal: User,
   other: MoreHorizontal,
-};
-
-const IMPORTANCE_COLOR: Record<EventImportance, string> = {
-  high: "var(--color-error)",
-  medium: "var(--color-caution)",
-  low: "var(--calendar-flat)",
 };
 
 const ALL = "all";
@@ -165,20 +157,12 @@ export function CalendarEventsTab({
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState(false);
 
-  /* The markets actually named by this month's events — never a fixed list of guesses. */
-  const markets = useMemo(() => {
-    const found = new Set<string>();
-    for (const event of events) {
-      for (const token of splitMarkets(event.markets)) found.add(token);
-    }
-    return [...found].sort((a, b) => a.localeCompare(b));
-  }, [events]);
-
   const needle = query.trim().toLowerCase();
   const visible = events.filter((event) => {
     if (category !== ALL && event.category !== category) return false;
-    if (market !== ALL && !splitMarkets(event.markets).includes(market)) return false;
-    if (needle && !`${event.title} ${event.notes ?? ""}`.toLowerCase().includes(needle)) {
+    if (market !== ALL && event.market !== market) return false;
+    /* Title and description: the two fields an event actually carries prose in. */
+    if (needle && !`${event.title} ${event.description ?? ""}`.toLowerCase().includes(needle)) {
       return false;
     }
     return true;
@@ -209,12 +193,17 @@ export function CalendarEventsTab({
               label: EVENT_CATEGORY_LABELS[id],
             }))}
           />
+          {/*
+           * The six asset classes the product records, not the words a trader typed into
+           * an event. "Market or symbols" is free text and stays that way; letting it
+           * populate this list turned every typo into a filter option.
+           */}
           <FilterSelect
             label="Market"
             value={market}
             onChange={setMarket}
             allLabel="All Markets"
-            options={markets.map((name) => ({ value: name, label: name }))}
+            options={MARKETS.map((id) => ({ value: id, label: MARKET_SPECS[id].label }))}
           />
           <label className="relative">
             <span className="sr-only">Search events</span>
@@ -287,7 +276,6 @@ export function CalendarEventsTab({
                 <tr>
                   <Th className="w-[5rem]">Date</Th>
                   <Th className="w-[4.5rem]">Time</Th>
-                  <Th className="w-[5.5rem]">Impact</Th>
                   <Th>Event</Th>
                   <Th className="w-[6rem]">Category</Th>
                   <Th className="w-[7.5rem]">Market(s)</Th>
@@ -335,15 +323,6 @@ export function CalendarEventsTab({
       ) : null}
     </CalendarLayout>
   );
-}
-
-/** "USD, Indices" → ["USD", "Indices"]. Free text the trader typed, never parsed further. */
-function splitMarkets(markets: string | null): string[] {
-  if (!markets) return [];
-  return markets
-    .split(",")
-    .map((token) => token.trim())
-    .filter((token) => token.length > 0);
 }
 
 function Th({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -417,7 +396,7 @@ function DayRows({
   return (
     <>
       <tr className="bg-surface-raised/50">
-        <th scope="colgroup" colSpan={7} className="text-text px-3 py-2 text-left font-medium">
+        <th scope="colgroup" colSpan={6} className="text-text px-3 py-2 text-left font-medium">
           {band}
         </th>
       </tr>
@@ -436,16 +415,6 @@ function DayRows({
             <td className="text-muted px-3 py-2 whitespace-nowrap tabular-nums">{short}</td>
             <td className="text-muted px-3 py-2 whitespace-nowrap tabular-nums">
               {event.time ?? "All day"}
-            </td>
-            <td className="px-3 py-2">
-              <span className="text-muted inline-flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ background: IMPORTANCE_COLOR[event.importance] }}
-                />
-                {EVENT_IMPORTANCE_LABELS[event.importance]}
-              </span>
             </td>
             <td className="text-text px-3 py-2">
               <span className="flex items-start gap-2">
@@ -580,7 +549,6 @@ function EventDetails({
               <h3 className="text-text min-w-0 flex-1 text-[1.0625rem] leading-snug font-semibold break-words">
                 {event.title}
               </h3>
-              <ImpactBadge importance={event.importance} />
             </div>
 
             <div className="text-muted mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[0.875rem]">
@@ -601,6 +569,14 @@ function EventDetails({
                   {EVENT_CATEGORY_LABELS[event.category]}
                 </span>
               </Detail>
+              {event.market ? (
+                <Detail label="Market type">
+                  <span className="inline-flex items-center gap-1.5">
+                    <BarChart3 className="text-faint size-4 shrink-0" aria-hidden="true" />
+                    {MARKET_SPECS[event.market].label}
+                  </span>
+                </Detail>
+              ) : null}
               {event.markets ? (
                 <Detail label="Market(s) affected">
                   <span className="inline-flex items-center gap-1.5">
@@ -636,20 +612,6 @@ function EventDetails({
                 <span className="truncate">View on {hostOf(event.link)}</span>
                 <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
               </a>
-            ) : null}
-
-            {/*
-             * The event's own older free-text field, kept because events written before
-             * notes could point at an event still carry it. New observations go in the
-             * notes below, which are records in their own right.
-             */}
-            {event.notes ? (
-              <section className="border-line mt-5 border-t pt-4">
-                <h4 className="text-text text-[0.9375rem] font-semibold">Event note</h4>
-                <p className="text-muted mt-2 text-[0.875rem] leading-relaxed break-words whitespace-pre-line">
-                  {event.notes}
-                </p>
-              </section>
             ) : null}
 
             <section className="border-line mt-5 border-t pt-4">
@@ -1016,19 +978,6 @@ function Detail({
   );
 }
 
-/** Importance at a glance, in the same three colours the table uses. */
-function ImpactBadge({ importance }: { importance: EventImportance }) {
-  const color = IMPORTANCE_COLOR[importance];
-  return (
-    <span
-      className="shrink-0 rounded-md px-2 py-0.5 text-[0.75rem] whitespace-nowrap"
-      style={{ color, background: `color-mix(in oklab, ${color} 14%, transparent)` }}
-    >
-      {EVENT_IMPORTANCE_LABELS[importance]}
-    </span>
-  );
-}
-
 /* ─────────────────────────────────────────────────────────────────── the rail ───── */
 
 /**
@@ -1045,40 +994,27 @@ function MonthSummary({
   events: readonly CalendarEvent[];
   monthLabel: string;
 }) {
-  const count = (importance: EventImportance) =>
-    events.filter((event) => event.importance === importance).length;
-
   return (
-    <section className="bg-surface border-line rounded-2xl border p-4">
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-text flex items-center gap-2 text-[0.875rem] font-semibold">
-          <CalendarClock className="text-muted size-4 shrink-0" aria-hidden="true" />
-          This month&rsquo;s events
-        </h2>
-        <p className="text-faint shrink-0 text-[0.75rem]">{monthLabel}</p>
+    /*
+     * One number, on one line with its own heading.
+     *
+     * This card used to break the month down by importance, and when importance left the
+     * product that would have left a tall box holding three noughts. What is worth saying
+     * here is how many dates this account has marked in this month — so it says that, in a
+     * row rather than a grid, and gives the height back to the form underneath it.
+     */
+    <section className="bg-surface border-line flex items-center gap-3 rounded-2xl border px-4 py-3">
+      <CalendarClock className="text-muted size-4 shrink-0" aria-hidden="true" />
+
+      <div className="min-w-0 flex-1">
+        <h2 className="text-text text-[0.875rem] font-semibold">This month&rsquo;s events</h2>
+        <p className="text-faint truncate text-[0.75rem]">{monthLabel}</p>
       </div>
 
-      <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3">
-        <Metric label="Total events" value={events.length} />
-        <Metric label="High impact" value={count("high")} tone="var(--color-error)" />
-        <Metric label="Medium impact" value={count("medium")} tone="var(--color-caution)" />
-        <Metric label="Low impact" value={count("low")} />
-      </dl>
+      <p className="text-text shrink-0 text-[1.375rem] leading-none font-semibold tabular-nums">
+        {events.length}
+      </p>
     </section>
-  );
-}
-
-function Metric({ label, value, tone }: { label: string; value: number; tone?: string }) {
-  return (
-    <div>
-      <dd
-        className="text-text text-[1.625rem] leading-none font-semibold tabular-nums"
-        style={tone ? { color: tone } : undefined}
-      >
-        {value}
-      </dd>
-      <dt className="text-muted mt-1 text-[0.75rem]">{label}</dt>
-    </div>
   );
 }
 
@@ -1136,6 +1072,42 @@ function EventFields({ defaultDate, event }: { defaultDate: string; event?: Cale
         />
       </Field>
 
+      {/*
+       * What the event is, and where to read more — beside its name, because that is what
+       * they describe. They used to be folded behind a disclosure at the foot of the form,
+       * which put the two fields that say what an event *means* furthest from the one that
+       * names it.
+       */}
+      <Field id={`${key}-description`} label="Description (optional)">
+        <textarea
+          id={`${key}-description`}
+          name="description"
+          rows={3}
+          maxLength={2000}
+          defaultValue={event?.description ?? ""}
+          placeholder="What this event is, and why it matters"
+          className="border-line-strong bg-bg text-text placeholder:text-faint focus-visible:border-accent w-full rounded-lg border px-3 py-2 text-[0.875rem] outline-none"
+        />
+      </Field>
+
+      <Field id={`${key}-link`} label="Link (optional)">
+        <Input
+          id={`${key}-link`}
+          name="link"
+          /*
+           * Deliberately text, not url: the browser's own url validation would refuse
+           * "example.com" before the server ever saw it, and filling in the scheme is
+           * exactly what parseLink does. inputMode still asks for a URL keyboard.
+           */
+          type="text"
+          inputMode="url"
+          maxLength={500}
+          defaultValue={event?.link ?? ""}
+          placeholder="example.com"
+          className="h-9 rounded-lg px-3 text-[0.875rem]"
+        />
+      </Field>
+
       {/* The date needs the wider half: a native date input has a whole format to show. */}
       <div className="grid grid-cols-[1.15fr_1fr] gap-2">
         <Field id={`${key}-date`} label="Date">
@@ -1176,6 +1148,22 @@ function EventFields({ defaultDate, event }: { defaultDate: string; event?: Cale
         })}
       </Chips>
 
+      <Field id={`${key}-market`} label="Market type (optional)">
+        <select
+          id={`${key}-market`}
+          name="market"
+          defaultValue={event?.market ?? ""}
+          className="border-line-strong bg-bg text-text focus-visible:border-accent h-9 w-full rounded-lg border px-2 text-[0.875rem] outline-none"
+        >
+          <option value="">No market type</option>
+          {MARKETS.map((id) => (
+            <option key={id} value={id}>
+              {MARKET_SPECS[id].label}
+            </option>
+          ))}
+        </select>
+      </Field>
+
       <Field id={`${key}-markets`} label="Market or symbols (optional)">
         <Input
           id={`${key}-markets`}
@@ -1187,75 +1175,6 @@ function EventFields({ defaultDate, event }: { defaultDate: string; event?: Cale
         />
       </Field>
 
-      <Chips legend="Importance">
-        {EVENT_IMPORTANCE.map((importance) => (
-          <Chip
-            key={importance}
-            name="importance"
-            value={importance}
-            defaultChecked={(event?.importance ?? "medium") === importance}
-          >
-            <span
-              aria-hidden="true"
-              className="size-2 shrink-0 rounded-full"
-              style={{ background: IMPORTANCE_COLOR[importance] }}
-            />
-            {EVENT_IMPORTANCE_LABELS[importance]}
-          </Chip>
-        ))}
-      </Chips>
-
-      <Field id={`${key}-notes`} label="Notes (optional)">
-        <textarea
-          id={`${key}-notes`}
-          name="notes"
-          rows={2}
-          maxLength={2000}
-          defaultValue={event?.notes ?? ""}
-          placeholder="Anything you want to remember about it"
-          className="border-line-strong bg-bg text-text placeholder:text-faint focus-visible:border-accent w-full rounded-lg border px-3 py-2 text-[0.875rem] outline-none"
-        />
-      </Field>
-
-      {/*
-       * Folded away by default. Both are genuinely optional and most events are a name, a
-       * date and a time — putting four more rows in front of that would make the common
-       * case slower to serve the rare one. <details> keeps them one click away, in the
-       * form, and submitted whether or not it was ever opened.
-       */}
-      <details className="group">
-        <summary className="text-muted hover:text-text marker:content-none ease-out-soft cursor-pointer list-none text-[0.8125rem] transition-colors duration-150">
-          More about this event
-          <span className="text-faint ml-1 group-open:hidden">(description, link)</span>
-        </summary>
-
-        <div className="mt-3 flex flex-col gap-3">
-          <Field id={`${key}-description`} label="Description (optional)">
-            <textarea
-              id={`${key}-description`}
-              name="description"
-              rows={3}
-              maxLength={2000}
-              defaultValue={event?.description ?? ""}
-              placeholder="What this event is, and why it matters"
-              className="border-line-strong bg-bg text-text placeholder:text-faint focus-visible:border-accent w-full rounded-lg border px-3 py-2 text-[0.875rem] outline-none"
-            />
-          </Field>
-
-          <Field id={`${key}-link`} label="Link (optional)">
-            <Input
-              id={`${key}-link`}
-              name="link"
-              type="url"
-              inputMode="url"
-              maxLength={500}
-              defaultValue={event?.link ?? ""}
-              placeholder="https://"
-              className="h-9 rounded-lg px-3 text-[0.875rem]"
-            />
-          </Field>
-        </div>
-      </details>
     </>
   );
 }

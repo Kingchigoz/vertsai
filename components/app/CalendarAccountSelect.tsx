@@ -2,19 +2,19 @@ import Link from "next/link";
 import { Check, ChevronDown } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { Dropdown } from "@/components/ui/Dropdown";
 import type { TradingAccount } from "@/lib/trading/accounts";
 
 /**
  * Which account the calendar is about.
  *
- * ─── Why a disclosure of links rather than a <select> ──────────────────────────────
+ * ─── Why a menu of links rather than a <select> ────────────────────────────────────
  *
  * Changing account is a navigation here: it changes the currency every figure on the page
  * is counted in, the timezone "today" is resolved in, and therefore which day a trade sits
- * on. Making that a link keeps it in the URL — shareable, reloadable — and keeps the whole
- * page working without JavaScript, which a client-side menu would not. <details> supplies
- * the open/closed affordance natively, and every item inside navigates away, so unlike the
- * month picker this control needs no state in the URL of its own.
+ * on. Making each option a link keeps it in the URL — shareable, reloadable — which a
+ * <select> would not. The menu that holds them dismisses on an outside press and on
+ * Escape, because it floats over the page rather than sitting inside it.
  *
  * ─── The second line ───────────────────────────────────────────────────────────────
  *
@@ -45,43 +45,43 @@ export function CalendarAccountSelect({
   }
 
   return (
-    <details className="relative w-full sm:w-60">
-      <summary
-        className={cn(
-          "marker:content-none flex cursor-pointer list-none items-center gap-3",
-          "border-line bg-surface hover:border-line-strong rounded-xl border px-3.5 py-2",
-          "ease-out-soft transition-colors duration-150",
-          "focus-visible:outline-accent focus-visible:outline-2",
-        )}
-        aria-label={`Account: ${account.name}. Choose a different account`}
-      >
-        <Identity account={account} />
-        <ChevronDown className="text-muted size-4 shrink-0" aria-hidden="true" />
-      </summary>
-
-      {/* Absolute, so opening the list never reflows the header or the calendar below. */}
-      <div className="border-line bg-surface absolute right-0 z-20 mt-1.5 w-full min-w-[15rem] rounded-xl border p-1 shadow-lg">
-        {accounts.map((candidate) => {
-          const active = candidate.id === account.id;
-          return (
-            <Link
-              key={candidate.id}
-              href={href({ account: candidate.id })}
-              aria-current={active ? "true" : undefined}
-              className={cn(
-                "ease-out-soft flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors duration-150",
-                active ? "bg-selected" : "hover:bg-surface-raised",
-              )}
-            >
-              <Identity account={candidate} />
-              {active ? (
-                <Check className="text-accent size-4 shrink-0" aria-hidden="true" />
-              ) : null}
-            </Link>
-          );
-        })}
-      </div>
-    </details>
+    <Dropdown
+      className="w-full sm:w-60"
+      label={`Account: ${account.name}. Choose a different account`}
+      trigger={
+        <>
+          <Identity account={account} />
+          <ChevronDown className="text-muted size-4 shrink-0" aria-hidden="true" />
+        </>
+      }
+      triggerClassName={cn(
+        "flex w-full cursor-pointer items-center gap-3",
+        "border-line bg-surface hover:border-line-strong rounded-xl border px-3.5 py-2",
+        "ease-out-soft transition-colors duration-150",
+        "focus-visible:outline-accent focus-visible:outline-2",
+      )}
+      /* Absolute, so opening the list never reflows the header or the calendar below. */
+      panelClassName="border-line bg-surface absolute right-0 z-20 mt-1.5 w-full min-w-[15rem] rounded-xl border p-1 shadow-lg"
+    >
+      {accounts.map((candidate) => {
+        const active = candidate.id === account.id;
+        return (
+          <Link
+            key={candidate.id}
+            href={href({ account: candidate.id })}
+            data-dismiss
+            aria-current={active ? "true" : undefined}
+            className={cn(
+              "ease-out-soft flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors duration-150",
+              active ? "bg-selected" : "hover:bg-surface-raised",
+            )}
+          >
+            <Identity account={candidate} />
+            {active ? <Check className="text-accent size-4 shrink-0" aria-hidden="true" /> : null}
+          </Link>
+        );
+      })}
+    </Dropdown>
   );
 }
 

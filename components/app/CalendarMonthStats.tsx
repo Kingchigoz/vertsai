@@ -9,10 +9,10 @@ import { dayOutcome, type MonthTotals, type WeekSummary } from "@/lib/trading/ca
  *
  * ─── Where every figure comes from ─────────────────────────────────────────────────
  *
- * The same day aggregates the grid to its left is drawn from, which are themselves grouped
- * from each trade's canonical `netPnlMinor` by its stored `tradingDay`. So the month total
- * here is the sum of the cells over there by construction, and there is no second P&L in
- * the product to disagree with.
+ * The month block uses the same displayed-month day aggregates as the grid to its left,
+ * grouped from each trade's canonical `netPnlMinor` by its stored `tradingDay`. The first
+ * and last weekly rows additionally use only the neighboring dates borrowed by those grid
+ * rows. Those edge trades never enter the month block or displayed-month grid figures.
  *
  * Win rate and profit factor are the product's existing definitions, imported rather than
  * restated: winners over winners-and-losers with breakeven in neither, and gross profit
@@ -34,24 +34,28 @@ import { dayOutcome, type MonthTotals, type WeekSummary } from "@/lib/trading/ca
  *
  * ─── And when the month could not be read ──────────────────────────────────────────
  *
- * Every figure is withheld. A month that hit the paging ceiling is not a flat month, and
- * printing a total from a partial read is the one failure this feature is built to avoid.
+ * Every month figure is withheld. A month that hit the paging ceiling is not a flat month,
+ * and printing a total from a partial read is the one failure this feature is built to
+ * avoid. An incomplete edge read withholds only the cross-month week that needs it.
  */
 export function CalendarMonthStats({
   monthLabel,
   totals,
   weeks,
   currency,
-  available,
+  monthAvailable,
+  weekAvailability,
 }: {
   monthLabel: string;
   totals: MonthTotals;
   weeks: readonly WeekSummary[];
   currency: string;
   /** False when this month's trades could not be read completely. */
-  available: boolean;
+  monthAvailable: boolean;
+  /** False only for rows whose month or required neighboring edge is incomplete. */
+  weekAvailability: readonly boolean[];
 }) {
-  const rate: WinRateResult = !available
+  const rate: WinRateResult = !monthAvailable
     ? { status: "unavailable" }
     : totals.trades === 0
       ? { status: "no-trades" }
@@ -62,7 +66,7 @@ export function CalendarMonthStats({
             : ({ status: "available", value } as const);
         })();
 
-  const factor = available
+  const factor = monthAvailable
     ? profitFactor({
         grossProfitMinor: totals.grossProfitMinor,
         grossLossMinor: totals.grossLossMinor,
@@ -80,7 +84,7 @@ export function CalendarMonthStats({
           <p className="text-muted shrink-0 text-[0.8125rem]">{monthLabel}</p>
         </div>
 
-        {available ? (
+        {monthAvailable ? (
           <p
             className={cn(
               "mt-1.5 truncate text-[1.5rem] leading-none font-semibold tracking-[-0.02em]",
@@ -98,12 +102,12 @@ export function CalendarMonthStats({
 
         {/* Three small facts, not three dashboard cards. */}
         <dl className="mt-2 grid grid-cols-3 gap-1.5">
-          <Metric label="Total trades" value={available ? String(totals.trades) : "—"} />
+          <Metric label="Total trades" value={monthAvailable ? String(totals.trades) : "—"} />
           <Metric label="Win rate" value={formatWinRate(rate)} />
           <Metric label="Profit factor" value={formatProfitFactor(factor)} />
         </dl>
 
-        {!available ? (
+        {!monthAvailable ? (
           <p className="text-faint mt-2 text-[0.75rem]">
             This month could not be read completely, so its figures are withheld rather than
             shown as nought.
@@ -111,8 +115,13 @@ export function CalendarMonthStats({
         ) : null}
       </section>
 
-      {weeks.map((week) => (
-        <WeekRow key={week.from} week={week} currency={currency} available={available} />
+      {weeks.map((week, index) => (
+        <WeekRow
+          key={week.from}
+          week={week}
+          currency={currency}
+          available={weekAvailability[index] === true}
+        />
       ))}
     </>
   );

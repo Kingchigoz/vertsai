@@ -3,6 +3,8 @@ import { describe, it } from "node:test";
 
 import {
   aggregateDays,
+  buildCalendarFinancials,
+  calendarTradeRanges,
   dayOutcome,
   weekSummaries,
   isMonthKey,
@@ -62,6 +64,20 @@ describe("months", () => {
 });
 
 describe("the grid", () => {
+  it("separates the displayed month from only the neighboring dates its rows borrow", () => {
+    assert.deepEqual(calendarTradeRanges("2026-09"), {
+      month: { from: "2026-09-01", to: "2026-09-30" },
+      leadingEdge: { from: "2026-08-30", to: "2026-08-31" },
+      trailingEdge: { from: "2026-10-01", to: "2026-10-03" },
+    });
+
+    assert.deepEqual(calendarTradeRanges("2026-02"), {
+      month: { from: "2026-02-01", to: "2026-02-28" },
+      leadingEdge: null,
+      trailingEdge: null,
+    });
+  });
+
   it("is whole weeks, Sunday first, with the month in the right columns", () => {
     const weeks = monthGrid("2026-03");
 
@@ -303,6 +319,59 @@ describe("the month rail's figures", () => {
     trade("2026-09-28", 4_000),
     trade("2026-10-01", 250), // last row, next month
   ]);
+
+  it("keeps an 8,000-trade month complete while admitting edges only to their weeks", () => {
+    const monthTrades = Array.from({ length: 8_000 }, () => trade("2026-09-15", 1));
+    const financials = buildCalendarFinancials("2026-09", {
+      month: { status: "complete", trades: monthTrades },
+      leadingEdge: { status: "complete", trades: [trade("2026-08-31", 2_000)] },
+      trailingEdge: { status: "complete", trades: [trade("2026-10-01", 3_000)] },
+    });
+
+    assert.equal(financials.monthAvailable, true);
+    assert.equal(financials.totals.trades, 8_000);
+    assert.equal(financials.totals.netPnlMinor, 8_000);
+    assert.equal(financials.days.has("2026-08-31"), false, "leading edge stays out of grid data");
+    assert.equal(financials.days.has("2026-10-01"), false, "trailing edge stays out of grid data");
+    assert.equal(financials.weeks[0].netPnlMinor, 2_000, "leading edge enters week one");
+    assert.equal(financials.weeks.at(-1)!.netPnlMinor, 3_000, "trailing edge enters the final week");
+    assert.equal(financials.weekAvailability.every(Boolean), true);
+  });
+
+  it("withholds only the cross-month row whose edge read is incomplete", () => {
+    const financials = buildCalendarFinancials("2026-09", {
+      month: { status: "complete", trades: [trade("2026-09-02", 500)] },
+      leadingEdge: { status: "unavailable" },
+      trailingEdge: { status: "complete", trades: [trade("2026-10-01", 250)] },
+    });
+
+    assert.equal(financials.monthAvailable, true, "edge failure cannot invalidate Month stats");
+    assert.equal(financials.totals.netPnlMinor, 500);
+    assert.equal(financials.weekAvailability[0], false, "the incomplete leading row fails closed");
+    assert.equal(financials.weekAvailability.slice(1).every(Boolean), true);
+    assert.equal(financials.weeks.at(-1)!.netPnlMinor, 250);
+  });
+
+  it("keeps Month stats complete when unsafe edge currency makes weekly money unavailable", () => {
+    const financials = buildCalendarFinancials("2026-09", {
+      month: { status: "complete", trades: [trade("2026-09-01", 500, "closed", "CAD")] },
+      leadingEdge: {
+        status: "complete",
+        trades: [trade("2026-08-31", 250, "closed", "USD")],
+      },
+      trailingEdge: { status: "complete", trades: [] },
+    });
+
+    assert.equal(financials.monthAvailable, true);
+    assert.equal(financials.totals.netPnlMinor, 500);
+    assert.equal(financials.weekAggregationFailed, true);
+    assert.equal(financials.weekAvailability[0], false);
+    assert.equal(
+      financials.weekAvailability.slice(1).every(Boolean),
+      true,
+      "an unsafe leading edge cannot suppress unrelated rows",
+    );
+  });
 
   it("splits winners from losers without losing the net between them", () => {
     const day = days.get("2026-09-15")!;

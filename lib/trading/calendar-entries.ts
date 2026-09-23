@@ -1,4 +1,5 @@
 import { isTradingDay } from "./trading-day.ts";
+import { isMarket, type Market } from "./markets.ts";
 
 /**
  * Two dated things a trader puts on their own calendar: an event, and a note.
@@ -99,9 +100,41 @@ export interface CalendarEvent {
   time: string | null;
   title: string;
   category: EventCategory;
-  importance: EventImportance;
+  /**
+   * Legacy. Events used to be ranked low, medium or high.
+   *
+   * Null on anything written since that was removed. It is still read so a document that
+   * has one still parses, and an edit leaves it where it is — but nothing writes it and
+   * nothing shows it. An event is a date a trader marked; how much it matters is what
+   * their own notes and their own trades around it say, not a label chosen in advance.
+   */
+  importance: EventImportance | null;
+  /**
+   * Which asset class this event is about, from the product's own registry.
+   *
+   * ─── Why this is not the `markets` field below ────────────────────────────────────
+   *
+   * That one is free text — "SPY, NQ", "the front month", whatever the trader finds useful
+   * — and it is shown, never parsed. Treating it as a taxonomy is what let a typo become a
+   * filter option. This is the taxonomy: the same six MARKETS that Accounts and Trades use,
+   * so the Events filter and the Trades filter cannot drift apart.
+   *
+   * Optional. Null on events written before the field existed, and on any event whose
+   * asset class the trader did not care to state.
+   */
+  market: Market | null;
   /** Free text the trader types, e.g. an index or a currency. Never parsed, only shown. */
   markets: string | null;
+  /**
+   * Legacy. Events used to carry a free-text note of their own, before a note could name
+   * the event it was written about.
+   *
+   * It is still read so a document written then still parses, and an edit leaves whatever
+   * it holds alone — but nothing writes it, nothing shows it, and it is absent from the
+   * edit shape, so no new event can acquire one. What replaced it is CalendarNote.eventId:
+   * a trader's own observations are notes, with their own timestamps and their own life,
+   * and Event.description is what the event *is*. Those were two ideas in one field.
+   */
   notes: string | null;
   /** What this event is. Longer prose than `notes`, shown as the event's description. */
   description: string | null;
@@ -188,9 +221,8 @@ export interface EventEdit {
   time: string | null;
   title: string;
   category: EventCategory;
-  importance: EventImportance;
+  market: Market | null;
   markets: string | null;
-  notes: string | null;
   description: string | null;
   link: string | null;
   /** Trades to associate. Proven to be this event's account's own before storing. */
@@ -230,9 +262,8 @@ export interface EventInput {
   time?: unknown;
   title?: unknown;
   category?: unknown;
-  importance?: unknown;
+  market?: unknown;
   markets?: unknown;
-  notes?: unknown;
   description?: unknown;
   link?: unknown;
   tradeIds?: unknown;
@@ -248,11 +279,38 @@ export interface EventInput {
  * trader's session. So this parses the value properly and then admits exactly two schemes,
  * which is the only form of this check that cannot be talked around by a clever string.
  *
+ * ─── Why a missing scheme is filled in, and only then ──────────────────────────────
+ *
+ * Nobody types "https://" in front of a domain when they are telling a colleague where to
+ * look, and requiring it here made the field feel broken. So a value that carries no scheme
+ * is retried as https — but only after it has failed to parse *as a URL at all*, which is
+ * what keeps "javascript:alert(1)" out: that parses, its scheme is rejected, and it never
+ * reaches the retry. Nothing with a scheme is ever re-prefixed.
+ *
+ * The retry additionally insists on a dotted host, so an arbitrary word does not quietly
+ * become "https://word". This is the one place either rule is written: writing, reading and
+ * rendering all come through here, so they cannot develop different ideas of a safe URL.
+ *
  * Returns the parsed form, so what is stored is what a browser would actually navigate to
  * rather than the raw text somebody typed.
  */
 export function parseLink(value: string): string | null {
-  if (value.length > MAX_LINK) return null;
+  const raw = value.trim();
+  if (raw === "" || raw.length > MAX_LINK) return null;
+
+  const parsed = asWebUrl(raw);
+  if (parsed) return parsed;
+
+  /* No scheme at all — "example.com/path". Anything that had one has already been judged. */
+  if (/^[a-z][a-z0-9+.-]*:/iu.test(raw)) return null;
+  const prefixed = asWebUrl(`https://${raw}`);
+  if (!prefixed) return null;
+
+  /* A bare word is not an address; a dotted host is the least this can ask for. */
+  return new URL(prefixed).hostname.includes(".") ? prefixed : null;
+}
+
+function asWebUrl(value: string): string | null {
   let url: URL;
   try {
     url = new URL(value);
@@ -291,11 +349,6 @@ export function validateEventEdit(
     errors.push({ field: "category", message: "Choose a category." });
   }
 
-  const importance = input.importance;
-  if (!isEventImportance(importance)) {
-    errors.push({ field: "importance", message: "Choose an importance." });
-  }
-
   /* An absent time is an all-day event, which is legitimate; a malformed one is not. */
   const rawTime = text(input.time);
   const time = rawTime ? rawTime : null;
@@ -303,14 +356,16 @@ export function validateEventEdit(
     errors.push({ field: "time", message: "Use a 24-hour time, like 14:30." });
   }
 
+  /* Absent is fine. Present and not one of the six is a value the product never issued. */
+  const rawMarket = text(input.market);
+  const market = rawMarket === "" ? null : rawMarket;
+  if (market !== null && !isMarket(market)) {
+    errors.push({ field: "market", message: "Choose one of the markets Vertsai records." });
+  }
+
   const marketsText = text(input.markets);
   if (marketsText.length > MAX_MARKETS) {
     errors.push({ field: "markets", message: `Keep markets under ${MAX_MARKETS} characters.` });
-  }
-
-  const notesText = text(input.notes);
-  if (notesText.length > MAX_BODY) {
-    errors.push({ field: "notes", message: `Keep event notes under ${MAX_BODY} characters.` });
   }
 
   const descriptionText = text(input.description);
@@ -345,9 +400,8 @@ export function validateEventEdit(
       time,
       title: title.slice(0, MAX_TITLE),
       category: category as EventCategory,
-      importance: importance as EventImportance,
+      market: market as Market | null,
       markets: marketsText || null,
-      notes: notesText || null,
       description: descriptionText || null,
       link,
       tradeIds,

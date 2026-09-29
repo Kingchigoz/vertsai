@@ -304,8 +304,15 @@ export function PerformanceBySetup({
           <li
             key={row.setupId}
             className={cn(
+              /*
+               * On a very wide panel the name keeps a bounded column and the bar takes the
+               * rest, so the bar starts beside its name instead of drifting to the far edge.
+               */
               "grid grid-cols-[minmax(0,1fr)_minmax(0,10.5rem)_5.75rem] items-center gap-x-4 text-small leading-none",
+              "min-[2200px]:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_6.5rem] min-[2200px]:gap-x-5",
               crowded ? "min-h-0 flex-1" : "h-[1.1875rem] box-content",
+              /* A tall wide panel shares its height across the rows, never more than 2.25rem each. */
+              "min-[2200px]:h-auto min-[2200px]:max-h-9 min-[2200px]:min-h-0 min-[2200px]:flex-1",
             )}
           >
             <span className="text-muted truncate" title={row.name}>

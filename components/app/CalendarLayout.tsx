@@ -57,6 +57,16 @@ export interface CalendarTabLink {
   href: string;
 }
 
+/*
+ * How far past 1920px the window is, from 0 up to 640px at 2560.
+ *
+ * Every large-screen proportion on both tabs is a multiple of this one length: taller day
+ * rows, a slightly wider week rail, taller Stats charts. At 1920 and below it is zero, so
+ * the laptop and 1920 compositions are exactly what they were; beyond 2560 it stops
+ * growing, as the workspace itself does.
+ */
+const WIDE = "clamp(0px, 100vw - 1920px, 640px)";
+
 export function CalendarLayout({
   tabs,
   activeTab,
@@ -93,7 +103,7 @@ export function CalendarLayout({
     ? "xl:grid-cols-[minmax(0,1fr)]"
     : railWidth === "wide"
       ? "xl:grid-cols-[minmax(0,1fr)_26rem]"
-      : "xl:grid-cols-[minmax(0,1fr)_19rem]";
+      : "xl:grid-cols-[minmax(0,1fr)_var(--calendar-rail)]";
 
   /* tabs · control row · weekday header · one per week · legend. */
   const aligned = weekRows !== undefined && weekRows > 0;
@@ -108,11 +118,11 @@ export function CalendarLayout({
           : "xl:grid-rows-[auto_auto_1fr]",
       )}
       style={
-        aligned
-          ? ({
-              "--calendar-tracks": `auto auto auto repeat(${weekRows}, auto) auto`,
-            } as React.CSSProperties)
-          : undefined
+        {
+          "--calendar-wide": WIDE,
+          "--calendar-rail": "calc(19rem + var(--calendar-wide) * 0.05)",
+          ...(aligned ? { "--calendar-tracks": `auto auto auto repeat(${weekRows}, auto) auto` } : {}),
+        } as React.CSSProperties
       }
     >
       <div

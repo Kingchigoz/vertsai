@@ -58,6 +58,16 @@ const pnl = (minor: number, currency: string) => formatPnl({ minor, currency });
 
 const SURFACE = "border-line bg-surface min-w-0 rounded-xl border";
 
+/*
+ * Large-screen proportions, as multiples of --calendar-wide (CalendarLayout): zero at 1920
+ * and below, 640px at 2560. The charts gain height as they gain width, so a 1,000px-wide
+ * chart is not drawn 168px tall; the bottom row grows less, since its panels are lists and
+ * a donut rather than plots. Each chart is still drawn at its real size, never scaled.
+ */
+const CHART_GROWTH = "var(--calendar-wide, 0px) * 0.15";
+const ROW_BODY: React.CSSProperties = { height: "calc(9.5rem + var(--calendar-wide, 0px) * 0.075)" };
+const DONUT = "calc(96px + var(--calendar-wide, 0px) * 0.09)";
+
 export function CalendarStats({
   month,
   monthLabel,
@@ -238,7 +248,7 @@ export function CalendarStats({
 
       {/* ── the week, the setups, the sides ───────────────────────────────────── */}
       <section className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-[minmax(0,4fr)_minmax(0,5fr)_minmax(0,3fr)]">
-        <Panel title="Performance by Day of Week" bodyClass="h-[9.5rem]">
+        <Panel title="Performance by Day of Week" bodyStyle={ROW_BODY}>
           {stats === null ? (
             <Vacant>Withheld: the month could not be read completely.</Vacant>
           ) : stats.tradedDays === 0 ? (
@@ -248,7 +258,7 @@ export function CalendarStats({
           )}
         </Panel>
 
-        <Panel title="Performance by Setup" note="Top 5" bodyClass="h-[9.5rem]">
+        <Panel title="Performance by Setup" note="Top 5" bodyStyle={ROW_BODY}>
           {trades === null ? (
             <Vacant>Withheld: the month could not be read completely.</Vacant>
           ) : setupNames === null ? (
@@ -258,7 +268,7 @@ export function CalendarStats({
           )}
         </Panel>
 
-        <Panel title="Long vs Short" className="md:col-span-2 xl:col-span-1" bodyClass="h-[9.5rem]">
+        <Panel title="Long vs Short" className="md:col-span-2 xl:col-span-1" bodyStyle={ROW_BODY}>
           {trades === null ? (
             <Vacant>Withheld: the month could not be read completely.</Vacant>
           ) : (
@@ -353,12 +363,14 @@ function Panel({
   note,
   className,
   bodyClass,
+  bodyStyle,
   children,
 }: {
   title: string;
   note?: string;
   className?: string;
   bodyClass?: string;
+  bodyStyle?: React.CSSProperties;
   children: React.ReactNode;
 }) {
   return (
@@ -367,7 +379,9 @@ function Panel({
         <h2 className="text-[0.9375rem] leading-none font-semibold tracking-[-0.01em]">{title}</h2>
         {note ? <span className="text-faint text-[0.75rem] leading-none">{note}</span> : null}
       </div>
-      <div className={cn("flex min-h-0 flex-1 flex-col", bodyClass)}>{children}</div>
+      <div className={cn("flex min-h-0 flex-1 flex-col", bodyClass)} style={bodyStyle}>
+        {children}
+      </div>
     </section>
   );
 }
@@ -390,7 +404,7 @@ function MonthlyBars({ months, selected, currency }: { months: MonthResult[]; se
   const top = niceCeiling(Math.max(0, ...values));
 
   return (
-    <div className="flex h-[12.5rem] flex-col px-4 pt-2 pb-3">
+    <div className="flex flex-col px-4 pt-2 pb-3" style={{ height: `calc(12.5rem + ${CHART_GROWTH})` }}>
       <div className="flex min-h-0 flex-1 gap-2.5">
         <Scale3 top={values.length > 0 ? top : null} currency={currency} />
         <div className="border-line-strong relative min-w-0 flex-1 border-b border-l">
@@ -514,7 +528,7 @@ function PnlCurve({ points, daysInMonth, currency }: { points: CurvePoint[]; day
   const dayTicks = [1, 5, 10, 15, 20, 25, daysInMonth].filter((d, i, all) => d <= daysInMonth && all.indexOf(d) === i && !(d !== daysInMonth && daysInMonth - d < 3));
 
   return (
-    <div className="relative mx-4 mt-2 mb-7 ml-[3.75rem] h-[10.5rem]">
+    <div className="relative mx-4 mt-2 mb-7 ml-[3.75rem]" style={{ height: `calc(10.5rem + ${CHART_GROWTH})` }}>
       <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
         <defs>
           <linearGradient id="calendar-pnl-fill" x1="0" y1="0" x2="0" y2="1">
@@ -636,6 +650,7 @@ function MonthTopSetups({ rows, monthLabel, currency }: { rows: SetupResult[]; m
 function Sides({ split }: { split: { long: number; short: number; other: number; total: number } }) {
   if (split.total === 0) return <Vacant>No trades this month.</Vacant>;
   const pct = (n: number) => Math.round((n / split.total) * 100);
+  /* The drawing's own units; the donut is sized on screen by DONUT, below. */
   const size = 96;
   const thickness = 12;
   const radius = (size - thickness) / 2;
@@ -644,8 +659,8 @@ function Sides({ split }: { split: { long: number; short: number; other: number;
   const shortDash = circumference * (split.short / split.total);
 
   return (
-    <div className="flex flex-1 items-center justify-center gap-6 px-4 pb-3">
-      <div className="relative shrink-0" style={{ width: size, height: size }}>
+    <div className="flex flex-1 items-center justify-center gap-6 px-4 pb-3 min-[2200px]:gap-10">
+      <div className="relative shrink-0" style={{ width: DONUT, height: DONUT }}>
         <svg viewBox={`0 0 ${size} ${size}`} className="h-full w-full -rotate-90" aria-hidden="true">
           <circle cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={thickness} className="stroke-line-strong" />
           <circle cx={size / 2} cy={size / 2} r={radius} fill="none" strokeWidth={thickness} className="stroke-accent" strokeDasharray={`${longDash} ${circumference}`} />
@@ -661,11 +676,11 @@ function Sides({ split }: { split: { long: number; short: number; other: number;
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-[1.125rem] leading-none font-semibold tabular-nums">{split.total}</span>
-          <span className="text-muted mt-1 text-[0.75rem] leading-none">{split.total === 1 ? "Trade" : "Trades"}</span>
+          <span className="text-[1.125rem] leading-none font-semibold tabular-nums min-[2200px]:text-[1.5rem]">{split.total}</span>
+          <span className="text-muted mt-1 text-[0.75rem] leading-none min-[2200px]:text-small">{split.total === 1 ? "Trade" : "Trades"}</span>
         </div>
       </div>
-      <dl className="space-y-3 text-small leading-none">
+      <dl className="space-y-3 text-small leading-none min-[2200px]:space-y-4 min-[2200px]:text-body">
         <Side color="var(--color-accent)" term="Long" value={`${split.long} (${pct(split.long)}%)`} />
         <Side color="var(--calendar-flat)" term="Short" value={`${split.short} (${pct(split.short)}%)`} />
         {split.other > 0 ? <Side color="var(--color-line-strong)" term="Unclassified" value={`${split.other} (${pct(split.other)}%)`} /> : null}

@@ -26,6 +26,7 @@ import {
 import { cn } from "@/lib/cn";
 import { EQUITY_RANGES, type EquityCurve, type EquityRange } from "@/lib/trading/account-equity";
 import type { RuleLevel, SetupResult, WeekdayResult } from "@/lib/trading/account-analytics";
+import { AppPage } from "@/components/layout/AppPage";
 
 /** The identity block the page draws, worded exactly once. */
 export interface AccountHeader {
@@ -143,7 +144,21 @@ const SURFACE = "border-line bg-surface min-w-0 rounded-xl border";
  * Every tile is the same box, measured off the reference: 92px tall, 17px in from the sides,
  * text set from the top and any drawing centred on the right.
  */
-const TILE = cn(SURFACE, "flex h-[5.75rem] items-center justify-between gap-3 px-[1.0625rem] py-2.5");
+const TILE = cn(SURFACE, "flex h-[5.75rem] items-center justify-between gap-3 px-[1.0625rem] py-2.5 min-[2200px]:px-5");
+
+/*
+ * Large-screen proportions. --account-wide is how far past 1920px the window is, from 0 up
+ * to 640px at 2560, so everything below is exactly its laptop and 1920 size at 1920 and
+ * narrower. The details column widens a little; the two lower rows gain some height, so the
+ * equity curve (which takes whatever height is left) is not the only thing that grows.
+ */
+const WIDE_PROPORTIONS = {
+  "--account-wide": "clamp(0px, 100vw - 1920px, 640px)",
+  "--account-rail": "calc(24.5rem + var(--account-wide) * 0.08)",
+  "--account-row-three": "calc(9.375rem + var(--account-wide) * 0.06)",
+  "--account-row-four": "calc(12.9375rem + var(--account-wide) * 0.06)",
+} as React.CSSProperties;
+
 const TEXT = "min-w-0 self-start pt-1.5";
 const VALUE = "text-[1.1875rem] 2xl:text-[1.3125rem] leading-none font-semibold tracking-[-0.02em] tabular-nums";
 const LABEL = "text-muted mt-1.5 text-small leading-none whitespace-nowrap";
@@ -170,8 +185,8 @@ export function AccountPro(props: AccountProProps) {
   const hasCurve = curve !== null && curve.points.length > 0;
 
   return (
-    <div className="-mx-5 -mb-24 px-5 sm:-mx-10 sm:px-6">
-      <div className="mx-auto flex w-full max-w-[1400px] flex-col gap-3.5 py-3 xl:min-h-dvh [@media(max-height:959px)]:xl:gap-2.5">
+    <div className="-mx-5 -mb-24 px-5 sm:-mx-10 sm:px-6" style={WIDE_PROPORTIONS}>
+      <AppPage className="flex flex-col gap-3.5 py-3 xl:min-h-dvh [@media(max-height:959px)]:xl:gap-2.5">
         {/* ── identity ───────────────────────────────────────────────────── */}
         <header className="flex items-start justify-between gap-4 sm:gap-8">
           <div className="min-w-0">
@@ -212,7 +227,7 @@ export function AccountPro(props: AccountProProps) {
         </header>
 
         {/* ── row one: the curve beside what the account is ──────────────── */}
-        <div className="grid gap-3.5 [@media(max-height:959px)]:xl:gap-2.5 xl:min-h-[15.5rem] xl:flex-1 [@media(min-height:960px)]:xl:min-h-[18.75rem] xl:grid-cols-[minmax(0,1fr)_24.5rem]">
+        <div className="grid gap-3.5 [@media(max-height:959px)]:xl:gap-2.5 xl:min-h-[15.5rem] xl:flex-1 [@media(min-height:960px)]:xl:min-h-[18.75rem] xl:grid-cols-[minmax(0,1fr)_var(--account-rail)]">
           <Panel
             title="Account Equity Curve"
             icon={LineChart}
@@ -327,7 +342,7 @@ export function AccountPro(props: AccountProProps) {
               </div>
               {metrics.netPnl.sparkline ? (
                 <div className="flex shrink-0 flex-col items-end gap-1 opacity-75">
-                  <Sparkline series={metrics.netPnl.sparkline} tone={metrics.netPnl.tone} className="h-6 w-9 2xl:w-14" />
+                  <Sparkline series={metrics.netPnl.sparkline} tone={metrics.netPnl.tone} className="h-6 w-9 2xl:w-14 min-[2200px]:h-8 2xl:min-[2200px]:w-24" />
                   {metrics.netPnl.deltaText ? (
                     <span className={cn("text-[0.75rem] leading-none tabular-nums", toneClass(metrics.netPnl.tone))}>
                       {metrics.netPnl.deltaText}
@@ -344,7 +359,7 @@ export function AccountPro(props: AccountProProps) {
               </div>
               {metrics.trades.bars ? (
                 <div className="flex shrink-0 flex-col items-end gap-1 opacity-75">
-                  <MiniColumns values={metrics.trades.bars} className="h-6 w-12 2xl:w-14" />
+                  <MiniColumns values={metrics.trades.bars} className="h-6 w-12 2xl:w-14 min-[2200px]:h-8 2xl:min-[2200px]:w-20" />
                   {metrics.trades.caption ? (
                     <span className="text-accent text-[0.75rem] leading-none tabular-nums">{metrics.trades.caption}</span>
                   ) : null}
@@ -365,7 +380,7 @@ export function AccountPro(props: AccountProProps) {
                 <p className={VALUE}>{metrics.profitFactor.value}</p>
                 <p className={LABEL}>Profit factor</p>
               </div>
-              {metrics.profitFactor.bars ? <MiniColumns values={metrics.profitFactor.bars} className="h-6 w-10 shrink-0 opacity-75 2xl:w-12" /> : null}
+              {metrics.profitFactor.bars ? <MiniColumns values={metrics.profitFactor.bars} className="h-6 w-10 shrink-0 opacity-75 2xl:w-12 min-[2200px]:h-8 2xl:min-[2200px]:w-16" /> : null}
             </div>
 
             {metrics.target ? (
@@ -406,7 +421,7 @@ export function AccountPro(props: AccountProProps) {
           * donut and a two-line legend need the least; the setup rows take the most, for their
           * names, bars and figures side by side.
           */}
-        <section className="grid gap-3.5 [@media(max-height:959px)]:xl:gap-2.5 md:grid-cols-2 xl:grid-cols-[minmax(0,413fr)_minmax(0,381fr)_minmax(0,442fr)] xl:h-[9.375rem]">
+        <section className="grid gap-3.5 [@media(max-height:959px)]:xl:gap-2.5 md:grid-cols-2 xl:grid-cols-[minmax(0,413fr)_minmax(0,381fr)_minmax(0,442fr)] xl:h-[var(--account-row-three)]">
           <Panel title="Performance by Day" icon={BarChart3}>
             <PerformanceByDay days={weekdays} currency={currency} />
           </Panel>
@@ -424,7 +439,7 @@ export function AccountPro(props: AccountProProps) {
           * a bar, an amount and its line, and no more. The trades take the rest, so their eight
           * columns sit at a comfortable spacing without shrinking the type.
           */}
-        <section className={cn("grid gap-3.5 [@media(max-height:959px)]:xl:gap-2.5 xl:h-[12.9375rem]", primaryRules.length > 0 && "xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]")}>
+        <section className={cn("grid gap-3.5 [@media(max-height:959px)]:xl:gap-2.5 xl:h-[var(--account-row-four)]", primaryRules.length > 0 && "xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:min-[2200px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]")}>
           {primaryRules.length > 0 ? (
             <Panel title={rulesTitle} icon={ShieldCheck}>
               {/*
@@ -474,7 +489,7 @@ export function AccountPro(props: AccountProProps) {
             {recent}
           </Panel>
         </section>
-      </div>
+      </AppPage>
     </div>
   );
 }

@@ -23,6 +23,7 @@ import {
   primaryCall,
   showsStartHere,
 } from "@/lib/trading/onboarding";
+import { AppPage } from "@/components/layout/AppPage";
 
 export const metadata = { title: "Home" };
 
@@ -108,7 +109,7 @@ export default async function HomePage() {
   const call = primaryCall(stage);
 
   return (
-    <div className="mx-auto w-full max-w-[1400px] pb-4">
+    <AppPage className="pb-4">
       {/* ──────────────────────────────────────────────────────────── the greeting */}
       <header className="bg-hero-ground border-line relative mt-6 overflow-hidden rounded-2xl border">
         <AppHeroField />
@@ -172,7 +173,11 @@ export default async function HomePage() {
       {/* ──────────────────────────────────────────────────────────────── dashboard */}
       <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* ── the working column ── */}
-        <div className="flex flex-col gap-4 lg:col-span-8">
+        {/*
+          * On a very wide screen the working column splits in two, so Recent trades is not
+          * a 1,400px table and the week's two panels stand beside it rather than below.
+          */}
+        <div className="flex flex-col gap-4 lg:col-span-8 lg:min-[2200px]:col-span-9 min-[2200px]:grid min-[2200px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] min-[2200px]:items-start">
           <DashPanel
             icon={LineChart}
             title="Recent trades"
@@ -181,7 +186,7 @@ export default async function HomePage() {
             <RecentTradesTable />
           </DashPanel>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:min-[2200px]:grid-cols-1">
             <DashPanel icon={BarChart3} title="This week">
               <div className="grid grid-cols-2 gap-x-6 gap-y-7">
                 <StatSlot label="P&L" />
@@ -209,7 +214,7 @@ export default async function HomePage() {
         </div>
 
         {/* ── the daily column ── */}
-        <div className="flex flex-col gap-4 lg:col-span-4">
+        <div className="flex flex-col gap-4 lg:col-span-4 lg:min-[2200px]:col-span-3">
           <DashPanel icon={Target} title="Today's focus">
             <Unstarted
               title="A plan, before the open."
@@ -240,6 +245,6 @@ export default async function HomePage() {
           </DashPanel>
         </div>
       </div>
-    </div>
+    </AppPage>
   );
 }

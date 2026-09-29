@@ -97,7 +97,7 @@ export function CalendarMonthGrid({
                 <div
                   key={cell.tradingDay}
                   className={cn(
-                    "border-line relative flex min-h-[6.5rem] flex-col gap-1 border-r border-b p-2 last:border-r-0",
+                    "border-line relative flex flex-col gap-1 border-r border-b p-2 last:border-r-0",
                     cell.inMonth ? "" : "opacity-45",
                   )}
                   /*
@@ -105,13 +105,15 @@ export function CalendarMonthGrid({
                    * figure. Purely a reading of the P&L already computed above — no state,
                    * nothing clickable, and a day that netted nothing keeps the plain cell.
                    */
-                  style={
-                    outcome === "profit"
+                  style={{
+                    /* 6.5rem through 1920; taller on a large screen, so a wide day is not letterboxed. */
+                    minHeight: "calc(6.5rem + var(--calendar-wide, 0px) * 0.085)",
+                    ...(outcome === "profit"
                       ? { background: "var(--calendar-profit-wash)" }
                       : outcome === "loss"
                         ? { background: "var(--calendar-loss-wash)" }
-                        : undefined
-                  }
+                        : {}),
+                  }}
                 >
                   <span
                     className={cn(

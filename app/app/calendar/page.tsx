@@ -30,6 +30,7 @@ import { CalendarHeader } from "@/components/app/CalendarChrome";
 import { CalendarLayout } from "@/components/app/CalendarLayout";
 import { CalendarToolbar } from "@/components/app/CalendarToolbar";
 import { CalendarStats } from "@/components/app/CalendarStats";
+import { AppPage } from "@/components/layout/AppPage";
 
 export const metadata = { title: "Calendar" };
 
@@ -204,7 +205,7 @@ export default async function CalendarPage({
     const previous = previousRead.status === "complete" ? monthStats(previousMonth, previousRead.trades) : null;
 
     return (
-      <div className="flex flex-col gap-5 py-6">
+      <AppPage className="flex flex-col gap-5 py-6">
         {header}
         <CalendarLayout tabs={tabs} activeTab="stats" toolbar={toolbar} toolbarInline>
           <CalendarStats
@@ -219,7 +220,7 @@ export default async function CalendarPage({
             setupNames={setups ? new Map(setups.map((setup) => [setup.id, setup.name])) : null}
           />
         </CalendarLayout>
-      </div>
+      </AppPage>
     );
   }
 
@@ -259,7 +260,7 @@ export default async function CalendarPage({
   }
 
   return (
-    <div className="flex flex-col gap-5 py-6">
+    <AppPage className="flex flex-col gap-5 py-6">
       {header}
 
       {!tradeDataAvailable || (tradeDataAvailable && !weeklyDataAvailable) || !tradedSpanAvailable ? (
@@ -313,6 +314,6 @@ export default async function CalendarPage({
           currency={account.currency}
         />
       </CalendarLayout>
-    </div>
+    </AppPage>
   );
 }

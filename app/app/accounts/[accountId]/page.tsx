@@ -1,22 +1,10 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import {
-  ArrowLeftRight,
-  BarChart3,
-  CalendarClock,
-  Pencil,
-  Plus,
-  Rows3,
-  Sprout,
-  Target,
-  Trophy,
-  Upload,
-} from "lucide-react";
+import { CalendarClock, Pencil, Plus, Rows3, Sprout, Upload } from "lucide-react";
 
 import { ACCOUNT_MENU_ROW } from "@/components/app/AccountActionsMenu";
-import { AccountPro, type ProFigure } from "@/components/app/AccountPro";
+import { AccountPro, type AccountRule, type MetricCards } from "@/components/app/AccountPro";
 import { AccountRecentTrades } from "@/components/app/AccountRecentTrades";
-import { MiniColumns, Ring, Sparkline } from "@/components/app/AccountMicroCharts";
 import { ButtonLink } from "@/components/ui/Button";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
@@ -28,22 +16,23 @@ import {
   cumulativeSeries,
   formatProfitFactor,
   profitFactor,
-  rankSetups,
   ruleLevels,
   tradesInWeekOf,
   weekdayPerformance,
   type SetupResult,
 } from "@/lib/trading/account-analytics";
 import { accountTradingDaysState } from "@/lib/trading/account-days";
+import { equityCurveNote, readEquityHistory } from "@/app/app/accounts/[accountId]/equity-history";
+import { maxLossLine } from "@/app/app/accounts/[accountId]/max-loss-line";
+import { topSetups } from "@/app/app/accounts/[accountId]/top-setups";
+import { dailyLossLine } from "@/app/app/accounts/[accountId]/daily-loss-line";
+import { computeTradingDay } from "@/lib/trading/trading-day";
 import { rebuildAccountDaysAction } from "@/app/app/accounts/actions";
 import {
-  CAPITAL_KIND_MEANING,
   PROP_PHASE_LABELS,
-  accountDisplayName,
   accountsDerivedFrom,
   canSeedFundedFrom,
   sourceAccountOf,
-  type TradingAccount,
 } from "@/lib/trading/accounts";
 import { MARKET_SPECS } from "@/lib/trading/markets";
 import { formatCapital, formatMoney, formatPnl } from "@/lib/trading/money";
@@ -63,11 +52,6 @@ import {
   withinRange,
   type EquityRange,
 } from "@/lib/trading/account-equity";
-import {
-  AccountSimple,
-  type SimpleFigure,
-  type SimpleRule,
-} from "@/components/app/AccountSimple";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 
 export const metadata = { title: "Account" };
@@ -94,22 +78,6 @@ export const metadata = { title: "Account" };
  * segmented FinancialTotals type, which has no combined member.
  */
 
-function LineageLink({ account }: { account: TradingAccount }) {
-  return (
-    <Link
-      href={`/app/accounts/${account.id}`}
-      className="group border-line hover:border-line-strong block rounded-lg border px-4 py-3 transition-colors duration-150"
-    >
-      <span className="group-hover:text-accent block text-body transition-colors duration-150">
-        {account.name}
-      </span>
-      <span className="text-faint mt-1 block text-small">
-        {account.phase ? PROP_PHASE_LABELS[account.phase] : "Cash account"}
-      </span>
-    </Link>
-  );
-}
-
 export default async function AccountOverviewPage({
   params,
   searchParams,
@@ -134,16 +102,15 @@ export default async function AccountOverviewPage({
    * drawn from history Vertsai already keeps rather than history invented for it.
    */
   const generation = account.dayRollupGeneration;
-  const [recent, totals, storedTradingDays, series, setups] = await Promise.all([
+  const [recent, totals, storedTradingDays, history, setups] = await Promise.all([
     listTradePage(user.uid, { accountId: account.id, limit: 5 }),
     accountPerformanceTotals(user.uid, account.id),
     /* Null rather than nought if it cannot be read: nought is a claim about the trader. */
     generation
       ? countAccountTradingDays(user.uid, account.id, generation).catch(() => null)
       : Promise.resolve(null),
-    generation
-      ? listAccountDays(user.uid, account.id, generation).catch(() => null)
-      : Promise.resolve(null),
+    /* Kept apart: no generation to read, a read that failed, and a read that returned. */
+    readEquityHistory(generation, (published) => listAccountDays(user.uid, account.id, published)),
     /*
      * The trader's own names for their setups. A trade stores which setup it was and which
      * revision, never the label — a name they will reword should not be copied into ten
@@ -153,6 +120,7 @@ export default async function AccountOverviewPage({
   ]);
 
   const setupNames = new Map(setups.map((setup) => [setup.id, setup.name]));
+  const series = history.status === "read" ? history.history : null;
 
   const summary = accountPerformance(account, totals);
   const source = sourceAccountOf(accounts, account);
@@ -166,7 +134,6 @@ export default async function AccountOverviewPage({
   /* ── the curve ────────────────────────────────────────────────────────────── */
 
   const range = readRange(query.range);
-  const view = query.view === "pro" ? "pro" : "simple";
   /*
    * The same days read as what the account is worth, or as what it has made. Withholding the
    * opening balance is the whole of the difference, so the two readings are the same
@@ -182,92 +149,22 @@ export default async function AccountOverviewPage({
             netPnlMinor: day.netPnlMinor,
             trades: day.trades,
           })),
-          view === "pro" && basis === "pnl" ? null : summary.startingBalance,
+          basis === "pnl" ? null : summary.startingBalance,
           account.currency,
           series.truncated,
         );
   const curve = full === null ? null : withinRange(full, range);
 
   /* Said rather than drawn, where there is nothing honest to draw. */
-  const curveNote =
-    series === null
-      ? "Vertsai has not counted this account's trading days yet, so there is no history to draw. It builds as you record trades."
-      : full !== null && full.points.length === 0
-        ? "Nothing to draw yet. The line starts on the first day this account records a closed trade."
-        : "No trading days fall inside this range.";
+  const curveNote = equityCurveNote(history.status, full !== null && full.points.length > 0);
 
   /* ── the figures ──────────────────────────────────────────────────────────── */
 
   const target = targetProgress(summary, account.rules);
   const cushion = realisedCushion(summary, account.rules);
 
-  const figures: SimpleFigure[] = [];
-
-  if (target) {
-    figures.push({
-      icon: Target,
-      label: "Target balance",
-      value:
-        summary.targetBalance === null
-          ? "—"
-          : formatCapital({ minor: summary.targetBalance.minor, currency: account.currency }),
-      share: target.share,
-      /* The bar carries the proportion, so the words beside it need only carry the money. */
-      aside: target.reached || target.behind ? undefined : `${target.percent}%`,
-      note: target.reached
-        ? "Target reached"
-        : target.behind
-          ? `${formatPnl(target.made)} — none of the target made yet`
-          : `${formatMoney(target.made)} made`,
-    });
-  }
-
-  figures.push({
-    icon: ArrowLeftRight,
-    label: "Net P&L",
-    value: summary.netPnl ? formatPnl(summary.netPnl) : "—",
-    tone: !summary.netPnl || summary.netPnl.minor === 0
-      ? "plain"
-      : summary.netPnl.minor > 0
-        ? "gain"
-        : "loss",
-    note: available ? CAPITAL_KIND_MEANING[account.capitalKind] : null,
-  });
-
-  figures.push({
-    icon: BarChart3,
-    label: "Total trades",
-    value: summary.trades === null ? "—" : String(summary.trades),
-    note:
-      storedTradingDays === null
-        ? null
-        : `across ${storedTradingDays} trading ${storedTradingDays === 1 ? "day" : "days"}`,
-  });
-
-  /*
-   * Four states, and they are not the same fact. No trades at all, trades that all came
-   * out flat, a rate Vertsai could not read, and a real percentage each mean something
-   * different — and collapsing them into "0%" would state the one thing none of them says.
-   */
-  figures.push({
-    icon: Trophy,
-    label: "Win rate",
-    value: formatWinRate(summary.winRate),
-    share: summary.winRate.status === "available" ? summary.winRate.value : undefined,
-    note:
-      summary.winRate.status === "no-trades"
-        ? "No trades yet, so the balance is what you started with."
-        : summary.winRate.status === "all-breakeven"
-          ? "So far every recorded Trade is breakeven."
-          : summary.winRate.status === "unavailable"
-            ? "Win rate is unavailable right now."
-            : summary.winning !== null && summary.losing !== null
-              ? `${summary.winning} won · ${summary.losing} lost`
-              : null,
-  });
-
   /* Said once, plainly, rather than left for a row of dashes to imply. */
-  const figuresNote =
+  const metricsNote =
     summary.totalsStatus === "unavailable"
       ? "Performance is unavailable right now — no Trade totals or current balance have been assumed."
       : null;
@@ -291,13 +188,24 @@ export default async function AccountOverviewPage({
    * says that is what it counts. Where the day made money the bar is empty, which is true.
    */
   const latestDay = series === null ? null : (series.days.at(-1) ?? null);
-  const dailyLimitMinor = account.rules?.dailyLossLimitMinor ?? null;
-  const realisedLossMinor =
-    latestDay && latestDay.netPnlMinor < 0 ? -latestDay.netPnlMinor : 0;
-  const dailyShare =
-    latestDay === null || dailyLimitMinor === null || dailyLimitMinor <= 0
-      ? undefined
-      : clamp(realisedLossMinor / dailyLimitMinor);
+  /*
+   * Usage is TODAY's realised loss, not the latest day that traded: the account's own trading
+   * day for now, under its timezone and day boundary, the same rule every trade was filed by.
+   */
+  const today = (() => {
+    try {
+      return computeTradingDay(new Date(), account.timezone, account.dayBoundaryMinutes);
+    } catch {
+      return null;
+    }
+  })();
+  const daily = dailyLossLine({
+    days: series?.days ?? null,
+    today,
+    dailyLossLimitMinor: account.rules?.dailyLossLimitMinor ?? null,
+    currency: account.currency,
+  });
+  const dailyShare = daily?.share;
   /*
    * The words come from ruleDetailRows, which already owns how a firm's rule is phrased and
    * is what the edit screen shows. Simple adds a bar, so all this contributes is the share
@@ -341,11 +249,47 @@ export default async function AccountOverviewPage({
     "Minimum trading days": { share: daysShare, tone: "accent" },
   };
 
-  const rules: SimpleRule[] = ruleRows.map((row) => ({
+  /*
+   * The Evaluation Progress line under each bar, in the Pro reference's pattern, built only
+   * from figures this page already holds. Nothing here recalculates a rule:
+   *
+   * - Profit target: what is left to make, from targetProgress, and its share.
+   * - Maximum loss: the allowance used, from usedOfCushion, and the configured floor (see
+   *   max-loss-line.ts for why it is never shown as a "remaining" share).
+   * - Daily loss limit: Vertsai cannot see intraday equity, so it never claims what remains.
+   *   It says what was realised on the latest traded day, and against how much of the limit.
+   *
+   * Where a figure cannot be read, the line says so in two words rather than inventing one.
+   */
+  const referenceLine: Record<string, string> = {};
+  const money = (minor: number) => formatMoney({ minor, currency: account.currency });
+  if (target) {
+    referenceLine["Profit target"] = target.reached
+      ? `Target reached (${target.percent}%)`
+      : `${money(target.target.minor - target.made.minor)} to go (${target.percent}%)`;
+  }
+  const maxLoss = maxLossLine({
+    usedOfCushion,
+    cushion,
+    maxLossMinor,
+    /* The same floor the equity curve draws its Max Loss line at, from the same opening. */
+    floorMinor:
+      ruleLevels(account.rules, summary.startingBalance?.minor ?? null).find((level) => level.key === "max")
+        ?.valueMinor ?? null,
+    currency: account.currency,
+  });
+  if (maxLoss) {
+    referenceLine["Maximum loss"] = maxLoss.line;
+    SHARES["Maximum loss"] = { share: maxLoss.share, tone: "warn" };
+  }
+  if (daily) referenceLine["Daily loss limit"] = daily.line;
+
+  const rules: AccountRule[] = ruleRows.map((row) => ({
     term: row.term,
     value: row.value,
     progress: row.progress,
     pending: row.pending,
+    line: referenceLine[row.term] ?? (row.pending || !row.progress ? "Not tracked yet" : undefined),
     ...(SHARES[row.term] ?? { tone: "accent" as const }),
   }));
 
@@ -399,27 +343,25 @@ export default async function AccountOverviewPage({
 
   const recentTrades = (
     recent.trades.length === 0 ? (
-          <div className="px-6 py-8">
-            <p className="text-[1.0625rem] leading-snug">No trades yet.</p>
-            <p className="text-muted mt-2.5 max-w-prose text-small">
-              Trades recorded against this account will appear here, newest first, with
-              execution quality kept separate from whether they made money.
-            </p>
-            {account.status === "active" ? (
-              <div className="mt-6 flex flex-wrap gap-3">
-                <ButtonLink href={`/app/trades/new?account=${account.id}`} variant="secondary" size="sm">
-                  <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-                  Add the first one
-                </ButtonLink>
-                <ButtonLink href="/app/trades/import" variant="ghost" size="sm">
-                  Import from a broker
-                </ButtonLink>
-              </div>
-            ) : null}
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 pt-1 pb-4">
+        <p className="text-muted text-small">
+          No trades recorded against this account yet. They appear here, newest first.
+        </p>
+        {account.status === "active" ? (
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink href={`/app/trades/new?account=${account.id}`} variant="secondary" size="sm">
+              <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+              Add the first one
+            </ButtonLink>
+            <ButtonLink href="/app/trades/import" variant="ghost" size="sm">
+              Import from a broker
+            </ButtonLink>
           </div>
-        ) : (
-          <AccountRecentTrades trades={recent.trades} setupNames={setupNames} />
-        )
+        ) : null}
+      </div>
+    ) : (
+      <AccountRecentTrades trades={recent.trades} setupNames={setupNames} />
+    )
   );
 
   const accountActions = (
@@ -460,56 +402,48 @@ export default async function AccountOverviewPage({
         </>
   );
 
-  const lineageSection = (
+  /*
+   * Where the account came from and what it led to, said in the header's own line rather
+   * than as a panel of its own — the relationship is worth a click, not a row of height.
+   */
+  const lineageSection =
     source || derived.length > 0 || canSeedFundedFrom(account) ? (
-          <section className="border-line bg-surface rounded-2xl border px-6 py-5">
-            <h2 className="text-[1.0625rem] leading-tight font-normal">Lineage</h2>
+      <p className="text-faint flex flex-wrap items-center gap-x-3 gap-y-1 text-small">
+        {source ? (
+          <span>
+            Came from{" "}
+            <Link href={`/app/accounts/${source.id}`} className="text-muted hover:text-accent transition-colors duration-150">
+              {source.name}
+            </Link>
+          </span>
+        ) : null}
+        {derived.length > 0 ? (
+          <span>
+            Led to{" "}
+            {derived.map((child, index) => (
+              <span key={child.id}>
+                {index > 0 ? ", " : null}
+                <Link href={`/app/accounts/${child.id}`} className="text-muted hover:text-accent transition-colors duration-150">
+                  {child.name}
+                </Link>
+              </span>
+            ))}
+          </span>
+        ) : null}
+        {canSeedFundedFrom(account) && derived.length === 0 ? (
+          <span>Passed, no funded account yet</span>
+        ) : null}
+      </p>
+    ) : null;
 
-            {source ? (
-              <div className="mt-4">
-                <p className="label text-faint">Came from</p>
-                <div className="mt-2.5">
-                  <LineageLink account={source} />
-                </div>
-              </div>
-            ) : null}
+  /* ── the dashboard's own reads ───────────────────────────────────────────── */
 
-            {derived.length > 0 ? (
-              <div className="mt-5">
-                <p className="label text-faint">Led to</p>
-                <div className="mt-2.5 space-y-2">
-                  {derived.map((child) => (
-                    <LineageLink key={child.id} account={child} />
-                  ))}
-                </div>
-              </div>
-            ) : null}
-
-            {canSeedFundedFrom(account) && derived.length === 0 ? (
-              <p className="text-muted mt-4 text-small">
-                This evaluation passed and has not led to a funded account yet.
-              </p>
-            ) : null}
-
-            <p className="text-faint mt-5 text-small">
-              Separate accounts with separate histories. Nothing was moved between them.
-            </p>
-          </section>
-        ) : null
-  );
-
-  /* ── Pro ──────────────────────────────────────────────────────────────────── */
-
-  if (view === "pro") {
-    /*
-     * Two reads Simple has no use for, so they are only made when Pro is asked for.
-     *
-     * Both are aggregations over the canonical per-trade net result — the same field the
-     * account totals already sum — so profit factor and the setup breakdown reconcile with
-     * net P&L by construction rather than by agreement. Each fails closed to "unavailable",
-     * and Pro draws that differently from nought.
-     */
-    const [gross, setupTotals] = await Promise.all([
+  /*
+   * Both are aggregations over the canonical per-trade net result — the same field the
+   * account totals already sum — so profit factor and the setup breakdown reconcile with
+   * net P&L by construction rather than by agreement. Each fails closed to "unavailable".
+   */
+  const [gross, setupTotals] = await Promise.all([
       accountGrossPnl(user.uid, account.id),
       accountSetupPnl(
         user.uid,
@@ -541,30 +475,37 @@ export default async function AccountOverviewPage({
             trades: row.trades,
           }))
         : [];
-    const ranked = rankSetups(setupRows, 5);
+    /* This panel's top five by signed net P&L; setupRows itself stays complete. */
+    const top = topSetups(setupRows);
 
-    const proFigures: ProFigure[] = [
-      {
-        label: "Current balance",
+    /*
+     * The last fortnight of counted trading days, real and shared by both cards that draw
+     * a small bar shape from it — nothing here invents a second meaning for the same days.
+     */
+    const recentDayBars = days.length > 0 ? days.slice(-14).map((day) => day.trades) : null;
+
+    const metrics: MetricCards = {
+      balance: {
         value:
           summary.currentBalance !== null
             ? formatCapital({ minor: summary.currentBalance.minor, currency: account.currency })
             : available && summary.netPnl
               ? formatPnl(summary.netPnl)
               : "—",
-        note:
+        delta:
           available && summary.netPnl
-            ? `${formatPnl(summary.netPnl)}${percentOfOpening(summary)}`
+            ? {
+                text: `${formatPnl(summary.netPnl)}${percentOfOpening(summary)}`,
+                tone:
+                  summary.netPnl.minor === 0
+                    ? "plain"
+                    : summary.netPnl.minor > 0
+                      ? "gain"
+                      : "loss",
+              }
             : null,
-        noteTone:
-          !available || !summary.netPnl || summary.netPnl.minor === 0
-            ? undefined
-            : summary.netPnl.minor > 0
-              ? "gain"
-              : "loss",
       },
-      {
-        label: "Net P&L",
+      netPnl: {
         value: summary.netPnl ? formatPnl(summary.netPnl) : "—",
         tone:
           !summary.netPnl || summary.netPnl.minor === 0
@@ -572,174 +513,78 @@ export default async function AccountOverviewPage({
             : summary.netPnl.minor > 0
               ? "gain"
               : "loss",
-        note: available ? CAPITAL_KIND_MEANING[account.capitalKind] : null,
-        visual:
-          spark.length > 1 ? (
-            <Sparkline
-              series={spark}
-              tone={
-                !summary.netPnl || summary.netPnl.minor === 0
-                  ? "plain"
-                  : summary.netPnl.minor > 0
-                    ? "gain"
-                    : "loss"
-              }
-              className="w-20"
-            />
-          ) : undefined,
+        sparkline: spark.length > 1 ? spark : null,
+        deltaText: available ? openingPercent(summary) : null,
       },
-      {
-        label: "Total trades",
+      trades: {
         value: summary.trades === null ? "—" : String(summary.trades),
-        note:
-          thisWeek === null
-            ? storedTradingDays === null
-              ? null
-              : `across ${storedTradingDays} trading ${storedTradingDays === 1 ? "day" : "days"}`
-            : `${thisWeek} this week`,
-        /* The last fortnight of counted days, so the column is a fortnight and says so. */
-        visual:
-          days.length > 0 ? (
-            <MiniColumns values={days.slice(-14).map((day) => day.trades)} className="w-20" />
-          ) : undefined,
+        bars: recentDayBars,
+        caption: thisWeek !== null && thisWeek > 0 ? `+${thisWeek} this week` : null,
       },
-      {
-        label: "Win rate",
+      winRate: {
         value: formatWinRate(summary.winRate),
-        note:
-          summary.winning !== null && summary.losing !== null
-            ? `${summary.winning} won · ${summary.losing} lost`
-            : null,
-        visual: (
-          <Ring size={40} share={summary.winRate.status === "available" ? summary.winRate.value : null} />
-        ),
+        share: summary.winRate.status === "available" ? summary.winRate.value : null,
       },
-      {
-        label: "Profit factor",
+      profitFactor: {
         value: formatProfitFactor(factor),
-        note:
-          factor.status === "available"
-            ? `${formatMoney({ minor: factor.grossProfitMinor, currency: account.currency })} won of ${formatMoney({ minor: factor.grossProfitMinor + factor.grossLossMinor, currency: account.currency })} moved`
-            : factor.status === "no-losses"
-              ? "No losing trades yet, so there is nothing to divide by."
-              : factor.status === "no-trades"
-                ? "No trades yet."
-                : "Unavailable right now.",
-        /*
-         * The share of everything that moved which was won. It is the same two figures the
-         * factor is made of, which is why it can sit beside it without disagreeing.
-         */
-        visual: (
-          <Ring
-            share={
-              factor.status === "available"
-                ? factor.grossProfitMinor / (factor.grossProfitMinor + factor.grossLossMinor)
-                : factor.status === "no-losses"
-                  ? 1
-                  : null
-            }
-          />
-        ),
+        bars: recentDayBars,
       },
-      ...(target
-        ? [
-            {
-              label: "Target balance",
-              value:
-                summary.targetBalance === null
-                  ? "—"
-                  : formatCapital({ minor: summary.targetBalance.minor, currency: account.currency }),
-              note: target.reached
-                ? "Target reached"
-                : target.behind
-                  ? `${formatPnl(target.made)} made`
-                  : `${formatMoney(target.made)} of ${formatMoney(target.target)}`,
-              bar: { share: target.share, tone: "accent" as const },
-            } satisfies ProFigure,
-          ]
-        : []),
-    ];
-
-    return (
-      <AccountPro
-        accountId={account.id}
-        header={{ title: accountDisplayName(account), facts, status }}
-        curve={curve}
-        curveNote={curveNote}
-        range={range}
-        basis={{ current: basis, switchable: summary.startingBalance !== null }}
-        /* Read from the same opening the curve is drawn from, so the lines land on it. */
-        levels={ruleLevels(
-          account.rules,
-          basis === "pnl" ? null : (summary.startingBalance?.minor ?? null),
-        )}
-        currency={account.currency}
-        figures={proFigures}
-        figuresNote={figuresNote}
-        weekdays={weekdayPerformance(days)}
-        outcomes={{
-          winning: summary.winning,
-          losing: summary.losing,
-          trades: available ? summary.trades : null,
-        }}
-        setups={{
-          rows: ranked.shown,
-          other: ranked.other,
-          unavailable: setupTotals.status === "unavailable",
-        }}
-        rules={rulesPresentation ? rules : []}
-        rulesTitle={rulesPresentation?.title ?? ""}
-        rulesNote={
-          rules.length === 0 ? null : needsDayRebuild ? null : (rulesPresentation?.configuredDescription ?? null)
-        }
-        details={details}
-        hasTrades={recent.trades.length > 0}
-        recent={recentTrades}
-        actions={accountActions}
-        lineage={lineageSection}
-      />
-    );
-  }
+      target: target
+        ? {
+            value:
+              summary.targetBalance === null
+                ? "—"
+                : formatCapital({ minor: summary.targetBalance.minor, currency: account.currency }),
+            percentText: `${target.percent}%`,
+            share: target.share,
+            /*
+             * The reference's words: what is still needed to reach the target balance, read
+             * off targetProgress. An account below its opening balance still has a figure to
+             * target; it is simply larger than the target itself.
+             */
+            belowText: target.reached
+              ? "Target reached"
+              : `${formatMoney({
+                  minor: target.target.minor - target.made.minor,
+                  currency: account.currency,
+                })} to target`,
+          }
+        : null,
+    };
 
   return (
-    <AccountSimple
+    <AccountPro
       accountId={account.id}
-      title={accountDisplayName(account)}
-      facts={facts}
-      status={status}
-      headline={{
-        label: summary.currentBalance === null ? "Realised P&L" : "Current balance",
-        value:
-          summary.currentBalance !== null
-            ? formatCapital({ minor: summary.currentBalance.minor, currency: account.currency })
-            : available && summary.netPnl
-              ? formatPnl(summary.netPnl)
-              : "—",
-        deltaValue:
-          summary.currentBalance !== null && available && summary.netPnl
-            ? `${formatPnl(summary.netPnl)}${percentOfOpening(summary)}`
-            : null,
-        deltaTone:
-          !available || !summary.netPnl || summary.netPnl.minor === 0
-            ? "plain"
-            : summary.netPnl.minor > 0
-              ? "gain"
-              : "loss",
-      }}
+      /* The account's own name only: the prop firm is already a row in Account Details. */
+      header={{ title: account.name, facts, status }}
       curve={curve}
-      range={range}
       curveNote={curveNote}
-      figures={figures}
-      figuresNote={figuresNote}
+      range={range}
+      basis={{ current: basis, switchable: summary.startingBalance !== null }}
+      /*
+       * Read from the same opening the curve is drawn from, so the lines land on it. The daily
+       * loss limit is not drawn on the curve: it is shown in Evaluation Progress instead.
+       */
+      levels={ruleLevels(
+        account.rules,
+        basis === "pnl" ? null : (summary.startingBalance?.minor ?? null),
+      ).filter((level) => level.key !== "daily")}
+      currency={account.currency}
+      metrics={metrics}
+      metricsNote={metricsNote}
+      weekdays={weekdayPerformance(days)}
+      outcomes={{
+        winning: summary.winning,
+        losing: summary.losing,
+        trades: available ? summary.trades : null,
+      }}
+      setups={{
+        rows: top,
+        other: null,
+        unavailable: setupTotals.status === "unavailable",
+      }}
       rules={rulesPresentation ? rules : []}
       rulesTitle={rulesPresentation?.title ?? ""}
-      rulesNote={
-        rules.length === 0
-          ? null
-          : needsDayRebuild
-            ? null
-            : (rulesPresentation?.configuredDescription ?? null)
-      }
       details={details}
       hasTrades={recent.trades.length > 0}
       recent={recentTrades}
@@ -762,10 +607,21 @@ function readRange(value: string | string[] | undefined): EquityRange {
  * a percentage against nothing is not a small change, it is not a change at all.
  */
 function percentOfOpening(summary: ReturnType<typeof accountPerformance>): string {
+  const percent = openingPercent(summary);
+  return percent ? ` (${percent})` : "";
+}
+
+/**
+ * The bare share, with no parenthesis and no amount beside it — for the Net P&L card,
+ * which prints the amount once at the top and only needs the percentage beneath its
+ * own sparkline. Null for exactly the same reason percentOfOpening returns "": no
+ * opening balance recorded, or nothing yet to divide by it.
+ */
+function openingPercent(summary: ReturnType<typeof accountPerformance>): string | null {
   const opening = summary.startingBalance;
-  if (opening === null || opening.minor === 0 || summary.netPnl === null) return "";
+  if (opening === null || opening.minor === 0 || summary.netPnl === null) return null;
   const share = (summary.netPnl.minor / opening.minor) * 100;
-  return ` (${share >= 0 ? "+" : ""}${share.toFixed(2)}%)`;
+  return `${share >= 0 ? "+" : ""}${share.toFixed(2)}%`;
 }
 
 /** A ratio, kept inside the box a bar can be drawn in. */

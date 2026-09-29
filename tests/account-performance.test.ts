@@ -343,13 +343,14 @@ describe("Account Detail performance states", () => {
     assert.match(page, /summary\.trades === null \? "—" : String\(summary\.trades\)/);
   });
 
-  it("does not confuse zero Trades, all breakeven, and unavailable Win Rate", () => {
-    assert.match(page, /summary\.winRate\.status === "no-trades"/);
-    assert.match(page, /No trades yet, so the balance is what you started with/);
-    assert.match(page, /summary\.winRate\.status === "all-breakeven"/);
-    assert.match(page, /every recorded Trade is breakeven/);
-    assert.match(page, /summary\.winRate\.status === "unavailable"/);
-    assert.match(page, /Win rate is unavailable right now/);
+  /*
+   * The dashboard's Win Rate card prints formatWinRate(summary.winRate) directly rather
+   * than branching on the status itself — so no-trades, all-breakeven and unavailable
+   * cannot be confused with each other in the page, because the page never re-derives
+   * that distinction. formatWinRate's own tests above cover what each status renders as.
+   */
+  it("hands the whole win-rate result to the one function that knows what each status means", () => {
+    assert.match(page, /value: formatWinRate\(summary\.winRate\)/);
   });
 });
 

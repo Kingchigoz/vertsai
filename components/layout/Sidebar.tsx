@@ -64,7 +64,7 @@ export function Sidebar({
     : mountain;
 
   return (
-    <aside className="border-line bg-rail sticky top-0 hidden h-dvh w-64 shrink-0 flex-col self-start overflow-hidden border-r lg:flex">
+    <aside className="border-line bg-rail sticky top-0 hidden h-dvh w-56 shrink-0 flex-col self-start overflow-hidden border-r lg:flex">
       {/*
        * A single emerald breath at the top of the rail, at the edge of visibility.
        *

@@ -215,63 +215,33 @@ describe("the chart's scale", () => {
   });
 });
 
-/* ── the two views must not be able to disagree ────────────────────────────────── */
+/* ── the dashboard computes each figure exactly once ───────────────────────────── */
 
 const page = readFileSync(new URL("../app/app/accounts/[accountId]/page.tsx", import.meta.url), "utf8");
 const pro = readFileSync(new URL("../components/app/AccountPro.tsx", import.meta.url), "utf8");
-const simple = readFileSync(new URL("../components/app/AccountSimple.tsx", import.meta.url), "utf8");
-const switchSource = readFileSync(new URL("../components/app/AccountViewSwitch.tsx", import.meta.url), "utf8");
 
-describe("Simple and Pro", () => {
+describe("the account dashboard", () => {
   /*
-   * One page, one derivation, two renderings. The moment either view computes a balance for
-   * itself they become two products that can be caught disagreeing about the same account.
+   * One page, one derivation. Nothing downstream of accountPerformance may recompute a
+   * balance or a P&L for itself, which is what would let two parts of the same page be
+   * caught disagreeing about the same account.
    */
-  it("derives every shared figure once, before the views divide", () => {
+  it("derives every figure once", () => {
     assert.match(page, /const summary = accountPerformance\(account, totals\)/);
     assert.equal(page.match(/accountPerformance\(account, totals\)/g)!.length, 1);
-    assert.match(page, /if \(view === "pro"\) \{/);
-    /* Both branches are handed the same already-built pieces. */
-    for (const shared of ["recent={recentTrades}", "actions={accountActions}", "lineage={lineageSection}", "details={details}"]) {
-      assert.ok(page.includes(shared), `${shared} is shared, not rebuilt`);
-    }
   });
 
-  it("computes no money of its own in either view", () => {
-    for (const [name, source] of [["Pro", pro], ["Simple", simple]] as const) {
-      assert.doesNotMatch(source, /netPnlMinor \* |\/ 100\b|Math\.round\([^)]*Minor/, `${name} does arithmetic on money`);
-    }
-  });
-
-  /*
-   * The switch is a link, not a stored preference. It writes nothing, so flipping views
-   * cannot touch the account — and a Pro link a trader sends opens on Pro for the reader.
-   */
-  it("switches by navigating, never by writing", () => {
-    assert.match(switchSource, /href=\{href\(option\)\}/);
-    assert.match(switchSource, /view=pro/);
-    assert.doesNotMatch(switchSource, /useState|localStorage|fetch\(|action=/);
-    /* The chosen range travels with it, so flipping back does not reset the reading. */
-    assert.match(switchSource, /range=\$\{range\}/);
-  });
-
-  it("asks for Pro's extra aggregations only when Pro is being drawn", () => {
-    const branch = page.slice(page.indexOf('if (view === "pro")'));
-    assert.match(branch, /accountGrossPnl\(user\.uid, account\.id\)/);
-    assert.match(branch, /accountSetupPnl\(/);
-    /* Measured from the component's body, not its imports. */
-    const body = page.slice(page.indexOf("export default async function"));
-    const beforeBranch = body.slice(0, body.indexOf('if (view === "pro")'));
-    assert.doesNotMatch(beforeBranch, /accountGrossPnl\(|accountSetupPnl\(/);
+  it("computes no money of its own", () => {
+    assert.doesNotMatch(pro, /netPnlMinor \* |\/ 100\b|Math\.round\([^)]*Minor/, "Pro does arithmetic on money");
   });
 
   /*
    * An evaluation's analytics belong to accounts that have an evaluation. A cash account
-   * gets Pro without invented rules, which is what ruleLevels and the rules panel already
-   * guarantee — this pins that the page keeps deferring to them.
+   * gets the dashboard without invented rules, which is what ruleLevels and the rules
+   * panel already guarantee — this pins that the page keeps deferring to them.
    */
   it("shows firm rules only where the account actually has them", () => {
     assert.match(page, /rules=\{rulesPresentation \? rules : \[\]\}/);
-    assert.match(pro, /\{rules\.length > 0 \? \(/);
+    assert.match(pro, /\{primaryRules\.length > 0 \? \(/);
   });
 });

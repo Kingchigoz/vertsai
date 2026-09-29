@@ -23,8 +23,8 @@ const editAccountPage = readFileSync(
   new URL("../app/app/accounts/[accountId]/edit/page.tsx", import.meta.url),
   "utf8",
 );
-const simpleView = readFileSync(
-  new URL("../components/app/AccountSimple.tsx", import.meta.url),
+const dashboardView = readFileSync(
+  new URL("../components/app/AccountPro.tsx", import.meta.url),
   "utf8",
 );
 const accountDetailPage = readFileSync(
@@ -209,16 +209,15 @@ describe("Account Detail firm rules", () => {
   });
 
   /*
-   * The panel moved into the Simple view, so the assertions follow it. What must not move
-   * is where its words come from: a funded account's rules are not an evaluation's, and
-   * the title is still the contextual one rather than a heading typed into the layout.
+   * What must not move is where its words come from: a funded account's rules are not an
+   * evaluation's, and the title is still the contextual one rather than a heading typed
+   * into the layout.
    */
   it("keeps the rules panel contextual wherever it is drawn", () => {
     assert.match(accountDetailPage, /rulesTitle=\{rulesPresentation\?\.title/);
     assert.match(accountDetailPage, /rules=\{rulesPresentation \? rules : \[\]\}/,
       "a cash account has no firm rules, so it gets no panel");
-    assert.match(accountDetailPage, /rulesPresentation\?\.configuredDescription/);
-    assert.match(simpleView, /\{rulesTitle\}/);
+    assert.match(dashboardView, /\{rulesTitle\}/);
   });
 
   it("renders the shared saved values rather than rewording them", () => {
@@ -227,7 +226,7 @@ describe("Account Detail firm rules", () => {
     assert.match(accountDetailPage, /value: row\.value/);
     assert.match(accountDetailPage, /progress: row\.progress/);
     assert.match(accountDetailPage, /pending: row\.pending/);
-    assert.match(simpleView, /\{rule\.term\}/);
-    assert.match(simpleView, /\{rule\.value\}/);
+    assert.match(dashboardView, /\{rule\.term\}/);
+    assert.match(dashboardView, /\{rule\.value\}/);
   });
 });

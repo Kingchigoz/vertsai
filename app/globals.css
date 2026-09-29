@@ -320,6 +320,17 @@
   --development-rule: var(--color-line-strong);
 
   /*
+   * ─── The Accounts desk ───────────────────────────────────────────────────────────
+   *
+   * Same case again: measured, this plate's wall averages rgb(0, 13, 24) against this
+   * theme's rgb(0, 17, 25) ground — near enough that no surface token is needed, only
+   * the veil for the narrow widths where the crop leaves no wall standing. The hairline
+   * over the eyebrow is drawn in accent, as photographed, not the neutral rule.
+   */
+  --accounts-room-veil: color-mix(in oklab, var(--color-bg) 30%, transparent);
+
+
+  /*
    * ─── The Playbook desk ───────────────────────────────────────────────────────────
    *
    * No surface token in this theme, deliberately. The lamplit plate's wall measures
@@ -557,6 +568,24 @@
 
   /* The product's strong rule is drawn for paper; on this surface it barely registers. */
   --playbook-rule: #b4aca4;
+
+  /*
+   * ─── The Accounts desk, in daylight ──────────────────────────────────────────────
+   *
+   * Measured, this plate's wall near the ceiling averages rgb(133, 146, 165) — the
+   * same cool blue-grey family as the Insights desk's own wall, and just as far from
+   * this theme's rgb(252, 252, 254) ground, for the same reason: the surface behind
+   * the copy is a tint of the plate's own family rather than an attempt to blend the
+   * photograph into paper.
+   *
+   * Why this level and not the wall's own: the measured tone carries --color-muted at
+   * only 2.3 to 1. This is the nearest tone in the same family that clears 4.5, again
+   * with reserve kept for the narrower column.
+   */
+  --accounts-wall: #ced3db;
+  --accounts-wall-soft: color-mix(in oklab, var(--accounts-wall) 78%, transparent);
+  --accounts-room-veil: color-mix(in oklab, var(--accounts-wall) 90%, transparent);
+
 
   /* Opaque, for the reason in the note above. */
   --color-line: #e7edf4;

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 
 import { cn } from "@/lib/cn";
@@ -30,6 +30,8 @@ import { cn } from "@/lib/cn";
 export function AccountActionsMenu({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const holder = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const panel = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -38,7 +40,11 @@ export function AccountActionsMenu({ children }: { children: React.ReactNode }) 
       if (!holder.current?.contains(event.target as Node)) setOpen(false);
     };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        setOpen(false);
+        /* Put focus back where it came from, or a keyboard user is dropped at the top of the page. */
+        trigger.current?.focus();
+      }
     };
 
     document.addEventListener("pointerdown", away);
@@ -52,17 +58,18 @@ export function AccountActionsMenu({ children }: { children: React.ReactNode }) 
   return (
     <div ref={holder} className="relative">
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen((was) => !was)}
         aria-expanded={open}
-        aria-haspopup="menu"
+        aria-controls={open ? panel : undefined}
         aria-label="More for this account"
         className={cn(
-          "border-line-strong bg-surface text-muted hover:text-text flex size-10 items-center justify-center rounded-xl border transition-colors duration-150",
+          "border-line-strong bg-surface text-muted hover:text-text flex size-8 items-center justify-center rounded-lg border transition-colors duration-150",
           open && "text-text",
         )}
       >
-        <MoreHorizontal className="size-5" strokeWidth={2} aria-hidden="true" />
+        <MoreHorizontal className="size-4" strokeWidth={2} aria-hidden="true" />
       </button>
 
       {/*
@@ -72,7 +79,7 @@ export function AccountActionsMenu({ children }: { children: React.ReactNode }) 
        */}
       {open ? (
         <div
-          role="menu"
+          id={panel}
           onClick={() => setOpen(false)}
           className="border-line-strong bg-surface absolute top-full right-0 z-30 mt-2 w-60 rounded-xl border p-1.5 shadow-[0_16px_48px_-12px_rgba(0,0,0,0.75)]"
         >

@@ -171,10 +171,9 @@ describe("the account overview keeps its Phase 3 links", () => {
     assert.equal(overview.includes("/app/trades/new?account=${account.id}"), true);
   });
 
-  /* The link lives in the Simple view now; what matters is that it is still filtered. */
   it("views all trades filtered to the account", () => {
-    const simple = read("components/app/AccountSimple.tsx");
-    assert.equal(simple.includes("/app/trades?account=${accountId}"), true);
+    const pro = read("components/app/AccountPro.tsx");
+    assert.equal(pro.includes("/app/trades?account=${accountId}"), true);
   });
 
   /*

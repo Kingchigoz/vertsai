@@ -26,70 +26,79 @@ export function PerformanceByDay({
     return <Vacant>This account has no counted trading days yet, so there is no week to divide.</Vacant>;
   }
 
-  const widest = widestMagnitude(traded.map((day) => day.netPnlMinor));
+  /*
+   * The scale is rounded up to a figure a ruler would carry, so the axis reads $2K rather
+   * than $1.3K. Only the frame is rounded; every bar is drawn at its exact result.
+   */
+  const top = niceCeiling(widestMagnitude(traded.map((day) => day.netPnlMinor)));
 
   return (
-    <div className="px-4 pb-4">
-      <div className="flex items-stretch gap-2">
-        {/*
-         * A scale, so the columns are a quantity rather than a mood. Three figures is all it
-         * needs — the widest week either way, and the line between them — and they are the
-         * account's own money rather than a percentage of itself.
-         */}
-        <div className="text-faint flex w-9 shrink-0 flex-col justify-between py-0.5 text-right text-[11px] tabular-nums">
-          <span>{compact(widest, currency)}</span>
-          <span>{compact(0, currency)}</span>
-          <span>{compact(-widest, currency)}</span>
+    <div className="flex min-h-[7.5rem] flex-1 flex-col px-4 pt-2 pb-3 xl:min-h-0">
+      <div className="flex min-h-0 flex-1 gap-2.5">
+        {/* The scale: the frame's top, the zero line, the frame's bottom. */}
+        <div className="text-faint relative w-9 shrink-0 text-right text-[0.75rem] leading-none tabular-nums">
+          <span className="absolute right-0 top-0 -translate-y-1/2">{compact(top, currency)}</span>
+          <span className="absolute right-0 top-1/2 -translate-y-1/2">{compact(0, currency)}</span>
+          <span className="absolute right-0 bottom-0 translate-y-1/2">{compact(-top, currency)}</span>
         </div>
 
         {/*
-         * A column per weekday, growing from a shared middle. A day the account has never
-         * traded keeps its place on the axis and is drawn as absent rather than as flat —
-         * "never" and "broke even" are different facts and the chart should not merge them.
+         * The plot, framed as the reference frames it: an axis on the left and along the
+         * bottom, a faint dashed rule at the top, a firm zero line, and a hairline between
+         * weekdays so each day, traded or not, owns its column. A day the account has never
+         * traded keeps its place with a short dash on the line: "never" and "broke even" are
+         * different facts, and nothing is drawn for a weekend that did not happen.
          */}
-        <div className="border-line-strong/50 flex min-w-0 flex-1 items-end gap-1.5 rounded-md border px-1.5">
-        {days.map((day) => {
-          const share = widest === 0 ? 0 : Math.abs(day.netPnlMinor) / widest;
-          const gain = day.netPnlMinor > 0;
-          return (
-            <div key={day.day} className="flex min-w-0 flex-1 flex-col items-center">
-              <div className="flex h-20 w-full flex-col justify-end">
-                <div className="flex h-1/2 w-full items-end pb-px">
-                  {gain && !day.untraded ? (
-                    <span
-                      className="bg-accent w-full rounded-t-[2px]"
-                      style={{ height: `${Math.max(share * 88, 5)}%` }}
-                    />
+        <div className="border-line-strong relative min-w-0 flex-1 border-b border-l">
+          <span aria-hidden="true" className="border-line-strong absolute inset-x-0 top-0 border-t border-dashed opacity-50" />
+          <span aria-hidden="true" className="bg-line-strong absolute inset-x-0 top-1/2 h-px" />
+
+          <div className="divide-line absolute inset-0 flex divide-x">
+            {days.map((day) => {
+              const share = top === 0 ? 0 : Math.min(Math.abs(day.netPnlMinor) / top, 1);
+              const height = `${Math.max(share * 50, 1.5)}%`;
+              return (
+                <div key={day.day} className="relative flex-1">
+                  {day.untraded ? (
+                    <span aria-hidden="true" className="bg-line-strong absolute top-1/2 left-1/2 h-0.5 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+                  ) : day.netPnlMinor > 0 ? (
+                    <span className="bg-accent absolute inset-x-[20%] bottom-1/2 rounded-t-[2px]" style={{ height }} />
+                  ) : day.netPnlMinor < 0 ? (
+                    <span className="bg-error absolute inset-x-[20%] top-1/2 rounded-b-[2px]" style={{ height }} />
                   ) : null}
                 </div>
-                {/* The line results are read against — visible whether or not a bar meets it. */}
-                <span className="bg-line-strong h-px w-full shrink-0" />
-                <div className="flex h-1/2 w-full items-start pt-px">
-                  {!gain && !day.untraded && day.netPnlMinor !== 0 ? (
-                    <span
-                      className="bg-error w-full rounded-b-[2px]"
-                      style={{ height: `${Math.max(share * 88, 5)}%` }}
-                    />
-                  ) : null}
-                </div>
-              </div>
-              <span
-                className={cn("mt-1.5 mb-1 text-small", day.untraded ? "text-faint/50" : "text-muted")}
-                title={day.untraded ? "Never traded" : undefined}
-              >
-                {day.day}
-              </span>
-            </div>
-          );
-        })}
+              );
+            })}
+          </div>
         </div>
       </div>
 
-      <p className="text-faint mt-2.5 text-small tabular-nums">
-        Best {best(traded, currency)} · worst {worst(traded, currency)}
-      </p>
+      {/* Weekday names, under their columns. */}
+      <div className="mt-1.5 flex gap-2.5">
+        <span className="w-9 shrink-0" />
+        <div className="flex min-w-0 flex-1">
+          {days.map((day) => (
+            <span
+              key={day.day}
+              className={cn("flex-1 text-center text-[0.75rem] leading-none", day.untraded ? "text-faint/60" : "text-muted")}
+              title={day.untraded ? "Never traded" : undefined}
+            >
+              {day.day}
+            </span>
+          ))}
+        </div>
+      </div>
     </div>
   );
+}
+
+/** The smallest ruler figure (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8 × a power of ten) that holds the value, in minor units. */
+function niceCeiling(minor: number): number {
+  const major = Math.abs(minor) / 100;
+  if (major === 0) return 100;
+  const power = 10 ** Math.floor(Math.log10(major));
+  const step = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((candidate) => candidate * power >= major) ?? 10;
+  return Math.round(step * power * 100);
 }
 
 /**
@@ -108,16 +117,6 @@ function compact(minor: number, currency: string): string {
 
   if (size >= 1000) return `${sign}${symbol}${Math.round(size / 100) / 10}K`;
   return `${sign}${symbol}${Math.round(size)}`;
-}
-
-function best(days: readonly WeekdayResult[], currency: string): string {
-  const top = [...days].sort((a, b) => b.netPnlMinor - a.netPnlMinor)[0]!;
-  return `${top.day} ${formatPnl({ minor: top.netPnlMinor, currency })}`;
-}
-
-function worst(days: readonly WeekdayResult[], currency: string): string {
-  const low = [...days].sort((a, b) => a.netPnlMinor - b.netPnlMinor)[0]!;
-  return `${low.day} ${formatPnl({ minor: low.netPnlMinor, currency })}`;
 }
 
 /* ── how the results divide ────────────────────────────────────────────────────── */
@@ -144,8 +143,14 @@ export function WinLossDistribution({
   const share = (count: number) => count / trades;
   const percent = (count: number) => Math.round((count / trades) * 100);
 
+  /*
+   * The reference's arrangement: a compact donut with the count at its centre, and the
+   * legend set immediately beside it as two-line entries (the name, then the count and its
+   * share), so the pair reads as one object in the middle of the panel rather than two
+   * things pushed to its edges.
+   */
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-4 px-4 pb-4">
+    <div className="flex flex-1 items-center justify-center gap-6 px-4 pb-3">
       <Donut
         segments={[
           { share: share(losing), tone: "error" },
@@ -153,11 +158,11 @@ export function WinLossDistribution({
         ]}
         centre={String(trades)}
         caption={trades === 1 ? "Trade" : "Trades"}
-        size={112}
-        thickness={17}
+        size={90}
+        thickness={11}
       />
 
-      <dl className="space-y-2.5 text-small">
+      <dl className="space-y-3 text-small leading-none">
         <Legend tone="accent" term="Wins" value={`${winning} (${percent(winning)}%)`} />
         <Legend tone="error" term="Losses" value={`${losing} (${percent(losing)}%)`} />
         {flat > 0 ? (
@@ -178,18 +183,18 @@ function Legend({
   value: string;
 }) {
   return (
-    <div className="flex items-center gap-2.5">
+    <div className="grid grid-cols-[0.625rem_auto] items-center gap-x-2 gap-y-1.5">
       <span
         aria-hidden="true"
         className={cn(
-          "size-2.5 shrink-0 rounded-full",
+          "size-2.5 rounded-full",
           tone === "accent" && "bg-accent",
           tone === "error" && "bg-error",
           tone === "muted" && "bg-line-strong",
         )}
       />
       <dt className="text-muted">{term}</dt>
-      <dd className="tabular-nums">{value}</dd>
+      <dd className="col-start-2 whitespace-nowrap tabular-nums">{value}</dd>
     </div>
   );
 }
@@ -213,43 +218,64 @@ export function PerformanceBySetup({
 
   const all = other ? [...rows, other] : [...rows];
   if (all.length === 0) {
-    return (
-      <Vacant>
-        No trades on this account carry a setup yet. Tag a trade with one and its results
-        appear here.
-      </Vacant>
-    );
+    return <Vacant>No trades on this account carry a setup yet.</Vacant>;
   }
 
   const widest = widestMagnitude(all.map((row) => row.netPnlMinor));
 
+  /*
+   * Three columns every row shares, set for the full five-setups-and-Other list rather than
+   * for however many rows exist today: names in one left column, bars starting at one x in a
+   * bounded middle column, figures right-aligned in one right column. A single setup is then
+   * the longest bar in that column, not a bar across the panel.
+   *
+   * The density is set for five rows, the most Account Detail shows (topSetups): 19px rows
+   * with an 8px bar and a faint hairline between them, the reference's rule, so each row is
+   * 20px on a pitch. They stack from the top, so one setup sits in row one and further setups
+   * stack under it at the same rhythm; five take 99px of the panel's 110.
+   *
+   * Should a caller ever pass more than five, the rows share the panel's height rather than
+   * clip or scroll.
+   */
+  const crowded = all.length > 5;
+
   return (
-    <ul className="space-y-2 px-4 pb-4">
+    <ul className="divide-line/70 flex min-h-0 flex-1 flex-col divide-y px-4 pt-0.5 pb-2">
       {all.map((row) => {
         const gain = row.netPnlMinor > 0;
+        const loss = row.netPnlMinor < 0;
         const share = widest === 0 ? 0 : Math.abs(row.netPnlMinor) / widest;
         return (
-          <li key={row.setupId} className="flex items-center gap-3 text-small">
-            <span className="text-muted w-[7.5rem] shrink-0 truncate" title={row.name}>
+          <li
+            key={row.setupId}
+            className={cn(
+              "grid grid-cols-[minmax(0,1fr)_minmax(0,10.5rem)_5.75rem] items-center gap-x-4 text-small leading-none",
+              crowded ? "min-h-0 flex-1" : "h-[1.1875rem] box-content",
+            )}
+          >
+            <span className="text-muted truncate" title={row.name}>
               {row.name}
             </span>
 
             {/*
-             * One track, filled from the left in the direction of the money. A losing setup
-             * and a winning setup of the same size get bars of the same length, which is what
-             * makes them comparable at a glance.
+             * Filled from the left in proportion to the widest setup, in the direction of the
+             * money: a losing setup and a winning one of the same size get the same length.
+             * The column bounds the longest bar; nothing is scaled against an invented maximum.
              */}
-            <span className="bg-line-strong/50 h-2.5 min-w-0 flex-1 overflow-hidden rounded-full">
+            <span aria-hidden="true" className="block h-2">
               <span
-                className={cn("block h-full rounded-full", gain ? "bg-accent" : "bg-error")}
+                className={cn(
+                  "block h-full rounded-[2px]",
+                  gain ? "bg-accent" : loss ? "bg-error" : "bg-line-strong",
+                )}
                 style={{ width: `${Math.max(share * 100, 2)}%` }}
               />
             </span>
 
             <span
               className={cn(
-                "w-[6rem] shrink-0 text-right tabular-nums",
-                row.netPnlMinor === 0 ? "text-muted" : gain ? "text-accent" : "text-error",
+                "text-right whitespace-nowrap tabular-nums",
+                gain ? "text-accent" : loss ? "text-error" : "text-muted",
               )}
             >
               {formatPnl({ minor: row.netPnlMinor, currency })}
@@ -261,7 +287,14 @@ export function PerformanceBySetup({
   );
 }
 
-/** Said plainly, in the panel's own shape, rather than left as an empty box. */
+/**
+ * Said plainly and quietly, centred in the panel's own box. The row sets the box's size; the
+ * sentence never does, so an empty panel is exactly as large as a populated one.
+ */
 function Vacant({ children }: { children: React.ReactNode }) {
-  return <p className="text-faint max-w-[46ch] px-4 pb-4 text-small">{children}</p>;
+  return (
+    <div className="flex min-h-0 flex-1 items-center justify-center px-6 pb-4">
+      <p className="text-faint max-w-[34ch] text-center text-small">{children}</p>
+    </div>
+  );
 }

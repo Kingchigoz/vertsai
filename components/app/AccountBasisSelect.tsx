@@ -36,11 +36,11 @@ export function AccountBasisSelect({
         onChange={(event) => {
           const next = event.target.value;
           router.push(
-            `/app/accounts/${accountId}?view=pro&range=${range}${next === "pnl" ? "&basis=pnl" : ""}`,
+            `/app/accounts/${accountId}?range=${range}${next === "pnl" ? "&basis=pnl" : ""}`,
             { scroll: false },
           );
         }}
-        className="border-line bg-bg/70 text-muted hover:text-text appearance-none rounded-lg border py-1 pr-7 pl-2.5 text-small transition-colors duration-150"
+        className="border-line bg-bg/70 text-muted hover:text-text h-7 appearance-none rounded-lg border pr-7 pl-2.5 text-small transition-colors duration-150"
       >
         <option value="balance">Balance</option>
         <option value="pnl">Net P&amp;L</option>

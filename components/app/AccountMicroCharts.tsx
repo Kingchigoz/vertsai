@@ -220,8 +220,8 @@ export function Donut({
       </svg>
 
       <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="text-[1.25rem] leading-none font-bold tabular-nums">{centre}</span>
-        <span className="text-muted mt-1 text-small">{caption}</span>
+        <span className="text-[1.125rem] leading-none font-semibold tabular-nums">{centre}</span>
+        <span className="text-muted mt-1 text-[0.75rem] leading-none">{caption}</span>
       </div>
     </div>
   );

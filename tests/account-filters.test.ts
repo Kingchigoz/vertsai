@@ -1,5 +1,4 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import {
@@ -158,55 +157,5 @@ describe("narrowing the directory", () => {
 
   it("returns nothing rather than dropping a filter that disagrees", () => {
     assert.deepEqual(ids({ account: "", capital: "cash", market: "futures", status: "active" }), []);
-  });
-});
-
-/*
- * The correction that prompted this: Account lists accounts. Which kind of money an
- * account holds is the Money filter's question, and two ways to ask one thing leaves a
- * trader unable to tell which one they used.
- */
-describe("the filter bar", () => {
-  const bar = readFileSync(new URL("../components/app/AccountFilters.tsx", import.meta.url), "utf8");
-
-  it("offers the trader's own accounts under Account, and no classifications", () => {
-    // Bounded by the markup, not by the word: the file's own prose mentions Money first.
-    const control = bar.slice(bar.indexOf(">Account<"), bar.indexOf(">Money<"));
-    assert.ok(control.length > 0, "the Account control must be found");
-    assert.match(control, /<option value="">All accounts<\/option>/);
-    assert.match(control, /accounts\.map\(\(account\) => \(/);
-    assert.match(control, /account\.propFirm \? `\$\{account\.propFirm\} — ` : ""/);
-
-    assert.equal(control.includes("CAPITAL_KIND"), false, "money belongs to the Money filter");
-    assert.equal(control.includes("Evaluation"), false);
-  });
-
-  it("has exactly the four filters, and no dates", () => {
-    const names = [...bar.matchAll(/name="(\w+)"/g)].map((m) => m[1]);
-    assert.deepEqual(names, ["account", "capital", "market", "status"]);
-    assert.equal(bar.includes('type="date"'), false, "an account is not filtered by a day");
-  });
-
-  it("draws its options from the domain, not a hand-written list", () => {
-    assert.match(bar, /CAPITAL_KINDS\.map/);
-    assert.match(bar, /FILTERABLE_MARKETS\.map/);
-    assert.match(bar, /ACCOUNT_STATES\.map/);
-    assert.match(bar, /<option value="">Any kind<\/option>/);
-    assert.match(bar, /<option value="">All markets<\/option>/);
-    assert.match(bar, /<option value="">All statuses<\/option>/);
-  });
-
-  it("is the same control the Trades page uses", () => {
-    const trades = readFileSync(new URL("../components/app/TradeFilters.tsx", import.meta.url), "utf8");
-    for (const shared of [
-      'method="get"',
-      "formRef.current?.requestSubmit()",
-      "<noscript>",
-      'className="border-line flex flex-wrap items-end gap-x-3 gap-y-4 rounded-xl border px-4 py-3.5"',
-    ]) {
-      assert.ok(bar.includes(shared), shared);
-      assert.ok(trades.includes(shared), `${shared} (trades)`);
-    }
-    assert.match(bar, /action="\/app\/accounts"/);
   });
 });

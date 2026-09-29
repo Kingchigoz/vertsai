@@ -54,18 +54,62 @@ export function PerformanceByDay({
           <span aria-hidden="true" className="bg-line-strong absolute inset-x-0 top-1/2 h-px" />
 
           <div className="divide-line absolute inset-0 flex divide-x">
-            {days.map((day) => {
+            {days.map((day, index) => {
               const share = top === 0 ? 0 : Math.min(Math.abs(day.netPnlMinor) / top, 1);
               const height = `${Math.max(share * 50, 1.5)}%`;
+              const gain = day.netPnlMinor > 0;
+              const loss = day.netPnlMinor < 0;
+              /* The same figure the bar is drawn from: nothing is fetched or recomputed for it. */
+              const value = day.untraded ? "No trades" : formatPnl({ minor: day.netPnlMinor, currency });
+              const name = DAY_NAMES[day.day] ?? day.day;
               return (
-                <div key={day.day} className="relative flex-1">
+                /*
+                 * The whole column is the target, not just the bar, so a small day is as easy
+                 * to read as a large one. Focusable for the keyboard, and a tap focuses it on
+                 * touch, so hover is never the only way to read the figure.
+                 */
+                <div
+                  key={day.day}
+                  tabIndex={0}
+                  role="img"
+                  aria-label={`${name}: ${value}`}
+                  className="group relative flex-1 transition-colors duration-150 outline-none hover:bg-line/40 focus:bg-line/40"
+                >
                   {day.untraded ? (
                     <span aria-hidden="true" className="bg-line-strong absolute top-1/2 left-1/2 h-0.5 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full" />
-                  ) : day.netPnlMinor > 0 ? (
+                  ) : gain ? (
                     <span className="bg-accent absolute inset-x-[20%] bottom-1/2 rounded-t-[2px]" style={{ height }} />
-                  ) : day.netPnlMinor < 0 ? (
+                  ) : loss ? (
                     <span className="bg-error absolute inset-x-[20%] top-1/2 rounded-b-[2px]" style={{ height }} />
                   ) : null}
+
+                  {/*
+                   * The tooltip sits in the column's empty half, below the zero line for a gain
+                   * and above it for a loss, so it never covers the bar it describes. The
+                   * first and last columns pin it to the plot's edge so it stays in the card.
+                   */}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "border-line-strong bg-surface-raised pointer-events-none absolute z-10 rounded-md border px-2 py-1 whitespace-nowrap",
+                      "shadow-[0_8px_20px_-8px_rgb(0_0_0/0.5)]",
+                      "opacity-0 transition-[opacity,translate] duration-150 ease-out motion-reduce:transition-none",
+                      "group-hover:opacity-100 group-focus:opacity-100",
+                      gain ? "top-[calc(50%+0.1875rem)] -translate-y-0.5" : "bottom-[calc(50%+0.1875rem)] translate-y-0.5",
+                      "group-hover:translate-y-0 group-focus:translate-y-0",
+                      index === 0 ? "left-1" : index === days.length - 1 ? "right-1" : "left-1/2 -translate-x-1/2",
+                    )}
+                  >
+                    <span className="text-muted block text-[0.6875rem] leading-none">{name}</span>
+                    <span
+                      className={cn(
+                        "mt-0.5 block text-small leading-none font-semibold tabular-nums",
+                        day.untraded ? "text-faint" : gain ? "text-accent" : loss ? "text-error" : "text-text",
+                      )}
+                    >
+                      {value}
+                    </span>
+                  </span>
                 </div>
               );
             })}
@@ -91,6 +135,17 @@ export function PerformanceByDay({
     </div>
   );
 }
+
+/** A weekday's full name, for the tooltip and its accessible label. */
+const DAY_NAMES: Record<string, string> = {
+  Mon: "Monday",
+  Tue: "Tuesday",
+  Wed: "Wednesday",
+  Thu: "Thursday",
+  Fri: "Friday",
+  Sat: "Saturday",
+  Sun: "Sunday",
+};
 
 /** The smallest ruler figure (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8 × a power of ten) that holds the value, in minor units. */
 function niceCeiling(minor: number): number {

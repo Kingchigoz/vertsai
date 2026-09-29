@@ -308,7 +308,6 @@ describe("arranging entries on days", () => {
 
 describe("Calendar route wiring", () => {
   const page = read("app/app/calendar/page.tsx");
-  const events = read("components/app/CalendarEventsTab.tsx");
 
   /*
    * A day used to be a link that selected itself. Nothing reads that selection any more,
@@ -324,64 +323,54 @@ describe("Calendar route wiring", () => {
     assert.doesNotMatch(page, /hrefFor=/u);
   });
 
+  it("steps between months without a Today button and without jumping to the top", () => {
+    const toolbar = read("components/app/CalendarToolbar.tsx");
+    const picker = read("components/app/CalendarMonthPicker.tsx");
+    assert.doesNotMatch(toolbar, /todayHref|>\s*Today\s*</u);
+    assert.doesNotMatch(page, /todayHref/u);
+    /* Previous, next, both year arrows and all twelve months keep the page where it was. */
+    assert.equal(toolbar.match(/<Link/gu)?.length, 2);
+    assert.equal(toolbar.match(/scroll=\{false\}/gu)?.length, 2);
+    assert.equal(picker.match(/<Link/gu)?.length, 3);
+    assert.equal(picker.match(/scroll=\{false\}/gu)?.length, 3);
+  });
+
   it("keeps the marks that report real state inside the cell", () => {
     const grid = read("components/app/CalendarMonthGrid.tsx");
     assert.match(grid, /cell\.tradingDay === today/u, "today is still lettered differently");
     assert.match(grid, /No trades/u);
-    assert.match(grid, /calendar-note/u);
   });
 
   it("does not aggregate or present partial Trade pages as complete money", () => {
-    assert.match(page, /tradeReads\.month\.status === "complete"/u);
     assert.match(page, /tradeDataAvailable = financials\.monthAvailable/u);
     assert.match(page, /Partial financial results are hidden\./u);
     assert.match(page, /month aggregation unavailable/u);
   });
 
-  it("reads month Trades for the Notes picker and keeps the selected day across tabs", () => {
-    assert.match(page, /tab === "notes"[\s\S]*?readMonthTrades/u);
-    assert.match(page, /if \(merged\.day\) query\.set\("day", merged\.day\)/u);
-  });
-
-  it("keeps optional Event markets populated when an Event is edited", () => {
-    assert.match(events, /name="markets"[\s\S]*defaultValue=\{event\?\.markets \?\? ""\}/u);
-  });
-
   /*
-   * ─── The account boundary, as the page actually wires it ─────────────────────────
+   * ─── Events and Notes are no longer part of the Calendar ─────────────────────────
    *
-   * The repository cannot be asked for entries without an account, so the page cannot
-   * forget to scope them. What it *could* do is pass the wrong thing, or a form could
-   * grow an account control again, and neither would fail a repository test. These read
-   * the shipped source for the two mistakes that would reopen the hole.
+   * Their stored records, repository and actions stay exactly as they are; the page just
+   * no longer reads or shows them, and an old ?tab=events or ?tab=notes link lands on the
+   * Calendar because only calendar and stats are tabs.
    */
-  it("reads Events and Notes for the selected account, not for the trader", () => {
-    assert.match(page, /listEvents\(user\.uid, account\.id, bounds\.from, bounds\.to\)/u);
-    assert.match(page, /listNotes\(user\.uid, account\.id, bounds\.from, bounds\.to\)/u);
+  it("offers exactly two tabs, Calendar and Stats", () => {
+    assert.match(page, /const TABS = \["calendar", "stats"\] as const;/u);
+    assert.match(page, /\{ id: "calendar", label: "Calendar" \}/u);
+    assert.match(page, /\{ id: "stats", label: "Stats" \}/u);
+    assert.match(page, /: "calendar";/u, "anything else, events and notes included, is the calendar");
   });
 
-  it("hands both tabs the selected account so new entries are written against it", () => {
-    assert.match(page, /<CalendarEventsTab[\s\S]*?accountId=\{account\.id\}/u);
-    assert.match(page, /<CalendarNotesTab[\s\S]*?accountId=\{account\.id\}/u);
+  it("neither reads nor shows Events and Notes", () => {
+    assert.doesNotMatch(page, /listEvents|listNotes|CalendarEventsTab|CalendarNotesTab/u);
+    const grid = read("components/app/CalendarMonthGrid.tsx");
+    assert.doesNotMatch(grid, /CalendarEvent|CalendarNote|calendar-note|dayEvents|dayNotes/u);
   });
 
-  /*
-   * A <select name="accountId"> in either form would let a trader file an entry against an
-   * account they are not looking at. The account is the page's, carried hidden and proved
-   * on the server; these forms must offer no way to choose another.
-   */
-  /*
-   * ─── A resolved product decision, pinned ─────────────────────────────────────────
-   *
-   * Event Details shows the notes about this event *from the month on screen*. The reading
-   * is deliberately month-bounded, so this asserts the filter is taken from the month's own
-   * account-scoped list — the shape that would have to change to widen it, and therefore
-   * the thing to fail if someone widens it by accident.
-   */
-  it("reads an event's notes from the displayed month, not from every month", () => {
-    assert.match(page, /notes\.filter\(\(note\) => note\.eventId === selectedEvent\.id\)/u);
-    assert.match(page, /listNotes\(user\.uid, account\.id, bounds\.from, bounds\.to\)/u);
-    assert.doesNotMatch(page, /listNotesForEvent|notesByEvent|eventId.*==.*where/u);
+  it("leaves the Events and Notes data layer in place", () => {
+    assert.match(read("lib/firestore/calendar.ts"), /export async function listEvents/u);
+    assert.match(read("lib/firestore/calendar.ts"), /export async function listNotes/u);
+    assert.match(read("app/app/calendar/actions.ts"), /addNoteAction|createEventAction|"use server"/u);
   });
 
   /*
@@ -411,81 +400,24 @@ describe("Calendar route wiring", () => {
   });
 
   /*
-   * ─── What the Event form asks for, and in what order ─────────────────────────────
+   * ─── Stats, as the page wires it ─────────────────────────────────────────────────
    *
-   * Description and link describe the event, so they sit with its name rather than behind
-   * a disclosure at the foot of the form. And the form no longer offers the event a note
-   * of its own: that idea is CalendarNote.eventId now, which is a different thing with its
-   * own timestamps — these assert the two have not quietly merged back together.
+   * Four account-scoped reads, in parallel, and no others: the selected month's Trades, the
+   * previous month's, the day rollups and the setup names. A month not read completely is
+   * handed over as null so its figures are withheld rather than shown partial.
    */
-  it("asks for the description and the link directly after the event name", () => {
-    /* The event's own fields — the file also holds a note form with a date of its own. */
-    const fields = events.slice(events.indexOf("function EventFields("));
-    const at = (name: string) => fields.indexOf(`name="${name}"`);
-
-    assert.ok(at("title") > 0, "the form asks for a name");
-    assert.ok(at("description") > at("title"), "description follows the name");
-    assert.ok(at("link") > at("description"), "the link follows the description");
-    assert.ok(at("date") > at("link"), "and the date comes after both");
+  it("reads Stats from four account-scoped sources, once each", () => {
+    assert.match(page, /readMonthTrades\(user\.uid, account\.id, bounds\.from, bounds\.to\)/u);
+    assert.match(page, /readMonthTrades\(user\.uid, account\.id, previousBounds\.from, previousBounds\.to\)/u);
+    assert.match(page, /listAccountDays\(user\.uid, account\.id, generation\)/u);
+    assert.match(page, /listSetups\(user\.uid\)/u);
+    const stats = read("components/app/CalendarStats.tsx");
+    assert.doesNotMatch(stats, /@\/lib\/firestore/u, "no panel reads for itself");
   });
 
-  it("no longer folds the description and link behind a disclosure", () => {
-    assert.doesNotMatch(events, /More about this event/u);
-    assert.doesNotMatch(events, /<details/u);
-  });
-
-  it("offers the event no free-text note of its own, in either form", () => {
-    assert.doesNotMatch(events, /name="notes"/u);
-    assert.doesNotMatch(events, /event\.notes/u);
-  });
-
-  /* Importance is gone from the form, the table, the panel and the month summary. */
-  it("presents no importance anywhere in the Events tab", () => {
-    assert.doesNotMatch(events, /name="importance"/u);
-    assert.doesNotMatch(events, /EVENT_IMPORTANCE|ImpactBadge|IMPORTANCE_COLOR/u);
-    assert.doesNotMatch(events, />Impact</u);
-    assert.doesNotMatch(events, /High impact|Medium impact|Low impact/u);
-  });
-
-  it("summarises the month by how many events it holds and nothing else", () => {
-    const summary = events.slice(events.indexOf("function MonthSummary("));
-    assert.match(summary, /This month&rsquo;s events/u);
-    assert.match(summary, /\{monthLabel\}/u);
-    assert.match(summary, /\{events\.length\}/u);
-    assert.doesNotMatch(summary.slice(0, summary.indexOf("function ")), /importance/u);
-  });
-
-  /* My notes stays what it is: CalendarNote records that name this event. */
-  it("keeps My notes on the note records rather than the removed field", () => {
-    assert.match(events, /My notes \(\$\{notes\.length\}\)/u);
-    assert.match(events, /addNoteAction/u);
-    assert.match(events, /name="eventId"/u);
-    assert.match(page, /note\.eventId === selectedEvent\.id/u);
-  });
-
-  it("builds the market filter from the registry, never from what a trader typed", () => {
-    assert.match(events, /MARKETS\.map\(\(id\) => \(\{ value: id, label: MARKET_SPECS\[id\]\.label \}\)\)/u);
-    assert.match(events, /event\.market !== market/u);
-    assert.doesNotMatch(events, /splitMarkets/u);
-  });
-
-  it("offers no account chooser in any form", () => {
-    const notes = read("components/app/CalendarNotesTab.tsx");
-
-    for (const source of [events, notes]) {
-      /*
-       * Every accountId field is a hidden one the page fills — there may be several forms
-       * in a file, and what matters is that none of them lets a trader pick an account.
-       */
-      const fields = (source.match(/name="accountId"/gu) ?? []).length;
-      const hidden = (
-        source.match(/<input type="hidden" name="accountId" value=\{accountId\} \/>/gu) ?? []
-      ).length;
-
-      assert.ok(fields > 0, "the account must be carried");
-      assert.equal(hidden, fields, "every accountId field is the hidden one");
-      assert.doesNotMatch(source, /<select[^>]*name="accountId"/u);
-    }
+  it("withholds a month that was not read completely", () => {
+    assert.match(page, /monthRead\.status === "complete" \? monthStats\(month, monthRead\.trades\) : null/u);
+    assert.match(page, /previousRead\.status === "complete" \? monthStats\(previousMonth, previousRead\.trades\) : null/u);
   });
 });
 
@@ -508,8 +440,8 @@ describe("no reference data reached the product", () => {
     "components/app/CalendarMonthGrid.tsx",
     "components/app/CalendarMonthStats.tsx",
     "components/app/CalendarChrome.tsx",
-    "components/app/CalendarEventsTab.tsx",
-    "components/app/CalendarNotesTab.tsx",
+    "components/app/CalendarStats.tsx",
+    "lib/trading/calendar-stats.ts",
     "components/app/CalendarAccountSelect.tsx",
     "components/app/CalendarMonthPicker.tsx",
     "components/app/ConfirmDelete.tsx",

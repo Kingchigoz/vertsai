@@ -6,14 +6,20 @@ import { CalendarMonthPicker, type MonthPickerLinks } from "@/components/app/Cal
 /**
  * The control row: where in time this tab is looking, and what it is filtering by.
  *
- * Today, a step back, a step forward, and the month itself as a picker — the same four on
- * every tab, because "which month am I looking at" is the one question all three share.
- * Whatever a tab adds of its own goes on the right through `children`: the view switch on
- * Calendar View, the category, market and search filters on Events.
+ * A step back, the month itself as a picker, a step forward — the same control on both
+ * tabs, because "which month am I looking at" is the one question they share. The month
+ * sits between the arrows in a fixed-width slot, so stepping from May to September never
+ * moves the arrow under the pointer. Whatever a tab adds of its own goes on the right
+ * through `children`.
+ *
+ * Every month link here turns off Link's scroll handling. A new ?month= is a new Page to the router,
+ * and Next's default is to scroll to that Page's first element whenever its top is out of
+ * view, which is to say: any step taken while scrolled even slightly down sent the trader
+ * back to the top of the page. Changing month is looking at the same view of a different
+ * month, so the page stays where the trader left it.
  */
 
 export interface CalendarToolbarLinks {
-  todayHref: string;
   previousHref: string;
   nextHref: string;
   picker: MonthPickerLinks;
@@ -28,31 +34,25 @@ export function CalendarToolbar({
 }) {
   return (
     <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <Link
-        href={links.todayHref}
-        className="border-line-strong text-text hover:bg-surface-raised ease-out-soft inline-flex h-9 shrink-0 items-center rounded-lg border px-3.5 text-[0.875rem] transition-colors duration-150"
-      >
-        Today
-      </Link>
-
       <div className="flex shrink-0 items-center gap-1">
         <Link
           href={links.previousHref}
+          scroll={false}
           aria-label="Previous month"
           className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
         </Link>
+        <CalendarMonthPicker links={links.picker} />
         <Link
           href={links.nextHref}
+          scroll={false}
           aria-label="Next month"
           className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150"
         >
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
-
-      <CalendarMonthPicker links={links.picker} />
 
       {children ? <div className="ml-auto flex flex-wrap items-center gap-2">{children}</div> : null}
     </div>

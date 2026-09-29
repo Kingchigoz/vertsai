@@ -7,10 +7,12 @@ import { cn } from "@/lib/cn";
  *
  * ─── One grid, four placements ─────────────────────────────────────────────────────
  *
- * Calendar View, Events and Notes are the same composition with different contents: tabs,
- * a control row, a dominant main area, and a narrow rail of context beside it. That was
- * previously rebuilt per tab, which is how they drifted apart — so it lives here once, and
- * a tab supplies only what goes in each slot.
+ * Calendar and Stats are the same composition with different contents: tabs, a control
+ * row, a dominant main area, and (for Calendar) a narrow rail of context beside it. It lives
+ * here once, and a tab supplies only what goes in each slot.
+ *
+ * Stats passes `toolbarInline`, which sets the month controls at the right of the tab row
+ * rather than on a row of their own, as its reference draws them.
  *
  * ─── When the two columns share rows ───────────────────────────────────────────────
  *
@@ -23,7 +25,7 @@ import { cn } from "@/lib/cn";
  * Row gaps are zero in that mode, because a bordered calendar cannot have gaps between its
  * own rows; the spacing that used to come from the gap now sits inside the cells above.
  *
- * Events and Notes pass no week count and keep the plain three-row shape.
+ * Stats passes no week count and keeps the plain three-row shape.
  *
  * ─── Where the rail starts ─────────────────────────────────────────────────────────
  *
@@ -62,6 +64,7 @@ export function CalendarLayout({
   rail,
   railWidth = "compact",
   weekRows,
+  toolbarInline = false,
   children,
 }: {
   tabs: readonly CalendarTabLink[];
@@ -82,6 +85,8 @@ export function CalendarLayout({
    * content, which borrows width from the main column for as long as it is open.
    */
   railWidth?: "compact" | "wide";
+  /** Sets the control row at the right end of the tab row instead of below it. */
+  toolbarInline?: boolean;
   children: React.ReactNode;
 }) {
   const columns = !rail
@@ -110,10 +115,12 @@ export function CalendarLayout({
           : undefined
       }
     >
-      <nav
-        aria-label="Calendar sections"
-        className="border-line flex items-center gap-1 border-b xl:col-start-1 xl:row-start-1"
+      <div
+        className={cn(
+          "border-line flex flex-wrap items-end justify-between gap-x-6 gap-y-2 border-b xl:col-start-1 xl:row-start-1",
+        )}
       >
+      <nav aria-label="Calendar sections" className="flex items-center gap-1">
         {tabs.map((item) => {
           const active = item.id === activeTab;
           return (
@@ -131,10 +138,14 @@ export function CalendarLayout({
           );
         })}
       </nav>
-
-      <div className={cn("pt-4 xl:col-start-1 xl:row-start-2", aligned && "xl:pb-4")}>
-        {toolbar}
+      {toolbarInline ? <div className="pb-2">{toolbar}</div> : null}
       </div>
+
+      {toolbarInline ? null : (
+        <div className={cn("pt-4 xl:col-start-1 xl:row-start-2", aligned && "xl:pb-4")}>
+          {toolbar}
+        </div>
+      )}
 
       {/*
        * In aligned mode this wrapper steps out of the box tree so the calendar card becomes
@@ -144,7 +155,7 @@ export function CalendarLayout({
       <div
         className={cn(
           "min-w-0 pt-4 xl:col-start-1",
-          aligned ? "xl:contents" : "xl:row-start-3",
+          aligned ? "xl:contents" : toolbarInline ? "xl:row-start-2" : "xl:row-start-3",
         )}
       >
         {children}

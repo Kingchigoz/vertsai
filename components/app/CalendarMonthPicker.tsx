@@ -56,6 +56,8 @@ export interface MonthPickerLinks {
 export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
   return (
     <Dropdown
+      /* Wide enough for the longest month name, so the arrows either side never move. */
+      className="w-[13rem] shrink-0"
       defaultOpen={links.openYear !== null}
       label={`${links.monthLabel}. Choose a different month`}
       trigger={
@@ -65,8 +67,8 @@ export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
         </>
       }
       triggerClassName={cn(
-        "text-text flex cursor-pointer items-center gap-1.5",
-        "ml-1 rounded-lg px-2 py-1 text-[1.25rem] font-medium tracking-[-0.01em]",
+        "text-text flex w-full cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap",
+        "rounded-lg px-2 py-1 text-[1.25rem] font-medium tracking-[-0.01em]",
         "hover:bg-surface-raised ease-out-soft transition-colors duration-150",
         "focus-visible:outline-accent focus-visible:outline-2",
       )}
@@ -82,6 +84,7 @@ export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
       <div className="flex items-center justify-between">
           <Link
             href={links.previousYearHref}
+            scroll={false}
             aria-label="Previous year"
             className="text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-8 items-center justify-center rounded-lg transition-colors duration-150"
           >
@@ -94,6 +97,7 @@ export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
 
           <Link
             href={links.nextYearHref}
+            scroll={false}
             aria-label="Next year"
             className="text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-8 items-center justify-center rounded-lg transition-colors duration-150"
           >
@@ -108,6 +112,7 @@ export function CalendarMonthPicker({ links }: { links: MonthPickerLinks }) {
               <Link
                 key={entry.key}
                 href={entry.href}
+                scroll={false}
                 data-dismiss
                 aria-current={active ? "true" : undefined}
                 className={cn(

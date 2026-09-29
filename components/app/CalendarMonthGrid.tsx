@@ -7,7 +7,6 @@ import {
   type DayAggregate,
   type TradedSpan,
 } from "@/lib/trading/calendar";
-import type { CalendarEvent, CalendarNote } from "@/lib/trading/calendar-entries";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /**
@@ -22,7 +21,8 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
  * cell is a plain block until there is something for clicking a day to do.
  *
  * What stays is the marking that reports real state: today is still lettered in the accent,
- * a quiet day still says "No trades", and events and notes still show their own dots.
+ * and a quiet day still says "No trades". Events and notes are no longer part of Calendar,
+ * so a cell carries only the day's trading result.
  *
  * ─── What a cell shows, and what it refuses to show ────────────────────────────────
  *
@@ -43,28 +43,16 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
  * needs an unbroken chain of grid parents. They are a horizontal scroller for narrow
  * screens, and at xl the column is always wider than the grid's minimum, so there is
  * nothing to scroll and nothing lost by removing their boxes.
- *
- * ─── Why a marker is a dot and a word ──────────────────────────────────────────────
- *
- * Six or seven of these can land in one cell, and each one wrapped in its own filled pill
- * turned the month into a field of chips competing with the figures that matter. A dot
- * carries the colour and the text carries the meaning, stacked directly under the day's
- * result rather than pinned to the floor of the cell — a marker belongs to the day, and a
- * gap between it and the figures it sits with reads as a different thing entirely.
  */
 export function CalendarMonthGrid({
   weeks,
   days,
-  events,
-  notes,
   today,
   tradedSpan,
   currency,
 }: {
   weeks: CalendarCell[][];
   days: ReadonlyMap<string, DayAggregate>;
-  events: ReadonlyMap<string, CalendarEvent[]>;
-  notes: ReadonlyMap<string, CalendarNote[]>;
   today: string;
   /** The account's own first and last traded day, or null if it has never traded. */
   tradedSpan: TradedSpan | null;
@@ -96,8 +84,6 @@ export function CalendarMonthGrid({
                * cells never receive or display another month's financial aggregate.
                */
               const totals = cell.inMonth ? days.get(cell.tradingDay) : undefined;
-              const dayEvents = events.get(cell.tradingDay) ?? [];
-              const dayNotes = notes.get(cell.tradingDay) ?? [];
               const outcome = totals ? dayOutcome(totals.netPnlMinor) : null;
               /*
                * Only a day inside this month, inside the account's trading life, with
@@ -165,41 +151,6 @@ export function CalendarMonthGrid({
                     </span>
                   ) : null}
 
-                  {dayEvents.length > 0 || dayNotes.length > 0 ? (
-                    <span className="flex flex-col gap-0.5 pt-0.5">
-                      {dayEvents.slice(0, 2).map((event) => (
-                        <span
-                          key={event.id}
-                          title={event.title}
-                          className="text-muted flex items-center gap-1.5 text-[0.6875rem] leading-tight"
-                        >
-                          <Dot
-                            color={
-                              event.category === "earnings"
-                                ? "var(--calendar-earnings)"
-                                : "var(--calendar-flat)"
-                            }
-                          />
-                          <span className="truncate">{event.title}</span>
-                        </span>
-                      ))}
-                      {dayEvents.length > 2 ? (
-                        <span className="text-faint pl-3 text-[0.6875rem] leading-tight">
-                          +{dayEvents.length - 2} more
-                        </span>
-                      ) : null}
-                      {dayNotes.length > 0 ? (
-                        <span
-                          title={`${dayNotes.length} ${dayNotes.length === 1 ? "note" : "notes"}`}
-                          className="flex items-center gap-1.5 text-[0.6875rem] leading-tight"
-                          style={{ color: "var(--calendar-note)" }}
-                        >
-                          <Dot color="var(--calendar-note)" />
-                          {dayNotes.length > 1 ? `${dayNotes.length} Notes` : "Note"}
-                        </span>
-                      ) : null}
-                    </span>
-                  ) : null}
                 </div>
                 );
               })}
@@ -223,39 +174,15 @@ function Dot({ color }: { color: string }) {
   );
 }
 
-/**
- * What the marks on the month mean — a footer of the calendar, not a caption beneath it.
- *
- * ─── Why impact is not in here ─────────────────────────────────────────────────────
- *
- * Importance is no longer part of the Event UI. The grid classifies a marker by what the
- * event *is* instead, and the only kind that earns its own colour here is an earnings date;
- * every other event keeps the neutral marker.
- *
- * ─── Why this lists four marks and the grid draws six ──────────────────────────────
- *
- * "No trades" and the plain marker every non-earnings event carries are both still drawn
- * above — isNoTradeDay still classifies a quiet day inside the account's trading span, and
- * an economic or personal event still gets its dot. They are simply not explained here:
- * the legend names the marks a trader has to be told the meaning of, and a grey day with
- * "No trades" written in it, or an event showing its own title, says what it is already.
- */
+/** What the ground of a day means — a footer of the calendar, not a caption beneath it. */
 function Legend() {
   const items = [
     { label: "Profitable day", color: "var(--color-accent)" },
     { label: "Losing day", color: "var(--color-error)" },
-    { label: "Earnings event", color: "var(--calendar-earnings)" },
-    { label: "Note", color: "var(--calendar-note)" },
   ];
 
   return (
-    /*
-     * Spread across the footer rather than bunched at its left: equal columns, so the four
-     * marks divide the calendar's own width and the row reads as a key to the month above
-     * it. Two columns on a narrow screen, where four would squeeze the labels — the count
-     * changes, the spacing never becomes a measurement.
-     */
-    <ul className="border-line text-muted grid grid-cols-2 gap-x-4 gap-y-1.5 border-t px-4 py-2.5 text-[0.75rem] sm:grid-cols-4">
+    <ul className="border-line text-muted flex flex-wrap gap-x-6 gap-y-1.5 border-t px-4 py-2.5 text-[0.75rem]">
       {items.map((item) => (
         <li key={item.label} className="flex items-center gap-1.5">
           <Dot color={item.color} />

@@ -131,6 +131,18 @@ export function PlaybookFirstRun({
        * one yet can open it, read it and start writing, which is the right order: the
        * plan comes before the account it is traded on.
        */}
+      {/*
+        * In daylight the top of the photograph is the darkest part of the room, and the
+        * page's ink heading sat straight on it. A wash of the room's own surface behind the
+        * header band, on a wide window where the header stands over the plate, gives the
+        * words the page back without covering the scene. The dark room needs none.
+        */}
+      {light ? (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-52 bg-linear-to-b from-[var(--playbook-surface)] from-55% to-transparent lg:block"
+        />
+      ) : null}
       <header className="relative px-5 pt-6 sm:px-10">
         <h1 className="text-text text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
           Playbook
@@ -248,7 +260,7 @@ export function PlaybookFirstRun({
           aria-hidden="true"
           className={
             light
-              ? "to-[var(--playbook-surface)] pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-80% lg:from-52%"
+              ? "to-[var(--playbook-surface)] pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-80% lg:from-44%"
               : "to-bg pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-80% lg:from-52%"
           }
         />
@@ -371,7 +383,7 @@ export function PlaybookFirstRun({
           className="mt-6 h-[3.25rem] gap-4 rounded-lg! px-11 text-[1.0625rem] font-bold! lg:mt-[calc(var(--pb-u)*24)] lg:h-[clamp(2.75rem,calc(var(--pb-u)*52),3.25rem)] lg:px-[clamp(1.75rem,calc(var(--pb-u)*44),2.75rem)] lg:text-[length:clamp(0.9375rem,calc(var(--pb-u)*17),1.0625rem)]"
         >
           <Plus className="size-4" strokeWidth={3} aria-hidden="true" />
-          Create your first playbook
+          Create your first setup
         </ButtonLink>
 
         {/*

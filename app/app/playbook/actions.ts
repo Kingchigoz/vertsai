@@ -11,7 +11,9 @@ import {
   createSetup,
   deleteSetup,
   getSetup,
+  listSetups,
   purgeSetupRevisions,
+  setSetupFavorite,
   setSetupStatus,
   updateSetup,
 } from "@/lib/firestore/setups";
@@ -29,7 +31,11 @@ import { countTradesForSetup } from "@/lib/firestore/trades";
 import { describeRefusal } from "@/lib/trading/screenshots";
 import {
   RULE_SECTIONS,
+  detailsOf,
+  distinctLabels,
+  reuseLabel,
   validateSetupInput,
+  type SetupDraft,
   type SetupFormState,
   type SetupInput,
 } from "@/lib/trading/playbook";
@@ -87,12 +93,46 @@ function readSetupForm(formData: FormData): SetupInput {
     }));
   }
 
+  const all = (key: string) =>
+    formData.getAll(key).filter((value): value is string => typeof value === "string");
+
   return {
     name: text(formData, "name"),
     market: text(formData, "market"),
     direction: text(formData, "direction"),
     description: text(formData, "description"),
     rules,
+    details: {
+      setupType: text(formData, "setupType"),
+      tradingStyle: text(formData, "tradingStyle"),
+      timeframes: all("timeframe"),
+      bestConditions: all("bestCondition"),
+      avoidWhen: all("avoidWhen"),
+      notes: text(formData, "notes"),
+    },
+  };
+}
+
+/**
+ * Files a typed type or style under the spelling the trader already uses.
+ *
+ * "breakout" and "Breakout" are one type, and the Playbook's filters must treat them as
+ * one. The comparison is against this trader's own setups only; nobody else's
+ * vocabulary is ever read.
+ */
+async function withKnownSpellings(uid: string, draft: SetupDraft): Promise<SetupDraft> {
+  if (!draft.details) return draft;
+  const setups = await listSetups(uid).catch(() => []);
+  const types = distinctLabels(setups.map((setup) => detailsOf(setup).setupType));
+  const styles = distinctLabels(setups.map((setup) => detailsOf(setup).tradingStyle));
+  const { setupType, tradingStyle } = draft.details;
+  return {
+    ...draft,
+    details: {
+      ...draft.details,
+      setupType: setupType === null ? null : reuseLabel(setupType, types),
+      tradingStyle: tradingStyle === null ? null : reuseLabel(tradingStyle, styles),
+    },
   };
 }
 
@@ -118,13 +158,20 @@ export async function createSetupAction(
 
   let setupId: string;
   try {
-    setupId = await createSetup(uid, result.draft);
+    setupId = await createSetup(uid, await withKnownSpellings(uid, result.draft));
   } catch (error) {
     return { errors: {}, message: describeFailure(error) };
   }
 
   revalidatePath("/app/playbook");
-  // Straight to the setup itself: the next thing a trader wants is to add its charts.
+  /*
+   * A chart chosen on the form cannot upload before the setup exists. So when one is
+   * waiting, the form is told the new id, uploads the chart through the same pipeline the
+   * setup page uses, and then opens the setup itself.
+   */
+  if (text(formData, "chartPending") === "1") {
+    return { errors: {}, message: null, createdId: setupId };
+  }
   redirect(`/app/playbook/${setupId}?created=1`);
 }
 
@@ -145,7 +192,7 @@ export async function updateSetupAction(
   if (!result.ok) return { errors: result.errors, message: "Check the highlighted fields." };
 
   try {
-    await updateSetup(uid, setupId, result.draft, revision);
+    await updateSetup(uid, setupId, await withKnownSpellings(uid, result.draft), revision);
   } catch (error) {
     if (error instanceof SetupConflictError) {
       return { errors: {}, message: error.message, conflict: true };
@@ -157,6 +204,25 @@ export async function updateSetupAction(
   revalidatePath(`/app/playbook/${setupId}`);
   revalidatePath("/app/trades");
   redirect(`/app/playbook/${setupId}?saved=1`);
+}
+
+/**
+ * Stars a setup, or clears it. Never moves the setup's revision; see setSetupFavorite.
+ */
+export async function setSetupFavoriteAction(formData: FormData): Promise<void> {
+  const uid = await requireUid();
+  const setupId = text(formData, "setupId");
+  if (!isSafeId(setupId)) return;
+
+  try {
+    await setSetupFavorite(uid, setupId, text(formData, "favorite") === "1");
+  } catch (error) {
+    console.error(`[playbook] star not saved: ${error instanceof Error ? error.message : "unknown error"}`);
+    return;
+  }
+
+  revalidatePath("/app/playbook");
+  revalidatePath(`/app/playbook/${setupId}`);
 }
 
 /**

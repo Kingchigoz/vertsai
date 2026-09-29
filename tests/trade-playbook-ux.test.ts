@@ -267,23 +267,40 @@ describe("the setup in the trades table", () => {
 /* ─────────────────────────────────────────────────────────── playbook side ───── */
 
 describe("the trades a setup was used for", () => {
-  it("asks for this setup's trades, under this uid, and counts the rest", () => {
-    assert.match(setupPage, /listTradesForSetup\(user\.uid, setup\.id\)/);
-    assert.match(setupPage, /countTradesForSetup\(user\.uid, setup\.id\)/);
-    assert.match(setupPage, /<TradeTable trades=\{usingTrades\} accounts=\{accountsById\} \/>/);
-    assert.match(setupPage, /Trades using this setup/);
+  const performance = read("lib/firestore/playbook-performance.ts");
+
+  /*
+   * The setup's figures and Example Trades come from the trades filed under it, read
+   * through the Trades repository's own public reader, unchanged and rooted at this uid.
+   */
+  it("reads this setup's own trades, under this uid, through the Trades reader", () => {
+    assert.match(setupPage, /readSetupPerformance\(user\.uid, setup\.id\)/);
+    assert.match(performance, /listTradesForSetup\(uid, setupId, SETUP_STATS_CAP \+ 1\)/);
+    assert.doesNotMatch(performance, /collection\(|getAdminDb/);
   });
 
-  it("is honest that it is showing a page rather than a history", () => {
-    assert.match(setupPage, /usingCount > usingTrades\.length/);
-    assert.match(setupPage, /most recent are shown/);
+  // The boundary itself (999, 1,000, 1,001) is exercised at runtime in playbook-stats.test.ts.
+  it("settles the read through the one bounded rule, at the same cap it queried with", () => {
+    assert.match(performance, /return boundSetupPerformance\(trades, SETUP_STATS_CAP\)/);
   });
 
-  it("is not a statistics panel", () => {
-    const section = setupPage.slice(setupPage.indexOf("Trades using this setup"), setupPage.indexOf("deletion ──"));
-    for (const later of ["winRate", "win rate", "expectancy", "Expectancy", "adherence", "average"]) {
-      assert.equal(section.includes(later), false, `${later} is Phase 3C`);
+  it("lists real trades, each linked to itself, and says when it is showing only the latest", () => {
+    const parts = read("components/app/PlaybookParts.tsx");
+    assert.match(parts, /href=\{`\/app\/trades\/\$\{trade\.id\}`\}/);
+    assert.match(parts, /most recent of/);
+    assert.match(parts, /Trades you file under this setup appear here\./);
+  });
+
+  it("shows no R-based figure, because a trade's planned risk is not recorded", () => {
+    for (const source of [setupPage, read("app/app/playbook/page.tsx"), read("components/app/PlaybookParts.tsx")]) {
+      assert.doesNotMatch(source, /Avg R|Expectancy|R-multiple|\br\s*=/);
     }
+  });
+
+  it("never adds money across currencies", () => {
+    const parts = read("components/app/PlaybookParts.tsx");
+    assert.match(parts, /const one = stats\.single;/);
+    assert.match(setupPage, /CurrencyBreakdown/);
   });
 });
 

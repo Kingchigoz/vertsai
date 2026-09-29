@@ -149,6 +149,107 @@ export interface Setup {
   updatedAt: string;
   /** When it was retired, or null while it is still traded. */
   archivedAt: string | null;
+
+  /**
+   * How the trader describes and files the setup in their Playbook.
+   *
+   * Optional on the type, always present on a setup read from storage. It is descriptive
+   * metadata that belongs to the setup alone: it is never frozen into a trade's revision
+   * (freezeSetup copies only what a trade was bound to), and nothing on the Trades side
+   * reads it. Optional so every existing construction of a Setup still type-checks.
+   */
+  details?: SetupDetails;
+  /** Pinned by the trader. Not part of the definition, so it never moves the revision. */
+  favorite?: boolean;
+}
+
+/* ─────────────────────────────────────────────────────────── the Playbook card ───── */
+
+/**
+ * The chart timeframes a setup is traded on. A fixed vocabulary, so the Playbook can
+ * filter by it; the order is the order they are offered and shown in.
+ */
+export const SETUP_TIMEFRAMES = [
+  "1m", "2m", "3m", "5m", "10m", "15m", "30m", "1h", "2h", "4h", "Daily",
+] as const;
+export type SetupTimeframe = (typeof SETUP_TIMEFRAMES)[number];
+
+/** Offered, never imposed: a trader may type a style of their own. */
+export const TRADING_STYLE_SUGGESTIONS = ["Scalp", "Day Trade", "Swing", "Position"] as const;
+
+export interface SetupDetails {
+  /** The trader's own category for it: "Breakout", "Reversal". User-defined. */
+  setupType: string | null;
+  tradingStyle: string | null;
+  timeframes: SetupTimeframe[];
+  /** When the setup is at its best, in the trader's own tags. */
+  bestConditions: string[];
+  /** When it should be left alone. */
+  avoidWhen: string[];
+  /** Personal notes, apart from the description. */
+  notes: string | null;
+}
+
+export const EMPTY_SETUP_DETAILS: SetupDetails = {
+  setupType: null,
+  tradingStyle: null,
+  timeframes: [],
+  bestConditions: [],
+  avoidWhen: [],
+  notes: null,
+};
+
+/** A setup's details, empty where it predates them. */
+export function detailsOf(setup: Pick<Setup, "details">): SetupDetails {
+  return setup.details ?? EMPTY_SETUP_DETAILS;
+}
+
+export const MAX_SETUP_LABEL = 40;
+export const MAX_SETUP_TAGS = 12;
+export const MAX_SETUP_NOTES = 2000;
+
+/** Trimmed, with runs of whitespace collapsed: "  day   trade " is "day trade". */
+export function normaliseLabel(value: unknown): string {
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+}
+
+/**
+ * The spelling a label should be stored under.
+ *
+ * A trader typing "breakout" when "Breakout" already exists means the same type, so the
+ * existing spelling wins and the Playbook does not fill up with near-duplicates that
+ * split one filter into two.
+ */
+export function reuseLabel(value: string, known: readonly string[]): string {
+  const match = known.find((label) => label.toLowerCase() === value.toLowerCase());
+  return match ?? value;
+}
+
+/** Distinct labels, case-insensitively, first spelling kept, sorted for a menu. */
+export function distinctLabels(values: readonly (string | null | undefined)[]): string[] {
+  const seen = new Map<string, string>();
+  for (const value of values) {
+    const label = normaliseLabel(value);
+    if (label !== "" && !seen.has(label.toLowerCase())) seen.set(label.toLowerCase(), label);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
+export function isSetupTimeframe(value: unknown): value is SetupTimeframe {
+  return typeof value === "string" && (SETUP_TIMEFRAMES as readonly string[]).includes(value);
+}
+
+/** Tags as submitted: normalised, de-duplicated case-insensitively, blanks dropped. */
+function readTags(value: unknown): string[] {
+  const list = Array.isArray(value) ? value : [];
+  const out: string[] = [];
+  for (const raw of list) {
+    const tag = normaliseLabel(raw);
+    if (tag !== "" && !out.some((existing) => existing.toLowerCase() === tag.toLowerCase())) {
+      out.push(tag);
+    }
+  }
+  return out;
 }
 
 /**
@@ -364,6 +465,15 @@ export interface SetupInput {
   direction: string;
   description: string;
   rules: Record<string, { id: string; text: string }[]>;
+  /** The Playbook's descriptive fields. Absent from older callers, which is not an error. */
+  details?: {
+    setupType?: string;
+    tradingStyle?: string;
+    timeframes?: string[];
+    bestConditions?: string[];
+    avoidWhen?: string[];
+    notes?: string;
+  };
 }
 
 export interface SetupDraft {
@@ -372,9 +482,26 @@ export interface SetupDraft {
   direction: SetupDirection;
   description: string | null;
   rules: SetupRules;
+  /** Present when the form submitted them; an update without them leaves them as they were. */
+  details?: SetupDetails;
 }
 
-export type SetupFieldErrors = Partial<Record<"name" | "market" | "direction" | "description" | "rules", string>>;
+export type SetupFieldErrors = Partial<
+  Record<
+    | "name"
+    | "market"
+    | "direction"
+    | "description"
+    | "rules"
+    | "setupType"
+    | "tradingStyle"
+    | "timeframes"
+    | "bestConditions"
+    | "avoidWhen"
+    | "notes",
+    string
+  >
+>;
 
 export type SetupValidation =
   | { ok: true; draft: SetupDraft }
@@ -385,6 +512,11 @@ export interface SetupFormState {
   message: string | null;
   /** The setup moved underneath this form; reload before saving again. */
   conflict?: boolean;
+  /**
+   * Set when a new setup was created and the form still has a chart to upload into it.
+   * The form uploads, then opens the setup; without a pending chart the action redirects.
+   */
+  createdId?: string;
 }
 
 export const EMPTY_SETUP_FORM_STATE: SetupFormState = { errors: {}, message: null };
@@ -440,6 +572,8 @@ export function validateSetupInput(input: SetupInput): SetupValidation {
     }
   }
 
+  const details = input.details ? readDetails(input.details, errors) : undefined;
+
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 
   return {
@@ -450,7 +584,50 @@ export function validateSetupInput(input: SetupInput): SetupValidation {
       direction: input.direction as SetupDirection,
       description: description === "" ? null : description,
       rules,
+      ...(details ? { details } : {}),
     },
+  };
+}
+
+/** The descriptive fields, checked against the same kind of limits the rest of a setup has. */
+function readDetails(input: NonNullable<SetupInput["details"]>, errors: SetupFieldErrors): SetupDetails {
+  const label = (value: unknown, field: "setupType" | "tradingStyle"): string | null => {
+    const text = normaliseLabel(value);
+    if (text.length > MAX_SETUP_LABEL) {
+      errors[field] = `At most ${MAX_SETUP_LABEL} characters.`;
+    }
+    return text === "" ? null : text;
+  };
+
+  const tags = (value: unknown, field: "bestConditions" | "avoidWhen"): string[] => {
+    const list = readTags(value);
+    if (list.some((tag) => tag.length > MAX_SETUP_LABEL)) {
+      errors[field] = `Each tag is at most ${MAX_SETUP_LABEL} characters.`;
+    } else if (list.length > MAX_SETUP_TAGS) {
+      errors[field] = `At most ${MAX_SETUP_TAGS} tags.`;
+    }
+    return list;
+  };
+
+  const submitted = Array.isArray(input.timeframes) ? input.timeframes : [];
+  if (submitted.some((value) => !isSetupTimeframe(value))) {
+    errors.timeframes = "Choose timeframes from the list.";
+  }
+  /* Stored in the list's own order, so "5m, 15m" reads the same wherever it is shown. */
+  const timeframes = SETUP_TIMEFRAMES.filter((timeframe) => submitted.includes(timeframe));
+
+  const notes = typeof input.notes === "string" ? input.notes.trim() : "";
+  if (notes.length > MAX_SETUP_NOTES) {
+    errors.notes = `Notes are at most ${MAX_SETUP_NOTES} characters.`;
+  }
+
+  return {
+    setupType: label(input.setupType, "setupType"),
+    tradingStyle: label(input.tradingStyle, "tradingStyle"),
+    timeframes,
+    bestConditions: tags(input.bestConditions, "bestConditions"),
+    avoidWhen: tags(input.avoidWhen, "avoidWhen"),
+    notes: notes === "" ? null : notes,
   };
 }
 

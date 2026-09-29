@@ -5,8 +5,14 @@ import { getAdminDb } from "@/lib/firestore/admin";
 import { isMarket } from "@/lib/trading/markets";
 import { isExactInstant } from "@/lib/trading/executions";
 import {
+  EMPTY_SETUP_DETAILS,
+  MAX_SETUP_LABEL,
+  MAX_SETUP_NOTES,
+  MAX_SETUP_TAGS,
   RULE_SECTIONS,
   emptyRules,
+  isSetupTimeframe,
+  normaliseLabel,
   isRuleId,
   isSetupDirection,
   isSetupId,
@@ -14,6 +20,7 @@ import {
   freezeSetup,
   sameSetupDefinition,
   type Setup,
+  type SetupDetails,
   type SetupDraft,
   type SetupRevision,
   type SetupRule,
@@ -110,6 +117,50 @@ function toSetup(id: string, data: FirebaseFirestore.DocumentData): Setup {
     createdAt: text(data.createdAt, "createdAt"),
     updatedAt: text(data.updatedAt, "updatedAt"),
     archivedAt: typeof archivedAt === "string" ? archivedAt : null,
+    details: toDetails(data),
+    favorite: data.favorite === true,
+  };
+}
+
+/**
+ * The Playbook's descriptive fields, read forgivingly.
+ *
+ * Unlike the definition above, nothing here is load-bearing for a trade: a setup saved
+ * before these fields existed simply has none, and a value that no longer fits the
+ * vocabulary is dropped rather than failing the whole read. Losing a tag is recoverable;
+ * losing a setup that trades still point at is not.
+ */
+function toDetails(data: FirebaseFirestore.DocumentData): SetupDetails {
+  const label = (value: unknown): string | null => {
+    const text = normaliseLabel(value);
+    return text === "" || text.length > MAX_SETUP_LABEL ? null : text;
+  };
+  const tags = (value: unknown): string[] =>
+    (Array.isArray(value) ? value : [])
+      .map(normaliseLabel)
+      .filter((tag) => tag !== "" && tag.length <= MAX_SETUP_LABEL)
+      .slice(0, MAX_SETUP_TAGS);
+  const notes = typeof data.notes === "string" ? data.notes.slice(0, MAX_SETUP_NOTES) : "";
+
+  return {
+    setupType: label(data.setupType),
+    tradingStyle: label(data.tradingStyle),
+    timeframes: (Array.isArray(data.timeframes) ? data.timeframes : []).filter(isSetupTimeframe),
+    bestConditions: tags(data.bestConditions),
+    avoidWhen: tags(data.avoidWhen),
+    notes: notes.trim() === "" ? null : notes,
+  };
+}
+
+/** The stored form of the descriptive fields: flat, so they stay queryable later. */
+function detailFields(details: SetupDetails): Record<string, unknown> {
+  return {
+    setupType: details.setupType,
+    tradingStyle: details.tradingStyle,
+    timeframes: details.timeframes,
+    bestConditions: details.bestConditions,
+    avoidWhen: details.avoidWhen,
+    notes: details.notes,
   };
 }
 
@@ -223,6 +274,8 @@ export async function createSetup(uid: string, draft: SetupDraft): Promise<strin
     createdAt: now,
     updatedAt: now,
     archivedAt: null,
+    ...detailFields(draft.details ?? EMPTY_SETUP_DETAILS),
+    favorite: false,
   });
 
   return ref.id;
@@ -274,7 +327,32 @@ export async function updateSetup(
       description: draft.description,
       rules: ruleFields(withRuleIds(draft.rules)),
       updatedAt: new Date().toISOString(),
+      // Only when the form sent them: an edit that never showed these fields keeps them.
+      ...(draft.details ? detailFields(draft.details) : {}),
     });
+  });
+}
+
+/**
+ * Stars a setup, or clears the star.
+ *
+ * Deliberately outside the revision: a star is how the trader files the setup, not what
+ * the setup says, so it must not make an edit form opened in another tab refuse to save,
+ * and it must not freeze a new definition for the next trade filed under it. Nor does it
+ * move updatedAt, which is what "recently updated" sorts by.
+ */
+export async function setSetupFavorite(
+  uid: string,
+  setupId: string,
+  favorite: boolean,
+): Promise<void> {
+  if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
+
+  await getAdminDb().runTransaction(async (transaction) => {
+    const ref = setupsCollection(uid).doc(setupId);
+    const doc = await transaction.get(ref);
+    if (!doc.exists) throw new MalformedSetupError("Setup not found.");
+    transaction.update(ref, { favorite: favorite === true });
   });
 }
 

@@ -1,50 +1,46 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import { AppPage } from "@/components/layout/AppPage";
 import { SetupForm } from "@/components/app/SetupForm";
-import { createSetupAction } from "@/app/app/playbook/actions";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import {
+  abandonExampleAction,
+  createSetupAction,
+  finalizeExampleAction,
+  reserveExampleAction,
+} from "@/app/app/playbook/actions";
 import { getSessionUser } from "@/lib/auth/session";
+import { listSetups } from "@/lib/firestore/setups";
+import { detailsOf } from "@/lib/trading/playbook";
 
-export const metadata = { title: "Create setup" };
+export const metadata = { title: "Add setup" };
 
 /**
  * Writing a setup down for the first time.
  *
- * Nothing is required beyond a name, a market and a direction. A trader who knows what
- * the setup looks like but has not yet worked out how they manage it should be able to
- * write the half they know — a partial playbook is worth more than an unwritten one,
- * and the sections they leave empty are a question they will come back to.
+ * Nothing is required beyond a name, a market and a direction. The trader's own setup
+ * types and styles are offered back to them, read from their own setups only, so a type
+ * is chosen rather than retyped with a different spelling.
  */
 export default async function NewSetupPage() {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Fplaybook%2Fnew");
 
+  const setups = await listSetups(user.uid).catch(() => []);
+
   return (
-    <div className="mx-auto w-full max-w-3xl pb-4">
-      <header className="pt-12 pb-10 lg:pt-14">
-        <SectionLabel as="p">
-          <Link href="/app/playbook" className="hover:text-text transition-colors duration-150">
-            Playbook
-          </Link>
-          <span className="text-faint mx-2" aria-hidden="true">›</span>
-          New setup
-        </SectionLabel>
-
-        <h1 className="mt-5 text-[clamp(1.625rem,3vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
-          Create setup
-        </h1>
-        <p className="text-muted mt-4 max-w-xl text-small">
-          Recognise it, enter it, know when it is wrong, manage it, leave it. Fill in what
-          you know — you can add the rest, and its charts, once it exists.
-        </p>
-      </header>
-
+    <AppPage className="pb-10">
       <SetupForm
+        mode="create"
         action={createSetupAction}
-        submitLabel="Create setup"
+        knownTypes={setups.map((setup) => detailsOf(setup).setupType ?? "")}
+        knownStyles={setups.map((setup) => detailsOf(setup).tradingStyle ?? "")}
         cancelHref="/app/playbook"
+        chartActions={{
+          reserve: reserveExampleAction,
+          finalize: finalizeExampleAction,
+          abandon: abandonExampleAction,
+        }}
       />
-    </div>
+    </AppPage>
   );
 }

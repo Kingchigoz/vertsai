@@ -417,7 +417,8 @@ export function SetupExamples({
           accept(event.dataTransfer?.files ?? null);
         }}
         className={cn(
-          "mt-4 rounded-xl border border-dashed px-5 py-5 transition-colors duration-150",
+          "rounded-lg border border-dashed px-5 py-5 transition-colors duration-150",
+          examples.length > 0 && "mt-4",
           dragging ? "border-accent bg-accent/[0.06]" : "border-line-strong",
           full && "opacity-55",
         )}
@@ -435,22 +436,43 @@ export function SetupExamples({
           className="sr-only"
         />
 
-        <div className="mt-4 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            disabled={full}
-            onClick={() => inputRef.current?.click()}
-            className="border-line-strong text-text hover:bg-surface inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-small transition-colors duration-150 disabled:cursor-not-allowed"
-          >
-            <ImagePlus className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-            Add example
-          </button>
-          <p className="text-faint text-small">
-            {full
-              ? `That is all ${MAX_EXAMPLES_PER_SETUP} examples this setup holds.`
-              : "Drop charts here, or paste one straight from your clipboard."}
-          </p>
-        </div>
+        {examples.length === 0 && visiblePending.length === 0 ? (
+          /*
+           * No chart yet: the same empty composition the Create form shows, so a setup's
+           * chart area reads the same before and after it is saved.
+           */
+          <div className="flex flex-col items-center py-3 text-center">
+            <ImagePlus className="text-muted size-7" strokeWidth={1.5} aria-hidden="true" />
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="text-text hover:text-accent mt-1 py-2.5 text-body font-medium transition-colors duration-150"
+            >
+              Upload a chart example
+            </button>
+            <p className="text-muted mt-1 max-w-[38ch] text-small">
+              A screenshot that shows this setup with clear entry, stop and target levels. Drop it here or paste it.
+            </p>
+            <p className="text-faint mt-2 text-[0.75rem]">PNG, JPEG or WEBP</p>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={full}
+              onClick={() => inputRef.current?.click()}
+              className="border-line-strong text-text hover:bg-surface inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-small whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed max-sm:h-11"
+            >
+              <ImagePlus className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              Add example
+            </button>
+            <p className="text-faint text-small">
+              {full
+                ? `That is all ${MAX_EXAMPLES_PER_SETUP} examples this setup holds.`
+                : "Drop charts here, or paste one straight from your clipboard."}
+            </p>
+          </div>
+        )}
       </div>
 
       {open && openExample ? (

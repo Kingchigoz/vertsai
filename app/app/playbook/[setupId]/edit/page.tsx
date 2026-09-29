@@ -1,35 +1,38 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { AppPage } from "@/components/layout/AppPage";
 import { SetupForm } from "@/components/app/SetupForm";
-import { updateSetupAction } from "@/app/app/playbook/actions";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import { SetupExamples } from "@/components/app/SetupExamples";
+import { ExampleTrades } from "@/components/app/PlaybookParts";
+import {
+  abandonExampleAction,
+  deleteExampleAction,
+  finalizeExampleAction,
+  reserveExampleAction,
+  signExampleAction,
+  updateExampleAction,
+  updateSetupAction,
+} from "@/app/app/playbook/actions";
 import { getSessionUser } from "@/lib/auth/session";
-import { MalformedSetupError, getSetup } from "@/lib/firestore/setups";
-import { describeSetup } from "@/lib/trading/playbook";
+import { MalformedSetupError, getSetup, listSetups } from "@/lib/firestore/setups";
+import { listSetupExamples, signSetupExamplePreviews } from "@/lib/firestore/setup-examples";
+import { firstTradeScreenshots, readSetupPerformance } from "@/lib/firestore/playbook-performance";
+import { detailsOf } from "@/lib/trading/playbook";
 
 export const metadata = { title: "Edit setup" };
 
 /**
- * Editing a setup.
+ * Editing a setup: the same form as creation, so there is one definition of what a setup
+ * may be.
  *
- * The same form as creation, deliberately — a second, edit-only form would be a second
- * definition of what a setup may be, and the two would disagree within a release.
+ * The identity does not move. This is the same setup with a higher revision whatever
+ * changes, and the revision this form was built from goes with it, so a form older than
+ * the setup is refused rather than allowed to overwrite it.
  *
- * The identity does not move. This is the same setup with a higher revision, whatever
- * changes: a renamed setup is still the one every past trade was taken with, and a
- * reworded rule is still the same rule. That is why rules carry ids the form submits
- * back rather than being rebuilt from their text.
- *
- * The revision this form was built from goes with it. If the setup has moved in the
- * meantime — another tab, another device — the repository refuses the write rather than
- * letting the older form win.
+ * Charts upload straight to the setup here, through the same gallery the setup has
+ * always used, because the setup already exists.
  */
-export default async function EditSetupPage({
-  params,
-}: {
-  params: Promise<{ setupId: string }>;
-}) {
+export default async function EditSetupPage({ params }: { params: Promise<{ setupId: string }> }) {
   const { setupId } = await params;
 
   const user = await getSessionUser();
@@ -44,41 +47,51 @@ export default async function EditSetupPage({
   }
   if (!setup) notFound();
 
-  const updateWithId = updateSetupAction.bind(null, setup.id);
+  const [setups, examples, performance] = await Promise.all([
+    listSetups(user.uid).catch(() => []),
+    listSetupExamples(user.uid, setup.id),
+    readSetupPerformance(user.uid, setup.id),
+  ]);
+  const previews = await signSetupExamplePreviews(examples);
+
+  const recent = performance.status === "read" ? performance.trades.slice(0, 3) : performance.status === "too-many" ? performance.recent.slice(0, 3) : [];
+  const thumbnails = await firstTradeScreenshots(user.uid, recent);
+  const total = performance.status === "read" ? performance.stats.trades : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-3xl pb-4">
-      <header className="pt-12 pb-10 lg:pt-14">
-        <SectionLabel as="p">
-          <Link href="/app/playbook" className="hover:text-text transition-colors duration-150">
-            Playbook
-          </Link>
-          <span className="text-faint mx-2" aria-hidden="true">›</span>
-          <Link
-            href={`/app/playbook/${setup.id}`}
-            className="hover:text-text transition-colors duration-150"
-          >
-            {setup.name}
-          </Link>
-          <span className="text-faint mx-2" aria-hidden="true">›</span>
-          Edit
-        </SectionLabel>
-
-        <h1 className="mt-5 text-[clamp(1.625rem,3vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
-          Edit setup
-        </h1>
-        <p className="text-muted mt-4 max-w-xl text-small">
-          {describeSetup(setup)} · revision {setup.revision}. Charts are managed on the
-          setup itself.
-        </p>
-      </header>
-
+    <AppPage className="pb-10">
       <SetupForm
-        action={updateWithId}
+        mode="edit"
+        action={updateSetupAction.bind(null, setup.id)}
         setup={setup}
-        submitLabel="Save changes"
+        knownTypes={setups.map((s) => detailsOf(s).setupType ?? "")}
+        knownStyles={setups.map((s) => detailsOf(s).tradingStyle ?? "")}
         cancelHref={`/app/playbook/${setup.id}`}
+        exampleTrades={<ExampleTrades trades={recent} thumbnails={thumbnails} total={total} />}
+        chartSlot={
+          <SetupExamples
+            setupId={setup.id}
+            examples={examples.map((example) => ({
+              id: example.id,
+              width: example.width,
+              height: example.height,
+              byteSize: example.byteSize,
+              originalFilename: example.originalFilename,
+              classification: example.classification,
+              caption: example.caption,
+              previewUrl: previews.get(example.id) ?? null,
+            }))}
+            actions={{
+              reserve: reserveExampleAction,
+              finalize: finalizeExampleAction,
+              abandon: abandonExampleAction,
+              update: updateExampleAction,
+              remove: deleteExampleAction,
+              signOriginal: signExampleAction,
+            }}
+          />
+        }
       />
-    </div>
+    </AppPage>
   );
 }

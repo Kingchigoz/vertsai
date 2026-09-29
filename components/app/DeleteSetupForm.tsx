@@ -39,7 +39,7 @@ export function DeleteSetupForm({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="text-muted hover:text-text border-line hover:border-line-strong rounded-full border px-5 py-2.5 text-small transition-colors duration-150"
+        className="text-muted hover:text-text border-line hover:border-line-strong h-10 rounded-full border px-5 text-small whitespace-nowrap transition-colors duration-150 max-sm:h-11 max-sm:w-full"
       >
         Delete setup permanently
       </button>

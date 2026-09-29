@@ -30,6 +30,7 @@ import {
   validateSetupInput,
   type SetupInput,
 } from "../lib/trading/playbook.ts";
+import * as domain from "../lib/trading/playbook.ts";
 
 /**
  * What a setup is, decided without a database.
@@ -784,5 +785,62 @@ describe("the setup example viewer", () => {
   /* One chart opens at a time; the rest must not show a spinner. */
   it("shows the opening state only on the chart being opened", () => {
     assert.match(source, /busy=\{openingId === example\.id\}/);
+  });
+});
+
+describe("the Playbook's descriptive fields", () => {
+  it("leaves them out entirely when an older caller does not send them", () => {
+    const result = validateSetupInput(input());
+    assert.ok(result.ok);
+    assert.equal("details" in result.draft, false);
+  });
+
+  it("normalises labels and tags, and keeps timeframes in the list's own order", () => {
+    const result = validateSetupInput(
+      input({
+        details: {
+          setupType: "  opening   range ",
+          tradingStyle: "",
+          timeframes: ["15m", "5m"],
+          bestConditions: ["High volume", "high volume", " ", "Trending"],
+          avoidWhen: [],
+          notes: "  ",
+        },
+      }),
+    );
+    assert.ok(result.ok);
+    assert.deepEqual(result.draft.details, {
+      setupType: "opening range",
+      tradingStyle: null,
+      timeframes: ["5m", "15m"],
+      bestConditions: ["High volume", "Trending"],
+      avoidWhen: [],
+      notes: null,
+    });
+  });
+
+  it("refuses values outside their limits", () => {
+    const result = validateSetupInput(
+      input({
+        details: {
+          setupType: "x".repeat(domain.MAX_SETUP_LABEL + 1),
+          timeframes: ["7m"],
+          avoidWhen: Array.from({ length: domain.MAX_SETUP_TAGS + 1 }, (_, i) => `Tag ${i}`),
+          notes: "n".repeat(domain.MAX_SETUP_NOTES + 1),
+        },
+      }),
+    );
+    assert.equal(result.ok, false);
+    assert.ok(!result.ok && result.errors.setupType && result.errors.timeframes && result.errors.avoidWhen && result.errors.notes);
+  });
+
+  it("files a typed label under the spelling the trader already uses", () => {
+    assert.equal(domain.reuseLabel("breakout", ["Breakout", "Reversal"]), "Breakout");
+    assert.equal(domain.reuseLabel("Gap fade", ["Breakout"]), "Gap fade");
+    assert.deepEqual(domain.distinctLabels(["Breakout", "breakout", null, " Reversal ", ""]), ["Breakout", "Reversal"]);
+  });
+
+  it("reads a setup without them as empty", () => {
+    assert.deepEqual(domain.detailsOf({}), domain.EMPTY_SETUP_DETAILS);
   });
 });

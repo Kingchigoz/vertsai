@@ -526,3 +526,74 @@ describe("permanent deletion", () => {
     assert.ok(h.docs.has("users/owner/setups/s/revisions/1"));
   });
 });
+
+/*
+ * The Playbook's descriptive fields: additive, forgiving on read, and never part of the
+ * definition a trade is bound to.
+ */
+/* The repository runs in its own VM context, so its objects are compared as plain data. */
+const plain = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
+
+describe("the Playbook's descriptive fields", () => {
+  const details: playbook.SetupDetails = {
+    setupType: "Breakout",
+    tradingStyle: "Day Trade",
+    timeframes: ["5m", "15m"],
+    bestConditions: ["High volume"],
+    avoidWhen: ["Choppy"],
+    notes: "Works best early.",
+  };
+
+  it("reads a setup saved before they existed as empty, not as an error", async () => {
+    const h = harness({ "users/owner/setups/old": stored("old") });
+    const setup = await h.repo.getSetup("owner", "old");
+    assert.deepEqual(plain(setup?.details), playbook.EMPTY_SETUP_DETAILS);
+    assert.equal(setup?.favorite, false);
+  });
+
+  it("stores them on create and reads them back", async () => {
+    const h = harness();
+    const id = await h.repo.createSetup("owner", draft({ details }));
+    const setup = await h.repo.getSetup("owner", id);
+    assert.deepEqual(plain(setup?.details), details);
+    assert.equal(setup?.favorite, false);
+  });
+
+  it("keeps them through an edit that did not send them", async () => {
+    const h = harness();
+    const id = await h.repo.createSetup("owner", draft({ details }));
+    await h.repo.updateSetup("owner", id, draft({ name: "Renamed" }), 1);
+    assert.deepEqual(plain((await h.repo.getSetup("owner", id))?.details), details);
+  });
+
+  it("drops a stored value that no longer fits instead of failing the read", async () => {
+    const h = harness({
+      "users/owner/setups/s": stored("s", { timeframes: ["7m", "5m"], bestConditions: ["", "  Trending  "], setupType: 12 }),
+    });
+    const setup = await h.repo.getSetup("owner", "s");
+    assert.deepEqual(plain(setup?.details?.timeframes), ["5m"]);
+    assert.deepEqual(plain(setup?.details?.bestConditions), ["Trending"]);
+    assert.equal(setup?.details?.setupType, null);
+  });
+
+  it("stars a setup without moving its revision or its updated time", async () => {
+    const h = harness();
+    const id = await h.repo.createSetup("owner", draft());
+    const before = await h.repo.getSetup("owner", id);
+    await h.repo.setSetupFavorite("owner", id, true);
+    const after = await h.repo.getSetup("owner", id);
+    assert.equal(after?.favorite, true);
+    assert.equal(after?.revision, before?.revision);
+    assert.equal(after?.updatedAt, before?.updatedAt);
+  });
+
+  it("leaves them out of the definition a trade is frozen against", async () => {
+    const h = harness();
+    const id = await h.repo.createSetup("owner", draft({ details }));
+    const setup = (await h.repo.getSetup("owner", id))!;
+    const frozen = playbook.freezeSetup(setup, "2026-01-01T00:00:00.000Z") as unknown as Record<string, unknown>;
+    for (const field of ["details", "favorite", "setupType", "notes", "timeframes"]) {
+      assert.equal(field in frozen, false, field);
+    }
+  });
+});

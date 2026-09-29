@@ -1,0 +1,350 @@
+import Link from "next/link";
+import { ChartCandlestick, ChevronRight, Info, Star } from "lucide-react";
+
+import { SetupCover } from "@/components/app/SetupCover";
+import { formatProfitFactor } from "@/lib/trading/account-analytics";
+import { formatPnl } from "@/lib/trading/money";
+import { cn } from "@/lib/cn";
+import type { SetupPerformanceRead } from "@/lib/firestore/playbook-performance";
+import { detailsOf, type Setup } from "@/lib/trading/playbook";
+import { boundedTradeCount, SETUP_STATS_CAP } from "@/lib/trading/playbook-stats";
+import type { Trade } from "@/lib/trading/trades";
+
+/**
+ * The pieces a setup is drawn from, shared by the Playbook's card view, its list view and
+ * the setup page, so a figure reads identically wherever it appears.
+ */
+
+export const SURFACE = "border-line bg-surface min-w-0 rounded-xl border";
+
+/**
+ * The Playbook's one content width, inside the app's AppPage workspace.
+ *
+ * Every Playbook page (the library, a setup, its form) sits in the same column, so moving
+ * between them never shifts the heading. Below about 2250px the workspace is narrower
+ * than this and nothing changes; beyond it, the section stops at 120rem and is centred
+ * rather than drawing a 2,200px form.
+ */
+export const SECTION_WIDTH = "mx-auto w-full max-w-[120rem]";
+
+/**
+ * Emerald used as text is legible on the dark ground and too pale on white, so in daylight
+ * a tag keeps its tinted border and fill and takes ink for its words.
+ */
+const LIGHT_INK = "in-[[data-environment=depth][data-theme=light]]:text-text";
+
+/* ──────────────────────────────────────────────────────────────── figures ───── */
+
+export interface SetupFigures {
+  trades: string;
+  winRate: string;
+  /** 0 to 1, for the ring; null when nothing has decided yet. */
+  winShare: number | null;
+  avgTrade: string;
+  avgTradeTone: "gain" | "loss" | "plain";
+  profitFactor: string;
+  netPnl: string;
+  netTone: "gain" | "loss" | "plain";
+  /** Running result for the trend line, one currency only. */
+  curve: number[] | null;
+  /** Why the money figures are blank, if they are. */
+  moneyNote: string | null;
+  /** The same reason, short enough to sit under a card's figures. */
+  shortNote: string | null;
+}
+
+const DASH = "—";
+
+/**
+ * What a card or row shows for a setup.
+ *
+ * Money appears only when every trade under the setup is in one currency. Trades and win
+ * rate are counts, so they span currencies; an average of dollars and euros is not a
+ * number Vertsai will print.
+ */
+export function figuresFor(read: SetupPerformanceRead | undefined): SetupFigures {
+  const blank: SetupFigures = {
+    trades: DASH,
+    winRate: DASH,
+    winShare: null,
+    avgTrade: DASH,
+    avgTradeTone: "plain",
+    profitFactor: DASH,
+    netPnl: DASH,
+    netTone: "plain",
+    curve: null,
+    moneyNote: null,
+    shortNote: null,
+  };
+
+  if (!read || read.status === "unavailable") {
+    const note = "Performance could not be read right now.";
+    return { ...blank, moneyNote: note, shortNote: note };
+  }
+  if (read.status === "too-many") {
+    return {
+      ...blank,
+      trades: boundedTradeCount(SETUP_STATS_CAP),
+      moneyNote: "This setup has more history than the Playbook reads at once, so its figures are withheld rather than shown from part of it.",
+      shortNote: `Over ${SETUP_STATS_CAP.toLocaleString("en-US")} trades. Figures withheld rather than shown from part of the history.`,
+    };
+  }
+
+  const { stats } = read;
+  const figures: SetupFigures = {
+    ...blank,
+    trades: stats.trades.toLocaleString("en-US"),
+    winRate: stats.winRate === null ? DASH : `${Math.round(stats.winRate * 100)}%`,
+    winShare: stats.winRate,
+  };
+
+  if (stats.trades === 0) return figures;
+
+  const one = stats.single;
+  if (!one) {
+    const note = `Trades in ${stats.currencies.length} currencies. Money is never added across currencies.`;
+    return { ...figures, moneyNote: note, shortNote: note };
+  }
+
+  return {
+    ...figures,
+    avgTrade: formatPnl({ minor: one.avgTradeMinor, currency: one.currency }),
+    avgTradeTone: tone(one.avgTradeMinor),
+    profitFactor: formatProfitFactor(one.profitFactor),
+    netPnl: formatPnl({ minor: one.netPnlMinor, currency: one.currency }),
+    netTone: tone(one.netPnlMinor),
+    curve: one.curve.length >= 2 ? one.curve : null,
+  };
+}
+
+export function tone(minor: number): "gain" | "loss" | "plain" {
+  return minor > 0 ? "gain" : minor < 0 ? "loss" : "plain";
+}
+
+/**
+ * A gain is emerald where emerald reads, on the dark ground. In daylight the accent measures
+ * 2.2:1 on white, so a gain takes ink, like a good chip's words; its "+" and the red of a
+ * loss still tell the two apart.
+ */
+export function toneText(value: "gain" | "loss" | "plain"): string {
+  return value === "gain" ? cn("text-accent", LIGHT_INK) : value === "loss" ? "text-error" : "text-text";
+}
+
+/**
+ * Why a card's figures are dashes or bounded, in words on the card itself: a tooltip would
+ * leave touch and keyboard readers with "1,000+" and four dashes and no reason for either.
+ * The figures point at it with aria-describedby.
+ */
+export function FiguresNote({ id, note, className }: { id: string; note: string; className?: string }) {
+  return (
+    <p id={id} className={cn("text-faint flex items-start gap-1.5 text-[0.75rem] leading-[1.35]", className)}>
+      <Info className="mt-px size-3.5 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+      <span className="min-w-0">{note}</span>
+    </p>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────── tags ───── */
+
+/**
+ * The few tags a setup is recognised by in a list: its type, then its timeframes, then
+ * its best conditions, at most `limit`, with the rest counted rather than wrapped.
+ */
+export function tagsFor(setup: Setup, limit = 3): { shown: string[]; more: number } {
+  const details = detailsOf(setup);
+  const all = [
+    ...(details.setupType ? [details.setupType] : []),
+    ...details.timeframes,
+    ...details.bestConditions,
+  ];
+  return { shown: all.slice(0, limit), more: Math.max(0, all.length - limit) };
+}
+
+export function Chip({
+  children,
+  tone: chipTone = "plain",
+  className,
+}: {
+  children: React.ReactNode;
+  tone?: "plain" | "good" | "avoid" | "status";
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex h-6 max-w-full items-center truncate rounded-full border px-2.5 text-[0.75rem] leading-none whitespace-nowrap",
+        chipTone === "good" && cn("border-accent/40 bg-accent/[0.08] text-accent", LIGHT_INK),
+        chipTone === "avoid" && cn("border-error/40 bg-error/[0.08] text-error", LIGHT_INK),
+        chipTone === "status" && "border-line-strong text-faint",
+        chipTone === "plain" && "border-line-strong bg-surface-raised/60 text-muted",
+        className,
+      )}
+    >
+      {children}
+    </span>
+  );
+}
+
+export function SetupTags({ setup, limit = 3 }: { setup: Setup; limit?: number }) {
+  const { shown, more } = tagsFor(setup, limit);
+  if (shown.length === 0) return null;
+  return (
+    <span className="flex min-w-0 flex-wrap gap-1.5">
+      {shown.map((tag) => (
+        <Chip key={tag}>{tag}</Chip>
+      ))}
+      {more > 0 ? <Chip className="text-faint">+{more}</Chip> : null}
+    </span>
+  );
+}
+
+/* ────────────────────────────────────────────────────────────────── cover ───── */
+
+/**
+ * The setup's chart, or an honest blank where it has none. Never a drawn stand-in, and
+ * never a broken-image symbol: nothing failed to load, the trader simply has not added one.
+ */
+export function SetupThumb({
+  url,
+  name,
+  className,
+  compact = false,
+}: {
+  url: string | null;
+  name: string;
+  className?: string;
+  compact?: boolean;
+}) {
+  if (url) {
+    return (
+      <span className={cn("bg-hero-ground block overflow-hidden", className)}>
+        <SetupCover src={url} alt={`Chart for ${name}`} className="h-full w-full object-cover" />
+      </span>
+    );
+  }
+  return (
+    <span
+      className={cn(
+        "bg-surface-raised/50 text-faint flex flex-col items-center justify-center gap-1.5",
+        className,
+      )}
+    >
+      <ChartCandlestick className="size-4" strokeWidth={1.5} aria-hidden="true" />
+      {compact ? null : <span className="text-[0.75rem] leading-none">No chart yet</span>}
+    </span>
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────── star ───── */
+
+export function FavoriteButton({
+  setupId,
+  favorite,
+  name,
+  action,
+  className,
+  shape = "square",
+}: {
+  setupId: string;
+  favorite: boolean;
+  name: string;
+  action: (formData: FormData) => Promise<void>;
+  className?: string;
+  /** "pill" when it sits beside a pill button, so the pair reads as one set. */
+  shape?: "square" | "pill";
+}) {
+  return (
+    <form action={action} className={className}>
+      <input type="hidden" name="setupId" value={setupId} />
+      <input type="hidden" name="favorite" value={favorite ? "0" : "1"} />
+      <button
+        type="submit"
+        aria-pressed={favorite}
+        aria-label={favorite ? `Unstar ${name}` : `Star ${name}`}
+        title={favorite ? "Starred. Starred setups stay at the top." : "Star to keep it at the top"}
+        className={cn(
+          "flex items-center justify-center transition-colors duration-150 active:translate-y-px",
+          shape === "pill" ? "border-line-strong hover:bg-surface-raised size-10 rounded-full border" : "size-9 rounded-lg max-sm:size-11",
+          favorite ? "text-caution" : "text-faint hover:text-text",
+        )}
+      >
+        <Star className="size-4" strokeWidth={1.75} fill={favorite ? "currentColor" : "none"} aria-hidden="true" />
+      </button>
+    </form>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────── example trades ───── */
+
+const DAY = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+
+/**
+ * The trades filed under a setup, newest first: real records, linked to themselves.
+ *
+ * Win or loss is read from the canonical net result of a closed trade. The result is in
+ * that trade's own currency, and there is no R: Vertsai does not record a trade's planned
+ * risk, so a multiple of it would be invented.
+ */
+export function ExampleTrades({
+  trades,
+  thumbnails,
+  total,
+}: {
+  trades: readonly Trade[];
+  thumbnails: ReadonlyMap<string, string>;
+  /** Every trade filed under the setup, when more exist than are listed. */
+  total?: number;
+}) {
+  if (trades.length === 0) {
+    return (
+      <div className="border-line rounded-lg border border-dashed px-5 py-8 text-center">
+        <p className="text-body">No example trades yet</p>
+        <p className="text-muted mx-auto mt-1.5 max-w-[26ch] text-small">Trades you file under this setup appear here.</p>
+      </div>
+    );
+  }
+
+  /* A column of blanks would read as failed images, so thumbnails appear only when a trade has one. */
+  const withThumbs = trades.some((trade) => thumbnails.has(trade.id));
+
+  return (
+    <div>
+      <ul className="divide-line -my-1 divide-y">
+        {trades.map((trade) => {
+          const result = trade.status !== "closed" ? "Open" : trade.netPnlMinor > 0 ? "Win" : trade.netPnlMinor < 0 ? "Loss" : "Flat";
+          const thumb = thumbnails.get(trade.id) ?? null;
+          return (
+            <li key={trade.id}>
+              <Link
+                href={`/app/trades/${trade.id}`}
+                className="group hover:bg-surface-raised/50 -mx-2 flex items-center gap-3.5 rounded-lg px-2 py-2.5 transition-colors duration-150"
+              >
+                {withThumbs ? (
+                  <SetupThumb url={thumb} name={trade.symbol} compact className="border-line h-14 w-20 shrink-0 overflow-hidden rounded-md border" />
+                ) : null}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-small">
+                    {DAY.format(new Date(`${trade.tradingDay}T00:00:00Z`))}
+                    <span className="text-faint"> · {trade.symbol}</span>
+                  </span>
+                  <span className="mt-1.5 block">
+                    <Chip tone={result === "Win" ? "good" : result === "Loss" ? "avoid" : "status"}>{result}</Chip>
+                  </span>
+                </span>
+                <span className={cn("shrink-0 text-body font-semibold tabular-nums", toneText(tone(trade.netPnlMinor)))}>
+                  {formatPnl({ minor: trade.netPnlMinor, currency: trade.currency })}
+                </span>
+                <ChevronRight className="text-faint group-hover:text-text size-4 shrink-0 transition-colors duration-150" strokeWidth={1.75} aria-hidden="true" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+      {total !== undefined && total > trades.length ? (
+        <p className="text-faint mt-3 text-[0.75rem]">
+          The {trades.length} most recent of {total.toLocaleString("en-US")} trades filed under this setup.
+        </p>
+      ) : null}
+    </div>
+  );
+}

@@ -346,6 +346,17 @@ export async function deleteSetupAction(
 /* ────────────────────────────────────────────────────────────── examples ───── */
 
 /**
+ * Every page that shows a setup's screenshots: the setup, its edit form (where the gallery
+ * is) and the library (where the cover is). A Server Action's revalidation refreshes the
+ * page the trader is on only when that page is one of these paths.
+ */
+function revalidateScreenshots(setupId: string) {
+  revalidatePath(`/app/playbook/${setupId}`);
+  revalidatePath(`/app/playbook/${setupId}/edit`);
+  revalidatePath("/app/playbook");
+}
+
+/**
  * Example actions.
  *
  * The same three-step upload a trade's screenshots use, over the same pipeline: reserve
@@ -391,7 +402,7 @@ export async function finalizeExampleAction(
     return { ok: false, message: describeFailure(error) };
   }
 
-  revalidatePath(`/app/playbook/${setupId}`);
+  revalidateScreenshots(setupId);
   return { ok: true };
 }
 
@@ -425,7 +436,7 @@ export async function updateExampleAction(
     return { ok: false, message: describeFailure(error) };
   }
 
-  revalidatePath(`/app/playbook/${setupId}`);
+  revalidateScreenshots(setupId);
   return { ok: true };
 }
 
@@ -442,7 +453,7 @@ export async function deleteExampleAction(
     return { ok: false, message: describeFailure(error) };
   }
 
-  revalidatePath(`/app/playbook/${setupId}`);
+  revalidateScreenshots(setupId);
   return { ok: true };
 }
 

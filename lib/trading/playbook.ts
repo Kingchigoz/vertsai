@@ -1,4 +1,5 @@
 import { MARKET_SPECS, isMarket, type Market } from "./markets.ts";
+import { MAX_SCREENSHOT_BYTES, SCREENSHOT_TYPES, formatBytes } from "./screenshots.ts";
 
 /**
  * A setup: what the trader was supposed to do.
@@ -205,6 +206,22 @@ export function detailsOf(setup: Pick<Setup, "details">): SetupDetails {
 }
 
 export const MAX_SETUP_LABEL = 40;
+
+/**
+ * A setup type is a short category the Playbook files and filters by (Breakout, Failed
+ * breakout, Pullback), not a description of the setup. 20 characters holds a real category
+ * and turns sentences away. Enforced here, on every save, and again by the repository.
+ *
+ * Types saved before this limit (up to MAX_SETUP_LABEL) are still read and shown, never
+ * rewritten by being viewed; the trader shortens one the next time they save the setup.
+ */
+export const MAX_SETUP_TYPE = 20;
+
+/**
+ * A condition tag names a condition (High volume, Above VWAP, Choppy), not a sentence. 20
+ * characters fits one whole chip on the narrowest four-across card.
+ */
+export const MAX_SETUP_TAG = 20;
 export const MAX_SETUP_TAGS = 12;
 export const MAX_SETUP_NOTES = 2000;
 
@@ -383,7 +400,12 @@ export function setupSuitsTrade(
 /* ─────────────────────────────────────────────────────────────── limits ───── */
 
 export const MAX_SETUP_NAME = 80;
-export const MAX_SETUP_DESCRIPTION = 2000;
+/**
+ * A description is the setup in one line, shown on its card and at the top of its page.
+ * The thinking behind it belongs in Personal notes, which has room for it. Older, longer
+ * descriptions are still read and shown; they are only held to this when saved.
+ */
+export const MAX_SETUP_DESCRIPTION = 80;
 export const MAX_RULE_TEXT = 300;
 /** Per section. A playbook entry longer than this has become a document, not a rule set. */
 export const MAX_RULES_PER_SECTION = 40;
@@ -548,7 +570,7 @@ export function validateSetupInput(input: SetupInput): SetupValidation {
 
   const description = typeof input.description === "string" ? input.description.trim() : "";
   if (description.length > MAX_SETUP_DESCRIPTION) {
-    errors.description = `Descriptions are at most ${MAX_SETUP_DESCRIPTION} characters.`;
+    errors.description = `Keep the description to ${MAX_SETUP_DESCRIPTION} characters. Put the detail in Personal notes.`;
   }
 
   const rules = emptyRules();
@@ -593,16 +615,20 @@ export function validateSetupInput(input: SetupInput): SetupValidation {
 function readDetails(input: NonNullable<SetupInput["details"]>, errors: SetupFieldErrors): SetupDetails {
   const label = (value: unknown, field: "setupType" | "tradingStyle"): string | null => {
     const text = normaliseLabel(value);
-    if (text.length > MAX_SETUP_LABEL) {
-      errors[field] = `At most ${MAX_SETUP_LABEL} characters.`;
+    const max = field === "setupType" ? MAX_SETUP_TYPE : MAX_SETUP_LABEL;
+    if (text.length > max) {
+      errors[field] =
+        field === "setupType"
+          ? `Keep the setup type to ${MAX_SETUP_TYPE} characters, e.g. Breakout or Pullback.`
+          : `At most ${max} characters.`;
     }
     return text === "" ? null : text;
   };
 
   const tags = (value: unknown, field: "bestConditions" | "avoidWhen"): string[] => {
     const list = readTags(value);
-    if (list.some((tag) => tag.length > MAX_SETUP_LABEL)) {
-      errors[field] = `Each tag is at most ${MAX_SETUP_LABEL} characters.`;
+    if (list.some((tag) => tag.length > MAX_SETUP_TAG)) {
+      errors[field] = `Keep each tag to ${MAX_SETUP_TAG} characters, e.g. High volume.`;
     } else if (list.length > MAX_SETUP_TAGS) {
       errors[field] = `At most ${MAX_SETUP_TAGS} tags.`;
     }
@@ -763,4 +789,124 @@ export function pickCoverExample<T extends { classification: ExampleClassificati
   examples: readonly T[],
 ): T | null {
   return examples.find((example) => example.classification === "textbook") ?? examples[0] ?? null;
+}
+
+/* ─────────────────────────────────────────────────────────── setup screenshots ───── */
+
+/*
+ * A setup's screenshot reaches storage through the same three steps as a trade's: reserve
+ * a slot (the server writes a pending record and signs a one-shot upload URL), send the
+ * bytes straight to Cloud Storage, then finalize (the server reads the bytes back,
+ * validates them and marks the record ready). Only a ready record is ever shown.
+ *
+ * The sequence lives here, apart from any component, so the create form and the edit
+ * gallery follow exactly the same order and the order itself can be tested.
+ */
+
+/** The browser's early check. The server checks the bytes themselves again on finalize. */
+export function checkScreenshotFile(file: Pick<File, "type" | "size">): { ok: true } | { ok: false; message: string } {
+  if (!(SCREENSHOT_TYPES as readonly string[]).includes(file.type)) {
+    return { ok: false, message: "Screenshots must be PNG, JPEG or WEBP." };
+  }
+  if (file.size > MAX_SCREENSHOT_BYTES) {
+    return { ok: false, message: `That image is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_SCREENSHOT_BYTES)}.` };
+  }
+  return { ok: true };
+}
+
+export interface ScreenshotUploadSteps<F> {
+  reserve: (
+    setupId: string,
+    input: { declaredType: string; byteSize: number; filename: string | null; classification: string; caption: string },
+  ) => Promise<
+    | { ok: true; screenshotId: string; uploadUrl: string; headers: Record<string, string> }
+    | { ok: false; message: string }
+  >;
+  put: (url: string, headers: Record<string, string>, file: F, onProgress: (fraction: number) => void) => Promise<void>;
+  finalize: (setupId: string, screenshotId: string) => Promise<{ ok: true } | { ok: false; message: string }>;
+  abandon: (setupId: string, screenshotId: string) => Promise<void>;
+}
+
+export type ScreenshotUploadResult =
+  | { ok: true; screenshotId: string }
+  | { ok: false; stage: "reserve" | "upload" | "confirm"; message: string; screenshotId: string | null };
+
+/**
+ * Reserve, send, finalize: resolves only once the screenshot is stored and confirmed.
+ *
+ * A send that fails releases its reservation, so a retry starts clean and the setup never
+ * holds a pending slot for bytes that will not arrive.
+ */
+export async function uploadSetupScreenshot<F extends Pick<File, "type" | "size" | "name">>(
+  setupId: string,
+  file: F,
+  steps: ScreenshotUploadSteps<F>,
+  onProgress: (fraction: number) => void = () => {},
+): Promise<ScreenshotUploadResult> {
+  const reserved = await steps
+    .reserve(setupId, {
+      declaredType: file.type,
+      byteSize: file.size,
+      filename: file.name || null,
+      classification: "textbook",
+      caption: "",
+    })
+    .catch(() => null);
+  if (!reserved) {
+    return { ok: false, stage: "reserve", screenshotId: null, message: "The screenshot upload could not start. Try again." };
+  }
+  if (!reserved.ok) return { ok: false, stage: "reserve", screenshotId: null, message: reserved.message };
+
+  try {
+    await steps.put(reserved.uploadUrl, reserved.headers, file, onProgress);
+  } catch {
+    await steps.abandon(setupId, reserved.screenshotId).catch(() => {});
+    return {
+      ok: false,
+      stage: "upload",
+      screenshotId: reserved.screenshotId,
+      message: "The screenshot could not be sent to storage, so it was not saved. Try again.",
+    };
+  }
+
+  const finalized = await steps.finalize(setupId, reserved.screenshotId).catch(() => null);
+  if (!finalized) {
+    return {
+      ok: false,
+      stage: "confirm",
+      screenshotId: reserved.screenshotId,
+      message: "The screenshot was sent, but confirming it was interrupted. Refresh before uploading it again.",
+    };
+  }
+  if (!finalized.ok) return { ok: false, stage: "confirm", screenshotId: reserved.screenshotId, message: finalized.message };
+  return { ok: true, screenshotId: reserved.screenshotId };
+}
+
+/**
+ * What submitting the create form does. Once the setup exists, never create it again: a
+ * failed screenshot is retried against the setup already saved.
+ */
+export function createFormIntent(savedSetupId: string | null): "create" | "retry-screenshot" {
+  return savedSetupId === null ? "create" : "retry-screenshot";
+}
+
+/**
+ * After a new setup is saved: upload its screenshot, if one was chosen, and open the setup
+ * only once that upload is stored. A failure leaves the saved setup alone and does not open
+ * it, so the form can say what went wrong and offer the retry.
+ */
+export async function finishNewSetup<F extends Pick<File, "type" | "size" | "name">>(
+  setupId: string,
+  file: F | null,
+  steps: ScreenshotUploadSteps<F>,
+  on: { uploading: () => void; progress?: (fraction: number) => void; open: (setupId: string) => void },
+): Promise<ScreenshotUploadResult | { ok: true; screenshotId: null }> {
+  if (!file) {
+    on.open(setupId);
+    return { ok: true, screenshotId: null };
+  }
+  on.uploading();
+  const result = await uploadSetupScreenshot(setupId, file, steps, on.progress);
+  if (result.ok) on.open(setupId);
+  return result;
 }

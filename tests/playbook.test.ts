@@ -495,12 +495,12 @@ describe("the setup example viewer", () => {
     assert.match(source, /ORIGINAL_URL_CACHE_MS/);
   });
 
-  it("keeps chart navigation, classification, caption and confirmed deletion in the viewer", () => {
-    assert.match(source, /aria-label="Previous chart"/);
-    assert.match(source, /aria-label="Next chart"/);
-    assert.match(source, /What this chart is an example of/);
+  it("keeps screenshot navigation, classification, caption and confirmed deletion in the viewer", () => {
+    assert.match(source, /aria-label="Previous screenshot"/);
+    assert.match(source, /aria-label="Next screenshot"/);
+    assert.match(source, /What this screenshot is an example of/);
     assert.match(source, /id=\{`caption-\$\{example\.id\}`\}/);
-    assert.match(source, /Delete this example permanently\?/);
+    assert.match(source, /Delete this screenshot permanently\?/);
   });
 
   /*
@@ -525,7 +525,7 @@ describe("the setup example viewer", () => {
 
     // The same words in both places, because it is the same field.
     assert.equal(
-      source.match(/placeholder="Add a note about what this chart shows\."/g)?.length,
+      source.match(/placeholder="Add a note about what this screenshot shows\."/g)?.length,
       2,
       "card and viewer share one placeholder",
     );
@@ -842,5 +842,61 @@ describe("the Playbook's descriptive fields", () => {
 
   it("reads a setup without them as empty", () => {
     assert.deepEqual(domain.detailsOf({}), domain.EMPTY_SETUP_DETAILS);
+  });
+});
+
+/* A setup type is a short category, not a sentence; the limit is checked on every save. */
+describe("the setup type's length", () => {
+  const withType = (setupType: string) => validateSetupInput(input({ details: { setupType } }));
+
+  it("is exactly 20 characters", () => {
+    assert.equal(domain.MAX_SETUP_TYPE, 20);
+    assert.ok(withType("Failed breakout base").ok, "20 characters");
+    assert.equal(withType("Failed breakout bases").ok, false, "21 characters");
+  });
+
+  it("refuses a longer type with a message that says what to do", () => {
+    const result = withType("Failed breakdown reclaim at prior low");
+    assert.equal(result.ok, false);
+    assert.match(!result.ok ? result.errors.setupType ?? "" : "", /20 characters, e\.g\. Breakout/);
+  });
+
+  it("counts the type as saved, after spaces are collapsed", () => {
+    assert.ok(withType("  Failed   breakout  ").ok);
+  });
+
+  it("leaves trading style at its own, longer limit", () => {
+    assert.ok(validateSetupInput(input({ details: { tradingStyle: "x".repeat(40) } })).ok);
+  });
+});
+
+/* A description is a summary; the thinking goes in Personal notes. */
+describe("the description's length", () => {
+  it("is 80 characters, checked on the trimmed text", () => {
+    assert.equal(domain.MAX_SETUP_DESCRIPTION, 80);
+    assert.ok(validateSetupInput(input({ description: "d".repeat(80) })).ok);
+    assert.ok(validateSetupInput(input({ description: `  ${"d".repeat(80)}  ` })).ok);
+    const long = validateSetupInput(input({ description: "d".repeat(81) }));
+    assert.equal(long.ok, false);
+    assert.match(!long.ok ? long.errors.description ?? "" : "", /80 characters\. Put the detail in Personal notes/);
+  });
+});
+
+/* Best conditions and avoid-when are tags: a few words each, not sentences. */
+describe("a condition tag's length", () => {
+  it("is 20 characters for best conditions and avoid-when alike", () => {
+    assert.equal(domain.MAX_SETUP_TAG, 20);
+    assert.ok(validateSetupInput(input({ details: { bestConditions: ["High relative volume"], avoidWhen: ["Wide spread"] } })).ok);
+    const best = validateSetupInput(input({ details: { bestConditions: ["Failed breakdown reclaim at prior low"] } }));
+    const avoid = validateSetupInput(input({ details: { avoidWhen: ["x".repeat(21)] } }));
+    assert.equal(best.ok, false);
+    assert.equal(avoid.ok, false);
+    assert.match(!best.ok ? best.errors.bestConditions ?? "" : "", /20 characters/);
+    assert.match(!avoid.ok ? avoid.errors.avoidWhen ?? "" : "", /20 characters/);
+  });
+
+  it("keeps the cap of 12 tags", () => {
+    const tags = Array.from({ length: 13 }, (_, i) => `Tag ${i}`);
+    assert.equal(validateSetupInput(input({ details: { bestConditions: tags } })).ok, false);
   });
 });

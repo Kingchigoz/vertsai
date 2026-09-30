@@ -18,7 +18,6 @@ import {
 
 import { AppPage } from "@/components/layout/AppPage";
 import { DeleteSetupForm } from "@/components/app/DeleteSetupForm";
-import { SetupCover } from "@/components/app/SetupCover";
 import {
   Chip,
   ExampleTrades,
@@ -29,7 +28,8 @@ import {
   tone,
   toneText,
 } from "@/components/app/PlaybookParts";
-import { deleteSetupAction, setSetupFavoriteAction, setSetupStatusAction } from "@/app/app/playbook/actions";
+import { deleteSetupAction, setSetupFavoriteAction, setSetupStatusAction, signExampleAction } from "@/app/app/playbook/actions";
+import { SetupScreenshotPreview, type PreviewShot } from "@/components/app/SetupScreenshotPreview";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { getSessionUser } from "@/lib/auth/session";
 import { MalformedSetupError, getSetup } from "@/lib/firestore/setups";
@@ -98,14 +98,24 @@ export default async function SetupDetailPage({
   const stats = performance.status === "read" ? performance.stats : null;
   const inactive = setup.status === "archived";
   const cover = pickCoverExample(examples);
-  const others = examples.filter((example) => example.id !== cover?.id).slice(0, 5);
+  /* The cover first, then the rest in the trader's order; only screenshots with a signed preview. */
+  const shots: PreviewShot[] = [cover, ...examples.filter((example) => example.id !== cover?.id)]
+    .filter((example) => example !== null && previews.has(example.id))
+    .map((example) => ({
+      id: example!.id,
+      previewUrl: previews.get(example!.id)!,
+      width: example!.width,
+      height: example!.height,
+      caption: example!.caption,
+      label: EXAMPLE_CLASSIFICATION_SHORT_LABELS[example!.classification],
+    }));
   const ruleCount = countRules(setup.rules);
 
   return (
     <AppPage className="pb-10">
       <div className={SECTION_WIDTH}>
         {/* ──────────────────────────────────────────────────────────── heading ── */}
-        <header className="pt-8 pb-6 lg:pt-10">
+        <header className="pt-6 pb-5 lg:pt-7">
           <Link
             href="/app/playbook"
             className="text-muted hover:text-text -my-2 inline-flex items-center gap-2 py-2 text-small transition-colors duration-150 max-sm:py-3"
@@ -114,10 +124,10 @@ export default async function SetupDetailPage({
             Back to Playbook
           </Link>
 
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+          <div className="mt-3 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-[clamp(1.875rem,3.2vw,2.625rem)] leading-[1.06] font-semibold tracking-[-0.03em]">
+                <h1 className="text-[clamp(1.75rem,1.2rem+1vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
                   {setup.name}
                 </h1>
                 {stats && stats.trades > 0 ? (
@@ -128,7 +138,7 @@ export default async function SetupDetailPage({
                 {inactive ? <Chip tone="status">Inactive</Chip> : null}
               </div>
               {setup.description ? (
-                <p className="text-muted mt-3 max-w-[75ch] text-body whitespace-pre-wrap">{setup.description}</p>
+                <p className="text-muted mt-2 max-w-[75ch] text-body whitespace-pre-wrap">{setup.description}</p>
               ) : null}
             </div>
             <div className="flex items-center gap-2">
@@ -149,11 +159,7 @@ export default async function SetupDetailPage({
           {query.created === "1" ? (
             <Banner>
               Setup created.
-              {query.chart === "failed"
-                ? " Its chart did not upload. Add it from Edit setup."
-                : examples.length === 0
-                  ? " Add a chart from Edit setup to make it recognisable at a glance."
-                  : ""}
+              {examples.length === 0 ? " Add a screenshot from Edit setup to make it recognisable at a glance." : ""}
             </Banner>
           ) : query.saved === "1" ? (
             <Banner>Saved.</Banner>
@@ -187,56 +193,33 @@ export default async function SetupDetailPage({
         ) : null}
 
         {/* ───────────────────────────────────────────────────── chart and rules ── */}
-        <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
           <Panel
             icon={ImagePlus}
-            title="Example chart"
+            title="Setup screenshot"
             action={
-              <Link href={`/app/playbook/${setup.id}/edit#chart`} className="text-muted hover:text-text -my-2 py-2 text-small whitespace-nowrap transition-colors duration-150 max-sm:py-3">
-                {examples.length > 0 ? "Manage charts" : "Add a chart"}
+              <Link href={`/app/playbook/${setup.id}/edit#screenshot`} className="text-muted hover:text-text -my-2 py-2 text-small whitespace-nowrap transition-colors duration-150 max-sm:py-3">
+                {examples.length > 0 ? "Manage screenshots" : "Add a screenshot"}
               </Link>
             }
           >
-            {cover ? (
-              <figure className="flex flex-1 flex-col">
-                <div className="border-line bg-hero-ground flex min-h-[16rem] flex-1 items-center overflow-hidden rounded-lg border">
-                  {previews.get(cover.id) ? (
-                    <SetupCover
-                      src={previews.get(cover.id)!}
-                      alt={cover.caption ?? `Chart example for ${setup.name}`}
-                      className="max-h-[32rem] w-full object-contain"
-                    />
-                  ) : null}
-                </div>
-                <figcaption className="mt-2.5 flex flex-wrap items-center gap-2 text-small">
-                  <Chip tone={cover.classification === "textbook" ? "good" : "plain"}>
-                    {EXAMPLE_CLASSIFICATION_SHORT_LABELS[cover.classification]}
-                  </Chip>
-                  {cover.caption ? <span className="text-muted">{cover.caption}</span> : null}
-                </figcaption>
-                {others.length > 0 ? (
-                  <ul className="mt-3 flex gap-2 overflow-x-auto">
-                    {others.map((example) =>
-                      previews.get(example.id) ? (
-                        <li key={example.id} className="border-line bg-hero-ground h-16 w-24 shrink-0 overflow-hidden rounded-md border">
-                          <SetupCover src={previews.get(example.id)!} alt={example.caption ?? ""} className="h-full w-full object-cover" />
-                        </li>
-                      ) : null,
-                    )}
-                  </ul>
-                ) : null}
-              </figure>
+            {cover && shots.length > 0 ? (
+              <SetupScreenshotPreview setupId={setup.id} setupName={setup.name} shots={shots} signOriginal={signExampleAction} />
             ) : (
               <Empty
-                title="No chart yet"
-                body="A screenshot with clear entry, stop and target levels makes this setup recognisable at a glance."
+                title="No screenshot yet"
+                body="Add a screenshot showing a clear example of this setup."
               />
             )}
           </Panel>
 
           <Panel icon={ListChecks} title="Rules & checklist">
             {ruleCount === 0 ? (
-              <Empty title="No rules yet" body="Write down what has to be true before you take this trade." />
+              <Empty
+                title="No rules yet"
+                body="Write down what has to be true before you take this trade."
+                action={{ href: `/app/playbook/${setup.id}/edit#rules`, label: "Add rules" }}
+              />
             ) : (
               <div className="space-y-4">
                 {RULE_SECTIONS.filter((section) => setup.rules[section].length > 0).map((section) => (
@@ -258,9 +241,9 @@ export default async function SetupDetailPage({
         </div>
 
         {/* ──────────────────────────────────────────── details, notes, trades ── */}
-        <div className="mt-5 grid gap-5 lg:grid-cols-2 xl:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,5fr)]">
+        <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,5fr)]">
           <Panel icon={FileText} title="Setup details">
-            <dl className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 text-small">
+            <dl className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 text-small">
               <DetailRow label="Market">
                 <Chip>{MARKET_SPECS[setup.market]?.label ?? setup.market}</Chip>
               </DetailRow>
@@ -270,13 +253,13 @@ export default async function SetupDetailPage({
               <DetailRow label="Time frame">
                 {details.timeframes.length > 0 ? details.timeframes.map((t) => <Chip key={t}>{t}</Chip>) : <NotSet />}
               </DetailRow>
-              <DetailRow label="Trading style">{details.tradingStyle ? <Chip>{details.tradingStyle}</Chip> : <NotSet />}</DetailRow>
-              <DetailRow label="Setup type">{details.setupType ? <Chip>{details.setupType}</Chip> : <NotSet />}</DetailRow>
+              <DetailRow label="Trading style">{details.tradingStyle ? <Chip wrap>{details.tradingStyle}</Chip> : <NotSet />}</DetailRow>
+              <DetailRow label="Setup type">{details.setupType ? <Chip wrap>{details.setupType}</Chip> : <NotSet />}</DetailRow>
               <DetailRow label="Best conditions">
-                {details.bestConditions.length > 0 ? details.bestConditions.map((t) => <Chip key={t} tone="good">{t}</Chip>) : <NotSet />}
+                {details.bestConditions.length > 0 ? details.bestConditions.map((t) => <Chip key={t} tone="good" wrap>{t}</Chip>) : <NotSet />}
               </DetailRow>
               <DetailRow label="Avoid when">
-                {details.avoidWhen.length > 0 ? details.avoidWhen.map((t) => <Chip key={t} tone="avoid">{t}</Chip>) : <NotSet />}
+                {details.avoidWhen.length > 0 ? details.avoidWhen.map((t) => <Chip key={t} tone="avoid" wrap>{t}</Chip>) : <NotSet />}
               </DetailRow>
             </dl>
           </Panel>
@@ -318,7 +301,7 @@ export default async function SetupDetailPage({
           <h2 className="text-body font-semibold">Retire or remove this setup</h2>
           <p className="text-muted mt-1.5 max-w-[65ch] text-small">
             Marking it inactive keeps the setup and everything it holds, and can be undone. Deleting removes its{" "}
-            {ruleCount === 1 ? "rule" : "rules"} and {examples.length === 1 ? "chart" : "charts"} for good, and is refused
+            {ruleCount === 1 ? "rule" : "rules"} and {examples.length === 1 ? "screenshot" : "screenshots"} for good, and is refused
             while any trade is filed under it.
           </p>
           <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-6 sm:gap-y-5">
@@ -436,7 +419,7 @@ function Panel({
 }) {
   return (
     <section className={cn(SURFACE, "flex flex-col p-4 sm:p-5", className)}>
-      <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
+      <div className="mb-3 flex min-h-8 items-center justify-between gap-3">
         <h2 className="flex items-center gap-2.5 text-[1rem] leading-none font-semibold">
           <Icon className="text-muted size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
           {title}
@@ -462,11 +445,21 @@ function NotSet() {
   return <span className="text-faint">Not set</span>;
 }
 
-function Empty({ title, body }: { title: string; body: string }) {
+function Empty({ title, body, action }: { title: string; body: string; action?: { href: string; label: string } }) {
   return (
-    <div className="border-line flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed px-5 py-8 text-center">
+    <div className="border-line flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed px-5 py-6 text-center">
       <p className="text-body">{title}</p>
       <p className="text-muted mx-auto mt-1.5 max-w-[40ch] text-small">{body}</p>
+      {/* An empty section says what belongs in it and where to add it. */}
+      {action ? (
+        <Link
+          href={action.href}
+          className="border-line-strong text-text hover:bg-surface-raised mt-4 inline-flex h-9 items-center gap-1.5 rounded-full border px-4 text-small transition-colors duration-150 max-sm:h-11"
+        >
+          <Pencil className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+          {action.label}
+        </Link>
+      ) : null}
     </div>
   );
 }

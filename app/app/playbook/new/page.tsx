@@ -32,7 +32,6 @@ export default async function NewSetupPage() {
       <SetupForm
         mode="create"
         action={createSetupAction}
-        knownTypes={setups.map((setup) => detailsOf(setup).setupType ?? "")}
         knownStyles={setups.map((setup) => detailsOf(setup).tradingStyle ?? "")}
         cancelHref="/app/playbook"
         chartActions={{

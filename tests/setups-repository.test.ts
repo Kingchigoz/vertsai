@@ -597,3 +597,81 @@ describe("the Playbook's descriptive fields", () => {
     }
   });
 });
+
+/* Editing a setup's words never touches the screenshots stored beneath it. */
+describe("editing a setup that has screenshots", () => {
+  it("leaves every stored screenshot record exactly as it was", async () => {
+    const h = harness();
+    const id = await h.repo.createSetup("owner", draft());
+    const shot = {
+      status: "ready",
+      storagePath: `users/owner/setups/${id}/examples/e1/original.png`,
+      contentType: "image/png",
+      extra: { classification: "textbook", caption: null },
+    };
+    h.docs.set(`users/owner/setups/${id}/examples/e1`, { ...shot });
+
+    await h.repo.updateSetup("owner", id, draft({ name: "Renamed", details: { ...playbook.EMPTY_SETUP_DETAILS, notes: "New note" } }), 1);
+
+    assert.deepEqual(plain(h.docs.get(`users/owner/setups/${id}/examples/e1`)), shot);
+    assert.equal((await h.repo.getSetup("owner", id))?.name, "Renamed");
+  });
+});
+
+/*
+ * The repository enforces the setup type's limit itself, and reads older, longer types as
+ * they were stored, without rewriting them.
+ */
+describe("the setup type's limit in storage", () => {
+  it("refuses to store a type over the limit even without validation", async () => {
+    const h = harness();
+    const details = { ...playbook.EMPTY_SETUP_DETAILS, setupType: "x".repeat(playbook.MAX_SETUP_TYPE + 1) };
+    await assert.rejects(() => h.repo.createSetup("owner", draft({ details })), /longer than 20 characters/);
+    const id = await h.repo.createSetup("owner", draft());
+    await assert.rejects(() => h.repo.updateSetup("owner", id, draft({ details }), 1), /longer than 20 characters/);
+  });
+
+  it("stores a type at the limit", async () => {
+    const h = harness();
+    const setupType = "x".repeat(playbook.MAX_SETUP_TYPE);
+    const id = await h.repo.createSetup("owner", draft({ details: { ...playbook.EMPTY_SETUP_DETAILS, setupType } }));
+    assert.equal((await h.repo.getSetup("owner", id))?.details?.setupType, setupType);
+  });
+
+  it("reads an older, longer type as it was, and viewing it writes nothing", async () => {
+    const legacy = "Failed breakdown reclaim at prior low";
+    const h = harness({ "users/owner/setups/old": stored("old", { setupType: legacy }) });
+    const before = plain(h.docs.get("users/owner/setups/old"));
+    const setup = await h.repo.getSetup("owner", "old");
+    await h.repo.listSetups("owner");
+    assert.equal(setup?.details?.setupType, legacy);
+    assert.deepEqual(plain(h.docs.get("users/owner/setups/old")), before);
+  });
+});
+
+/* The description and condition tags are held to their limits by the repository too. */
+describe("the description and tag limits in storage", () => {
+  it("refuses a description over 80 characters on create and on update", async () => {
+    const h = harness();
+    await assert.rejects(() => h.repo.createSetup("owner", draft({ description: "d".repeat(81) })), /longer than 80 characters/);
+    const id = await h.repo.createSetup("owner", draft({ description: "d".repeat(80) }));
+    await assert.rejects(() => h.repo.updateSetup("owner", id, draft({ description: "d".repeat(81) }), 1), /longer than 80/);
+  });
+
+  it("refuses a condition tag over 20 characters", async () => {
+    const h = harness();
+    const details = { ...playbook.EMPTY_SETUP_DETAILS, avoidWhen: ["x".repeat(21)] };
+    await assert.rejects(() => h.repo.createSetup("owner", draft({ details })), /longer than 20 characters/);
+  });
+
+  it("reads an older, longer description and tags as they were, and viewing writes nothing", async () => {
+    const description = "d".repeat(400);
+    const tag = "Failed breakdown reclaim at prior low";
+    const h = harness({ "users/owner/setups/old": stored("old", { description, bestConditions: [tag] }) });
+    const before = plain(h.docs.get("users/owner/setups/old"));
+    const setup = await h.repo.getSetup("owner", "old");
+    assert.equal(setup?.description, description);
+    assert.deepEqual(plain(setup?.details?.bestConditions), [tag]);
+    assert.deepEqual(plain(h.docs.get("users/owner/setups/old")), before);
+  });
+});

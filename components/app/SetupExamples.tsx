@@ -20,13 +20,11 @@ import {
   EXAMPLE_CLASSIFICATION_SHORT_LABELS,
   MAX_EXAMPLES_PER_SETUP,
   MAX_EXAMPLE_CAPTION,
+  checkScreenshotFile,
+  uploadSetupScreenshot,
   type ExampleClassification,
 } from "@/lib/trading/playbook";
-import {
-  MAX_SCREENSHOT_BYTES,
-  SCREENSHOT_TYPES,
-  formatBytes,
-} from "@/lib/trading/screenshots";
+import { SCREENSHOT_TYPES, formatBytes } from "@/lib/trading/screenshots";
 import { putSigned } from "@/lib/upload-put";
 import { cn } from "@/lib/cn";
 
@@ -157,7 +155,7 @@ export function SetupExamples({
         ...current,
         {
           key,
-          name: file.name || "Pasted chart",
+          name: file.name || "Pasted screenshot",
           progress: 0,
           error: null,
           exampleId: null,
@@ -168,51 +166,28 @@ export function SetupExamples({
 
       // Checked again on the server against the file's own contents; this is only so a
       // trader learns immediately rather than after sending fifteen megabytes.
-      if (!(SCREENSHOT_TYPES as readonly string[]).includes(file.type)) {
-        return fail("Charts must be PNG, JPEG or WEBP.");
-      }
-      if (file.size > MAX_SCREENSHOT_BYTES) {
-        return fail(
-          `That image is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_SCREENSHOT_BYTES)}.`,
-        );
+      const check = checkScreenshotFile(file);
+      if (!check.ok) return fail(check.message);
+
+      // Reserve, send, finalize: the same sequence the create form uses. A new upload
+      // starts as textbook and is relabelled on its card afterwards.
+      const result = await uploadSetupScreenshot(
+        setupId,
+        file,
+        { reserve: actions.reserve, put: putSigned, finalize: actions.finalize, abandon: actions.abandon },
+        (fraction) => setProgress(key, { progress: fraction }),
+      );
+      if (!result.ok) {
+        if (result.stage === "confirm") router.refresh();
+        return fail(result.message);
       }
 
-      const reserved = await actions
-        .reserve(setupId, {
-          declaredType: file.type,
-          byteSize: file.size,
-          filename: file.name || null,
-          // Every upload starts here; the label is changed on the card afterwards, where
-          // it is visibly attached to the chart it describes.
-          classification: "textbook",
-          caption: "",
-        })
-        .catch(() => null);
-      if (!reserved) {
-        return fail("The upload could not start. Check your connection and try again.");
-      }
-      if (!reserved.ok) return fail(reserved.message);
-      setProgress(key, { exampleId: reserved.screenshotId });
-
-      try {
-        await putSigned(reserved.uploadUrl, reserved.headers, file, (fraction) =>
-          setProgress(key, { progress: fraction }),
-        );
-      } catch {
-        await actions.abandon(setupId, reserved.screenshotId).catch(() => {});
-        return fail("The upload did not complete. Check your connection and try again.");
-      }
-
-      const finalized = await actions.finalize(setupId, reserved.screenshotId).catch(() => null);
-      if (!finalized) {
-        router.refresh();
-        return fail(
-          "The image uploaded, but confirmation was interrupted. Refresh before uploading it again.",
-        );
-      }
-      if (!finalized.ok) return fail(finalized.message);
-
-      setPending((current) => current.filter((item) => item.key !== key));
+      /*
+       * Stored and confirmed. The row stays until the refreshed gallery carries the new
+       * screenshot (see visiblePending), so it never vanishes and reappears.
+       */
+      setProgress(key, { progress: 1, exampleId: result.screenshotId });
+      router.refresh();
     },
     [actions, router, setupId],
   );
@@ -279,7 +254,7 @@ export function SetupExamples({
       })
       .catch(() => ({
         ok: false as const,
-        message: "That example could not be updated. Check your connection and try again.",
+        message: "That screenshot could not be updated. Check your connection and try again.",
       }));
 
     setSavingId(null);
@@ -448,10 +423,10 @@ export function SetupExamples({
               onClick={() => inputRef.current?.click()}
               className="text-text hover:text-accent mt-1 py-2.5 text-body font-medium transition-colors duration-150"
             >
-              Upload a chart example
+              Add screenshot
             </button>
             <p className="text-muted mt-1 max-w-[38ch] text-small">
-              A screenshot that shows this setup with clear entry, stop and target levels. Drop it here or paste it.
+              Upload or paste a screenshot that shows this setup clearly. You can also drop it here.
             </p>
             <p className="text-faint mt-2 text-[0.75rem]">PNG, JPEG or WEBP</p>
           </div>
@@ -464,12 +439,12 @@ export function SetupExamples({
               className="border-line-strong text-text hover:bg-surface inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-small whitespace-nowrap transition-colors duration-150 disabled:cursor-not-allowed max-sm:h-11"
             >
               <ImagePlus className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-              Add example
+              Add screenshot
             </button>
             <p className="text-faint text-small">
               {full
-                ? `That is all ${MAX_EXAMPLES_PER_SETUP} examples this setup holds.`
-                : "Drop charts here, or paste one straight from your clipboard."}
+                ? `That is all ${MAX_EXAMPLES_PER_SETUP} screenshots this setup holds.`
+                : "Drop screenshots here, or paste one straight from your clipboard."}
             </p>
           </div>
         )}
@@ -572,7 +547,7 @@ function ExampleTile({
       <div className="border-line border-t p-3">
         <div
           role="group"
-          aria-label="What this chart is an example of"
+          aria-label="What this screenshot is an example of"
           className="border-line flex rounded-full border p-0.5"
         >
           {EXAMPLE_CLASSIFICATIONS.map((value) => {
@@ -656,7 +631,7 @@ function ExampleNote({
   return (
     <>
       <label htmlFor={`note-${exampleId}`} className="sr-only">
-        Note about this chart
+        Note about this screenshot
       </label>
       <input
         id={`note-${exampleId}`}
@@ -672,7 +647,7 @@ function ExampleNote({
             event.currentTarget.blur();
           }
         }}
-        placeholder="Add a note about what this chart shows."
+        placeholder="Add a note about what this screenshot shows."
         /*
          * Raised off the card, not cut out of it. The viewer's copy of this field sits on
          * --color-hero-ground because it floats over a near-black backdrop; the same fill
@@ -899,7 +874,7 @@ function ExampleViewer({
       .update(setupId, example.id, { classification, caption })
       .catch(() => ({
         ok: false as const,
-        message: "That example could not be updated. Check your connection and try again.",
+        message: "That screenshot could not be updated. Check your connection and try again.",
       }));
     setBusy(false);
     if (!result.ok) {
@@ -972,13 +947,13 @@ function ExampleViewer({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Setup example"
+      aria-label="Setup screenshot"
       className="bg-hero-ground/95 fixed inset-0 z-50 flex flex-col backdrop-blur-sm"
     >
       <div className="border-line flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-3 sm:px-6">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-small">
-            {example.originalFilename ?? "Chart"}
+            {example.originalFilename ?? "Screenshot"}
           </span>
           <span className="text-faint block text-small">
             {example.width} × {example.height} · {formatBytes(example.byteSize)} · {index + 1} of{" "}
@@ -1006,7 +981,7 @@ function ExampleViewer({
             type="button"
             onClick={() => changeZoom("fit")}
             disabled={!originalUrl || zoom === "fit"}
-            title="Fit the whole chart"
+            title="Fit the whole screenshot"
             className="text-muted hover:text-text min-w-[3.5rem] px-1 text-center text-small tabular-nums transition-colors duration-150 disabled:opacity-100"
           >
             {zoom === "fit" ? "Fit" : `${Math.round(zoom * 100)}%`}
@@ -1047,7 +1022,7 @@ function ExampleViewer({
       {confirming ? (
         <div className="border-line bg-surface border-b px-4 py-4 sm:px-6">
           <p className="text-small">
-            Delete this example permanently? The chart and its preview are removed from
+            Delete this screenshot permanently? It and its preview are removed from
             Vertsai for good — there is no undo. The setup itself is not changed.
           </p>
           {error ? <p className="text-error mt-2 text-small">{error}</p> : null}
@@ -1060,7 +1035,7 @@ function ExampleViewer({
                 setError(null);
                 const result = await actions.remove(setupId, example.id).catch(() => ({
                   ok: false as const,
-                  message: "That example could not be deleted. Check your connection and try again.",
+                  message: "That screenshot could not be deleted. Check your connection and try again.",
                 }));
                 if (result.ok) onDeleted();
                 else {
@@ -1174,7 +1149,7 @@ function ExampleViewer({
         ) : (
           <div className="flex h-full items-center justify-center px-6 text-center">
             <p className="text-muted text-small">
-              That chart could not be opened. Close this and try again — the link Vertsai
+              That screenshot could not be opened. Close this and try again — the link Vertsai
               uses to show it is short-lived by design.
             </p>
           </div>
@@ -1182,7 +1157,7 @@ function ExampleViewer({
 
         {navigating ? (
           <div className="bg-hero-ground/45 pointer-events-none absolute inset-0 flex items-center justify-center">
-            <Loader2 className="text-text size-6 animate-spin" aria-label="Opening chart" />
+            <Loader2 className="text-text size-6 animate-spin" aria-label="Opening screenshot" />
           </div>
         ) : null}
 
@@ -1192,7 +1167,7 @@ function ExampleViewer({
               type="button"
               onClick={() => void move(index - 1)}
               disabled={index === 0 || busy || navigating}
-              aria-label="Previous chart"
+              aria-label="Previous screenshot"
               className="border-line bg-hero-ground/85 text-muted hover:border-line-strong hover:text-text absolute top-1/2 left-3 flex -translate-y-1/2 items-center gap-1 rounded-full border px-3 py-2 text-small shadow-lg backdrop-blur-sm transition-colors duration-150 disabled:opacity-25 sm:left-5"
             >
               <ChevronLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
@@ -1202,7 +1177,7 @@ function ExampleViewer({
               type="button"
               onClick={() => void move(index + 1)}
               disabled={index === total - 1 || busy || navigating}
-              aria-label="Next chart"
+              aria-label="Next screenshot"
               className="border-line bg-hero-ground/85 text-muted hover:border-line-strong hover:text-text absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-1 rounded-full border px-3 py-2 text-small shadow-lg backdrop-blur-sm transition-colors duration-150 disabled:opacity-25 sm:right-5"
             >
               <span className="hidden sm:inline">Next</span>
@@ -1217,7 +1192,7 @@ function ExampleViewer({
         <div className="mx-auto flex max-w-6xl flex-col gap-3 lg:flex-row lg:items-center">
           <div
             role="group"
-            aria-label="What this chart is an example of"
+            aria-label="What this screenshot is an example of"
             className="border-line flex shrink-0 rounded-full border p-0.5"
           >
             {EXAMPLE_CLASSIFICATIONS.map((value) => (
@@ -1248,7 +1223,14 @@ function ExampleViewer({
             maxLength={MAX_EXAMPLE_CAPTION}
             disabled={busy || navigating}
             onChange={(event) => setCaption(event.target.value)}
-            placeholder="Add a note about what this chart shows."
+            // The gallery sits inside the Edit setup form: Enter saves this note, never the setup.
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                if (dirty) void save();
+              }
+            }}
+            placeholder="Add a note about what this screenshot shows."
             className="bg-hero-ground/55 border-line text-text placeholder:text-faint hover:border-line-strong focus:border-line-strong h-10 min-w-0 flex-1 rounded-xl border px-3.5 text-small transition-colors duration-150 disabled:opacity-50"
           />
 

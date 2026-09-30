@@ -67,18 +67,25 @@ export function SetupActionsMenu({
   setupName,
   archived,
   statusAction,
+  overlay = false,
 }: {
   setupId: string;
   setupName: string;
   archived: boolean;
   statusAction: (formData: FormData) => Promise<void>;
+  /** Set over a card's screenshot, beside the star: the same frosted square, the same size. */
+  overlay?: boolean;
 }) {
   return (
     <div onKeyDown={onMenuKeys}>
       <Dropdown
         label={`More actions for ${setupName}`}
         trigger={<MoreHorizontal className="size-4" strokeWidth={1.75} aria-hidden="true" />}
-        triggerClassName="border-line-strong text-muted hover:text-text hover:bg-surface-raised flex size-9 items-center justify-center rounded-lg border transition-colors duration-150 active:translate-y-px max-sm:size-11"
+        triggerClassName={
+          overlay
+            ? "bg-surface/80 border-line text-muted hover:text-text flex size-[2.375rem] items-center justify-center rounded-lg border backdrop-blur-sm transition-colors duration-150 active:translate-y-px max-sm:size-[2.875rem]"
+            : "border-line-strong text-muted hover:text-text hover:bg-surface-raised flex size-9 items-center justify-center rounded-lg border transition-colors duration-150 active:translate-y-px max-sm:size-11"
+        }
         panelClassName={PANEL}
       >
         <div role="menu" aria-label={`Actions for ${setupName}`}>

@@ -64,7 +64,6 @@ export default async function EditSetupPage({ params }: { params: Promise<{ setu
         mode="edit"
         action={updateSetupAction.bind(null, setup.id)}
         setup={setup}
-        knownTypes={setups.map((s) => detailsOf(s).setupType ?? "")}
         knownStyles={setups.map((s) => detailsOf(s).tradingStyle ?? "")}
         cancelHref={`/app/playbook/${setup.id}`}
         exampleTrades={<ExampleTrades trades={recent} thumbnails={thumbnails} total={total} />}

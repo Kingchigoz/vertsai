@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useActionState, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -22,7 +22,7 @@ import {
 
 import { Button } from "@/components/ui/Button";
 import { Dropdown } from "@/components/ui/Dropdown";
-import { SECTION_WIDTH } from "@/components/app/PlaybookParts";
+import { ExampleTrades, SECTION_WIDTH } from "@/components/app/PlaybookParts";
 import { MARKETS, MARKET_SPECS } from "@/lib/trading/markets";
 import { MAX_SCREENSHOT_BYTES, SCREENSHOT_TYPES, formatBytes } from "@/lib/trading/screenshots";
 import { putSigned } from "@/lib/upload-put";
@@ -34,18 +34,24 @@ import {
   MAX_SETUP_LABEL,
   MAX_SETUP_NAME,
   MAX_SETUP_NOTES,
+  MAX_SETUP_TAG,
   MAX_SETUP_TAGS,
+  MAX_SETUP_TYPE,
   RULE_SECTIONS,
   RULE_SECTION_SPECS,
   SETUP_DIRECTIONS,
   SETUP_DIRECTION_LABELS,
   SETUP_TIMEFRAMES,
   TRADING_STYLE_SUGGESTIONS,
+  checkScreenshotFile,
+  createFormIntent,
   detailsOf,
   distinctLabels,
+  finishNewSetup,
   type RuleSection,
   type Setup,
   type SetupFormState,
+  type ScreenshotUploadSteps,
   type SetupTimeframe,
 } from "@/lib/trading/playbook";
 import { cn } from "@/lib/cn";
@@ -97,23 +103,24 @@ function initialRules(setup?: Setup): DraftRule[] {
   return Array.from({ length: setup ? 1 : 3 }, () => ({ key: nextKey(), id: "", text: "", section: "entry" as RuleSection }));
 }
 
-export interface DeferredChartActions {
-  reserve: (
-    setupId: string,
-    input: { declaredType: string; byteSize: number; filename: string | null; classification: string; caption: string },
-  ) => Promise<
-    | { ok: true; screenshotId: string; uploadUrl: string; headers: Record<string, string> }
-    | { ok: false; message: string }
-  >;
-  finalize: (setupId: string, exampleId: string) => Promise<{ ok: true } | { ok: false; message: string }>;
-  abandon: (setupId: string, exampleId: string) => Promise<void>;
-}
+/** The screenshot steps a new setup needs once it exists; the bytes go by putSigned. */
+export type DeferredScreenshotActions = Omit<ScreenshotUploadSteps<File>, "put">;
+
+/**
+ * Where a new setup is after Create is pressed. Each phase is a real one: "saving" is the
+ * server action writing the setup, "uploading" is its screenshot being sent and confirmed,
+ * "opening" is navigation to the stored setup. Nothing opens before the upload is stored.
+ */
+type CreatePhase =
+  | { status: "idle" }
+  | { status: "uploading"; progress: number }
+  | { status: "failed"; message: string }
+  | { status: "opening" };
 
 export function SetupForm({
   mode,
   action,
   setup,
-  knownTypes,
   knownStyles,
   cancelHref,
   chartSlot,
@@ -123,16 +130,15 @@ export function SetupForm({
   mode: "create" | "edit";
   action: (state: SetupFormState, formData: FormData) => Promise<SetupFormState>;
   setup?: Setup;
-  /** The trader's own setup types, for the "select or create" field. */
-  knownTypes: readonly string[];
+  /** The trader's own trading styles, offered back beside the usual ones. */
   knownStyles: readonly string[];
   cancelHref: string;
-  /** Editing: the setup's chart gallery, which uploads straight to the setup. */
+  /** Editing: the setup's screenshot gallery, which uploads straight to the setup. */
   chartSlot?: React.ReactNode;
   /** Editing: the trades filed under the setup. */
   exampleTrades?: React.ReactNode;
-  /** Creating: how a chart chosen here is uploaded once the setup exists. */
-  chartActions?: DeferredChartActions;
+  /** Creating: how a screenshot chosen here is uploaded once the setup exists. */
+  chartActions?: DeferredScreenshotActions;
 }) {
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, EMPTY_SETUP_FORM_STATE);
@@ -143,57 +149,119 @@ export function SetupForm({
   const [best, setBest] = useState<string[]>(details?.bestConditions ?? []);
   const [avoid, setAvoid] = useState<string[]>(details?.avoidWhen ?? []);
   const [name, setName] = useState(setup?.name ?? "");
-  const [description, setDescription] = useState(setup?.description ?? "");
+  // A one-line field would drop line breaks from an older description; they read as spaces instead.
+  const [description, setDescription] = useState((setup?.description ?? "").replace(/\s*\n\s*/g, " "));
   const [notes, setNotes] = useState(details?.notes ?? "");
+  const [setupTypeLength, setSetupTypeLength] = useState((details?.setupType ?? "").length);
 
-  /* ── a chart chosen before the setup exists ── */
+  /* ── a screenshot chosen before the setup exists ── */
   const [chart, setChart] = useState<File | null>(null);
   const [chartError, setChartError] = useState<string | null>(null);
-  const [uploading, setUploading] = useState<number | null>(null);
   const chartPreview = useMemo(() => (chart ? URL.createObjectURL(chart) : null), [chart]);
   useEffect(() => () => void (chartPreview && URL.revokeObjectURL(chartPreview)), [chartPreview]);
+  const chooseChart = (file: File | null, error: string | null) => {
+    setChart(file);
+    setChartError(error);
+  };
 
-  const uploadedFor = useRef<string | null>(null);
+  /*
+   * ─── After the setup is saved ───────────────────────────────────────────────────
+   *
+   * With a screenshot waiting, the create action saves the setup and returns its id
+   * instead of redirecting, because Storage paths need that id. The screenshot is then
+   * uploaded and confirmed, and only after that is the setup opened. If the upload fails
+   * the setup stays saved, the form says so and offers the retry, and from then on
+   * submitting retries the screenshot against this setup rather than creating another.
+   */
+  const savedId = state.createdId ?? null;
+  const [phase, setPhase] = useState<CreatePhase>({ status: "idle" });
+
+  const finish = useCallback(
+    (setupId: string, file: File | null) => {
+      if (!chartActions) return;
+      void finishNewSetup(setupId, file, { ...chartActions, put: putSigned }, {
+        uploading: () => setPhase({ status: "uploading", progress: 0 }),
+        progress: (fraction) => setPhase({ status: "uploading", progress: fraction }),
+        open: (id) => {
+          setPhase({ status: "opening" });
+          router.push(`/app/playbook/${id}?created=1`);
+        },
+      }).then((result) => {
+        if (!result.ok) setPhase({ status: "failed", message: result.message });
+      });
+    },
+    [chartActions, router],
+  );
+
+  const finishedFor = useRef<string | null>(null);
   useEffect(() => {
-    const setupId = state.createdId;
-    if (!setupId || uploadedFor.current === setupId) return;
-    uploadedFor.current = setupId;
+    if (!savedId || finishedFor.current === savedId) return;
+    finishedFor.current = savedId;
+    finish(savedId, chart);
+  }, [savedId, finish, chart]);
 
-    const open = (failed: boolean) =>
-      router.push(`/app/playbook/${setupId}?created=1${failed ? "&chart=failed" : ""}`);
-    if (!chart || !chartActions) return open(false);
+  /* Paste a screenshot straight onto a new setup, as the edit gallery allows. */
+  useEffect(() => {
+    if (mode !== "create") return;
+    const onPaste = (event: ClipboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target?.closest("input, textarea, [contenteditable='true']")) return;
+      const file = Array.from(event.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+      if (!file) return;
+      event.preventDefault();
+      const check = checkScreenshotFile(file);
+      setChart(check.ok ? file : null);
+      setChartError(check.ok ? null : check.message);
+    };
+    window.addEventListener("paste", onPaste);
+    return () => window.removeEventListener("paste", onPaste);
+  }, [mode]);
 
-    void (async () => {
-      setUploading(0);
-      const reserved = await chartActions
-        .reserve(setupId, { declaredType: chart.type, byteSize: chart.size, filename: chart.name || null, classification: "textbook", caption: "" })
-        .catch(() => null);
-      if (!reserved?.ok) return open(true);
-      try {
-        await putSigned(reserved.uploadUrl, reserved.headers, chart, (fraction) => setUploading(fraction));
-      } catch {
-        await chartActions.abandon(setupId, reserved.screenshotId).catch(() => {});
-        return open(true);
-      }
-      const finalized = await chartActions.finalize(setupId, reserved.screenshotId).catch(() => null);
-      open(!finalized?.ok);
-    })();
-  }, [state.createdId, chart, chartActions, router]);
+  const retry = () => {
+    if (savedId) finish(savedId, chart);
+  };
 
-  const busy = pending || uploading !== null;
-  const submitLabel = uploading !== null
-    ? `Uploading chart ${Math.round(uploading * 100)}%`
-    : pending
-      ? "Saving…"
-      : mode === "create"
-        ? "Create setup"
-        : "Save changes";
+  /*
+   * The saved id arrives one render before the effect starts the upload. That render is
+   * already the upload phase, so it must not read as a retry, even for a frame.
+   */
+  const uploading = phase.status === "uploading" || (savedId !== null && phase.status === "idle");
+  const busy = pending || uploading || phase.status === "opening";
+  const submitLabel = pending
+    ? mode === "create"
+      ? "Saving setup…"
+      : "Saving…"
+    : uploading
+      ? "Uploading screenshot…"
+      : phase.status === "opening"
+        ? "Opening setup…"
+        : savedId
+          ? chart
+            ? "Retry screenshot upload"
+            : "Open setup"
+          : mode === "create"
+            ? "Create setup"
+            : "Save changes";
 
-  const types = distinctLabels(knownTypes);
   const styles = distinctLabels([...TRADING_STYLE_SUGGESTIONS, ...knownStyles]);
 
   return (
-    <form action={formAction} className={SECTION_WIDTH}>
+    <form
+      onSubmit={(event) => {
+        /*
+         * Submitted by hand rather than through the form's action prop. React resets a form's
+         * uncontrolled fields after an action succeeds; here that would blank the market and
+         * direction while the new setup's screenshot uploads, as if the saved setup were lost.
+         */
+        event.preventDefault();
+        if (busy) return;
+        // Once the setup exists, submitting retries its screenshot; it never saves a second setup.
+        if (createFormIntent(savedId) === "retry-screenshot") return retry();
+        const data = new FormData(event.currentTarget);
+        startTransition(() => formAction(data));
+      }}
+      className={SECTION_WIDTH}
+    >
       {setup ? <input type="hidden" name="revision" value={setup.revision} /> : null}
       {chart ? <input type="hidden" name="chartPending" value="1" /> : null}
 
@@ -212,7 +280,7 @@ export function SetupForm({
           </h1>
           <p className="text-muted mt-2.5 text-body">
             {mode === "create"
-              ? "Create a new trading setup. Add the details, chart, rules and notes."
+              ? "Create a new trading setup. Add the details, screenshot, rules and notes."
               : "Change what this setup says. Trades filed under earlier versions keep the version they were filed under."}
           </p>
         </div>
@@ -228,6 +296,31 @@ export function SetupForm({
           </Button>
         </div>
       </header>
+
+      {savedId && phase.status === "failed" ? (
+        <div role="alert" className="border-error/40 bg-error/[0.06] mb-5 rounded-xl border px-4 py-3 text-small">
+          <p className="text-text">
+            The setup was saved, but its screenshot was not. {phase.message}
+          </p>
+          <p className="text-muted mt-1">
+            Retrying uploads the screenshot to this same setup. Other changes on this page are not saved again; make
+            them from Edit setup.
+          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
+            <button
+              type="button"
+              onClick={retry}
+              disabled={!chart}
+              className="text-text font-medium underline underline-offset-4 disabled:no-underline disabled:opacity-50"
+            >
+              Retry screenshot upload
+            </button>
+            <Link href={`/app/playbook/${savedId}?created=1`} className="text-muted hover:text-text underline underline-offset-4">
+              Open the setup without a screenshot
+            </Link>
+          </div>
+        </div>
+      ) : null}
 
       {state.message ? (
         <p
@@ -271,18 +364,60 @@ export function SetupForm({
               <FieldBlock
                 id="setupType"
                 label="Setup type"
-                error={state.errors.setupType}
-                hint={types.length > 0 ? "Pick one of yours or type a new one." : "Type your own, e.g. Breakout."}
+                error={
+                  state.errors.setupType ??
+                  (setupTypeLength > MAX_SETUP_TYPE
+                    ? `Shorten this to ${MAX_SETUP_TYPE} characters to save. A short category, e.g. Breakout.`
+                    : undefined)
+                }
+                hint="A short category, e.g. Breakout or Pullback."
+                count={`${setupTypeLength}/${MAX_SETUP_TYPE}`}
               >
-                <ComboInput
+                {/*
+                  * Plain text: the trader's own word for it. The server still files a type under
+                  * the spelling the trader already uses, so "breakout" joins "Breakout".
+                  */}
+                <input
                   id="setupType"
                   name="setupType"
                   defaultValue={details?.setupType ?? ""}
-                  options={types}
-                  placeholder="Select or create a setup type"
+                  maxLength={MAX_SETUP_TYPE}
+                  onChange={(event) => setSetupTypeLength(event.target.value.trim().length)}
+                  autoComplete="off"
+                  placeholder="e.g. Breakout"
+                  className={INPUT}
                 />
               </FieldBlock>
             </div>
+
+            {/*
+              * One line, directly under the name, in the order the saved card reads: name, then
+              * the setup in a sentence. The thinking behind it goes in Personal notes.
+              */}
+            <FieldBlock
+              id="description"
+              label="Description"
+              className="mt-4"
+              error={
+                state.errors.description ??
+                (description.trim().length > MAX_SETUP_DESCRIPTION
+                  ? `Shorten this to ${MAX_SETUP_DESCRIPTION} characters to save. Move the detail to Personal notes.`
+                  : undefined)
+              }
+              hint="Briefly describe the setup. Add detailed observations to Personal notes."
+              count={`${description.length}/${MAX_SETUP_DESCRIPTION}`}
+            >
+              <input
+                id="description"
+                name="description"
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
+                maxLength={MAX_SETUP_DESCRIPTION}
+                autoComplete="off"
+                placeholder="e.g. Opening range break with volume, entered on the retest."
+                className={INPUT}
+              />
+            </FieldBlock>
 
             {/* Four across only when each field has room for its own label and value (about 12rem). */}
             <div className="mt-4 grid gap-x-5 gap-y-4 @min-[34rem]:grid-cols-2 @min-[54rem]:grid-cols-4">
@@ -347,56 +482,32 @@ export function SetupForm({
               </FieldBlock>
             </div>
 
-            <FieldBlock
-              id="description"
-              label="Description"
-              className="mt-4"
-              error={state.errors.description}
-              count={`${description.length}/${MAX_SETUP_DESCRIPTION}`}
-            >
-              <textarea
-                id="description"
-                name="description"
-                rows={3}
-                value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                maxLength={MAX_SETUP_DESCRIPTION}
-                placeholder="Describe this setup, when it forms, and what you look for."
-                className={cn(INPUT, "h-auto min-h-[5.5rem] resize-y py-3")}
-              />
-            </FieldBlock>
           </Card>
 
           <Card
-            id="chart"
+            id="screenshot"
             icon={ImagePlus}
-            title="Setup chart"
+            title="Setup screenshot"
             optional
-            action={
-              mode === "create" ? (
-                <ChartPicker
-                  chart={chart}
-                  onChart={(file, error) => {
-                    setChart(file);
-                    setChartError(error);
-                  }}
-                />
-              ) : null
-            }
+            action={mode === "create" && !busy ? <ChartPicker chart={chart} onChart={chooseChart} /> : null}
           >
             {mode === "edit" ? (
               chartSlot
             ) : chartPreview ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={chartPreview} alt="The chart you chose for this setup" className="border-line bg-hero-ground max-h-80 w-full rounded-lg border object-contain" />
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={chartPreview} alt="The screenshot you chose for this setup" className="border-line bg-hero-ground max-h-80 w-full rounded-lg border object-contain" />
+                {phase.status === "uploading" ? (
+                  <div className="mt-3" role="status">
+                    <p className="text-muted text-small">Uploading screenshot… {Math.round(phase.progress * 100)}%</p>
+                    <span aria-hidden="true" className="bg-surface-raised mt-2 block h-1 rounded-full">
+                      <span className="bg-accent block h-full rounded-full transition-[width] duration-200" style={{ width: `${Math.round(phase.progress * 100)}%` }} />
+                    </span>
+                  </div>
+                ) : null}
+              </>
             ) : (
-              <ChartDrop
-                error={chartError}
-                onChart={(file, error) => {
-                  setChart(file);
-                  setChartError(error);
-                }}
-              />
+              <ChartDrop error={chartError} onChart={chooseChart} />
             )}
           </Card>
 
@@ -418,7 +529,7 @@ export function SetupForm({
 
         {/* ════════════════════════════════════════════════════════ right ═══ */}
         <div className="grid min-w-0 gap-5">
-          <Card icon={ListChecks} title="Rules & checklist">
+          <Card id="rules" icon={ListChecks} title="Rules & checklist">
             {state.errors.rules ? (
               <p role="alert" className="text-error mb-3 text-small">
                 {state.errors.rules}
@@ -428,14 +539,7 @@ export function SetupForm({
           </Card>
 
           <Card icon={LineChart} title="Example trades" optional>
-            {exampleTrades ?? (
-              <div className="border-line rounded-lg border border-dashed px-5 py-8 text-center">
-                <p className="text-body">No example trades yet</p>
-                <p className="text-muted mx-auto mt-1.5 max-w-[26ch] text-small">
-                  Trades you file under this setup appear here.
-                </p>
-              </div>
-            )}
+            {exampleTrades ?? <ExampleTrades trades={[]} thumbnails={new Map()} />}
           </Card>
         </div>
       </div>
@@ -559,7 +663,7 @@ function ComboInput({
         maxLength={MAX_SETUP_LABEL}
         autoComplete="off"
         placeholder={placeholder}
-        className={cn(INPUT, "pr-9")}
+        className={cn(INPUT, "pr-9 [&::-webkit-calendar-picker-indicator]:opacity-0")}
       />
       <datalist id={listId}>
         {options.map((option) => (
@@ -640,7 +744,7 @@ function TagInput({
   const full = tags.length >= MAX_SETUP_TAGS;
 
   const commit = () => {
-    const tag = draft.trim().replace(/\s+/g, " ").slice(0, MAX_SETUP_LABEL);
+    const tag = draft.trim().replace(/\s+/g, " ").slice(0, MAX_SETUP_TAG);
     if (tag && !full && !tags.some((t) => t.toLowerCase() === tag.toLowerCase())) onChange([...tags, tag]);
     setDraft("");
   };
@@ -689,7 +793,7 @@ function TagInput({
         }}
         onBlur={commit}
         disabled={full}
-        maxLength={MAX_SETUP_LABEL}
+        maxLength={MAX_SETUP_TAG}
         placeholder={full ? `${MAX_SETUP_TAGS} tags` : tags.length === 0 ? "Type a condition and press Enter" : ""}
         className="text-text placeholder:text-faint min-w-[8rem] flex-1 bg-transparent py-1 text-body outline-none focus-visible:outline-none"
       />
@@ -881,13 +985,8 @@ function RowButton({
 
 function checkChart(file: File | undefined): { file: File | null; error: string | null } {
   if (!file) return { file: null, error: null };
-  if (!(SCREENSHOT_TYPES as readonly string[]).includes(file.type)) {
-    return { file: null, error: "Charts must be PNG, JPEG or WEBP." };
-  }
-  if (file.size > MAX_SCREENSHOT_BYTES) {
-    return { file: null, error: `That image is ${formatBytes(file.size)}. The limit is ${formatBytes(MAX_SCREENSHOT_BYTES)}.` };
-  }
-  return { file, error: null };
+  const check = checkScreenshotFile(file);
+  return check.ok ? { file, error: null } : { file: null, error: check.message };
 }
 
 function ChartPicker({ chart, onChart }: { chart: File | null; onChart: (file: File | null, error: string | null) => void }) {
@@ -912,7 +1011,8 @@ function ChartPicker({ chart, onChart }: { chart: File | null; onChart: (file: F
         className="border-line-strong text-text hover:bg-surface-raised inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-small transition-colors duration-150"
       >
         <Upload className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-        {chart ? "Replace" : <>Upload<span className="max-sm:hidden"> image</span></>}
+        {/* One text run, so the flex gap never lands between the two words. */}
+        <span>{chart ? "Replace" : <>Upload<span className="max-sm:hidden"> image</span></>}</span>
       </button>
       {chart ? (
         <button
@@ -945,7 +1045,7 @@ function ChartDrop({ error, onChart }: { error: string | null; onChart: (file: F
         onChart(file, problem);
       }}
       className={cn(
-        "flex flex-col items-center rounded-lg border border-dashed px-5 py-8 text-center transition-colors duration-150",
+        "flex flex-col items-center rounded-lg border border-dashed px-5 py-5 text-center transition-colors duration-150",
         dragging ? "border-accent bg-accent/[0.06]" : "border-line-strong",
       )}
     >
@@ -963,10 +1063,10 @@ function ChartDrop({ error, onChart }: { error: string | null; onChart: (file: F
       />
       <ImagePlus className="text-muted size-7" strokeWidth={1.5} aria-hidden="true" />
       <button type="button" onClick={() => input.current?.click()} className="text-text hover:text-accent mt-1 py-2.5 text-body font-medium transition-colors duration-150">
-        Upload a chart example
+        Add screenshot
       </button>
       <p className="text-muted mt-1 max-w-[38ch] text-small">
-        A screenshot that shows this setup with clear entry, stop and target levels.
+        Upload or paste a screenshot that shows this setup clearly. You can also drop it here.
       </p>
       <p className="text-faint mt-2 text-[0.75rem]">PNG, JPEG or WEBP, up to {formatBytes(MAX_SCREENSHOT_BYTES)}</p>
       {error ? (

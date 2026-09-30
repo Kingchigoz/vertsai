@@ -52,7 +52,7 @@ export function DeleteSetupForm({
 
       <p className="text-[1.0625rem]">Delete this setup permanently?</p>
       <p className="text-muted mt-2.5 text-small">
-        Its rules and every chart attached to it are removed for good. This cannot be
+        Its rules and every screenshot attached to it are removed for good. This cannot be
         undone. Archiving keeps all of it and is reversible.
       </p>
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowRight, ArrowUpDown, BookOpen, LayoutGrid, List, Plus, SearchX } from "lucide-react";
+import { ArrowUpDown, BookOpen, LayoutGrid, List, Plus, SearchX } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -19,6 +19,7 @@ import {
   SetupTags,
   SetupThumb,
   figuresFor,
+  tagsFor,
   toneText,
   type SetupFigures,
 } from "@/components/app/PlaybookParts";
@@ -59,13 +60,6 @@ const SORTS = [
 ] as const;
 type Sort = (typeof SORTS)[number]["id"];
 
-const STATUSES = [
-  { id: "all", label: "All setups" },
-  { id: "active", label: "Active" },
-  { id: "inactive", label: "Inactive" },
-] as const;
-type Status = (typeof STATUSES)[number]["id"];
-
 function one(value: string | string[] | undefined): string {
   return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
 }
@@ -84,18 +78,16 @@ export default async function PlaybookPage({
 
   /* ── what the trader asked to see ── */
   const view = one(params.view) === "list" ? "list" : "grid";
-  const status: Status = (["active", "inactive"] as const).find((s) => s === one(params.status)) ?? "all";
   const sort: Sort = SORTS.find((s) => s.id === one(params.sort))?.id ?? "recent";
   const market = isMarket(one(params.market)) ? one(params.market) : "";
   const types = distinctLabels(setups.map((setup) => detailsOf(setup).setupType));
   const type = types.find((t) => t.toLowerCase() === one(params.type).toLowerCase()) ?? "";
   const timeframe = isSetupTimeframe(one(params.timeframe)) ? one(params.timeframe) : "";
 
-  const href = (next: Partial<Record<"view" | "status" | "sort" | "market" | "type" | "timeframe", string>>) => {
-    const merged = { view, status, sort, market, type, timeframe, ...next };
+  const href = (next: Partial<Record<"view" | "sort" | "market" | "type" | "timeframe", string>>) => {
+    const merged = { view, sort, market, type, timeframe, ...next };
     const query = new URLSearchParams();
     if (merged.view !== "grid") query.set("view", merged.view);
-    if (merged.status !== "all") query.set("status", merged.status);
     if (merged.sort !== "recent") query.set("sort", merged.sort);
     if (merged.market) query.set("market", merged.market);
     if (merged.type) query.set("type", merged.type);
@@ -104,15 +96,13 @@ export default async function PlaybookPage({
     return search ? `/app/playbook?${search}` : "/app/playbook";
   };
 
-  const counts = {
-    all: setups.length,
-    active: setups.filter((s) => s.status === "active").length,
-    inactive: setups.filter((s) => s.status === "archived").length,
-  };
-
+  /*
+   * Every setup, active or not: an inactive one still shows, marked Inactive on its card.
+   * Marking a setup inactive, and the status it stores, are unchanged; only the Active and
+   * Inactive filter tabs are gone from this page.
+   */
   const shown = setups.filter(
     (setup) =>
-      (status === "all" || (status === "active" ? setup.status === "active" : setup.status === "archived")) &&
       (!market || setup.market === market) &&
       (!type || detailsOf(setup).setupType?.toLowerCase() === type.toLowerCase()) &&
       (!timeframe || detailsOf(setup).timeframes.some((t) => t === timeframe)),
@@ -145,9 +135,12 @@ export default async function PlaybookPage({
 
   const marketsUsed = [...new Set(setups.map((setup) => setup.market))];
   const timeframesUsed = SETUP_TIMEFRAMES.filter((t) => setups.some((s) => detailsOf(s).timeframes.includes(t)));
-  const filtered = Boolean(market || type || timeframe || status !== "all");
-  /* A tall empty band on every card reads as missing images; it is only tall when a chart is shown. */
-  const coverHeight = ordered.some((setup) => coverFor(setup) !== null) ? "h-36" : "h-24";
+  const filtered = Boolean(market || type || timeframe);
+  /*
+   * A card with a screenshot keeps its proportions as the card widens. When no setup on the
+   * page has one, the blank band stays short, so a row of blanks never reads as missing images.
+   */
+  const coverHeight = ordered.some((setup) => coverFor(setup) !== null) ? "aspect-[2/1]" : "h-24";
 
   return (
     <AppPage className="pb-8">
@@ -171,41 +164,21 @@ export default async function PlaybookPage({
 
       {params.deleted === "1" ? (
         <p role="status" className="border-line bg-surface text-muted mb-6 rounded-xl border px-4 py-3 text-small">
-          The setup was deleted, along with its charts. Nothing else was changed.
+          The setup was deleted, along with its screenshots. Nothing else was changed.
         </p>
       ) : null}
 
       {/* ─────────────────────────────────────────────────────────────── toolbar ── */}
       {/*
-        * Three rows at most on a phone: the status tabs, then the filters two across, then
-        * sort beside the view switch. One row from a wide laptop up, as the reference has it.
+        * What to show on the left, under the title where the eye starts: market, setup type,
+        * timeframe. How to show it on the right: sort and the card or list switch. No count;
+        * the library itself shows what is there. On a phone the filters go two across and
+        * sort sits beside the view switch.
         */}
-      <div className="mb-5 flex flex-col gap-2.5 xl:flex-row xl:items-center xl:gap-3">
-        <nav aria-label="Setup status" className="grid shrink-0 grid-cols-3 gap-2 sm:flex">
-          {STATUSES.map((item) => {
-            const active = item.id === status;
-            return (
-              <Link
-                key={item.id}
-                href={href({ status: item.id })}
-                scroll={false}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "flex h-10 items-center justify-center rounded-lg border px-3.5 text-small whitespace-nowrap transition-colors duration-150 max-sm:h-11 max-sm:px-2",
-                  active
-                    ? "border-accent/55 bg-accent/[0.08] text-text"
-                    : "border-line text-muted hover:border-line-strong hover:text-text",
-                )}
-              >
-                {item.label} <span className="text-faint ml-1.5 tabular-nums">{counts[item.id]}</span>
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="grid min-w-0 flex-1 grid-cols-2 items-center gap-2 sm:flex sm:flex-wrap xl:justify-end">
+      <div className="mb-5 flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between xl:gap-3">
+        <div role="group" aria-label="Filter setups" className="grid min-w-0 grid-cols-2 gap-2 sm:flex">
           {marketsUsed.length > 1 ? (
-            <div className="min-w-0 sm:w-[11rem]">
+            <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
               <FilterMenu
                 label="Market"
                 current={market ? MARKET_SPECS[market as keyof typeof MARKET_SPECS].label : "All markets"}
@@ -217,7 +190,7 @@ export default async function PlaybookPage({
             </div>
           ) : null}
           {types.length > 0 ? (
-            <div className="min-w-0 sm:w-[11rem]">
+            <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
               <FilterMenu
                 label="Setup type"
                 current={type || "All setup types"}
@@ -229,7 +202,7 @@ export default async function PlaybookPage({
             </div>
           ) : null}
           {timeframesUsed.length > 0 ? (
-            <div className="min-w-0 sm:w-[11rem]">
+            <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
               <FilterMenu
                 label="Timeframe"
                 current={timeframe || "All timeframes"}
@@ -240,7 +213,10 @@ export default async function PlaybookPage({
               />
             </div>
           ) : null}
-          <div className="min-w-0 sm:w-[12.5rem]">
+        </div>
+
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="min-w-0 flex-1 xl:w-[12.5rem] xl:flex-none 2xl:w-[13.5rem]">
             <FilterMenu
               label="Sort"
               icon={<ArrowUpDown className="text-faint size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
@@ -250,7 +226,7 @@ export default async function PlaybookPage({
             />
           </div>
 
-          <div role="group" aria-label="View" className="border-line flex h-10 shrink-0 justify-self-end rounded-lg border p-0.5 max-sm:h-12 sm:max-xl:ml-auto">
+          <div role="group" aria-label="View" className="border-line flex h-10 shrink-0 rounded-lg border p-0.5 max-sm:h-11">
             {(
               [
                 { id: "grid", label: "Card view", Icon: LayoutGrid },
@@ -282,11 +258,7 @@ export default async function PlaybookPage({
           <EmptyState
             icon={filtered ? SearchX : BookOpen}
             title={filtered ? "No setups match these filters." : "No setups here yet."}
-            description={
-              status === "inactive" && !market && !type && !timeframe
-                ? "Setups you mark inactive are kept here, with everything they hold."
-                : "Clear a filter to see the rest of your playbook."
-            }
+            description="Clear a filter to see the rest of your playbook."
             action={
               filtered ? (
                 <ButtonLink href="/app/playbook" variant="secondary" size="md">
@@ -297,7 +269,12 @@ export default async function PlaybookPage({
           />
         </div>
       ) : view === "grid" ? (
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,20rem),1fr))] gap-4">
+        /*
+         * One card a row on a phone; four on everything wider, and never more. A wider window
+         * gives each card room rather than a fifth column. The card itself adapts to the
+         * width it is given (see SetupCard), so four stay readable on a tablet too.
+         */
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-3 xl:gap-4 2xl:gap-5">
           {ordered.map((setup) => (
             <li key={setup.id} className="min-w-0">
               <SetupCard setup={setup} coverUrl={coverFor(setup)} coverHeight={coverHeight} read={performance.get(setup.id)} />
@@ -347,51 +324,70 @@ function SetupCard({
 
   return (
     /*
-     * Only the chart is clipped to the card's corners. Clipping the whole card cut its own
-     * ⋯ menu off at the card's edge, which is why the card itself is not overflow-hidden.
+     * The whole card opens the setup, through its title link stretched over the card. The
+     * star and the ⋯ menu sit above that link, together in the corner of the screenshot,
+     * so pressing either never opens the setup. They sit outside the screenshot's clipping
+     * box, because clipping the menu with it once cut the menu off at the card's edge.
      */
-    <article className={cn(SURFACE, "group relative flex h-full flex-col transition-colors duration-150 hover:border-line-strong focus-within:z-20")}>
-      <div className="relative overflow-hidden rounded-t-[calc(0.75rem-1px)]">
-        <SetupThumb url={coverUrl} name={setup.name} className={cn("border-line w-full border-b", coverHeight)} />
+    <article className={cn(SURFACE, "group @container relative flex h-full flex-col transition-colors duration-150 hover:border-line-strong focus-within:z-20")}>
+      <div className="overflow-hidden rounded-t-[calc(0.75rem-1px)]">
+        <SetupThumb
+          url={coverUrl}
+          name={setup.name}
+          className={cn(
+            "border-line w-full border-b",
+            coverHeight,
+            // A blank band only matches its neighbours' screenshots; alone in a phone's column it is a short strip.
+            !coverUrl && "max-md:aspect-auto max-md:h-24",
+          )}
+        />
+      </div>
+      <div className="absolute top-2 right-2 z-[2] flex items-center gap-1 @min-[15rem]:top-2.5 @min-[15rem]:right-2.5 @min-[15rem]:gap-1.5">
         <FavoriteButton
           setupId={setup.id}
           favorite={setup.favorite === true}
           name={setup.name}
           action={setSetupFavoriteAction}
-          className="bg-surface/80 border-line absolute top-2.5 right-2.5 z-[1] rounded-lg border backdrop-blur-sm"
+          className="bg-surface/80 border-line rounded-lg border backdrop-blur-sm"
         />
+        <SetupActionsMenu setupId={setup.id} setupName={setup.name} archived={inactive} statusAction={setSetupStatusAction} overlay />
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4">
-        <div className="flex h-6 min-w-0 items-center gap-2">
-          <h2 className="min-w-0 truncate text-[1.0625rem] leading-tight font-semibold tracking-[-0.01em]">
-            {/* The whole card opens the setup; the star and the menu sit above this link. */}
-            <Link href={`/app/playbook/${setup.id}`} className="after:absolute after:inset-0 after:content-['']">
+      {/*
+        * The card adapts to its own width, not the window's: a tablet's four columns get
+        * tighter padding, a smaller title that may take two lines, and figures as rows.
+        */}
+      <div className="flex flex-1 flex-col px-3 pt-3 pb-3.5 @min-[15rem]:px-4 @min-[15rem]:pt-3.5 @min-[15rem]:pb-4 @min-[22rem]:px-5 @min-[22rem]:pt-4 @min-[22rem]:pb-5">
+        <div className="flex min-w-0 items-start gap-2">
+          <h2 className="line-clamp-2 min-w-0 flex-1 text-[0.9375rem] leading-tight font-semibold tracking-[-0.01em] break-words @min-[15rem]:text-[1.0625rem] @min-[26rem]:text-[1.1875rem]">
+            <Link
+              href={`/app/playbook/${setup.id}`}
+              className="outline-none after:absolute after:inset-0 after:rounded-xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+            >
               {setup.name}
             </Link>
           </h2>
-          {inactive ? <Chip tone="status">Inactive</Chip> : null}
+          {inactive ? <Chip tone="status" className="shrink-0">Inactive</Chip> : null}
         </div>
-        <p className="text-muted mt-1.5 line-clamp-2 min-h-[2.6em] text-small leading-[1.3]">
+        <p className="text-muted mt-1.5 line-clamp-2 text-[0.8125rem] leading-[1.35] @min-[15rem]:text-small @min-[15rem]:leading-[1.3] @min-[26rem]:text-body @min-[26rem]:leading-[1.4]">
           {setup.description ?? <span className="text-faint">No description yet.</span>}
         </p>
 
-        <div className="mt-3 min-h-6">
-          <SetupTags setup={setup} />
-        </div>
+        {/* Tags belong to what the setup is, so they follow its description directly. */}
+        {tagsFor(setup).shown.length > 0 ? (
+          <div className="mt-3">
+            <SetupTags setup={setup} />
+          </div>
+        ) : null}
 
-        <Metrics figures={figures} noteId={`figures-note-${setup.id}`} className="border-line mt-4 border-t pt-3.5" />
+        {/*
+          * Any height the row's tallest card adds is taken up here, after the tags and before
+          * the figures, so every card's figures sit level and none of them ever touches the
+          * text above. The minimum is the space a card always keeps before its divider.
+          */}
+        <div aria-hidden="true" className="min-h-5 flex-1" />
 
-        <div className="relative z-[1] mt-4 flex items-center gap-2">
-          <Link
-            href={`/app/playbook/${setup.id}`}
-            className="border-line-strong bg-surface-raised/60 text-text hover:border-accent/50 flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border text-small transition-colors duration-150 active:translate-y-px max-sm:h-11"
-          >
-            View
-            <ArrowRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
-          </Link>
-          <SetupActionsMenu setupId={setup.id} setupName={setup.name} archived={inactive} statusAction={setSetupStatusAction} />
-        </div>
+        <Metrics figures={figures} noteId={`figures-note-${setup.id}`} className="border-line border-t pt-3.5" />
       </div>
     </article>
   );
@@ -400,7 +396,15 @@ function SetupCard({
 function Metrics({ figures, noteId, className }: { figures: SetupFigures; noteId: string; className?: string }) {
   return (
     <div className={className}>
-      <dl className="grid grid-cols-4 gap-x-2" aria-describedby={figures.shortNote ? noteId : undefined}>
+      {/*
+        * In a narrow card each figure is a row, its label beside its value, so a full money
+        * amount still fits; two by two from about 15rem; one row of four from about 28rem.
+        * A figure is never cut short to make a layout fit.
+        */}
+      <dl
+        className="grid grid-cols-1 gap-y-2 @min-[15rem]:grid-cols-2 @min-[15rem]:gap-x-4 @min-[15rem]:gap-y-3.5 @min-[28rem]:grid-cols-4 @min-[28rem]:gap-x-3"
+        aria-describedby={figures.shortNote ? noteId : undefined}
+      >
         <Metric label="Total trades" value={figures.trades} />
         <Metric
           label="Win rate"
@@ -427,10 +431,15 @@ function Metric({
   adornment?: React.ReactNode;
 }) {
   return (
-    <div className="min-w-0">
-      <dt className="text-faint truncate text-[0.6875rem] leading-none">{label}</dt>
-      <dd className={cn("mt-1.5 flex items-center gap-1.5 text-[0.9375rem] leading-none font-semibold tabular-nums", valueClass)}>
-        <span className="truncate">{value}</span>
+    <div className="flex min-w-0 items-baseline justify-between gap-3 @min-[15rem]:block">
+      <dt className="text-faint shrink-0 text-[0.6875rem] leading-none whitespace-nowrap @min-[15rem]:truncate @min-[26rem]:text-[0.75rem]">{label}</dt>
+      <dd
+        className={cn(
+          "flex min-w-0 items-center gap-1.5 text-[0.875rem] leading-none font-semibold tabular-nums @min-[15rem]:mt-1.5 @min-[15rem]:text-[0.9375rem] @min-[26rem]:mt-2 @min-[26rem]:text-[1.0625rem]",
+          valueClass,
+        )}
+      >
+        <span className="truncate" title={value}>{value}</span>
         {adornment}
       </dd>
     </div>
@@ -469,7 +478,8 @@ function SetupRow({
                 {setup.name}
               </Link>
             </h2>
-            <Chip tone={inactive ? "status" : "good"}>{inactive ? "Inactive" : "Active"}</Chip>
+            {/* As on the cards: only a setup marked inactive says so. */}
+            {inactive ? <Chip tone="status" className="shrink-0">Inactive</Chip> : null}
           </div>
           <p className="text-muted mt-1 line-clamp-2 text-small leading-[1.35]">
             {setup.description ?? <span className="text-faint">No description yet.</span>}

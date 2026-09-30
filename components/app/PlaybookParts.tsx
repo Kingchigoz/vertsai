@@ -163,16 +163,33 @@ export function tagsFor(setup: Setup, limit = 3): { shown: string[]; more: numbe
 export function Chip({
   children,
   tone: chipTone = "plain",
+  wrap = false,
+  capped = false,
+  title,
   className,
 }: {
   children: React.ReactNode;
   tone?: "plain" | "good" | "avoid" | "status";
+  /**
+   * For a value that must be read whole on the setup's own page: the chip grows onto a second
+   * line instead of cutting the words off. New setup types and tags are at most 20
+   * characters, but values saved before those limits can be up to 40, and are shown whole
+   * here. Lists of tags on cards and rows keep one line each and count the rest instead.
+   */
+  wrap?: boolean;
+  /** Cut at about 22 characters, for tags in a card or row where one must not take the width. */
+  capped?: boolean;
+  /** The full text, when the chip may be cut short. */
+  title?: string;
   className?: string;
 }) {
   return (
     <span
+      title={title}
       className={cn(
-        "inline-flex h-6 max-w-full items-center truncate rounded-full border px-2.5 text-[0.75rem] leading-none whitespace-nowrap",
+        "inline-flex items-center rounded-full border px-2.5 text-[0.75rem]",
+        wrap ? "min-h-6 max-w-full py-1 leading-snug break-words" : "h-6 truncate leading-none whitespace-nowrap",
+        !wrap && (capped ? "max-w-[min(100%,10.5rem)]" : "max-w-full"),
         chipTone === "good" && cn("border-accent/40 bg-accent/[0.08] text-accent", LIGHT_INK),
         chipTone === "avoid" && cn("border-error/40 bg-error/[0.08] text-error", LIGHT_INK),
         chipTone === "status" && "border-line-strong text-faint",
@@ -180,7 +197,8 @@ export function Chip({
         className,
       )}
     >
-      {children}
+      {/* An ellipsis only draws on a block of text, not on the flex chip around it. */}
+      {wrap ? children : <span className="min-w-0 truncate">{children}</span>}
     </span>
   );
 }
@@ -188,12 +206,33 @@ export function Chip({
 export function SetupTags({ setup, limit = 3 }: { setup: Setup; limit?: number }) {
   const { shown, more } = tagsFor(setup, limit);
   if (shown.length === 0) return null;
+
+  /*
+   * Capped, so one long label (a setup type saved before types were kept short) is cut with
+   * an ellipsis and its full text on hover, instead of taking a whole card row.
+   */
+  const chip = (tag: string) => (
+    <Chip key={tag} capped title={tag.length > 18 ? tag : undefined}>
+      {tag}
+    </Chip>
+  );
+  const last = shown[shown.length - 1]!;
+
   return (
     <span className="flex min-w-0 flex-wrap gap-1.5">
-      {shown.map((tag) => (
-        <Chip key={tag}>{tag}</Chip>
-      ))}
-      {more > 0 ? <Chip className="text-faint">+{more}</Chip> : null}
+      {shown.slice(0, -1).map(chip)}
+      {/*
+        * The count travels with the last tag it follows: the two wrap together, so "+2" never
+        * starts a line on its own.
+        */}
+      <span className="flex max-w-full min-w-0 gap-1.5">
+        {chip(last)}
+        {more > 0 ? (
+          <Chip className="shrink-0" title={`${more} more`}>
+            +{more}
+          </Chip>
+        ) : null}
+      </span>
     </span>
   );
 }
@@ -217,8 +256,13 @@ export function SetupThumb({
 }) {
   if (url) {
     return (
-      <span className={cn("bg-hero-ground block overflow-hidden", className)}>
-        <SetupCover src={url} alt={`Chart for ${name}`} className="h-full w-full object-cover" />
+      /*
+       * The screenshot fills the frame (object-cover), so the ground only shows while it loads:
+       * a soft surface, not the near-black letterbox the full view uses, which in daylight
+       * read as a broken image.
+       */
+      <span className={cn("bg-surface-raised block overflow-hidden", className)}>
+        <SetupCover src={url} alt={`Screenshot of ${name}`} className="h-full w-full object-cover" />
       </span>
     );
   }
@@ -226,11 +270,16 @@ export function SetupThumb({
     <span
       className={cn(
         "bg-surface-raised/50 text-faint flex flex-col items-center justify-center gap-1.5",
+        /*
+         * In a narrow card the star and menu reach the middle of the band, so the words move
+         * to its lower left, clear of them.
+         */
+        "@max-[15rem]:flex-row @max-[15rem]:items-end @max-[15rem]:justify-start @max-[15rem]:px-3 @max-[15rem]:pb-2.5",
         className,
       )}
     >
       <ChartCandlestick className="size-4" strokeWidth={1.5} aria-hidden="true" />
-      {compact ? null : <span className="text-[0.75rem] leading-none">No chart yet</span>}
+      {compact ? null : <span className="text-[0.75rem] leading-none">No screenshot yet</span>}
     </span>
   );
 }
@@ -297,7 +346,7 @@ export function ExampleTrades({
 }) {
   if (trades.length === 0) {
     return (
-      <div className="border-line rounded-lg border border-dashed px-5 py-8 text-center">
+      <div className="border-line flex flex-1 flex-col items-center justify-center rounded-lg border border-dashed px-5 py-6 text-center">
         <p className="text-body">No example trades yet</p>
         <p className="text-muted mx-auto mt-1.5 max-w-[26ch] text-small">Trades you file under this setup appear here.</p>
       </div>

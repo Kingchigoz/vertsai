@@ -8,6 +8,9 @@ import {
   EMPTY_SETUP_DETAILS,
   MAX_SETUP_LABEL,
   MAX_SETUP_NOTES,
+  MAX_SETUP_DESCRIPTION,
+  MAX_SETUP_TAG,
+  MAX_SETUP_TYPE,
   MAX_SETUP_TAGS,
   RULE_SECTIONS,
   emptyRules,
@@ -152,8 +155,20 @@ function toDetails(data: FirebaseFirestore.DocumentData): SetupDetails {
   };
 }
 
-/** The stored form of the descriptive fields: flat, so they stay queryable later. */
+/**
+ * The stored form of the descriptive fields: flat, so they stay queryable later.
+ *
+ * The repository refuses a setup type over MAX_SETUP_TYPE itself, so no caller that skips
+ * validation can store one. Reading stays forgiving (see toDetails): older, longer types
+ * are still read as they are.
+ */
 function detailFields(details: SetupDetails): Record<string, unknown> {
+  if (details.setupType !== null && details.setupType.length > MAX_SETUP_TYPE) {
+    throw new MalformedSetupError(`Setup type is longer than ${MAX_SETUP_TYPE} characters.`);
+  }
+  if ([...details.bestConditions, ...details.avoidWhen].some((tag) => tag.length > MAX_SETUP_TAG)) {
+    throw new MalformedSetupError(`A condition tag is longer than ${MAX_SETUP_TAG} characters.`);
+  }
   return {
     setupType: details.setupType,
     tradingStyle: details.tradingStyle,
@@ -259,7 +274,15 @@ export async function getSetup(uid: string, setupId: string): Promise<Setup | nu
 
 /* ─────────────────────────────────────────────────────────── mutations ───── */
 
+/** A description over the limit is refused here too, whatever the caller validated. */
+function refuseLongDescription(draft: SetupDraft) {
+  if (draft.description !== null && draft.description.length > MAX_SETUP_DESCRIPTION) {
+    throw new MalformedSetupError(`Description is longer than ${MAX_SETUP_DESCRIPTION} characters.`);
+  }
+}
+
 export async function createSetup(uid: string, draft: SetupDraft): Promise<string> {
+  refuseLongDescription(draft);
   const ref = setupsCollection(uid).doc();
   const now = new Date().toISOString();
 
@@ -302,6 +325,7 @@ export async function updateSetup(
   expectedRevision: number,
 ): Promise<void> {
   if (!isSafeId(setupId)) throw new MalformedSetupError("Unsafe identifier.");
+  refuseLongDescription(draft);
   if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
     throw new SetupConflictError("A valid editing revision is required.");
   }

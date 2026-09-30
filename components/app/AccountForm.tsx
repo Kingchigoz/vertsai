@@ -43,6 +43,7 @@ import { TRADE_INTENT } from "@/lib/trading/onboarding";
 import {
   allowedPhasesFrom,
   FROZEN_FIELD_REASONS,
+  hasFinanceRecords,
   hasTrades,
   UNUSED,
   type AccountUsage,
@@ -208,6 +209,8 @@ export function AccountForm({
    */
   /* Frozen only once trades exist; before that an account can simply be corrected. */
   const frozen = hasTrades(usage);
+  /* Finance records freeze type and currency only; the trading day stays editable. */
+  const typeAndCurrencyFrozen = frozen || hasFinanceRecords(usage);
 
   /*
    * Editing offers only the phases within the same capital kind. An evaluation becomes a
@@ -303,13 +306,17 @@ export function AccountForm({
   return (
     <form ref={formRef} action={formAction} className="max-w-2xl">
       {intent ? <input type="hidden" name="intent" value={intent} /> : null}
+      {typeAndCurrencyFrozen ? (
+        <>
+          <input type="hidden" name="category" value={category} />
+          <input type="hidden" name="currency" value={currency} />
+        </>
+      ) : null}
       {frozen ? (
         <>
           {/* Disabled controls are not successful form controls, so carry their
               immutable values explicitly for server validation. The repository still
               re-resolves the Account and enforces the freeze transactionally. */}
-          <input type="hidden" name="category" value={category} />
-          <input type="hidden" name="currency" value={currency} />
           <input type="hidden" name="timezone" value={account?.timezone ?? DEFAULT_TIMEZONE} />
           <input type="hidden" name="dayBoundary" value={dayBoundaryValue} />
         </>
@@ -370,7 +377,7 @@ export function AccountForm({
                 name="category"
                 value={value}
                 checked={category === value}
-                disabled={frozen}
+                disabled={typeAndCurrencyFrozen}
                 onChange={() => setCategory(value)}
                 className="sr-only"
               />
@@ -525,7 +532,7 @@ export function AccountForm({
             name="currency"
             value={currency}
             onChange={(event) => changeCurrency(event.target.value)}
-            disabled={frozen}
+            disabled={typeAndCurrencyFrozen}
             className="bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150 disabled:opacity-55"
           >
             <optgroup label="Common">

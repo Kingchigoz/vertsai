@@ -395,12 +395,31 @@ export async function getAccountUsage(
   accountId: string,
   transaction?: FirebaseFirestore.Transaction,
 ): Promise<AccountUsage> {
-  const [tradeCount, marketsInUse] = await Promise.all([
+  const [tradeCount, marketsInUse, financeRecordCount] = await Promise.all([
     countTradesForAccount(uid, accountId, transaction),
     marketsUsedByAccount(uid, accountId, transaction),
+    countFinanceRecords(uid, accountId, transaction),
   ]);
 
-  return { tradeCount, marketsInUse };
+  return { tradeCount, marketsInUse, financeRecordCount };
+}
+
+/**
+ * Finance ledger entries plus evaluations beneath this account. Counted here rather than
+ * through the Finance repository so the account layer does not depend on it; the paths
+ * are the ones lib/firestore/finance.ts writes.
+ */
+async function countFinanceRecords(
+  uid: string,
+  accountId: string,
+  transaction?: FirebaseFirestore.Transaction,
+): Promise<number> {
+  const account = accountsCollection(uid).doc(accountId);
+  const queries = [account.collection("financeEntries").count(), account.collection("financeEvaluations").count()];
+  const snapshots = await Promise.all(
+    queries.map((query) => (transaction ? transaction.get(query) : query.get())),
+  );
+  return snapshots.reduce((sum, snapshot) => sum + snapshot.data().count, 0);
 }
 
 export async function setAccountStatus(

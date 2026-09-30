@@ -230,3 +230,13 @@ describe("Account Detail firm rules", () => {
     assert.match(dashboardView, /\{rule\.value\}/);
   });
 });
+
+describe("Account Edit surfaces the Finance lock", () => {
+  const form = readFileSync(new URL("../components/app/AccountForm.tsx", import.meta.url), "utf8");
+
+  it("disables type and currency when Finance records exist, and carries their values", () => {
+    assert.match(form, /const typeAndCurrencyFrozen = frozen \|\| hasFinanceRecords\(usage\);/);
+    assert.equal(form.match(/disabled=\{typeAndCurrencyFrozen\}/g)?.length, 2);
+    assert.match(form, /\{typeAndCurrencyFrozen \? \(\s*<>\s*<input type="hidden" name="category"/);
+  });
+});

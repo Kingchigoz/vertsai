@@ -398,3 +398,46 @@ describe("timezone and trading-day boundary", () => {
     assert.equal(formatDayBoundary(1020), "17:00");
   });
 });
+
+describe("Finance records freeze account type and currency", () => {
+  const FINANCE_ONLY: AccountUsage = { tradeCount: 0, marketsInUse: [], financeRecordCount: 2 };
+
+  it("refuses a currency change once Finance records exist, with no trades", () => {
+    const existing = account();
+    const check = checkAccountEdit(existing, draftFrom(existing, { currency: "JPY" }), FINANCE_ONLY);
+    assert.equal(check.ok, false);
+    assert.deepEqual(check.refusals, [{ kind: "frozen-field", field: "currency", basis: "finance" }]);
+    const message = describeEditRefusal(check.refusals[0]);
+    assert.match(message, /Currency cannot be changed once this account has Finance records/);
+    assert.match(message, /redenominate/);
+  });
+
+  it("refuses an account type change once Finance records exist, with no trades", () => {
+    const existing = account();
+    const draft = draftFrom(existing, { category: "cash", phase: null, propFirm: null, capitalKind: "cash" });
+    const check = checkAccountEdit(existing, draft, FINANCE_ONLY);
+    assert.equal(check.ok, false);
+    assert.ok(check.refusals.some((r) => r.kind === "frozen-field" && r.field === "category" && r.basis === "finance"));
+    assert.match(describeEditRefusal(check.refusals.find((r) => r.kind === "frozen-field")!), /Account type cannot be changed once this account has Finance records/);
+  });
+
+  it("leaves the trading day, name and markets editable when only Finance records exist", () => {
+    const existing = account();
+    const draft = draftFrom(existing, { name: "Renamed", timezone: "Europe/London", dayBoundaryMinutes: 1020 });
+    assert.deepEqual(checkAccountEdit(existing, draft, FINANCE_ONLY), { ok: true, refusals: [] });
+  });
+
+  it("still allows type and currency to be corrected with no trades and no Finance records", () => {
+    const existing = account();
+    for (const usage of [UNUSED, { tradeCount: 0, marketsInUse: [], financeRecordCount: 0 }]) {
+      assert.equal(checkAccountEdit(existing, draftFrom(existing, { currency: "JPY" }), usage).ok, true);
+    }
+  });
+
+  it("reports one refusal per field when both trades and Finance records exist", () => {
+    const existing = account();
+    const both: AccountUsage = { tradeCount: 3, marketsInUse: ["stocks"], financeRecordCount: 1 };
+    const check = checkAccountEdit(existing, draftFrom(existing, { currency: "JPY" }), both);
+    assert.equal(check.refusals.filter((r) => r.kind === "frozen-field" && r.field === "currency").length, 1);
+  });
+});

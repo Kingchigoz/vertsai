@@ -23,12 +23,25 @@ export interface AccountUsage {
   tradeCount: number;
   /** Markets that historical trades actually used. */
   marketsInUse: readonly Market[];
+  /**
+   * Finance records (ledger entries and evaluations) stored beneath the account.
+   *
+   * Optional so a usage built before Finance existed still reads as "none". Finance
+   * records are denominated in the account's currency and mean what they mean because of
+   * the account's type — a payout exists only on a funded account — so both freeze once
+   * there is any, exactly as they do once there is a trade.
+   */
+  financeRecordCount?: number;
 }
 
 export const UNUSED: AccountUsage = { tradeCount: 0, marketsInUse: [] };
 
 export function hasTrades(usage: AccountUsage): boolean {
   return usage.tradeCount > 0;
+}
+
+export function hasFinanceRecords(usage: AccountUsage): boolean {
+  return (usage.financeRecordCount ?? 0) > 0;
 }
 
 /* ────────────────────────────────────────────────── phase transitions ───── */
@@ -106,8 +119,19 @@ export const FROZEN_FIELD_REASONS: Record<FrozenField, string> = {
     "The trading-day start decides which session each existing trade belongs to. Changing it would move them between days.",
 };
 
+/** The fields Finance records freeze, and why. A subset of the trade freeze. */
+export const FROZEN_BY_FINANCE = ["category", "currency"] as const satisfies readonly FrozenField[];
+type FinanceFrozenField = (typeof FROZEN_BY_FINANCE)[number];
+
+export const FINANCE_FROZEN_REASONS: Record<FinanceFrozenField, string> = {
+  category:
+    "Its payouts, evaluations and costs were recorded for this type of account; changing it would change what they mean.",
+  currency:
+    "Its Finance records are denominated in this currency; changing it would redenominate them without converting anything.",
+};
+
 export type EditRefusal =
-  | { kind: "frozen-field"; field: FrozenField }
+  | { kind: "frozen-field"; field: FrozenField; basis?: "finance" }
   | { kind: "phase-crosses-capital-kind"; from: PropPhase; to: PropPhase }
   | { kind: "market-in-use"; market: Market; tradeCount: number };
 
@@ -168,12 +192,25 @@ export function checkAccountEdit(
     }
   }
 
+  // Finance records freeze the two fields their meaning depends on, trades or not.
+  if (hasFinanceRecords(usage) && !hasTrades(usage)) {
+    if (existing.category !== draft.category) {
+      refusals.push({ kind: "frozen-field", field: "category", basis: "finance" });
+    }
+    if (existing.currency !== draft.currency) {
+      refusals.push({ kind: "frozen-field", field: "currency", basis: "finance" });
+    }
+  }
+
   return { ok: refusals.length === 0, refusals };
 }
 
 export function describeEditRefusal(refusal: EditRefusal): string {
   switch (refusal.kind) {
     case "frozen-field":
+      if (refusal.basis === "finance") {
+        return `${FROZEN_FIELD_LABELS[refusal.field]} cannot be changed once this account has Finance records. ${FINANCE_FROZEN_REASONS[refusal.field as FinanceFrozenField]}`;
+      }
       return `${FROZEN_FIELD_LABELS[refusal.field]} cannot be changed once this account has trades. ${FROZEN_FIELD_REASONS[refusal.field]}`;
     case "phase-crosses-capital-kind":
       return PHASE_TRANSITION_MESSAGE;

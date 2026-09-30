@@ -1,4 +1,5 @@
 import {
+  Banknote,
   BookOpen,
   CalendarDays,
   Compass,
@@ -95,6 +96,18 @@ export const APP_NAV: NavItem[] = [
     icon: CalendarDays,
     summary:
       "Your trading days over time — execution, discipline and reflection, with P&L as one view among several.",
+  },
+  {
+    label: "Finance",
+    href: "/app/finance",
+    group: "product",
+    /*
+     * A banknote rather than a currency sign: a trader's costs and payouts can be in more
+     * than one currency, and Vertsai never converts between them.
+     */
+    icon: Banknote,
+    summary:
+      "The business side of trading: what evaluations, resets and tools cost, what payouts return, and what is left.",
   },
   {
     label: "Settings",

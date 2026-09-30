@@ -445,11 +445,17 @@ describe("persisted trade fields must not be invented", () => {
     const usage = await h.accountsRepo.getAccountUsage("owner", "account-1");
     assert.equal(usage.tradeCount, 1);
     assert.equal(JSON.stringify(usage.marketsInUse), '["stocks"]');
-    assert.equal(h.queries.length, 7);
-    for (const query of h.queries) {
+    // Seven trade probes, then the two Finance counts that freeze type and currency.
+    assert.equal(h.queries.length, 9);
+    for (const query of h.queries.slice(0, 7)) {
       assert.equal(query.path, "users/owner/trades");
       assert.deepEqual(query.filters[0], ["accountId", "==", "account-1"]);
     }
+    assert.deepEqual(h.queries.slice(7).map((query) => query.path), [
+      "users/owner/accounts/account-1/financeEntries",
+      "users/owner/accounts/account-1/financeEvaluations",
+    ]);
+    assert.equal(usage.financeRecordCount, 0);
   });
 
   it("rejects unsupported persisted FIFO instead of relabeling it", async () => {

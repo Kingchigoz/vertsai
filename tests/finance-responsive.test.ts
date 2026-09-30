@@ -39,6 +39,8 @@ const FINANCE_SOURCES = [
 type Node = {
   tag: string;
   classes: Set<string>;
+  /** Identifiers rendered directly as text children, e.g. `{label}`. */
+  renders: string[];
   children: Node[];
   line: number;
 };
@@ -74,6 +76,9 @@ function parse(fileName: string, source: string): Map<string, Node[]> {
       const node: Node = {
         tag: opening.tagName.getText(),
         classes: classTokens(opening.attributes),
+        renders: ts.isJsxElement(n)
+          ? n.children.flatMap((c) => (ts.isJsxExpression(c) && c.expression && ts.isIdentifier(c.expression) ? [c.expression.text] : []))
+          : [],
         children: [],
         line: file.getLineAndCharacterOfPosition(n.getStart()).line + 1,
       };
@@ -167,6 +172,57 @@ function check(files: { file: string; source: string }[]): Violation[] {
   }
   return violations;
 }
+
+/*
+ * A metric's label and detail, and a panel's title, say what the money is. Cut off with an
+ * ellipsis ("Cost per funded acco…") the figure beside them loses its meaning, and there
+ * is no tooltip to recover it, so they wrap instead — at every breakpoint.
+ */
+const MUST_STAY_READABLE: Record<string, string[]> = {
+  FinanceMetric: ["label", "detail"],
+  FinancePanel: ["title"],
+};
+const CUTS_TEXT_OFF = (t: string) => /^(truncate|text-ellipsis|text-clip|line-clamp-\d+)$/.test(t.split(":").at(-1)!);
+
+function unreadable(files: { file: string; source: string }[]): Violation[] {
+  const violations: Violation[] = [];
+  for (const { file, source } of files) {
+    for (const [component, forest] of parse(file, source)) {
+      const props = MUST_STAY_READABLE[component];
+      if (!props) continue;
+      walk(forest, (n) => {
+        const shown = n.renders.filter((r) => props.includes(r));
+        const cut = [...n.classes].filter(CUTS_TEXT_OFF);
+        if (shown.length && cut.length) violations.push({ file, line: n.line, rule: `${component} ${shown.join("/")} can be cut off by ${cut.join(" ")}` });
+      });
+    }
+  }
+  return violations;
+}
+
+describe("Finance labels stay readable", () => {
+  const chrome = "components/app/finance/FinanceChrome.tsx";
+
+  it("never truncates a metric label, a metric detail or a panel title", () => {
+    const source = readFileSync(join(ROOT, chrome), "utf8");
+    const components = parse(chrome, source);
+    for (const name of Object.keys(MUST_STAY_READABLE)) assert.ok(components.has(name), `${name} is not being checked`);
+    // Each guarded prop is actually rendered somewhere, so the rule cannot pass vacuously.
+    for (const [name, props] of Object.entries(MUST_STAY_READABLE)) {
+      const rendered = new Set<string>();
+      walk(components.get(name)!, (n) => n.renders.forEach((r) => rendered.add(r)));
+      for (const prop of props) assert.ok(rendered.has(prop), `${name} no longer renders {${prop}}`);
+    }
+    assert.deepEqual(unreadable([{ file: chrome, source }]), []);
+  });
+
+  it("detects the original truncated label and a breakpoint-only truncation", () => {
+    const metric = (cls: string) => `export function FinanceMetric({ label, detail }) { return <div><p className="${cls}">{label}</p><p>{detail}</p></div>; }`;
+    assert.equal(unreadable([{ file: "fixture.tsx", source: metric("text-muted truncate") }]).length, 1);
+    assert.equal(unreadable([{ file: "fixture.tsx", source: metric("line-clamp-2 sm:truncate") }]).length, 1);
+    assert.deepEqual(unreadable([{ file: "fixture.tsx", source: metric("text-muted text-pretty") }]), []);
+  });
+});
 
 describe("Finance responsive containment", () => {
   it("keeps out-of-flow content inside every Finance scroll container", () => {

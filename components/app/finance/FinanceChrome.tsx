@@ -243,7 +243,7 @@ export function FinancePanel({
   return (
     <section aria-labelledby={titleId} className={cn("bg-surface border-line flex min-w-0 flex-col rounded-2xl border", className)}>
       <div className="flex min-h-12 items-center justify-between gap-3 px-4 pt-3.5 sm:px-5">
-        <h2 id={titleId} className="text-text truncate text-[1rem] font-medium tracking-[-0.01em]">
+        <h2 id={titleId} className="text-text min-w-0 text-[1rem] leading-snug font-medium tracking-[-0.01em] text-pretty">
           {title}
         </h2>
         {action ? <div className="text-small shrink-0">{action}</div> : null}
@@ -264,7 +264,11 @@ export function PanelLink({ href, children }: { href: string; children: React.Re
   );
 }
 
-/** A compact figure. Sized so four sit in one row with the dashboard still in view. */
+/**
+ * A compact figure. Sized so four sit in one row with the dashboard still in view.
+ * The label and detail wrap rather than truncate: they name what the money is, so a
+ * narrow column may add a line but never hides words. Cards in a row stretch together.
+ */
 export function FinanceMetric({
   icon: Icon,
   label,
@@ -284,7 +288,7 @@ export function FinanceMetric({
         <Icon className="size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
       </span>
       <div className="min-w-0">
-        <p className="text-muted truncate text-[0.8125rem]">{label}</p>
+        <p className="text-muted text-[0.8125rem] leading-snug text-pretty">{label}</p>
         <p
           className={cn(
             "mt-0.5 truncate text-[1.1875rem] leading-tight font-semibold tracking-[-0.02em] tabular-nums sm:text-[1.375rem]",
@@ -296,7 +300,7 @@ export function FinanceMetric({
         >
           {value}
         </p>
-        {detail ? <p className="text-faint mt-0.5 line-clamp-2 text-[0.75rem] leading-snug sm:truncate">{detail}</p> : null}
+        {detail ? <p className="text-faint mt-0.5 text-[0.75rem] leading-snug text-pretty">{detail}</p> : null}
       </div>
     </div>
   );

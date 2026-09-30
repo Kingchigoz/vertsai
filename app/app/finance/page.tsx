@@ -102,7 +102,7 @@ export default async function FinancePage({
           label="Total payouts"
           value={funded ? money(summary.payoutsMinor, currency) : "Not applicable"}
           tone={funded ? "plain" : "unavailable"}
-          detail={funded ? (summary.pendingPayoutCount > 0 ? `${money(summary.pendingPayoutsMinor, currency)} pending, not counted` : "Received payouts, your share") : "Payouts are recorded on funded accounts"}
+          detail={funded ? (summary.pendingPayoutCount > 0 ? `${money(summary.pendingPayoutsMinor, currency)} pending, not counted` : "Received payouts, your share") : "Recorded on funded accounts"}
         />
         <FinanceMetric icon={Scale} label="Net result" value={signedMoney(summary.netMinor, currency)} tone={netTone} detail="Money in minus money out" />
         <FinanceMetric
@@ -141,7 +141,7 @@ export default async function FinancePage({
         ) : funded ? (
           <PayoutPanel ctx={ctx} periodEntries={periodEntries} currency={currency} />
         ) : (
-          <FinancePanel title="Evaluation performance">
+          <FinancePanel title="Evaluations">
             <PanelEmpty title="Not applicable" body="A personal account has no evaluations. Record them on the evaluation account they belong to." />
           </FinancePanel>
         )}
@@ -234,7 +234,7 @@ function EvaluationPanel({
   const s = evaluationSummary(inPeriodEvaluations, periodEntries, fundedCount);
   const currency = ctx.account.currency;
   return (
-    <FinancePanel title="Evaluation performance" action={<PanelLink href={ctx.href("evaluations")}>View all</PanelLink>}>
+    <FinancePanel title="Evaluations" action={<PanelLink href={ctx.href("evaluations")}>View all</PanelLink>}>
       {s.attempts === 0 && s.costMinor === 0 ? (
         <PanelEmpty title="No evaluations in this period" />
       ) : (

@@ -27,6 +27,7 @@ import { ConfirmDialog, FinanceDialog, FormMessage, PRIMARY_BUTTON, SECONDARY_BU
 import { Badge, Donut } from "./FinanceParts";
 import { ICON_BUTTON, useNotice } from "./TransactionsView";
 import { categoryColour, money } from "./format";
+import { PAYOUT_TRIGGER, returnFocusToPayout } from "./focus-return";
 
 /* ──────────────────────────────────────────────────────────── editor state ───── */
 
@@ -126,6 +127,8 @@ export function AllocationView({
   const editing =
     editingState && (editingState.allocation || unallocated.some((p) => p.id === editingState.payout.id)) ? editingState : null;
   const source = account.propFirm ?? account.name;
+  // Where focus goes when a flow on a payout ends: back to that payout's Allocate or View.
+  const backToPayout = (payoutId: string) => returnFocusToPayout(document, payoutId);
 
   useEffect(() => {
     if (editing) editorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -176,6 +179,7 @@ export function AllocationView({
                     type="button"
                     className={cn(SECONDARY_BUTTON, "h-9 px-4")}
                     aria-pressed={selected}
+                    {...{ [PAYOUT_TRIGGER]: payout.id }}
                     onClick={() => setEditing(selected ? null : { payout, allocation: null })}
                   >
                     {selected ? "Close" : "Allocate"}
@@ -198,10 +202,14 @@ export function AllocationView({
             payout={editing.payout}
             existing={editing.allocation}
             plan={plan}
-            onCancel={() => setEditing(null)}
+            onCancel={() => {
+              setEditing(null);
+              backToPayout(editing.payout.id);
+            }}
             onDone={(message) => {
               setEditing(null);
               showNotice(message);
+              backToPayout(editing.payout.id);
             }}
           />
         </section>
@@ -257,7 +265,13 @@ export function AllocationView({
                     </td>
                     <td className="border-line border-b px-3 py-3">{row.reconciles ? <Badge tone="neutral">Allocated</Badge> : <Badge tone="caution">Needs attention</Badge>}</td>
                     <td className="border-line border-b py-2 pr-4 pl-3 text-right">
-                      <button type="button" className={cn(SECONDARY_BUTTON, "h-9 px-4")} onClick={() => setViewing(row)} aria-label={`View allocation of ${row.payout.description}`}>
+                      <button
+                        type="button"
+                        className={cn(SECONDARY_BUTTON, "h-9 px-4")}
+                        onClick={() => setViewing(row)}
+                        aria-label={`View allocation of ${row.payout.description}`}
+                        {...{ [PAYOUT_TRIGGER]: row.payout.id }}
+                      >
                         View
                       </button>
                     </td>
@@ -292,10 +306,14 @@ export function AllocationView({
       {deleting ? (
         <ConfirmDialog
           open
-          onClose={() => setDeleting(null)}
+          onClose={() => {
+            setDeleting(null);
+            backToPayout(deleting.payout.id);
+          }}
           onDone={(message) => {
             setDeleting(null);
             showNotice(message);
+            backToPayout(deleting.payout.id);
           }}
           title="Delete this allocation?"
           body={

@@ -6,6 +6,8 @@ import { X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { INITIAL_ACTION_STATE, type FinanceActionState } from "@/app/app/finance/finance-action-state";
 
+import { INITIAL_FOCUS, focusInitial, onDialogCancel } from "./focus-return";
+
 /**
  * A modal, on the platform's own <dialog>.
  *
@@ -41,6 +43,7 @@ export function FinanceDialog({
     if (node && !node.open && node.isConnected) {
       opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       node.showModal();
+      focusInitial(node);
     }
   }, []);
 
@@ -70,10 +73,7 @@ export function FinanceDialog({
       aria-labelledby={titleId}
       aria-describedby={description ? descriptionId : undefined}
       onClose={onClose}
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
+      onCancel={onDialogCancel(onClose)}
       onPointerDown={(event) => {
         if (event.target === ref.current) onClose();
       }}
@@ -126,7 +126,8 @@ export function FormMessage({ state }: { state: FinanceActionState }) {
 
 /**
  * A destructive action, confirmed in words that say exactly what goes and what stays.
- * Cancel holds the initial focus, so Enter on arrival never deletes anything.
+ * Cancel holds the initial focus, so Enter on arrival never deletes anything; Escape,
+ * the backdrop and × all close it the same way Cancel does.
  */
 export function ConfirmDialog({
   open,
@@ -159,7 +160,7 @@ export function ConfirmDialog({
         <div className="text-muted text-[0.875rem] leading-relaxed">{body}</div>
         <FormMessage state={state} />
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <button autoFocus type="button" onClick={onClose} className={SECONDARY_BUTTON}>
+          <button {...{ [INITIAL_FOCUS]: "" }} type="button" onClick={onClose} className={SECONDARY_BUTTON}>
             Cancel
           </button>
           <button

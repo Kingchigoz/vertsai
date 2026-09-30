@@ -45,6 +45,49 @@ const TAB_ICONS: Record<FinanceTab, LucideIcon> = {
 };
 
 /**
+ * The mountain layer, positioned against the nearest `relative isolate` box that spans the
+ * full width of the workspace.
+ *
+ * Drawn by the Finance shell and by Finance's loading boundary with the same geometry,
+ * plate and `sizes`, so both ask for the same image. On a cold visit the boundary paints
+ * first and starts the download at once; the screen that replaces it then reuses that
+ * download, and the mountain never arrives after the header.
+ */
+export function FinanceMountain({ theme }: { theme: Theme }) {
+  const light = theme === "light";
+  const plate = ARTWORK_IS_DIRECT ? (light ? "/brand/mountain-light.png" : "/brand/mountain.png") : light ? mountainLight : mountainDark;
+
+  return (
+    <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[clamp(14rem,16vw,19rem)] overflow-hidden">
+      <div
+        className="absolute inset-y-0 right-0 w-full md:w-[68%]"
+        style={{
+          maskImage:
+            "linear-gradient(to right, transparent 0%, #000 60%), linear-gradient(to bottom, #000 20%, transparent 92%)",
+          WebkitMaskImage:
+            "linear-gradient(to right, transparent 0%, #000 60%), linear-gradient(to bottom, #000 20%, transparent 92%)",
+          maskComposite: "intersect",
+          WebkitMaskComposite: "source-in",
+        }}
+      >
+        <Image
+          src={plate}
+          alt=""
+          fill
+          priority
+          unoptimized={ARTWORK_IS_DIRECT}
+          sizes="(min-width: 768px) 68vw, 100vw"
+          className={cn(
+            "object-cover",
+            light ? "object-[50%_50%] opacity-60" : "object-[50%_36%] opacity-55 [filter:saturate(0.5)_brightness(0.78)_contrast(1.08)]",
+          )}
+        />
+      </div>
+    </div>
+  );
+}
+
+/**
  * The top of every populated Finance screen.
  *
  * ─── The mountain ──────────────────────────────────────────────────────────────────
@@ -89,36 +132,10 @@ export function FinanceShell({
   children: React.ReactNode;
 }) {
   const light = theme === "light";
-  const plate = ARTWORK_IS_DIRECT ? (light ? "/brand/mountain-light.png" : "/brand/mountain.png") : light ? mountainLight : mountainDark;
 
   return (
     <div className={cn("relative isolate -mx-5 sm:-mx-10", FINANCE_SERIES_TOKENS)}>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[clamp(14rem,16vw,19rem)] overflow-hidden">
-        <div
-          className="absolute inset-y-0 right-0 w-full md:w-[68%]"
-          style={{
-            maskImage:
-              "linear-gradient(to right, transparent 0%, #000 60%), linear-gradient(to bottom, #000 20%, transparent 92%)",
-            WebkitMaskImage:
-              "linear-gradient(to right, transparent 0%, #000 60%), linear-gradient(to bottom, #000 20%, transparent 92%)",
-            maskComposite: "intersect",
-            WebkitMaskComposite: "source-in",
-          }}
-        >
-          <Image
-            src={plate}
-            alt=""
-            fill
-            priority
-            unoptimized={ARTWORK_IS_DIRECT}
-            sizes="(min-width: 768px) 68vw, 100vw"
-            className={cn(
-              "object-cover",
-              light ? "object-[50%_50%] opacity-60" : "object-[50%_36%] opacity-55 [filter:saturate(0.5)_brightness(0.78)_contrast(1.08)]",
-            )}
-          />
-        </div>
-      </div>
+      <FinanceMountain theme={theme} />
 
       <div className="px-5 sm:px-10">
       <AppPage>

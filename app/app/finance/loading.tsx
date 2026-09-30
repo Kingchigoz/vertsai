@@ -1,5 +1,9 @@
+import { cookies } from "next/headers";
+
+import { FinanceMountain } from "@/components/app/finance/FinanceChrome";
 import { AppPage } from "@/components/layout/AppPage";
 import { SkeletonLine } from "@/components/ui/FormSkeleton";
+import { THEME_COOKIE, readTheme } from "@/lib/theme";
 
 /**
  * Finance's loading boundary, in the populated workspace's own footprint.
@@ -8,12 +12,20 @@ import { SkeletonLine } from "@/components/ui/FormSkeleton";
  * will put things: the heading, the account and period selectors, the same five-tab row,
  * then a row of four compact figures and two rows of panels. Nothing here is user data and
  * nothing is a number. A polite status names the destination; the pulse runs only when
- * motion is welcome. The mountain is not drawn: which plate belongs here depends on the
- * theme, and this boundary deliberately reads nothing, so it arrives with the page.
+ * motion is welcome.
+ *
+ * The mountain is drawn here too, in the shell's exact geometry, so a cold visit starts its
+ * download with the first paint instead of when the page streams in. The plate comes from
+ * the theme cookie — the same one the root layout stamped on <html> — and nothing else is
+ * read. Without a readable cookie it is left out rather than guessed, so the skeleton can
+ * never show the wrong theme's mountain.
  */
-export default function FinanceLoading() {
+export default async function FinanceLoading() {
+  const theme = readTheme((await cookies()).get(THEME_COOKIE)?.value);
+
   return (
-    <div data-route-loading="Finance" role="status" aria-live="polite" className="-mx-5 px-5 sm:-mx-10 sm:px-10">
+    <div data-route-loading="Finance" role="status" aria-live="polite" className="relative isolate -mx-5 px-5 sm:-mx-10 sm:px-10">
+      {theme ? <FinanceMountain theme={theme} /> : null}
       <span className="sr-only">Loading Finance…</span>
       <AppPage>
         <div aria-hidden="true" className="motion-safe:animate-pulse">

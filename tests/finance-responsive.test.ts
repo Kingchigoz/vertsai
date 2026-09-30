@@ -224,6 +224,54 @@ describe("Finance labels stay readable", () => {
   });
 });
 
+/*
+ * The mountain arrives with Finance's loading boundary, not after it. A cold visit paints
+ * the boundary first; if the boundary drew no mountain, the header's image was requested
+ * only when the page streamed in and appeared after the header. Both places now draw the
+ * one FinanceMountain component, as a direct child of a full-width `relative isolate` box,
+ * so the geometry and the requested image are the same by construction. Paint timing is
+ * measured in production Chrome, not here.
+ */
+describe("Finance mountain is drawn by the loading boundary and the shell alike", () => {
+  const loadingFile = "app/app/finance/loading.tsx";
+  const chromeFile = "components/app/finance/FinanceChrome.tsx";
+  const loadingSource = readFileSync(join(ROOT, loadingFile), "utf8");
+  const chromeSource = readFileSync(join(ROOT, chromeFile), "utf8");
+
+  const drawsMountainAtRoot = (forest: Node[]) => {
+    const root = forest[0];
+    return Boolean(
+      root && root.classes.has("relative") && root.classes.has("isolate") && root.children.some((c) => c.tag === "FinanceMountain"),
+    );
+  };
+
+  it("draws FinanceMountain in the same kind of box in both places", () => {
+    const loading = parse(loadingFile, loadingSource).get("FinanceLoading");
+    const shell = parse(chromeFile, chromeSource).get("FinanceShell");
+    assert.ok(loading && shell, "FinanceLoading and FinanceShell are both checked");
+    assert.ok(drawsMountainAtRoot(loading), "the loading boundary draws the mountain at its root");
+    assert.ok(drawsMountainAtRoot(shell), "the shell draws the mountain at its root");
+  });
+
+  it("keeps a single definition of the mountain image", () => {
+    const components = parse(chromeFile, chromeSource);
+    const imagesIn = (name: string) => {
+      let count = 0;
+      walk(components.get(name) ?? [], (n) => (count += n.tag === "Image" ? 1 : 0));
+      return count;
+    };
+    assert.equal(imagesIn("FinanceMountain"), 1);
+    assert.equal(imagesIn("FinanceShell"), 0, "the shell must not draw a second mountain of its own");
+  });
+
+  it("reads only the theme cookie in the loading boundary, never the database", () => {
+    const file = ts.createSourceFile(loadingFile, loadingSource, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+    const imports = file.statements.filter(ts.isImportDeclaration).map((d) => (d.moduleSpecifier as ts.StringLiteral).text);
+    assert.ok(imports.every((m) => !m.includes("firestore") && !m.includes("firebase")), `unexpected import in ${imports.join(", ")}`);
+    assert.ok(imports.includes("next/headers") && imports.includes("@/lib/theme"));
+  });
+});
+
 describe("Finance responsive containment", () => {
   it("keeps out-of-flow content inside every Finance scroll container", () => {
     const files = FINANCE_SOURCES.map((file) => ({ file, source: readFileSync(join(ROOT, file), "utf8") }));

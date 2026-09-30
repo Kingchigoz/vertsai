@@ -35,7 +35,8 @@ describe("Finance's first run", () => {
     assert.match(loading, /data-route-loading="Finance"\s+role="status"\s+aria-live="polite"/);
     assert.match(loading, /Loading Finance…/);
     assert.match(loading, /motion-safe:animate-pulse/);
-    assert.doesNotMatch(loading, /getSessionUser|firestore|cookies/);
+    // It reads the theme cookie, to draw the right mountain, and nothing else: no session, no database.
+    assert.doesNotMatch(loading, /getSessionUser|firestore/);
   });
 
   it("holds the populated workspace's footprint while it loads, with no user data", () => {

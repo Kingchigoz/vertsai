@@ -71,7 +71,7 @@ export function EvaluationsView({
             <p className="text-muted mt-1 text-[0.8125rem]">Record the evaluation you bought: when it started, what it cost, and how it ended.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[56rem] border-separate border-spacing-0 text-[0.875rem]">
               <caption className="sr-only">Evaluations on {account.name}</caption>
               <thead>

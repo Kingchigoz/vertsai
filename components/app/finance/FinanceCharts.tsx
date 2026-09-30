@@ -261,15 +261,18 @@ export function CashFlowChart({
           {current ? `${current.longLabel}: in ${money(current.inMinor, currency)}, out ${money(current.outMinor, currency)}, running net ${signedMoney(current.cumulativeMinor, currency)}.` : ""}
         </p>
       </div>
-      <table id={tableId} className="sr-only">
-        <caption>{label}</caption>
-        <thead><tr><th scope="col">Month</th><th scope="col">Money in</th><th scope="col">Money out</th><th scope="col">Running net</th></tr></thead>
-        <tbody>
-          {data.map((d) => (
-            <tr key={d.month}><th scope="row">{d.longLabel}</th><td>{money(d.inMinor, currency)}</td><td>{money(d.outMinor, currency)}</td><td>{signedMoney(d.cumulativeMinor, currency)}</td></tr>
-          ))}
-        </tbody>
-      </table>
+      {/* Hidden by its wrapper, not by the table: a table ignores the 1px width and would widen the page. */}
+      <div className="sr-only">
+        <table id={tableId}>
+          <caption>{label}</caption>
+          <thead><tr><th scope="col">Month</th><th scope="col">Money in</th><th scope="col">Money out</th><th scope="col">Running net</th></tr></thead>
+          <tbody>
+            {data.map((d) => (
+              <tr key={d.month}><th scope="row">{d.longLabel}</th><td>{money(d.inMinor, currency)}</td><td>{money(d.outMinor, currency)}</td><td>{signedMoney(d.cumulativeMinor, currency)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
@@ -363,11 +366,13 @@ export function MonthlyBars({
         ) : null}
         <p className="sr-only" aria-live="polite">{current ? `${current.longLabel}: ${money(current.amountMinor, currency)}.` : ""}</p>
       </div>
-      <table id={tableId} className="sr-only">
-        <caption>{label}</caption>
-        <thead><tr><th scope="col">Month</th><th scope="col">{seriesLabel}</th></tr></thead>
-        <tbody>{data.map((d) => <tr key={d.month}><th scope="row">{d.longLabel}</th><td>{money(d.amountMinor, currency)}</td></tr>)}</tbody>
-      </table>
+      <div className="sr-only">
+        <table id={tableId}>
+          <caption>{label}</caption>
+          <thead><tr><th scope="col">Month</th><th scope="col">{seriesLabel}</th></tr></thead>
+          <tbody>{data.map((d) => <tr key={d.month}><th scope="row">{d.longLabel}</th><td>{money(d.amountMinor, currency)}</td></tr>)}</tbody>
+        </table>
+      </div>
     </div>
   );
 }

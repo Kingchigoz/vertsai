@@ -68,7 +68,7 @@ export function PayoutsView({
             <p className="text-muted mt-1 text-[0.8125rem]">When the firm pays you, record it here. A received payout is ready to allocate straight away.</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[52rem] border-separate border-spacing-0 text-[0.875rem]">
               <caption className="sr-only">Payouts for {account.name}</caption>
               <thead>

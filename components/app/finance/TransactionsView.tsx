@@ -162,7 +162,7 @@ export function TransactionsView({
             <p className="text-muted mt-1 text-[0.8125rem]">{entries.length === 0 ? "Record a cost, a refund or a payout to start this ledger." : "Clear the search or choose another category."}</p>
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[46rem] border-separate border-spacing-0 text-[0.875rem]">
               <caption className="sr-only">Transactions for {account.name}. {filtered.length} shown.</caption>
               <thead>

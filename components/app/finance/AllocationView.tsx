@@ -220,7 +220,7 @@ export function AllocationView({
         {allocated.length === 0 ? (
           <p className="text-muted px-4 py-6 text-[0.875rem] sm:px-5">No allocations yet. Allocate a received payout above and it will be listed here.</p>
         ) : (
-          <div className="mt-2 overflow-x-auto">
+          <div className="relative mt-2 overflow-x-auto">
             <table className="w-full min-w-[52rem] border-separate border-spacing-0 text-[0.875rem]">
               <caption className="sr-only">Allocation history for {account.name}</caption>
               <thead>

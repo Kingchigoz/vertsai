@@ -251,13 +251,14 @@ export function AllocationView({
                     </td>
                     <td className="border-line text-text border-b px-3 py-3 text-right font-medium tabular-nums">{money(row.payout.amountMinor, account.currency)}</td>
                     <td className="border-line border-b px-3 py-3">
-                      <ul className="flex flex-wrap gap-x-4 gap-y-1.5" aria-label="Breakdown">
+                      {/* Where each payout went, by name and amount; the shares are in the plan and in View. */}
+                      <ul className="flex flex-wrap gap-x-5 gap-y-1.5" aria-label="Breakdown">
                         {row.allocation.lines.map((line) => (
                           <li key={line.key} className="flex items-start gap-1.5 text-[0.75rem] leading-tight">
                             <span aria-hidden="true" className="mt-0.5 size-2 shrink-0 rounded-[3px]" style={{ background: categoryColour(line.key) }} />
                             <span>
-                              <span className="text-text block tabular-nums">{formatBps(line.bps)} <span className="text-muted">{line.label}</span></span>
-                              <span className="text-faint block tabular-nums">{money(line.amountMinor, account.currency)}</span>
+                              <span className="text-muted block">{line.label}</span>
+                              <span className="text-text block tabular-nums">{money(line.amountMinor, account.currency)}</span>
                             </span>
                           </li>
                         ))}

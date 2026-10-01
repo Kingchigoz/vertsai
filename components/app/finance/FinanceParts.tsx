@@ -1,5 +1,6 @@
 import { cn } from "@/lib/cn";
 
+import { donutFigure } from "./donut-centre";
 import { money, percent, SERIES, SERIES_OTHER } from "./format";
 
 export interface Segment {
@@ -36,6 +37,7 @@ export function Donut({
   label: string;
 }) {
   const total = segments.reduce((sum, s) => sum + s.amountMinor, 0);
+  const figure = donutFigure(centre, size, thickness);
   const r = (size - thickness) / 2;
   const circumference = 2 * Math.PI * r;
   const gap = segments.filter((s) => s.amountMinor > 0).length > 1 ? 2 : 0;
@@ -70,14 +72,15 @@ export function Donut({
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
         <span
           className={cn(
-            "text-text max-w-[calc(100%-2rem)] leading-tight font-semibold tracking-[-0.01em] tabular-nums",
-            // The centre is sized to the ring's opening, so a long figure steps down rather than colliding.
-            size < 110 ? (centre.length > 9 ? "text-[0.6875rem]" : "text-[0.8125rem]") : centre.length > 11 ? "text-[0.875rem]" : "text-[1rem]",
+            "text-text leading-tight font-semibold tracking-[-0.01em] tabular-nums",
+            figure.wrap ? "max-w-[calc(100%-2rem)] text-balance" : "whitespace-nowrap",
           )}
+          // Sized to the ring's opening, from its geometry: a long figure steps down only as far as it must (see donutFigure).
+          style={{ fontSize: `${figure.px}px` }}
         >
-          {centre}
+          {figure.wrap ? centre.split(",").flatMap((part, i) => (i === 0 ? [part] : [<wbr key={i} />, `,${part}`])) : centre}
         </span>
-        <span className="text-faint text-[0.6875rem]">{caption}</span>
+        <span className="text-faint text-[0.6875rem] leading-[1.65]">{caption}</span>
       </div>
     </div>
   );

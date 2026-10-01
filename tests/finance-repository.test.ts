@@ -451,6 +451,6 @@ describe("the one cross-account read", () => {
       }
     };
     for (const dir of ["app", "components", "lib"]) walk(dir);
-    assert.deepEqual(importers.sort(), ["app/app/finance/page.tsx", "lib/firestore/finance.ts"]);
+    assert.deepEqual(importers.sort(), ["app/app/finance/(workspace)/page.tsx", "lib/firestore/finance.ts"]);
   });
 });

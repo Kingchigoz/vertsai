@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import ts from "typescript";
 
-import { hasTab, overviewMode, tabAfterSwitch, tabsFor } from "../app/app/finance/finance-tabs.ts";
+import { financeHeading, financeHref, financeShellShown, hasTab, overviewMode, tabAfterSwitch, tabFromPath, tabsFor } from "../app/app/finance/finance-tabs.ts";
 import { categoriesFor } from "../lib/trading/finance.ts";
 
 /*
@@ -64,7 +64,7 @@ describe("what Finance Overview shows", () => {
 
 describe("Finance tab pages", () => {
   const callsRequireTab = (path: string) => {
-    const source = readFileSync(new URL(`../app/app/finance/${path}`, import.meta.url), "utf8");
+    const source = readFileSync(new URL(`../app/app/finance/(workspace)/${path}`, import.meta.url), "utf8");
     const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const tabs: string[] = [];
     const visit = (node: ts.Node) => {
@@ -86,8 +86,8 @@ describe("Finance tab pages", () => {
   });
 
   it("renders Payouts and Allocation on an evaluation as a funded-only explanation, never the real screens", () => {
-    const payouts = readFileSync(new URL("../app/app/finance/payouts/page.tsx", import.meta.url), "utf8");
-    const allocation = readFileSync(new URL("../app/app/finance/allocation/page.tsx", import.meta.url), "utf8");
+    const payouts = readFileSync(new URL("../app/app/finance/(workspace)/payouts/page.tsx", import.meta.url), "utf8");
+    const allocation = readFileSync(new URL("../app/app/finance/(workspace)/allocation/page.tsx", import.meta.url), "utf8");
     // The guard comes before any data is loaded, so nothing payout-shaped is rendered or offered.
     assert.ok(payouts.indexOf("if (!acceptsPayouts(account))") < payouts.indexOf("loadFinance(ctx)"));
     assert.match(payouts, /An evaluation does not pay out\. Payouts are recorded on the funded account it leads to\./);
@@ -123,7 +123,7 @@ describe("switching between accounts never returns an active trader to the first
 });
 
 describe("a personal Overview speaks of capital, never of payouts or profit", () => {
-  const personal = ["PersonalFigures", "WithdrawalsPanel", "ExpensesPanel"].map((name) => declaration("app/app/finance/page.tsx", name));
+  const personal = ["PersonalFigures", "WithdrawalsPanel", "ExpensesPanel"].map((name) => declaration("app/app/finance/(workspace)/page.tsx", name));
 
   it("names its figures Deposited, Withdrawn, Expenses and Net cash flow", () => {
     const figures = personal[0];
@@ -148,7 +148,7 @@ describe("a personal Overview speaks of capital, never of payouts or profit", ()
   });
 
   it("says withdrawal, not payout, when a personal account has nothing allocated", () => {
-    const summary = declaration("app/app/finance/page.tsx", "AllocationSummary");
+    const summary = declaration("app/app/finance/(workspace)/page.tsx", "AllocationSummary");
     assert.match(summary, /No allocated \$\{noun\}s in this period/);
     assert.match(summary, /Completed withdrawals appear in Allocation/);
   });
@@ -163,7 +163,7 @@ describe("recording a deposit", () => {
   });
 
   it("starts a new personal account with a deposit", () => {
-    const first = declaration("app/app/finance/page.tsx", "firstAction");
+    const first = declaration("app/app/finance/(workspace)/page.tsx", "firstAction");
     assert.match(first, /label: "Add deposit", href: add\("transactions", "deposit"\)/);
   });
 });
@@ -172,7 +172,7 @@ describe("cancelling an Add dialog", () => {
   const view = (name: string) => readFileSync(new URL(`../components/app/finance/${name}.tsx`, import.meta.url), "utf8");
 
   it("marks every Overview first action as launched from the Overview", () => {
-    const first = declaration("app/app/finance/page.tsx", "firstAction");
+    const first = declaration("app/app/finance/(workspace)/page.tsx", "firstAction");
     assert.match(first, /extra: \{ add: what, from: "overview" \}/);
     assert.equal(first.match(/ctx\.href\(/g)?.length, 1, "every add link goes through the one helper");
   });
@@ -223,3 +223,104 @@ describe("the Finance loading skeleton follows the kind of account", () => {
     assert.doesNotMatch(shape, /localStorage|\.name\b|amountMinor/);
   });
 });
+
+/*
+ * ─── One workspace with tabs ─────────────────────────────────────────────────────────
+ *
+ * The (workspace) layout keeps the mountain, heading, selectors and tab row mounted while
+ * the trader moves between tabs; only each tab's content changes, behind a content-only
+ * skeleton. Every tab still reads its own figures fresh on every visit.
+ */
+describe("the persistent Finance workspace", () => {
+  const src = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const pages = ["page", "transactions/page", "payouts/page", "withdrawals/page", "evaluations/page", "allocation/page"].map((name) => ({
+    name,
+    source: src(`app/app/finance/(workspace)/${name}.tsx`),
+  }));
+
+  it("builds the same Finance URLs the pages always have", () => {
+    assert.equal(financeHref("transactions", { account: "abc", period: "this-year" }), "/app/finance/transactions?account=abc");
+    assert.equal(financeHref("overview", { account: "abc", period: "all" }), "/app/finance?account=abc&period=all");
+    assert.equal(financeHref("payouts", { account: "abc", period: "last-year", extra: { add: "payout" } }), "/app/finance/payouts?account=abc&period=last-year&add=payout");
+  });
+
+  it("knows which tab a path is, and says nothing for a path that is not one", () => {
+    assert.equal(tabFromPath("/app/finance"), "overview");
+    assert.equal(tabFromPath("/app/finance/"), "overview");
+    assert.equal(tabFromPath("/app/finance/withdrawals"), "withdrawals");
+    assert.equal(tabFromPath("/app/finance/new"), null);
+  });
+
+  it("heads each tab in the account's own terms", () => {
+    assert.equal(financeHeading("overview", "cash").title, "Your trading finances");
+    assert.match(financeHeading("overview", "cash").description, /money you put into this account/);
+    assert.equal(financeHeading("allocation", "cash").description, "Decide where each withdrawal goes, by your own plan.");
+    assert.match(financeHeading("allocation", "funded").description, /each payout/);
+    assert.match(financeHeading("transactions", "evaluation").description, /evaluation fee/);
+  });
+
+  it("keeps the illustrated first-run and the empty account apart", () => {
+    // A trader who has never started Finance: Overview is the first-run, with no shell around it.
+    assert.equal(financeShellShown({ hasAccounts: true, started: false, tab: "overview" }), false);
+    // The same trader on another tab, and every started trader everywhere, including an empty account: the shell.
+    assert.equal(financeShellShown({ hasAccounts: true, started: false, tab: "transactions" }), true);
+    assert.equal(financeShellShown({ hasAccounts: true, started: true, tab: "overview" }), true);
+    // No accounts: each screen sends the trader to create one, with nothing around it.
+    assert.equal(financeShellShown({ hasAccounts: false, started: true, tab: "overview" }), false);
+    assert.equal(financeShellShown({ hasAccounts: true, started: true, tab: null }), false);
+  });
+
+  it("draws the shell once, in the layout, and never in a page", () => {
+    const layout = src("app/app/finance/(workspace)/layout.tsx");
+    const workspace = src("components/app/finance/FinanceWorkspace.tsx");
+    assert.match(layout, /<FinanceWorkspace\b/);
+    assert.match(layout, /hasFinanceRecords\(user\.uid, accounts\.map\(\(a\) => a\.id\)\)/, "started on any account, read once on entry");
+    assert.match(workspace, /<FinanceShell\b/);
+    assert.match(workspace, /usePathname\(\)/);
+    assert.match(workspace, /useSearchParams\(\)/);
+    assert.match(workspace, /accountHref=\{\(next\) => href\(tabAfterSwitch\(tab, kindOf\(next\.account\)\), \{ account: next\.account \}\)\}/, "switching keeps the tab when the next account has it");
+    for (const { name, source } of pages) {
+      assert.doesNotMatch(source, /FinanceShell\b|shellLinks|WorkspaceMountain|WorkspaceBackdrop/, `${name} draws no shell of its own`);
+    }
+  });
+
+  it("asks for a fresh layout when the page and the shell disagree about the first-run", () => {
+    const overview = pages[0].source;
+    assert.match(overview, /<FinanceShellExpected shown=\{false\} \/>\s*<FinanceFirstRun/);
+    assert.equal(overview.match(/<FinanceShellExpected shown \/>/g)?.length, 2, "the empty account and the workspace both expect the shell");
+    assert.match(src("components/app/finance/FinanceWorkspace.tsx"), /if \(actual === shown \|\| asked\.current\) return;\s*asked\.current = true;\s*router\.refresh\(\);/);
+  });
+
+  it("shows a content-only skeleton on a tab change, and the whole workspace only on entry", () => {
+    const tab = src("app/app/finance/(workspace)/loading.tsx");
+    const entry = src("app/app/finance/loading.tsx");
+    assert.match(tab, /data-route-loading="Finance content"/);
+    assert.doesNotMatch(tab, /WorkspaceLoadingBackdrop|WorkspaceMountain|FinanceLoadingFrame|<h1/, "nothing the shell already shows");
+    assert.match(tab, /<FinanceLoadingLowerRow \/>/);
+    assert.match(entry, /<WorkspaceLoadingBackdrop>/);
+    assert.match(entry, /<FinanceLoadingFrame>/);
+  });
+
+  it("reads the selected account alone, and the whole list only when a screen needs it", () => {
+    const context = src("app/app/finance/finance-context.ts");
+    assert.match(context, /isRecordId\(requested\) \? getAccount\(user\.uid, requested\)/);
+    assert.match(context, /const allAccounts = \(\) => \(list \?\?= listAccounts\(user\.uid\)\);/, "read at most once per render");
+    assert.match(context, /isRecordId\(requested\) \? readAccountFinance\(user\.uid, requested\) : null/, "the ledger is read alongside the account");
+    const overview = pages[0].source;
+    assert.match(overview, /const others = accountHasRecords \? \[\] : \(await ctx\.allAccounts\(\)\)/);
+    assert.match(overview, /listAccountsLinkedTo\(ctx\.uid, account\.id\)/);
+    assert.match(overview, /getAccount\(ctx\.uid, account\.sourceAccountId\)/);
+    const evaluations = pages.find((p) => p.name === "evaluations/page")!.source;
+    assert.match(evaluations, /listAccountsLinkedTo\(ctx\.uid, account\.id\)/);
+    for (const { name, source } of pages.slice(1)) assert.doesNotMatch(source, /allAccounts|listAccounts\(/, `${name} never reads every account`);
+  });
+
+  it("still verifies the session, with revocation, on every request", () => {
+    const session = src("lib/auth/session.ts");
+    assert.match(session, /verifySessionCookie\(cookie, true\)/);
+    assert.match(session, /export const getRequestSessionUser = cache\(getSessionUser\);/, "deduplicated within one render, never across requests");
+    assert.match(src("app/app/finance/(workspace)/layout.tsx"), /getRequestSessionUser\(\)/);
+    assert.match(src("app/app/finance/finance-context.ts"), /getRequestSessionUser\(\)/);
+  });
+});
+

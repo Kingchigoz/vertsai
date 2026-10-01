@@ -188,6 +188,20 @@ export async function listAccounts(uid: string): Promise<TradingAccount[]> {
   return accounts.sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 }
 
+/**
+ * The trader's accounts that name `sourceAccountId` as the evaluation they came from.
+ *
+ * A narrow read for the screens that only need those (an evaluation's funded count, a
+ * funded account's break-even sharing), instead of reading every account to filter them.
+ * Scoped beneath the uid like every other account read.
+ */
+export async function listAccountsLinkedTo(uid: string, sourceAccountId: string): Promise<TradingAccount[]> {
+  const snapshot = await accountsCollection(uid).where("sourceAccountId", "==", sourceAccountId).get();
+  return snapshot.docs
+    .map((doc) => toAccount(doc.id, doc.data()))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
 export async function getAccount(
   uid: string,
   accountId: string,

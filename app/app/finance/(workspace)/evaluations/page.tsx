@@ -2,18 +2,19 @@ import { ClipboardCheck, Coins, Flag, Target, Trophy } from "lucide-react";
 
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { MonthlyBars } from "@/components/app/finance/FinanceCharts";
-import { FinanceMetric, FinancePanel, FinanceShell, PanelEmpty } from "@/components/app/finance/FinanceChrome";
+import { FinanceMetric, FinancePanel, PanelEmpty } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
 import { BreakdownRows, Donut, ShareBar } from "@/components/app/finance/FinanceParts";
 import { EvaluationsView, type EvaluationRow } from "@/components/app/finance/EvaluationsView";
 import { money, percent } from "@/components/app/finance/format";
 import { listAccountDays } from "@/lib/firestore/account-days";
+import { listAccountsLinkedTo } from "@/lib/firestore/accounts";
 import { formatCapital } from "@/lib/trading/money";
 import { FINANCE_CATEGORY_LABELS, isAcquisitionCategory, type Evaluation } from "@/lib/trading/finance";
 import { entriesInPeriod, evaluationCostMinor, evaluationSummary } from "@/lib/trading/finance-metrics";
 import { inPeriod, monthLabel, monthsBetween } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext } from "../../finance-context";
 
 export const metadata = { title: "Evaluations · Finance" };
 
@@ -59,22 +60,14 @@ export default async function EvaluationsPage({
   if (!isFinanceContext(ctx)) return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
   requireTab(ctx, "evaluations");
 
-  const { account, accounts, period } = ctx;
-  const shell = {
-    theme: ctx.theme,
-    title: "Evaluations",
-    description: "What each challenge on this account cost, and how it ended.",
-    accounts,
-    account,
-    period,
-    ...shellLinks(ctx, "evaluations"),
-  };
+  const { account, period } = ctx;
 
-  const data = await loadFinance(ctx);
+  /* The funded accounts that came from this evaluation, read narrowly alongside its records. */
+  const [data, linked] = await Promise.all([loadFinance(ctx), listAccountsLinkedTo(ctx.uid, account.id)]);
   const currency = account.currency;
   const periodEntries = entriesInPeriod(data.entries, period);
   const evaluations = data.evaluations.filter((e) => inPeriod(e.startedOn, period));
-  const funded = accounts.filter((a) => a.sourceAccountId === account.id && a.capitalKind === "funded");
+  const funded = linked.filter((a) => a.capitalKind === "funded");
   const s = evaluationSummary(evaluations, periodEntries, funded.length);
   const days = await daysTradedFor(ctx.uid, account.dayRollupGeneration, account.id, evaluations, ctx.today);
 
@@ -114,7 +107,7 @@ export default async function EvaluationsPage({
   }));
 
   return (
-    <FinanceShell {...shell}>
+    <>
       {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
@@ -178,6 +171,6 @@ export default async function EvaluationsPage({
           initialAdd={paramOf(ctx.params, "add") === "evaluation"}
         />
       </div>
-    </FinanceShell>
+    </>
   );
 }

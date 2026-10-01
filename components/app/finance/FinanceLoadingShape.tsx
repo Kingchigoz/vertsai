@@ -57,13 +57,15 @@ function kindOf(accountId: string | null): CapitalKind | null {
 
 const subscribe = () => () => {};
 
+function useLoadingKind(): CapitalKind | null {
+  const accountId = useSearchParams().get("account");
+  return useSyncExternalStore(subscribe, () => kindOf(accountId), () => null);
+}
+
 /** The parts of the Finance skeleton that differ by kind of account: how many tabs, and the lower row. */
 export function FinanceLoadingFrame({ children }: { children: React.ReactNode }) {
-  const accountId = useSearchParams().get("account");
-  const kind = useSyncExternalStore(subscribe, () => kindOf(accountId), () => null);
+  const kind = useLoadingKind();
   const tabs = kind === "funded" || kind === "cash" ? 4 : 5;
-  /* A funded Overview closes with four panels; an evaluation or personal one with two. Unknown keeps the original four. */
-  const lower = kind === "evaluation" || kind === "cash" ? 2 : 4;
   return (
     <>
       <div className="border-line mt-5 flex h-11 items-center gap-8 border-b">
@@ -72,6 +74,21 @@ export function FinanceLoadingFrame({ children }: { children: React.ReactNode })
         ))}
       </div>
       {children}
+      <FinanceLoadingLowerRow />
+    </>
+  );
+}
+
+/**
+ * The skeleton's last row, which differs by kind of account. Shared by the entry skeleton and
+ * the content-only skeleton a tab change shows inside the persistent shell.
+ */
+export function FinanceLoadingLowerRow() {
+  const kind = useLoadingKind();
+  /* A funded Overview closes with four panels; an evaluation or personal one with two. Unknown keeps the original four. */
+  const lower = kind === "evaluation" || kind === "cash" ? 2 : 4;
+  return (
+    <>
       {lower === 2 ? (
         <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <SkeletonLine className="h-64 rounded-2xl" />

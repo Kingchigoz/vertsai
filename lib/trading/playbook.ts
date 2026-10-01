@@ -910,3 +910,26 @@ export async function finishNewSetup<F extends Pick<File, "type" | "size" | "nam
   if (result.ok) on.open(setupId);
   return result;
 }
+
+/* ─────────────────────────────────────────────── stable preview links ───── */
+
+/**
+ * How long a setup preview's signed link stays the same.
+ *
+ * A signed URL carries the moment it was signed, so signing on every render gave each visit
+ * a new URL and the browser re-downloaded every cover even though the preview objects are
+ * stored `private, max-age=31536000, immutable`. Fixing the signing moment to the start of a
+ * thirty-minute window makes every render inside that window produce the same URL, so a
+ * return visit shows the covers from the browser's cache.
+ */
+export const PREVIEW_LINK_WINDOW_MS = 30 * 60 * 1000;
+
+/**
+ * The window a preview link is signed for at `now`: valid from the window's start until two
+ * windows later, so a link handed out at any moment stays valid for between thirty and sixty
+ * minutes. Previews only; an original is always signed fresh and short-lived.
+ */
+export function previewLinkWindow(now: number): { accessibleAt: number; expires: number } {
+  const accessibleAt = Math.floor(now / PREVIEW_LINK_WINDOW_MS) * PREVIEW_LINK_WINDOW_MS;
+  return { accessibleAt, expires: accessibleAt + 2 * PREVIEW_LINK_WINDOW_MS };
+}

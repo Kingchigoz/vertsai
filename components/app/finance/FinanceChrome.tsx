@@ -27,7 +27,7 @@ import {
   type FinancePeriodKey,
 } from "@/lib/trading/finance-period";
 
-import type { FinanceTab } from "@/app/app/finance/finance-context";
+import type { FinanceTab } from "@/app/app/finance/finance-tabs";
 
 import { ActiveTabIntoView } from "./ActiveTabIntoView";
 import { FINANCE_SERIES_TOKENS } from "./format";

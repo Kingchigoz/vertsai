@@ -2,7 +2,7 @@ import { CalendarCheck, Landmark, Scale, Trophy, Wallet } from "lucide-react";
 
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { MonthlyBars } from "@/components/app/finance/FinanceCharts";
-import { FinanceMetric, FinancePanel, FinanceShell, PanelEmpty } from "@/components/app/finance/FinanceChrome";
+import { FinanceMetric, FinancePanel, PanelEmpty } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
 import { PayoutsView, type AllocationMark } from "@/components/app/finance/PayoutsView";
 import { money } from "@/components/app/finance/format";
@@ -10,7 +10,7 @@ import { acceptsPayouts } from "@/lib/trading/finance";
 import { allocationState, entriesInPeriod, payoutSummary, receivedPayoutsByMonth } from "@/lib/trading/finance-metrics";
 import { formatFinanceDate, monthLabel } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext } from "../../finance-context";
 
 export const metadata = { title: "Payouts · Finance" };
 
@@ -24,27 +24,18 @@ export default async function PayoutsPage({
   requireTab(ctx, "payouts");
 
   const { account, period } = ctx;
-  const shell = {
-    theme: ctx.theme,
-    title: "Payouts",
-    description: "What the firm has paid you from this account, and what is still on its way.",
-    accounts: ctx.accounts,
-    account,
-    period,
-    ...shellLinks(ctx, "payouts"),
-  };
 
   /* An evaluation keeps the tab, as guidance: payouts arrive on the funded account it leads to. */
   if (!acceptsPayouts(account)) {
     return (
-      <FinanceShell {...shell}>
+      <>
         <div className="bg-surface border-line max-w-2xl rounded-2xl border px-6 py-8">
           <p className="text-text text-[1.0625rem] font-medium">Payouts are not applicable to this account</p>
           <p className="text-muted mt-2 text-[0.875rem] leading-relaxed">
             An evaluation does not pay out. Payouts are recorded on the funded account it leads to.
           </p>
         </div>
-      </FinanceShell>
+      </>
     );
   }
 
@@ -65,7 +56,7 @@ export default async function PayoutsPage({
   const unallocatedInPeriod = state.unallocated.filter((p) => payouts.includes(p));
 
   return (
-    <FinanceShell {...shell}>
+    <>
       {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -130,6 +121,6 @@ export default async function PayoutsPage({
           allocationHref={ctx.href("allocation")}
         />
       </div>
-    </FinanceShell>
+    </>
   );
 }

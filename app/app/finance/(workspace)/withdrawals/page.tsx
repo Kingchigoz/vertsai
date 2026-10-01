@@ -3,7 +3,7 @@ import { ArrowDownToLine, CalendarCheck, Hourglass, ListChecks } from "lucide-re
 
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { MonthlyBars } from "@/components/app/finance/FinanceCharts";
-import { FinanceMetric, FinancePanel, FinanceShell, PanelEmpty } from "@/components/app/finance/FinanceChrome";
+import { FinanceMetric, FinancePanel, PanelEmpty } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
 import { ShareBar } from "@/components/app/finance/FinanceParts";
 import type { AllocationMark } from "@/components/app/finance/PayoutsView";
@@ -12,7 +12,7 @@ import { money } from "@/components/app/finance/format";
 import { allocationState, completedWithdrawalsByMonth, entriesInPeriod, withdrawalSummary } from "@/lib/trading/finance-metrics";
 import { formatFinanceDate, monthLabel } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext } from "../../finance-context";
 
 export const metadata = { title: "Withdrawals · Finance" };
 
@@ -51,15 +51,7 @@ export default async function WithdrawalsPage({
   }));
 
   return (
-    <FinanceShell
-      theme={ctx.theme}
-      title="Withdrawals"
-      description="Money you take out of this account, and where it goes next."
-      accounts={ctx.accounts}
-      account={account}
-      period={period}
-      {...shellLinks(ctx, "withdrawals")}
-    >
+    <>
       {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
 
       <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -144,6 +136,6 @@ export default async function WithdrawalsPage({
           allocationHref={ctx.href("allocation")}
         />
       </div>
-    </FinanceShell>
+    </>
   );
 }

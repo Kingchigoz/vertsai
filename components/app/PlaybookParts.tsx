@@ -248,11 +248,14 @@ export function SetupThumb({
   name,
   className,
   compact = false,
+  priority = false,
 }: {
   url: string | null;
   name: string;
   className?: string;
   compact?: boolean;
+  /** In the first visible row: fetched straight away instead of when scrolled near. */
+  priority?: boolean;
 }) {
   if (url) {
     return (
@@ -262,7 +265,7 @@ export function SetupThumb({
        * read as a broken image.
        */
       <span className={cn("bg-surface-raised block overflow-hidden", className)}>
-        <SetupCover src={url} alt={`Screenshot of ${name}`} className="h-full w-full object-cover" />
+        <SetupCover src={url} alt={`Screenshot of ${name}`} priority={priority} className="h-full w-full object-cover" />
       </span>
     );
   }

@@ -1,5 +1,5 @@
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
-import { FinancePanel, FinanceShell } from "@/components/app/finance/FinanceChrome";
+import { FinancePanel } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
 import { BreakdownRows, Donut, colourSegments } from "@/components/app/finance/FinanceParts";
 import { TransactionsView } from "@/components/app/finance/TransactionsView";
@@ -12,17 +12,10 @@ import {
 } from "@/lib/trading/finance";
 import { entriesInPeriod, personalCashFlow, summarize, type PersonalCashFlow } from "@/lib/trading/finance-metrics";
 import { formatFinanceDate } from "@/lib/trading/finance-period";
-import type { CapitalKind } from "@/lib/trading/accounts";
 
-import { isFinanceContext, loadFinance, paramOf, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, resolveFinanceContext } from "../../finance-context";
 
 export const metadata = { title: "Transactions · Finance" };
-
-const DESCRIPTION: Record<CapitalKind, string> = {
-  evaluation: "Every evaluation fee, reset, activation, tool and refund recorded for this account.",
-  funded: "Every payout, cost and refund recorded for this account.",
-  cash: "Every deposit, withdrawal, expense and credit recorded for this account.",
-};
 
 export default async function TransactionsPage({
   searchParams,
@@ -57,15 +50,7 @@ export default async function TransactionsPage({
   );
 
   return (
-    <FinanceShell
-      theme={ctx.theme}
-      title="Transactions"
-      description={DESCRIPTION[account.capitalKind]}
-      accounts={ctx.accounts}
-      account={account}
-      period={period}
-      {...shellLinks(ctx, "transactions")}
-    >
+    <>
       {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
@@ -120,7 +105,7 @@ export default async function TransactionsPage({
           </FinancePanel>
         </aside>
       </div>
-    </FinanceShell>
+    </>
   );
 }
 

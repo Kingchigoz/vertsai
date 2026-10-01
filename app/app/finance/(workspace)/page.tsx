@@ -4,11 +4,13 @@ import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, ClipboardCh
 import { CalendarAccountSelect } from "@/components/app/CalendarAccountSelect";
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { CashFlowChart, CashFlowLegend, PersonalFlowChart, PersonalFlowLegend } from "@/components/app/finance/FinanceCharts";
-import { FinanceMetric, FinancePanel, FinanceShell, PanelEmpty, PanelLink } from "@/components/app/finance/FinanceChrome";
+import { FinanceMetric, FinancePanel, PanelEmpty, PanelLink } from "@/components/app/finance/FinanceChrome";
+import { FinanceShellExpected } from "@/components/app/finance/FinanceWorkspace";
 import { ExcludedNotice, LedgerTable } from "@/components/app/finance/FinanceLedger";
 import { Badge, BreakdownRows, Donut, Missing, ShareBar, colourSegments } from "@/components/app/finance/FinanceParts";
 import { money, percent, signedMoney } from "@/components/app/finance/format";
 import { ButtonLink } from "@/components/ui/Button";
+import { getAccount, listAccountsLinkedTo } from "@/lib/firestore/accounts";
 import { hasFinanceRecords, readLinkedSourceEntries } from "@/lib/firestore/finance";
 import { cn } from "@/lib/cn";
 import { COST_CATEGORIES, FINANCE_CATEGORY_LABELS, categoriesFor, type CostCategory } from "@/lib/trading/finance";
@@ -33,8 +35,8 @@ import {
 } from "@/lib/trading/finance-metrics";
 import { formatFinanceDate, inPeriod, monthLabel } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, resolveFinanceContext, shellLinks, type FinanceContext } from "./finance-context";
-import { overviewMode } from "./finance-tabs";
+import { isFinanceContext, loadFinance, resolveFinanceContext, type FinanceContext } from "../finance-context";
+import { overviewMode } from "../finance-tabs";
 
 export const metadata = { title: "Finance" };
 
@@ -56,30 +58,37 @@ export default async function FinancePage({
     return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
   }
 
-  const { account, accounts, period, today } = ctx;
+  const { account, period, today } = ctx;
   const data = await loadFinance(ctx);
   const currency = account.currency;
-  const accountSelect = <CalendarAccountSelect accounts={accounts} account={account} href={(next) => ctx.href("overview", { account: next.account })} />;
 
   const accountHasRecords = data.entries.length > 0 || data.evaluations.length > 0 || data.excludedCount > 0;
+  /* Only an account with nothing on it needs to know about the others; a populated one never reads the list. */
+  const others = accountHasRecords ? [] : (await ctx.allAccounts()).filter((a) => a.id !== account.id);
   const mode = overviewMode({
     accountHasRecords,
-    anyAccountHasRecords: accountHasRecords || (await hasFinanceRecords(ctx.uid, accounts.filter((a) => a.id !== account.id).map((a) => a.id))),
+    anyAccountHasRecords: accountHasRecords || (await hasFinanceRecords(ctx.uid, others.map((a) => a.id))),
   });
   const first = firstAction(ctx);
-  const header = HEADER[account.capitalKind];
 
   /* The illustrated first-run only for a trader who has not started Finance on any account. */
   if (mode === "first-run") {
-    return <FinanceFirstRun theme={ctx.theme} createHref={first.href} accountSelect={accountSelect} />;
+    const accountSelect = <CalendarAccountSelect accounts={await ctx.allAccounts()} account={account} href={(next) => ctx.href("overview", { account: next.account })} />;
+    return (
+      <>
+        <FinanceShellExpected shown={false} />
+        <FinanceFirstRun theme={ctx.theme} createHref={first.href} accountSelect={accountSelect} />
+      </>
+    );
   }
 
   /* An account with nothing yet stays in the workspace, with its own first action. */
   if (mode === "empty-account") {
     return (
-      <FinanceShell theme={ctx.theme} title={header.title} description={header.description} accounts={accounts} account={account} period={period} {...shellLinks(ctx, "overview")}>
+      <>
+        <FinanceShellExpected shown />
         <AccountEmpty ctx={ctx} first={first} />
-      </FinanceShell>
+      </>
     );
   }
 
@@ -96,15 +105,22 @@ export default async function FinancePage({
   const personal = account.capitalKind === "cash";
   /* A personal account's own figures: its capital moving, never Money In / Money Out. */
   const cash = personal ? personalCashFlow(periodEntries) : null;
+  /* The funded accounts that came from this evaluation: only those, never every account. */
+  const fundedCount = evaluation ? (await listAccountsLinkedTo(ctx.uid, account.id)).filter((a) => a.capitalKind === "funded").length : 0;
   const evaluations = evaluation ? evaluationSummary(
     data.evaluations.filter((e) => inPeriod(e.startedOn, period)),
     periodEntries,
-    accounts.filter((a) => a.sourceAccountId === account.id && a.capitalKind === "funded").length,
+    fundedCount,
   ) : null;
   let linked: LinkedAcquisition = { state: "none" };
-  if (funded) {
-    const source = checkBreakEvenSource(account, accounts);
-    if (source.ok) linked = linkedAcquisition(account, source.source, await readLinkedSourceEntries(ctx.uid, source.source), accounts);
+  if (funded && account.sourceAccountId) {
+    /* The one source evaluation, and the funded accounts that share it: the same inputs as before, read narrowly. */
+    const [sourceAccount, sharing] = await Promise.all([
+      getAccount(ctx.uid, account.sourceAccountId),
+      listAccountsLinkedTo(ctx.uid, account.sourceAccountId),
+    ]);
+    const source = checkBreakEvenSource(account, sourceAccount ? [sourceAccount] : []);
+    if (source.ok) linked = linkedAcquisition(account, source.source, await readLinkedSourceEntries(ctx.uid, source.source), sharing);
     else if (source.state === "excluded") linked = source;
   }
   const even = funded ? breakEven(data.entries, linked) : null;
@@ -122,15 +138,8 @@ export default async function FinancePage({
     : [];
 
   return (
-    <FinanceShell
-      theme={ctx.theme}
-      title={header.title}
-      description={header.description}
-      accounts={accounts}
-      account={account}
-      period={period}
-      {...shellLinks(ctx, "overview")}
-    >
+    <>
+      <FinanceShellExpected shown />
       {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
 
       {/* The figures each kind of account is about; none that would only read "not applicable". */}
@@ -217,7 +226,7 @@ export default async function FinancePage({
           )}
         </FinancePanel>
 
-        {evaluation ? <EvaluationPanel ctx={ctx} data={data} periodEntries={periodEntries} /> : null}
+        {evaluation ? <EvaluationPanel ctx={ctx} data={data} periodEntries={periodEntries} fundedCount={fundedCount} /> : null}
 
         {personal ? (
           <FinancePanel title="Withdrawal allocation" action={<PanelLink href={ctx.href("allocation")}>View all</PanelLink>}>
@@ -235,7 +244,7 @@ export default async function FinancePage({
           </>
         ) : null}
       </div>
-    </FinanceShell>
+    </>
   );
 }
 
@@ -243,13 +252,6 @@ export default async function FinancePage({
 
 /** The cash-flow chart fills the space a tall, wide screen gives it, and is 150px elsewhere. */
 const CHART_HEIGHT = "h-[150px] xl:h-[clamp(150px,calc(100dvh-760px),clamp(300px,calc(100vw-1500px),460px))]";
-
-/** What the Overview is about, in the account's own terms. */
-const HEADER: Record<CapitalKind, { title: string; description: string }> = {
-  funded: { title: "Your trading finances", description: "What this account costs, what it pays out, and the business behind your trading." },
-  evaluation: { title: "Your trading finances", description: "What this challenge costs, and how each attempt ends." },
-  cash: { title: "Your trading finances", description: "The money you put into this account, what you take out of it, and what trading on it costs." },
-};
 
 /** The first thing to record on an account with nothing yet, and a second way in where there is one. */
 function firstAction(ctx: FinanceContext): { label: string; href: string; secondary: { label: string; href: string } | null } {
@@ -461,13 +463,15 @@ function EvaluationPanel({
   ctx,
   data,
   periodEntries,
+  fundedCount,
 }: {
-  ctx: Parameters<typeof shellLinks>[0];
+  ctx: FinanceContext;
   data: Awaited<ReturnType<typeof loadFinance>>;
   periodEntries: ReturnType<typeof entriesInPeriod>;
+  /** Funded accounts that name this evaluation as their source, read narrowly by the page. */
+  fundedCount: number;
 }) {
   const inPeriodEvaluations = data.evaluations.filter((e) => inPeriod(e.startedOn, ctx.period));
-  const fundedCount = ctx.accounts.filter((a) => a.sourceAccountId === ctx.account.id && a.capitalKind === "funded").length;
   const s = evaluationSummary(inPeriodEvaluations, periodEntries, fundedCount);
   const currency = ctx.account.currency;
   return (
@@ -491,7 +495,7 @@ function EvaluationPanel({
   );
 }
 
-function PayoutPanel({ ctx, periodEntries, currency }: { ctx: Parameters<typeof shellLinks>[0]; periodEntries: ReturnType<typeof entriesInPeriod>; currency: string }) {
+function PayoutPanel({ ctx, periodEntries, currency }: { ctx: FinanceContext; periodEntries: ReturnType<typeof entriesInPeriod>; currency: string }) {
   const p = payoutSummary(periodEntries);
   return (
     <FinancePanel title="Payouts" action={<PanelLink href={ctx.href("payouts")}>View all</PanelLink>}>

@@ -6,6 +6,8 @@ import {
   checkScreenshotFile,
   createFormIntent,
   finishNewSetup,
+  previewLinkWindow,
+  PREVIEW_LINK_WINDOW_MS,
   uploadSetupScreenshot,
   type ScreenshotUploadSteps,
 } from "../lib/trading/playbook.ts";
@@ -189,3 +191,59 @@ describe("where a stored screenshot appears", () => {
     }
   });
 });
+
+/*
+ * The Playbook's covers keep one link for half an hour, so returning to the Playbook reuses
+ * the preview the browser already holds instead of downloading every cover again. Only the
+ * Playbook's small previews are signed this way; the Trades screenshots keep their own signing.
+ */
+describe("the Playbook's stable preview links", () => {
+  const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+  const start = Date.UTC(2026, 9, 1, 12, 0, 0);
+
+  it("signs every request within one 30-minute window identically", () => {
+    assert.equal(PREVIEW_LINK_WINDOW_MS, 30 * 60 * 1000);
+    const first = previewLinkWindow(start);
+    for (const later of [start + 1, start + 10 * 60_000, start + PREVIEW_LINK_WINDOW_MS - 1]) {
+      assert.deepEqual(previewLinkWindow(later), first);
+    }
+    assert.equal(first.accessibleAt, start);
+  });
+
+  it("moves to a new link in the next window", () => {
+    const next = previewLinkWindow(start + PREVIEW_LINK_WINDOW_MS);
+    assert.equal(next.accessibleAt, start + PREVIEW_LINK_WINDOW_MS);
+    assert.notDeepEqual(next, previewLinkWindow(start + PREVIEW_LINK_WINDOW_MS - 1));
+  });
+
+  it("keeps every link valid for at least 30 minutes after it is handed out, and at most an hour", () => {
+    for (const now of [start, start + 17 * 60_000, start + PREVIEW_LINK_WINDOW_MS - 1]) {
+      const { accessibleAt, expires } = previewLinkWindow(now);
+      assert.equal(expires - accessibleAt, 60 * 60_000);
+      assert.ok(expires - now > PREVIEW_LINK_WINDOW_MS);
+      assert.ok(expires - now <= 60 * 60_000);
+    }
+  });
+
+  it("signs the Playbook's previews from the window, and leaves the shared screenshot signing alone", () => {
+    const examples = read("lib/firestore/setup-examples.ts");
+    assert.match(examples, /const \{ accessibleAt, expires \} = previewLinkWindow\(now\);/);
+    assert.match(examples, /getSignedUrl\(\{ action: "read", version: "v4", accessibleAt: new Date\(accessibleAt\), expires \}\)/);
+    assert.doesNotMatch(examples, /signPreviews/);
+    assert.doesNotMatch(read("lib/firestore/screenshots.ts"), /accessibleAt|previewLinkWindow/, "Trades signing is unchanged");
+  });
+
+  it("lets the browser keep a preview privately, never in a shared cache", () => {
+    assert.match(read("lib/firestore/screenshots.ts"), /metadata: \{ cacheControl: "private, max-age=31536000, immutable" \}/);
+  });
+
+  it("loads the first row of covers straight away and the rest as they come into view", () => {
+    const cover = read("components/app/SetupCover.tsx");
+    assert.match(cover, /loading=\{priority \? "eager" : "lazy"\}/);
+    assert.match(cover, /fetchPriority=\{priority \? "high" : "auto"\}/);
+    const page = read("app/app/playbook/page.tsx");
+    assert.match(page, /const FIRST_ROW = 4;/);
+    assert.equal(page.match(/priority=\{index < FIRST_ROW\}/g)?.length, 2, "the grid and the list");
+  });
+});
+

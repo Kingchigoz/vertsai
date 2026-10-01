@@ -1,13 +1,13 @@
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { AllocationView } from "@/components/app/finance/AllocationView";
-import { FinancePanel, FinanceShell, PanelEmpty } from "@/components/app/finance/FinanceChrome";
+import { FinancePanel, PanelEmpty } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
 import { Donut } from "@/components/app/finance/FinanceParts";
 import { categoryColour, money, percent } from "@/components/app/finance/format";
 import { allocationState, allocationTotals } from "@/lib/trading/finance-metrics";
 import { inPeriod } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext } from "../../finance-context";
 
 export const metadata = { title: "Allocation · Finance" };
 
@@ -29,30 +29,18 @@ export default async function AllocationPage({
   requireTab(ctx, "allocation");
 
   const { account, period } = ctx;
-  const shell = {
-    theme: ctx.theme,
-    title: "Allocation",
-    description:
-      account.capitalKind === "cash"
-        ? "Decide where each withdrawal goes, by your own plan."
-        : "Decide where each payout goes: income, savings, taxes and your next evaluations.",
-    accounts: ctx.accounts,
-    account,
-    period,
-    ...shellLinks(ctx, "allocation"),
-  };
 
   /* An evaluation keeps the tab, as guidance: it has nothing to allocate until it is funded. */
   if (account.capitalKind === "evaluation") {
     return (
-      <FinanceShell {...shell}>
+      <>
         <div className="bg-surface border-line max-w-2xl rounded-2xl border px-6 py-8">
           <p className="text-text text-[1.0625rem] font-medium">Allocation is for payouts</p>
           <p className="text-muted mt-2 text-[0.875rem] leading-relaxed">
             Only funded accounts receive payouts, so there is nothing on {account.name} to allocate. Choose a funded account above.
           </p>
         </div>
-      </FinanceShell>
+      </>
     );
   }
 
@@ -98,7 +86,7 @@ export default async function AllocationPage({
   );
 
   return (
-    <FinanceShell {...shell}>
+    <>
       {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
       <AllocationView
         account={{ id: account.id, name: account.name, propFirm: account.propFirm, currency }}
@@ -110,6 +98,6 @@ export default async function AllocationPage({
         initialPayout={paramOf(ctx.params, "payout") || null}
         moneyKind={account.capitalKind === "cash" ? "withdrawal" : "payout"}
       />
-    </FinanceShell>
+    </>
   );
 }

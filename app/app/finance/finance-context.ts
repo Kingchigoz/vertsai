@@ -3,12 +3,13 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getSessionUser } from "@/lib/auth/session";
-import { listAccounts } from "@/lib/firestore/accounts";
-import { readAccountFinance } from "@/lib/firestore/finance";
+import { getRequestSessionUser } from "@/lib/auth/session";
+import { getAccount, listAccounts } from "@/lib/firestore/accounts";
+import { readAccountFinance, type AccountFinance } from "@/lib/firestore/finance";
 import { getScopePreference, getThemePreference } from "@/lib/firestore/preferences";
 import { THEME_COOKIE, readTheme, resolveTheme, type Theme } from "@/lib/theme";
 import type { TradingAccount } from "@/lib/trading/accounts";
+import { isRecordId } from "@/lib/trading/finance";
 import { partitionByCurrency } from "@/lib/trading/finance-metrics";
 import {
   parsePeriodKey,
@@ -18,7 +19,7 @@ import {
   type FinancePeriodKey,
 } from "@/lib/trading/finance-period";
 
-import { FINANCE_TABS, tabAfterSwitch, tabsFor, type FinanceTab } from "./finance-tabs";
+import { FINANCE_TABS, financeHref, tabsFor, type FinanceTab } from "./finance-tabs";
 
 export { FINANCE_TABS, type FinanceTab };
 
@@ -30,68 +31,105 @@ const one = (value: string | string[] | undefined) =>
 export interface FinanceContext {
   uid: string;
   theme: Theme;
-  accounts: TradingAccount[];
   account: TradingAccount;
+  /**
+   * Every one of the trader's accounts, read once and only when a screen asks: the
+   * illustrated first-run's selector, and telling an empty account from a trader who has
+   * not started Finance. A tab that needs only its own account never pays for the list.
+   */
+  allAccounts: () => Promise<TradingAccount[]>;
   period: FinancePeriod;
   today: string;
   params: Params;
   /** A Finance URL that keeps the selected account and period unless told otherwise. */
   href: (tab: FinanceTab, next?: { account?: string; period?: FinancePeriodKey; extra?: Record<string, string> }) => string;
+  /** The named account's records, already on their way while the account itself was read. */
+  pendingFinance: Promise<AccountFinance> | null;
+}
+
+/** The account a Finance screen is about, when there is no account named in the URL. */
+export function defaultAccount(accounts: readonly TradingAccount[], scope: Awaited<ReturnType<typeof getScopePreference>>): TradingAccount | undefined {
+  return (
+    (scope.kind === "account" ? accounts.find((candidate) => candidate.id === scope.accountId) : undefined) ??
+    accounts.find((candidate) => candidate.status === "active") ??
+    accounts[0]
+  );
 }
 
 /**
  * Which account Finance is about, and for what period.
  *
- * Always exactly one account. It is the one named in the URL if the trader owns it;
- * otherwise the single account their workspace scope is set to; otherwise their first
- * active account. There is no multi-account state to fall back to, by design.
+ * Always exactly one account. It is the one named in the URL if the trader owns it, read as
+ * that one document beneath their uid; otherwise the single account their workspace scope is
+ * set to; otherwise their first active account. Only the fallback reads the whole list,
+ * because only it has to choose. There is no multi-account state to fall back to.
  *
  * The account and period travel in every Finance link, so switching tabs never loses them
- * and any Finance view can be reloaded or shared exactly as it was.
+ * and any Finance view can be reloaded or shared exactly as it was. The persistent shell
+ * around these screens (the (workspace) layout) resolves the same account from the same
+ * URL with the same fallback, so the two always agree.
  */
 export async function resolveFinanceContext(
   searchParams: Promise<Params>,
   loginPath: string,
 ): Promise<FinanceContext | { uid: string; theme: Theme; accounts: [] }> {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(loginPath)}`);
 
-  const [params, accounts, cookieStore] = await Promise.all([searchParams, listAccounts(user.uid), cookies()]);
+  const [params, cookieStore] = await Promise.all([searchParams, cookies()]);
   const cookieTheme = cookieStore.get(THEME_COOKIE)?.value;
-  const theme = resolveTheme(cookieTheme, readTheme(cookieTheme) ? null : await getThemePreference(user.uid));
-
-  if (accounts.length === 0) return { uid: user.uid, theme, accounts: [] };
-
   const requested = one(params.account);
-  let account = accounts.find((candidate) => candidate.id === requested);
+
+  /*
+   * The ledger needs only the uid and the account id, so it is read alongside the account
+   * rather than after it. Both reads sit beneath this trader's uid: an id that is not one of
+   * their accounts finds nothing there, and that read is simply not used.
+   */
+  const pending = isRecordId(requested) ? readAccountFinance(user.uid, requested) : null;
+  pending?.catch(() => {});
+
+  const [named, storedTheme] = await Promise.all([
+    isRecordId(requested) ? getAccount(user.uid, requested) : Promise.resolve(null),
+    readTheme(cookieTheme) ? Promise.resolve(null) : getThemePreference(user.uid),
+  ]);
+  const theme = resolveTheme(cookieTheme, storedTheme);
+
+  let list: Promise<TradingAccount[]> | null = null;
+  const allAccounts = () => (list ??= listAccounts(user.uid));
+
+  let account = named ?? undefined;
   if (!account) {
-    const scope = await getScopePreference(user.uid);
-    account =
-      (scope.kind === "account" ? accounts.find((candidate) => candidate.id === scope.accountId) : undefined) ??
-      accounts.find((candidate) => candidate.status === "active") ??
-      accounts[0];
+    const [accounts, scope] = await Promise.all([allAccounts(), getScopePreference(user.uid)]);
+    if (accounts.length === 0) return { uid: user.uid, theme, accounts: [] };
+    account = defaultAccount(accounts, scope)!;
   }
 
   const today = todayIn(account.timezone);
   const periodKey = parsePeriodKey(one(params.period));
   const period = resolvePeriod(periodKey, today);
+  const selected = account;
 
-  const href: FinanceContext["href"] = (tab, next = {}) => {
-    const query = new URLSearchParams();
-    query.set("account", next.account ?? account.id);
-    const nextPeriod = next.period ?? period.key;
-    if (nextPeriod !== "this-year") query.set("period", nextPeriod);
-    for (const [key, value] of Object.entries(next.extra ?? {})) query.set(key, value);
-    return `${FINANCE_TABS.find((t) => t.id === tab)!.path}?${query.toString()}`;
+  const href: FinanceContext["href"] = (tab, next = {}) =>
+    financeHref(tab, { account: next.account ?? selected.id, period: next.period ?? period.key, extra: next.extra });
+
+  return {
+    uid: user.uid,
+    theme,
+    account,
+    allAccounts,
+    period,
+    today,
+    params,
+    href,
+    pendingFinance: named && pending ? pending : null,
   };
-
-  return { uid: user.uid, theme, accounts, account, period, today, params, href };
 }
 
 /**
- * A Finance tab the selected account does not have — Payouts on an evaluation, Evaluations
- * on a funded account — is never rendered. It goes to that account's Overview, keeping the
- * account and period. A server redirect replaces the history entry, so Back does not loop.
+ * A Finance tab the selected account does not have (Payouts on a personal account,
+ * Evaluations on a funded one) is never rendered. It goes to that account's Overview,
+ * keeping the account and period. A server redirect replaces the history entry, so Back does
+ * not loop.
  */
 export function requireTab(ctx: FinanceContext, tab: FinanceTab): void {
   if (!tabsFor(ctx.account.capitalKind).includes(tab)) redirect(ctx.href("overview"));
@@ -102,22 +140,7 @@ export function paramOf(params: Params, key: string): string {
 }
 
 export function isFinanceContext(value: Awaited<ReturnType<typeof resolveFinanceContext>>): value is FinanceContext {
-  return value.accounts.length > 0;
-}
-
-/**
- * The tabs and selector links for one Finance screen, each keeping account and period.
- * Only the selected account's own tabs are offered, and switching account keeps the tab
- * when the next account has it and lands on Overview when it does not.
- */
-export function shellLinks(ctx: FinanceContext, tab: FinanceTab) {
-  const kindOf = (id: string) => ctx.accounts.find((a) => a.id === id)?.capitalKind ?? ctx.account.capitalKind;
-  return {
-    tab,
-    tabs: tabsFor(ctx.account.capitalKind).map((id) => ({ id, label: FINANCE_TABS.find((t) => t.id === id)!.label, href: ctx.href(id) })),
-    accountHref: (next: { account: string }) => ctx.href(tabAfterSwitch(tab, kindOf(next.account)), { account: next.account }),
-    periodHref: (key: FinancePeriodKey) => ctx.href(tab, { period: key }),
-  };
+  return "account" in value;
 }
 
 /**
@@ -129,7 +152,7 @@ export function shellLinks(ctx: FinanceContext, tab: FinanceTab) {
  * page can say so rather than showing totals that silently skip them.
  */
 export async function loadFinance(ctx: FinanceContext) {
-  const data = await readAccountFinance(ctx.uid, ctx.account.id);
+  const data = await (ctx.pendingFinance ?? readAccountFinance(ctx.uid, ctx.account.id));
   const { counted, mismatched } = partitionByCurrency(data.entries, ctx.account.currency);
   return {
     ...data,

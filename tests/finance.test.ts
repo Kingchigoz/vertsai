@@ -10,7 +10,7 @@ import { APP_NAV, navInGroup } from "../lib/navigation.ts";
  * was checked in the browser at every width it is asked to fit.
  */
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const page = read("app/app/finance/page.tsx");
+const page = read("app/app/finance/(workspace)/page.tsx");
 const hero = read("components/app/FinanceFirstRun.tsx");
 const placeholder = read("app/app/finance/new/page.tsx");
 
@@ -54,7 +54,7 @@ describe("Finance's first run", () => {
     assert.match(context, /resolveTheme\(/);
     assert.match(page, /resolveFinanceContext\(searchParams, "\/app\/finance"\)/);
     // The illustrated first-run only for a trader with no Finance record on any account, led by that account's own first action.
-    assert.match(page, /if \(mode === "first-run"\) \{\s*return <FinanceFirstRun theme=\{ctx\.theme\} createHref=\{first\.href\} accountSelect=\{accountSelect\} \/>;/);
+    assert.match(page, /if \(mode === "first-run"\) \{[\s\S]*?<FinanceShellExpected shown=\{false\} \/>\s*<FinanceFirstRun theme=\{ctx\.theme\} createHref=\{first\.href\} accountSelect=\{accountSelect\} \/>/);
   });
 
   it("shows the night desk in dark and the daylight desk in light", () => {
@@ -123,23 +123,28 @@ describe("Finance's first run", () => {
 describe("the Finance workspace", () => {
   const context = read("app/app/finance/finance-context.ts");
   const chrome = read("components/app/finance/FinanceChrome.tsx");
-  const pages = ["page", "transactions/page", "payouts/page", "evaluations/page", "allocation/page"].map((name) => read(`app/app/finance/${name}.tsx`));
+  const workspace = read("components/app/finance/FinanceWorkspace.tsx");
+  const pages = ["page", "transactions/page", "payouts/page", "evaluations/page", "allocation/page"].map((name) => read(`app/app/finance/(workspace)/${name}.tsx`));
 
   it("defines the Finance tabs once, in order, and builds every screen's links from them", () => {
     // Which of them each kind of account shows is tested in finance-account-types.test.ts.
     const labels = [...read("app/app/finance/finance-tabs.ts").matchAll(/label: "([A-Za-z]+)", path: "\/app\/finance/g)].map((m) => m[1]);
     assert.deepEqual(labels, ["Overview", "Transactions", "Payouts", "Withdrawals", "Evaluations", "Allocation"]);
-    for (const source of pages) assert.match(source, /\.\.\.shellLinks\(ctx, "[a-z]+"\)/);
+    // The persistent workspace builds the tab row; no screen draws one of its own.
+    assert.match(workspace, /tabsFor\(account\.capitalKind\)\.map\(\(id\) => \(\{ id, label: FINANCE_TABS\.find/);
+    for (const source of pages) assert.doesNotMatch(source, /FinanceShell\b|shellLinks/);
   });
 
   it("is always exactly one account: no all-accounts state anywhere in Finance", () => {
-    for (const source of [context, chrome, ...pages]) assert.doesNotMatch(source, /all accounts|kind: "all"|DEFAULT_SCOPE/i);
-    assert.match(context, /query\.set\("account", next\.account \?\? account\.id\)/, "every Finance link carries the account");
+    for (const source of [context, chrome, workspace, ...pages]) assert.doesNotMatch(source, /all accounts|kind: "all"|DEFAULT_SCOPE/i);
+    assert.match(read("app/app/finance/finance-tabs.ts"), /query\.set\("account", next\.account\);/, "every Finance link carries the account");
+    assert.match(context, /account: next\.account \?\? selected\.id/);
+    assert.match(workspace, /account: next\.account \?\? account\.id/);
   });
 
   it("reads each screen's records beneath the selected account only", () => {
     for (const source of pages) assert.match(source, /resolveFinanceContext\(searchParams, "\/app\/finance/);
-    assert.match(context, /readAccountFinance\(ctx\.uid, ctx\.account\.id\)/);
+    assert.match(context, /ctx\.pendingFinance \?\? readAccountFinance\(ctx\.uid, ctx\.account\.id\)/);
   });
 
   it("keeps the mountain at the top of every populated screen, faded rather than boxed", () => {

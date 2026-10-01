@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
+import { cache } from "react";
 
 import { getAdminAuth } from "@/lib/auth/admin";
 import {
@@ -156,6 +157,16 @@ export async function getSessionUser(): Promise<SessionUser | null> {
     return null;
   }
 }
+
+/**
+ * getSessionUser, once per server render.
+ *
+ * When a Finance layout and its page render in the same request, both need the signed-in
+ * user; this makes that one verification instead of two. It changes nothing about what is
+ * checked: each request still verifies the cookie with revocation checking, exactly as
+ * getSessionUser does. For rendering only; server actions call getSessionUser directly.
+ */
+export const getRequestSessionUser = cache(getSessionUser);
 
 /** Normal sign-out: drop this device's session and leave other devices alone. */
 export async function clearSession(): Promise<void> {

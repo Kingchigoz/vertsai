@@ -280,17 +280,18 @@ export default async function PlaybookPage({
            * width it is given (see SetupCard), so four stay readable on a tablet too.
            */
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-3 xl:gap-4 2xl:gap-5">
-            {ordered.map((setup) => (
+            {ordered.map((setup, index) => (
               <li key={setup.id} className="min-w-0">
-                <SetupCard setup={setup} coverUrl={coverFor(setup)} coverHeight={coverHeight} read={performance.get(setup.id)} />
+                {/* The first row (four from a tablet up) is fetched with the page; the rest as they are scrolled near. */}
+                <SetupCard setup={setup} coverUrl={coverFor(setup)} coverHeight={coverHeight} read={performance.get(setup.id)} priority={index < FIRST_ROW} />
               </li>
             ))}
           </ul>
         ) : (
           <ul className="space-y-3">
-            {ordered.map((setup) => (
+            {ordered.map((setup, index) => (
               <li key={setup.id}>
-                <SetupRow setup={setup} coverUrl={coverFor(setup)} read={performance.get(setup.id)} />
+                <SetupRow setup={setup} coverUrl={coverFor(setup)} read={performance.get(setup.id)} priority={index < FIRST_ROW} />
               </li>
             ))}
           </ul>
@@ -314,16 +315,21 @@ async function PlaybookFirstRunScreen({ uid }: { uid: string }) {
 
 /* ───────────────────────────────────────────────────────────────── card ───── */
 
+/** Cards in the first visible row: one on a phone, four from a tablet up. */
+const FIRST_ROW = 4;
+
 function SetupCard({
   setup,
   coverUrl,
   coverHeight,
   read,
+  priority,
 }: {
   setup: Setup;
   coverUrl: string | null;
   coverHeight: string;
   read: SetupPerformanceRead | undefined;
+  priority: boolean;
 }) {
   const figures = figuresFor(read);
   const inactive = setup.status === "archived";
@@ -340,6 +346,7 @@ function SetupCard({
         <SetupThumb
           url={coverUrl}
           name={setup.name}
+          priority={priority}
           className={cn(
             "border-line w-full border-b",
             coverHeight,
@@ -458,10 +465,12 @@ function SetupRow({
   setup,
   coverUrl,
   read,
+  priority,
 }: {
   setup: Setup;
   coverUrl: string | null;
   read: SetupPerformanceRead | undefined;
+  priority: boolean;
 }) {
   const figures = figuresFor(read);
   const inactive = setup.status === "archived";
@@ -476,7 +485,7 @@ function SetupRow({
     >
       {/* identity */}
       <div className="flex min-w-0 items-start gap-4">
-        <SetupThumb url={coverUrl} name={setup.name} compact className="border-line size-16 shrink-0 rounded-lg border" />
+        <SetupThumb url={coverUrl} name={setup.name} compact priority={priority} className="border-line size-16 shrink-0 rounded-lg border" />
         <div className="min-w-0 flex-1">
             <div className="flex h-6 min-w-0 items-center gap-2">
             <h2 className="min-w-0 truncate text-[1.0625rem] leading-tight font-semibold tracking-[-0.01em]">

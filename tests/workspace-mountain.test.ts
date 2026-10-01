@@ -48,16 +48,37 @@ function boundaryOf(page: string): string | null {
   return null;
 }
 
-const MOUNTAIN_PAGE_TAGS = ["WorkspaceBackdrop", "FinanceShell"];
-const pages = files(APP, "page.tsx").map((path) => ({ path, ...read(path) }));
+const MOUNTAIN_PAGE_TAGS = ["WorkspaceBackdrop", "FinanceShell", "FinanceWorkspace"];
 const drawsMountain = (tags: Set<string>) => MOUNTAIN_PAGE_TAGS.some((tag) => tags.has(tag));
+
+/*
+ * A workspace whose shell persists across its tabs (Finance) draws the mountain in a layout
+ * rather than in each page. Such a page is drawn with the mountain, and the skeleton that
+ * matters for it is the one ABOVE that layout: a loading file in the layout's own folder is
+ * nested inside the layout and never stands in for it.
+ */
+const mountainLayouts = files(APP, "layout.tsx").filter((path) => drawsMountain(read(path).tags));
+const layoutAbove = (page: string) => mountainLayouts.find((layout) => page.startsWith(dirname(layout) + "/"));
+function boundaryAbove(layout: string): string | null {
+  for (let dir = dirname(dirname(layout)); dir.startsWith(APP); dir = dirname(dir)) {
+    const loading = join(dir, "loading.tsx");
+    if (existsSync(loading)) return loading;
+  }
+  return null;
+}
+const pages = files(APP, "page.tsx").map((path) => {
+  const own = read(path);
+  const layout = layoutAbove(path);
+  /* Drawn by its persistent layout: tagged as drawing it, and arriving behind the skeleton above that layout. */
+  return layout ? { path, imports: own.imports, tags: new Set([...own.tags, "FinanceWorkspace"]), boundary: boundaryAbove(layout) } : { path, ...own, boundary: undefined };
+});
 const loadingDrawsMountain = (path: string) => read(path).tags.has("WorkspaceLoadingBackdrop");
 const name = (path: string) => relative(ROOT, path);
 
 describe("the workspace mountain", () => {
   it("is drawn by every workspace this treatment was approved for", () => {
     const expected = [
-      "app/app/finance/page.tsx",
+      "app/app/finance/(workspace)/page.tsx",
       "app/app/calendar/page.tsx",
       "app/app/playbook/page.tsx",
       "app/app/accounts/page.tsx",
@@ -74,7 +95,7 @@ describe("the workspace mountain", () => {
     const late = pages
       .filter((page) => drawsMountain(page.tags))
       .filter((page) => {
-        const boundary = boundaryOf(page.path);
+        const boundary = page.boundary !== undefined ? page.boundary : boundaryOf(page.path);
         return !boundary || !loadingDrawsMountain(boundary);
       })
       .map((page) => name(page.path));

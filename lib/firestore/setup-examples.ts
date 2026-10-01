@@ -8,17 +8,18 @@ import {
   purgeAttachments,
   reserveAttachmentUpload,
   signAttachment,
-  signPreviews,
   updateAttachmentExtra,
   type AttachmentScope,
   type ReserveInput,
   type ReserveResult,
 } from "@/lib/firestore/screenshots";
+import { getAdminBucket } from "@/lib/firestore/storage";
 import {
   MAX_EXAMPLES_PER_SETUP,
   checkCaption,
   isExampleClassification,
   pickCoverExample,
+  previewLinkWindow,
   type ExampleClassification,
 } from "@/lib/trading/playbook";
 import type { TradeScreenshot } from "@/lib/trading/screenshots";
@@ -199,9 +200,33 @@ export async function signSetupExample(
   return signAttachment(setupScope(uid, setupId), exampleId, which);
 }
 
-/** Previews only. The originals are signed when a trader opens one. */
-export async function signSetupExamplePreviews(examples: readonly SetupExample[]) {
-  return signPreviews(examples);
+/**
+ * Previews only; the originals are signed fresh when a trader opens one.
+ *
+ * Signs setup previews with a link that stays the same for a thirty-minute window
+ * (previewLinkWindow), so returning to the Playbook reuses the covers the browser already
+ * has. Setup previews only: the shared screenshot signer, which Trades uses, is untouched
+ * and still signs each link fresh. The objects stay private; only the link is reused.
+ */
+export async function signSetupExamplePreviews(
+  examples: readonly SetupExample[],
+  now: number = Date.now(),
+): Promise<Map<string, string>> {
+  const { accessibleAt, expires } = previewLinkWindow(now);
+  const signed = new Map<string, string>();
+  await Promise.all(
+    examples.map(async (example) => {
+      try {
+        const [url] = await getAdminBucket()
+          .file(example.previewPath ?? example.storagePath)
+          .getSignedUrl({ action: "read", version: "v4", accessibleAt: new Date(accessibleAt), expires });
+        signed.set(example.id, url);
+      } catch (error) {
+        console.error(`[setup-examples] could not sign ${example.id}: ${error instanceof Error ? error.message : "unknown error"}`);
+      }
+    }),
+  );
+  return signed;
 }
 
 export interface SetupExampleSummary {

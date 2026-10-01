@@ -40,7 +40,7 @@ export function AccountBasisSelect({
             { scroll: false },
           );
         }}
-        className="border-line bg-bg/70 text-muted hover:text-text h-7 appearance-none rounded-lg border pr-7 pl-2.5 text-small transition-colors duration-150"
+        className="border-line bg-bg/70 text-muted hover:text-text h-7 appearance-none rounded-lg border pr-7 pl-2.5 text-small transition-colors duration-150 max-sm:h-11"
       >
         <option value="balance">Balance</option>
         <option value="pnl">Net P&amp;L</option>

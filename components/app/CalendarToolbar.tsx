@@ -39,7 +39,7 @@ export function CalendarToolbar({
           href={links.previousHref}
           scroll={false}
           aria-label="Previous month"
-          className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150"
+          className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150 max-sm:size-11"
         >
           <ChevronLeft className="size-4" aria-hidden="true" />
         </Link>
@@ -48,7 +48,7 @@ export function CalendarToolbar({
           href={links.nextHref}
           scroll={false}
           aria-label="Next month"
-          className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150"
+          className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150 max-sm:size-11"
         >
           <ChevronRight className="size-4" aria-hidden="true" />
         </Link>

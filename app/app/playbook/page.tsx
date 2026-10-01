@@ -245,7 +245,8 @@ export default async function PlaybookPage({
                   aria-current={view === id ? "true" : undefined}
                   title={label}
                   className={cn(
-                    "flex w-10 items-center justify-center rounded-md transition-colors duration-150 max-sm:w-11",
+                    /* The group is 44px on a phone; the hit area reaches through its padding to match. */
+                    "relative flex w-10 items-center justify-center rounded-md transition-colors duration-150 max-sm:w-11 max-sm:after:absolute max-sm:after:-inset-y-[3px] max-sm:after:inset-x-0 max-sm:after:content-['']",
                     view === id ? "bg-accent/[0.12] text-accent" : "text-faint hover:text-text",
                   )}
                 >

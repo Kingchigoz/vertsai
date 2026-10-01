@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   ArrowDownRight,
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   BarChart3,
@@ -184,44 +185,65 @@ export function AccountPro(props: AccountProProps) {
   const primaryRules = rules.filter((rule) => rule.term !== "Minimum trading days");
   const hasCurve = curve !== null && curve.points.length > 0;
 
+  /* The status badge, drawn once per breakpoint: beside the name on a phone, at the end of the facts above it. */
+  const statusBadge = (placement: string) => (
+    <span
+      className={cn(
+        "rounded-full border px-2.5 py-1 text-[0.75rem] leading-none",
+        header.status.tone === "active" ? "border-accent/40 text-accent" : "border-line-strong text-faint",
+        placement,
+      )}
+    >
+      {header.status.label}
+    </span>
+  );
+
   return (
     <div className="-mx-5 -mb-24 px-5 sm:-mx-10 sm:px-6" style={WIDE_PROPORTIONS}>
       <AppPage className="flex flex-col gap-3.5 py-3 xl:min-h-dvh [@media(max-height:959px)]:xl:gap-2.5">
         {/* ── identity ───────────────────────────────────────────────────── */}
-        <header className="flex items-start justify-between gap-4 sm:gap-8">
-          <div className="min-w-0">
+        {/*
+         * On a phone the header is three rows: back to Accounts beside the menu; the name
+         * beside its status badge, so neither has to give way to the other; then the facts.
+         * From sm up it is the original two columns — the left column's children simply
+         * rejoin it (max-sm:contents) — and the badge returns to the end of the facts line.
+         */}
+        <header className="flex items-start justify-between gap-4 sm:gap-8 max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-0">
+          <div className="min-w-0 max-sm:contents">
             <nav aria-label="Breadcrumb" className="text-faint flex items-center gap-1.5 text-small leading-none">
-              <Link href="/app/accounts" className="hover:text-muted transition-colors duration-150">
+              <Link
+                href="/app/accounts"
+                /* A phone-sized tap target around a one-line crumb, without moving the line. */
+                className="hover:text-muted transition-colors duration-150 max-sm:-my-[15.5px] max-sm:inline-flex max-sm:min-h-11 max-sm:items-center max-sm:gap-1.5"
+              >
+                <ArrowLeft className="size-3.5 sm:hidden" strokeWidth={2} aria-hidden="true" />
                 Accounts
               </Link>
-              <ChevronRight className="size-3.5" strokeWidth={2} aria-hidden="true" />
-              <span className="text-muted truncate">{header.title}</span>
+              <ChevronRight className="size-3.5 max-sm:hidden" strokeWidth={2} aria-hidden="true" />
+              <span className="text-muted truncate max-sm:hidden">{header.title}</span>
             </nav>
-            <h1 className="mt-2.5 text-[1.75rem] leading-none font-semibold tracking-[-0.025em] break-words">
-              {header.title}
-            </h1>
+            {/* A name too long to share the row takes it whole, and the badge drops beneath it rather than squeezing it. */}
+            <div className="max-sm:col-span-2 max-sm:mt-2.5 max-sm:flex max-sm:flex-wrap max-sm:items-start max-sm:justify-between max-sm:gap-x-3 max-sm:gap-y-2">
+              <h1 className="mt-2.5 min-w-0 text-[1.75rem] leading-none font-semibold tracking-[-0.025em] break-words max-sm:mt-0">
+                {header.title}
+              </h1>
+              {statusBadge("mt-[3px] shrink-0 whitespace-nowrap sm:hidden")}
+            </div>
             {/* One secondary line under the name, as the reference sets it. */}
-            <div className="text-muted mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[0.9375rem] leading-none">
+            <div className="text-muted mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[0.9375rem] leading-none max-sm:col-span-2">
               {header.facts.map((fact, index) => (
                 <span key={fact} className="flex items-center gap-2.5">
                   {index > 0 ? <span aria-hidden="true" className="text-faint">·</span> : null}
                   {fact}
                 </span>
               ))}
-              <span
-                className={cn(
-                  "ml-1.5 rounded-full border px-2.5 py-1 text-[0.75rem]",
-                  header.status.tone === "active" ? "border-accent/40 text-accent" : "border-line-strong text-faint",
-                )}
-              >
-                {header.status.label}
-              </span>
+              {statusBadge("ml-1.5 max-sm:hidden")}
               {lineage}
             </div>
           </div>
 
-          {/* On the title's line: the breadcrumb above it is 23px, and the 32px button centres on the 28px title. */}
-          <div className="mt-5 shrink-0">
+          {/* On the title's line: the breadcrumb above it is 23px, and the 32px button centres on the 28px title. On a phone it sits beside the back link. */}
+          <div className="mt-5 shrink-0 max-sm:col-start-2 max-sm:row-start-1 max-sm:mt-0">
             <AccountActionsMenu>{actions}</AccountActionsMenu>
           </div>
         </header>
@@ -234,7 +256,7 @@ export function AccountPro(props: AccountProProps) {
             trailing={
               hasCurve ? (
                 <div className="flex flex-wrap items-center gap-2">
-                  <nav aria-label="How far back to show" className="flex h-7 items-stretch gap-0.5">
+                  <nav aria-label="How far back to show" className="flex h-7 items-stretch gap-0.5 max-sm:h-11">
                     {EQUITY_RANGES.map((option) => (
                       <Link
                         key={option}
@@ -329,7 +351,8 @@ export function AccountPro(props: AccountProProps) {
                     ) : metrics.balance.delta.tone === "gain" ? (
                       <ArrowUpRight className="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
                     ) : null}
-                    <span className="truncate">{metrics.balance.delta.text}</span>
+                    {/* A figure is never cut short: on a narrow tile the change wraps instead. */}
+                    <span className="min-w-0 leading-tight">{metrics.balance.delta.text}</span>
                   </p>
                 ) : null}
               </div>
@@ -552,7 +575,7 @@ function Panel({
         {action ? (
           <Link
             href={action.href}
-            className="text-accent group -my-1.5 inline-flex items-center gap-1.5 py-1.5 text-small leading-none transition-opacity duration-150 hover:opacity-80"
+            className="text-accent group -my-1.5 inline-flex items-center gap-1.5 py-1.5 text-small leading-none transition-opacity duration-150 hover:opacity-80 max-sm:-my-[15.5px] max-sm:py-[15.5px]"
           >
             {action.label}
             <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />

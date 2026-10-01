@@ -65,7 +65,7 @@ export function AccountActionsMenu({ children }: { children: React.ReactNode }) 
         aria-controls={open ? panel : undefined}
         aria-label="More for this account"
         className={cn(
-          "border-line-strong bg-surface text-muted hover:text-text flex size-8 items-center justify-center rounded-lg border transition-colors duration-150",
+          "border-line-strong bg-surface text-muted hover:text-text flex size-8 items-center justify-center rounded-lg border transition-colors duration-150 max-sm:size-11",
           open && "text-text",
         )}
       >

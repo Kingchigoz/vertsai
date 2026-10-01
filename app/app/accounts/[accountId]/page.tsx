@@ -55,6 +55,7 @@ import {
 import { formatDayBoundary } from "@/lib/trading/timezone";
 import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
 import { workspaceTheme } from "@/components/app/workspace-theme";
+import { accountStatusBadge } from "./status-label";
 
 export const metadata = { title: "Account" };
 
@@ -334,14 +335,7 @@ export default async function AccountOverviewPage({
    * quietly saying different things — a label reworded on one and not the other, an action
    * that exists on Simple and not on Pro.
    */
-  const status: { label: string; tone: "active" | "archived" } = {
-    label: account.phase
-      ? `${PROP_PHASE_LABELS[account.phase]}${account.status === "archived" ? "" : " — Active"}`
-      : account.status === "archived"
-        ? "Archived"
-        : "Active",
-    tone: account.status === "archived" ? "archived" : "active",
-  };
+  const status = accountStatusBadge(account);
 
   const recentTrades = (
     recent.trades.length === 0 ? (
@@ -351,11 +345,11 @@ export default async function AccountOverviewPage({
         </p>
         {account.status === "active" ? (
           <div className="flex flex-wrap gap-2">
-            <ButtonLink href={`/app/trades/new?account=${account.id}`} variant="secondary" size="sm">
+            <ButtonLink href={`/app/trades/new?account=${account.id}`} variant="secondary" size="sm" className="max-sm:h-11">
               <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
               Add the first one
             </ButtonLink>
-            <ButtonLink href="/app/trades/import" variant="ghost" size="sm">
+            <ButtonLink href="/app/trades/import" variant="ghost" size="sm" className="max-sm:h-11">
               Import from a broker
             </ButtonLink>
           </div>

@@ -3,6 +3,8 @@ import { formatCapital } from "@/lib/trading/money";
 import type { EquityCurve } from "@/lib/trading/account-equity";
 import { niceScale, type RuleLevel } from "@/lib/trading/account-analytics";
 
+import { equityDateTicks } from "./equity-ticks";
+
 /**
  * The equity chart: the account's curve, read against the firm's rules.
  *
@@ -66,17 +68,8 @@ export function AccountEquityPro({
   const lastX = xOf(points.length - 1).toFixed(1);
   const lastY = yOf(last.valueMinor).toFixed(1);
 
-  /* Enough dates to read the span without crowding the axis at any point count. */
-  const tickEvery = Math.max(1, Math.ceil(points.length / 7));
-  const denseTicks = points.length > 10;
-  const dateTicks = points
-    .map((point, index) => ({ point, index }))
-    /* The last day always gets a label; a regular tick too close to it gives way. */
-    .filter(
-      ({ index }) =>
-        index === points.length - 1 ||
-        (index % tickEvery === 0 && points.length - 1 - index >= Math.max(2, Math.ceil(tickEvery / 2))),
-    );
+  /* Enough dates to read the span without crowding the axis at any width (see equityDateTicks). */
+  const dateTicks = equityDateTicks(points.length).map((tick) => ({ ...tick, point: points[tick.index]! }));
 
   /*
    * Every figure pinned to the right edge, on its own line. The account's own value is
@@ -251,13 +244,14 @@ export function AccountEquityPro({
             </span>
           ))}
 
-          {dateTicks.map(({ point, index }) => (
+          {dateTicks.map(({ point, index, onPhone, belowLaptop }) => (
             <span
               key={point.tradingDay}
               className={cn(
                 "text-faint absolute top-full mt-2.5 text-[11px] leading-none whitespace-nowrap",
-                /* Every other date disappears where they would otherwise touch. */
-                denseTicks && index % 2 === 1 && index !== points.length - 1 && "hidden lg:inline",
+                /* Dates give way where they would otherwise touch: on a phone, then below a laptop. */
+                !onPhone && "max-sm:hidden",
+                !belowLaptop && "max-lg:hidden",
               )}
               style={{
                 left: `${(xOf(index) / W) * 100}%`,

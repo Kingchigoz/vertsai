@@ -340,7 +340,7 @@ function PersonalFigures({ cash, currency, period }: { cash: PersonalCashFlow; c
         icon={ArrowDownToLine}
         label="Withdrawn"
         value={money(cash.withdrawnMinor, currency)}
-        detail={cash.pendingWithdrawalCount > 0 ? `${money(cash.pendingWithdrawalMinor, currency)} pending, not counted` : `${countOf(cash.withdrawalCount, "completed withdrawal")}`}
+        detail={cash.pendingWithdrawalCount > 0 ? `${money(cash.pendingWithdrawalMinor, currency)} pending, not counted` : `${countOf(cash.withdrawalCount, "completed withdrawal")} in ${period.toLowerCase()}`}
       />
       <FinanceMetric icon={Receipt} label="Expenses" value={money(cash.expensesMinor, currency)} detail={`${countOf(cash.expenseCount, "expense")} in ${period.toLowerCase()}`} />
       <FinanceMetric

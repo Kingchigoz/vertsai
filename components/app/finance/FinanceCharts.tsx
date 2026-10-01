@@ -307,7 +307,7 @@ export function PersonalFlowLegend({ credits = false, className }: { credits?: b
       <span className="flex items-center gap-1.5"><Swatch color={DEPOSIT_COLOR} />Deposited</span>
       <span className="flex items-center gap-1.5"><Swatch color={WITHDRAWN_COLOR} />Withdrawn</span>
       <span className="flex items-center gap-1.5"><Swatch color={EXPENSE_COLOR} />Expenses</span>
-      {credits ? <span className="flex items-center gap-1.5"><Swatch color={CREDIT_COLOR} />Refunds &amp; income</span> : null}
+      {credits ? <span className="flex items-center gap-1.5"><Swatch color={CREDIT_COLOR} />Refunds &amp; other income</span> : null}
       <span className="flex items-center gap-1.5"><Swatch color={NET_COLOR} line />Net cash flow</span>
     </div>
   );
@@ -426,14 +426,14 @@ export function PersonalFlowChart({
             <p className="flex items-center justify-between gap-4"><span className="flex items-center gap-1.5"><Swatch color={DEPOSIT_COLOR} />Deposited</span><span className="tabular-nums">{money(current.depositedMinor, currency)}</span></p>
             <p className="flex items-center justify-between gap-4"><span className="flex items-center gap-1.5"><Swatch color={WITHDRAWN_COLOR} />Withdrawn</span><span className="tabular-nums">{money(current.withdrawnMinor, currency)}</span></p>
             <p className="flex items-center justify-between gap-4"><span className="flex items-center gap-1.5"><Swatch color={EXPENSE_COLOR} />Expenses</span><span className="tabular-nums">{money(current.expensesMinor, currency)}</span></p>
-            {credits ? <p className="flex items-center justify-between gap-4"><span className="flex items-center gap-1.5"><Swatch color={CREDIT_COLOR} />Refunds &amp; income</span><span className="tabular-nums">{money(current.creditsMinor, currency)}</span></p> : null}
-            <p className="border-line mt-1 flex justify-between gap-4 border-t pt-1"><span>Month</span><span className="tabular-nums">{signedMoney(current.netMinor, currency)}</span></p>
+            {credits ? <p className="flex items-center justify-between gap-4"><span className="flex items-center gap-1.5"><Swatch color={CREDIT_COLOR} />Refunds &amp; other income</span><span className="tabular-nums">{money(current.creditsMinor, currency)}</span></p> : null}
+            <p className="border-line mt-1 flex justify-between gap-4 border-t pt-1"><span>Month net</span><span className="tabular-nums">{signedMoney(current.netMinor, currency)}</span></p>
             <p className="flex justify-between gap-4"><span className="flex items-center gap-1.5"><Swatch color={NET_COLOR} line />Net cash flow</span><span className="tabular-nums">{signedMoney(current.cumulativeMinor, currency)}</span></p>
           </Tooltip>
         ) : null}
         <p className="sr-only" aria-live="polite">
           {current
-            ? `${current.longLabel}: deposited ${money(current.depositedMinor, currency)}, withdrawn ${money(current.withdrawnMinor, currency)}, expenses ${money(current.expensesMinor, currency)}${credits ? `, refunds and income ${money(current.creditsMinor, currency)}` : ""}, net cash flow ${signedMoney(current.cumulativeMinor, currency)}.`
+            ? `${current.longLabel}: deposited ${money(current.depositedMinor, currency)}, withdrawn ${money(current.withdrawnMinor, currency)}, expenses ${money(current.expensesMinor, currency)}${credits ? `, refunds and other income ${money(current.creditsMinor, currency)}` : ""}, net cash flow ${signedMoney(current.cumulativeMinor, currency)}.`
             : ""}
         </p>
       </div>
@@ -443,7 +443,7 @@ export function PersonalFlowChart({
           <thead>
             <tr>
               <th scope="col">Month</th><th scope="col">Deposited</th><th scope="col">Withdrawn</th><th scope="col">Expenses</th>
-              {credits ? <th scope="col">Refunds and income</th> : null}
+              {credits ? <th scope="col">Refunds and other income</th> : null}
               <th scope="col">Net cash flow</th>
             </tr>
           </thead>

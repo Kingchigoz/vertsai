@@ -11,8 +11,8 @@ export function signedMoney(minor: number, currency: string): string {
 }
 
 /**
- * A ledger amount with its direction's sign. A withdrawal (a transfer) carries no sign: it
- * is the trader's own money moving, neither earned nor spent.
+ * A ledger amount with its direction's sign. A deposit or withdrawal (a transfer) carries no
+ * sign: it is the trader's own money moving, neither earned nor spent.
  */
 export function ledgerAmount(minor: number, direction: "in" | "out" | "transfer", currency: string): string {
   if (direction === "transfer") return money(minor, currency);

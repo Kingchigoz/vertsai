@@ -9,8 +9,8 @@ import { isTradingDay } from "./trading-day.ts";
  * ─── One ledger ────────────────────────────────────────────────────────────────────
  *
  * Every economic event (a fee paid, a payout received, a refund) is exactly one
- * FinanceEntry. Transactions, Payouts, Evaluations and Overview are views of that one
- * list, which is what makes it impossible for the same dollar to be counted on two
+ * FinanceEntry. Transactions, Payouts, Withdrawals, Evaluations and Overview are views of
+ * that one list, which is what makes it impossible for the same dollar to be counted on two
  * screens. Two further records carry meaning without carrying money:
  *
  *   Evaluation         lifecycle of a challenge (start, status, result). Its fee is a

@@ -4,11 +4,10 @@ import { FinancePanel, FinanceShell, PanelEmpty } from "@/components/app/finance
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
 import { Donut } from "@/components/app/finance/FinanceParts";
 import { categoryColour, money, percent } from "@/components/app/finance/format";
-import { acceptsPayouts } from "@/lib/trading/finance";
 import { allocationState, allocationTotals } from "@/lib/trading/finance-metrics";
 import { inPeriod } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, paramOf, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext, shellLinks } from "../finance-context";
 
 export const metadata = { title: "Allocation · Finance" };
 
@@ -27,19 +26,24 @@ export default async function AllocationPage({
 }) {
   const ctx = await resolveFinanceContext(searchParams, "/app/finance/allocation");
   if (!isFinanceContext(ctx)) return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
+  requireTab(ctx, "allocation");
 
   const { account, period } = ctx;
   const shell = {
     theme: ctx.theme,
     title: "Allocation",
-    description: "Decide where each payout goes: income, savings, taxes and your next evaluations.",
+    description:
+      account.capitalKind === "cash"
+        ? "Decide where each withdrawal goes, by your own plan."
+        : "Decide where each payout goes: income, savings, taxes and your next evaluations.",
     accounts: ctx.accounts,
     account,
     period,
     ...shellLinks(ctx, "allocation"),
   };
 
-  if (!acceptsPayouts(account)) {
+  /* An evaluation keeps the tab, as guidance: it has nothing to allocate until it is funded. */
+  if (account.capitalKind === "evaluation") {
     return (
       <FinanceShell {...shell}>
         <div className="bg-surface border-line max-w-2xl rounded-2xl border px-6 py-8">
@@ -64,7 +68,7 @@ export default async function AllocationPage({
     <FinancePanel title="Allocation overview" action={<span className="text-faint text-[0.8125rem]">{period.label}</span>}>
       {totals.totalMinor > 0 ? (
         <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center">
-          <Donut segments={segments} size={148} thickness={15} centre={money(totals.totalMinor, currency)} caption="Allocated" label="Allocated payouts by category" />
+          <Donut segments={segments} size={148} thickness={15} centre={money(totals.totalMinor, currency)} caption="Allocated" label={`Allocated ${account.capitalKind === "cash" ? "withdrawals" : "payouts"} by category`} />
           <table className="w-full text-[0.875rem]">
             <caption className="sr-only">Allocated amounts by category, {period.label.toLowerCase()}</caption>
             <thead className="sr-only"><tr><th scope="col">Category</th><th scope="col">Share</th><th scope="col">Amount</th></tr></thead>
@@ -88,7 +92,7 @@ export default async function AllocationPage({
         <PanelEmpty title="Nothing allocated in this period" body="The overview is built from saved allocations only." />
       )}
       {needsAttention > 0 ? (
-        <p className="text-faint mt-3 text-[0.75rem]">{needsAttention} allocation{needsAttention === 1 ? " does" : "s do"} not reconcile with {needsAttention === 1 ? "its" : "their"} payout and {needsAttention === 1 ? "is" : "are"} left out of this total.</p>
+        <p className="text-faint mt-3 text-[0.75rem]">{needsAttention} allocation{needsAttention === 1 ? " does" : "s do"} not reconcile with {needsAttention === 1 ? "its" : "their"} {account.capitalKind === "cash" ? "withdrawal" : "payout"} and {needsAttention === 1 ? "is" : "are"} left out of this total.</p>
       ) : null}
     </FinancePanel>
   );
@@ -104,6 +108,7 @@ export default async function AllocationPage({
         plan={data.plan}
         overview={overview}
         initialPayout={paramOf(ctx.params, "payout") || null}
+        moneyKind={account.capitalKind === "cash" ? "withdrawal" : "payout"}
       />
     </FinanceShell>
   );

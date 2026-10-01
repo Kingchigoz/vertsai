@@ -133,6 +133,15 @@ export function largestRemainder(total: number, weights: readonly number[]): num
 
 type LineErrors = Record<number, string>;
 
+/*
+ * A row left blank is that category at zero, exactly as the editor previews it, and like any
+ * zero line it is dropped rather than stored. Only text that is present and malformed is an
+ * error; a blank is never a number in disguise, so it can neither push a total past 100% nor
+ * make one balance.
+ */
+const isBlank = (text: string | undefined) => (text ?? "").trim() === "";
+const percentOf = (text: string | undefined) => (isBlank(text) ? 0 : parsePercentBps(text!));
+
 interface Resolved {
   key: string;
   label: string;
@@ -180,7 +189,7 @@ export type AllocationResult =
  * Refuses: no lines, duplicates, blank or overlong custom names, a negative or malformed
  * value, a percentage over 100 or a total that is not exactly 100%, an amount with more
  * decimals than the currency has, and amounts that do not add up to the payout exactly.
- * Lines at zero are dropped rather than stored, since "0% to taxes" says nothing.
+ * Lines at zero, typed or left blank, are dropped rather than stored, since "0% to taxes" says nothing.
  */
 export function validateAllocation(args: {
   payoutMinor: number;
@@ -200,7 +209,7 @@ export function validateAllocation(args: {
 
   if (mode === "percent") {
     const bps = args.lines.map((line, index) => {
-      const value = parsePercentBps(line.percent ?? "");
+      const value = percentOf(line.percent);
       if (value === null) lineErrors[index] = "Enter a percentage from 0 to 100, up to two decimals.";
       return value ?? 0;
     });
@@ -221,7 +230,7 @@ export function validateAllocation(args: {
   const amounts = args.lines.map((line, index) => {
     let value: number | null = null;
     try {
-      value = parseAmountToMinor(line.amount ?? "", currency);
+      value = isBlank(line.amount) ? 0 : parseAmountToMinor(line.amount!, currency);
     } catch {
       value = null;
     }
@@ -257,7 +266,7 @@ export function validatePlan(lines: readonly LineInput[]): PlanResult {
   if (!categories.ok) return { ok: false, message: categories.message ?? null, lineErrors: categories.lineErrors };
   const lineErrors: LineErrors = {};
   const bps = lines.map((line, index) => {
-    const value = parsePercentBps(line.percent ?? "");
+    const value = percentOf(line.percent);
     if (value === null) lineErrors[index] = "Enter a percentage from 0 to 100, up to two decimals.";
     return value ?? 0;
   });

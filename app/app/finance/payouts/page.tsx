@@ -10,7 +10,7 @@ import { acceptsPayouts } from "@/lib/trading/finance";
 import { allocationState, entriesInPeriod, payoutSummary, receivedPayoutsByMonth } from "@/lib/trading/finance-metrics";
 import { formatFinanceDate, monthLabel } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, paramOf, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext, shellLinks } from "../finance-context";
 
 export const metadata = { title: "Payouts · Finance" };
 
@@ -21,6 +21,7 @@ export default async function PayoutsPage({
 }) {
   const ctx = await resolveFinanceContext(searchParams, "/app/finance/payouts");
   if (!isFinanceContext(ctx)) return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
+  requireTab(ctx, "payouts");
 
   const { account, period } = ctx;
   const shell = {
@@ -33,15 +34,14 @@ export default async function PayoutsPage({
     ...shellLinks(ctx, "payouts"),
   };
 
+  /* An evaluation keeps the tab, as guidance: payouts arrive on the funded account it leads to. */
   if (!acceptsPayouts(account)) {
     return (
       <FinanceShell {...shell}>
         <div className="bg-surface border-line max-w-2xl rounded-2xl border px-6 py-8">
           <p className="text-text text-[1.0625rem] font-medium">Payouts are not applicable to this account</p>
           <p className="text-muted mt-2 text-[0.875rem] leading-relaxed">
-            {account.capitalKind === "evaluation"
-              ? "An evaluation does not pay out. Payouts are recorded on the funded account it leads to."
-              : "A personal account's withdrawals are your own money moving, not a payout from a firm, so they are not recorded here."}
+            An evaluation does not pay out. Payouts are recorded on the funded account it leads to.
           </p>
         </div>
       </FinanceShell>

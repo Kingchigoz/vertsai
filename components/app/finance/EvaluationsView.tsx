@@ -13,7 +13,7 @@ import { minorToString } from "@/lib/trading/money";
 import { useFormSubmit, type EntryFormAccount } from "./EntryForm";
 import { ConfirmDialog, Control, FinanceDialog, FormField, FormMessage, PRIMARY_BUTTON, SECONDARY_BUTTON, Select, TextArea, newRequestId, useCloseOnSuccess } from "./FinanceDialog";
 import { Badge, Missing } from "./FinanceParts";
-import { ICON_BUTTON, useClearParam, useNotice } from "./TransactionsView";
+import { ICON_BUTTON, useAddExit, useNotice } from "./TransactionsView";
 import { money } from "./format";
 
 export interface EvaluationRow {
@@ -45,10 +45,10 @@ export function EvaluationsView({
   const [editing, setEditing] = useState<EvaluationRow | null>(null);
   const [deleting, setDeleting] = useState<EvaluationRow | null>(null);
   const [notice, showNotice] = useNotice();
-  const clearAdd = useClearParam("add");
+  const exit = useAddExit();
   const closeAdd = () => {
     setAdding(false);
-    clearAdd();
+    exit.cancel();
   };
 
   return (
@@ -130,7 +130,7 @@ export function EvaluationsView({
       </div>
 
       <FinanceDialog open={adding} onClose={closeAdd} title="Add evaluation" description={`${account.propFirm ? `${account.propFirm}, ` : ""}${account.name}`}>
-        {adding ? <EvaluationForm account={account} today={today} onCancel={closeAdd} onDone={(m) => { closeAdd(); showNotice(m); }} /> : null}
+        {adding ? <EvaluationForm account={account} today={today} onCancel={closeAdd} onDone={(m) => { setAdding(false); exit.done(); showNotice(m); }} /> : null}
       </FinanceDialog>
 
       <FinanceDialog open={editing !== null} onClose={() => setEditing(null)} title="Edit evaluation">

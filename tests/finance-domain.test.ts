@@ -4,6 +4,8 @@ import { describe, it } from "node:test";
 import type { TradingAccount } from "../lib/trading/accounts.ts";
 import {
   categoriesFor,
+  directionOf,
+  isAllocatableSource,
   shareFromSplit,
   transactionCategoriesFor,
   validateEntryInput,
@@ -17,11 +19,15 @@ import {
   breakEven,
   cashFlowByMonth,
   checkBreakEvenSource,
+  completedWithdrawalsByMonth,
   evaluationSummary,
   linkedAcquisition,
   partitionByCurrency,
   payoutSummary,
+  personalCashFlow,
+  personalCashFlowByMonth,
   summarize,
+  withdrawalSummary,
 } from "../lib/trading/finance-metrics.ts";
 import { resolvePeriod, parsePeriodKey, monthsBetween } from "../lib/trading/finance-period.ts";
 import {
@@ -46,11 +52,11 @@ function account(overrides: Partial<TradingAccount> = {}): TradingAccount {
 
 let seq = 0;
 function entry(overrides: Partial<FinanceEntry> & Pick<FinanceEntry, "category" | "amountMinor">): FinanceEntry {
-  const income = ["payout", "refund", "other_income"].includes(overrides.category);
   return {
-    id: `e${++seq}`, direction: income ? "in" : "out", occurredOn: "2026-03-10", currency: "USD",
+    id: `e${++seq}`, direction: directionOf(overrides.category), occurredOn: "2026-03-10", currency: "USD",
     description: "", notes: "", evaluationId: null,
     payout: overrides.category === "payout" ? { grossMinor: null, splitBps: null, status: "received" } : null,
+    withdrawal: overrides.category === "withdrawal" ? { status: "completed" } : null,
     revision: 1, createdAt: `2026-03-10T00:00:${String(seq).padStart(2, "0")}Z`, updatedAt: "",
     ...overrides,
   };
@@ -126,7 +132,7 @@ describe("entry validation", () => {
 
   it("protects an allocated payout's money but not its words", () => {
     const payout = entry({ category: "payout", amountMinor: 100_000 });
-    const same = { category: "payout" as const, direction: "in" as const, occurredOn: "2026-04-02", amountMinor: 100_000, description: "Renamed", notes: "x", evaluationId: null, payout: payout.payout };
+    const same = { category: "payout" as const, direction: "in" as const, occurredOn: "2026-04-02", amountMinor: 100_000, description: "Renamed", notes: "x", evaluationId: null, payout: payout.payout, withdrawal: null };
     assert.equal(allocatedPayoutEditRefusal(payout, same), null);
     assert.match(allocatedPayoutEditRefusal(payout, { ...same, amountMinor: 90_000 })!, /amount/);
     assert.match(allocatedPayoutEditRefusal(payout, { ...same, payout: { ...payout.payout!, status: "pending" } })!, /status/);
@@ -357,5 +363,302 @@ describe("allocation state", () => {
 
   it("reports an allocation whose payout is gone as orphaned rather than showing it", () => {
     assert.equal(allocationState([], [allocation]).orphaned.length, 1);
+  });
+});
+
+/*
+ * A withdrawal is the trader's own money leaving a personal account. It is recorded once,
+ * on the ledger, and is neither income nor a cost: moving your own money does not make or
+ * lose any. Once completed it is allocated exactly as a received payout is.
+ */
+describe("personal withdrawals", () => {
+  const personal = { capitalKind: "cash" as const, currency: "USD" };
+  const base = { category: "withdrawal", occurredOn: "2026-09-21", amount: "400.00", description: "", notes: "", status: "completed" };
+
+  it("are offered on personal accounts only", () => {
+    assert.ok(categoriesFor("cash").includes("withdrawal"));
+    assert.ok(!categoriesFor("funded").includes("withdrawal"));
+    assert.ok(!categoriesFor("evaluation").includes("withdrawal"));
+    assert.equal(validateEntryInput(base, { capitalKind: "funded", currency: "USD" }).ok, false);
+  });
+
+  it("validate to one transfer entry with their status, never a payout", () => {
+    const result = validateEntryInput(base, personal);
+    assert.ok(result.ok);
+    assert.equal(result.draft.category, "withdrawal");
+    assert.equal(result.draft.direction, "transfer");
+    assert.equal(result.draft.amountMinor, 40_000);
+    assert.deepEqual(result.draft.withdrawal, { status: "completed" });
+    assert.equal(result.draft.payout, null);
+    assert.equal(result.draft.description, "Withdrawal");
+  });
+
+  it("require a known status", () => {
+    const result = validateEntryInput({ ...base, status: "received" }, personal);
+    assert.equal(result.ok, false);
+    assert.ok(!result.ok && result.errors.status);
+  });
+
+  it("are never counted as money in, money out, net, ROI or cash flow", () => {
+    const ledger = [
+      entry({ category: "platform_data", amountMinor: 10_000 }),
+      entry({ category: "withdrawal", amountMinor: 40_000 }),
+      entry({ category: "withdrawal", amountMinor: 5_000, withdrawal: { status: "pending" } }),
+    ];
+    const s = summarize(ledger);
+    assert.equal(s.spentMinor, 10_000);
+    assert.equal(s.moneyInMinor, 0);
+    assert.equal(s.netMinor, -10_000);
+    assert.equal(s.payoutsMinor, 0);
+    const months = cashFlowByMonth(ledger, { from: "2026-03-01", to: "2026-03-31" }, "2026-03-31");
+    assert.deepEqual([months[0].inMinor, months[0].outMinor], [0, 10_000]);
+  });
+
+  it("are summarised from completed ones only", () => {
+    const w = withdrawalSummary([
+      entry({ category: "withdrawal", amountMinor: 40_000, occurredOn: "2026-03-10" }),
+      entry({ category: "withdrawal", amountMinor: 12_345, occurredOn: "2026-04-02" }),
+      entry({ category: "withdrawal", amountMinor: 5_000, withdrawal: { status: "pending" } }),
+      entry({ category: "withdrawal", amountMinor: 9_000, withdrawal: { status: "cancelled" } }),
+      entry({ category: "other_income", amountMinor: 1_000 }),
+    ]);
+    assert.equal(w.completedCount, 2);
+    assert.equal(w.totalMinor, 52_345);
+    assert.equal(w.latest?.amountMinor, 12_345);
+    assert.deepEqual([w.pendingCount, w.pendingMinor, w.cancelledCount], [1, 5_000, 1]);
+    const months = completedWithdrawalsByMonth(
+      [entry({ category: "withdrawal", amountMinor: 40_000, occurredOn: "2026-03-10" }), entry({ category: "withdrawal", amountMinor: 1, withdrawal: { status: "pending" } })],
+      { from: "2026-02-01", to: "2026-03-31" },
+      "2026-03-31",
+    );
+    assert.deepEqual(months, [{ month: "2026-02", amountMinor: 0 }, { month: "2026-03", amountMinor: 40_000 }]);
+  });
+
+  it("become unallocated once completed, allocated once an allocation references them, and never double-count", () => {
+    const completed = entry({ category: "withdrawal", amountMinor: 40_000 });
+    const pending = entry({ category: "withdrawal", amountMinor: 5_000, withdrawal: { status: "pending" } });
+    const cancelled = entry({ category: "withdrawal", amountMinor: 9_000, withdrawal: { status: "cancelled" } });
+    const open = allocationState([completed, pending, cancelled], []);
+    assert.deepEqual(open.unallocated.map((e) => e.id), [completed.id]);
+    assert.deepEqual(open.awaiting.map((e) => e.id), [pending.id]);
+
+    const allocation: PayoutAllocation = {
+      payoutId: completed.id, currency: "USD", payoutAmountMinor: 40_000, mode: "percent", notes: "",
+      lines: [
+        { key: "savings", label: "Savings", custom: false, bps: 7500, amountMinor: 30_000 },
+        { key: "taxes", label: "Taxes", custom: false, bps: 2500, amountMinor: 10_000 },
+      ],
+      allocatedAt: "", updatedAt: "", revision: 1,
+    };
+    const done = allocationState([completed, pending, cancelled], [allocation]);
+    assert.equal(done.unallocated.length, 0);
+    assert.equal(done.allocated.length, 1);
+    assert.equal(allocationTotals(done.allocated).totalMinor, 40_000, "the money exists once, however many screens show it");
+    assert.equal(allocationState([], [allocation]).orphaned.length, 1);
+  });
+
+  it("protect an allocated withdrawal's money and status but not its words", () => {
+    const existing = entry({ category: "withdrawal", amountMinor: 40_000 });
+    const draft = { category: "withdrawal" as const, direction: "transfer" as const, occurredOn: existing.occurredOn, amountMinor: 40_000, description: "Renamed", notes: "", evaluationId: null, payout: null, withdrawal: { status: "completed" as const } };
+    assert.equal(allocatedPayoutEditRefusal(existing, draft), null);
+    assert.match(allocatedPayoutEditRefusal(existing, { ...draft, amountMinor: 39_999 })!, /amount/);
+    assert.match(allocatedPayoutEditRefusal(existing, { ...draft, withdrawal: { status: "pending" } })!, /status/);
+  });
+
+  it("leave payouts and evaluations exactly as they were", () => {
+    const funded = summarize([entry({ category: "payout", amountMinor: 100_000 }), entry({ category: "reset", amountMinor: 7_500 })]);
+    assert.deepEqual([funded.payoutsMinor, funded.moneyInMinor, funded.netMinor], [100_000, 100_000, 92_500]);
+    const received = entry({ category: "payout", amountMinor: 100_000 });
+    assert.deepEqual(allocationState([received], []).unallocated.map((e) => e.id), [received.id]);
+  });
+});
+
+/* ─────────────────────────────────────────────── personal deposits ───── */
+
+describe("a deposit", () => {
+  const personal = account({ capitalKind: "cash", category: "cash", propFirm: null, phase: null });
+  const valid = { category: "deposit", occurredOn: "2026-10-01", amount: "25000", description: "", notes: "" };
+
+  it("is personal-only, a transfer, and never allocatable", () => {
+    assert.equal(directionOf("deposit"), "transfer");
+    assert.ok(categoriesFor("cash").includes("deposit"));
+    assert.ok(transactionCategoriesFor("cash").includes("deposit"));
+    assert.ok(!categoriesFor("funded").includes("deposit"));
+    assert.ok(!categoriesFor("evaluation").includes("deposit"));
+    assert.equal(isAllocatableSource(entry({ category: "deposit", amountMinor: 2_500_000 })), false);
+  });
+
+  it("validates on a personal account, with no status and no payout or withdrawal details", () => {
+    const result = validateEntryInput(valid, personal);
+    assert.ok(result.ok);
+    assert.deepEqual(
+      [result.draft.category, result.draft.direction, result.draft.amountMinor, result.draft.payout, result.draft.withdrawal, result.draft.description],
+      ["deposit", "transfer", 2_500_000, null, null, "Deposit"],
+    );
+  });
+
+  it("is refused on a funded or an evaluation account", () => {
+    for (const kind of ["funded", "evaluation"] as const) {
+      const result = validateEntryInput(valid, account({ capitalKind: kind }));
+      assert.equal(result.ok, false);
+      assert.ok(!result.ok && result.errors.category);
+    }
+  });
+
+  it("keeps refunds and other income on a personal account, and neither is allocatable", () => {
+    for (const category of ["refund", "other_income"] as const) {
+      assert.ok(categoriesFor("cash").includes(category));
+      assert.equal(isAllocatableSource(entry({ category, amountMinor: 5_000 })), false);
+    }
+  });
+});
+
+describe("a personal account's cash flow", () => {
+  /* The deterministic QA state: one deposit, one expense, one completed and one pending withdrawal. */
+  const qa = () => [
+    entry({ category: "deposit", amountMinor: 2_500_000, occurredOn: "2026-10-01" }),
+    entry({ category: "platform_data", amountMinor: 4_900, occurredOn: "2026-10-01" }),
+    entry({ category: "withdrawal", amountMinor: 125_000, occurredOn: "2026-09-12" }),
+    entry({ category: "withdrawal", amountMinor: 30_000, occurredOn: "2026-10-01", withdrawal: { status: "pending" } }),
+  ];
+
+  it("is 1,250 withdrawn less 25,000 deposited less 49 of expenses: -23,799, with the pending 300 left out", () => {
+    const f = personalCashFlow(qa());
+    assert.equal(f.depositedMinor, 2_500_000);
+    assert.equal(f.withdrawnMinor, 125_000);
+    assert.equal(f.expensesMinor, 4_900);
+    assert.equal(f.pendingWithdrawalMinor, 30_000);
+    assert.equal(f.pendingWithdrawalCount, 1);
+    assert.equal(f.creditsMinor, 0);
+    assert.equal(f.netMinor, -2_379_900);
+  });
+
+  it("counts deposits only as Deposited, completed withdrawals only as Withdrawn, and costs only as Expenses", () => {
+    const f = personalCashFlow([
+      ...qa(),
+      entry({ category: "withdrawal", amountMinor: 70_000, withdrawal: { status: "cancelled" } }),
+      entry({ category: "refund", amountMinor: 2_000 }),
+      entry({ category: "other_income", amountMinor: 3_000 }),
+    ]);
+    assert.equal(f.depositedMinor, 2_500_000, "no refund or income is a deposit");
+    assert.equal(f.withdrawnMinor, 125_000, "no pending, cancelled, refund or income is withdrawn");
+    assert.equal(f.expensesMinor, 4_900, "a deposit is never an expense");
+    assert.equal(f.expensesByCategory.platform_data, 4_900);
+    assert.deepEqual([f.refundsMinor, f.otherIncomeMinor, f.creditsMinor], [2_000, 3_000, 5_000]);
+  });
+
+  it("adds refunds and other income to net cash flow, as money back to the trader, and says so separately", () => {
+    const f = personalCashFlow([...qa(), entry({ category: "refund", amountMinor: 2_000 }), entry({ category: "other_income", amountMinor: 3_000 })]);
+    assert.equal(f.netMinor, -2_379_900 + 5_000);
+  });
+
+  it("sums month by month to the same net, and draws a deposit below zero, never as income", () => {
+    const months = personalCashFlowByMonth(qa(), { from: "2026-09-01", to: "2026-10-31" }, "2026-10-01");
+    assert.deepEqual(months.map((m) => m.month), ["2026-09", "2026-10"]);
+    assert.deepEqual(
+      months.map((m) => [m.depositedMinor, m.withdrawnMinor, m.expensesMinor, m.netMinor, m.cumulativeMinor]),
+      [[0, 125_000, 0, 125_000, 125_000], [2_500_000, 0, 4_900, -2_504_900, -2_379_900]],
+    );
+    assert.equal(months.at(-1)!.cumulativeMinor, personalCashFlow(qa()).netMinor);
+  });
+
+  it("is counted only in the account's currency: a mismatched record is set aside before it is summed", () => {
+    const { counted, mismatched } = partitionByCurrency([...qa(), entry({ category: "deposit", amountMinor: 1_000_000, currency: "EUR" })], "USD");
+    assert.equal(mismatched.length, 1);
+    assert.equal(personalCashFlow(counted).depositedMinor, 2_500_000);
+  });
+
+  it("refuses a total outside the safe integer range rather than returning a wrong number", () => {
+    const huge = Number.MAX_SAFE_INTEGER - 10;
+    assert.throws(() => personalCashFlow([entry({ category: "deposit", amountMinor: huge }), entry({ category: "deposit", amountMinor: huge })]), /safe integer/);
+    assert.throws(() => personalCashFlow([entry({ category: "deposit", amountMinor: huge }), entry({ category: "platform_data", amountMinor: huge })]), /safe integer/);
+  });
+});
+
+describe("adding deposits changes nothing for funded and evaluation accounts", () => {
+  const funded = () => [
+    entry({ category: "activation", amountMinor: 14_900, occurredOn: "2026-06-05" }),
+    entry({ category: "platform_data", amountMinor: 1_500, occurredOn: "2026-07-02" }),
+    entry({ category: "payout", amountMinor: 90_000, occurredOn: "2026-07-10" }),
+    entry({ category: "payout", amountMinor: 60_000, occurredOn: "2026-09-28", payout: { grossMinor: null, splitBps: null, status: "pending" } }),
+    entry({ category: "refund", amountMinor: 5_000, occurredOn: "2026-08-25" }),
+  ];
+  const evaluation = () => [
+    entry({ category: "evaluation", amountMinor: 9_700, occurredOn: "2026-08-01", evaluationId: "ev1" }),
+    entry({ category: "reset", amountMinor: 7_500, occurredOn: "2026-08-14", evaluationId: "ev1" }),
+    entry({ category: "refund", amountMinor: 2_000, occurredOn: "2026-08-20" }),
+  ];
+  const period = { from: "2026-06-01", to: "2026-09-30" };
+  /* A deposit can never be stored on these accounts; if one somehow were, no figure may move. */
+  const stray = () => entry({ category: "deposit", amountMinor: 2_500_000, occurredOn: "2026-07-15" });
+
+  it("keeps a funded account's summary, cash flow and break-even exactly as they were", () => {
+    const s = summarize(funded());
+    assert.deepEqual([s.spentMinor, s.payoutsMinor, s.refundsMinor, s.moneyInMinor, s.netMinor, s.pendingPayoutsMinor], [16_400, 90_000, 5_000, 95_000, 78_600, 60_000]);
+    const flow = cashFlowByMonth(funded(), period, "2026-09-30");
+    assert.deepEqual(flow.map((m) => [m.inMinor, m.outMinor, m.cumulativeMinor]), [[0, 14_900, -14_900], [90_000, 1_500, 73_600], [5_000, 0, 78_600], [0, 0, 78_600]]);
+    const even = breakEven(funded(), { state: "none" });
+    assert.deepEqual([even.investedMinor, even.recoveredMinor, even.surplusMinor], [16_400, 95_000, 78_600]);
+
+    const withStray = [...funded(), stray()];
+    assert.deepEqual(summarize(withStray), { ...summarize(funded()), entryCount: 6 });
+    assert.deepEqual(cashFlowByMonth(withStray, period, "2026-09-30"), flow);
+    assert.deepEqual(breakEven(withStray, { state: "none" }), even);
+  });
+
+  it("keeps an evaluation account's summary, cash flow and break-even exactly as they were", () => {
+    const s = summarize(evaluation());
+    assert.deepEqual([s.spentMinor, s.moneyInMinor, s.netMinor], [17_200, 2_000, -15_200]);
+    const flow = cashFlowByMonth(evaluation(), period, "2026-09-30");
+    assert.deepEqual(flow.map((m) => m.cumulativeMinor), [0, 0, -15_200, -15_200]);
+    const even = breakEven(evaluation(), { state: "none" });
+    assert.deepEqual([even.investedMinor, even.recoveredMinor, even.remainingMinor], [17_200, 2_000, 15_200]);
+
+    const withStray = [...evaluation(), stray()];
+    assert.deepEqual(summarize(withStray), { ...summarize(evaluation()), entryCount: 4 });
+    assert.deepEqual(cashFlowByMonth(withStray, period, "2026-09-30"), flow);
+    assert.deepEqual(breakEven(withStray, { state: "none" }), even);
+  });
+
+  it("never lets a deposit become something to allocate", () => {
+    const state = allocationState([entry({ category: "deposit", amountMinor: 2_500_000 }), entry({ category: "refund", amountMinor: 2_000 }), entry({ category: "other_income", amountMinor: 3_000 })], []);
+    assert.deepEqual([state.unallocated.length, state.awaiting.length, state.allocated.length], [0, 0, 0]);
+  });
+});
+
+
+/* ───────────────────────────── allocation: blank rows mean zero, as the editor shows ───── */
+
+describe("an allocation with blank rows", () => {
+  /* The bug found in Chrome: 50 / 50 with Taxes and Trading tools left blank showed "Total 100%, balanced", then was refused. */
+  const rows = (values: string[]) => ["personal_income", "savings", "taxes", "trading_tools"].map((key, i) => ({ key, label: "", percent: values[i], amount: values[i] }));
+
+  it("saves 50 / 50 with two blank percentage rows, storing only the two real lines", () => {
+    const result = validateAllocation({ payoutMinor: 20_000, currency: "USD", mode: "percent", lines: rows(["50", "50", "", "  "]) });
+    assert.ok(result.ok);
+    assert.deepEqual(result.lines.map((l) => [l.key, l.bps, l.amountMinor]), [["personal_income", 5_000, 10_000], ["savings", 5_000, 10_000]]);
+  });
+
+  it("treats blank amount rows the same way", () => {
+    const result = validateAllocation({ payoutMinor: 20_000, currency: "USD", mode: "amount", lines: rows(["150", "50", "", ""]) });
+    assert.ok(result.ok);
+    assert.deepEqual(result.lines.map((l) => l.amountMinor), [15_000, 5_000]);
+  });
+
+  it("still refuses what is actually wrong: malformed text, over 100%, or blanks that leave it short", () => {
+    const malformed = validateAllocation({ payoutMinor: 20_000, currency: "USD", mode: "percent", lines: rows(["50", "50", "abc", ""]) });
+    assert.ok(!malformed.ok && malformed.lineErrors[2]);
+    const negative = validateAllocation({ payoutMinor: 20_000, currency: "USD", mode: "percent", lines: rows(["150", "-50", "", ""]) });
+    assert.ok(!negative.ok && negative.lineErrors[1]);
+    const short = validateAllocation({ payoutMinor: 20_000, currency: "USD", mode: "percent", lines: rows(["50", "", "", ""]) });
+    assert.ok(!short.ok && /add up to 50%/.test(short.message ?? ""));
+    const allBlank = validateAllocation({ payoutMinor: 20_000, currency: "USD", mode: "percent", lines: rows(["", "", "", ""]) });
+    assert.equal(allBlank.ok, false, "nothing entered is never a balanced allocation");
+  });
+
+  it("saves a default plan with blank rows the same way", () => {
+    const plan = validatePlan(rows(["60", "40", "", ""]));
+    assert.ok(plan.ok);
+    assert.deepEqual(plan.lines.map((l) => l.bps), [6_000, 4_000]);
   });
 });

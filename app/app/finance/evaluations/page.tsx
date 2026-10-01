@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { ClipboardCheck, Coins, Flag, Target, Trophy } from "lucide-react";
 
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
@@ -10,11 +9,11 @@ import { EvaluationsView, type EvaluationRow } from "@/components/app/finance/Ev
 import { money, percent } from "@/components/app/finance/format";
 import { listAccountDays } from "@/lib/firestore/account-days";
 import { formatCapital } from "@/lib/trading/money";
-import { FINANCE_CATEGORY_LABELS, acceptsEvaluations, isAcquisitionCategory, type Evaluation } from "@/lib/trading/finance";
+import { FINANCE_CATEGORY_LABELS, isAcquisitionCategory, type Evaluation } from "@/lib/trading/finance";
 import { entriesInPeriod, evaluationCostMinor, evaluationSummary } from "@/lib/trading/finance-metrics";
 import { inPeriod, monthLabel, monthsBetween } from "@/lib/trading/finance-period";
 
-import { isFinanceContext, loadFinance, paramOf, resolveFinanceContext, shellLinks } from "../finance-context";
+import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext, shellLinks } from "../finance-context";
 
 export const metadata = { title: "Evaluations · Finance" };
 
@@ -58,6 +57,7 @@ export default async function EvaluationsPage({
 }) {
   const ctx = await resolveFinanceContext(searchParams, "/app/finance/evaluations");
   if (!isFinanceContext(ctx)) return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
+  requireTab(ctx, "evaluations");
 
   const { account, accounts, period } = ctx;
   const shell = {
@@ -69,27 +69,6 @@ export default async function EvaluationsPage({
     period,
     ...shellLinks(ctx, "evaluations"),
   };
-
-  if (!acceptsEvaluations(account)) {
-    const source = account.sourceAccountId ? accounts.find((a) => a.id === account.sourceAccountId && a.capitalKind === "evaluation") : undefined;
-    return (
-      <FinanceShell {...shell}>
-        <div className="bg-surface border-line max-w-2xl rounded-2xl border px-6 py-8">
-          <p className="text-text text-[1.0625rem] font-medium">Evaluations are recorded on evaluation accounts</p>
-          <p className="text-muted mt-2 text-[0.875rem] leading-relaxed">
-            {account.capitalKind === "funded"
-              ? "This is a funded account. Its own activation and reset costs are in Transactions."
-              : "A personal account has no evaluations."}
-          </p>
-          {source ? (
-            <Link href={ctx.href("evaluations", { account: source.id })} className="text-text underline decoration-line-strong underline-offset-4 hover:decoration-current focus-visible:outline-accent mt-4 inline-block rounded text-[0.875rem] font-medium focus-visible:outline-2 ">
-              Open {source.name}, the evaluation this account came from
-            </Link>
-          ) : null}
-        </div>
-      </FinanceShell>
-    );
-  }
 
   const data = await loadFinance(ctx);
   const currency = account.currency;

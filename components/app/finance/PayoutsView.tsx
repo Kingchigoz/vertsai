@@ -13,7 +13,7 @@ import { EntryForm, type EntryFormAccount } from "./EntryForm";
 import { ConfirmDialog, FinanceDialog, PRIMARY_BUTTON } from "./FinanceDialog";
 import { PayoutStatusBadge } from "./FinanceLedger";
 import { Badge, Missing } from "./FinanceParts";
-import { ICON_BUTTON, useClearParam, useNotice } from "./TransactionsView";
+import { ICON_BUTTON, useAddExit, useNotice } from "./TransactionsView";
 import { money } from "./format";
 
 export type AllocationMark = "allocated" | "unallocated" | "needs-attention" | null;
@@ -42,10 +42,10 @@ export function PayoutsView({
   const [editing, setEditing] = useState<FinanceEntry | null>(null);
   const [deleting, setDeleting] = useState<FinanceEntry | null>(null);
   const [notice, showNotice] = useNotice();
-  const clearAdd = useClearParam("add");
+  const exit = useAddExit();
   const closeAdd = () => {
     setAdding(false);
-    clearAdd();
+    exit.cancel();
   };
 
   return (
@@ -133,7 +133,7 @@ export function PayoutsView({
 
       <FinanceDialog open={adding} onClose={closeAdd} title="Add payout" description={`${account.propFirm ? `${account.propFirm}, ` : ""}${account.name}`}>
         {adding ? (
-          <EntryForm account={account} categories={["payout"]} evaluations={[]} initialCategory="payout" today={today} onCancel={closeAdd} onDone={(m) => { closeAdd(); showNotice(m); }} />
+          <EntryForm account={account} categories={["payout"]} evaluations={[]} initialCategory="payout" today={today} onCancel={closeAdd} onDone={(m) => { setAdding(false); exit.done(); showNotice(m); }} />
         ) : null}
       </FinanceDialog>
 

@@ -18,15 +18,9 @@ import {
   type FinancePeriodKey,
 } from "@/lib/trading/finance-period";
 
-export const FINANCE_TABS = [
-  { id: "overview", label: "Overview", path: "/app/finance" },
-  { id: "transactions", label: "Transactions", path: "/app/finance/transactions" },
-  { id: "payouts", label: "Payouts", path: "/app/finance/payouts" },
-  { id: "evaluations", label: "Evaluations", path: "/app/finance/evaluations" },
-  { id: "allocation", label: "Allocation", path: "/app/finance/allocation" },
-] as const;
+import { FINANCE_TABS, tabAfterSwitch, tabsFor, type FinanceTab } from "./finance-tabs";
 
-export type FinanceTab = (typeof FINANCE_TABS)[number]["id"];
+export { FINANCE_TABS, type FinanceTab };
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -94,6 +88,15 @@ export async function resolveFinanceContext(
   return { uid: user.uid, theme, accounts, account, period, today, params, href };
 }
 
+/**
+ * A Finance tab the selected account does not have — Payouts on an evaluation, Evaluations
+ * on a funded account — is never rendered. It goes to that account's Overview, keeping the
+ * account and period. A server redirect replaces the history entry, so Back does not loop.
+ */
+export function requireTab(ctx: FinanceContext, tab: FinanceTab): void {
+  if (!tabsFor(ctx.account.capitalKind).includes(tab)) redirect(ctx.href("overview"));
+}
+
 export function paramOf(params: Params, key: string): string {
   return one(params[key]);
 }
@@ -102,12 +105,17 @@ export function isFinanceContext(value: Awaited<ReturnType<typeof resolveFinance
   return value.accounts.length > 0;
 }
 
-/** The tabs and selector links for one Finance screen, each keeping account and period. */
+/**
+ * The tabs and selector links for one Finance screen, each keeping account and period.
+ * Only the selected account's own tabs are offered, and switching account keeps the tab
+ * when the next account has it and lands on Overview when it does not.
+ */
 export function shellLinks(ctx: FinanceContext, tab: FinanceTab) {
+  const kindOf = (id: string) => ctx.accounts.find((a) => a.id === id)?.capitalKind ?? ctx.account.capitalKind;
   return {
     tab,
-    tabs: FINANCE_TABS.map((t) => ({ id: t.id, label: t.label, href: ctx.href(t.id) })),
-    accountHref: (next: { account: string }) => ctx.href(tab, { account: next.account }),
+    tabs: tabsFor(ctx.account.capitalKind).map((id) => ({ id, label: FINANCE_TABS.find((t) => t.id === id)!.label, href: ctx.href(id) })),
+    accountHref: (next: { account: string }) => ctx.href(tabAfterSwitch(tab, kindOf(next.account)), { account: next.account }),
     periodHref: (key: FinancePeriodKey) => ctx.href(tab, { period: key }),
   };
 }

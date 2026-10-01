@@ -6,8 +6,9 @@ created to test the Finance workspace. Nothing here is a real financial record.
 Keep it until testing is finished. Before Finance is used with real records (and before launch),
 remove **exactly these documents and nothing else**. Do not bulk-delete by collection.
 
-Inventory taken read-only on 2026-09-30 from Firestore (`collectionGroup` listing). At that time
-these two accounts held **all** Finance documents in the project — there were no others.
+Inventory taken read-only on 2026-09-30 from Firestore (`collectionGroup` listing), and again after
+the account-type QA below. At that time the accounts listed here held **all** Finance documents in
+the project — there were no others.
 
 Paths are `users/{uid}/accounts/{accountId}/{collection}/{docId}`.
 
@@ -59,12 +60,47 @@ Paths are `users/{uid}/accounts/{accountId}/{collection}/{docId}`.
 | financeEntries | 29a5dfc4d46a46a197e4d0324a0452ae-fee | evaluation fee, 2026-08-01 | 97.00 | Claude; deleted with its evaluation |
 | financeEvaluations | 29a5dfc4d46a46a197e4d0324a0452ae | evaluation started 2026-08-01, notes "QA evaluation" | — | Claude; status later set to passed by you |
 
+## Accounts added 2026-09-30 for account-type QA (Phase 2) — entirely synthetic
+
+Created through the normal Add Account form, with your approval, to test each kind of account's
+Finance workspace without using your real accounts. **Each whole account is test data.**
+
+| account | type | account id | Finance records | purpose |
+|---|---|---|---|---|
+| QA Evaluation (empty) | evaluation, prop firm "QA Firm", $25,000, USD | `0DFZwHR74O7mvj0Kbket` | none (an evaluation was added and deleted again during testing) | an evaluation account with no Finance records: empty-account workspace, Payouts/Allocation funded-only guidance |
+| QA Personal (empty) | personal, USD, $10,000 | `exE9vFyEopOlouUDPyEI` | none | a personal account with no Finance records: empty-account workspace, empty Withdrawals/Allocation |
+| QA Personal (populated) | personal, USD, $10,000 | `basBElUrTy4vI7nXW0Qx` | below | deposits, withdrawals, allocation, Overview cash flow |
+
+### QA Personal (populated) — financeEntries
+
+| docId | category | date | amount | status | description | created by |
+|---|---|---|---|---|---|---|
+| deffd4c003d44c2093a16f1df68eefdf | withdrawal | 2026-09-12 | 1,250.00 | completed | QA transfer to bank | Claude |
+| 8172380d14344db298918dc8905e2a41 | withdrawal | 2026-10-01 | 300.00 | pending | QA pending withdrawal | Claude |
+| 0611be5100ff4554ae99dcf0101af1d9 | platform_data | 2026-10-01 | 49.00 | | QA market data | Claude |
+| a1e16b289aee4f6a93a19bdbad0dc06d | deposit | 2026-10-01 | 25,000.00 | | Deposit | you, during testing, as `platform_data` "Platform / Data"; reclassified to `deposit` by Claude on 2026-10-01 with your approval (edited in place through the Edit dialog, revision 2; description re-defaulted to the new category) |
+
+This is the deterministic QA state for personal cash flow. With **All time** selected the Overview
+must read: **Deposited $25,000.00**, **Withdrawn $1,250.00** ($300.00 pending, not counted),
+**Expenses $49.00**, **Net cash flow −$23,799.00** (1,250 − 25,000 − 49). Only the completed
+$1,250.00 withdrawal is allocatable; the deposit, the expense and the pending withdrawal never are.
+
+(A completed $400.00 "QA August withdrawal" and its allocation were created and then deleted to
+test that deleting a withdrawal removes its allocation; the inventory confirms neither remains.)
+
+### QA Personal (populated) — payoutAllocations (docId = the withdrawal it belongs to)
+
+`deffd4c003d44c2093a16f1df68eefdf` — 60% Personal income / 20% Savings / 20% Taxes.
+
 ## Removal order (when the time comes)
 
 1. MAX50: delete the reset `797b5cae…` first (an evaluation with linked charges refuses deletion),
    then delete the evaluation `29a5dfc4…`, which removes its fee entry with it.
 2. QA Funded 50K: delete each payout (its allocation is removed with it), the remaining entries,
    and `financeSettings/allocationPlan`; then delete the account.
-3. Re-run the read-only inventory and confirm zero Finance documents remain before real use.
+3. QA Personal (populated): delete the withdrawal `deffd4c0…` (its allocation is removed with it),
+   then the other three entries (including the deposit `a1e16b28…`); then delete the account. QA Personal (empty) and QA Evaluation
+   (empty) hold no Finance records and can be deleted directly.
+4. Re-run the read-only inventory and confirm zero Finance documents remain before real use.
 
 Any record added for further testing must be appended here with its docId.

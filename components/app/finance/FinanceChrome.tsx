@@ -1,5 +1,6 @@
 import Link from "next/link";
 import {
+  ArrowDownToLine,
   CalendarRange,
   ChartColumnBig,
   ChartPie,
@@ -30,11 +31,13 @@ import type { FinanceTab } from "@/app/app/finance/finance-context";
 
 import { ActiveTabIntoView } from "./ActiveTabIntoView";
 import { FINANCE_SERIES_TOKENS } from "./format";
+import { RememberAccountKinds } from "./FinanceLoadingShape";
 
 const TAB_ICONS: Record<FinanceTab, LucideIcon> = {
   overview: ChartColumnBig,
   transactions: ListOrdered,
   payouts: Wallet,
+  withdrawals: ArrowDownToLine,
   evaluations: ClipboardCheck,
   allocation: ChartPie,
 };
@@ -88,6 +91,8 @@ export function FinanceShell({
   return (
     <div className={cn("relative isolate -mx-5 sm:-mx-10", FINANCE_SERIES_TOKENS)}>
       <WorkspaceMountain theme={theme} />
+      {/* Lets the next Finance loading skeleton take this account's shape (kinds only, this tab only). */}
+      <RememberAccountKinds kinds={Object.fromEntries(accounts.map((a) => [a.id, a.capitalKind]))} current={account.id} />
 
       <div className="px-5 sm:px-10">
       <AppPage>
@@ -222,11 +227,12 @@ export function FinancePanel({
   );
 }
 
+/* The words are small; the target is not. An invisible margin makes it about 44px tall on touch, without moving the header. */
 export function PanelLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <Link
       href={href}
-      className="text-muted hover:text-text focus-visible:outline-accent rounded text-[0.8125rem] transition-colors duration-150 focus-visible:outline-2"
+      className="text-muted hover:text-text focus-visible:outline-accent relative rounded text-[0.8125rem] transition-colors duration-150 after:absolute after:-inset-x-2 after:-inset-y-3.5 after:content-[''] focus-visible:outline-2"
     >
       {children}
     </Link>

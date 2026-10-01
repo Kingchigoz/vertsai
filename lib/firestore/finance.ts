@@ -7,15 +7,19 @@ import {
   allocatedPayoutEditRefusal,
   categoriesFor,
   directionOf,
+  isAllocatableSource,
   isEvaluationStatus,
   isFinanceCategory,
   isFinanceDate,
   isPayoutStatus,
+  isWithdrawalStatus,
+  sourceNoun,
   type EntryDraft,
   type Evaluation,
   type EvaluationDraft,
   type FinanceEntry,
   type PayoutDetails,
+  type WithdrawalDetails,
 } from "@/lib/trading/finance";
 import {
   allocationReconciles,
@@ -75,6 +79,13 @@ function readPayout(raw: unknown): PayoutDetails {
   return { grossMinor: gross as number | null, splitBps: split as number | null, status: data.status };
 }
 
+function readWithdrawal(raw: unknown): WithdrawalDetails {
+  if (typeof raw !== "object" || raw === null) throw new MalformedFinanceRecord("withdrawal details missing");
+  const data = raw as Record<string, unknown>;
+  if (!isWithdrawalStatus(data.status)) throw new MalformedFinanceRecord("withdrawal status invalid");
+  return { status: data.status };
+}
+
 export function toEntry(id: string, data: FirebaseFirestore.DocumentData): FinanceEntry {
   if (!isFinanceCategory(data.category)) throw new MalformedFinanceRecord("category invalid");
   if (data.direction !== directionOf(data.category)) throw new MalformedFinanceRecord("direction disagrees with category");
@@ -82,6 +93,7 @@ export function toEntry(id: string, data: FirebaseFirestore.DocumentData): Finan
   if (!safeInt(data.amountMinor) || data.amountMinor <= 0) throw new MalformedFinanceRecord("amount invalid");
   if (typeof data.currency !== "string" || !/^[A-Z]{3}$/u.test(data.currency)) throw new MalformedFinanceRecord("currency invalid");
   const payout = data.category === "payout" ? readPayout(data.payout) : null;
+  const withdrawal = data.category === "withdrawal" ? readWithdrawal(data.withdrawal) : null;
   return {
     id,
     category: data.category,
@@ -93,6 +105,7 @@ export function toEntry(id: string, data: FirebaseFirestore.DocumentData): Finan
     notes: text(data.notes, 1000),
     evaluationId: typeof data.evaluationId === "string" ? data.evaluationId : null,
     payout,
+    withdrawal,
     revision: safeInt(data.revision) ? data.revision : 0,
     createdAt: stamp(data.createdAt),
     updatedAt: stamp(data.updatedAt),
@@ -164,6 +177,19 @@ function collect<T>(docs: FirebaseFirestore.QueryDocumentSnapshot[], read: (id: 
     }
   }
   return { records, malformed };
+}
+
+/**
+ * Whether the trader has any Finance record on any of these accounts — the difference
+ * between a trader who has not started using Finance and one looking at an empty account.
+ * Count aggregations only, stopping at the first account that has something.
+ */
+export async function hasFinanceRecords(uid: string, accountIds: readonly string[]): Promise<boolean> {
+  for (const accountId of accountIds) {
+    const [ledger, challenges] = await Promise.all([entries(uid, accountId).count().get(), evaluations(uid, accountId).count().get()]);
+    if (ledger.data().count + challenges.data().count > 0) return true;
+  }
+  return false;
 }
 
 export interface AccountFinance {
@@ -248,6 +274,7 @@ function entryData(draft: EntryDraft, account: TradingAccount) {
     notes: draft.notes,
     evaluationId: draft.evaluationId,
     payout: draft.payout,
+    withdrawal: draft.withdrawal,
   };
 }
 
@@ -301,7 +328,7 @@ export async function updateEntry(uid: string, accountId: string, entryId: strin
     if (existing.currency !== account.currency) throw new FinanceRefusal("This transaction is in a different currency from its account.");
     checkEligible(account, draft);
     await checkEvaluationLink(uid, accountId, draft, tx);
-    if (existing.category === "payout") {
+    if (existing.category === "payout" || existing.category === "withdrawal") {
       const allocation = await tx.get(allocations(uid, accountId).doc(entryId));
       if (allocation.exists) {
         const refusal = allocatedPayoutEditRefusal(existing, draft);
@@ -315,8 +342,8 @@ export async function updateEntry(uid: string, accountId: string, entryId: strin
 /**
  * Deletes one ledger entry.
  *
- * A payout takes its allocation with it in the same transaction: an allocation of a
- * payout that no longer exists would be a breakdown of nothing. The trader is told this
+ * A payout or withdrawal takes its allocation with it in the same transaction: an
+ * allocation of money that no longer exists would be a breakdown of nothing. The trader is told this
  * before confirming. An evaluation fee is deleted only with its evaluation.
  */
 export async function deleteEntry(uid: string, accountId: string, entryId: string, expectedRevision: number): Promise<{ removedAllocation: boolean }> {
@@ -328,7 +355,7 @@ export async function deleteEntry(uid: string, accountId: string, entryId: strin
     requireRevision(existing.revision, expectedRevision);
     if (existing.category === "evaluation") throw new FinanceRefusal("Delete an evaluation fee by deleting its evaluation.");
     let removedAllocation = false;
-    if (existing.category === "payout") {
+    if (existing.category === "payout" || existing.category === "withdrawal") {
       const allocationRef = allocations(uid, accountId).doc(entryId);
       const allocation = await tx.get(allocationRef);
       if (allocation.exists) {
@@ -354,6 +381,7 @@ function feeData(draft: EvaluationDraft, account: TradingAccount, evaluationId: 
     notes: "",
     evaluationId,
     payout: null,
+    withdrawal: null,
   };
 }
 
@@ -468,14 +496,15 @@ export async function saveAllocation(
     const payoutSnap = await tx.get(entries(uid, accountId).doc(payoutId));
     const ref = allocations(uid, accountId).doc(payoutId);
     const existing = await tx.get(ref);
-    if (!payoutSnap.exists) throw new FinanceRefusal("That payout no longer exists.");
+    if (!payoutSnap.exists) throw new FinanceRefusal("That money is no longer recorded.");
     const payout = toEntry(payoutSnap.id, payoutSnap.data() ?? {});
-    if (payout.category !== "payout" || payout.payout?.status !== "received") {
-      throw new FinanceRefusal("Only a received payout can be allocated.");
+    const noun = sourceNoun(payout);
+    if (!isAllocatableSource(payout)) {
+      throw new FinanceRefusal("Only a received payout or a completed withdrawal can be allocated.");
     }
-    if (payout.currency !== account.currency) throw new FinanceRefusal("This payout is in a different currency from its account.");
+    if (payout.currency !== account.currency) throw new FinanceRefusal(`This ${noun} is in a different currency from its account.`);
     if (!allocationReconciles(allocation.lines, payout.amountMinor)) {
-      throw new FinanceRefusal("The allocation no longer adds up to this payout. Reload and try again.");
+      throw new FinanceRefusal(`The allocation no longer adds up to this ${noun}. Reload and try again.`);
     }
     const now = new Date().toISOString();
     const data = {
@@ -487,10 +516,10 @@ export async function saveAllocation(
       updatedAt: now,
     };
     if (expectedRevision === null) {
-      if (existing.exists) throw new FinanceRefusal("This payout is already allocated. Open it from Allocation history to edit it.");
+      if (existing.exists) throw new FinanceRefusal(`This ${noun} is already allocated. Open it from Allocation history to edit it.`);
       tx.create(ref, { ...data, allocatedAt: now, revision: 1 });
     } else {
-      if (!existing.exists) throw new FinanceRefusal("That allocation was deleted. Allocate the payout again.");
+      if (!existing.exists) throw new FinanceRefusal(`That allocation was deleted. Allocate the ${noun} again.`);
       const stored = toAllocation(existing.id, existing.data() ?? {});
       requireRevision(stored.revision, expectedRevision);
       tx.update(ref, { ...data, revision: stored.revision + 1 });

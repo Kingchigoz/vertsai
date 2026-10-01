@@ -41,7 +41,9 @@ describe("Finance's first run", () => {
 
   it("holds the populated workspace's footprint while it loads, with no user data", () => {
     const loading = read("app/app/finance/loading.tsx");
-    assert.match(loading, /\[0, 1, 2, 3, 4\]\.map/, "the same five tabs");
+    // The tab row and the last panel row take the account's shape when known; five tabs and four panels otherwise.
+    assert.match(loading, /<FinanceLoadingFrame>/);
+    assert.match(read("components/app/finance/FinanceLoadingShape.tsx"), /const tabs = kind === "funded" \|\| kind === "cash" \? 4 : 5;/, "the account's own tabs");
     assert.match(loading, /xl:grid-cols-4/, "four compact figures");
     assert.doesNotMatch(loading, /\$\d|money\(|getSessionUser/);
   });
@@ -51,7 +53,8 @@ describe("Finance's first run", () => {
     assert.match(context, /redirect\(`\/login\?next=\$\{encodeURIComponent\(loginPath\)\}`\)/);
     assert.match(context, /resolveTheme\(/);
     assert.match(page, /resolveFinanceContext\(searchParams, "\/app\/finance"\)/);
-    assert.match(page, /<FinanceFirstRun theme=\{ctx\.theme\} createHref=\{createHref\} accountSelect=\{accountSelect\} \/>/);
+    // The illustrated first-run only for a trader with no Finance record on any account, led by that account's own first action.
+    assert.match(page, /if \(mode === "first-run"\) \{\s*return <FinanceFirstRun theme=\{ctx\.theme\} createHref=\{first\.href\} accountSelect=\{accountSelect\} \/>;/);
   });
 
   it("shows the night desk in dark and the daylight desk in light", () => {
@@ -122,9 +125,10 @@ describe("the Finance workspace", () => {
   const chrome = read("components/app/finance/FinanceChrome.tsx");
   const pages = ["page", "transactions/page", "payouts/page", "evaluations/page", "allocation/page"].map((name) => read(`app/app/finance/${name}.tsx`));
 
-  it("has the same five tabs, in the same order, on every screen", () => {
-    const labels = [...context.matchAll(/label: "([A-Za-z]+)", path: "\/app\/finance/g)].map((m) => m[1]);
-    assert.deepEqual(labels, ["Overview", "Transactions", "Payouts", "Evaluations", "Allocation"]);
+  it("defines the Finance tabs once, in order, and builds every screen's links from them", () => {
+    // Which of them each kind of account shows is tested in finance-account-types.test.ts.
+    const labels = [...read("app/app/finance/finance-tabs.ts").matchAll(/label: "([A-Za-z]+)", path: "\/app\/finance/g)].map((m) => m[1]);
+    assert.deepEqual(labels, ["Overview", "Transactions", "Payouts", "Withdrawals", "Evaluations", "Allocation"]);
     for (const source of pages) assert.match(source, /\.\.\.shellLinks\(ctx, "[a-z]+"\)/);
   });
 

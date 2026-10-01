@@ -115,7 +115,7 @@ function harness(accounts: Partial<TradingAccount>[] = [{}]) {
 function payoutDraft(amountMinor = 125_000, status: finance.PayoutStatus = "received"): finance.EntryDraft {
   return {
     category: "payout", direction: "in", occurredOn: "2026-09-21", amountMinor, description: "September payout",
-    notes: "", evaluationId: null, payout: { grossMinor: null, splitBps: null, status },
+    notes: "", evaluationId: null, payout: { grossMinor: null, splitBps: null, status }, withdrawal: null,
   };
 }
 
@@ -226,6 +226,160 @@ describe("payout → allocation lifecycle", () => {
   });
 });
 
+function withdrawalDraft(amountMinor = 40_000, status: finance.WithdrawalStatus = "completed"): finance.EntryDraft {
+  return {
+    category: "withdrawal", direction: "transfer", occurredOn: "2026-09-21", amountMinor, description: "Withdrawal to bank",
+    notes: "", evaluationId: null, payout: null, withdrawal: { status },
+  };
+}
+
+describe("personal withdrawal → allocation lifecycle", () => {
+  const personal = [{ capitalKind: "cash" as const, category: "cash" as const, phase: null, name: "Personal", propFirm: null }];
+  async function withWithdrawal(status: finance.WithdrawalStatus = "completed") {
+    const h = harness(personal);
+    await h.repo.createEntry("owner", "acct", "withdrawal-0001", withdrawalDraft(40_000, status));
+    return h;
+  }
+
+  it("records a withdrawal once, as one transfer entry, however often it is submitted", async () => {
+    const h = harness(personal);
+    await h.repo.createEntry("owner", "acct", "withdrawal-0001", withdrawalDraft());
+    const again = await h.repo.createEntry("owner", "acct", "withdrawal-0001", withdrawalDraft(1));
+    assert.equal(again.duplicate, true);
+    assert.equal(h.count("financeEntries"), 1);
+    const stored = h.at("financeEntries/withdrawal-0001")!;
+    assert.deepEqual([stored.category, stored.direction, stored.amountMinor], ["withdrawal", "transfer", 40_000]);
+    assert.deepEqual(stored.withdrawal, { status: "completed" });
+    assert.equal(stored.payout, null, "a withdrawal is never dressed up as a payout");
+  });
+
+  it("refuses a withdrawal on a funded or evaluation account", async () => {
+    for (const overrides of [{}, { capitalKind: "evaluation" as const, phase: "evaluation_active" as const }]) {
+      const h = harness([overrides]);
+      await assert.rejects(h.repo.createEntry("owner", "acct", "withdrawal-0001", withdrawalDraft()), /cannot record/);
+      assert.equal(h.count("financeEntries"), 0);
+    }
+  });
+
+  it("allocates a completed withdrawal once, edits it in place, and never writes another entry", async () => {
+    const h = await withWithdrawal();
+    await h.repo.saveAllocation("owner", "acct", "withdrawal-0001", null, { mode: "percent", lines: lines(40_000), notes: "" });
+    await assert.rejects(
+      h.repo.saveAllocation("owner", "acct", "withdrawal-0001", null, { mode: "percent", lines: lines(40_000), notes: "" }),
+      /already allocated/,
+    );
+    await h.repo.saveAllocation("owner", "acct", "withdrawal-0001", 1, { mode: "percent", lines: lines(40_000), notes: "Edited" });
+    assert.equal(h.at("payoutAllocations/withdrawal-0001")!.revision, 2);
+    assert.equal(h.count("payoutAllocations"), 1);
+    assert.equal(h.count("financeEntries"), 1);
+  });
+
+  it("refuses to allocate a pending or cancelled withdrawal", async () => {
+    for (const status of ["pending", "cancelled"] as const) {
+      const h = await withWithdrawal(status);
+      await assert.rejects(
+        h.repo.saveAllocation("owner", "acct", "withdrawal-0001", null, { mode: "percent", lines: lines(40_000), notes: "" }),
+        /completed withdrawal/,
+      );
+      assert.equal(h.count("payoutAllocations"), 0);
+    }
+  });
+
+  it("deleting the allocation returns the withdrawal untouched, ready to allocate again", async () => {
+    const h = await withWithdrawal();
+    const before = structuredClone(h.at("financeEntries/withdrawal-0001"));
+    await h.repo.saveAllocation("owner", "acct", "withdrawal-0001", null, { mode: "percent", lines: lines(40_000), notes: "" });
+    await h.repo.deleteAllocation("owner", "acct", "withdrawal-0001", 1);
+    assert.equal(h.count("payoutAllocations"), 0);
+    assert.deepEqual(h.at("financeEntries/withdrawal-0001"), before);
+  });
+
+  it("deleting a withdrawal removes its allocation in the same transaction, leaving no orphan", async () => {
+    const h = await withWithdrawal();
+    await h.repo.saveAllocation("owner", "acct", "withdrawal-0001", null, { mode: "percent", lines: lines(40_000), notes: "" });
+    const outcome = await h.repo.deleteEntry("owner", "acct", "withdrawal-0001", 1);
+    assert.deepEqual({ ...outcome }, { removedAllocation: true });
+    assert.equal(h.count("financeEntries"), 0);
+    assert.equal(h.count("payoutAllocations"), 0);
+  });
+
+  it("refuses to change an allocated withdrawal's amount or status, but allows its words", async () => {
+    const h = await withWithdrawal();
+    await h.repo.saveAllocation("owner", "acct", "withdrawal-0001", null, { mode: "percent", lines: lines(40_000), notes: "" });
+    await assert.rejects(h.repo.updateEntry("owner", "acct", "withdrawal-0001", 1, withdrawalDraft(39_000)), /amount/);
+    await assert.rejects(h.repo.updateEntry("owner", "acct", "withdrawal-0001", 1, withdrawalDraft(40_000, "pending")), /status/);
+    await h.repo.updateEntry("owner", "acct", "withdrawal-0001", 1, { ...withdrawalDraft(), description: "Renamed" });
+    assert.equal(h.at("financeEntries/withdrawal-0001")!.description, "Renamed");
+  });
+});
+
+function draftOf(category: finance.FinanceCategory, amountMinor = 2_500_000): finance.EntryDraft {
+  return {
+    category, direction: finance.directionOf(category), occurredOn: "2026-10-01", amountMinor, description: finance.FINANCE_CATEGORY_LABELS[category],
+    notes: "", evaluationId: null, payout: null, withdrawal: null,
+  };
+}
+
+describe("personal deposits", () => {
+  const personal = [{ capitalKind: "cash" as const, category: "cash" as const, phase: null, name: "Personal", propFirm: null }];
+
+  it("records a deposit once, as one transfer entry with no payout or withdrawal details", async () => {
+    const h = harness(personal);
+    await h.repo.createEntry("owner", "acct", "deposit-0001", draftOf("deposit"));
+    const again = await h.repo.createEntry("owner", "acct", "deposit-0001", draftOf("deposit", 1));
+    assert.equal(again.duplicate, true);
+    assert.equal(h.count("financeEntries"), 1);
+    const stored = h.at("financeEntries/deposit-0001")!;
+    assert.deepEqual([stored.category, stored.direction, stored.amountMinor, stored.payout, stored.withdrawal], ["deposit", "transfer", 2_500_000, null, null]);
+  });
+
+  it("round-trips through toEntry as a deposit", async () => {
+    const h = harness(personal);
+    await h.repo.createEntry("owner", "acct", "deposit-0001", draftOf("deposit"));
+    const read = h.repo.toEntry("deposit-0001", h.at("financeEntries/deposit-0001")!);
+    assert.deepEqual([read.category, read.direction, read.amountMinor, read.payout, read.withdrawal], ["deposit", "transfer", 2_500_000, null, null]);
+    assert.throws(() => h.repo.toEntry("x", { ...h.at("financeEntries/deposit-0001")!, direction: "in" }), /direction/);
+  });
+
+  it("refuses a deposit on a funded or evaluation account", async () => {
+    for (const overrides of [{}, { capitalKind: "evaluation" as const, phase: "evaluation_active" as const }]) {
+      const h = harness([overrides]);
+      await assert.rejects(h.repo.createEntry("owner", "acct", "deposit-0001", draftOf("deposit")), /cannot record/);
+      assert.equal(h.count("financeEntries"), 0);
+    }
+  });
+
+  it("refuses to turn a funded or evaluation entry into a deposit", async () => {
+    for (const overrides of [{}, { capitalKind: "evaluation" as const, phase: "evaluation_active" as const }]) {
+      const h = harness([overrides]);
+      await h.repo.createEntry("owner", "acct", "cost-0001", draftOf("platform_data", 4_900));
+      await assert.rejects(h.repo.updateEntry("owner", "acct", "cost-0001", 1, draftOf("deposit")), /cannot record/);
+      assert.equal(h.at("financeEntries/cost-0001")!.category, "platform_data");
+    }
+  });
+
+  it("lets a personal cost recorded by mistake be corrected into a deposit, in place", async () => {
+    const h = harness(personal);
+    await h.repo.createEntry("owner", "acct", "cost-0001", draftOf("platform_data"));
+    await h.repo.updateEntry("owner", "acct", "cost-0001", 1, draftOf("deposit"));
+    const stored = h.at("financeEntries/cost-0001")!;
+    assert.deepEqual([stored.category, stored.direction, stored.revision], ["deposit", "transfer", 2]);
+    assert.equal(h.count("financeEntries"), 1, "corrected, not duplicated");
+  });
+
+  it("never allocates a deposit, a refund, other income or an expense", async () => {
+    const h = harness(personal);
+    for (const category of ["deposit", "refund", "other_income", "platform_data"] as const) {
+      await h.repo.createEntry("owner", "acct", `${category}-0001`.replace("_", "-"), draftOf(category, 40_000));
+      await assert.rejects(
+        h.repo.saveAllocation("owner", "acct", `${category}-0001`.replace("_", "-"), null, { mode: "percent", lines: lines(40_000), notes: "" }),
+        /Only a received payout or a completed withdrawal/,
+      );
+    }
+    assert.equal(h.count("payoutAllocations"), 0);
+  });
+});
+
 describe("evaluations and their fees", () => {
   const draft: finance.EvaluationDraft = { startedOn: "2026-08-20", endedOn: null, status: "active", result: "", notes: "", feeMinor: 9_700 };
 
@@ -263,7 +417,7 @@ describe("evaluations and their fees", () => {
     await h.repo.createEvaluation("owner", "acct", "eval-00001", draft);
     await h.repo.createEntry("owner", "acct", "reset-00001", {
       category: "reset", direction: "out", occurredOn: "2026-08-25", amountMinor: 7_500, description: "Reset", notes: "",
-      evaluationId: "eval-00001", payout: null,
+      evaluationId: "eval-00001", payout: null, withdrawal: null,
     });
     await assert.rejects(h.repo.deleteEvaluation("owner", "acct", "eval-00001", 1), /1 other charge/);
     await h.repo.deleteEntry("owner", "acct", "reset-00001", 1);

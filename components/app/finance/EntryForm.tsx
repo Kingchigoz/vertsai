@@ -9,6 +9,8 @@ import {
   FINANCE_CATEGORY_LABELS,
   PAYOUT_STATUSES,
   PAYOUT_STATUS_LABELS,
+  WITHDRAWAL_STATUSES,
+  WITHDRAWAL_STATUS_LABELS,
   isAcquisitionCategory,
   parseSplitBps,
   shareFromSplit,
@@ -19,6 +21,27 @@ import { currencyExponent, minorToString, parseAmountToMinor } from "@/lib/tradi
 
 import { Control, FormField, FormMessage, PRIMARY_BUTTON, SECONDARY_BUTTON, Select, TextArea, newRequestId, useCloseOnSuccess } from "./FinanceDialog";
 import { money } from "./format";
+
+/*
+ * A personal account's categories, grouped so that putting your own money in can never look
+ * like spending it: a deposit sits with withdrawals under "Your capital", apart from expenses.
+ * Each category says in one line what it is for.
+ */
+const PERSONAL_GROUPS: { label: string; categories: readonly FinanceCategory[] }[] = [
+  { label: "Your capital", categories: ["deposit", "withdrawal"] },
+  { label: "Expenses", categories: ["platform_data", "software_tools", "other_cost"] },
+  { label: "Credits", categories: ["refund", "other_income"] },
+];
+
+const PERSONAL_HINTS: Partial<Record<FinanceCategory, string>> = {
+  deposit: "Your own money moved into this account. Not an expense.",
+  withdrawal: "Money moved out of this account to you.",
+  platform_data: "Money spent on trading: a platform or market data.",
+  software_tools: "Money spent on trading: software or a tool.",
+  other_cost: "Money spent on trading that fits no other category.",
+  refund: "Money back from an earlier cost.",
+  other_income: "A credit that fits none of the above.",
+};
 
 export interface EntryFormAccount {
   id: string;
@@ -69,6 +92,11 @@ export function EntryForm({
   const submit = useFormSubmit(formAction);
   const errors = state.errors;
   const payout = category === "payout";
+  const withdrawal = category === "withdrawal";
+  const deposit = category === "deposit";
+  const personal = categories.includes("deposit");
+  /* Opened from Withdrawals: the category is already decided, so it is not offered as a choice. */
+  const onlyWithdrawal = withdrawal && categories.length === 1;
   const decimals = currencyExponent(account.currency);
 
   const implied = useMemo(() => {
@@ -95,14 +123,31 @@ export function EntryForm({
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="entry-category" label="Category" error={errors.category}>
-          <Select name="category" value={category} onChange={(event) => setCategory(event.target.value as FinanceCategory)}>
-            {categories.map((value) => (
-              <option key={value} value={value}>{FINANCE_CATEGORY_LABELS[value]}</option>
-            ))}
-          </Select>
-        </FormField>
-        <FormField id="entry-date" label={payout ? "Payout date" : "Date"} error={errors.occurredOn}>
+        {onlyWithdrawal ? (
+          <>
+            <input type="hidden" name="category" value={category} />
+            <FormField id="entry-amount" label={`Amount (${account.currency})`} error={errors.amount}>
+              <Control name="amount" inputMode="decimal" autoComplete="off" value={share} onChange={(e) => setShare(e.target.value)} placeholder={decimals ? "0.00" : "0"} />
+            </FormField>
+          </>
+        ) : (
+          <FormField id="entry-category" label="Category" hint={personal ? PERSONAL_HINTS[category] : undefined} error={errors.category}>
+            <Select name="category" value={category} onChange={(event) => setCategory(event.target.value as FinanceCategory)}>
+              {personal
+                ? PERSONAL_GROUPS.map((group) => (
+                    <optgroup key={group.label} label={group.label}>
+                      {group.categories.filter((value) => categories.includes(value)).map((value) => (
+                        <option key={value} value={value}>{FINANCE_CATEGORY_LABELS[value]}</option>
+                      ))}
+                    </optgroup>
+                  ))
+                : categories.map((value) => (
+                    <option key={value} value={value}>{FINANCE_CATEGORY_LABELS[value]}</option>
+                  ))}
+            </Select>
+          </FormField>
+        )}
+        <FormField id="entry-date" label={payout ? "Payout date" : withdrawal ? "Withdrawal date" : deposit ? "Deposit date" : "Date"} error={errors.occurredOn}>
           <Control type="date" name="occurredOn" defaultValue={entry?.occurredOn ?? today} max="2100-12-31" required />
         </FormField>
       </div>
@@ -136,9 +181,20 @@ export function EntryForm({
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField id="entry-amount" label={`Amount (${account.currency})`} error={errors.amount}>
-            <Control name="amount" inputMode="decimal" autoComplete="off" value={share} onChange={(e) => setShare(e.target.value)} placeholder={decimals ? "0.00" : "0"} />
-          </FormField>
+          {onlyWithdrawal ? null : (
+            <FormField id="entry-amount" label={`Amount (${account.currency})`} error={errors.amount}>
+              <Control name="amount" inputMode="decimal" autoComplete="off" value={share} onChange={(e) => setShare(e.target.value)} placeholder={decimals ? "0.00" : "0"} />
+            </FormField>
+          )}
+          {withdrawal ? (
+            <FormField id="entry-status" label="Status" hint="Only completed withdrawals count and can be allocated" error={errors.status}>
+              <Select name="status" defaultValue={entry?.withdrawal?.status ?? "completed"}>
+                {WITHDRAWAL_STATUSES.map((status) => (
+                  <option key={status} value={status}>{WITHDRAWAL_STATUS_LABELS[status]}</option>
+                ))}
+              </Select>
+            </FormField>
+          ) : null}
           {evaluations.length > 0 && isAcquisitionCategory(category) ? (
             <FormField id="entry-evaluation" label="Evaluation" hint="Optional" error={errors.evaluationId}>
               <Select name="evaluationId" defaultValue={entry?.evaluationId ?? ""}>
@@ -152,8 +208,9 @@ export function EntryForm({
         </div>
       )}
 
-      <FormField id="entry-description" label="Description" hint="Optional. Defaults to the category" error={errors.description}>
-        <Control name="description" maxLength={120} autoComplete="off" defaultValue={entry?.description ?? ""} />
+      <FormField id="entry-description" label="Description" hint={onlyWithdrawal ? "Optional, e.g. To my bank account" : "Optional. Defaults to the category"} error={errors.description}>
+        {/* A description that is only the category's default is left blank, so a changed category re-defaults it rather than keeping the old name. */}
+        <Control name="description" maxLength={120} autoComplete="off" defaultValue={entry && entry.description !== FINANCE_CATEGORY_LABELS[entry.category] ? entry.description : ""} />
       </FormField>
       <FormField id="entry-notes" label="Notes" hint="Optional" error={errors.notes}>
         <TextArea name="notes" maxLength={500} rows={2} defaultValue={entry?.notes ?? ""} />
@@ -164,7 +221,7 @@ export function EntryForm({
       <div className="flex flex-col-reverse gap-2 pt-1 sm:flex-row sm:justify-end">
         <button type="button" onClick={onCancel} className={SECONDARY_BUTTON}>Cancel</button>
         <button type="submit" disabled={pending} className={cn(PRIMARY_BUTTON)}>
-          {pending ? "Saving…" : entry ? "Save changes" : payout ? "Save payout" : "Save transaction"}
+          {pending ? "Saving…" : entry ? "Save changes" : payout ? "Save payout" : withdrawal ? "Save withdrawal" : deposit ? "Save deposit" : "Save transaction"}
         </button>
       </div>
     </form>

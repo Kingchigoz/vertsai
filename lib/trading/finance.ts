@@ -43,10 +43,22 @@ export const COST_CATEGORIES = [
 
 export const INCOME_CATEGORIES = ["payout", "refund", "other_income"] as const;
 
-export const FINANCE_CATEGORIES = [...COST_CATEGORIES, ...INCOME_CATEGORIES] as const;
+/**
+ * The trader's own capital moving into or out of their own personal brokerage account.
+ *
+ *   deposit      personal capital put in. Not a cost and not income: funding, nothing more.
+ *   withdrawal   money taken out. Not income — it may be principal as much as profit — and
+ *                the money a personal account allocates.
+ *
+ * Neither is in Money In, Money Out, net or ROI, and neither is trading P&L. Each is
+ * recorded once; a personal account's cash flow is measured from them in finance-metrics.
+ */
+export const TRANSFER_CATEGORIES = ["deposit", "withdrawal"] as const;
+
+export const FINANCE_CATEGORIES = [...COST_CATEGORIES, ...INCOME_CATEGORIES, ...TRANSFER_CATEGORIES] as const;
 export type FinanceCategory = (typeof FINANCE_CATEGORIES)[number];
 export type CostCategory = (typeof COST_CATEGORIES)[number];
-export type FinanceDirection = "out" | "in";
+export type FinanceDirection = "out" | "in" | "transfer";
 
 export const FINANCE_CATEGORY_LABELS: Record<FinanceCategory, string> = {
   evaluation: "Evaluation",
@@ -58,6 +70,8 @@ export const FINANCE_CATEGORY_LABELS: Record<FinanceCategory, string> = {
   payout: "Payout",
   refund: "Refund",
   other_income: "Other income",
+  deposit: "Deposit",
+  withdrawal: "Withdrawal",
 };
 
 /**
@@ -71,7 +85,9 @@ export function isFinanceCategory(value: unknown): value is FinanceCategory {
 }
 
 export function directionOf(category: FinanceCategory): FinanceDirection {
-  return (INCOME_CATEGORIES as readonly string[]).includes(category) ? "in" : "out";
+  if ((INCOME_CATEGORIES as readonly string[]).includes(category)) return "in";
+  if ((TRANSFER_CATEGORIES as readonly string[]).includes(category)) return "transfer";
+  return "out";
 }
 
 export function isAcquisitionCategory(category: FinanceCategory): boolean {
@@ -81,15 +97,16 @@ export function isAcquisitionCategory(category: FinanceCategory): boolean {
 /**
  * Which categories an account may record, by what its money is.
  *
- * Payouts are funded-only: an evaluation pays nothing out, and a personal account's
- * withdrawals are not modelled at all rather than squeezed into the prop workflow.
+ * Payouts are funded-only: an evaluation pays nothing out. Deposits and withdrawals are
+ * personal-only: the trader's own capital going into and out of their own account, never a
+ * firm's money under another name.
  * An evaluation fee is recorded only through an Evaluation, never as a free-standing
  * transaction, so there is exactly one way for that money to enter the ledger.
  */
 const ALLOWED: Record<CapitalKind, readonly FinanceCategory[]> = {
   evaluation: ["evaluation", "reset", "activation", "platform_data", "software_tools", "other_cost", "refund", "other_income"],
   funded: ["reset", "activation", "platform_data", "software_tools", "other_cost", "payout", "refund", "other_income"],
-  cash: ["platform_data", "software_tools", "other_cost", "refund", "other_income"],
+  cash: ["deposit", "withdrawal", "platform_data", "software_tools", "other_cost", "refund", "other_income"],
 };
 
 export function categoriesFor(capitalKind: CapitalKind): readonly FinanceCategory[] {
@@ -112,6 +129,10 @@ export function acceptsEvaluations(account: Pick<TradingAccount, "capitalKind">)
   return account.capitalKind === "evaluation";
 }
 
+export function acceptsWithdrawals(account: Pick<TradingAccount, "capitalKind">): boolean {
+  return account.capitalKind === "cash";
+}
+
 /* ──────────────────────────────────────────────────────────────── records ───── */
 
 export const PAYOUT_STATUSES = ["pending", "received", "rejected"] as const;
@@ -122,6 +143,24 @@ export const PAYOUT_STATUS_LABELS: Record<PayoutStatus, string> = {
   received: "Received",
   rejected: "Rejected",
 };
+
+/**
+ * Where a withdrawal is: asked for and on its way, arrived in the trader's hands, or
+ * called off. Only a completed withdrawal is counted as withdrawn, and only it is allocated.
+ */
+export const WITHDRAWAL_STATUSES = ["pending", "completed", "cancelled"] as const;
+export type WithdrawalStatus = (typeof WITHDRAWAL_STATUSES)[number];
+
+export const WITHDRAWAL_STATUS_LABELS: Record<WithdrawalStatus, string> = {
+  pending: "Pending",
+  completed: "Completed",
+  cancelled: "Cancelled",
+};
+
+/** A withdrawal's own facts. The entry's amountMinor is the amount withdrawn. */
+export interface WithdrawalDetails {
+  status: WithdrawalStatus;
+}
 
 /**
  * A payout's own facts.
@@ -151,6 +190,7 @@ export interface FinanceEntry {
   /** The evaluation this cost belongs to, for evaluation, reset and activation entries. */
   evaluationId: string | null;
   payout: PayoutDetails | null;
+  withdrawal: WithdrawalDetails | null;
   revision: number;
   createdAt: string;
   updatedAt: string;
@@ -194,9 +234,30 @@ export function isEvaluationStatus(value: unknown): value is EvaluationStatus {
   return typeof value === "string" && (EVALUATION_STATUSES as readonly string[]).includes(value);
 }
 
-/** A received payout is the only kind that is income and the only kind that can be allocated. */
+/** A received payout is the only kind of payout that is income. */
 export function isReceivedPayout(entry: FinanceEntry): boolean {
   return entry.category === "payout" && entry.payout?.status === "received";
+}
+
+export function isWithdrawalStatus(value: unknown): value is WithdrawalStatus {
+  return typeof value === "string" && (WITHDRAWAL_STATUSES as readonly string[]).includes(value);
+}
+
+export function isCompletedWithdrawal(entry: FinanceEntry): boolean {
+  return entry.category === "withdrawal" && entry.withdrawal?.status === "completed";
+}
+
+/**
+ * The money an allocation can split: a received payout on a funded account, or a
+ * completed withdrawal on a personal account. One allocation per such entry; nothing else.
+ */
+export function isAllocatableSource(entry: FinanceEntry): boolean {
+  return isReceivedPayout(entry) || isCompletedWithdrawal(entry);
+}
+
+/** The kind of money a source entry is, for the words around it. */
+export function sourceNoun(entry: Pick<FinanceEntry, "category">): "payout" | "withdrawal" {
+  return entry.category === "withdrawal" ? "withdrawal" : "payout";
 }
 
 /* ───────────────────────────────────────────────────────────── validation ───── */
@@ -235,6 +296,7 @@ export interface EntryInput {
   /* Payout only. */
   gross?: string;
   split?: string;
+  /* Payout or withdrawal. */
   status?: string;
 }
 
@@ -247,6 +309,7 @@ export interface EntryDraft {
   notes: string;
   evaluationId: string | null;
   payout: PayoutDetails | null;
+  withdrawal: WithdrawalDetails | null;
 }
 
 type EntryField = "category" | "occurredOn" | "amount" | "description" | "notes" | "gross" | "split" | "status" | "evaluationId";
@@ -344,6 +407,12 @@ export function validateEntryInput(
     if (status) payout = { grossMinor: grossMinor && grossMinor > 0 ? grossMinor : null, splitBps, status };
   }
 
+  let withdrawal: WithdrawalDetails | null = null;
+  if (category === "withdrawal") {
+    if (isWithdrawalStatus(input.status)) withdrawal = { status: input.status };
+    else errors.status = "Choose a status.";
+  }
+
   if (!errors.amount) {
     if (finalAmount === null) {
       errors.amount = input.amount?.trim()
@@ -369,6 +438,7 @@ export function validateEntryInput(
       notes,
       evaluationId,
       payout,
+      withdrawal,
     },
   };
 }
@@ -443,6 +513,12 @@ export function validateEvaluationInput(
  * description and notes do not touch the money and stay editable.
  */
 export function allocatedPayoutEditRefusal(existing: FinanceEntry, draft: EntryDraft): string | null {
+  if (existing.category === "withdrawal") {
+    if (draft.category !== "withdrawal") return "An allocated withdrawal stays a withdrawal. Delete the allocation first.";
+    if (draft.amountMinor !== existing.amountMinor) return "This withdrawal is allocated. Delete its allocation before changing the amount.";
+    if (draft.withdrawal?.status !== "completed") return "This withdrawal is allocated. Delete its allocation before changing its status.";
+    return null;
+  }
   if (draft.category !== "payout") return "An allocated payout stays a payout. Delete the allocation first.";
   if (draft.amountMinor !== existing.amountMinor) {
     return "This payout is allocated. Delete its allocation before changing the amount.";

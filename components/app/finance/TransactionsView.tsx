@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2 } from "lucide-react";
 
 import { deleteEntryAction } from "@/app/app/finance/actions";
@@ -10,6 +10,7 @@ import { cn } from "@/lib/cn";
 import {
   FINANCE_CATEGORY_LABELS,
   PAYOUT_STATUS_LABELS,
+  WITHDRAWAL_STATUS_LABELS,
   type FinanceCategory,
   type FinanceEntry,
 } from "@/lib/trading/finance";
@@ -32,17 +33,58 @@ type Sort = keyof typeof SORTS;
 export const ICON_BUTTON =
   "text-muted hover:text-text hover:bg-surface-raised focus-visible:outline-accent inline-flex size-9 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline-2";
 
-/** Clears a one-shot query flag such as ?add=payout once it has been acted on. */
-export function useClearParam(name: string) {
+/**
+ * Leaving an Add dialog opened from a link (?add=…).
+ *
+ * Saving stays here, where the new record is listed, and only drops the one-shot flags.
+ * Cancelling returns to where the trader was: this page, or the Overview whose first action
+ * opened it (?from=overview). When the previous history entry is provably that Overview,
+ * Cancel steps back to it and Forward reopens the dialog, as with any modal route.
+ * Otherwise (a tab opened straight onto the dialog, or a browser without the Navigation
+ * API) it is replaced by that Overview, so Cancel can never leave Vertsai. Never the
+ * illustrated first-run: an account's Overview shows that only to a trader with no record
+ * anywhere, and this never chooses which Overview mode to render.
+ */
+export function useAddExit() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  return useCallback(() => {
-    if (!params.has(name)) return;
+  const leaving = useRef(false);
+  useEffect(() => {
+    leaving.current = false;
+  }, [params]);
+  const without = useCallback(() => {
     const next = new URLSearchParams(params.toString());
-    next.delete(name);
-    router.replace(`${pathname}?${next.toString()}`, { scroll: false });
-  }, [name, params, pathname, router]);
+    next.delete("add");
+    next.delete("from");
+    return next.toString();
+  }, [params]);
+  const done = useCallback(() => {
+    if (!params.has("add") && !params.has("from")) return;
+    router.replace(`${pathname}?${without()}`, { scroll: false });
+  }, [params, pathname, router, without]);
+  const cancel = useCallback(() => {
+    if (params.get("from") !== "overview") return done();
+    // Escape and the close event can both report one cancel; step back only once.
+    if (leaving.current) return;
+    leaving.current = true;
+    const overview = `/app/finance?${without()}`;
+    if (previousEntryIs(overview)) router.back();
+    else router.replace(overview);
+  }, [done, params, router, without]);
+  return { cancel, done };
+}
+
+/** Whether the history entry before this one is exactly `path` (same origin only; false when unknown). */
+function previousEntryIs(path: string): boolean {
+  const navigation = (window as { navigation?: { currentEntry: { index: number } | null; entries: () => { url: string | null }[] } }).navigation;
+  const index = navigation?.currentEntry?.index;
+  if (!navigation || index === undefined || index < 1) return false;
+  const previous = navigation.entries()[index - 1]?.url;
+  if (!previous) return false;
+  const url = new URL(previous);
+  const wanted = new URL(path, window.location.origin);
+  return url.origin === wanted.origin && url.pathname === wanted.pathname && url.searchParams.toString() === wanted.searchParams.toString();
 }
 
 /** A short-lived confirmation after a save, announced politely. */
@@ -89,7 +131,7 @@ export function TransactionsView({
   const [editing, setEditing] = useState<FinanceEntry | null>(null);
   const [deleting, setDeleting] = useState<FinanceEntry | null>(null);
   const [notice, showNotice] = useNotice();
-  const clearAdd = useClearParam("add");
+  const exit = useAddExit();
 
   const present = useMemo(() => [...new Set(entries.map((e) => e.category))], [entries]);
   const filtered = useMemo(() => {
@@ -99,7 +141,7 @@ export function TransactionsView({
         (!category || e.category === category) &&
         (!needle || `${e.description} ${e.notes} ${FINANCE_CATEGORY_LABELS[e.category]}`.toLowerCase().includes(needle)),
     );
-    const signed = (e: FinanceEntry) => (e.direction === "in" ? e.amountMinor : -e.amountMinor);
+    const signed = (e: FinanceEntry) => (e.direction === "out" ? -e.amountMinor : e.amountMinor);
     return rows.sort((a, b) => {
       if (sort === "oldest") return a.occurredOn.localeCompare(b.occurredOn) || a.createdAt.localeCompare(b.createdAt);
       if (sort === "largest") return Math.abs(signed(b)) - Math.abs(signed(a));
@@ -114,7 +156,7 @@ export function TransactionsView({
 
   const closeAdd = () => {
     setAdding(null);
-    clearAdd();
+    exit.cancel();
   };
 
   return (
@@ -159,7 +201,11 @@ export function TransactionsView({
         {filtered.length === 0 ? (
           <div className="px-5 py-12 text-center">
             <p className="text-text">{entries.length === 0 ? "No transactions in this period" : "Nothing matches these filters"}</p>
-            <p className="text-muted mt-1 text-[0.8125rem]">{entries.length === 0 ? "Record a cost, a refund or a payout to start this ledger." : "Clear the search or choose another category."}</p>
+            <p className="text-muted mt-1 text-[0.8125rem]">{entries.length === 0 ? categories.includes("payout")
+                ? "Record a cost, a refund or a payout to start this ledger."
+                : categories.includes("deposit")
+                  ? "Record a deposit, a withdrawal or an expense to start this ledger."
+                  : "Record a cost or a refund to start this ledger." : "Clear the search or choose another category."}</p>
           </div>
         ) : (
           <div className="relative overflow-x-auto">
@@ -192,7 +238,7 @@ export function TransactionsView({
                       <td className="border-line border-b px-3 py-2.5">
                         <span className="flex items-center gap-2">
                           <span className="text-muted">{FINANCE_CATEGORY_LABELS[entry.category]}</span>
-                          {entry.payout && entry.payout.status !== "received" ? <PayoutStatusBadge entry={entry} /> : null}
+                          {(entry.payout && entry.payout.status !== "received") || (entry.withdrawal && entry.withdrawal.status !== "completed") ? <PayoutStatusBadge entry={entry} /> : null}
                         </span>
                       </td>
                       <td className="border-line border-b px-3 py-2.5 text-right font-medium whitespace-nowrap"><AmountText entry={entry} currency={account.currency} /></td>
@@ -246,7 +292,8 @@ export function TransactionsView({
             today={today}
             onCancel={closeAdd}
             onDone={(message) => {
-              closeAdd();
+              setAdding(null);
+              exit.done();
               showNotice(message);
             }}
           />
@@ -278,27 +325,33 @@ export function TransactionsView({
             setDeleting(null);
             showNotice(message);
           }}
-          title={deleting.category === "payout" ? "Delete this payout?" : "Delete this transaction?"}
+          title={`Delete this ${DELETE_NOUN[deleting.category] ?? "transaction"}?`}
           body={<DeleteBody entry={deleting} currency={account.currency} />}
           action={deleteEntryAction}
           fields={{ accountId: account.id, entryId: deleting.id, revision: String(deleting.revision) }}
-          confirmLabel={deleting.category === "payout" ? "Delete payout" : "Delete transaction"}
+          confirmLabel={`Delete ${DELETE_NOUN[deleting.category] ?? "transaction"}`}
         />
       ) : null}
     </>
   );
 }
 
+/** What a delete confirmation calls the record, where "transaction" is too vague. */
+const DELETE_NOUN: Partial<Record<FinanceCategory, string>> = { payout: "payout", deposit: "deposit", withdrawal: "withdrawal" };
+
 function DeleteBody({ entry, currency }: { entry: FinanceEntry; currency: string }) {
   return (
     <>
       <p>
         <span className="text-text">{entry.description}</span>, {money(entry.amountMinor, currency)} on {formatFinanceDate(entry.occurredOn, "long")}
-        {entry.payout ? `, ${PAYOUT_STATUS_LABELS[entry.payout.status].toLowerCase()}` : ""}.
+        {entry.payout ? `, ${PAYOUT_STATUS_LABELS[entry.payout.status].toLowerCase()}` : ""}
+        {entry.withdrawal ? `, ${WITHDRAWAL_STATUS_LABELS[entry.withdrawal.status].toLowerCase()}` : ""}.
       </p>
       <p className="mt-2">
         {entry.category === "payout"
           ? "It is removed from the ledger and from Payouts. If it has been allocated, that allocation is removed with it. This cannot be undone."
+          : entry.category === "withdrawal"
+          ? "It is removed from the ledger and from Withdrawals. If it has been allocated, that allocation is removed with it. This cannot be undone."
           : "It is removed from the ledger and from every total. This cannot be undone."}
       </p>
     </>

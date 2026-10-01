@@ -10,8 +10,12 @@ export function signedMoney(minor: number, currency: string): string {
   return formatPnl({ minor, currency });
 }
 
-/** A ledger amount with the sign its direction carries: +$1,250.00 or -$97.00. */
-export function ledgerAmount(minor: number, direction: "in" | "out", currency: string): string {
+/**
+ * A ledger amount with its direction's sign. A withdrawal (a transfer) carries no sign: it
+ * is the trader's own money moving, neither earned nor spent.
+ */
+export function ledgerAmount(minor: number, direction: "in" | "out" | "transfer", currency: string): string {
+  if (direction === "transfer") return money(minor, currency);
   return formatPnl({ minor: direction === "in" ? minor : -minor, currency });
 }
 

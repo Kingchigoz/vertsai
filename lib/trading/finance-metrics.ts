@@ -3,6 +3,8 @@ import {
   ACQUISITION_CATEGORIES,
   COST_CATEGORIES,
   isAcquisitionCategory,
+  isAllocatableSource,
+  isCompletedWithdrawal,
   isReceivedPayout,
   type CostCategory,
   type Evaluation,
@@ -75,6 +77,8 @@ export function summarize(entries: readonly FinanceEntry[]): FinanceSummary {
   let pendingCount = 0;
 
   for (const entry of entries) {
+    /* A deposit or withdrawal is the trader's own capital moving: neither money in nor money out. */
+    if (entry.direction === "transfer") continue;
     if (entry.direction === "out") {
       spent = add(spent, entry.amountMinor);
       const category = entry.category as CostCategory;
@@ -196,6 +200,158 @@ export function payoutSummary(entries: readonly FinanceEntry[]): PayoutSummary {
   };
 }
 
+/* ──────────────────────────────────────────────────────────── withdrawals ───── */
+
+export interface WithdrawalSummary {
+  completedCount: number;
+  /** Completed withdrawals only: what actually left the account. */
+  totalMinor: number;
+  latest: FinanceEntry | null;
+  pendingCount: number;
+  pendingMinor: number;
+  cancelledCount: number;
+}
+
+export function withdrawalSummary(entries: readonly FinanceEntry[]): WithdrawalSummary {
+  const withdrawals = entries.filter((e) => e.category === "withdrawal");
+  const completed = withdrawals.filter(isCompletedWithdrawal);
+  const byDate = [...completed].sort((a, b) => b.occurredOn.localeCompare(a.occurredOn) || b.createdAt.localeCompare(a.createdAt));
+  const pending = withdrawals.filter((e) => e.withdrawal?.status === "pending");
+  return {
+    completedCount: completed.length,
+    totalMinor: completed.reduce((sum, e) => add(sum, e.amountMinor), 0),
+    latest: byDate[0] ?? null,
+    pendingCount: pending.length,
+    pendingMinor: pending.reduce((sum, e) => add(sum, e.amountMinor), 0),
+    cancelledCount: withdrawals.filter((e) => e.withdrawal?.status === "cancelled").length,
+  };
+}
+
+/* ───────────────────────────────────────────────────── personal cash flow ───── */
+
+/**
+ * A personal account's cash flow: the trader's own money, from their side.
+ *
+ *   Deposited       deposits only. Capital put into the account.
+ *   Withdrawn       completed withdrawals only. Pending and cancelled ones are not money
+ *                   that has moved, and count nowhere.
+ *   Expenses        the cost categories only (platform, data, tools, other costs).
+ *   Credits         refunds and other income: money that came back to the trader without
+ *                   being a withdrawal. Reported as its own figure, never folded into the
+ *                   three above.
+ *   Net cash flow   Withdrawn + Credits − Deposited − Expenses.
+ *
+ * Net cash flow is how much more cash the trader has taken back than they put in and
+ * spent; negative while more is in than out. It is not trading P&L and not profit: a
+ * deposit sitting in the account, untraded, makes it negative by exactly its amount.
+ */
+export interface PersonalCashFlow {
+  depositedMinor: number;
+  depositCount: number;
+  withdrawnMinor: number;
+  withdrawalCount: number;
+  pendingWithdrawalMinor: number;
+  pendingWithdrawalCount: number;
+  expensesMinor: number;
+  expenseCount: number;
+  expensesByCategory: Record<CostCategory, number>;
+  refundsMinor: number;
+  otherIncomeMinor: number;
+  creditsMinor: number;
+  netMinor: number;
+}
+
+function subtract(a: number, b: number): number {
+  const difference = a - b;
+  if (!Number.isSafeInteger(difference)) throw new Error("Finance total is outside the safe integer range.");
+  return difference;
+}
+
+export function personalCashFlow(entries: readonly FinanceEntry[]): PersonalCashFlow {
+  const expensesByCategory = Object.fromEntries(COST_CATEGORIES.map((c) => [c, 0])) as Record<CostCategory, number>;
+  const flow = {
+    depositedMinor: 0,
+    depositCount: 0,
+    withdrawnMinor: 0,
+    withdrawalCount: 0,
+    pendingWithdrawalMinor: 0,
+    pendingWithdrawalCount: 0,
+    expensesMinor: 0,
+    expenseCount: 0,
+    refundsMinor: 0,
+    otherIncomeMinor: 0,
+  };
+  for (const entry of entries) {
+    if (entry.category === "deposit") {
+      flow.depositedMinor = add(flow.depositedMinor, entry.amountMinor);
+      flow.depositCount += 1;
+    } else if (entry.category === "withdrawal") {
+      if (isCompletedWithdrawal(entry)) {
+        flow.withdrawnMinor = add(flow.withdrawnMinor, entry.amountMinor);
+        flow.withdrawalCount += 1;
+      } else if (entry.withdrawal?.status === "pending") {
+        flow.pendingWithdrawalMinor = add(flow.pendingWithdrawalMinor, entry.amountMinor);
+        flow.pendingWithdrawalCount += 1;
+      }
+    } else if (entry.direction === "out") {
+      const category = entry.category as CostCategory;
+      expensesByCategory[category] = add(expensesByCategory[category], entry.amountMinor);
+      flow.expensesMinor = add(flow.expensesMinor, entry.amountMinor);
+      flow.expenseCount += 1;
+    } else if (entry.category === "refund") {
+      flow.refundsMinor = add(flow.refundsMinor, entry.amountMinor);
+    } else if (entry.category === "other_income") {
+      flow.otherIncomeMinor = add(flow.otherIncomeMinor, entry.amountMinor);
+    }
+  }
+  const creditsMinor = add(flow.refundsMinor, flow.otherIncomeMinor);
+  return {
+    ...flow,
+    expensesByCategory,
+    creditsMinor,
+    netMinor: subtract(subtract(add(flow.withdrawnMinor, creditsMinor), flow.depositedMinor), flow.expensesMinor),
+  };
+}
+
+export interface PersonalFlowMonth {
+  month: string;
+  depositedMinor: number;
+  withdrawnMinor: number;
+  expensesMinor: number;
+  creditsMinor: number;
+  /** This month's net cash flow. */
+  netMinor: number;
+  /** Net cash flow from the first month shown. */
+  cumulativeMinor: number;
+}
+
+/** personalCashFlow month by month, over the same months cashFlowByMonth would show. */
+export function personalCashFlowByMonth(
+  entries: readonly FinanceEntry[],
+  period: Pick<FinancePeriod, "from" | "to">,
+  today: string,
+): PersonalFlowMonth[] {
+  const from = period.from ?? entries.map((e) => e.occurredOn).sort()[0];
+  const to = period.to ?? today;
+  if (!from || !to || from > to) return [];
+  const byMonth = new Map<string, FinanceEntry[]>(monthsBetween(from, to).map((m) => [m, []]));
+  for (const entry of entries) byMonth.get(entry.occurredOn.slice(0, 7))?.push(entry);
+  let running = 0;
+  return [...byMonth].map(([month, monthEntries]) => {
+    const f = personalCashFlow(monthEntries);
+    running = add(running, f.netMinor);
+    return {
+      month,
+      depositedMinor: f.depositedMinor,
+      withdrawnMinor: f.withdrawnMinor,
+      expensesMinor: f.expensesMinor,
+      creditsMinor: f.creditsMinor,
+      netMinor: f.netMinor,
+      cumulativeMinor: running,
+    };
+  });
+}
+
 export interface MonthlyAmount {
   month: string;
   amountMinor: number;
@@ -206,7 +362,19 @@ export function receivedPayoutsByMonth(
   period: Pick<FinancePeriod, "from" | "to">,
   today: string,
 ): MonthlyAmount[] {
-  const received = entries.filter(isReceivedPayout);
+  return monthlyTotals(entries.filter(isReceivedPayout), period, today);
+}
+
+/** Completed withdrawals by month: what actually left a personal account. */
+export function completedWithdrawalsByMonth(
+  entries: readonly FinanceEntry[],
+  period: Pick<FinancePeriod, "from" | "to">,
+  today: string,
+): MonthlyAmount[] {
+  return monthlyTotals(entries.filter(isCompletedWithdrawal), period, today);
+}
+
+function monthlyTotals(received: readonly FinanceEntry[], period: Pick<FinancePeriod, "from" | "to">, today: string): MonthlyAmount[] {
   const from = period.from ?? received.map((e) => e.occurredOn).sort()[0];
   const to = period.to ?? today;
   if (!from || from > to) return [];
@@ -403,7 +571,8 @@ export interface AllocationState {
 /** Joins received payouts with their allocations. Nothing is created; this only reads. */
 export function allocationState(entries: readonly FinanceEntry[], allocations: readonly PayoutAllocation[]): AllocationState {
   const byPayout = new Map(allocations.map((a) => [a.payoutId, a]));
-  const payouts = entries.filter((e) => e.category === "payout");
+  /* The money an allocation can split: payouts on a funded account, withdrawals on a personal one. */
+  const payouts = entries.filter((e) => e.category === "payout" || e.category === "withdrawal");
   const unallocated: FinanceEntry[] = [];
   const allocated: AllocatedPayout[] = [];
   const awaiting: FinanceEntry[] = [];
@@ -411,7 +580,7 @@ export function allocationState(entries: readonly FinanceEntry[], allocations: r
 
   for (const payout of payouts) {
     const allocation = byPayout.get(payout.id);
-    if (isReceivedPayout(payout)) {
+    if (isAllocatableSource(payout)) {
       if (allocation) {
         used.add(payout.id);
         allocated.push({
@@ -425,7 +594,7 @@ export function allocationState(entries: readonly FinanceEntry[], allocations: r
       } else {
         unallocated.push(payout);
       }
-    } else if (payout.payout?.status === "pending") {
+    } else if (payout.payout?.status === "pending" || payout.withdrawal?.status === "pending") {
       awaiting.push(payout);
     }
   }

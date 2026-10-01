@@ -1,4 +1,5 @@
 import { WorkspaceLoadingBackdrop } from "@/components/app/WorkspaceLoadingBackdrop";
+import { FinanceLoadingFrame } from "@/components/app/finance/FinanceLoadingShape";
 import { AppPage } from "@/components/layout/AppPage";
 import { SkeletonLine } from "@/components/ui/FormSkeleton";
 
@@ -6,10 +7,12 @@ import { SkeletonLine } from "@/components/ui/FormSkeleton";
  * Finance's loading boundary, in the populated workspace's own footprint.
  *
  * Most visits land on a Finance screen with records, so this stands where that screen
- * will put things: the heading, the account and period selectors, the same five-tab row,
- * then a row of four compact figures and two rows of panels. Nothing here is user data and
- * nothing is a number. A polite status names the destination; the pulse runs only when
- * motion is welcome.
+ * will put things: the heading, the account and period selectors, the tab row, then a row
+ * of four compact figures and two rows of panels. How many tabs, and whether the last row
+ * holds four panels or two, follows the kind of account in the URL when this tab has seen
+ * it before (FinanceLoadingFrame); otherwise the original five tabs and four panels.
+ * Nothing here is user data and nothing is a number. A polite status names the
+ * destination; the pulse runs only when motion is welcome.
  *
  * The mountain is drawn here too, in the shell's exact geometry, so a cold visit starts its
  * download with the first paint instead of when the page streams in (see
@@ -33,11 +36,7 @@ export default function FinanceLoading() {
                 <SkeletonLine className="hidden h-12 w-60 rounded-xl sm:block" />
               </div>
             </div>
-            <div className="border-line mt-5 flex h-11 items-center gap-8 border-b">
-              {[0, 1, 2, 3, 4].map((i) => (
-                <SkeletonLine key={i} className="h-4 w-20" />
-              ))}
-            </div>
+            <FinanceLoadingFrame>
             <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
               {[0, 1, 2, 3].map((i) => (
                 <SkeletonLine key={i} className="h-[5.75rem] rounded-2xl" />
@@ -48,11 +47,7 @@ export default function FinanceLoading() {
               <SkeletonLine className="h-56 rounded-2xl" />
               <SkeletonLine className="h-56 rounded-2xl" />
             </div>
-            <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-              {[0, 1, 2, 3].map((i) => (
-                <SkeletonLine key={i} className="h-64 rounded-2xl" />
-              ))}
-            </div>
+            </FinanceLoadingFrame>
           </div>
         </AppPage>
       </div>

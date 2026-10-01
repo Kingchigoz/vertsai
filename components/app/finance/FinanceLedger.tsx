@@ -1,4 +1,6 @@
 import {
+  ArrowDownToLine,
+  ArrowUpFromLine,
   BadgeCheck,
   ClipboardCheck,
   Database,
@@ -16,6 +18,7 @@ import { cn } from "@/lib/cn";
 import {
   FINANCE_CATEGORY_LABELS,
   PAYOUT_STATUS_LABELS,
+  WITHDRAWAL_STATUS_LABELS,
   type FinanceCategory,
   type FinanceEntry,
 } from "@/lib/trading/finance";
@@ -34,6 +37,8 @@ export const CATEGORY_ICONS: Record<FinanceCategory, LucideIcon> = {
   payout: Wallet,
   refund: Undo2,
   other_income: HandCoins,
+  deposit: ArrowUpFromLine,
+  withdrawal: ArrowDownToLine,
 };
 
 /**
@@ -61,12 +66,13 @@ export function CategoryMark({ category, withLabel = true, size = "md" }: { cate
 }
 
 export function AmountText({ entry, currency }: { entry: FinanceEntry; currency: string }) {
-  const counted = entry.category !== "payout" || entry.payout?.status === "received";
+  const counted =
+    entry.category === "payout" ? entry.payout?.status === "received" : entry.category === "withdrawal" ? entry.withdrawal?.status === "completed" : true;
   return (
     <span
       className={cn(
         "tabular-nums",
-        !counted ? "text-faint" : entry.direction === "in" ? "text-(--fin-gain)" : "text-error",
+        !counted ? "text-faint" : entry.direction === "in" ? "text-(--fin-gain)" : entry.direction === "transfer" ? "text-text" : "text-error",
       )}
     >
       {ledgerAmount(entry.amountMinor, entry.direction, currency)}
@@ -75,6 +81,10 @@ export function AmountText({ entry, currency }: { entry: FinanceEntry; currency:
 }
 
 export function PayoutStatusBadge({ entry }: { entry: FinanceEntry }) {
+  if (entry.category === "withdrawal" && entry.withdrawal) {
+    const status = entry.withdrawal.status;
+    return <Badge tone={status === "completed" ? "neutral" : status === "pending" ? "caution" : "muted"}>{WITHDRAWAL_STATUS_LABELS[status]}</Badge>;
+  }
   if (entry.category !== "payout" || !entry.payout) return null;
   const status = entry.payout.status;
   return <Badge tone={status === "received" ? "neutral" : status === "pending" ? "caution" : "muted"}>{PAYOUT_STATUS_LABELS[status]}</Badge>;
@@ -125,6 +135,11 @@ export function LedgerTable({
                 <span className="sr-only">, {FINANCE_CATEGORY_LABELS[entry.category]}</span>
                 {entry.payout && entry.payout.status !== "received" ? (
                   <span className="text-faint shrink-0 text-[0.75rem]">{PAYOUT_STATUS_LABELS[entry.payout.status].toLowerCase()}</span>
+                ) : entry.withdrawal && entry.withdrawal.status !== "completed" ? (
+                  <span className="text-faint shrink-0 text-[0.75rem]">{WITHDRAWAL_STATUS_LABELS[entry.withdrawal.status].toLowerCase()}</span>
+                ) : entry.direction === "transfer" && entry.description !== FINANCE_CATEGORY_LABELS[entry.category] ? (
+                  /* A deposit and a withdrawal are both unsigned; the word keeps them apart. */
+                  <span aria-hidden="true" className="text-faint shrink-0 text-[0.75rem]">{FINANCE_CATEGORY_LABELS[entry.category].toLowerCase()}</span>
                 ) : null}
               </span>
             </td>

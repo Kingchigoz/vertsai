@@ -107,7 +107,9 @@ export async function saveEntryAction(_: FinanceActionState, form: FormData): Pr
     const requestId = field(form, "requestId");
     if (!isRequestId(requestId)) return refused("Reload and try again.");
     await createEntry(scope.uid, scope.account.id, requestId, result.draft);
-    return done(result.draft.category === "payout" && result.draft.payout?.status === "received" ? "Payout saved. It is ready to allocate." : "Saved.");
+    if (result.draft.category === "payout" && result.draft.payout?.status === "received") return done("Payout saved. It is ready to allocate.");
+    if (result.draft.category === "withdrawal" && result.draft.withdrawal?.status === "completed") return done("Withdrawal saved. It is ready to allocate.");
+    return done("Saved.");
   });
 }
 
@@ -185,7 +187,9 @@ export async function saveAllocationAction(_: FinanceActionState, form: FormData
   const scope = await owned(form);
   if (!scope.ok) return scope.error;
   const payoutId = field(form, "payoutId");
-  if (!isRecordId(payoutId)) return refused("Choose a payout.");
+  /* What is being allocated, in the account's own words: a personal account allocates withdrawals. */
+  const noun = scope.account.capitalKind === "cash" ? "withdrawal" : "payout";
+  if (!isRecordId(payoutId)) return refused(`Choose a ${noun}.`);
   const mode = field(form, "mode") === "amount" ? "amount" : "percent";
   const payoutMinor = Number(field(form, "payoutMinor"));
   const notes = field(form, "notes").trim();
@@ -205,7 +209,7 @@ export async function saveAllocationAction(_: FinanceActionState, form: FormData
 
   return guard(async () => {
     await saveAllocation(scope.uid, scope.account.id, payoutId, expected, { mode, lines: result.lines, notes });
-    return done(expected === null ? "Payout allocated." : "Allocation updated.");
+    return done(expected === null ? (noun === "withdrawal" ? "Withdrawal allocated." : "Payout allocated.") : "Allocation updated.");
   });
 }
 
@@ -215,9 +219,10 @@ export async function deleteAllocationAction(_: FinanceActionState, form: FormDa
   const payoutId = field(form, "payoutId");
   const expected = revision(form);
   if (!isRecordId(payoutId) || expected === null) return refused("Reload and try again.");
+  const noun = scope.account.capitalKind === "cash" ? "withdrawal" : "payout";
   return guard(async () => {
     await deleteAllocation(scope.uid, scope.account.id, payoutId, expected);
-    return done("Allocation deleted. The payout is unallocated again.");
+    return done(`Allocation deleted. The ${noun} is unallocated again.`);
   });
 }
 

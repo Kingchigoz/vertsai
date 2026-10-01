@@ -383,7 +383,7 @@ describe("Calendar route wiring", () => {
   it("builds the month rail from separate account-scoped month and edge reads", () => {
     assert.match(page, /readCalendarTrades\(user\.uid, account\.id, tradeRanges\)/u);
     assert.match(page, /const financials = buildCalendarFinancials\(month, tradeReads\)/u);
-    assert.match(page, /weeks=\{financials\.weeks\}/u);
+    assert.match(page, /weekSummaries=\{financials\.weeks\}/u);
     assert.match(page, /totals=\{totals\}/u);
     assert.match(page, /currency=\{account\.currency\}/u);
   });
@@ -391,6 +391,69 @@ describe("Calendar route wiring", () => {
   it("separates month availability from each weekly row's completeness", () => {
     assert.match(page, /monthAvailable=\{tradeDataAvailable\}/u);
     assert.match(page, /weekAvailability=\{financials\.weekAvailability\}/u);
+  });
+
+  /*
+   * ─── One calendar, with each week's result in its own row ───────────────────────
+   *
+   * The month's figure is a reading beside the month control, not a stats card, and each
+   * week's result is the last cell of that week's own row: the eighth column from xl, a band
+   * directly beneath its days below. Never a separate list, never a link, never the dates.
+   */
+  it("shows the month as a P&L reading, leaving trade counts and ratios to Stats", () => {
+    const rail = read("components/app/CalendarMonthStats.tsx");
+    assert.match(page, /<CalendarToolbar links=\{toolbarLinks\}>\s*<CalendarMonthResult totals=\{totals\}/u);
+    assert.doesNotMatch(rail, /Month stats|Total trades|Win rate|Profit factor|winRate|profitFactor/u);
+    assert.doesNotMatch(page, /<CalendarMonthStats|rail=\{|weekRows=/u);
+  });
+
+  it("puts each week's result inside its own calendar row, matched by the row's first day", () => {
+    const grid = read("components/app/CalendarMonthGrid.tsx");
+    assert.match(grid, /new Map\(weekSummaries\.map\(\(week, index\) => \[week\.from,/u);
+    assert.match(grid, /const summary = summaryOf\.get\(week\[0\]\.tradingDay\);/u);
+    assert.match(grid, /\{summary \? <CalendarWeekSummary week=\{summary\.week\}/u);
+    assert.match(grid, /xl:grid-cols-\[repeat\(7,minmax\(0,1fr\)\)_minmax\(8\.5rem,0\.8fr\)\]/u);
+    /* Seven columns at every width: no sideways scroller around the month any more. */
+    assert.doesNotMatch(grid, /overflow-x-auto|min-w-\[42rem\]/u);
+  });
+
+  it("keeps a week's result a plain reading: no dates repeated, no link, no chevron", () => {
+    const rail = read("components/app/CalendarMonthStats.tsx");
+    assert.doesNotMatch(rail, /range\(|week\.to\b|DateTimeFormat/u);
+    assert.doesNotMatch(rail, /<Link|href=|Chevron|hover:|tabIndex|onClick/u);
+    assert.match(rail, /col-span-7/u, "a band beneath its own days below xl");
+    assert.match(rail, /xl:col-span-1/u, "the row's eighth column from xl");
+  });
+
+  it("hides a phone-width day's figure from sight only, never from the text", () => {
+    const grid = read("components/app/CalendarMonthGrid.tsx");
+    assert.match(grid, /max-sm:sr-only/u);
+    assert.match(grid, /text-\[clamp\(0\.6875rem,15cqi,0\.9375rem\)\]/u, "a figure shrinks to its cell rather than being clipped");
+  });
+
+  it("ends the calendar at its last week, with no legend beneath it", () => {
+    const grid = read("components/app/CalendarMonthGrid.tsx");
+    assert.doesNotMatch(grid, /Legend|Profitable day|Losing day/u);
+    assert.match(grid, /\[&>:last-child>\*\]:border-b-0/u, "the card's own border is the bottom edge");
+  });
+
+  it("prints profit, loss and today in daylight tones that read as text, as Finance's gains do", () => {
+    const layout = read("components/app/CalendarLayout.tsx");
+    assert.match(layout, /\[--calendar-emerald:var\(--color-accent\)\] \[\[data-theme=light\]_&\]:\[--calendar-emerald:color-mix\(in_oklab,var\(--color-accent-deep\)_65%,var\(--color-text\)\)\]/u);
+    assert.match(layout, /\[--calendar-loss:var\(--color-error\)\] \[\[data-theme=light\]_&\]:\[--calendar-loss:color-mix\(in_oklab,var\(--color-error\)_80%,var\(--color-text\)\)\]/u);
+    for (const path of ["components/app/CalendarMonthGrid.tsx", "components/app/CalendarMonthStats.tsx"]) {
+      const source = read(path);
+      assert.match(source, /"profit"[^\n]*text-\(--calendar-emerald\)/u, path);
+      assert.match(source, /"loss"[^\n]*text-\(--calendar-loss\)/u, path);
+      assert.doesNotMatch(source, /"text-accent"|"text-error"/u, path);
+    }
+    assert.match(read("components/app/CalendarMonthGrid.tsx"), /cell\.tradingDay === today\s*\? "font-semibold text-\(--calendar-emerald\)"/u);
+  });
+
+  it("lays Calendar out without the old side rail or its row-alignment mode", () => {
+    const layout = read("components/app/CalendarLayout.tsx");
+    assert.doesNotMatch(layout, /rail|weekRows|subgrid|--calendar-tracks/u);
+    assert.match(layout, /--calendar-wide/u, "Stats and the day rows still scale from it");
   });
 
   /* The grid shows this month's days; the read is wider so the weeks can be whole. */

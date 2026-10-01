@@ -25,7 +25,7 @@ import { readEquityHistory } from "@/app/app/accounts/[accountId]/equity-history
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 import { CalendarMonthGrid } from "@/components/app/CalendarMonthGrid";
-import { CalendarMonthStats } from "@/components/app/CalendarMonthStats";
+import { CalendarMonthResult } from "@/components/app/CalendarMonthStats";
 import { CalendarHeader } from "@/components/app/CalendarChrome";
 import { CalendarLayout } from "@/components/app/CalendarLayout";
 import { CalendarToolbar } from "@/components/app/CalendarToolbar";
@@ -284,7 +284,7 @@ export default async function CalendarPage({
             {tradeDataAvailable && !weeklyDataAvailable ? (
               <span className="block">
                 One or more cross-month weekly totals could not be read completely. Affected
-                weekly figures are withheld; Month stats remain complete.
+                weekly figures are withheld; the month&apos;s P&amp;L remains complete.
               </span>
             ) : null}
             {!tradedSpanAvailable ? (
@@ -299,26 +299,22 @@ export default async function CalendarPage({
         <CalendarLayout
           tabs={tabs}
           activeTab="calendar"
-          /* One shared row per week, so the rail's summaries line up with the grid. */
-          weekRows={grid.length}
-          toolbar={toolbar}
-          rail={
-            <CalendarMonthStats
-              monthLabel={monthLabel}
-              totals={totals}
-              weeks={financials.weeks}
-              currency={account.currency}
-              monthAvailable={tradeDataAvailable}
-              weekAvailability={financials.weekAvailability}
-            />
+          /* The month's result is read beside the month it belongs to; the trade counts and ratios live in Stats. */
+          toolbar={
+            <CalendarToolbar links={toolbarLinks}>
+              <CalendarMonthResult totals={totals} currency={account.currency} monthAvailable={tradeDataAvailable} />
+            </CalendarToolbar>
           }
         >
+          {/* Each week's result is part of its own row (CalendarMonthGrid), never a separate list. */}
           <CalendarMonthGrid
             weeks={grid}
             days={days}
             today={today}
             tradedSpan={tradeDataAvailable && tradedSpanAvailable ? tradedSpan : null}
             currency={account.currency}
+            weekSummaries={financials.weeks}
+            weekAvailability={financials.weekAvailability}
           />
         </CalendarLayout>
       </AppPage>

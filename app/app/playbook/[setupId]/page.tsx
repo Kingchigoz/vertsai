@@ -50,6 +50,8 @@ import {
 } from "@/lib/trading/playbook";
 import type { CurrencyPerformance } from "@/lib/trading/playbook-stats";
 import { cn } from "@/lib/cn";
+import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
+import { workspaceTheme } from "@/components/app/workspace-theme";
 
 export const metadata = { title: "Setup" };
 
@@ -111,224 +113,228 @@ export default async function SetupDetailPage({
     }));
   const ruleCount = countRules(setup.rules);
 
+  const theme = await workspaceTheme(user.uid);
+
   return (
-    <AppPage className="pb-10">
-      <div className={SECTION_WIDTH}>
-        {/* ──────────────────────────────────────────────────────────── heading ── */}
-        <header className="pt-6 pb-5 lg:pt-7">
-          <Link
-            href="/app/playbook"
-            className="text-muted hover:text-text -my-2 inline-flex items-center gap-2 py-2 text-small transition-colors duration-150 max-sm:py-3"
-          >
-            <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            Back to Playbook
-          </Link>
+    <WorkspaceBackdrop theme={theme}>
+      <AppPage className="pb-10">
+        <div className={SECTION_WIDTH}>
+          {/* ──────────────────────────────────────────────────────────── heading ── */}
+          <header className="pt-6 pb-5 lg:pt-7">
+            <Link
+              href="/app/playbook"
+              className="text-muted hover:text-text -my-2 inline-flex items-center gap-2 py-2 text-small transition-colors duration-150 max-sm:py-3"
+            >
+              <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              Back to Playbook
+            </Link>
 
-          <div className="mt-3 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-[clamp(1.75rem,1.2rem+1vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
-                  {setup.name}
-                </h1>
-                {stats && stats.trades > 0 ? (
-                  <span className="border-line-strong bg-surface-raised/60 text-muted rounded-full border px-3 py-1 text-small tabular-nums">
-                    {stats.trades} {stats.trades === 1 ? "trade" : "trades"}
-                  </span>
+            <div className="mt-3 flex flex-wrap items-start justify-between gap-x-8 gap-y-4">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h1 className="text-[clamp(1.75rem,1.2rem+1vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
+                    {setup.name}
+                  </h1>
+                  {stats && stats.trades > 0 ? (
+                    <span className="border-line-strong bg-surface-raised/60 text-muted rounded-full border px-3 py-1 text-small tabular-nums">
+                      {stats.trades} {stats.trades === 1 ? "trade" : "trades"}
+                    </span>
+                  ) : null}
+                  {inactive ? <Chip tone="status">Inactive</Chip> : null}
+                </div>
+                {setup.description ? (
+                  <p className="text-muted mt-2 max-w-[75ch] text-body whitespace-pre-wrap">{setup.description}</p>
                 ) : null}
-                {inactive ? <Chip tone="status">Inactive</Chip> : null}
               </div>
-              {setup.description ? (
-                <p className="text-muted mt-2 max-w-[75ch] text-body whitespace-pre-wrap">{setup.description}</p>
-              ) : null}
+              <div className="flex items-center gap-2">
+                <FavoriteButton
+                  setupId={setup.id}
+                  favorite={setup.favorite === true}
+                  name={setup.name}
+                  action={setSetupFavoriteAction}
+                  shape="pill"
+                />
+                <ButtonLink href={`/app/playbook/${setup.id}/edit`} variant="secondary" size="md" className="max-sm:h-11">
+                  <Pencil className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                  Edit setup
+                </ButtonLink>
+              </div>
             </div>
-            <div className="flex items-center gap-2">
-              <FavoriteButton
-                setupId={setup.id}
-                favorite={setup.favorite === true}
-                name={setup.name}
-                action={setSetupFavoriteAction}
-                shape="pill"
-              />
-              <ButtonLink href={`/app/playbook/${setup.id}/edit`} variant="secondary" size="md" className="max-sm:h-11">
-                <Pencil className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                Edit setup
-              </ButtonLink>
-            </div>
-          </div>
 
-          {query.created === "1" ? (
-            <Banner>
-              Setup created.
-              {examples.length === 0 ? " Add a screenshot from Edit setup to make it recognisable at a glance." : ""}
-            </Banner>
-          ) : query.saved === "1" ? (
-            <Banner>Saved.</Banner>
+            {query.created === "1" ? (
+              <Banner>
+                Setup created.
+                {examples.length === 0 ? " Add a screenshot from Edit setup to make it recognisable at a glance." : ""}
+              </Banner>
+            ) : query.saved === "1" ? (
+              <Banner>Saved.</Banner>
+            ) : null}
+          </header>
+
+          {/* ────────────────────────────────────────────────────────── performance ── */}
+          {/*
+            * Five figures, drawn on a hairline grid so every divider is the same line whatever
+            * the wrap: two across on a phone with the last figure spanning, three then two on a
+            * tablet, five across from a laptop up. No cell is ever left empty.
+            */}
+          <section
+            aria-label="Performance"
+            className="border-line bg-line grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-6 xl:grid-cols-5"
+          >
+            <Figure icon={Target} label="Win rate" value={figures.winRate} />
+            <Figure icon={BarChart3} label="Total trades" value={figures.trades} />
+            <Figure icon={Wallet} label="Net P&L" value={figures.netPnl} valueClass={toneText(figures.netTone)} />
+            <Figure icon={LineChart} label="Avg. trade" value={figures.avgTrade} valueClass={toneText(figures.avgTradeTone)} />
+            <Figure icon={Scale} label="Profit factor" value={figures.profitFactor} />
+          </section>
+          {stats && stats.currencies.length > 1 ? (
+            <CurrencyBreakdown currencies={stats.currencies} />
+          ) : figures.moneyNote && performance.status !== "read" ? (
+            <p className="text-faint mt-2.5 text-small">{figures.moneyNote}</p>
+          ) : stats && stats.trades === 0 ? (
+            <p className="text-faint mt-2.5 text-small">
+              No trades are filed under this setup yet. Choose it on a trade to see how it performs.
+            </p>
           ) : null}
-        </header>
 
-        {/* ────────────────────────────────────────────────────────── performance ── */}
-        {/*
-          * Five figures, drawn on a hairline grid so every divider is the same line whatever
-          * the wrap: two across on a phone with the last figure spanning, three then two on a
-          * tablet, five across from a laptop up. No cell is ever left empty.
-          */}
-        <section
-          aria-label="Performance"
-          className="border-line bg-line grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-6 xl:grid-cols-5"
-        >
-          <Figure icon={Target} label="Win rate" value={figures.winRate} />
-          <Figure icon={BarChart3} label="Total trades" value={figures.trades} />
-          <Figure icon={Wallet} label="Net P&L" value={figures.netPnl} valueClass={toneText(figures.netTone)} />
-          <Figure icon={LineChart} label="Avg. trade" value={figures.avgTrade} valueClass={toneText(figures.avgTradeTone)} />
-          <Figure icon={Scale} label="Profit factor" value={figures.profitFactor} />
-        </section>
-        {stats && stats.currencies.length > 1 ? (
-          <CurrencyBreakdown currencies={stats.currencies} />
-        ) : figures.moneyNote && performance.status !== "read" ? (
-          <p className="text-faint mt-2.5 text-small">{figures.moneyNote}</p>
-        ) : stats && stats.trades === 0 ? (
-          <p className="text-faint mt-2.5 text-small">
-            No trades are filed under this setup yet. Choose it on a trade to see how it performs.
-          </p>
-        ) : null}
+          {/* ───────────────────────────────────────────────────── chart and rules ── */}
+          <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+            <Panel
+              icon={ImagePlus}
+              title="Setup screenshot"
+              action={
+                <Link href={`/app/playbook/${setup.id}/edit#screenshot`} className="text-muted hover:text-text -my-2 py-2 text-small whitespace-nowrap transition-colors duration-150 max-sm:py-3">
+                  {examples.length > 0 ? "Manage screenshots" : "Add a screenshot"}
+                </Link>
+              }
+            >
+              {cover && shots.length > 0 ? (
+                <SetupScreenshotPreview setupId={setup.id} setupName={setup.name} shots={shots} signOriginal={signExampleAction} />
+              ) : (
+                <Empty
+                  title="No screenshot yet"
+                  body="Add a screenshot showing a clear example of this setup."
+                />
+              )}
+            </Panel>
 
-        {/* ───────────────────────────────────────────────────── chart and rules ── */}
-        <div className="mt-4 grid gap-4 xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-          <Panel
-            icon={ImagePlus}
-            title="Setup screenshot"
-            action={
-              <Link href={`/app/playbook/${setup.id}/edit#screenshot`} className="text-muted hover:text-text -my-2 py-2 text-small whitespace-nowrap transition-colors duration-150 max-sm:py-3">
-                {examples.length > 0 ? "Manage screenshots" : "Add a screenshot"}
-              </Link>
-            }
-          >
-            {cover && shots.length > 0 ? (
-              <SetupScreenshotPreview setupId={setup.id} setupName={setup.name} shots={shots} signOriginal={signExampleAction} />
-            ) : (
-              <Empty
-                title="No screenshot yet"
-                body="Add a screenshot showing a clear example of this setup."
-              />
-            )}
-          </Panel>
-
-          <Panel icon={ListChecks} title="Rules & checklist">
-            {ruleCount === 0 ? (
-              <Empty
-                title="No rules yet"
-                body="Write down what has to be true before you take this trade."
-                action={{ href: `/app/playbook/${setup.id}/edit#rules`, label: "Add rules" }}
-              />
-            ) : (
-              <div className="space-y-4">
-                {RULE_SECTIONS.filter((section) => setup.rules[section].length > 0).map((section) => (
-                  <section key={section}>
-                    <h3 className="text-faint text-[0.75rem] font-medium">{RULE_SECTION_SPECS[section].label}</h3>
-                    <ul className="mt-2 space-y-2">
-                      {setup.rules[section].map((rule) => (
-                        <li key={rule.id} className="flex gap-3 text-body leading-snug">
-                          <span aria-hidden="true" className="border-accent/50 mt-[0.45em] size-2 shrink-0 rounded-full border" />
-                          <span>{rule.text}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-            )}
-          </Panel>
-        </div>
-
-        {/* ──────────────────────────────────────────── details, notes, trades ── */}
-        <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,5fr)]">
-          <Panel icon={FileText} title="Setup details">
-            <dl className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 text-small">
-              <DetailRow label="Market">
-                <Chip>{MARKET_SPECS[setup.market]?.label ?? setup.market}</Chip>
-              </DetailRow>
-              <DetailRow label="Direction">
-                <Chip>{SETUP_DIRECTION_LABELS[setup.direction]}</Chip>
-              </DetailRow>
-              <DetailRow label="Time frame">
-                {details.timeframes.length > 0 ? details.timeframes.map((t) => <Chip key={t}>{t}</Chip>) : <NotSet />}
-              </DetailRow>
-              <DetailRow label="Trading style">{details.tradingStyle ? <Chip wrap>{details.tradingStyle}</Chip> : <NotSet />}</DetailRow>
-              <DetailRow label="Setup type">{details.setupType ? <Chip wrap>{details.setupType}</Chip> : <NotSet />}</DetailRow>
-              <DetailRow label="Best conditions">
-                {details.bestConditions.length > 0 ? details.bestConditions.map((t) => <Chip key={t} tone="good" wrap>{t}</Chip>) : <NotSet />}
-              </DetailRow>
-              <DetailRow label="Avoid when">
-                {details.avoidWhen.length > 0 ? details.avoidWhen.map((t) => <Chip key={t} tone="avoid" wrap>{t}</Chip>) : <NotSet />}
-              </DetailRow>
-            </dl>
-          </Panel>
-
-          <Panel
-            icon={NotebookPen}
-            title="My notes"
-            action={
-              <Link
-                href={`/app/playbook/${setup.id}/edit#notes`}
-                aria-label="Edit notes"
-                title="Edit notes"
-                className="text-muted hover:text-text flex size-8 items-center justify-center rounded-lg transition-colors duration-150 max-sm:size-11"
-              >
-                <Pencil className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
-            }
-          >
-            {details.notes ? (
-              <p className="bg-bg/30 border-line text-muted flex-1 rounded-lg border px-4 py-3.5 text-body leading-relaxed whitespace-pre-wrap">
-                {details.notes}
-              </p>
-            ) : (
-              <Empty title="No notes yet" body="Observations and reminders you want in front of you when this setup forms." />
-            )}
-          </Panel>
-
-          <Panel icon={LineChart} title="Example trades" className="lg:col-span-2 xl:col-span-1">
-            {performance.status === "unavailable" ? (
-              <p className="text-muted text-small">The trades filed under this setup could not be read right now.</p>
-            ) : (
-              <ExampleTrades trades={recent} thumbnails={thumbnails} total={stats?.trades} />
-            )}
-          </Panel>
-        </div>
-
-        {/* ───────────────────────────────────────────────────────────── manage ── */}
-        <section id="remove" className="border-line mt-10 scroll-mt-6 border-t pt-7">
-          <h2 className="text-body font-semibold">Retire or remove this setup</h2>
-          <p className="text-muted mt-1.5 max-w-[65ch] text-small">
-            Marking it inactive keeps the setup and everything it holds, and can be undone. Deleting removes its{" "}
-            {ruleCount === 1 ? "rule" : "rules"} and {examples.length === 1 ? "screenshot" : "screenshots"} for good, and is refused
-            while any trade is filed under it.
-          </p>
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-6 sm:gap-y-5">
-            <form action={setSetupStatusAction} className="max-sm:[&>button]:w-full">
-              <input type="hidden" name="setupId" value={setup.id} />
-              <input type="hidden" name="status" value={inactive ? "active" : "archived"} />
-              <Button type="submit" variant="secondary" size="md">
-                {inactive ? (
-                  <>
-                    <ArchiveRestore className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                    Mark active
-                  </>
-                ) : (
-                  <>
-                    <Archive className="size-4" strokeWidth={1.75} aria-hidden="true" />
-                    Mark inactive
-                  </>
-                )}
-              </Button>
-            </form>
-            <div className="min-w-0 sm:flex-1">
-              <DeleteSetupForm setupId={setup.id} setupName={setup.name} action={deleteSetupAction} />
-            </div>
+            <Panel icon={ListChecks} title="Rules & checklist">
+              {ruleCount === 0 ? (
+                <Empty
+                  title="No rules yet"
+                  body="Write down what has to be true before you take this trade."
+                  action={{ href: `/app/playbook/${setup.id}/edit#rules`, label: "Add rules" }}
+                />
+              ) : (
+                <div className="space-y-4">
+                  {RULE_SECTIONS.filter((section) => setup.rules[section].length > 0).map((section) => (
+                    <section key={section}>
+                      <h3 className="text-faint text-[0.75rem] font-medium">{RULE_SECTION_SPECS[section].label}</h3>
+                      <ul className="mt-2 space-y-2">
+                        {setup.rules[section].map((rule) => (
+                          <li key={rule.id} className="flex gap-3 text-body leading-snug">
+                            <span aria-hidden="true" className="border-accent/50 mt-[0.45em] size-2 shrink-0 rounded-full border" />
+                            <span>{rule.text}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </section>
+                  ))}
+                </div>
+              )}
+            </Panel>
           </div>
-        </section>
-      </div>
-    </AppPage>
+
+          {/* ──────────────────────────────────────────── details, notes, trades ── */}
+          <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,4fr)_minmax(0,4fr)_minmax(0,5fr)]">
+            <Panel icon={FileText} title="Setup details">
+              <dl className="grid grid-cols-[8.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 text-small">
+                <DetailRow label="Market">
+                  <Chip>{MARKET_SPECS[setup.market]?.label ?? setup.market}</Chip>
+                </DetailRow>
+                <DetailRow label="Direction">
+                  <Chip>{SETUP_DIRECTION_LABELS[setup.direction]}</Chip>
+                </DetailRow>
+                <DetailRow label="Time frame">
+                  {details.timeframes.length > 0 ? details.timeframes.map((t) => <Chip key={t}>{t}</Chip>) : <NotSet />}
+                </DetailRow>
+                <DetailRow label="Trading style">{details.tradingStyle ? <Chip wrap>{details.tradingStyle}</Chip> : <NotSet />}</DetailRow>
+                <DetailRow label="Setup type">{details.setupType ? <Chip wrap>{details.setupType}</Chip> : <NotSet />}</DetailRow>
+                <DetailRow label="Best conditions">
+                  {details.bestConditions.length > 0 ? details.bestConditions.map((t) => <Chip key={t} tone="good" wrap>{t}</Chip>) : <NotSet />}
+                </DetailRow>
+                <DetailRow label="Avoid when">
+                  {details.avoidWhen.length > 0 ? details.avoidWhen.map((t) => <Chip key={t} tone="avoid" wrap>{t}</Chip>) : <NotSet />}
+                </DetailRow>
+              </dl>
+            </Panel>
+
+            <Panel
+              icon={NotebookPen}
+              title="My notes"
+              action={
+                <Link
+                  href={`/app/playbook/${setup.id}/edit#notes`}
+                  aria-label="Edit notes"
+                  title="Edit notes"
+                  className="text-muted hover:text-text flex size-8 items-center justify-center rounded-lg transition-colors duration-150 max-sm:size-11"
+                >
+                  <Pencil className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              }
+            >
+              {details.notes ? (
+                <p className="bg-bg/30 border-line text-muted flex-1 rounded-lg border px-4 py-3.5 text-body leading-relaxed whitespace-pre-wrap">
+                  {details.notes}
+                </p>
+              ) : (
+                <Empty title="No notes yet" body="Observations and reminders you want in front of you when this setup forms." />
+              )}
+            </Panel>
+
+            <Panel icon={LineChart} title="Example trades" className="lg:col-span-2 xl:col-span-1">
+              {performance.status === "unavailable" ? (
+                <p className="text-muted text-small">The trades filed under this setup could not be read right now.</p>
+              ) : (
+                <ExampleTrades trades={recent} thumbnails={thumbnails} total={stats?.trades} />
+              )}
+            </Panel>
+          </div>
+
+          {/* ───────────────────────────────────────────────────────────── manage ── */}
+          <section id="remove" className="border-line mt-10 scroll-mt-6 border-t pt-7">
+            <h2 className="text-body font-semibold">Retire or remove this setup</h2>
+            <p className="text-muted mt-1.5 max-w-[65ch] text-small">
+              Marking it inactive keeps the setup and everything it holds, and can be undone. Deleting removes its{" "}
+              {ruleCount === 1 ? "rule" : "rules"} and {examples.length === 1 ? "screenshot" : "screenshots"} for good, and is refused
+              while any trade is filed under it.
+            </p>
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start sm:gap-x-6 sm:gap-y-5">
+              <form action={setSetupStatusAction} className="max-sm:[&>button]:w-full">
+                <input type="hidden" name="setupId" value={setup.id} />
+                <input type="hidden" name="status" value={inactive ? "active" : "archived"} />
+                <Button type="submit" variant="secondary" size="md">
+                  {inactive ? (
+                    <>
+                      <ArchiveRestore className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                      Mark active
+                    </>
+                  ) : (
+                    <>
+                      <Archive className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                      Mark inactive
+                    </>
+                  )}
+                </Button>
+              </form>
+              <div className="min-w-0 sm:flex-1">
+                <DeleteSetupForm setupId={setup.id} setupName={setup.name} action={deleteSetupAction} />
+              </div>
+            </div>
+          </section>
+        </div>
+      </AppPage>
+    </WorkspaceBackdrop>
   );
 }
 

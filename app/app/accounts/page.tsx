@@ -10,6 +10,8 @@ import { accountTotalsFor } from "@/lib/firestore/trades";
 import { accountPerformance, type AccountPerformance } from "@/lib/trading/performance";
 import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 import { redirect } from "next/navigation";
+import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
+import { workspaceTheme } from "@/components/app/workspace-theme";
 
 export const metadata = { title: "Accounts" };
 
@@ -91,14 +93,18 @@ export default async function AccountsPage() {
   );
   const tradingDays = Object.fromEntries(tradingDaysEntries);
 
+  const mountainTheme = await workspaceTheme(user.uid);
+
   return (
-    <div className="mx-auto w-full max-w-5xl">
-      <AccountsWorkspace
-        accounts={accounts}
-        performance={performance}
-        tradingDays={tradingDays}
-        newAccountHref="/app/accounts/new"
-      />
-    </div>
+    <WorkspaceBackdrop theme={mountainTheme}>
+      <div className="mx-auto w-full max-w-5xl">
+        <AccountsWorkspace
+          accounts={accounts}
+          performance={performance}
+          tradingDays={tradingDays}
+          newAccountHref="/app/accounts/new"
+        />
+      </div>
+    </WorkspaceBackdrop>
   );
 }

@@ -7,6 +7,8 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { AppPage } from "@/components/layout/AppPage";
+import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
+import { workspaceTheme } from "@/components/app/workspace-theme";
 import { Ring, Sparkline } from "@/components/app/AccountMicroCharts";
 import { PlaybookFirstRun } from "@/components/app/PlaybookFirstRun";
 import { FilterMenu, SetupActionsMenu } from "@/components/app/PlaybookMenu";
@@ -75,6 +77,7 @@ export default async function PlaybookPage({
   const params = await searchParams;
   const setups = await listSetups(user.uid);
   if (setups.length === 0) return <PlaybookFirstRunScreen uid={user.uid} />;
+  const theme = await workspaceTheme(user.uid);
 
   /* ── what the trader asked to see ── */
   const view = one(params.view) === "list" ? "list" : "grid";
@@ -143,155 +146,157 @@ export default async function PlaybookPage({
   const coverHeight = ordered.some((setup) => coverFor(setup) !== null) ? "aspect-[2/1]" : "h-24";
 
   return (
-    <AppPage className="pb-8">
-      <div className={SECTION_WIDTH}>
-      {/* ─────────────────────────────────────────────────────────────── heading ── */}
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-10 pb-7 lg:pt-12">
-        <div className="min-w-0">
-          <SectionLabel as="p">Playbook</SectionLabel>
-          <h1 className="mt-4 text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
-            Your <span className="text-accent in-[[data-environment=depth][data-theme=light]]:text-accent-deep">playbook</span>
-          </h1>
-          <p className="text-muted mt-3 text-body">
-            Your trading setups, rules and notes — all in one place.
+    <WorkspaceBackdrop theme={theme}>
+      <AppPage className="pb-8">
+        <div className={SECTION_WIDTH}>
+        {/* ─────────────────────────────────────────────────────────────── heading ── */}
+        <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-10 pb-7 lg:pt-12">
+          <div className="min-w-0">
+            <SectionLabel as="p">Playbook</SectionLabel>
+            <h1 className="mt-4 text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
+              Your <span className="text-accent in-[[data-environment=depth][data-theme=light]]:text-accent-deep">playbook</span>
+            </h1>
+            <p className="text-muted mt-3 text-body">
+              Your trading setups, rules and notes — all in one place.
+            </p>
+          </div>
+          <ButtonLink href="/app/playbook/new" variant="primary" size="md" className="max-sm:h-11">
+            <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+            Create setup
+          </ButtonLink>
+        </header>
+
+        {params.deleted === "1" ? (
+          <p role="status" className="border-line bg-surface text-muted mb-6 rounded-xl border px-4 py-3 text-small">
+            The setup was deleted, along with its screenshots. Nothing else was changed.
           </p>
+        ) : null}
+
+        {/* ─────────────────────────────────────────────────────────────── toolbar ── */}
+        {/*
+          * What to show on the left, under the title where the eye starts: market, setup type,
+          * timeframe. How to show it on the right: sort and the card or list switch. No count;
+          * the library itself shows what is there. On a phone the filters go two across and
+          * sort sits beside the view switch.
+          */}
+        <div className="mb-5 flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between xl:gap-3">
+          <div role="group" aria-label="Filter setups" className="grid min-w-0 grid-cols-2 gap-2 sm:flex">
+            {marketsUsed.length > 1 ? (
+              <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
+                <FilterMenu
+                  label="Market"
+                  current={market ? MARKET_SPECS[market as keyof typeof MARKET_SPECS].label : "All markets"}
+                  options={[
+                    { label: "All markets", href: href({ market: "" }), active: !market },
+                    ...marketsUsed.map((m) => ({ label: MARKET_SPECS[m].label, href: href({ market: m }), active: market === m })),
+                  ]}
+                />
+              </div>
+            ) : null}
+            {types.length > 0 ? (
+              <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
+                <FilterMenu
+                  label="Setup type"
+                  current={type || "All setup types"}
+                  options={[
+                    { label: "All setup types", href: href({ type: "" }), active: !type },
+                    ...types.map((t) => ({ label: t, href: href({ type: t }), active: type === t })),
+                  ]}
+                />
+              </div>
+            ) : null}
+            {timeframesUsed.length > 0 ? (
+              <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
+                <FilterMenu
+                  label="Timeframe"
+                  current={timeframe || "All timeframes"}
+                  options={[
+                    { label: "All timeframes", href: href({ timeframe: "" }), active: !timeframe },
+                    ...timeframesUsed.map((t) => ({ label: t, href: href({ timeframe: t }), active: timeframe === t })),
+                  ]}
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <div className="flex min-w-0 items-center gap-2">
+            <div className="min-w-0 flex-1 xl:w-[12.5rem] xl:flex-none 2xl:w-[13.5rem]">
+              <FilterMenu
+                label="Sort"
+                icon={<ArrowUpDown className="text-faint size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
+                current={SORTS.find((s) => s.id === sort)!.label}
+                options={SORTS.map((s) => ({ label: s.label, href: href({ sort: s.id }), active: sort === s.id }))}
+                align="right"
+              />
+            </div>
+
+            <div role="group" aria-label="View" className="border-line flex h-10 shrink-0 rounded-lg border p-0.5 max-sm:h-11">
+              {(
+                [
+                  { id: "grid", label: "Card view", Icon: LayoutGrid },
+                  { id: "list", label: "List view", Icon: List },
+                ] as const
+              ).map(({ id, label, Icon }) => (
+                <Link
+                  key={id}
+                  href={href({ view: id })}
+                  scroll={false}
+                  aria-label={label}
+                  aria-current={view === id ? "true" : undefined}
+                  title={label}
+                  className={cn(
+                    "flex w-10 items-center justify-center rounded-md transition-colors duration-150 max-sm:w-11",
+                    view === id ? "bg-accent/[0.12] text-accent" : "text-faint hover:text-text",
+                  )}
+                >
+                  <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
-        <ButtonLink href="/app/playbook/new" variant="primary" size="md" className="max-sm:h-11">
-          <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-          Create setup
-        </ButtonLink>
-      </header>
 
-      {params.deleted === "1" ? (
-        <p role="status" className="border-line bg-surface text-muted mb-6 rounded-xl border px-4 py-3 text-small">
-          The setup was deleted, along with its screenshots. Nothing else was changed.
-        </p>
-      ) : null}
-
-      {/* ─────────────────────────────────────────────────────────────── toolbar ── */}
-      {/*
-        * What to show on the left, under the title where the eye starts: market, setup type,
-        * timeframe. How to show it on the right: sort and the card or list switch. No count;
-        * the library itself shows what is there. On a phone the filters go two across and
-        * sort sits beside the view switch.
-        */}
-      <div className="mb-5 flex flex-col gap-2 xl:flex-row xl:items-center xl:justify-between xl:gap-3">
-        <div role="group" aria-label="Filter setups" className="grid min-w-0 grid-cols-2 gap-2 sm:flex">
-          {marketsUsed.length > 1 ? (
-            <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
-              <FilterMenu
-                label="Market"
-                current={market ? MARKET_SPECS[market as keyof typeof MARKET_SPECS].label : "All markets"}
-                options={[
-                  { label: "All markets", href: href({ market: "" }), active: !market },
-                  ...marketsUsed.map((m) => ({ label: MARKET_SPECS[m].label, href: href({ market: m }), active: market === m })),
-                ]}
-              />
-            </div>
-          ) : null}
-          {types.length > 0 ? (
-            <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
-              <FilterMenu
-                label="Setup type"
-                current={type || "All setup types"}
-                options={[
-                  { label: "All setup types", href: href({ type: "" }), active: !type },
-                  ...types.map((t) => ({ label: t, href: href({ type: t }), active: type === t })),
-                ]}
-              />
-            </div>
-          ) : null}
-          {timeframesUsed.length > 0 ? (
-            <div className="min-w-0 max-sm:odd:last:col-span-2 sm:flex-1 xl:w-[12rem] xl:flex-none 2xl:w-[13.5rem]">
-              <FilterMenu
-                label="Timeframe"
-                current={timeframe || "All timeframes"}
-                options={[
-                  { label: "All timeframes", href: href({ timeframe: "" }), active: !timeframe },
-                  ...timeframesUsed.map((t) => ({ label: t, href: href({ timeframe: t }), active: timeframe === t })),
-                ]}
-              />
-            </div>
-          ) : null}
-        </div>
-
-        <div className="flex min-w-0 items-center gap-2">
-          <div className="min-w-0 flex-1 xl:w-[12.5rem] xl:flex-none 2xl:w-[13.5rem]">
-            <FilterMenu
-              label="Sort"
-              icon={<ArrowUpDown className="text-faint size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />}
-              current={SORTS.find((s) => s.id === sort)!.label}
-              options={SORTS.map((s) => ({ label: s.label, href: href({ sort: s.id }), active: sort === s.id }))}
-              align="right"
+        {/* ─────────────────────────────────────────────────────────────── library ── */}
+        {ordered.length === 0 ? (
+          <div className={cn(SURFACE, "p-8")}>
+            <EmptyState
+              icon={filtered ? SearchX : BookOpen}
+              title={filtered ? "No setups match these filters." : "No setups here yet."}
+              description="Clear a filter to see the rest of your playbook."
+              action={
+                filtered ? (
+                  <ButtonLink href="/app/playbook" variant="secondary" size="md">
+                    Show every setup
+                  </ButtonLink>
+                ) : undefined
+              }
             />
           </div>
-
-          <div role="group" aria-label="View" className="border-line flex h-10 shrink-0 rounded-lg border p-0.5 max-sm:h-11">
-            {(
-              [
-                { id: "grid", label: "Card view", Icon: LayoutGrid },
-                { id: "list", label: "List view", Icon: List },
-              ] as const
-            ).map(({ id, label, Icon }) => (
-              <Link
-                key={id}
-                href={href({ view: id })}
-                scroll={false}
-                aria-label={label}
-                aria-current={view === id ? "true" : undefined}
-                title={label}
-                className={cn(
-                  "flex w-10 items-center justify-center rounded-md transition-colors duration-150 max-sm:w-11",
-                  view === id ? "bg-accent/[0.12] text-accent" : "text-faint hover:text-text",
-                )}
-              >
-                <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
-              </Link>
+        ) : view === "grid" ? (
+          /*
+           * One card a row on a phone; four on everything wider, and never more. A wider window
+           * gives each card room rather than a fifth column. The card itself adapts to the
+           * width it is given (see SetupCard), so four stay readable on a tablet too.
+           */
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-3 xl:gap-4 2xl:gap-5">
+            {ordered.map((setup) => (
+              <li key={setup.id} className="min-w-0">
+                <SetupCard setup={setup} coverUrl={coverFor(setup)} coverHeight={coverHeight} read={performance.get(setup.id)} />
+              </li>
             ))}
-          </div>
+          </ul>
+        ) : (
+          <ul className="space-y-3">
+            {ordered.map((setup) => (
+              <li key={setup.id}>
+                <SetupRow setup={setup} coverUrl={coverFor(setup)} read={performance.get(setup.id)} />
+              </li>
+            ))}
+          </ul>
+        )}
         </div>
-      </div>
-
-      {/* ─────────────────────────────────────────────────────────────── library ── */}
-      {ordered.length === 0 ? (
-        <div className={cn(SURFACE, "p-8")}>
-          <EmptyState
-            icon={filtered ? SearchX : BookOpen}
-            title={filtered ? "No setups match these filters." : "No setups here yet."}
-            description="Clear a filter to see the rest of your playbook."
-            action={
-              filtered ? (
-                <ButtonLink href="/app/playbook" variant="secondary" size="md">
-                  Show every setup
-                </ButtonLink>
-              ) : undefined
-            }
-          />
-        </div>
-      ) : view === "grid" ? (
-        /*
-         * One card a row on a phone; four on everything wider, and never more. A wider window
-         * gives each card room rather than a fifth column. The card itself adapts to the
-         * width it is given (see SetupCard), so four stay readable on a tablet too.
-         */
-        <ul className="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-3 xl:gap-4 2xl:gap-5">
-          {ordered.map((setup) => (
-            <li key={setup.id} className="min-w-0">
-              <SetupCard setup={setup} coverUrl={coverFor(setup)} coverHeight={coverHeight} read={performance.get(setup.id)} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <ul className="space-y-3">
-          {ordered.map((setup) => (
-            <li key={setup.id}>
-              <SetupRow setup={setup} coverUrl={coverFor(setup)} read={performance.get(setup.id)} />
-            </li>
-          ))}
-        </ul>
-      )}
-      </div>
-    </AppPage>
+      </AppPage>
+    </WorkspaceBackdrop>
   );
 }
 

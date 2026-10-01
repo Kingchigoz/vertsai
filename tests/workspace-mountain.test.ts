@@ -1,0 +1,116 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { describe, it } from "node:test";
+import ts from "typescript";
+
+/*
+ * The mountain behind the major workspaces — Finance, Calendar and Stats, Playbook,
+ * Accounts and Account Detail — is one component, drawn by a page and by the loading
+ * boundary it streams in behind. Two failures are invisible in a still frame and obvious
+ * in motion: a page with a mountain behind a skeleton without one (the mountain pops in
+ * after the heading on a cold visit), and a skeleton with a mountain in front of a page
+ * without one (it flashes and vanishes). These check the route tree for both, by parsing
+ * every page and loading file. Paint timing itself is measured in production Chrome.
+ */
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const APP = join(ROOT, "app/app");
+
+function files(dir: string, name: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) return files(path, name);
+    return entry === name ? [path] : [];
+  });
+}
+
+/** Every JSX tag a file renders, and every module it imports. */
+function read(path: string) {
+  const source = readFileSync(path, "utf8");
+  const file = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+  const tags = new Set<string>();
+  const visit = (node: ts.Node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) tags.add(node.tagName.getText());
+    node.forEachChild(visit);
+  };
+  visit(file);
+  const imports = file.statements.filter(ts.isImportDeclaration).map((d) => (d.moduleSpecifier as ts.StringLiteral).text);
+  return { tags, imports };
+}
+
+/** The loading boundary a route streams in behind: its own, or the nearest ancestor's. */
+function boundaryOf(page: string): string | null {
+  for (let dir = dirname(page); dir.startsWith(APP); dir = dirname(dir)) {
+    const loading = join(dir, "loading.tsx");
+    if (existsSync(loading)) return loading;
+  }
+  return null;
+}
+
+const MOUNTAIN_PAGE_TAGS = ["WorkspaceBackdrop", "FinanceShell"];
+const pages = files(APP, "page.tsx").map((path) => ({ path, ...read(path) }));
+const drawsMountain = (tags: Set<string>) => MOUNTAIN_PAGE_TAGS.some((tag) => tags.has(tag));
+const loadingDrawsMountain = (path: string) => read(path).tags.has("WorkspaceLoadingBackdrop");
+const name = (path: string) => relative(ROOT, path);
+
+describe("the workspace mountain", () => {
+  it("is drawn by every workspace this treatment was approved for", () => {
+    const expected = [
+      "app/app/finance/page.tsx",
+      "app/app/calendar/page.tsx",
+      "app/app/playbook/page.tsx",
+      "app/app/accounts/page.tsx",
+      "app/app/accounts/[accountId]/page.tsx",
+    ];
+    for (const path of expected) {
+      const page = pages.find((p) => name(p.path) === path);
+      assert.ok(page, `${path} exists`);
+      assert.ok(drawsMountain(page.tags), `${path} draws the mountain`);
+    }
+  });
+
+  it("never arrives after the heading: every page that draws it loads behind a skeleton that draws it too", () => {
+    const late = pages
+      .filter((page) => drawsMountain(page.tags))
+      .filter((page) => {
+        const boundary = boundaryOf(page.path);
+        return !boundary || !loadingDrawsMountain(boundary);
+      })
+      .map((page) => name(page.path));
+    assert.deepEqual(late, []);
+  });
+
+  it("never flashes and vanishes: every page behind a mountain skeleton draws the mountain itself", () => {
+    const vanishing = pages
+      .filter((page) => page.tags.size > 0) // a page that only redirects renders nothing
+      .filter((page) => {
+        const boundary = boundaryOf(page.path);
+        return boundary && loadingDrawsMountain(boundary) && !drawsMountain(page.tags);
+      })
+      .map((page) => name(page.path));
+    assert.deepEqual(vanishing, []);
+  });
+
+  it("has one definition: no other workspace file draws the mountain plates", () => {
+    const sources = [...walkTsx(join(ROOT, "components/app")), ...walkTsx(APP)];
+    const drawing = sources
+      .filter((path) => read(path).imports.some((m) => /\/brand\/mountain(-light)?\.png$/.test(m)))
+      .map(name);
+    assert.deepEqual(drawing, ["components/app/WorkspaceMountain.tsx"]);
+  });
+
+  it("reads only the theme cookie while loading: no session, no database", () => {
+    const { imports } = read(join(ROOT, "components/app/WorkspaceLoadingBackdrop.tsx"));
+    assert.ok(imports.includes("next/headers"));
+    assert.deepEqual(imports.filter((m) => /firestore|firebase|auth|preferences/.test(m)), []);
+  });
+});
+
+function walkTsx(dir: string): string[] {
+  return readdirSync(dir).flatMap((entry) => {
+    const path = join(dir, entry);
+    if (statSync(path).isDirectory()) return walkTsx(path);
+    return /\.tsx?$/.test(entry) ? [path] : [];
+  });
+}

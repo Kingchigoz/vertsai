@@ -53,6 +53,8 @@ import {
   type EquityRange,
 } from "@/lib/trading/account-equity";
 import { formatDayBoundary } from "@/lib/trading/timezone";
+import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
+import { workspaceTheme } from "@/components/app/workspace-theme";
 
 export const metadata = { title: "Account" };
 
@@ -552,45 +554,49 @@ export default async function AccountOverviewPage({
         : null,
     };
 
+  const theme = await workspaceTheme(user.uid);
+
   return (
-    <AccountPro
-      accountId={account.id}
-      /* The account's own name only: the prop firm is already a row in Account Details. */
-      header={{ title: account.name, facts, status }}
-      curve={curve}
-      curveNote={curveNote}
-      range={range}
-      basis={{ current: basis, switchable: summary.startingBalance !== null }}
-      /*
-       * Read from the same opening the curve is drawn from, so the lines land on it. The daily
-       * loss limit is not drawn on the curve: it is shown in Evaluation Progress instead.
-       */
-      levels={ruleLevels(
-        account.rules,
-        basis === "pnl" ? null : (summary.startingBalance?.minor ?? null),
-      ).filter((level) => level.key !== "daily")}
-      currency={account.currency}
-      metrics={metrics}
-      metricsNote={metricsNote}
-      weekdays={weekdayPerformance(days)}
-      outcomes={{
-        winning: summary.winning,
-        losing: summary.losing,
-        trades: available ? summary.trades : null,
-      }}
-      setups={{
-        rows: top,
-        other: null,
-        unavailable: setupTotals.status === "unavailable",
-      }}
-      rules={rulesPresentation ? rules : []}
-      rulesTitle={rulesPresentation?.title ?? ""}
-      details={details}
-      hasTrades={recent.trades.length > 0}
-      recent={recentTrades}
-      actions={accountActions}
-      lineage={lineageSection}
-    />
+    <WorkspaceBackdrop theme={theme}>
+      <AccountPro
+        accountId={account.id}
+        /* The account's own name only: the prop firm is already a row in Account Details. */
+        header={{ title: account.name, facts, status }}
+        curve={curve}
+        curveNote={curveNote}
+        range={range}
+        basis={{ current: basis, switchable: summary.startingBalance !== null }}
+        /*
+         * Read from the same opening the curve is drawn from, so the lines land on it. The daily
+         * loss limit is not drawn on the curve: it is shown in Evaluation Progress instead.
+         */
+        levels={ruleLevels(
+          account.rules,
+          basis === "pnl" ? null : (summary.startingBalance?.minor ?? null),
+        ).filter((level) => level.key !== "daily")}
+        currency={account.currency}
+        metrics={metrics}
+        metricsNote={metricsNote}
+        weekdays={weekdayPerformance(days)}
+        outcomes={{
+          winning: summary.winning,
+          losing: summary.losing,
+          trades: available ? summary.trades : null,
+        }}
+        setups={{
+          rows: top,
+          other: null,
+          unavailable: setupTotals.status === "unavailable",
+        }}
+        rules={rulesPresentation ? rules : []}
+        rulesTitle={rulesPresentation?.title ?? ""}
+        details={details}
+        hasTrades={recent.trades.length > 0}
+        recent={recentTrades}
+        actions={accountActions}
+        lineage={lineageSection}
+      />
+    </WorkspaceBackdrop>
   );
 }
 

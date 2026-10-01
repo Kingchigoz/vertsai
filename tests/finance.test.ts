@@ -139,8 +139,11 @@ describe("the Finance workspace", () => {
   });
 
   it("keeps the mountain at the top of every populated screen, faded rather than boxed", () => {
-    assert.match(chrome, /mountain\.png/);
-    assert.match(chrome, /mountain-light\.png/);
-    assert.match(chrome, /maskComposite: "intersect"/);
+    // The mountain is the shared workspace mountain now; Finance draws it, it does not redraw it.
+    const mountain = read("components/app/WorkspaceMountain.tsx");
+    assert.match(chrome, /<WorkspaceMountain theme=\{theme\} \/>/);
+    assert.match(mountain, /mountain\.png/);
+    assert.match(mountain, /mountain-light\.png/);
+    assert.match(mountain, /maskComposite: "intersect"/);
   });
 });

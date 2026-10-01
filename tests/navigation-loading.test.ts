@@ -24,7 +24,13 @@ test("every primary app destination owns a loading boundary", () => {
   for (const [path, component] of boundaries) {
     const file = source(path);
     assert.match(file, new RegExp(`import \\{ ${component} \\}`), path);
-    assert.match(file, new RegExp(`export default ${component}`), path);
+    // The skeleton is the default export itself, or the one thing a default-exported loading
+    // function renders inside the workspace mountain's loading backdrop.
+    const direct = new RegExp(`export default ${component}`).test(file);
+    const wrapped =
+      /export default function/.test(file) &&
+      new RegExp(`<WorkspaceLoadingBackdrop>\\s*<${component} />\\s*</WorkspaceLoadingBackdrop>`).test(file);
+    assert.ok(direct || wrapped, `${path} renders ${component}`);
     assert.doesNotMatch(file, /prefetch|router\.prefetch/, path);
   }
 });

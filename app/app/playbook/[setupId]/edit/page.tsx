@@ -18,6 +18,8 @@ import { MalformedSetupError, getSetup, listSetups } from "@/lib/firestore/setup
 import { listSetupExamples, signSetupExamplePreviews } from "@/lib/firestore/setup-examples";
 import { firstTradeScreenshots, readSetupPerformance } from "@/lib/firestore/playbook-performance";
 import { detailsOf } from "@/lib/trading/playbook";
+import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
+import { workspaceTheme } from "@/components/app/workspace-theme";
 
 export const metadata = { title: "Edit setup" };
 
@@ -58,39 +60,43 @@ export default async function EditSetupPage({ params }: { params: Promise<{ setu
   const thumbnails = await firstTradeScreenshots(user.uid, recent);
   const total = performance.status === "read" ? performance.stats.trades : undefined;
 
+  const theme = await workspaceTheme(user.uid);
+
   return (
-    <AppPage className="pb-10">
-      <SetupForm
-        mode="edit"
-        action={updateSetupAction.bind(null, setup.id)}
-        setup={setup}
-        knownStyles={setups.map((s) => detailsOf(s).tradingStyle ?? "")}
-        cancelHref={`/app/playbook/${setup.id}`}
-        exampleTrades={<ExampleTrades trades={recent} thumbnails={thumbnails} total={total} />}
-        chartSlot={
-          <SetupExamples
-            setupId={setup.id}
-            examples={examples.map((example) => ({
-              id: example.id,
-              width: example.width,
-              height: example.height,
-              byteSize: example.byteSize,
-              originalFilename: example.originalFilename,
-              classification: example.classification,
-              caption: example.caption,
-              previewUrl: previews.get(example.id) ?? null,
-            }))}
-            actions={{
-              reserve: reserveExampleAction,
-              finalize: finalizeExampleAction,
-              abandon: abandonExampleAction,
-              update: updateExampleAction,
-              remove: deleteExampleAction,
-              signOriginal: signExampleAction,
-            }}
-          />
-        }
-      />
-    </AppPage>
+    <WorkspaceBackdrop theme={theme}>
+      <AppPage className="pb-10">
+        <SetupForm
+          mode="edit"
+          action={updateSetupAction.bind(null, setup.id)}
+          setup={setup}
+          knownStyles={setups.map((s) => detailsOf(s).tradingStyle ?? "")}
+          cancelHref={`/app/playbook/${setup.id}`}
+          exampleTrades={<ExampleTrades trades={recent} thumbnails={thumbnails} total={total} />}
+          chartSlot={
+            <SetupExamples
+              setupId={setup.id}
+              examples={examples.map((example) => ({
+                id: example.id,
+                width: example.width,
+                height: example.height,
+                byteSize: example.byteSize,
+                originalFilename: example.originalFilename,
+                classification: example.classification,
+                caption: example.caption,
+                previewUrl: previews.get(example.id) ?? null,
+              }))}
+              actions={{
+                reserve: reserveExampleAction,
+                finalize: finalizeExampleAction,
+                abandon: abandonExampleAction,
+                update: updateExampleAction,
+                remove: deleteExampleAction,
+                signOriginal: signExampleAction,
+              }}
+            />
+          }
+        />
+      </AppPage>
+    </WorkspaceBackdrop>
   );
 }

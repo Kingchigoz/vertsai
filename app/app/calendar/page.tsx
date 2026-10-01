@@ -31,6 +31,8 @@ import { CalendarLayout } from "@/components/app/CalendarLayout";
 import { CalendarToolbar } from "@/components/app/CalendarToolbar";
 import { CalendarStats } from "@/components/app/CalendarStats";
 import { AppPage } from "@/components/layout/AppPage";
+import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
+import { workspaceTheme } from "@/components/app/workspace-theme";
 
 export const metadata = { title: "Calendar" };
 
@@ -129,6 +131,8 @@ export default async function CalendarPage({
   const requested = one(params.account);
   const account = accounts.find((candidate) => candidate.id === requested) ?? accounts[0];
 
+  const theme = await workspaceTheme(user.uid);
+
   const today = computeTradingDay(new Date(), account.timezone, account.dayBoundaryMinutes);
 
   const month = isMonthKey(one(params.month)) ? one(params.month) : (monthOf(today) as string);
@@ -205,22 +209,24 @@ export default async function CalendarPage({
     const previous = previousRead.status === "complete" ? monthStats(previousMonth, previousRead.trades) : null;
 
     return (
-      <AppPage className="flex flex-col gap-5 py-6">
-        {header}
-        <CalendarLayout tabs={tabs} activeTab="stats" toolbar={toolbar} toolbarInline>
-          <CalendarStats
-            month={month}
-            monthLabel={monthLabel}
-            previousMonthLabel={labelOf(previousBounds.from)}
-            currency={account.currency}
-            trades={monthRead.status === "complete" ? monthRead.trades : null}
-            stats={current}
-            comparison={current ? compareMonths(current, previous) : null}
-            history={history}
-            setupNames={setups ? new Map(setups.map((setup) => [setup.id, setup.name])) : null}
-          />
-        </CalendarLayout>
-      </AppPage>
+      <WorkspaceBackdrop theme={theme}>
+        <AppPage className="flex flex-col gap-5 py-6">
+          {header}
+          <CalendarLayout tabs={tabs} activeTab="stats" toolbar={toolbar} toolbarInline>
+            <CalendarStats
+              month={month}
+              monthLabel={monthLabel}
+              previousMonthLabel={labelOf(previousBounds.from)}
+              currency={account.currency}
+              trades={monthRead.status === "complete" ? monthRead.trades : null}
+              stats={current}
+              comparison={current ? compareMonths(current, previous) : null}
+              history={history}
+              setupNames={setups ? new Map(setups.map((setup) => [setup.id, setup.name])) : null}
+            />
+          </CalendarLayout>
+        </AppPage>
+      </WorkspaceBackdrop>
     );
   }
 
@@ -260,60 +266,62 @@ export default async function CalendarPage({
   }
 
   return (
-    <AppPage className="flex flex-col gap-5 py-6">
-      {header}
+    <WorkspaceBackdrop theme={theme}>
+      <AppPage className="flex flex-col gap-5 py-6">
+        {header}
 
-      {!tradeDataAvailable || (tradeDataAvailable && !weeklyDataAvailable) || !tradedSpanAvailable ? (
-        <div
-          role="status"
-          className="border-caution/40 bg-caution/8 text-muted rounded-xl border px-4 py-3 text-[0.8125rem]"
+        {!tradeDataAvailable || (tradeDataAvailable && !weeklyDataAvailable) || !tradedSpanAvailable ? (
+          <div
+            role="status"
+            className="border-caution/40 bg-caution/8 text-muted rounded-xl border px-4 py-3 text-[0.8125rem]"
+          >
+            {!tradeDataAvailable ? (
+              <span className="block">
+                Trade totals are unavailable because this month could not be read completely.
+                Partial financial results are hidden.
+              </span>
+            ) : null}
+            {tradeDataAvailable && !weeklyDataAvailable ? (
+              <span className="block">
+                One or more cross-month weekly totals could not be read completely. Affected
+                weekly figures are withheld; Month stats remain complete.
+              </span>
+            ) : null}
+            {!tradedSpanAvailable ? (
+              <span className="block">
+                No-trade markers are temporarily unavailable. Trades and P&amp;L are still shown
+                from their authoritative records.
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+
+        <CalendarLayout
+          tabs={tabs}
+          activeTab="calendar"
+          /* One shared row per week, so the rail's summaries line up with the grid. */
+          weekRows={grid.length}
+          toolbar={toolbar}
+          rail={
+            <CalendarMonthStats
+              monthLabel={monthLabel}
+              totals={totals}
+              weeks={financials.weeks}
+              currency={account.currency}
+              monthAvailable={tradeDataAvailable}
+              weekAvailability={financials.weekAvailability}
+            />
+          }
         >
-          {!tradeDataAvailable ? (
-            <span className="block">
-              Trade totals are unavailable because this month could not be read completely.
-              Partial financial results are hidden.
-            </span>
-          ) : null}
-          {tradeDataAvailable && !weeklyDataAvailable ? (
-            <span className="block">
-              One or more cross-month weekly totals could not be read completely. Affected
-              weekly figures are withheld; Month stats remain complete.
-            </span>
-          ) : null}
-          {!tradedSpanAvailable ? (
-            <span className="block">
-              No-trade markers are temporarily unavailable. Trades and P&amp;L are still shown
-              from their authoritative records.
-            </span>
-          ) : null}
-        </div>
-      ) : null}
-
-      <CalendarLayout
-        tabs={tabs}
-        activeTab="calendar"
-        /* One shared row per week, so the rail's summaries line up with the grid. */
-        weekRows={grid.length}
-        toolbar={toolbar}
-        rail={
-          <CalendarMonthStats
-            monthLabel={monthLabel}
-            totals={totals}
-            weeks={financials.weeks}
+          <CalendarMonthGrid
+            weeks={grid}
+            days={days}
+            today={today}
+            tradedSpan={tradeDataAvailable && tradedSpanAvailable ? tradedSpan : null}
             currency={account.currency}
-            monthAvailable={tradeDataAvailable}
-            weekAvailability={financials.weekAvailability}
           />
-        }
-      >
-        <CalendarMonthGrid
-          weeks={grid}
-          days={days}
-          today={today}
-          tradedSpan={tradeDataAvailable && tradedSpanAvailable ? tradedSpan : null}
-          currency={account.currency}
-        />
-      </CalendarLayout>
-    </AppPage>
+        </CalendarLayout>
+      </AppPage>
+    </WorkspaceBackdrop>
   );
 }

@@ -320,6 +320,18 @@
   --development-rule: var(--color-line-strong);
 
   /*
+   * ─── The Insights desk ───────────────────────────────────────────────────────────
+   *
+   * No surface token here either, and for the strongest version of the Playbook
+   * reasoning: measured, this plate's own wall is rgb(0, 14, 22) and this theme's
+   * ground is rgb(0, 17, 25) — three levels, closer than either other plate's dark
+   * wall came. The veil below only has real work to do at the narrow widths where the
+   * crop has thrown the wall away entirely; the rule is the product's own, since
+   * nothing about this wall needs a rule of its own to be seen against.
+   */
+  --insights-room-veil: color-mix(in oklab, var(--color-bg) 30%, transparent);
+
+  /*
    * ─── The Accounts desk ───────────────────────────────────────────────────────────
    *
    * Same case again: measured, this plate's wall averages rgb(0, 13, 24) against this
@@ -571,6 +583,26 @@
 
   /* The product's strong rule is drawn for paper; on this surface it barely registers. */
   --playbook-rule: #b4aca4;
+
+  /*
+   * ─── The Insights desk, in daylight ──────────────────────────────────────────────
+   *
+   * Measured, this plate's wall near the ceiling is rgb(163, 178, 193) — a cool
+   * blue-grey with no relation to this theme's rgb(252, 252, 254) ground, the same
+   * hundred-odd-level gap Development's own daylit wall opened. The page wears the
+   * wall for the same reason: closing that gap inside the hero draws a band no wash
+   * can hide, so the surface behind the header is a tint of the plate's own family
+   * instead.
+   *
+   * Why this level and not the wall's own: type. The one thing standing on this wall
+   * is --color-muted, and rgb(163, 178, 193) itself carries it at only 3.4 to 1. This
+   * is the nearest tone in the same family that clears 4.5, with a little kept in
+   * reserve — the column here is narrower than Development's, so its worst line sits
+   * closer to the edge where the wash has thinned the most.
+   */
+  --insights-wall: #ccd2d8;
+  --insights-wall-soft: color-mix(in oklab, var(--insights-wall) 78%, transparent);
+  --insights-room-veil: color-mix(in oklab, var(--insights-wall) 90%, transparent);
 
   /*
    * ─── The Accounts desk, in daylight ──────────────────────────────────────────────

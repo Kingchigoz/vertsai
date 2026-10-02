@@ -214,17 +214,39 @@ export function PlaybookLoading() {
 
 export function InsightsLoading() {
   return (
-    <LoadingRegion label="Insights" className="mx-auto w-full max-w-3xl">
-      <header className="pt-14 pb-12">
-        <SectionLabel as="p">Insights</SectionLabel>
-        <h1 className="text-display mt-5">Insights</h1>
+    <LoadingRegion
+      label="Insights"
+      className="relative isolate -mr-5 -mb-24 flex min-h-[max(32rem,calc(100dvh-7rem))] flex-col overflow-hidden sm:-mr-10"
+    >
+      {/* Static wall-shaped structure; no account or preference data enters the fallback. */}
+      <div className="bg-surface-raised/50 absolute inset-0 -z-20" />
+      <div className="border-line bg-surface/60 absolute top-[16%] right-[13%] h-[27%] w-[16%] border" />
+      <div className="bg-surface absolute right-[26%] bottom-[16%] h-[7%] w-[10%] rounded-full" />
+      <div className="bg-surface-raised absolute right-[6%] bottom-[10%] h-[16%] w-[16%]" />
+      <div className="from-bg/95 via-bg/70 absolute inset-0 -z-10 bg-linear-to-r to-transparent to-52%" />
+
+      <header className="relative flex items-start justify-end px-5 pt-6 sm:px-10">
+        <SkeletonLine className="h-14 w-60 rounded-xl" />
       </header>
-      <Panel className="min-h-72 px-8 py-10 text-center">
-        <div className="border-line bg-surface-raised mx-auto size-12 rounded-xl border" />
-        <h2 className="mt-7 text-[1.25rem] font-medium">This section isn&apos;t built yet.</h2>
-        <SkeletonLine className="mx-auto mt-5 h-3 w-full max-w-lg" />
-        <SkeletonLine className="mx-auto mt-2 h-3 w-full max-w-md" />
-      </Panel>
+
+      <div className="relative flex flex-1 items-center px-5 sm:px-10">
+        <div className="max-w-[26rem] py-10">
+          <SkeletonLine className="mb-5 h-px w-10" />
+          <p className="label text-accent">Insights</p>
+          <h1 className="text-text mt-4 text-[clamp(1.875rem,3.6vw,2.75rem)] leading-[1.12] font-bold tracking-[-0.03em]">
+            Turn Your
+            <br />
+            Data Into
+            <br />
+            <span className="text-accent">Insights</span>
+          </h1>
+          <SkeletonLine className="mt-6 h-4 w-full max-w-[24rem]" />
+          <SkeletonLine className="mt-3 h-4 w-4/5 max-w-[20rem]" />
+          <SkeletonLine className="mt-8 h-[3.875rem] w-72 rounded-2xl" />
+          <SkeletonLine className="mt-8 h-px w-10" />
+          <SkeletonLine className="mt-6 h-3 w-32" />
+        </div>
+      </div>
     </LoadingRegion>
   );
 }

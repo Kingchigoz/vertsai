@@ -48,14 +48,15 @@ test("primary loading compositions are static, accessible, and destination-speci
   }
 
   // Route-specific structural anchors: dashboard, table, the Playbook shell while its
-  // design is replaced, current placeholders, current Development room, coach cards,
-  // month grid, and settings rows.
+  // design is replaced, the Insights and Development rooms, coach cards, month grid,
+  // and settings rows.
   for (const marker of [
     "Discipline today. A better tomorrow.",
     '<PageHeading label="Accounts"',
     '<PageHeading label="Trades"',
     '<LoadingRegion label="Playbook"',
-    "This section isn&apos;t built yet.",
+    "Turn Your",
+    "Data Into",
     "What are you",
     "working on?",
     "aspect-[454/525]",

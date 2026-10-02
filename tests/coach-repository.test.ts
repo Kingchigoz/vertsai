@@ -36,6 +36,8 @@ function harness(initial: Record<string, Data> = {}) {
 
   const modules: Record<string, unknown> = {
     "server-only": {},
+    /* React's per-request cache, as an identity in a test that has no request. */
+    react: { cache: <T,>(fn: T) => fn },
     "@/lib/firestore/admin": { getAdminDb: () => db },
     "@/lib/coach": coachDomain,
   };

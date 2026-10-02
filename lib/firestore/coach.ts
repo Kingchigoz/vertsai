@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { getAdminDb } from "@/lib/firestore/admin";
 import {
   COACH_PROFILE_VERSION,
@@ -25,6 +27,13 @@ export async function getCoachProfile(uid: string): Promise<CoachProfile> {
   const snapshot = await coachDoc(uid).get();
   return readCoachProfile(snapshot.exists ? snapshot.data() : undefined);
 }
+
+/**
+ * getCoachProfile, once per server render. The Coach workspace's layout decides whether the
+ * trader has set up their coach and its page then draws them; this makes that one read.
+ * Never shared between requests, so every navigation reads the stored profile afresh.
+ */
+export const getRequestCoachProfile = cache(getCoachProfile);
 
 /** The fields setup writes, each already checked by validateStage or readCoachId. */
 export type CoachProfilePatch = Partial<

@@ -349,6 +349,42 @@ describe("every Coach screen loads behind its own skeleton", () => {
     assert.match(read("app/app/ai-coach/coach/page.tsx"), /if \(!profileAnswered\(profile\)\) redirect\("\/app\/ai-coach\/choose"\)/);
   });
 
+  /*
+   * A trader new to Coach must never see the workspace's skeleton. The completion check lives
+   * in the workspace's layout, which a loading.tsx in the same folder never covers, so it runs
+   * before that skeleton exists and sends them on to their own screen.
+   */
+  it("decides who reaches the workspace before its skeleton is drawn, and shows the choice in place", () => {
+    const layout = read("app/app/ai-coach/(workspace)/layout.tsx");
+    assert.match(layout, /const profile = await getRequestCoachProfile\(user\.uid\);/);
+    assert.match(layout, /if \(!profileComplete\(profile\)\) \{\s*return <CoachChoiceScreen mode=\{profile\.coachId \? "resume" : "start"\} chosen=\{profile\.coachId\} \/>;/);
+    assert.match(layout, /return children;/);
+    const code = layout.replace(/\/\*[\s\S]*?\*\//g, "");
+    assert.doesNotMatch(code, /redirect\("\/app\/ai-coach\/(choose|setup|brief)/, "no hop through an empty frame");
+    assert.doesNotMatch(code, /import[^;]*(CoachWorkspace|Skeleton)/, "nothing of the workspace is drawn for a trader new to Coach");
+    assert.match(read("app/app/ai-coach/(workspace)/page.tsx"), /getRequestCoachProfile\(user\.uid\)/, "one read per request");
+    assert.match(read("lib/firestore/coach.ts"), /export const getRequestCoachProfile = cache\(getCoachProfile\);/);
+  });
+
+  /* The skeleton is the workspace itself with the trader's own content still to come. */
+  it("draws the workspace skeleton from the workspace's own composition", () => {
+    const workspace = read("components/app/coach/CoachWorkspace.tsx");
+    assert.match(workspace, /return <WorkspaceComposition loaded=\{\{ coach, profile \}\} \/>;/);
+    const skeleton = workspace.slice(workspace.indexOf("export function CoachWorkspaceSkeleton"), workspace.indexOf("const PLACEHOLDER"));
+    assert.match(skeleton, /<WorkspaceComposition loaded=\{null\} \/>/);
+    assert.match(skeleton, /aria-hidden="true" inert/, "nothing in it can be focused or followed");
+    assert.doesNotMatch(skeleton, /animate-pulse|SkeletonLine/, "the frame stays still; only placeholders breathe");
+    assert.match(workspace, /const PLACEHOLDER = "bg-surface-raised rounded-md motion-safe:animate-pulse";/);
+  });
+
+  it("keeps the portrait placeholder the portrait's own circle", () => {
+    const workspace = read("components/app/coach/CoachWorkspace.tsx");
+    const portrait = workspace.match(/<span className="([^"]*size-16[^"]*)" \/>/)?.[1] ?? "";
+    assert.match(portrait, /\brounded-full\b/);
+    assert.match(portrait, /\bring-1\b/);
+    assert.doesNotMatch(portrait, /rounded-md|PLACEHOLDER/, "no competing corner radius");
+  });
+
   it("keeps no completion hint in a cookie", () => {
     for (const file of ["lib/coach.ts", "app/app/ai-coach/actions.ts"]) {
       assert.doesNotMatch(read(file), /vertsai_coach|COACH_READY_COOKIE|cookies\(\)/, file);

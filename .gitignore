@@ -59,3 +59,4 @@ next-env.d.ts
 # ignored here so they cannot be swept into a commit by `git add -A`.
 /app/zz-preview/
 /app/zz-*/
+/.impeccable/

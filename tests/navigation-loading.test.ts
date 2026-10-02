@@ -15,7 +15,7 @@ const boundaries = [
   ["app/app/playbook/loading.tsx", "PlaybookLoading"],
   ["app/app/insights/loading.tsx", "InsightsLoading"],
   ["app/app/development/loading.tsx", "DevelopmentLoading"],
-  ["app/app/ai-coach/loading.tsx", "CoachLoading"],
+  ["app/app/ai-coach/choose/loading.tsx", "CoachLoading"],
   ["app/app/calendar/loading.tsx", "CalendarLoading"],
   ["app/app/settings/loading.tsx", "SettingsLoading"],
 ] as const;

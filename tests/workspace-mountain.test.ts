@@ -83,6 +83,7 @@ describe("the workspace mountain", () => {
       "app/app/playbook/page.tsx",
       "app/app/accounts/page.tsx",
       "app/app/accounts/[accountId]/page.tsx",
+      "app/app/ai-coach/(workspace)/page.tsx",
     ];
     for (const path of expected) {
       const page = pages.find((p) => name(p.path) === path);

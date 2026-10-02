@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { COACHES, COACH_IDS, coachById, readCoachId } from "../lib/coach.ts";
+import { COACHES, COACH_ART_SIZE, COACH_IDS, coachById, readCoachId } from "../lib/coach.ts";
 
 describe("the coach catalogue", () => {
   it("offers exactly the two coaches the artwork was made for", () => {
@@ -11,24 +11,55 @@ describe("the coach catalogue", () => {
   });
 
   /*
-   * Each card is a finished piece of artwork with the name lettered into it. The name and
-   * tagline are recorded anyway because a picture cannot be read aloud — they are what a
-   * screen reader announces — and every coach must carry both or someone using one is told
-   * nothing about what they are choosing between.
+   * The ids are the identity and never change: they are what every trader's preference
+   * stores. Theo and Nora are presentation, looked up by id, so either could be renamed
+   * without touching anyone's data.
+   */
+  it("keeps a stable id apart from the name it is shown by", () => {
+    assert.equal(coachById("male")!.displayName, "Theo");
+    assert.equal(coachById("female")!.displayName, "Nora");
+    for (const coach of COACHES) assert.notEqual(coach.id, coach.displayName.toLowerCase());
+  });
+
+  /*
+   * Each card is finished artwork with the name and tagline lettered into it. They are
+   * recorded anyway because a picture cannot be read aloud: they are what a screen reader
+   * announces.
    */
   it("gives every coach a name, a line and an image that can be described", () => {
     for (const coach of COACHES) {
-      assert.ok(coach.name.length > 0, `${coach.id} has a name`);
+      assert.ok(coach.displayName.length > 0, `${coach.id} has a name`);
       assert.ok(coach.tagline.length > 0, `${coach.id} has a tagline`);
-      assert.match(coach.art, /^\/brand\/coach-(male|female)\.png$/);
-      assert.ok(coach.alt.includes(coach.name), `${coach.id}'s alt text names it`);
-      assert.ok(coach.alt.length > coach.name.length, `${coach.id}'s alt text says more than the name`);
+      assert.match(coach.art, /^\/brand\/coach-(theo|nora)\.png$/);
+      assert.ok(coach.alt.includes(coach.displayName), `${coach.id}'s alt text names it`);
+      assert.ok(coach.alt.length > coach.displayName.length, `${coach.id}'s alt text says more than the name`);
+      assert.doesNotMatch(coach.alt, /Male Coach|Female Coach|\u2014/);
     }
   });
 
-  it("points each coach at its own artwork", () => {
-    assert.equal(COACHES.find((c) => c.id === "male")!.art, "/brand/coach-male.png");
-    assert.equal(COACHES.find((c) => c.id === "female")!.art, "/brand/coach-female.png");
+  it("keeps the taglines lettered into the artwork", () => {
+    assert.equal(coachById("male")!.tagline, "Supportive. Strategic. Motivating.");
+    assert.equal(coachById("female")!.tagline, "Insightful. Encouraging. Focused.");
+  });
+
+  it("points each coach at its own artwork, at the artwork's own proportions", () => {
+    assert.equal(coachById("male")!.art, "/brand/coach-theo.png");
+    assert.equal(coachById("female")!.art, "/brand/coach-nora.png");
+    assert.deepEqual({ ...COACH_ART_SIZE }, { width: 1145, height: 1374 });
+    for (const coach of COACHES) {
+      const png = readFileSync(new URL(`../public${coach.art}`, import.meta.url));
+      assert.equal(png.readUInt32BE(16), COACH_ART_SIZE.width, `${coach.art} width`);
+      assert.equal(png.readUInt32BE(20), COACH_ART_SIZE.height, `${coach.art} height`);
+    }
+  });
+
+  /* The portrait is a framing of the card, so it must frame a point inside the artwork. */
+  it("frames each portrait inside its artwork", () => {
+    for (const coach of COACHES) {
+      const { x, y, zoom } = coach.portrait;
+      assert.ok(x > 0 && x < 1 && y > 0 && y < 1, `${coach.id} frames a point on the card`);
+      assert.ok(zoom >= 1 && zoom <= 4, `${coach.id} magnifies modestly`);
+    }
   });
 });
 
@@ -39,18 +70,17 @@ describe("reading a coach back", () => {
   });
 
   /*
-   * A mistyped link must not hand someone a coach they did not pick. Every bad input opens
-   * the screen with nothing selected, which is where it starts anyway — there is no default
-   * coach and no falling back to the first one.
+   * A mistyped value must not hand someone a coach they did not pick. Every bad input opens
+   * the screen with nothing selected: there is no default coach.
    */
   it("returns nothing rather than guessing", () => {
-    for (const bad of ["", "MALE", "other", "male ", undefined, null, 1, ["male"], {}]) {
+    for (const bad of ["", "MALE", "other", "male ", "theo", "Theo", undefined, null, 1, ["male"], {}]) {
       assert.equal(readCoachId(bad), null, `${JSON.stringify(bad)} selects nobody`);
     }
   });
 
   it("resolves an id to its coach, and nothing to nothing", () => {
-    assert.equal(coachById("female")!.name, "Female Coach");
+    assert.equal(coachById("female")!.displayName, "Nora");
     assert.equal(coachById(null), null);
   });
 });
@@ -58,13 +88,14 @@ describe("reading a coach back", () => {
 /* ── the screen ───────────────────────────────────────────────────────────────── */
 
 const chooser = readFileSync(new URL("../components/app/CoachChooser.tsx", import.meta.url), "utf8");
-const page = readFileSync(new URL("../app/app/ai-coach/page.tsx", import.meta.url), "utf8");
+const route = readFileSync(new URL("../app/app/ai-coach/choose/page.tsx", import.meta.url), "utf8");
+/* The choice's composition, shared by choosing (/choose) and changing (/coach). */
+const page = readFileSync(new URL("../components/app/coach/CoachChoiceScreen.tsx", import.meta.url), "utf8");
 
 describe("choosing a coach", () => {
   /*
    * One choice from two. Native radios give arrow-key movement, a group a screen reader
-   * announces as a group, and correct keyboard behaviour — none of which a pair of divs with
-   * click handlers gets without being rebuilt badly.
+   * announces as a group, and correct keyboard behaviour.
    */
   it("is a real radio group, not two clickable boxes", () => {
     assert.match(chooser, /<fieldset/);
@@ -73,32 +104,57 @@ describe("choosing a coach", () => {
     assert.doesNotMatch(chooser, /<div[^>]*onClick/, "the cards are labels, not handlers on a div");
   });
 
-  it("names each card for anyone who cannot see it", () => {
+  it("names each card for anyone who cannot see it, and says which is chosen", () => {
     assert.match(chooser, /alt=\{coach\.alt\}/);
     assert.match(chooser, /sr-only/);
+    assert.match(chooser, /aria-live="polite"[\s\S]{0,80}\$\{name\} selected\./);
   });
 
-  /* The artwork already letters the name; drawing it again would say everything twice. */
+  /* The artwork already letters the name; drawing it again over the card would say it twice. */
   it("does not redraw the name the artwork already carries", () => {
     const visible = chooser.replace(/className="sr-only"[\s\S]{0,120}?<\/span>/g, "");
-    assert.doesNotMatch(visible, /\{coach\.name\}/, "the name is announced, not printed over the card");
+    assert.doesNotMatch(visible, /\{coach\.displayName\}/, "the name is announced, not printed over the card");
+  });
+
+  it("uses the Theo and Nora artwork, never the old cards", () => {
+    assert.match(chooser, /import coachTheo from "@\/public\/brand\/coach-theo\.png"/);
+    assert.match(chooser, /import coachNora from "@\/public\/brand\/coach-nora\.png"/);
+    assert.doesNotMatch(chooser + page, /coach-male|coach-female|Male Coach|Female Coach/);
   });
 
   /* Nobody continues without having chosen, and nobody chooses two. */
-  it("cannot continue with nobody chosen", () => {
-    assert.match(chooser, /disabled=\{chosen === null\}/);
-    assert.match(chooser, /chosen === null[\s\S]{0,80}cursor-not-allowed/);
+  it("cannot continue with nobody chosen, or twice while saving", () => {
+    assert.match(chooser, /disabled=\{chosen === null \|\| pending\}/);
+    assert.match(chooser, /chosen === null \|\| pending[\s\S]{0,80}cursor-not-allowed/);
   });
 
-  it("carries the choice forward in the address, and stores nothing", () => {
-    assert.match(chooser, /router\.push\(`\/app\/ai-coach\?coach=\$\{chosen\}`\)/);
-    assert.doesNotMatch(chooser, /localStorage|document\.cookie|fetch\(/, "nothing is persisted yet");
+  it("saves the choice through the server, and names the coach on the way in", () => {
+    assert.match(chooser, /useActionState<StageFormState, FormData>\(chooseCoachAction/);
+    assert.match(chooser, /<form action=\{formAction\}/);
+    assert.match(chooser, /`Continue with \$\{name\}`/);
+    assert.doesNotMatch(chooser, /localStorage|document\.cookie|fetch\(|router\.push/);
   });
 
-  /* The page reads that choice back through the validator, never straight off the query. */
-  it("reads an incoming coach through the same validation", () => {
-    assert.match(page, /readCoachId\(query\.coach\)/);
-    assert.match(page, /initial=\{chosen\}/);
+  /* The stored coach wins; an incoming link is read through the validator, never trusted. */
+  it("reads the coach back from the trader's preference first", () => {
+    assert.match(route, /const chosen = profile\.coachId \?\? readCoachId\(query\.coach\);/);
+    assert.match(page, /<CoachChooser initial=\{chosen\} mode=\{mode\} \/>/);
+  });
+
+  /*
+   * Nothing on the screen may promise what the product does not do yet: there is no
+   * coaching available around the clock, and no coach section in Settings.
+   */
+  it("promises nothing that does not exist yet", () => {
+    for (const source of [route, page, chooser]) {
+      assert.doesNotMatch(source, /24\/7|anytime in settings|Ask questions anytime|Learn from your trades|personalized guidance/i);
+    }
+    assert.match(chooser, /You can switch coach later, from your coaching brief\./);
+  });
+
+  it("keeps the phone's Continue in reach, without covering anything", () => {
+    assert.match(chooser, /sticky bottom-0[^"]*sm:static/);
+    assert.match(chooser, /env\(safe-area-inset-bottom\)/);
   });
 });
 

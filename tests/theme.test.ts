@@ -17,7 +17,7 @@ const sidebar = read("components/layout/Sidebar.tsx");
 const chooser = read("components/app/CoachChooser.tsx");
 const developmentFirstRun = read("components/app/DevelopmentFirstRun.tsx");
 const playbookFirstRun = read("components/app/PlaybookFirstRun.tsx");
-const coachPage = read("app/app/ai-coach/page.tsx");
+const coachPage = read("components/app/coach/CoachChoiceScreen.tsx");
 const settings = read("app/app/settings/page.tsx");
 const action = read("app/app/settings/actions.ts");
 const sessionRoute = read("app/api/auth/session/route.ts");
@@ -169,15 +169,16 @@ describe("the two sets of artwork", () => {
    * is the only version of this that stays fixed.
    */
   it("shows the same coach artwork in both themes", () => {
-    assert.match(chooser, /import coachMale from "@\/public\/brand\/coach-male\.png"/);
-    assert.match(chooser, /import coachFemale from "@\/public\/brand\/coach-female\.png"/);
+    assert.match(chooser, /import coachTheo from "@\/public\/brand\/coach-theo\.png"/);
+    assert.match(chooser, /import coachNora from "@\/public\/brand\/coach-nora\.png"/);
     assert.match(chooser, /const artwork = COACH_ART\[coach\.id\];/);
 
-    assert.doesNotMatch(chooser, /coach-male-light|coach-female-light/);
+    assert.doesNotMatch(chooser, /-light\.png/);
     /* No theme prop, no theme key, no theme branch — checked as code, not as prose. */
     assert.doesNotMatch(chooser, /theme:|theme=\{|\[theme\]|theme === "light"/);
     assert.doesNotMatch(read("lib/coach.ts"), /artLight|coachArt/);
-    assert.doesNotMatch(read("app/app/ai-coach/page.tsx"), /theme=\{/);
+    /* The page passes a theme only to the shared mountain behind the workspace, never to the choice. */
+    assert.doesNotMatch(read("components/app/coach/CoachChoiceScreen.tsx"), /<CoachChooser[^>]*theme/);
   });
 
   /*
@@ -289,14 +290,15 @@ describe("choosing a theme", () => {
   });
 
   /*
-   * The Coach page used to resolve the theme — cookie, then session, then stored
-   * preference — for the sole purpose of picking which render of the coach to show. The
-   * coach is one picture in both themes now, so the page asks nothing and reads nothing:
-   * three round trips removed along with the bug that needed them.
+   * The Coach page used to resolve the theme for the sole purpose of picking which render
+   * of the coach to show. The coach is one picture in both themes now, so the choice reads
+   * no theme at all. The workspace a trader reaches after setup asks, through the same
+   * helper as every other workspace, only to draw the shared mountain.
    */
-  it("reads no theme on the Coach page, because the artwork does not depend on one", () => {
-    assert.match(coachPage, /<CoachChooser initial=\{chosen\} \/>/);
+  it("reads no theme for the choice, because the artwork does not depend on one", () => {
+    assert.match(coachPage, /<CoachChooser initial=\{chosen\} mode=\{mode\} \/>/);
     assert.doesNotMatch(coachPage, /getThemePreference|readTheme|resolveTheme|THEME_COOKIE/);
+    assert.match(read("app/app/ai-coach/(workspace)/page.tsx"), /<WorkspaceBackdrop theme=\{await workspaceTheme\(user\.uid\)\}>/);
   });
 
   it("does not read Firestore when a valid cookie has already decided the shell", () => {

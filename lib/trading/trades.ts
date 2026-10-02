@@ -6,6 +6,7 @@ import { isInstrument, validateInstrument, type Instrument } from "./instruments
 import { MARKET_SPECS, isMarket, type Market } from "./markets.ts";
 import { computeTradingDay } from "./trading-day.ts";
 import { isCurrency } from "./money.ts";
+import { decimalToString, normalizeDecimal, parseDecimal } from "./decimal.ts";
 
 /**
  * A trade.
@@ -234,15 +235,33 @@ export type TradeBuildResult =
 
 const SYMBOL = /^[A-Za-z0-9._/-]{1,32}$/;
 
-/**
- * Builds a trade from an input and the account it belongs to.
- *
- * The account is resolved by the caller beneath the authenticated uid — this function
- * never sees an id it is asked to trust. What it does enforce is that the trade's
- * market is one the account declares. A futures account does not silently gain stocks
- * because somebody recorded an NVDA trade in it; the account is edited deliberately or
- * the trade is refused.
+/** Keep the validated historical financial basis through non-economic edits.
+ * This does not recalculate old imports or infer their missing source precision.
+ * Changed economic inputs must use the newly derived result instead.
  */
+export function preserveFinancialBasis<T extends Omit<Trade, "id" | "setup">>(existing: Trade, rebuilt: T): T {
+  const decimal = (value: string) => decimalToString(normalizeDecimal(parseDecimal(value)!));
+  const economics = (trade: Omit<Trade, "id" | "setup">) => ({
+    currency: trade.currency, market: trade.market, symbol: trade.symbol,
+    instrument: Object.entries(trade.instrument).sort(([a], [b]) => a.localeCompare(b)),
+    pnlMethod: trade.pnlMethod, otherFeesMinor: trade.otherFeesMinor,
+    reportedNetPnlMinor: trade.reportedNetPnlMinor,
+    executions: [...trade.executions].sort((a, b) => a.sequence - b.sequence).map((e) => ({
+      sequence: e.sequence, side: e.side, quantity: decimal(e.quantity), price: decimal(e.price),
+      at: new Date(e.at).toISOString(), feeMinor: e.feeMinor,
+    })),
+  });
+  if (JSON.stringify(economics(existing)) !== JSON.stringify(economics(rebuilt))) return rebuilt;
+  return {
+    ...rebuilt,
+    netPnlMinor: existing.netPnlMinor,
+    pnlSource: existing.pnlSource,
+    pnlAdjustmentMinor: existing.pnlAdjustmentMinor,
+    pnlBoundMinor: existing.pnlBoundMinor,
+  };
+}
+
+/** Builds a trade using the owned account's currency, market, and trading-day rules. */
 export function buildTrade(
   input: TradeInput,
   account: TradingAccount,

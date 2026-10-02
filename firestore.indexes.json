@@ -255,6 +255,24 @@
       ]
     },
     {
+      "collectionGroup": "imports",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "accountId",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "state",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "startedAt",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
       "collectionGroup": "days",
       "queryScope": "COLLECTION",
       "fields": [
@@ -287,5 +305,9 @@
       ]
     }
   ],
-  "fieldOverrides": []
+  "fieldOverrides": [
+    { "collectionGroup": "executionClaims", "fieldPath": "bindings", "indexes": [] },
+    { "collectionGroup": "items", "fieldPath": "work", "indexes": [] },
+    { "collectionGroup": "plan", "fieldPath": "items", "indexes": [] }
+  ]
 }

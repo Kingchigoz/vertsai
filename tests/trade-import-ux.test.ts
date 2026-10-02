@@ -25,6 +25,19 @@ const code = markup(component);
  */
 
 describe("the file survives to the import", () => {
+  it("ties explicit currency confirmation to this file and destination on every submission", () => {
+    assert.match(code, /currencyConfirmation\?\.file === file/);
+    assert.match(code, /currencyConfirmation\.accountId === accountId/);
+    assert.match(code, /currencyConfirmation\.currency === chosen\?\.currency/);
+    assert.match(code, /data\.set\("confirmedCurrency", currencyConfirmation\.currency\)/);
+    assert.match(code, /else data\.delete\("confirmedCurrency"\)/);
+  });
+
+  it("keeps Node import hashing out of the browser-visible manual request module", () => {
+    assert.doesNotMatch(read("lib/trading/trade-request.ts"), /node:crypto|import\/identity/);
+    assert.match(read("lib/trading/import/reconstruct.ts"), /from "\.\/identity\.ts"/);
+  });
+
   /*
    * The regression. The preview read the file, React reset the form, the input emptied,
    * and a separate piece of state went on showing the filename — so the page displayed a
@@ -51,7 +64,8 @@ describe("the file survives to the import", () => {
     assert.match(code, /data\.set\("intent", intentRef\.current\)/);
     assert.match(code, /name="intent"\s+value="preview"/);
     assert.match(code, /name="intent"\s+value="commit"/);
-    assert.match(markup(actions), /formData\.get\("intent"\) === "commit"/);
+    assert.match(markup(actions), /intent === "commit"/);
+    assert.match(markup(actions), /intent === "resume"/);
   });
 
   it("still re-reads the file on commit rather than trusting the preview", () => {
@@ -89,10 +103,18 @@ describe("the file survives to the import", () => {
   });
 
   it("records which step each button asks for, without inferring it", () => {
-    assert.match(code, /const intentRef = useRef<"preview" \| "commit">/);
+    assert.match(code, /const intentRef = useRef<"preview" \| "commit" \| "resume">/);
     assert.match(code, /intentRef\.current = "preview"/);
     assert.match(code, /intentRef\.current = "commit"/);
     assert.match(code, /data\.set\("intent", intentRef\.current\)/);
+  });
+
+  it("can resume durable work without reposting the CSV", () => {
+    assert.match(code, /data\.set\("jobId", resumeRef\.current\.jobId\)/);
+    assert.match(code, /data\.delete\("file"\)/);
+    assert.match(code, /Resume import/);
+    assert.match(code, /!state\.importId && selected\(shown, excluded\) === 0/);
+    assert.match(code, /The approved plan is already stored\. The CSV is not needed again\./);
   });
 
   it("leaves the finished state entirely navigable", () => {

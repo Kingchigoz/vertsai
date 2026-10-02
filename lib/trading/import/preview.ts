@@ -51,6 +51,8 @@ export type TradeClassification =
   | { kind: "overlapping"; knownFills: number; newFills: number };
 
 export interface PreviewTrade {
+  tradeId: string;
+  sourceIdentities: ReconstructedTrade["sourceIdentities"];
   /** Stable within one preview, so exclusion survives a re-render. */
   key: string;
   symbol: string;
@@ -98,6 +100,7 @@ export interface PreviewTrade {
 }
 
 export interface ImportPreview {
+  resources?: { bytes: number; records: number; cells: number; maxColumns: number; maxCellChars: number; scannedChars: number };
   provider: string;
   providerLabel: string;
   parserVersion: number;
@@ -168,7 +171,16 @@ export function buildPreview(
     fromTradingDay: days[0] ?? null,
     toTradingDay: days[days.length - 1] ?? null,
     trades,
-    warnings: context.warnings,
+    warnings: [
+      ...context.warnings,
+      ...reconstructed.flatMap((trade) => trade.reportedUnavailable ? [{
+        line: trade.lines[0] ?? 0,
+        code: trade.reportedUnavailable,
+        message: trade.reportedUnavailable === "incomplete-report"
+          ? `${trade.symbol}: reported P&L is incomplete and was not used. Net P&L is derived from the complete executions and fees.`
+          : `${trade.symbol}: the source's reported P&L cannot be allocated across this reversal and was not used. Net P&L is derived from the complete executions and fees.`,
+      }] : []),
+    ],
     rowErrors: context.rowErrors,
     counts: {
       total: trades.length,
@@ -210,6 +222,8 @@ function previewOne(
 
   const classification = classify(trade, context.known);
   const base = {
+    tradeId: trade.tradeId,
+    sourceIdentities: trade.sourceIdentities,
     key: `${trade.symbol}-${index}`,
     symbol: trade.symbol,
     classification,
@@ -279,6 +293,8 @@ function previewOne(
 }
 
 function classify(trade: ReconstructedTrade, known: Map<string, string>): TradeClassification {
+  const claimed = known.get(`trade:${trade.tradeId}`);
+  if (claimed) return { kind: "already-imported", tradeIds: [claimed] };
   const hits = trade.fingerprints.filter((print) => known.has(print));
 
   if (hits.length === 0) return { kind: "new" };
@@ -308,6 +324,7 @@ function classify(trade: ReconstructedTrade, known: Map<string, string>): TradeC
 export interface ImportState {
   stage: "start" | "preview" | "done";
   message: string | null;
+  diagnostics?: { code: string; message: string; line?: number; field?: string }[];
   preview: ImportPreview | null;
   /** Echoed so the confirm step reads the file under the same clock. */
   timezone: string | null;

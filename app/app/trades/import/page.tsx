@@ -4,6 +4,7 @@ import { TradeImport } from "@/components/app/TradeImport";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { getImportTimezone } from "@/lib/firestore/preferences";
+import { listResumableImportJobs } from "@/lib/firestore/import-jobs";
 import { IMPORT_ADAPTERS } from "@/lib/trading/import/registry";
 
 export const metadata = { title: "Import trades" };
@@ -26,7 +27,10 @@ export default async function ImportTradesPage() {
 
   /* One source today. Read from the registry so a second needs no change here. */
   const provider = IMPORT_ADAPTERS[0]!;
-  const remembered = await getImportTimezone(user.uid, provider.provider);
+  const [remembered, resumableJobs] = await Promise.all([
+    getImportTimezone(user.uid, provider.provider),
+    listResumableImportJobs(user.uid, accounts.map((account) => account.id)),
+  ]);
 
   return (
     <TradeImport
@@ -45,6 +49,7 @@ export default async function ImportTradesPage() {
         needsTimezone: adapter.capabilities.time === "requires-timezone",
       }))}
       rememberedTimezone={remembered}
+      resumableJobs={resumableJobs}
     />
   );
 }

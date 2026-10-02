@@ -6,7 +6,7 @@ import { readTtpWallClock, tradeThePool } from "../lib/trading/import/adapters/t
 import { detectSource } from "../lib/trading/import/registry.ts";
 import { reconstruct } from "../lib/trading/import/reconstruct.ts";
 import { buildPreview, isImportable } from "../lib/trading/import/preview.ts";
-import { tradeIdForImportedTrade } from "../lib/trading/trade-request.ts";
+import { tradeIdForImportedTrade } from "../lib/trading/import/identity.ts";
 import { executionFingerprints } from "../lib/trading/executions.ts";
 import type { TradingAccount } from "../lib/trading/accounts.ts";
 import type { Instrument } from "../lib/trading/instruments.ts";
@@ -241,6 +241,44 @@ describe("reading Trade The Pool's fills", () => {
     assert.equal(result.ok, false);
     if (result.ok) return;
     assert.match((result as { message: string }).message, /Price|Execution fee|Net P\/L/);
+  });
+});
+
+describe("verified numeric-money web export", () => {
+  const text = csv([
+    "24.09.2026  09:00:00;SYN;Buy;100;2.00;0;0;",
+    "24.09.2026  09:01:00;SYN;Sell;100;2.10;-1;9;",
+  ]);
+  it("keeps recognition strict and parses confirmed amounts without inventing fees", () => {
+    assert.equal(detectSource(file(text))?.adapter.provider, "trade-the-pool");
+    const result = tradeThePool.parse(file(text), { timezone: TZ, currency: "USD", confirmedCurrency: "USD" });
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.deepEqual(result.executions.map(e => e.feeMinor), [0, 100]);
+    assert.deepEqual(result.executions.map(e => e.reportedPnlMinor), [0, 900]);
+  });
+  it("distinguishes an explicit zero from an empty fee", () => {
+    const missing = text.replace(";0;0;", ";;0;");
+    const result = tradeThePool.parse(file(missing), { timezone: TZ, currency: "USD", confirmedCurrency: "USD" });
+    assert.ok(result.ok);
+    if (result.ok) assert.equal(result.errors[0]?.code, "missing-fee");
+  });
+  it("does not adopt an incomplete reported subtotal inside the rounding bound", () => {
+    const { view } = preview(csv([
+      "24.09.2026  09:00:00;SYN;Buy;1000;1.00;-0.50 USD;;",
+      "24.09.2026  09:01:00;SYN;Sell;1000;1.01;-0.50 USD;9.50 USD;",
+    ]));
+    assert.equal(view.trades[0]!.reportedNetPnlMinor, null);
+    assert.equal(view.trades[0]!.netPnlMinor, 900);
+    assert.equal(view.trades[0]!.pnlSource, "derived");
+    assert.equal(view.warnings[0]?.code, "incomplete-report");
+  });
+  it("rejects malformed decimal/grouping syntax instead of silently changing magnitude", () => {
+    for (const money of ["1,2 USD", "1.2.3 USD", "NaN USD", "1,2", "Infinity"]) {
+      const result = tradeThePool.parse(file(text.replace(";-1;9;", `;${money};9;`)), { timezone: TZ, currency: "USD", confirmedCurrency: "USD" });
+      assert.ok(result.ok);
+      if (result.ok) assert.equal(result.errors[0]?.code, "malformed-money");
+    }
   });
 });
 
@@ -767,8 +805,8 @@ describe("a fill that crosses through flat", () => {
     const { trades } = reconstruct(parse(crossing("")).executions, account.id, "stocks", tradeThePool.capabilities);
     const [short, long] = trades;
 
-    assert.equal(short!.reportedNetPnlMinor, -240, "only the three sells it did report");
-    assert.equal(long!.reportedNetPnlMinor, 925, "only the sell that closed it");
+    assert.equal(short!.reportedNetPnlMinor, null, "a partial report is not a complete result");
+    assert.equal(long!.reportedNetPnlMinor, null, "the missing row affects both pieces");
   });
 });
 
@@ -1003,7 +1041,7 @@ describe("what identifies an imported trade", () => {
     const one = at(1);
     const two = at(2);
 
-    assert.equal(tradeThePool.parserVersion, 2);
+    assert.equal(tradeThePool.parserVersion, 3);
     assert.notEqual(one.parserVersion, two.parserVersion);
     const identity = (view: typeof one) =>
       view.trades.map((t) => tradeIdForImportedTrade(t.input.executions.map((e) => e.fingerprint ?? "")));
@@ -1151,6 +1189,24 @@ describe("importing the same history twice", () => {
 /* ────────────────────────────────────────────────────────────── the commit ───── */
 
 describe("what the commit is allowed to write", () => {
+  it("conserves fees and reported net through multiple alternating reversals", () => {
+    const text = csv([
+      "16.09.2026 09:00:00;AAA;Buy;10;10.00;-0.01 USD;-0.01 USD;",
+      "16.09.2026 09:01:00;AAA;Sell;20;11.00;-0.03 USD;9.97 USD;",
+      "16.09.2026 09:02:00;AAA;Buy;20;12.00;-0.03 USD;-10.03 USD;",
+      "16.09.2026 09:03:00;AAA;Sell;10;13.00;-0.01 USD;9.99 USD;",
+    ]);
+    const parsed = parse(text);
+    const result = reconstruct(parsed.executions, account.id, "stocks", tradeThePool.capabilities);
+    assert.equal(result.failures.length, 0);
+    assert.equal(result.trades.length, 3);
+    assert.equal(result.trades.flatMap((t) => t.executions).reduce((n, e) => n + e.feeMinor, 0), 8);
+    assert.equal(result.trades.reduce((n, t) => n + t.reportedNetPnlMinor!, 0), 992);
+    const built = preview(text).view.trades;
+    assert.equal(built.reduce((n, t) => n + t.netPnlMinor!, 0), 992);
+    for (const trade of built) assert.equal(trade.netPnlMinor, trade.input.reportedNetPnlMinor);
+  });
+
   const DAY = [
     "16.09.2026  09:00:00;AAA;Sell;500;2.00;-2.50 USD;-2.50 USD;",
     "16.09.2026  09:05:00;AAA;Buy;500;1.90;-2.50 USD;47.50 USD;",

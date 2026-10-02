@@ -58,6 +58,16 @@ export interface ImportSource {
   label: string;
   needsTimezone: boolean;
 }
+export interface ResumableImport {
+  id: string;
+  accountId: string;
+  state: "preparing" | "ready" | "applying" | "retryable-failure";
+  expected: number;
+  processed: number;
+  committed: number;
+  duplicates: number;
+  startedAt: string;
+}
 
 /**
  * The importer, and the one thing that outlives a run of it.
@@ -83,10 +93,12 @@ export function TradeImport({
   accounts,
   sources,
   rememberedTimezone,
+  resumableJobs,
 }: {
   accounts: ImportAccount[];
   sources: ImportSource[];
   rememberedTimezone: string | null;
+  resumableJobs: ResumableImport[];
 }) {
   const [attempt, setAttempt] = useState(0);
   const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
@@ -104,6 +116,7 @@ export function TradeImport({
       timezone={timezone}
       onTimezoneChange={setTimezone}
       onRestart={() => setAttempt((n) => n + 1)}
+      resumableJobs={resumableJobs}
     />
   );
 }
@@ -116,6 +129,7 @@ function ImportWorkflow({
   timezone,
   onTimezoneChange,
   onRestart,
+  resumableJobs,
 }: {
   accounts: ImportAccount[];
   sources: ImportSource[];
@@ -129,6 +143,7 @@ function ImportWorkflow({
   timezone: string;
   onTimezoneChange: (zone: string) => void;
   onRestart: () => void;
+  resumableJobs: ResumableImport[];
 }) {
   /* One state, because there is one question: what happened last time this was submitted. */
   const [state, dispatch, pending] = useActionState(importAction, EMPTY_IMPORT_STATE);
@@ -136,13 +151,15 @@ function ImportWorkflow({
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
+  const [currencyConfirmation, setCurrencyConfirmation] = useState<{ file: File; accountId: string; currency: string } | null>(null);
   const [editingZone, setEditingZone] = useState(false);
   const [dragging, setDragging] = useState(false);
 
   const chosen = accounts.find((account) => account.id === accountId) ?? null;
 
   /** Which button was pressed, read at click time rather than inferred from the event. */
-  const intentRef = useRef<"preview" | "commit">("preview");
+  const intentRef = useRef<"preview" | "commit" | "resume">("preview");
+  const resumeRef = useRef<{ jobId: string; accountId: string } | null>(null);
 
   /*
    * Handed to <form action>, so React owns the action and the transition around it.
@@ -162,8 +179,18 @@ function ImportWorkflow({
    */
   function onSubmit(data: FormData) {
     data.set("intent", intentRef.current);
+    if (intentRef.current === "resume" && resumeRef.current) {
+      data.set("accountId", resumeRef.current.accountId);
+      data.set("jobId", resumeRef.current.jobId);
+      data.delete("file");
+      dispatch(data);
+      return;
+    }
     data.set("accountId", accountId);
     data.set("timezone", timezone);
+    if (file && currencyConfirmation?.file === file && currencyConfirmation.accountId === accountId && currencyConfirmation.currency === chosen?.currency) {
+      data.set("confirmedCurrency", currencyConfirmation.currency);
+    } else data.delete("confirmedCurrency");
     if (file) data.set("file", file);
     else data.delete("file");
     if (intentRef.current === "commit") for (const key of excluded) data.append("exclude", key);
@@ -266,6 +293,29 @@ function ImportWorkflow({
         </div>
       ) : (
         <>
+        {!shown && resumableJobs.length > 0 ? (
+          <div className="border-line border-b px-6 py-4">
+            <p className="label text-faint">Unfinished imports</p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              {resumableJobs.map((job) => (
+                <Button
+                  key={job.id}
+                  type="submit"
+                  variant="secondary"
+                  size="md"
+                  disabled={pending}
+                  onClick={() => {
+                    intentRef.current = "resume";
+                    resumeRef.current = { jobId: job.id, accountId: job.accountId };
+                  }}
+                >
+                  Resume {job.processed} of {job.expected}
+                </Button>
+              ))}
+            </div>
+            <p className="text-faint mt-2 text-small">The approved plan is already stored. The CSV is not needed again.</p>
+          </div>
+        ) : null}
         {/*
          * Where they land, and what they come from. The two halves are given different
          * marks rather than different sizes — a destination and a source are different
@@ -416,6 +466,18 @@ function ImportWorkflow({
           </p>
         </div>
 
+        {chosen && file ? (
+          <label className="border-line flex items-start gap-3 border-t px-6 py-3.5 text-small">
+            <input
+              type="checkbox"
+              className="mt-1 accent-[var(--accent)]"
+              checked={currencyConfirmation?.file === file && currencyConfirmation.accountId === accountId && currencyConfirmation.currency === chosen.currency}
+              onChange={(event) => setCurrencyConfirmation(event.target.checked ? { file, accountId, currency: chosen.currency } : null)}
+            />
+            If this export omits currency labels, I confirm its amounts are in {chosen.currency}.
+          </label>
+        ) : null}
+
         {!shown ? (
           <div className="border-line flex flex-wrap items-center gap-4 border-t px-6 py-4">
             <Button
@@ -552,17 +614,24 @@ function ImportWorkflow({
                 type="submit"
                 name="intent"
                 value="commit"
-                onClick={() => { intentRef.current = "commit"; }}
+                onClick={() => {
+                  if (state.importId && state.accountId) {
+                    intentRef.current = "resume";
+                    resumeRef.current = { jobId: state.importId, accountId: state.accountId };
+                  } else intentRef.current = "commit";
+                }}
                 variant="primary"
                 size="md"
-                disabled={pending || selected(shown, excluded) === 0}
+                disabled={pending || (!state.importId && selected(shown, excluded) === 0)}
               >
                 {pending
-                  ? "Importing…"
-                  : `Import ${selected(shown, excluded)} ${selected(shown, excluded) === 1 ? "trade" : "trades"}`}
+                  ? state.importId ? "Resuming…" : "Importing…"
+                  : state.importId
+                    ? "Resume import"
+                    : `Import ${selected(shown, excluded)} ${selected(shown, excluded) === 1 ? "trade" : "trades"}`}
               </Button>
               <ButtonLink href="/app/trades" variant="secondary" size="md">Cancel</ButtonLink>
-              <span className="text-faint text-small">Nothing has been saved yet.</span>
+              <span className="text-faint text-small">{state.importId ? "Completed items remain safely recorded." : "Nothing has been saved yet."}</span>
             </div>
           </>
         ) : null}

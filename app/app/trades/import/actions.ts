@@ -6,19 +6,21 @@ import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { getAccount } from "@/lib/firestore/accounts";
-import { commitImport, knownFingerprints } from "@/lib/firestore/imports";
+import { commitImport, knownFingerprints, resumeImport } from "@/lib/firestore/imports";
 import { getImportTimezone, setImportTimezone } from "@/lib/firestore/preferences";
 import { detectSource } from "@/lib/trading/import/registry";
 import { reconstruct } from "@/lib/trading/import/reconstruct";
 import {
   EMPTY_IMPORT_STATE,
   buildPreview,
-  isImportable,
   type ImportState,
 } from "@/lib/trading/import/preview";
-import { tradeIdForImportedTrade } from "@/lib/trading/trade-request";
-import type { SourceFile } from "@/lib/trading/import/source";
+import { readCsv, CSV_LIMITS } from "@/lib/trading/import/csv";
+import { IMPORT_BUDGET, ImportSafetyError, ImportJobFailure } from "@/lib/trading/import/jobs";
+import type { ReconstructedTrade } from "@/lib/trading/import/reconstruct";
+import type { SourceFile, SourceRowError } from "@/lib/trading/import/source";
 import type { Instrument } from "@/lib/trading/instruments";
+import { getImportJob } from "@/lib/firestore/import-jobs";
 
 /**
  * Reading a file, and then writing what the trader confirmed.
@@ -44,7 +46,7 @@ import type { Instrument } from "@/lib/trading/instruments";
  * lib/trading/import/preview.ts with the rest of the import's pure types, which is where
  * every other form state in this product already keeps them.
  */
-const MAX_FILE_BYTES = 2 * 1024 * 1024;
+const MAX_FILE_BYTES = CSV_LIMITS.bytes;
 
 async function requireUid(): Promise<string> {
   const user = await getSessionUser();
@@ -52,8 +54,23 @@ async function requireUid(): Promise<string> {
   return user.uid;
 }
 
+/** Durable status is available even when the original HTTP response was lost. */
+export async function importJobStatusAction(accountId: string, jobId: string) {
+  const uid = await requireUid();
+  const job = await getImportJob(uid, accountId, jobId);
+  return job ? { state: job.state, expected: job.expected, processed: job.processed, committed: job.committed, duplicates: job.duplicates, failureCode: job.failureCode } : null;
+}
+
 function fail(message: string, keep: Partial<ImportState> = {}): ImportState {
   return { ...EMPTY_IMPORT_STATE, ...keep, message };
+}
+
+function rowFailure(errors: SourceRowError[], accountId: string): ImportState {
+  const first = errors[0];
+  return fail(
+    `${errors.length} row${errors.length === 1 ? "" : "s"} could not be read. ${first ? `Row ${first.line}, ${first.field}: ${first.message} ` : ""}Nothing was imported; correct the file before retrying.`,
+    { accountId, diagnostics: errors.map(({ line, field, code, message }) => ({ line, field, code: code ?? "invalid-row", message })) },
+  );
 }
 
 async function readUpload(formData: FormData): Promise<SourceFile | string> {
@@ -89,12 +106,16 @@ export async function previewImportAction(
 
   const source = await readUpload(formData);
   if (typeof source === "string") return fail(source, { accountId });
+  const structure = readCsv(source.text);
+  if (!structure.ok) return fail(`The CSV could not be read (${structure.reason}${structure.line ? ` at line ${structure.line}` : ""}). Nothing was imported.`, {
+    accountId, diagnostics: [{ code: structure.reason, message: "CSV structural validation failed.", line: structure.line }],
+  });
 
   const detected = detectSource(source);
   if (!detected) {
     return fail(
       "Vertsai does not recognise that file's format yet. Trade The Pool's Filled orders export is the one it can read today.",
-      { accountId },
+      { accountId, diagnostics: [{ code: "unsupported-format", message: "No supported provider signature matched." }] },
     );
   }
 
@@ -123,14 +144,16 @@ export async function previewImportAction(
     );
   }
 
-  const parsed = adapter.parse(source, { timezone, currency: account.currency });
+  const parsed = adapter.parse(source, {
+    timezone, currency: account.currency,
+    confirmedCurrency: formData.get("confirmedCurrency") === account.currency ? account.currency : undefined,
+  });
   if (!parsed.ok) {
-    const message =
-      parsed.reason === "unreadable"
-        ? parsed.message
-        : `None of the ${parsed.errors.length} rows in that file could be read.`;
-    return fail(message, { accountId });
+    if (parsed.reason === "no-usable-rows") return rowFailure(parsed.errors, accountId);
+    return fail(parsed.message, { accountId, diagnostics: [{ code: parsed.code ?? "unreadable", message: parsed.message }] });
   }
+  // Losing even one fill may change the position. Never reconstruct a partial file.
+  if (parsed.errors.length > 0) return rowFailure(parsed.errors, accountId);
 
   const { trades, failures } = reconstruct(
     parsed.executions,
@@ -138,7 +161,21 @@ export async function previewImportAction(
     adapter.market,
     adapter.capabilities,
   );
+  if (failures.length > 0) {
+    return fail(`The executions could not be reconstructed: ${failures[0]!.issues[0]?.message ?? "Invalid execution data."} Nothing was imported.`, {
+      accountId, diagnostics: failures.flatMap((failure) => failure.issues.map((issue) => ({ code: "invalid-executions", field: issue.field, message: issue.message }))),
+    });
+  }
 
+  let known: Map<string, string>;
+  try {
+    known = await knownRange(uid, account.id, trades);
+  } catch (error) {
+    if (error instanceof ImportSafetyError) return fail(error.message, { accountId, diagnostics: [{ code: error.code, message: error.message }] });
+    return fail("Vertsai could not complete a reliable duplicate check for this account. Nothing was imported. Import is blocked until the account history can be checked completely.", {
+      accountId, diagnostics: [{ code: "duplicate-check-unavailable", message: "Account history could not be read completely and reliably." }],
+    });
+  }
   const preview = buildPreview(trades, {
     account,
     provider: adapter.provider,
@@ -152,7 +189,7 @@ export async function previewImportAction(
       pricesAreExact: adapter.capabilities.pricesAreExact,
       priceScale: adapter.capabilities.priceScale ?? 0,
     },
-    known: await knownRange(uid, account.id, trades),
+    known,
     warnings: parsed.warnings,
     rowErrors: [
       ...parsed.errors,
@@ -168,6 +205,8 @@ export async function previewImportAction(
     fills: parsed.executions.length,
   });
 
+  preview.resources = structure.metrics;
+  if (new TextEncoder().encode(JSON.stringify(preview)).length > IMPORT_BUDGET.previewBytes) return fail("This preview exceeds the current processing budget. Use a smaller complete execution range.", { accountId });
   return { stage: "preview", message: null, preview, timezone, accountId };
 }
 
@@ -189,9 +228,43 @@ export async function importAction(
   previous: ImportState,
   formData: FormData,
 ): Promise<ImportState> {
-  return formData.get("intent") === "commit"
-    ? commitImportAction(previous, formData)
-    : previewImportAction(previous, formData);
+  const intent = formData.get("intent");
+  if (intent === "resume") return resumeImportAction(previous, formData);
+  return intent === "commit" ? commitImportAction(previous, formData) : previewImportAction(previous, formData);
+}
+
+async function resumeImportAction(previous: ImportState, formData: FormData): Promise<ImportState> {
+  const uid = await requireUid();
+  const accountId = formData.get("accountId");
+  const importId = formData.get("jobId");
+  if (typeof accountId !== "string" || typeof importId !== "string" || !accountId || !importId) {
+    return fail("That durable import job could not be identified.");
+  }
+  try {
+    const outcome = await resumeImport(uid, accountId, importId);
+    revalidatePath("/app/trades");
+    revalidatePath(`/app/accounts/${accountId}`);
+    return {
+      stage: "done",
+      message: null,
+      preview: previous.preview,
+      timezone: previous.timezone,
+      accountId,
+      created: outcome.created.length,
+      skipped: outcome.alreadyPresent.length,
+      importId: outcome.importId,
+    };
+  } catch (error) {
+    const failure = error instanceof ImportJobFailure ? error : new ImportJobFailure(importId, "storage-unavailable", "Storage is temporarily unavailable.");
+    return {
+      ...previous,
+      stage: previous.preview ? "preview" : "start",
+      accountId,
+      importId: failure.jobId,
+      message: `Vertsai could not finish the import: ${failure.message}`,
+      diagnostics: [{ code: failure.code, message: failure.message }],
+    };
+  }
 }
 
 export async function commitImportAction(
@@ -211,7 +284,7 @@ export async function commitImportAction(
   const excluded = new Set(formData.getAll("exclude").map(String));
 
   const chosen = preview.trades.filter(
-    (trade) => isImportable(trade) && !excluded.has(trade.key),
+    (trade) => trade.ok && trade.classification.kind !== "overlapping" && !excluded.has(trade.key),
   );
 
   /*
@@ -243,9 +316,11 @@ export async function commitImportAction(
     outcome = await commitImport(uid, {
     trades: chosen.map((trade) => ({
       input: trade.input,
-      tradeId: tradeIdForImportedTrade(trade.input.executions.map((e) => e.fingerprint ?? "")),
+      tradeId: trade.tradeId,
+      identities: trade.sourceIdentities,
     })),
     record: {
+      ...(preview.resources ? { resources: preview.resources } : {}),
       accountId: preview.accountId,
       provider: preview.provider,
       parserVersion: preview.parserVersion,
@@ -264,17 +339,18 @@ export async function commitImportAction(
     },
     });
   } catch (error) {
-    console.error("[import] commit failed", error);
+    console.error("[import] commit failed", { code: error instanceof ImportSafetyError ? error.code : "storage-unavailable" });
     return {
       ...rebuilt,
+      importId: error instanceof ImportJobFailure ? error.jobId : undefined,
       message:
-        `Vertsai could not finish the import: ${error instanceof Error ? error.message : String(error)}. ` +
+        `Vertsai could not finish the import: ${error instanceof ImportSafetyError ? error.message : "Storage is temporarily unavailable"}. ` +
         `Any trades it had already written are there and will not be written twice if you try again.`,
     };
   }
 
   /* Confirmed by using it. Remembered so the next import does not ask again. */
-  await setImportTimezone(uid, preview.provider, preview.timezone);
+  try { await setImportTimezone(uid, preview.provider, preview.timezone); } catch { /* A preference failure cannot turn a committed job into a failed import. */ }
 
   revalidatePath("/app/trades");
   revalidatePath(`/app/accounts/${preview.accountId}`);
@@ -305,11 +381,7 @@ function isKnownTimezone(value: string): boolean {
 async function knownRange(
   uid: string,
   accountId: string,
-  trades: readonly { executions: { at: string }[] }[],
+  trades: readonly ReconstructedTrade[],
 ): Promise<Map<string, string>> {
-  const days = trades
-    .flatMap((trade) => trade.executions.map((execution) => execution.at.slice(0, 10)))
-    .sort();
-  if (days.length === 0) return new Map();
-  return knownFingerprints(uid, accountId, days[0]!, days[days.length - 1]!);
+  return knownFingerprints(uid, accountId, trades);
 }

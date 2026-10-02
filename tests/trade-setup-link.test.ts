@@ -260,6 +260,45 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
 
 const SETUP = "users/owner/setups/setup-1";
 
+describe("reported financial provenance survives non-economic edits", () => {
+  it("preserves numeric equivalence but invalidates changed prices and quantities", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", { ...input, reportedNetPnlMinor: 105, sourcePrecision: { pricesAreExact: false, priceScale: 0 } });
+    let before = (await h.trades.getTrade("owner", id))!;
+    await h.trades.updateTrade("owner", id, { ...input, reportedNetPnlMinor: 105, executions: input.executions.map(e => ({ ...e, quantity: "1.0", price: `${e.price}.0` })) }, before.revision);
+    before = (await h.trades.getTrade("owner", id))!;
+    assert.equal(before.netPnlMinor, 105);
+    await h.trades.updateTrade("owner", id, { ...input, reportedNetPnlMinor: 105, executions: input.executions.map(e => ({ ...e, quantity: "2" })) }, before.revision);
+    const after = (await h.trades.getTrade("owner", id))!;
+    assert.equal(after.netPnlMinor, 200);
+    assert.equal(after.pnlSource, "derived");
+  });
+  it("preserves adopted net, old numeric fees, and read validation after a note edit", async () => {
+    const h = harness();
+    const imported = { ...input, reportedNetPnlMinor: 105, sourcePrecision: { pricesAreExact: false, priceScale: 0 } };
+    const id = await h.trades.createTrade("owner", imported);
+    const before = await h.trades.getTrade("owner", id);
+    assert.equal(before!.netPnlMinor, 105);
+    assert.equal(before!.pnlSource, "reported");
+    await h.trades.updateTrade("owner", id, { ...input, reportedNetPnlMinor: 105, journal: { notes: "Only a note" } }, before!.revision);
+    const after = await h.trades.getTrade("owner", id);
+    assert.equal(after!.netPnlMinor, before!.netPnlMinor);
+    assert.equal(after!.pnlSource, "reported");
+    assert.equal(after!.pnlBoundMinor, before!.pnlBoundMinor);
+    assert.deepEqual(after!.executions, before!.executions);
+    assert.equal(after!.tradingDay, before!.tradingDay);
+  });
+  it("does not preserve a broker result after an economic change", async () => {
+    const h = harness();
+    const id = await h.trades.createTrade("owner", { ...input, reportedNetPnlMinor: 105, sourcePrecision: { pricesAreExact: false, priceScale: 0 } });
+    const before = await h.trades.getTrade("owner", id);
+    await h.trades.updateTrade("owner", id, { ...input, otherFeesMinor: 20, reportedNetPnlMinor: 105 }, before!.revision);
+    const after = await h.trades.getTrade("owner", id);
+    assert.equal(after!.netPnlMinor, 80);
+    assert.equal(after!.pnlSource, "derived");
+  });
+});
+
 /* ─────────────────────────────────────────────────────────────── creating ───── */
 
 describe("filing a trade under a setup", () => {

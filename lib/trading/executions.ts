@@ -210,6 +210,28 @@ export function executionFingerprints(
   });
 }
 
+/** Canonical facts that determine execution identity. Metadata and money are absent. */
+export function executionIdentityBasis(value: {
+  accountId: string;
+  market: string;
+  symbol: string;
+  executions: readonly Execution[];
+}): string {
+  return JSON.stringify([
+    value.accountId,
+    value.market,
+    value.symbol.toUpperCase(),
+    value.executions.map((execution) => ({
+      sequence: execution.sequence,
+      at: new Date(execution.at).toISOString(),
+      side: execution.side,
+      quantity: normaliseNumeric(execution.quantity),
+      price: normaliseNumeric(execution.price),
+      externalId: execution.externalId,
+    })),
+  ]);
+}
+
 /** "118.20" and "118.2" are the same fill; the fingerprint must not disagree. */
 function normaliseNumeric(text: string): string {
   const value = parseDecimal(text);

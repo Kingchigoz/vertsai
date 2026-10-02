@@ -8,7 +8,9 @@ import ts from "typescript";
 import * as registry from "../lib/trading/import/registry.ts";
 import * as reconstruction from "../lib/trading/import/reconstruct.ts";
 import * as preview from "../lib/trading/import/preview.ts";
-import * as tradeRequest from "../lib/trading/trade-request.ts";
+import * as tradeRequest from "../lib/trading/import/identity.ts";
+import * as csvParser from "../lib/trading/import/csv.ts";
+import * as jobs from "../lib/trading/import/jobs.ts";
 
 /**
  * The import Server Action, run end to end with the real importer inside it.
@@ -33,8 +35,8 @@ const ACCOUNT = {
   currency: "USD",
 };
 
-function harness() {
-  const calls = { reconstruct: 0, commit: 0, knownFingerprints: 0 };
+function harness(resumeSteps: Array<Error | { created: string[]; alreadyPresent: string[]; importId: string }> = []) {
+  const calls = { reconstruct: 0, commit: 0, resume: 0, knownFingerprints: 0 };
 
   const modules: Record<string, unknown> = {
     "node:crypto": crypto,
@@ -58,6 +60,13 @@ function harness() {
         calls.commit += 1;
         return { created: request.trades, alreadyPresent: [], importId: "import-1" };
       },
+      resumeImport: async (uid: string, accountId: string, importId: string) => {
+        assert.equal(uid, "owner"); assert.equal(accountId, ACCOUNT.id); assert.equal(importId, "job-durable");
+        calls.resume += 1;
+        const step = resumeSteps.shift() ?? { created: ["trade-1"], alreadyPresent: [], importId };
+        if (step instanceof Error) throw step;
+        return step;
+      },
     },
     "@/lib/firestore/preferences": {
       getImportTimezone: async () => "America/Edmonton",
@@ -72,7 +81,10 @@ function harness() {
       },
     },
     "@/lib/trading/import/preview": preview,
-    "@/lib/trading/trade-request": tradeRequest,
+    "@/lib/trading/import/identity": tradeRequest,
+    "@/lib/trading/import/csv": csvParser,
+    "@/lib/trading/import/jobs": jobs,
+    "@/lib/firestore/import-jobs": { getImportJob: async () => null },
   };
 
   const exports = {};
@@ -84,6 +96,7 @@ function harness() {
     exports,
     FormData,
     File,
+    TextEncoder,
     console: { error: () => {} },
     require: (name: string) => {
       if (name in modules) return modules[name];
@@ -163,12 +176,91 @@ describe("importing a Trade The Pool export that carries no fees", () => {
     assert.equal(shown.message, null);
     assert.equal(previewing.calls.reconstruct, 1);
     assert.equal(shown.preview?.counts.importable, 1);
-    assert.equal(shown.preview?.parserVersion, 2);
+    assert.equal(shown.preview?.parserVersion, 3);
 
     const committing = harness();
     const done = await committing.actions.importAction(preview.EMPTY_IMPORT_STATE, form("commit", WEB_WITH_FEES));
     assert.equal(done.stage, "done");
     assert.equal(done.created, 1);
     assert.equal(committing.calls.commit, 1);
+  });
+});
+
+describe("financial import boundaries", () => {
+  const bare = WEB_WITH_FEES.replaceAll(" USD", "");
+
+  it("requires currency confirmation for the verified numeric-money variant, including commit", async () => {
+    const h = harness();
+    for (const intent of ["preview", "commit"] as const) {
+      const refused = await h.actions.importAction(preview.EMPTY_IMPORT_STATE, form(intent, bare));
+      assert.match(refused.message!, /Confirm.*USD/);
+      assert.equal(refused.diagnostics?.[0]?.code, "currency-required");
+    }
+    assert.equal(h.calls.commit, 0);
+    const data = form("commit", bare);
+    data.set("confirmedCurrency", "USD");
+    const done = await h.actions.importAction(preview.EMPTY_IMPORT_STATE, data);
+    assert.equal(done.stage, "done");
+    assert.equal(h.calls.commit, 1);
+  });
+
+  it("does not let confirmation override a currency mismatch or account ownership", async () => {
+    const h = harness();
+    const data = form("commit", WEB_WITH_FEES.replaceAll("USD", "EUR"));
+    data.set("confirmedCurrency", "USD");
+    const refused = await h.actions.importAction(preview.EMPTY_IMPORT_STATE, data);
+    assert.match(refused.message!, /not in USD/);
+    assert.equal(refused.diagnostics?.[0]?.code, "currency-mismatch");
+    data.set("accountId", "someone-elses-account");
+    assert.equal((await h.actions.importAction(preview.EMPTY_IMPORT_STATE, data)).stage, "start");
+    assert.equal(h.calls.commit, 0);
+  });
+
+  it("blocks the whole file if even one monetary row is malformed", async () => {
+    const h = harness();
+    const malformed = WEB_WITH_FEES.replace("115.50 USD", "not-money");
+    const refused = await h.actions.importAction(preview.EMPTY_IMPORT_STATE, form("commit", malformed));
+    assert.match(refused.message!, /Net P\/L.*malformed/);
+    assert.equal(refused.diagnostics?.[0]?.code, "malformed-money");
+    assert.equal(h.calls.reconstruct, 0);
+    assert.equal(h.calls.commit, 0);
+  });
+
+  it("retains the field-level reason when every row fails", async () => {
+    const h = harness();
+    const refused = await h.actions.importAction(preview.EMPTY_IMPORT_STATE, form("preview", WEB_WITH_FEES.replaceAll("-5.50 USD", "broken")));
+    assert.match(refused.message!, /2 rows.*Execution fee.*malformed/);
+    assert.equal(refused.diagnostics?.length, 2);
+  });
+});
+
+describe("durable job continuation", () => {
+  const resumeForm = () => {
+    const data = new FormData();
+    data.set("intent", "resume");
+    data.set("accountId", ACCOUNT.id);
+    data.set("jobId", "job-durable");
+    return data;
+  };
+
+  it("resumes a lost-response job without a CSV, reconstruction or another logical commit", async () => {
+    const h = harness([{ created: ["trade-1"], alreadyPresent: ["trade-2"], importId: "job-durable" }]);
+    const done = await h.actions.importAction(preview.EMPTY_IMPORT_STATE, resumeForm());
+    assert.equal(done.stage, "done"); assert.equal(done.importId, "job-durable");
+    assert.equal(done.created, 1); assert.equal(done.skipped, 1);
+    assert.equal(h.calls.resume, 1); assert.equal(h.calls.reconstruct, 0); assert.equal(h.calls.commit, 0);
+  });
+
+  it("continues the same interrupted job until completion without repeating the upload", async () => {
+    const h = harness([
+      new jobs.ImportJobFailure("job-durable", "incomplete-job", "25 of 51 items processed."),
+      { created: [], alreadyPresent: ["trade-1", "trade-2"], importId: "job-durable" },
+    ]);
+    const pending = await h.actions.importAction(preview.EMPTY_IMPORT_STATE, resumeForm());
+    assert.equal(pending.stage, "start"); assert.equal(pending.importId, "job-durable");
+    const done = await h.actions.importAction(pending, resumeForm());
+    assert.equal(done.stage, "done"); assert.equal(done.importId, pending.importId);
+    assert.equal(done.created, 0); assert.equal(done.skipped, 2);
+    assert.equal(h.calls.resume, 2); assert.equal(h.calls.reconstruct, 0); assert.equal(h.calls.commit, 0);
   });
 });

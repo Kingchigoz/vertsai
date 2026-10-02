@@ -47,7 +47,7 @@ export interface SourceExecution {
   externalId: string | null;
   /** The source's own order id. Provenance only — grouping never depends on it. */
   orderId: string | null;
-  /** The source's own realised figure for this event, for comparison. Never adopted. */
+  /** Source-reported realised net; adoption requires complete allocation and bounded reconciliation. */
   reportedPnlMinor: number | null;
   /** A broker account identifier from the file. Advisory; never routes a write. */
   sourceAccountRef: string | null;
@@ -118,6 +118,8 @@ export interface ParseContext {
   timezone: string;
   /** The currency fees and P&L are expressed in — the destination account's. */
   currency: string;
+  /** Explicit user confirmation for amounts whose export omits the currency label. */
+  confirmedCurrency?: string;
 }
 
 /** Something a trader should see but that did not stop the row being read. */
@@ -129,7 +131,10 @@ export interface SourceWarning {
     | "clock-shifted"
     | "clock-ambiguous"
     | "rounded-price"
-    | "foreign-account-ref";
+    | "foreign-account-ref"
+    | "incomplete-report"
+    | "unsupported-allocation"
+    | "currency-confirmed";
   message: string;
   raw?: Record<string, string>;
 }
@@ -139,11 +144,12 @@ export interface SourceRowError {
   line: number;
   field: string;
   message: string;
+  code?: "invalid-row" | "missing-fee" | "malformed-money" | "currency-mismatch";
   raw: Record<string, string>;
 }
 
 export type ParseFailure =
-  | { reason: "unreadable"; message: string }
+  | { reason: "unreadable"; message: string; code?: string }
   | { reason: "no-usable-rows"; errors: SourceRowError[] };
 
 export type ParseResult =

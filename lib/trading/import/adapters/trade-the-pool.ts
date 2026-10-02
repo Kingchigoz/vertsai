@@ -99,6 +99,7 @@ const TTP_DESKTOP_STAMP = /^(\d{4})-(\d{2})-(\d{2}) (\d{1,2}):(\d{2}):(\d{2}) (A
 
 /** "-2.50 USD", "22.50 USD". The currency is stated and has to agree with the account. */
 const TTP_MONEY = /^(-?[\d.,]+)\s*([A-Z]{3})$/;
+const BARE_MONEY = /^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/;
 
 export const tradeThePool: ImportAdapter = {
   provider: "trade-the-pool",
@@ -111,8 +112,10 @@ export const tradeThePool: ImportAdapter = {
    * recorded only on the import record, as provenance — it takes no part in any
    * fingerprint or trade id, so a file imported under 1 is still recognised under 2 and
    * nothing already stored is touched.
+   * 3: explicitly confirmed currency-less money is supported; incomplete reported totals
+   * are withheld. Identities remain independent of parser version.
    */
-  parserVersion: 2,
+  parserVersion: 3,
   market: "stocks",
 
   capabilities: {
@@ -196,8 +199,23 @@ export const tradeThePool: ImportAdapter = {
       };
     }
 
+    // The verified currency-less web export has the same strict header signature.
+    // A destination account is not evidence of the source currency: ask explicitly.
+    const bareAmounts = table.table.rows.some((row) =>
+      ["Execution fee", "Net P/L"].some((field) => BARE_MONEY.test(row.fields[field] ?? "")),
+    );
+    if (bareAmounts && context.confirmedCurrency !== context.currency) {
+      return {
+        ok: false, reason: "unreadable", code: "currency-required",
+        message: `This export has amounts without currency labels. Confirm that they are in ${context.currency}, or select the correct account.`,
+      };
+    }
+
     const executions: SourceExecution[] = [];
-    const warnings: SourceWarning[] = [];
+    const warnings: SourceWarning[] = bareAmounts ? [{
+      line: 0, code: "currency-confirmed",
+      message: `Amounts without currency labels were explicitly confirmed as ${context.currency}.`,
+    }] : [];
     const errors: SourceRowError[] = [];
 
     /* Reverse: the export is newest-first, so this walks it into chronological order. */
@@ -242,6 +260,7 @@ function requireFees(header: readonly string[]): ParseResult | null {
   return {
     ok: false,
     reason: "unreadable",
+    code: "missing-fee",
     message:
       "This Trade The Pool export has no Execution fee column, so it doesn't say what each fill cost. " +
       "Vertsai won't import trades with unknown fees as if they were free. " +
@@ -261,8 +280,8 @@ function readRow(
   context: ParseContext,
   warnings: SourceWarning[],
 ): { execution: SourceExecution } | { error: SourceRowError } {
-  const fail = (field: string, message: string) => ({
-    error: { line: row.line, field, message, raw: row.fields },
+  const fail = (field: string, message: string, code: SourceRowError["code"] = "invalid-row") => ({
+    error: { line: row.line, field, message, code, raw: row.fields },
   });
 
   const stamp = readTtpWallClock(row.fields["Date/Time"] ?? "");
@@ -313,15 +332,21 @@ function readRow(
     return fail("Price", "The price could not be read.");
   }
 
-  const fee = readMoney(row.fields["Execution fee"] ?? "", context.currency);
+  const fee = readMoney(row.fields["Execution fee"] ?? "", context);
   if (fee === "mismatch") {
-    return fail("Execution fee", `That fee is not in ${context.currency}.`);
+    return fail("Execution fee", `That fee is not in ${context.currency}.`, "currency-mismatch");
   }
-  if (fee === null) return fail("Execution fee", "The execution fee could not be read.");
+  if (fee === null) return (row.fields["Execution fee"] ?? "").trim() === ""
+    ? fail("Execution fee", "The execution fee is missing; unknown fees cannot be imported.", "missing-fee")
+    : fail("Execution fee", "The execution fee is malformed.", "malformed-money");
 
-  const reported = readMoney(row.fields["Net P/L"] ?? "", context.currency);
+  const reportedText = row.fields["Net P/L"] ?? "";
+  const reported = readMoney(reportedText, context);
   if (reported === "mismatch") {
-    return fail("Net P/L", `That figure is not in ${context.currency}.`);
+    return fail("Net P/L", `That figure is not in ${context.currency}.`, "currency-mismatch");
+  }
+  if (reported === null && reportedText.trim() !== "") {
+    return fail("Net P/L", "The reported Net P/L is malformed.", "malformed-money");
   }
 
   return {
@@ -345,13 +370,19 @@ function readRow(
 }
 
 /** "-2.50 USD" → minor units, or "mismatch" when it names another currency. */
-function readMoney(text: string, currency: string): number | null | "mismatch" {
+function readMoney(text: string, context: ParseContext): number | null | "mismatch" {
+  const { currency } = context;
   const trimmed = text.trim();
   if (trimmed === "") return null;
 
   const match = TTP_MONEY.exec(trimmed);
-  if (!match) return null;
+  if (!match) {
+    return context.confirmedCurrency === currency && BARE_MONEY.test(trimmed)
+      ? parseAmountToMinor(trimmed.replace(/,/g, ""), currency)
+      : null;
+  }
   if (match[2] !== currency) return "mismatch";
+  if (!BARE_MONEY.test(match[1]!)) return null;
 
   return parseAmountToMinor(match[1]!.replace(/,/g, ""), currency);
 }

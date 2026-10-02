@@ -260,6 +260,65 @@ describe("account-day rebuild publication", () => {
     assert.equal(await h.repository.countAccountTradingDays("owner", "account-1", generation), 2);
   });
 
+  it("rejects stale financial publication after a fee or P&L mutation", async () => {
+    const h = harness({
+      [accountPath]: {
+        tradeMutationToken: "identity-stable",
+        tradeFinancialMutationToken: "financial-before",
+      },
+      [`${tradesPath}/a`]: trade("account-1", "2026-03-10", 100),
+    });
+    h.race(() => {
+      h.store.set(accountPath, {
+        tradeMutationToken: "identity-stable",
+        tradeFinancialMutationToken: "financial-after",
+      });
+      h.store.set(`${tradesPath}/a`, trade("account-1", "2026-03-10", 50));
+    });
+
+    assert.deepEqual(
+      { ...(await h.repository.rebuildAccountDays("owner", "account-1")) },
+      { days: 1, trades: 1 },
+    );
+    const generation = String(h.store.get(accountPath)?.dayRollupGeneration);
+    assert.deepEqual(
+      { ...(await h.repository.getAccountDay("owner", "account-1", generation, "2026-03-10")) },
+      { netPnlMinor: 50, trades: 1 },
+      "the pre-edit total was discarded and the financial source was read again",
+    );
+    assert.equal(h.store.get(accountPath)?.tradeMutationToken, "identity-stable");
+  });
+
+  it("does not restart a financial rebuild for metadata outside its source contract", async () => {
+    const h = harness({
+      [accountPath]: {
+        tradeMutationToken: "identity-stable",
+        tradeFinancialMutationToken: "financial-stable",
+      },
+      [`${tradesPath}/a`]: {
+        ...trade("account-1", "2026-03-10", 100),
+        setup: null,
+      },
+    });
+    h.race(() => {
+      h.store.set(`${tradesPath}/a`, {
+        ...trade("account-1", "2026-03-10", 100),
+        setup: { setupId: "setup-1", revision: 1 },
+      });
+    });
+
+    assert.deepEqual(
+      { ...(await h.repository.rebuildAccountDays("owner", "account-1")) },
+      { days: 1, trades: 1 },
+    );
+    const generation = String(h.store.get(accountPath)?.dayRollupGeneration);
+    assert.deepEqual(
+      { ...(await h.repository.getAccountDay("owner", "account-1", generation, "2026-03-10")) },
+      { netPnlMinor: 100, trades: 1 },
+    );
+    assert.equal(h.store.get(accountPath)?.tradeFinancialMutationToken, "financial-stable");
+  });
+
   it("pages complete history and remains scoped to the owned account", async () => {
     const seed: Record<string, Data> = {
       [accountPath]: {},

@@ -1,150 +1,70 @@
 import "server-only";
-
-import { randomUUID } from "node:crypto";
-
 import { getAdminDb } from "@/lib/firestore/admin";
-import { createTrade, listTrades } from "@/lib/firestore/trades";
-import type { TradeInput } from "@/lib/trading/trades";
-
-/**
- * Import storage: what has already been read, and what each reading did.
- *
- * ─── Duplicate detection, and why it needs no new index ────────────────────────────
- *
- * Every trade Vertsai has ever stored already carries a fingerprint on each of its
- * fills — buildTrade has stamped them since long before this feature, on manual trades
- * as well as imported ones. So the question "have I seen this fill?" is answerable from
- * the record that already exists, and the only problem is reaching the right subset of
- * it without reading a trader's whole history.
- *
- * That subset is a trading-day range, which the existing (accountId, tradingDay) index
- * already serves. The window is padded, because a position opened before the file's
- * first day and closed inside it belongs to a day the file never mentions.
- *
- * The consequence worth stating: this catches a trade the trader typed in by hand and
- * later exported, which a table of previously-imported ids never would.
- */
-const WINDOW_PADDING_DAYS = 7;
+import { jobIdentity, prepareImportJob, resumeImportJob, runImportJob } from "./import-jobs";
+import { readClaimDocuments, readCoverage, resolveClaimOwner } from "./execution-claims";
+import { IMPORT_BUDGET, ImportSafetyError, ImportJobFailure, type ImportWorkItem } from "@/lib/trading/import/jobs";
+import type { SourceEventIdentity } from "@/lib/trading/import/event-identity";
 
 export interface ImportRecord {
-  id: string;
-  accountId: string;
-  provider: string;
-  parserVersion: number;
-  timezone: string;
+  resources?: { bytes: number; records: number; cells: number; maxColumns: number; maxCellChars: number; scannedChars: number };
+  id: string; accountId: string; provider: string; parserVersion: number; timezone: string;
   file: { name: string; bytes: number; sha256: string };
-  startedAt: string;
-  completedAt: string | null;
-  rows: number;
-  fills: number;
-  tradesProposed: number;
-  tradesCreated: number;
-  alreadyImported: number;
-  overlapping: number;
-  excluded: number;
-  refused: number;
+  startedAt: string; completedAt: string | null;
+  rows: number; fills: number; tradesProposed: number; tradesCreated: number;
+  alreadyImported: number; overlapping: number; excluded: number; refused: number;
   warnings: { line: number; code: string; message: string }[];
   rowErrors: { line: number; field: string; message: string; raw: Record<string, string> }[];
 }
-
-function importsCollection(uid: string) {
-  return getAdminDb().collection("users").doc(uid).collection("imports");
-}
-
-/**
- * Every fill fingerprint already recorded in an account, near the days a file covers.
- *
- * Returns fingerprint → the trade holding it, so a preview can name what a duplicate
- * collides with rather than only that it does.
- */
-export async function knownFingerprints(
-  uid: string,
-  accountId: string,
-  fromTradingDay: string,
-  toTradingDay: string,
-): Promise<Map<string, string>> {
-  const trades = await listTrades(uid, {
-    accountId,
-    fromTradingDay: shiftDay(fromTradingDay, -WINDOW_PADDING_DAYS),
-    toTradingDay: shiftDay(toTradingDay, WINDOW_PADDING_DAYS),
-    limit: 200,
-  });
-
+/** Indexed work proportional to the incoming positions, never the account's history. */
+export async function knownFingerprints(uid: string, accountId: string, candidates: readonly { tradeId: string; sourceIdentities: SourceEventIdentity[] }[]): Promise<Map<string, string>> {
+  if (candidates.length > IMPORT_BUDGET.items) throw new ImportSafetyError("resource-limit", "The file exceeds this processing stage's position budget.");
   const known = new Map<string, string>();
-  for (const trade of trades) {
-    for (const execution of trade.executions) {
-      if (execution.fingerprint !== null) known.set(execution.fingerprint, trade.id);
-    }
+  for (const candidate of candidates) {
+    const owner = await getAdminDb().runTransaction(async (tx) => {
+      const coverage = await readCoverage(tx, uid, accountId);
+      const documents = await readClaimDocuments(tx, uid, accountId, coverage, candidate.sourceIdentities);
+      return resolveClaimOwner(documents, candidate.sourceIdentities, candidate.tradeId);
+    });
+    if (owner) known.set(`trade:${candidate.tradeId}`, owner);
   }
   return known;
 }
-
-function shiftDay(day: string, days: number): string {
-  const at = new Date(`${day}T00:00:00Z`);
-  at.setUTCDate(at.getUTCDate() + days);
-  return at.toISOString().slice(0, 10);
-}
-
 export interface CommitPlan {
-  /** One entry per trade the trader confirmed, in the order they will be written. */
-  trades: { input: TradeInput; tradeId: string }[];
+  trades: ImportWorkItem[];
   record: Omit<ImportRecord, "id" | "completedAt" | "tradesCreated">;
 }
-
-export interface CommitOutcome {
-  importId: string;
-  created: string[];
-  /** Ids that already existed, so nothing was written for them. */
-  alreadyPresent: string[];
+export interface CommitOutcome { importId: string; created: string[]; alreadyPresent: string[] }
+async function completedOutcome(uid: string, importId: string): Promise<CommitOutcome> {
+  const items = await getAdminDb().collection("users").doc(uid).collection("imports").doc(importId).collection("items").limit(IMPORT_BUDGET.items).get();
+  return {
+    importId,
+    created: items.docs.filter((d) => d.data().state === "committed").map((d) => d.data().resolvedTradeId as string),
+    alreadyPresent: items.docs.filter((d) => d.data().state === "duplicate").map((d) => d.data().resolvedTradeId as string),
+  };
+}
+export async function commitImport(uid: string, plan: CommitPlan): Promise<CommitOutcome> {
+  // Diagnostics are bounded and stripped of raw trading rows before persistence.
+  const { rowErrors: _rows, warnings, ...metadata } = plan.record;
+  void _rows;
+  const importId = jobIdentity(plan.record.accountId, plan.trades);
+  let job;
+  try {
+    await prepareImportJob(uid, plan.record.accountId, plan.trades, { ...metadata, warnings: warnings.slice(0, 100).map(({ line, code }) => ({ line, code })) });
+    job = await runImportJob(uid, plan.record.accountId, importId);
+  } catch (error) {
+    throw new ImportJobFailure(importId, error instanceof ImportSafetyError ? error.code : "storage-unavailable", error instanceof ImportSafetyError ? error.message : "Import processing was interrupted. Retry this file to resume its durable job.");
+  }
+  if (job.state !== "completed" || job.processed !== job.expected) throw new ImportJobFailure(importId, "incomplete-job", `Import progress: ${job.processed} of ${job.expected} items processed; ${job.committed} trades committed. Resume this durable job to continue; the CSV is not needed again.`);
+  return completedOutcome(uid, importId);
 }
 
-/**
- * Writes the confirmed trades, and the record of having done so.
- *
- * ─── Not atomic, and deliberately idempotent instead ───────────────────────────────
- *
- * One Firestore transaction caps at five hundred writes, and a trade costs a document,
- * its day rollup and an account touch. A hundred-trade import cannot be one commit, so
- * pretending otherwise would mean an import that fails halfway leaves a mess nobody can
- * name.
- *
- * Each trade is instead written under an id derived from its own fills. Re-running a
- * half-finished import writes only what is missing, because everything already written
- * is already at the id this run would use. That is a stronger guarantee than atomicity
- * for this shape of work: an interrupted import is not a corrupted one, it is an
- * unfinished one, and finishing it is just doing it again.
- */
-export async function commitImport(uid: string, plan: CommitPlan): Promise<CommitOutcome> {
-  const importId = randomUUID();
-  const startedAt = new Date().toISOString();
-
-  await importsCollection(uid).doc(importId).set({
-    ...plan.record,
-    startedAt,
-    completedAt: null,
-    tradesCreated: 0,
-  });
-
-  const created: string[] = [];
-  const alreadyPresent: string[] = [];
-
-  for (const { input, tradeId } of plan.trades) {
-    const existing = await getAdminDb()
-      .collection("users").doc(uid).collection("trades").doc(tradeId).get();
-
-    if (existing.exists) {
-      alreadyPresent.push(tradeId);
-      continue;
-    }
-
-    await createTrade(uid, { ...input, importId }, undefined, tradeId);
-    created.push(tradeId);
+export async function resumeImport(uid: string, accountId: string, importId: string): Promise<CommitOutcome> {
+  let job;
+  try {
+    job = await resumeImportJob(uid, accountId, importId);
+  } catch (error) {
+    throw new ImportJobFailure(importId, error instanceof ImportSafetyError ? error.code : "storage-unavailable", error instanceof ImportSafetyError ? error.message : "Import processing was interrupted. Resume the durable job to try again.");
   }
-
-  await importsCollection(uid).doc(importId).set(
-    { completedAt: new Date().toISOString(), tradesCreated: created.length },
-    { merge: true },
-  );
-
-  return { importId, created, alreadyPresent };
+  if (job.state !== "completed" || job.processed !== job.expected) throw new ImportJobFailure(importId, "incomplete-job", `Import progress: ${job.processed} of ${job.expected} items processed; ${job.committed} trades committed. Resume again to continue the same durable job.`);
+  return completedOutcome(uid, importId);
 }

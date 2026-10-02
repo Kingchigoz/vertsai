@@ -260,6 +260,18 @@ async function deleteGeneration(uid: string, accountId: string, generation: stri
   if (pending > 0) await batch.commit();
 }
 
+/**
+ * Financial rebuilds have their own mutation fence. Accounts written before that fence
+ * existed fall back to the older all-Trade token until their next financial mutation;
+ * this makes the rollout fail safe without rewriting historical Account documents.
+ */
+function financialMutationToken(data: FirebaseFirestore.DocumentData): string | null {
+  if (typeof data.tradeFinancialMutationToken === "string") {
+    return data.tradeFinancialMutationToken;
+  }
+  return typeof data.tradeMutationToken === "string" ? data.tradeMutationToken : null;
+}
+
 /** Recompute a complete rollup from source Trades and atomically publish it. */
 export async function rebuildAccountDays(
   uid: string,
@@ -272,10 +284,7 @@ export async function rebuildAccountDays(
     const accountSnapshot = await accountRef.get();
     if (!accountSnapshot.exists) throw new Error("Account not found.");
     const accountData = accountSnapshot.data() ?? {};
-    const sourceToken =
-      typeof accountData.tradeMutationToken === "string"
-        ? accountData.tradeMutationToken
-        : null;
+    const sourceToken = financialMutationToken(accountData);
     const sourceGeneration = generationOf(accountData);
     const generation = `r${randomUUID().replaceAll("-", "")}`;
     const totals = new Map<string, AccountDayTotals>();
@@ -322,14 +331,19 @@ export async function rebuildAccountDays(
         const current = await transaction.get(accountRef);
         if (!current.exists) throw new AccountDayRebuildConflictError("Account was deleted.");
         const data = current.data() ?? {};
-        const currentToken =
-          typeof data.tradeMutationToken === "string" ? data.tradeMutationToken : null;
+        const currentToken = financialMutationToken(data);
         if (currentToken !== sourceToken || generationOf(data) !== sourceGeneration) {
           throw new AccountDayRebuildConflictError(
             "Account Trades changed while their days were being counted.",
           );
         }
-        transaction.update(accountRef, { dayRollupGeneration: generation });
+        transaction.update(accountRef, {
+          dayRollupGeneration: generation,
+          // Graduate legacy Accounts from the shared fallback once a complete source
+          // snapshot has been fenced and published. A later identity-only edit then no
+          // longer causes an unnecessary financial rebuild conflict.
+          tradeFinancialMutationToken: sourceToken ?? randomUUID(),
+        });
       });
       published = true;
 

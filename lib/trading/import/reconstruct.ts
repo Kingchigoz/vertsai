@@ -2,6 +2,8 @@ import { splitExecutionsOnFlip } from "../trade-derivation.ts";
 import { executionFingerprints, type Execution } from "../executions.ts";
 import type { Market } from "../markets.ts";
 import type { SourceCapabilities, SourceExecution } from "./source.ts";
+import { sourceEventIdentities, type SourceEventIdentity } from "./event-identity.ts";
+import { tradeIdForImportedTrade } from "./identity.ts";
 
 /**
  * Normalized fills to the trades they actually were.
@@ -31,6 +33,8 @@ import type { SourceCapabilities, SourceExecution } from "./source.ts";
 
 /** One reconstructed position: the fills that opened and closed it, in order. */
 export interface ReconstructedTrade {
+  tradeId: string;
+  sourceIdentities: SourceEventIdentity[];
   symbol: string;
   executions: Execution[];
   /** The fingerprints of those fills, in the same order. */
@@ -38,12 +42,14 @@ export interface ReconstructedTrade {
   /** Lines in the source file, so a preview can point back at them. */
   lines: number[];
   /**
-   * The source's own realised figure for this trade, net of fees. Null when it gave none.
+   * The source's complete realised figure for this trade, net of fees. Null if incomplete
+   * or if any contributing row cannot be safely allocated.
    *
    * Each source row counts once across the whole file. A row split by a flip is shared
    * between the two trades it touched rather than counted in both — see allocateReported.
    */
   reportedNetPnlMinor: number | null;
+  reportedUnavailable?: "incomplete-report" | "unsupported-allocation";
 }
 
 export type ReconstructionFailure = {
@@ -75,6 +81,8 @@ export function reconstruct(
 ): Reconstruction {
   const trades: ReconstructedTrade[] = [];
   const failures: ReconstructionFailure[] = [];
+  const identities = sourceEventIdentities(executions, market);
+  const occurrences = new Map<string, number>();
 
   for (const [symbol, fills] of groupBySymbol(executions)) {
     /*
@@ -83,6 +91,7 @@ export function reconstruct(
      * to the order the file actually had — which is the only evidence there is.
      */
     const ordered = [...fills].sort((a, b) => a.sequence - b.sequence);
+    const bySequence = new Map(ordered.map((row) => [row.sequence, row]));
     const asExecutions = ordered.map(toExecution);
 
     const split = splitExecutionsOnFlip(asExecutions, market);
@@ -105,9 +114,15 @@ export function reconstruct(
        * same second for their content to match.
        */
       const fingerprints = executionFingerprints(accountId, symbol, group);
-      const lines = group.map((execution) => lineOf(ordered, execution));
+      const baseId = tradeIdForImportedTrade(fingerprints);
+      const occurrence = occurrences.get(baseId) ?? 0;
+      occurrences.set(baseId, occurrence + 1);
+      const sourceRows = group.map((execution) => bySequence.get(execution.sequence)!);
+      const lines = sourceRows.map((row) => row.line);
 
       trades.push({
+        tradeId: tradeIdForImportedTrade(fingerprints, occurrence),
+        sourceIdentities: group.map((e) => identities.get(e.sequence)!),
         symbol,
         executions: group.map((execution, index) => ({
           ...execution,
@@ -116,12 +131,22 @@ export function reconstruct(
         fingerprints,
         lines,
         reportedNetPnlMinor: reported[groupIndex]!,
+        ...(reported[groupIndex] === null && sourceRows.some((row) => row.reportedPnlMinor !== null)
+          ? { reportedUnavailable: sourceRows.some((row) => row.reportedPnlMinor === null)
+              ? "incomplete-report" as const : "unsupported-allocation" as const }
+          : {}),
       });
     }
   }
 
   /* Oldest first, so a preview reads the way a trading day did. */
   trades.sort((a, b) => firstInstant(a) - firstInstant(b));
+  const allocations = new Map<string, string[]>();
+  for (const trade of trades) for (const id of trade.sourceIdentities) {
+    const key = `${id.family}:${id.occurrence}`;
+    allocations.set(key, [...new Set([...(allocations.get(key) ?? []), trade.tradeId])]);
+  }
+  for (const trade of trades) for (const id of trade.sourceIdentities) id.allocationIds = allocations.get(`${id.family}:${id.occurrence}`)!;
   return { trades, failures };
 }
 
@@ -157,10 +182,6 @@ function toExecution(source: SourceExecution): Execution {
  * the sequence of the row it came from, so both halves point back at the same line —
  * which is the truth, and better than inventing a line number for a half.
  */
-function lineOf(source: readonly SourceExecution[], execution: Execution): number {
-  return source.find((row) => row.sequence === execution.sequence)?.line ?? 0;
-}
-
 /**
  * Each trade's share of the source's realised figures.
  *
@@ -199,8 +220,8 @@ function lineOf(source: readonly SourceExecution[], execution: Execution): numbe
  * a disagreement with Vertsai's own arithmetic, or be adopted as a correction.
  *
  * A row with no figure contributes nothing to either piece: a share is never invented
- * from a fee for a row the source said nothing about. A trade is null only when none of
- * its rows reported anything, which is a different thing from zero.
+ * from a fee for a row the source said nothing about. Any missing contribution withholds
+ * the trade's entire reported total, which is a different thing from a known zero.
  *
  * Returned in the same order as `groups`.
  */
@@ -227,7 +248,11 @@ function allocateReported(
 
   for (const [sequence, rowPieces] of pieces) {
     const figure = bySequence.get(sequence)?.reportedPnlMinor ?? null;
-    if (figure === null) continue;
+    if (figure === null) {
+      // A subtotal is not a reported trade result and cannot justify reconciliation.
+      for (const piece of rowPieces) withheld.add(piece.group);
+      continue;
+    }
 
     if (rowPieces.length > 1 && division !== "realised-net-of-row-fee") {
       for (const piece of rowPieces) withheld.add(piece.group);

@@ -32,6 +32,7 @@ import { computeTradingDay, isTradingDay } from "@/lib/trading/trading-day";
 import {
   EMPTY_JOURNAL,
   buildTrade,
+  preserveFinancialBasis,
   describeTradeFailure,
   type Trade,
   type TradeInput,
@@ -40,6 +41,7 @@ import {
   type TradeJournal,
   type TradeSource,
 } from "@/lib/trading/trades";
+import { executionIdentityBasis } from "@/lib/trading/executions";
 import type { CapitalKind } from "@/lib/trading/accounts";
 import { deriveTrade, type Direction, type PnlMethod, type TradeStatus } from "@/lib/trading/trade-derivation";
 import { tradeIdForCreateRequest } from "@/lib/trading/trade-request";
@@ -585,6 +587,14 @@ function commitSetupLink(
   };
 }
 
+/** Internal server-only transaction extension for durable import accounting. */
+export interface ImportWriteHooks {
+  mutationToken: string;
+  prepare(transaction: FirebaseFirestore.Transaction, existing: Trade | null): Promise<{ skip: boolean; commit(): void }>;
+}
+export function decodeTradeForImportIndex(id: string, data: FirebaseFirestore.DocumentData): Trade {
+  return toTrade(id, data);
+}
 export async function createTrade(
   uid: string,
   input: TradeInput,
@@ -599,10 +609,12 @@ export async function createTrade(
    * two ways of deciding it would eventually disagree.
    */
   documentId?: string,
+  importHooks?: ImportWriteHooks,
 ): Promise<string> {
   if (requestId !== undefined && documentId !== undefined) {
     throw new Error("A trade cannot be identified by both a request and an explicit id.");
   }
+  if (importHooks && !documentId) throw new Error("Import accounting requires a deterministic trade identity.");
 
   const ref = requestId !== undefined
     ? tradesCollection(uid).doc(tradeIdForCreateRequest(requestId))
@@ -610,6 +622,7 @@ export async function createTrade(
       ? tradesCollection(uid).doc(documentId)
       : tradesCollection(uid).doc();
   await getAdminDb().runTransaction(async (transaction) => {
+    let importWrite: Awaited<ReturnType<ImportWriteHooks["prepare"]>> | undefined;
     /*
      * A manual save carries the same request id across retries and hard reloads. Read
      * its deterministic document before any other transaction read: if a prior request
@@ -622,6 +635,10 @@ export async function createTrade(
      */
     if (requestId !== undefined || documentId !== undefined) {
       const existing = await transaction.get(ref);
+      if (importHooks) {
+        importWrite = await importHooks.prepare(transaction, existing.exists ? toTrade(existing.id, existing.data() ?? {}) : null);
+        if (importWrite.skip) { importWrite.commit(); return; }
+      }
       if (existing.exists) {
         toTrade(existing.id, existing.data() ?? {});
         return;
@@ -649,7 +666,12 @@ export async function createTrade(
     const setup = commitSetupLink(transaction, uid, resolvedSetup, trade.createdAt);
     transaction.create(ref, { ...trade, setup });
     commitDays(transaction, uid, days, deltas);
-    touchTradeAccount(transaction, uid, input.accountId);
+    touchTradeAccount(transaction, uid, input.accountId, {
+      executionIdentity: true,
+      financialRollup: true,
+      token: importHooks?.mutationToken,
+    });
+    importWrite?.commit();
   });
   return ref.id;
 }
@@ -663,14 +685,35 @@ export async function getTradeForCreateRequest(
 }
 
 /**
- * Shared conflict fence with Account edits/deletion, including transactions whose
- * usage query was empty. It is coordination metadata, not money or an account edit.
- * Every Trade mutation touches each affected Account after all reads are complete.
+ * Two independent Account fences share one write without sharing meaning:
+ *
+ * - tradeMutationToken invalidates execution-claim coverage and coordinates Account
+ *   usage checks. It changes only when the set or canonical identity of executions can
+ *   have changed.
+ * - tradeFinancialMutationToken protects a full account-day rebuild. It changes when a
+ *   Trade's account/day/net contribution can have changed.
+ *
+ * A create/delete belongs to both classes. An edit can belong to either, both or neither.
  */
-function touchTradeAccount(transaction: FirebaseFirestore.Transaction, uid: string, accountId: string): void {
-  transaction.update(getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId), {
-    tradeMutationToken: randomUUID(),
-  });
+function touchTradeAccount(
+  transaction: FirebaseFirestore.Transaction,
+  uid: string,
+  accountId: string,
+  mutation: {
+    executionIdentity: boolean;
+    financialRollup: boolean;
+    token?: string;
+  },
+): void {
+  const token = mutation.token ?? randomUUID();
+  const fields: Record<string, string> = {};
+  if (mutation.executionIdentity) fields.tradeMutationToken = token;
+  if (mutation.financialRollup) fields.tradeFinancialMutationToken = token;
+  if (Object.keys(fields).length === 0) return;
+  transaction.update(
+    getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId),
+    fields,
+  );
 }
 
 export class TradeConflictError extends Error {}
@@ -943,7 +986,15 @@ export async function updateTrade(
     if (!Number.isSafeInteger(existing.revision + 1)) throw new TradeConflictError("Trade revision exhausted.");
     const accounts = new Map<string, ReturnType<typeof getAccount>>();
     await validateAgainstOwnedAccount(uid, existing, accounts, transaction);
-    const rebuilt = await buildOwnedTrade(uid, input, transaction, accounts);
+    const rebuiltInput = await buildOwnedTrade(uid, input, transaction, accounts);
+    // Source provenance is repository-owned after creation. A metadata editor or other
+    // caller cannot accidentally detach a modern import from its durable identity job.
+    const rebuilt = preserveFinancialBasis(existing, {
+      ...rebuiltInput,
+      source: existing.source,
+      importId: existing.importId,
+      grouping: existing.grouping,
+    });
     const resolvedSetup = await readSetupForLink(
       transaction,
       uid,
@@ -973,8 +1024,21 @@ export async function updateTrade(
       revision: existing.revision + 1,
     });
     commitDays(transaction, uid, days, deltas);
-    for (const accountId of new Set([existing.accountId, input.accountId])) {
-      touchTradeAccount(transaction, uid, accountId);
+    /* Claim coverage describes execution identity; the day rebuild describes account,
+     * trading day and net result. Keep their invalidation boundaries independent. */
+    const identityChanged =
+      executionIdentityBasis(existing) !== executionIdentityBasis(rebuilt);
+    const financialAccounts = new Set(deltas.map((delta) => delta.accountId));
+    for (const accountId of new Set([
+      ...(identityChanged ? [existing.accountId, rebuilt.accountId] : []),
+      ...financialAccounts,
+    ])) {
+      touchTradeAccount(transaction, uid, accountId, {
+        executionIdentity:
+          identityChanged &&
+          (accountId === existing.accountId || accountId === rebuilt.accountId),
+        financialRollup: financialAccounts.has(accountId),
+      });
     }
   });
 }
@@ -1006,7 +1070,10 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
      * whose trade is gone is an orphan no screen would ever show again.
      */
     deleteReviewInTransaction(transaction, uid, tradeId);
-    touchTradeAccount(transaction, uid, existing.accountId);
+    touchTradeAccount(transaction, uid, existing.accountId, {
+      executionIdentity: true,
+      financialRollup: true,
+    });
   });
 }
 

@@ -308,7 +308,12 @@ export function PerformanceBySetup({
                * On a very wide panel the name keeps a bounded column and the bar takes the
                * rest, so the bar starts beside its name instead of drifting to the far edge.
                */
-              "grid grid-cols-[minmax(0,1fr)_minmax(0,10.5rem)_5.75rem] items-center gap-x-4 text-small leading-none",
+              /*
+               * The bar gives way first on a narrow row (a phone, a tablet column), so a setup's
+               * name keeps room to be read. From about 377px wide the bar is its full 10.5rem,
+               * which every desktop layout already is.
+               */
+              "grid grid-cols-[minmax(0,1fr)_clamp(3rem,100%_-_13rem,10.5rem)_5.75rem] items-center gap-x-4 text-small leading-none",
               "min-[2200px]:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_6.5rem] min-[2200px]:gap-x-5",
               crowded ? "min-h-0 flex-1" : "h-[1.1875rem] box-content",
               /* A tall wide panel shares its height across the rows, never more than 2.25rem each. */

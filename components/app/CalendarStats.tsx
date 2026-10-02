@@ -310,14 +310,15 @@ function HeadlineCard({
       <p className={cn("mt-3 text-[1.625rem] leading-none font-semibold tracking-[-0.02em] tabular-nums", toneText(valueTone))}>
         {value}
       </p>
-      <p className="text-faint mt-2.5 flex items-center gap-1.5 text-[0.75rem] leading-none tabular-nums">
+      {/* The change and its reference wrap as two whole units on a narrow card, never word by word. */}
+      <p className="text-faint mt-2.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.75rem] leading-none tabular-nums">
         {delta === null ? (
-          <span>— {vs}</span>
+          <span className="whitespace-nowrap">— {vs}</span>
         ) : (
           <>
             <span
               className={cn(
-                "inline-flex items-center gap-0.5 font-medium",
+                "inline-flex items-center gap-0.5 font-medium whitespace-nowrap",
                 !delta.colored || delta.direction === 0 ? "text-muted" : up ? "text-accent" : "text-error",
               )}
             >
@@ -325,7 +326,7 @@ function HeadlineCard({
               {down ? <ArrowDownRight className="size-3" strokeWidth={2.5} aria-hidden="true" /> : null}
               {delta.direction === 0 ? "No change" : delta.text}
             </span>
-            <span>{vs}</span>
+            <span className="whitespace-nowrap">{vs}</span>
           </>
         )}
       </p>

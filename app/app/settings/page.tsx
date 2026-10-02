@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { Bell, Globe2, Moon, SlidersHorizontal, Sun } from "lucide-react";
 
+import { SidebarUser } from "@/components/layout/SidebarUser";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { getThemePreference } from "@/lib/firestore/preferences";
@@ -66,10 +67,30 @@ export default async function SettingsPage() {
           Settings
         </h1>
         <p className="text-muted mt-4 max-w-xl text-small">
-          Preferences only. Your trading accounts live in{" "}
+          Your sign-in and preferences. Your trading accounts live in{" "}
           <span className="text-text">Accounts</span>, in the sidebar.
         </p>
       </header>
+
+      {/*
+       * ─── Account ───────────────────────────────────────────────────────────────────
+       *
+       * Who is signed in and the way out. The rail and the mobile drawer end on Settings,
+       * so this is where they live now, above everything else on the page.
+       */}
+      {user ? (
+        <section className="border-line border-t py-8" aria-labelledby="account">
+          <h2 id="account" className="text-[1.0625rem]">
+            Account
+          </h2>
+          <p className="text-muted mt-1.5 max-w-xl text-small">
+            Signed in on this device. Signing out ends the session here.
+          </p>
+          <div className="mt-5">
+            <SidebarUser name={user.name} email={user.email} />
+          </div>
+        </section>
+      ) : null}
 
       {/*
        * ─── Appearance ────────────────────────────────────────────────────────────────

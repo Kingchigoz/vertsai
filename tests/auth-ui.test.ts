@@ -313,7 +313,7 @@ test("email sign-in still waits for the same session exchange", async () => {
   assert.equal(finished, true);
 });
 
-test("shared desktop/mobile account action keeps DELETE then Firebase sign-out then navigation", async () => {
+test("the Settings account action keeps DELETE then Firebase sign-out then navigation", async () => {
   const h = clientHarness();
   const hook = hooks();
   const { SidebarUser } = load<{ SidebarUser: (props: object) => Element }>("components/layout/SidebarUser.tsx", {
@@ -331,7 +331,26 @@ test("shared desktop/mobile account action keeps DELETE then Firebase sign-out t
   assert.deepEqual(h.events, ["DELETE", "sign-out", "/login", "refresh"]);
 });
 
-test("mobile drawer reuses account footer, scrolls, preserves safe areas and traps enabled controls", () => {
+test("a failed sign-out says so and can be tried again, instead of quietly resetting", async () => {
+  const hook = hooks();
+  const events: string[] = [];
+  const { SidebarUser } = load<{ SidebarUser: (props: object) => Element }>("components/layout/SidebarUser.tsx", {
+    react: hook.react,
+    "next/navigation": { useRouter: () => ({ replace: (path: string) => events.push(path), refresh: () => events.push("refresh") }) },
+    "lucide-react": { LogOut: "LogOut" },
+    "@/lib/auth/client": { signOutEverywhereOnThisDevice: async () => { throw new Error("offline"); } },
+    "@/lib/cn": { cn: (...parts: unknown[]) => parts.filter(Boolean).join(" ") },
+  });
+  const render = () => hook.render(() => SidebarUser({ name: "Trader", email: "test@example.invalid" }));
+  assert.ok(!elements(render()).some((el) => el.props.role === "alert"));
+  await (find(render(), (el) => el.type === "button").props.onClick as () => Promise<void>)();
+  const tree = render();
+  assert.match(String(find(tree, (el) => el.props.role === "alert").props.children), /Could not sign out/);
+  assert.equal(find(tree, (el) => el.type === "button").props.disabled, false);
+  assert.deepEqual(events, [], "never leaves for /login when the session was not ended");
+});
+
+test("mobile drawer ends on its links, scrolls, preserves safe areas and traps enabled controls", () => {
   const hook = hooks();
   const listeners = new Map<string, (event: object) => void>();
   const document = {
@@ -346,11 +365,10 @@ test("mobile drawer reuses account footer, scrolls, preserves safe areas and tra
     "next/navigation": { usePathname: () => "/app" },
     "lucide-react": { Menu: "Menu", X: "X" },
     "@/components/brand/Logo": { Logo: "Logo" },
-    "@/components/layout/SidebarUser": { SidebarUser: "SidebarUser" },
     "@/lib/navigation": { APP_NAV: [{ href: "/app", label: "Overview", icon: "Icon" }], isActiveRoute: () => true },
     "@/lib/cn": { cn: (...parts: unknown[]) => parts.filter(Boolean).join(" ") },
   }, { document });
-  const render = () => hook.render(() => MobileNav({ userName: "Trader", userEmail: "test@example.invalid" }));
+  const render = () => hook.render(() => MobileNav({}));
   const trigger = find(render(), (el) => el.props["aria-label"] === "Open navigation");
   let focused = "";
   (trigger.props.ref as { current: unknown }).current = { focus: () => { focused = "trigger"; } };
@@ -359,9 +377,8 @@ test("mobile drawer reuses account footer, scrolls, preserves safe areas and tra
   const panel = find(tree, (el) => el.props.role === "dialog");
   assert.match(panel.props.className as string, /overflow-y-auto/);
   assert.match(panel.props.className as string, /safe-area-inset-bottom/);
-  const account = find(tree, (el) => el.type === "SidebarUser");
-  assert.equal(account.props.name, "Trader");
-  assert.equal(account.props.email, "test@example.invalid");
+  // Identity and sign-out moved into Settings; the drawer no longer carries them.
+  assert.ok(!elements(tree).some((el) => el.type === "SidebarUser" || el.type === "button" && /sign out/i.test(String(el.props.children))));
   const first = { focus: () => { focused = "first"; } };
   const last = { focus: () => { focused = "last"; } };
   (panel.props.ref as { current: unknown }).current = {

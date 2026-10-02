@@ -5,11 +5,14 @@ import { describe, it } from "node:test";
 import { APP_NAV, navInGroup } from "../lib/navigation.ts";
 
 /*
- * Finance: its place in the rail, its first run and its workspace. The components are .tsx
- * and the suite runs plain TypeScript, so the wiring is read from source; the layout itself
- * was checked in the browser at every width it is asked to fit.
+ * Finance's first run, and the rail and Settings changes that came with it. The components
+ * are .tsx and the suite runs plain TypeScript, so the wiring is read from source; the
+ * layout itself was checked in the browser at every width it is asked to fit.
  */
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const sidebar = read("components/layout/Sidebar.tsx");
+const mobileNav = read("components/layout/MobileNav.tsx");
+const settings = read("app/app/settings/page.tsx");
 const page = read("app/app/finance/(workspace)/page.tsx");
 const hero = read("components/app/FinanceFirstRun.tsx");
 const placeholder = read("app/app/finance/new/page.tsx");
@@ -26,6 +29,21 @@ describe("Finance in the rail", () => {
   it("leaves Settings as the rail's last item, on its own", () => {
     assert.equal(APP_NAV.at(-1)!.label, "Settings");
     assert.deepEqual(navInGroup("account").map((item) => item.label), ["Settings"]);
+  });
+});
+
+describe("who is signed in, and signing out", () => {
+  it("is no longer in the desktop rail or the mobile drawer", () => {
+    for (const source of [sidebar, mobileNav]) {
+      assert.doesNotMatch(source, /SidebarUser|signOut|userEmail/);
+    }
+  });
+
+  it("lives in Settings, through the one existing sign-out", () => {
+    assert.match(settings, /import \{ SidebarUser \} from "@\/components\/layout\/SidebarUser"/);
+    assert.match(settings, /<SidebarUser name=\{user\.name\} email=\{user\.email\} \/>/);
+    assert.ok(settings.indexOf('id="account"') < settings.indexOf('id="appearance"'));
+    assert.match(read("components/layout/SidebarUser.tsx"), /signOutEverywhereOnThisDevice\(\)/);
   });
 });
 

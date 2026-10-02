@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 
 import Image from "next/image";
 import { Logo } from "@/components/brand/Logo";
-import { SidebarUser } from "@/components/layout/SidebarUser";
-import { NAV_GROUPS, navInGroup, isActiveRoute } from "@/lib/navigation";
+import { NAV_GROUPS, navInGroup, isActiveRoute, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
 import mountainDark from "@/public/brand/mountain.png";
@@ -41,12 +40,8 @@ const FIXED_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
  * should be legible at a glance and silent the rest of the time.
  */
 export function Sidebar({
-  userName,
-  userEmail,
   theme,
 }: {
-  userName: string | null;
-  userEmail: string | null;
   /*
    * The one thing this component is told about the theme, and the only thing it could not
    * work out from tokens: which photograph to fetch, and which lockup. Everything else here
@@ -195,50 +190,22 @@ export function Sidebar({
       </div>
 
       <nav aria-label="Sections" className="relative z-10 shrink-0 px-4">
-        {NAV_GROUPS.map((group) => (
+        {/*
+         * The product sections only. Settings is not drawn here: it closes the rail at its
+         * foot (below), and the account's name, email and sign-out live inside Settings.
+         */}
+        {NAV_GROUPS.filter((group) => group.id === "product").map((group) => (
           <div key={group.id} className={cn(group.label && "mt-8")}>
             {group.label ? (
-              <p className="label text-faint px-3 pb-3">{group.label}</p>
+              <p className="label text-[var(--rail-label-ink)] px-3 pb-3">{group.label}</p>
             ) : null}
 
             <ul className="space-y-0.5">
-              {navInGroup(group.id).map((item) => {
-                const active = isActiveRoute(pathname, item.href);
-                const Icon = item.icon;
-
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      className={cn(
-                        "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-small transition-colors duration-150 ease-out-soft",
-                        active
-                          ? "bg-selected text-text"
-                          : "text-muted hover:bg-surface/50 hover:text-text",
-                      )}
-                    >
-                      {/* The marker on the rail's own edge. */}
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "bg-accent absolute top-1/2 -left-4 h-5 w-[3px] -translate-y-1/2 rounded-r-full transition-opacity duration-150",
-                          active ? "opacity-100" : "opacity-0",
-                        )}
-                      />
-                      <Icon
-                        className={cn(
-                          "size-[18px] shrink-0 transition-colors duration-150",
-                          active ? "text-accent" : "text-faint group-hover:text-muted",
-                        )}
-                        strokeWidth={1.5}
-                        aria-hidden="true"
-                      />
-                      {item.label}
-                    </Link>
-                  </li>
-                );
-              })}
+              {navInGroup(group.id).map((item) => (
+                <li key={item.href}>
+                  <RailLink item={item} active={isActiveRoute(pathname, item.href)} />
+                </li>
+              ))}
             </ul>
           </div>
         ))}
@@ -297,10 +264,56 @@ export function Sidebar({
         <BrandStroke />
       </div>
 
-      <div className="relative z-10">
-        <SidebarUser name={userName} email={userEmail} bordered={false} />
-      </div>
+      {/*
+       * ─── Settings, closing the rail ────────────────────────────────────────────────
+       *
+       * The rail ends on one link rather than on an account block. Who is signed in, their
+       * email and signing out are account matters and live inside Settings, so they are
+       * one click away instead of always on screen.
+       */}
+      <nav aria-label="Account" className="relative z-10 shrink-0 px-4 pt-2 pb-5">
+        <ul>
+          {navInGroup("account").map((item) => (
+            <li key={item.href}>
+              <RailLink item={item} active={isActiveRoute(pathname, item.href)} />
+            </li>
+          ))}
+        </ul>
+      </nav>
     </aside>
+  );
+}
+
+/** One section in the rail: its icon, its name, and the marker on the rail's edge when active. */
+function RailLink({ item, active }: { item: NavItem; active: boolean }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-small transition-colors duration-150 ease-out-soft",
+        active ? "bg-selected text-text" : "text-muted hover:bg-surface/50 hover:text-text",
+      )}
+    >
+      {/* The marker on the rail's own edge. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "bg-accent absolute top-1/2 -left-4 h-5 w-[3px] -translate-y-1/2 rounded-r-full transition-opacity duration-150",
+          active ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <Icon
+        className={cn(
+          "size-[18px] shrink-0 transition-colors duration-150",
+          active ? "text-accent" : "text-faint group-hover:text-muted",
+        )}
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
+      {item.label}
+    </Link>
   );
 }
 

@@ -71,9 +71,9 @@ export default async function AppLayout({
       className="bg-bg flex min-h-screen flex-col lg:flex-row"
     >
       <SessionSync />
-      <Sidebar userName={user.name} userEmail={user.email} theme={theme} />
+      <Sidebar theme={theme} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <MobileNav userName={user.name} userEmail={user.email} />
+        <MobileNav />
         <main className="flex-1 px-5 pb-24 sm:px-10">{children}</main>
       </div>
     </div>

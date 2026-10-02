@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
-import { SidebarUser } from "@/components/layout/SidebarUser";
 import { APP_NAV, isActiveRoute } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 
@@ -14,14 +13,11 @@ import { cn } from "@/lib/cn";
  * Below `lg` the rail becomes a drawer. Handles the three things a drawer has to
  * get right: close on Escape, keep focus inside while open, and restore focus to
  * the trigger on close.
+ *
+ * Like the desktop rail, the drawer ends on Settings (the last section in APP_NAV). Who is
+ * signed in, their email and signing out live inside Settings rather than in the menu.
  */
-export function MobileNav({
-  userName,
-  userEmail,
-}: {
-  userName: string | null;
-  userEmail: string | null;
-}) {
+export function MobileNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -157,9 +153,6 @@ export function MobileNav({
                 })}
               </ul>
             </nav>
-            <div className="shrink-0">
-              <SidebarUser name={userName} email={userEmail} />
-            </div>
           </div>
         </div>
       ) : null}

@@ -385,6 +385,9 @@
   --color-rail-ink: #39e6bc;
   --rail-ink-glow: 0 0 20px color-mix(in oklab, var(--color-accent) 40%, transparent);
 
+  /* Unchanged from --color-faint: the group label reads correctly against this rail already. */
+  --rail-label-ink: var(--color-faint);
+
   /*
    * The plate, carried down to the rail's own weight — the curve solved against the approved
    * design. It lives here rather than in the component because it is a property of the
@@ -632,6 +635,16 @@
    */
   --color-rail-ink: #010d26;
   --rail-ink-glow: none;
+
+  /*
+   * A group label reads on this rail at a smaller size and a lighter weight than the
+   * lettering above it, and --color-faint alone — a colour tuned to sit on the depth
+   * environment's usual surfaces — reads soft at that combination against this rail's
+   * own near-white ground. Scoped to the rail's own group label rather than lifting
+   * --color-faint itself, which every icon and hairline elsewhere in this theme still
+   * reads correctly at.
+   */
+  --rail-label-ink: #4d5f7a;
 
   /*
    * The light plate needs no correction. It was made pale, and it carries its own fades in

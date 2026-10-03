@@ -1,4 +1,3 @@
-import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { AllocationView } from "@/components/app/finance/AllocationView";
 import { FinancePanel, PanelEmpty } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
@@ -25,7 +24,8 @@ export default async function AllocationPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const ctx = await resolveFinanceContext(searchParams, "/app/finance/allocation");
-  if (!isFinanceContext(ctx)) return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
+  /* No accounts: the workspace draws the first-run that sends the trader to create one. */
+  if (!isFinanceContext(ctx)) return null;
   requireTab(ctx, "allocation");
 
   const { account, period } = ctx;

@@ -1,20 +1,19 @@
 import Link from "next/link";
-import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, ClipboardCheck, Landmark, Percent, Plus, Receipt, Scale, Target } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, ArrowUpFromLine, ArrowUpRight, ClipboardCheck, Landmark, Percent, Receipt, Scale, Target } from "lucide-react";
 
-import { CalendarAccountSelect } from "@/components/app/CalendarAccountSelect";
-import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
+import { AccountEmpty } from "@/components/app/finance/AccountEmpty";
 import { CashFlowChart, CashFlowLegend, PersonalFlowChart, PersonalFlowLegend } from "@/components/app/finance/FinanceCharts";
 import { FinanceMetric, FinancePanel, PanelEmpty, PanelLink } from "@/components/app/finance/FinanceChrome";
+import { RememberAccountRecords } from "@/components/app/finance/FinanceLoadingShape";
 import { FinanceShellExpected } from "@/components/app/finance/FinanceWorkspace";
 import { ExcludedNotice, LedgerTable } from "@/components/app/finance/FinanceLedger";
 import { Badge, BreakdownRows, Donut, Missing, ShareBar, colourSegments } from "@/components/app/finance/FinanceParts";
 import { money, percent, signedMoney } from "@/components/app/finance/format";
-import { ButtonLink } from "@/components/ui/Button";
 import { getAccount, listAccountsLinkedTo } from "@/lib/firestore/accounts";
-import { hasFinanceRecords, readLinkedSourceEntries } from "@/lib/firestore/finance";
+import { readLinkedSourceEntries } from "@/lib/firestore/finance";
+import { financeStartedElsewhere } from "@/lib/firestore/request-reads";
 import { cn } from "@/lib/cn";
-import { COST_CATEGORIES, FINANCE_CATEGORY_LABELS, categoriesFor, type CostCategory } from "@/lib/trading/finance";
-import type { CapitalKind } from "@/lib/trading/accounts";
+import { COST_CATEGORIES, FINANCE_CATEGORY_LABELS, type CostCategory } from "@/lib/trading/finance";
 import {
   allocationState,
   allocationTotals,
@@ -36,7 +35,7 @@ import {
 import { formatFinanceDate, inPeriod, monthLabel } from "@/lib/trading/finance-period";
 
 import { isFinanceContext, loadFinance, resolveFinanceContext, type FinanceContext } from "../finance-context";
-import { overviewMode } from "../finance-tabs";
+import { firstAction, overviewMode } from "../finance-tabs";
 
 export const metadata = { title: "Finance" };
 
@@ -54,40 +53,43 @@ export default async function FinancePage({
 }) {
   const ctx = await resolveFinanceContext(searchParams, "/app/finance");
 
-  if (!isFinanceContext(ctx)) {
-    return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
-  }
+  /* No accounts: the workspace draws the first-run that sends the trader to create one. */
+  if (!isFinanceContext(ctx)) return null;
 
   const { account, period, today } = ctx;
   const data = await loadFinance(ctx);
   const currency = account.currency;
 
   const accountHasRecords = data.entries.length > 0 || data.evaluations.length > 0 || data.excludedCount > 0;
-  /* Only an account with nothing on it needs to know about the others; a populated one never reads the list. */
-  const others = accountHasRecords ? [] : (await ctx.allAccounts()).filter((a) => a.id !== account.id);
+  /*
+   * Only an account with nothing on it needs to know about the others; a populated one never
+   * asks. When Finance has just been entered, the layout has already answered this in the same
+   * request and the answer is reused (financeStartedElsewhere).
+   */
   const mode = overviewMode({
     accountHasRecords,
-    anyAccountHasRecords: accountHasRecords || (await hasFinanceRecords(ctx.uid, others.map((a) => a.id))),
+    anyAccountHasRecords: accountHasRecords || (await financeStartedElsewhere(ctx.uid, account.id)),
   });
-  const first = firstAction(ctx);
+  /* Lets the next Overview skeleton for this account draw what is really on it (ids and true/false only). */
+  const remember = <RememberAccountRecords accountId={account.id} hasRecords={accountHasRecords} />;
 
-  /* The illustrated first-run only for a trader who has not started Finance on any account. */
-  if (mode === "first-run") {
-    const accountSelect = <CalendarAccountSelect accounts={await ctx.allAccounts()} account={account} href={(next) => ctx.href("overview", { account: next.account })} />;
-    return (
-      <>
-        <FinanceShellExpected shown={false} />
-        <FinanceFirstRun theme={ctx.theme} createHref={first.href} accountSelect={accountSelect} />
-      </>
-    );
-  }
+  /*
+   * The illustrated first-run, for a trader who has not started Finance on any account, is
+   * drawn by the workspace around this page; this only confirms that is what it should be.
+   */
+  if (mode === "first-run") return <FinanceShellExpected shown={false} />;
 
   /* An account with nothing yet stays in the workspace, with its own first action. */
   if (mode === "empty-account") {
     return (
       <>
         <FinanceShellExpected shown />
-        <AccountEmpty ctx={ctx} first={first} />
+        {remember}
+        <AccountEmpty
+          accountName={account.name}
+          kind={account.capitalKind}
+          first={firstAction(account.capitalKind, (tab, extra) => ctx.href(tab, { extra }))}
+        />
       </>
     );
   }
@@ -140,6 +142,7 @@ export default async function FinancePage({
   return (
     <>
       <FinanceShellExpected shown />
+      {remember}
       {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
 
       {/* The figures each kind of account is about; none that would only read "not applicable". */}
@@ -252,78 +255,6 @@ export default async function FinancePage({
 
 /** The cash-flow chart fills the space a tall, wide screen gives it, and is 150px elsewhere. */
 const CHART_HEIGHT = "h-[150px] xl:h-[clamp(150px,calc(100dvh-760px),clamp(300px,calc(100vw-1500px),460px))]";
-
-/** The first thing to record on an account with nothing yet, and a second way in where there is one. */
-function firstAction(ctx: FinanceContext): { label: string; href: string; secondary: { label: string; href: string } | null } {
-  /* from=overview: cancelling the dialog these open comes back here, not to the tab it opened on. */
-  const add = (tab: Parameters<FinanceContext["href"]>[0], what: string) => ctx.href(tab, { extra: { add: what, from: "overview" } });
-  const cost = { label: "Record a cost", href: add("transactions", "transaction") };
-  switch (ctx.account.capitalKind) {
-    case "evaluation":
-      return { label: "Add evaluation", href: add("evaluations", "evaluation"), secondary: cost };
-    case "funded":
-      return { label: "Add payout", href: add("payouts", "payout"), secondary: cost };
-    case "cash":
-      /* A personal account usually starts with the money put into it. */
-      return { label: "Add deposit", href: add("transactions", "deposit"), secondary: { label: "Add withdrawal", href: add("withdrawals", "withdrawal") } };
-  }
-}
-
-const EMPTY_BODY: Record<CapitalKind, string> = {
-  evaluation:
-    "Add the evaluation you bought: its fee, when it started and how it ends. The resets, activation and other costs of this challenge are recorded alongside it.",
-  funded:
-    "Record each payout when the firm pays you, and the activation, reset and tool costs this account carries. Finance then shows what it has really earned you.",
-  cash: "Record the capital you deposit into this account and the money you withdraw from it, then decide where each withdrawal goes. Platform, data and tool expenses are recorded here too.",
-};
-
-/**
- * An account with no Finance records, inside the normal workspace. Not the illustrated
- * first-run: the trader is already using Finance, and this account simply has nothing yet.
- * It says what is recorded here — this kind of account's own categories — and offers the
- * one first action that fits it.
- */
-function AccountEmpty({ ctx, first }: { ctx: FinanceContext; first: ReturnType<typeof firstAction> }) {
-  const tracked = categoriesFor(ctx.account.capitalKind).map((c) => FINANCE_CATEGORY_LABELS[c]);
-  return (
-    <section
-      aria-labelledby="account-empty-title"
-      className="bg-surface border-line grid gap-6 rounded-2xl border px-5 py-6 sm:px-7 sm:py-7 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:gap-10"
-    >
-      <div className="min-w-0">
-        <h2 id="account-empty-title" className="text-text text-[1.25rem] leading-snug font-semibold tracking-[-0.015em] text-balance">
-          Nothing recorded on {ctx.account.name} yet
-        </h2>
-        <p className="text-muted mt-2 max-w-[60ch] text-[0.9375rem] leading-relaxed">{EMPTY_BODY[ctx.account.capitalKind]}</p>
-        <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-          <ButtonLink href={first.href} variant="primary" size="md" className="max-sm:h-11">
-            <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-            {first.label}
-          </ButtonLink>
-          {first.secondary ? (
-            <Link
-              href={first.secondary.href}
-              className="text-muted hover:text-text focus-visible:outline-accent rounded text-small font-medium underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:decoration-current focus-visible:outline-2 max-sm:inline-flex max-sm:min-h-11 max-sm:items-center"
-            >
-              {first.secondary.label}
-            </Link>
-          ) : null}
-        </div>
-      </div>
-      <div className="border-line min-w-0 max-lg:border-t max-lg:pt-5 lg:border-l lg:pl-10">
-        <h3 className="text-text text-small font-medium">Recorded on this account</h3>
-        <ul className="text-muted mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[0.875rem]">
-          {tracked.map((label) => (
-            <li key={label} className="flex min-w-0 items-center gap-2">
-              <span aria-hidden="true" className="bg-line-strong size-1.5 shrink-0 rounded-full" />
-              <span className="truncate" title={label}>{label}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
 
 /* ─────────────────────────────────────────────── personal account ───── */
 

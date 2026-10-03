@@ -8,7 +8,7 @@ import {
   ReceiptText,
 } from "lucide-react";
 
-import { ButtonLink } from "@/components/ui/Button";
+import { ButtonLink, buttonClassName } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
 import financeDesk from "@/public/brand/finance-desk.png";
@@ -28,7 +28,7 @@ const FINANCE_DESK = {
 } as const;
 
 /**
- * The ground the hero stands on, shared with its loading boundary so the two are one colour.
+ * The ground the hero stands on.
  *
  * Night: the product's own ground, which the lamplit plate's wall already matches. Daylight:
  * not the page's near-white but a wall, the same move Insights and Development make. #dce0e4
@@ -36,11 +36,18 @@ const FINANCE_DESK = {
  * warm plaster, which read as a beige cast behind the heading; a step lighter than theirs
  * because this plate's darkest region, its shaded plant, sits behind the type, and this is
  * the level at which --color-muted still clears 4.5:1 there once the veil is counted. It is
- * keyed off the shell's own data-theme, so the loading boundary, which may not read the
- * theme, still stands on the same wall.
+ * keyed off the shell's own data-theme, so it follows the shell wherever the hero is drawn.
  */
 export const FINANCE_GROUND =
   "[--finance-wall:var(--color-bg)] [[data-theme=light]_&]:[--finance-wall:#dce0e4] bg-(--finance-wall)";
+
+const CTA = "mt-9 h-[3.25rem] gap-3 rounded-lg! px-8 text-[1.0625rem] font-bold!";
+const CTA_CONTENT = (
+  <>
+    <Plus className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" />
+    Add your first transaction
+  </>
+);
 
 function deskFor(theme: Theme) {
   const desk = FINANCE_DESK[theme];
@@ -114,7 +121,12 @@ export function FinanceFirstRun({
   accountSelect,
 }: {
   theme: Theme;
-  createHref: string;
+  /**
+   * Where the one action goes. Null while Finance's loading screen stands in for this hero
+   * before the account it belongs to is known: the button is drawn in its place, exactly as
+   * it will be, but goes nowhere until the hero itself arrives.
+   */
+  createHref: string | null;
   /**
    * The account this first run is for. Finance is always one account, so a trader whose
    * selected account has nothing recorded can still switch to one that does.
@@ -191,19 +203,15 @@ export function FinanceFirstRun({
             and what it returns.
           </p>
 
-          <ButtonLink
-            href={createHref}
-            variant="primary"
-            size="lg"
-            className="mt-9 h-[3.25rem] gap-3 rounded-lg! px-8 text-[1.0625rem] font-bold!"
-          >
-            <Plus
-              className="size-4 shrink-0"
-              strokeWidth={3}
-              aria-hidden="true"
-            />
-            Add your first transaction
-          </ButtonLink>
+          {createHref ? (
+            <ButtonLink href={createHref} variant="primary" size="lg" className={CTA}>
+              {CTA_CONTENT}
+            </ButtonLink>
+          ) : (
+            <span aria-hidden="true" className={buttonClassName({ variant: "primary", size: "lg", className: `${CTA} pointer-events-none` })}>
+              {CTA_CONTENT}
+            </span>
+          )}
 
           <p className="text-muted mt-5 flex items-center gap-2 text-small">
             <Lock

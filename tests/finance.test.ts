@@ -72,7 +72,9 @@ describe("Finance's first run", () => {
     assert.match(context, /resolveTheme\(/);
     assert.match(page, /resolveFinanceContext\(searchParams, "\/app\/finance"\)/);
     // The illustrated first-run only for a trader with no Finance record on any account, led by that account's own first action.
-    assert.match(page, /if \(mode === "first-run"\) \{[\s\S]*?<FinanceShellExpected shown=\{false\} \/>\s*<FinanceFirstRun theme=\{ctx\.theme\} createHref=\{first\.href\} accountSelect=\{accountSelect\} \/>/);
+    // The persistent workspace draws it (so moving between accounts never takes it down); the page confirms the composition.
+    assert.match(page, /if \(mode === "first-run"\) return <FinanceShellExpected shown=\{false\} \/>;/);
+    assert.match(read("components/app/finance/FinanceWorkspace.tsx"), /<FinanceFirstRun theme=\{theme\} createHref=\{first\.href\} accountSelect=\{accountSelect\} \/>/);
   });
 
   it("shows the night desk in dark and the daylight desk in light", () => {

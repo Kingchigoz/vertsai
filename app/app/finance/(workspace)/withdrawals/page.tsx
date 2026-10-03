@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { ArrowDownToLine, CalendarCheck, Hourglass, ListChecks } from "lucide-react";
 
-import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { MonthlyBars } from "@/components/app/finance/FinanceCharts";
 import { FinanceMetric, FinancePanel, PanelEmpty } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
@@ -27,7 +26,8 @@ export default async function WithdrawalsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const ctx = await resolveFinanceContext(searchParams, "/app/finance/withdrawals");
-  if (!isFinanceContext(ctx)) return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
+  /* No accounts: the workspace draws the first-run that sends the trader to create one. */
+  if (!isFinanceContext(ctx)) return null;
   requireTab(ctx, "withdrawals");
 
   const { account, period } = ctx;

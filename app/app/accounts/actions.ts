@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { markPresence } from "@/lib/presence-server";
 import {
   AccountHasDescendantsError,
   createAccount,
@@ -169,6 +170,8 @@ export async function createAccountAction(
   if (error) return { errors: { sourceAccountId: error }, message: error };
 
   const accountId = await createAccount(uid, result.draft, source);
+  /* What Finance's loading screen may now assume: this trader has an account (lib/presence). */
+  await markPresence(uid, { accounts: true });
 
   revalidatePath("/app/accounts");
 
@@ -335,6 +338,8 @@ export async function deleteAccountAction(
 
   try {
     await deleteAccount(uid, account.id);
+    /* That may have been the last account: not known until a page reads again (lib/presence). */
+    await markPresence(uid, { accounts: null, finance: null, financeWrite: true });
   } catch (error) {
     if (error instanceof AccountHasDescendantsError) {
       console.error(`[accounts] ${error.message}`);

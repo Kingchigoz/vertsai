@@ -1,4 +1,3 @@
-import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { FinancePanel } from "@/components/app/finance/FinanceChrome";
 import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
 import { BreakdownRows, Donut, colourSegments } from "@/components/app/finance/FinanceParts";
@@ -23,7 +22,8 @@ export default async function TransactionsPage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const ctx = await resolveFinanceContext(searchParams, "/app/finance/transactions");
-  if (!isFinanceContext(ctx)) return <FinanceFirstRun theme={ctx.theme} createHref="/app/accounts/new" />;
+  /* No accounts: the workspace draws the first-run that sends the trader to create one. */
+  if (!isFinanceContext(ctx)) return null;
 
   const { account, period } = ctx;
   const data = await loadFinance(ctx);

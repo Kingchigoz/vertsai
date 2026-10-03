@@ -4,11 +4,12 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { getRequestSessionUser } from "@/lib/auth/session";
-import { getAccount, listAccounts } from "@/lib/firestore/accounts";
+import { getAccount } from "@/lib/firestore/accounts";
 import { readAccountFinance, type AccountFinance } from "@/lib/firestore/finance";
-import { getScopePreference, getThemePreference } from "@/lib/firestore/preferences";
+import { getRequestAccounts, getRequestScopePreference, getRequestThemePreference } from "@/lib/firestore/request-reads";
 import { THEME_COOKIE, readTheme, resolveTheme, type Theme } from "@/lib/theme";
 import type { TradingAccount } from "@/lib/trading/accounts";
+import type { AccountScope } from "@/lib/trading/scope";
 import { isRecordId } from "@/lib/trading/finance";
 import { partitionByCurrency } from "@/lib/trading/finance-metrics";
 import {
@@ -32,12 +33,6 @@ export interface FinanceContext {
   uid: string;
   theme: Theme;
   account: TradingAccount;
-  /**
-   * Every one of the trader's accounts, read once and only when a screen asks: the
-   * illustrated first-run's selector, and telling an empty account from a trader who has
-   * not started Finance. A tab that needs only its own account never pays for the list.
-   */
-  allAccounts: () => Promise<TradingAccount[]>;
   period: FinancePeriod;
   today: string;
   params: Params;
@@ -48,7 +43,7 @@ export interface FinanceContext {
 }
 
 /** The account a Finance screen is about, when there is no account named in the URL. */
-export function defaultAccount(accounts: readonly TradingAccount[], scope: Awaited<ReturnType<typeof getScopePreference>>): TradingAccount | undefined {
+export function defaultAccount(accounts: readonly TradingAccount[], scope: AccountScope): TradingAccount | undefined {
   return (
     (scope.kind === "account" ? accounts.find((candidate) => candidate.id === scope.accountId) : undefined) ??
     accounts.find((candidate) => candidate.status === "active") ??
@@ -90,16 +85,18 @@ export async function resolveFinanceContext(
 
   const [named, storedTheme] = await Promise.all([
     isRecordId(requested) ? getAccount(user.uid, requested) : Promise.resolve(null),
-    readTheme(cookieTheme) ? Promise.resolve(null) : getThemePreference(user.uid),
+    readTheme(cookieTheme) ? Promise.resolve(null) : getRequestThemePreference(user.uid),
   ]);
   const theme = resolveTheme(cookieTheme, storedTheme);
 
-  let list: Promise<TradingAccount[]> | null = null;
-  const allAccounts = () => (list ??= listAccounts(user.uid));
-
+  /*
+   * The whole list only when the URL names no account, because only then is there a choice
+   * to make. Read through the request's own cache: when Finance is entered, its layout has
+   * read the same list and scope in this same render, and this reuses them.
+   */
   let account = named ?? undefined;
   if (!account) {
-    const [accounts, scope] = await Promise.all([allAccounts(), getScopePreference(user.uid)]);
+    const [accounts, scope] = await Promise.all([getRequestAccounts(user.uid), getRequestScopePreference(user.uid)]);
     if (accounts.length === 0) return { uid: user.uid, theme, accounts: [] };
     account = defaultAccount(accounts, scope)!;
   }
@@ -116,7 +113,6 @@ export async function resolveFinanceContext(
     uid: user.uid,
     theme,
     account,
-    allAccounts,
     period,
     today,
     params,

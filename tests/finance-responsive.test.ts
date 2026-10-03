@@ -245,9 +245,11 @@ describe("Finance draws the shared workspace mountain", () => {
     assert.equal(images, 0, "the shell must not draw a second mountain of its own");
   });
 
-  it("draws it with the loading skeleton", () => {
+  it("draws it with the workspace's loading skeleton, and with nothing else", () => {
     const loading = parse(loadingFile, readFileSync(join(ROOT, loadingFile), "utf8")).get("FinanceLoading");
-    assert.equal(loading?.[0]?.tag, "WorkspaceLoadingBackdrop");
+    assert.equal(loading?.[0]?.tag, "FinanceEntryLoading");
+    // The workspace's skeleton is the one frame with the mountain; the first-run frames have none.
+    assert.match(readFileSync(join(ROOT, loadingFile), "utf8"), /shell=\{\s*<WorkspaceLoadingBackdrop>/);
   });
 });
 

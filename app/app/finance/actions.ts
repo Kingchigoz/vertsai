@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { markPresence } from "@/lib/presence-server";
 import { getAccount } from "@/lib/firestore/accounts";
 import {
   FinanceRefusal,
@@ -107,6 +108,8 @@ export async function saveEntryAction(_: FinanceActionState, form: FormData): Pr
     const requestId = field(form, "requestId");
     if (!isRequestId(requestId)) return refused("Reload and try again.");
     await createEntry(scope.uid, scope.account.id, requestId, result.draft);
+    /* Finance is under way, and this account's records have changed (lib/presence). */
+    await markPresence(scope.uid, { finance: true, financeWrite: true });
     if (result.draft.category === "payout" && result.draft.payout?.status === "received") return done("Payout saved. It is ready to allocate.");
     if (result.draft.category === "withdrawal" && result.draft.withdrawal?.status === "completed") return done("Withdrawal saved. It is ready to allocate.");
     return done("Saved.");
@@ -121,6 +124,8 @@ export async function deleteEntryAction(_: FinanceActionState, form: FormData): 
   if (!isRecordId(entryId) || expected === null) return refused("Reload and try again.");
   return guard(async () => {
     const outcome = await deleteEntry(scope.uid, scope.account.id, entryId, expected);
+    /* That may have been the last record anywhere: not known until a page reads again. */
+    await markPresence(scope.uid, { finance: null, financeWrite: true });
     return done(outcome.removedAllocation ? "Deleted, with its allocation." : "Deleted.");
   });
 }
@@ -154,6 +159,7 @@ export async function saveEvaluationAction(_: FinanceActionState, form: FormData
     const requestId = field(form, "requestId");
     if (!isRequestId(requestId)) return refused("Reload and try again.");
     await createEvaluation(scope.uid, scope.account.id, requestId, result.draft);
+    await markPresence(scope.uid, { finance: true, financeWrite: true });
     return done("Evaluation saved.");
   });
 }
@@ -166,6 +172,7 @@ export async function deleteEvaluationAction(_: FinanceActionState, form: FormDa
   if (!isRecordId(evaluationId) || expected === null) return refused("Reload and try again.");
   return guard(async () => {
     await deleteEvaluation(scope.uid, scope.account.id, evaluationId, expected);
+    await markPresence(scope.uid, { finance: null, financeWrite: true });
     return done("Evaluation deleted.");
   });
 }

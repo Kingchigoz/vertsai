@@ -10,6 +10,7 @@ import {
 import { AppHeroField } from "@/components/app/AppHeroField";
 import { ConsistencyFrame } from "@/components/app/ConsistencyFrame";
 import { DashPanel, StatSlot, Unstarted } from "@/components/app/DashPanel";
+import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { RecentTradesTable } from "@/components/app/RecentTradesTable";
 import { StartSteps } from "@/components/app/StartSteps";
 import { ButtonLink } from "@/components/ui/Button";
@@ -17,6 +18,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { listTradePage } from "@/lib/firestore/trades";
+import { presenceTag } from "@/lib/presence-server";
 import {
   SECONDARY_CALL,
   onboardingStage,
@@ -110,6 +112,8 @@ export default async function HomePage() {
 
   return (
     <AppPage className="pb-4">
+      {/* Home is where a session lands, so the first loading screen after it already knows whether there is an account (lib/presence). */}
+      {user ? <PresenceStamp tag={presenceTag(user.uid)} accounts={facts.hasAccounts} /> : null}
       {/* ──────────────────────────────────────────────────────────── the greeting */}
       <header className="bg-hero-ground border-line relative mt-6 overflow-hidden rounded-2xl border">
         <AppHeroField />

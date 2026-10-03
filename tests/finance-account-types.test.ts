@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import ts from "typescript";
 
-import { financeHeading, financeHref, financeShellShown, hasTab, overviewMode, tabAfterSwitch, tabFromPath, tabsFor } from "../app/app/finance/finance-tabs.ts";
+import { financeComposition, financeHeading, financeHref, hasTab, overviewMode, tabAfterSwitch, tabFromPath, tabsFor } from "../app/app/finance/finance-tabs.ts";
 import { categoriesFor } from "../lib/trading/finance.ts";
 
 /*
@@ -163,7 +163,7 @@ describe("recording a deposit", () => {
   });
 
   it("starts a new personal account with a deposit", () => {
-    const first = declaration("app/app/finance/(workspace)/page.tsx", "firstAction");
+    const first = declaration("app/app/finance/finance-tabs.ts", "firstAction");
     assert.match(first, /label: "Add deposit", href: add\("transactions", "deposit"\)/);
   });
 });
@@ -172,9 +172,9 @@ describe("cancelling an Add dialog", () => {
   const view = (name: string) => readFileSync(new URL(`../components/app/finance/${name}.tsx`, import.meta.url), "utf8");
 
   it("marks every Overview first action as launched from the Overview", () => {
-    const first = declaration("app/app/finance/(workspace)/page.tsx", "firstAction");
-    assert.match(first, /extra: \{ add: what, from: "overview" \}/);
-    assert.equal(first.match(/ctx\.href\(/g)?.length, 1, "every add link goes through the one helper");
+    const first = declaration("app/app/finance/finance-tabs.ts", "firstAction");
+    assert.match(first, /href\(tab, \{ add: what, from: "overview" \}\)/);
+    assert.equal(first.match(/\bhref\(/g)?.length, 1, "every add link goes through the one helper");
   });
 
   it("returns to the launching Overview on cancel and stays put on save, in every Add dialog", () => {
@@ -261,20 +261,20 @@ describe("the persistent Finance workspace", () => {
 
   it("keeps the illustrated first-run and the empty account apart", () => {
     // A trader who has never started Finance: Overview is the first-run, with no shell around it.
-    assert.equal(financeShellShown({ hasAccounts: true, started: false, tab: "overview" }), false);
+    assert.equal(financeComposition({ hasAccounts: true, started: false, tab: "overview" }), "hero");
     // The same trader on another tab, and every started trader everywhere, including an empty account: the shell.
-    assert.equal(financeShellShown({ hasAccounts: true, started: false, tab: "transactions" }), true);
-    assert.equal(financeShellShown({ hasAccounts: true, started: true, tab: "overview" }), true);
-    // No accounts: each screen sends the trader to create one, with nothing around it.
-    assert.equal(financeShellShown({ hasAccounts: false, started: true, tab: "overview" }), false);
-    assert.equal(financeShellShown({ hasAccounts: true, started: true, tab: null }), false);
+    assert.equal(financeComposition({ hasAccounts: true, started: false, tab: "transactions" }), "shell");
+    assert.equal(financeComposition({ hasAccounts: true, started: true, tab: "overview" }), "shell");
+    // No accounts: each screen is the first-run that sends the trader to create one, with no shell around it.
+    assert.equal(financeComposition({ hasAccounts: false, started: true, tab: "overview" }), "hero");
+    assert.equal(financeComposition({ hasAccounts: true, started: true, tab: null }), "bare");
   });
 
   it("draws the shell once, in the layout, and never in a page", () => {
     const layout = src("app/app/finance/(workspace)/layout.tsx");
     const workspace = src("components/app/finance/FinanceWorkspace.tsx");
     assert.match(layout, /<FinanceWorkspace\b/);
-    assert.match(layout, /hasFinanceRecords\(user\.uid, accounts\.map\(\(a\) => a\.id\)\)/, "started on any account, read once on entry");
+    assert.match(layout, /getRequestFinanceStarted\(user\.uid\)/, "started on any account, read once on entry");
     assert.match(workspace, /<FinanceShell\b/);
     assert.match(workspace, /usePathname\(\)/);
     assert.match(workspace, /useSearchParams\(\)/);
@@ -286,13 +286,15 @@ describe("the persistent Finance workspace", () => {
 
   it("asks for a fresh layout when the page and the shell disagree about the first-run", () => {
     const overview = pages[0].source;
-    assert.match(overview, /<FinanceShellExpected shown=\{false\} \/>\s*<FinanceFirstRun/);
+    assert.match(overview, /if \(mode === "first-run"\) return <FinanceShellExpected shown=\{false\} \/>;/);
     assert.equal(overview.match(/<FinanceShellExpected shown \/>/g)?.length, 2, "the empty account and the workspace both expect the shell");
     assert.match(src("components/app/finance/FinanceWorkspace.tsx"), /if \(actual === shown \|\| asked\.current\) return;\s*asked\.current = true;\s*router\.refresh\(\);/);
   });
 
   it("shows a content-only skeleton on a tab change, and the whole workspace only on entry", () => {
-    const tab = src("app/app/finance/(workspace)/loading.tsx");
+    assert.match(src("app/app/finance/(workspace)/loading.tsx"), /return <FinanceContentLoading \/>;/);
+    const workspace = src("components/app/finance/FinanceWorkspace.tsx");
+    const tab = workspace.slice(workspace.indexOf("export function FinanceContentLoading"));
     const entry = src("app/app/finance/loading.tsx");
     assert.match(tab, /data-route-loading="Finance content"/);
     assert.doesNotMatch(tab, /WorkspaceLoadingBackdrop|WorkspaceMountain|FinanceLoadingFrame|<h1/, "nothing the shell already shows");
@@ -304,10 +306,10 @@ describe("the persistent Finance workspace", () => {
   it("reads the selected account alone, and the whole list only when a screen needs it", () => {
     const context = src("app/app/finance/finance-context.ts");
     assert.match(context, /isRecordId\(requested\) \? getAccount\(user\.uid, requested\)/);
-    assert.match(context, /const allAccounts = \(\) => \(list \?\?= listAccounts\(user\.uid\)\);/, "read at most once per render");
+    assert.match(context, /getRequestAccounts\(user\.uid\), getRequestScopePreference\(user\.uid\)/, "the list only when the URL names no account, once per request");
     assert.match(context, /isRecordId\(requested\) \? readAccountFinance\(user\.uid, requested\) : null/, "the ledger is read alongside the account");
     const overview = pages[0].source;
-    assert.match(overview, /const others = accountHasRecords \? \[\] : \(await ctx\.allAccounts\(\)\)/);
+    assert.match(overview, /accountHasRecords \|\| \(await financeStartedElsewhere\(ctx\.uid, account\.id\)\)/, "only an empty account asks about the others");
     assert.match(overview, /listAccountsLinkedTo\(ctx\.uid, account\.id\)/);
     assert.match(overview, /getAccount\(ctx\.uid, account\.sourceAccountId\)/);
     const evaluations = pages.find((p) => p.name === "evaluations/page")!.source;

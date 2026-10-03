@@ -30,6 +30,11 @@ const SIZES: Record<Size, string> = {
   lg: "h-12 px-7 text-body",
 };
 
+/** A button's classes, for something that must look exactly like one without being one. */
+export function buttonClassName({ variant = "secondary", size = "md", className }: { variant?: Variant; size?: Size; className?: string }) {
+  return cn(BASE, VARIANTS[variant], SIZES[size], className);
+}
+
 interface StyleProps {
   variant?: Variant;
   size?: Size;
@@ -46,7 +51,7 @@ export function Button({
 }: StyleProps & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button
-      className={cn(BASE, VARIANTS[variant], SIZES[size], className)}
+      className={buttonClassName({ variant, size, className })}
       {...props}
     >
       {children}
@@ -64,7 +69,7 @@ export function ButtonLink({
   return (
     <Link
       href={href}
-      className={cn(BASE, VARIANTS[variant], SIZES[size], className)}
+      className={buttonClassName({ variant, size, className })}
     >
       {children}
     </Link>

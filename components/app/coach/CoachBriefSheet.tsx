@@ -76,7 +76,8 @@ export function CoachBriefSheet({
                 </Link>
               ) : null}
             </div>
-            <p className={cn("mt-2", mode === "compact" ? "text-small leading-relaxed" : "text-[1.0625rem] leading-[1.6] tracking-[-0.005em]")}>
+            {/* The trader's own words: a name or a note may be one unbroken run, which wraps rather than run off a phone. */}
+            <p className={cn("mt-2 break-words", mode === "compact" ? "text-small leading-relaxed" : "text-[1.0625rem] leading-[1.6] tracking-[-0.005em]")}>
               {lines.map((clause, index) =>
                 clause.text === null ? (
                   mode === "live" ? (

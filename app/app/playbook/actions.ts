@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { markPresence } from "@/lib/presence-server";
 import {
   MalformedSetupError,
   SetupConflictError,
@@ -162,6 +163,8 @@ export async function createSetupAction(
   } catch (error) {
     return { errors: {}, message: describeFailure(error) };
   }
+  /* What the Playbook's loading screen may now assume: this trader has a setup (lib/presence). */
+  await markPresence(uid, { setups: true });
 
   revalidatePath("/app/playbook");
   /*
@@ -304,6 +307,8 @@ export async function deleteSetupAction(
 
   try {
     await deleteSetup(uid, setupId);
+    /* That may have been the last setup: not known until the Playbook reads again (lib/presence). */
+    await markPresence(uid, { setups: null });
   } catch (error) {
     if (error instanceof SetupInUseError) {
       return {

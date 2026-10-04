@@ -15,6 +15,7 @@ import {
 import { cn } from "@/lib/cn";
 import { briefSummary, type Coach, type CoachProfile } from "@/lib/coach";
 
+import { CoachBriefLink } from "./CoachBriefEntry";
 import { CoachBriefSheet } from "./CoachBriefSheet";
 import { CoachPortrait } from "./CoachPortrait";
 
@@ -133,9 +134,7 @@ function WorkspaceComposition({ loaded }: { loaded: { coach: Coach; profile: Coa
           </div>
         </div>
         {loaded ? (
-          <Link href="/app/ai-coach/brief" className={BRIEF_BUTTON}>
-            Your brief
-          </Link>
+          <CoachBriefLink className={BRIEF_BUTTON}>Your brief</CoachBriefLink>
         ) : (
           <span className={BRIEF_BUTTON}>Your brief</span>
         )}
@@ -173,9 +172,9 @@ function WorkspaceComposition({ loaded }: { loaded: { coach: Coach; profile: Coa
                 Your brief
               </h2>
               {loaded ? (
-                <Link href="/app/ai-coach/brief" className={EDIT_LINK}>
+                <CoachBriefLink className={EDIT_LINK}>
                   Edit<span className="sr-only"> your brief</span>
-                </Link>
+                </CoachBriefLink>
               ) : (
                 <span className={EDIT_LINK}>Edit</span>
               )}

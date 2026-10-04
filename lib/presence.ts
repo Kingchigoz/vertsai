@@ -14,7 +14,7 @@
  * It is presentation only. Nothing that decides data, ownership or a redirect may read it:
  * the server reads Firestore exactly as before and its answer always replaces this one. A
  * stale value costs one wrong loading frame, never a wrong figure. It holds no ids, names or
- * amounts — three tri-state flags, a counter and a one-way tag of whose browser this is.
+ * amounts — tri-state flags, a counter and a one-way tag of whose browser this is.
  *
  * Unknown is a real answer. A flag nobody has established yet, or one a deletion made
  * uncertain, is null, and a boundary shown null draws a neutral frame rather than a guess.
@@ -35,6 +35,8 @@ export interface Presence {
   accounts: PresenceFlag;
   /** Whether the trader has any Finance record on any account. */
   finance: PresenceFlag;
+  /** Whether the trader has any Playbook setup (the Playbook is the trader's, not an account's). */
+  setups: PresenceFlag;
   /**
    * Bumped by every Finance write that can change whether an account has records, so anything
    * remembered about one account's records before that write is known to be out of date.
@@ -42,7 +44,7 @@ export interface Presence {
   financeWrites: number;
 }
 
-export const UNKNOWN_PRESENCE: Presence = { tag: null, accounts: null, finance: null, financeWrites: 0 };
+export const UNKNOWN_PRESENCE: Presence = { tag: null, accounts: null, finance: null, setups: null, financeWrites: 0 };
 
 const VERSION = "1";
 const TAG = /^[0-9a-f]{8,64}$/;
@@ -50,22 +52,28 @@ const TAG = /^[0-9a-f]{8,64}$/;
 const flagOut = (flag: PresenceFlag) => (flag === null ? "x" : flag ? "1" : "0");
 const flagIn = (value: string | undefined): PresenceFlag => (value === "1" ? true : value === "0" ? false : null);
 
-/** The cookie's value. Always readable back by parsePresence. */
+/**
+ * The cookie's value. Always readable back by parsePresence. The setups flag is a third
+ * character added only once it is known, so a value written before it existed — two flags —
+ * is still read, with setups unknown.
+ */
 export function serializePresence(presence: Presence): string {
   const writes = Number.isSafeInteger(presence.financeWrites) && presence.financeWrites >= 0 ? presence.financeWrites : 0;
-  return [VERSION, presence.tag ?? "", `${flagOut(presence.accounts)}${flagOut(presence.finance)}`, writes.toString(36)].join(".");
+  const flags = `${flagOut(presence.accounts)}${flagOut(presence.finance)}${presence.setups === null ? "" : flagOut(presence.setups)}`;
+  return [VERSION, presence.tag ?? "", flags, writes.toString(36)].join(".");
 }
 
 /** Anything at all in, a Presence out. Malformed, foreign or missing values read as unknown. */
 export function parsePresence(raw: unknown): Presence {
   if (typeof raw !== "string") return UNKNOWN_PRESENCE;
   const [version, tag, flags, writes] = raw.split(".");
-  if (version !== VERSION || !TAG.test(tag ?? "") || !flags || flags.length !== 2) return UNKNOWN_PRESENCE;
+  if (version !== VERSION || !TAG.test(tag ?? "") || !flags || (flags.length !== 2 && flags.length !== 3)) return UNKNOWN_PRESENCE;
   const count = Number.parseInt(writes ?? "", 36);
   return {
     tag: tag!,
     accounts: flagIn(flags[0]),
     finance: flagIn(flags[1]),
+    setups: flagIn(flags[2]),
     financeWrites: Number.isSafeInteger(count) && count >= 0 ? count : 0,
   };
 }
@@ -78,6 +86,7 @@ export function presenceFor(presence: Presence, tag: string | null): Presence {
 export interface PresencePatch {
   accounts?: PresenceFlag;
   finance?: PresenceFlag;
+  setups?: PresenceFlag;
   /** A Finance write that may have changed whether an account has records. */
   financeWrite?: boolean;
 }
@@ -89,6 +98,7 @@ export function applyPresence(current: Presence, tag: string, patch: PresencePat
     tag,
     accounts: patch.accounts === undefined ? base.accounts : patch.accounts,
     finance: patch.finance === undefined ? base.finance : patch.finance,
+    setups: patch.setups === undefined ? base.setups : patch.setups,
     financeWrites: patch.financeWrite ? base.financeWrites + 1 : base.financeWrites,
   };
 }

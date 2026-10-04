@@ -1,14 +1,18 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, LineChart, Plus, Upload, Wallet } from "lucide-react";
+import { ArrowRight, LineChart } from "lucide-react";
 
+import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { TradeFilters } from "@/components/app/TradeFilters";
 import { TradeListSelection } from "@/components/app/TradeListSelection";
 import { deleteTradesAction } from "@/app/app/trades/actions";
+import { newTradeHref } from "@/app/app/trades/trades-loading";
+import { requestedTradesAccount } from "@/lib/trades-account";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import { TRADES_COLUMN, TradesHeader, TradesNoAccount } from "@/components/app/TradesChrome";
 import { getSessionUser } from "@/lib/auth/session";
+import { presenceTag } from "@/lib/presence-server";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { getSetupRevision, listSetups } from "@/lib/firestore/setups";
 import { TRADES_PAGE_SIZE, listTradePage } from "@/lib/firestore/trades";
@@ -83,8 +87,9 @@ export default async function TradesPage({
    * id that is not this trader's own is simply not a filter — the query is rooted at
    * their uid regardless, so this is about honesty on screen, not about access.
    */
-  const accountFilter = accounts.some((account) => account.id === one(params.account))
-    ? one(params.account)
+  const requestedAccount = requestedTradesAccount(params.account);
+  const accountFilter = requestedAccount !== null && accounts.some((account) => account.id === requestedAccount)
+    ? requestedAccount
     : "";
   const capitalFilter = (CAPITAL_KINDS as readonly string[]).includes(one(params.capital))
     ? (one(params.capital) as CapitalKind)
@@ -151,45 +156,10 @@ export default async function TradesPage({
   const scopedAccount = accountFilter ? byId.get(accountFilter) : undefined;
 
   return (
-    <div className="mx-auto w-full max-w-[1200px] pb-4">
-      <header className="pt-12 pb-8 lg:pt-14">
-        <SectionLabel as="p">Trades</SectionLabel>
-
-        <div className="mt-5 flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
-          <div>
-            <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
-              Trades
-            </h1>
-            <p className="text-muted mt-4 max-w-xl text-small">
-              What you actually did, in your own record. Every figure below is derived
-              from the fills you entered and is shown in its own account&apos;s currency —
-              Vertsai never blends money from accounts that hold different kinds of it.
-            </p>
-          </div>
-
-          {accounts.length > 0 ? (
-            <div className="flex shrink-0 flex-wrap items-center gap-3">
-              {/* Quieter than Add trade: importing is the occasional act, typing is the daily one. */}
-              <ButtonLink href="/app/trades/import" variant="secondary" size="md">
-                <Upload className="size-4" strokeWidth={2} aria-hidden="true" />
-                Import trades
-              </ButtonLink>
-              <ButtonLink
-                href={
-                  accountFilter
-                    ? `/app/trades/new?account=${accountFilter}`
-                    : "/app/trades/new"
-                }
-                variant="primary"
-                size="md"
-              >
-                <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-                Add trade
-              </ButtonLink>
-            </div>
-          ) : null}
-        </div>
-      </header>
+    <div className={TRADES_COLUMN}>
+      {/* What the next loading screen may assume (lib/presence): whether there is an account. */}
+      <PresenceStamp tag={presenceTag(user.uid)} accounts={accounts.length > 0} />
+      <TradesHeader addTradeHref={accounts.length === 0 ? null : newTradeHref(accountFilter)} />
 
       {one(params.deleted) === "1" ? (
         <p role="status" className="border-line bg-surface text-muted mb-8 rounded-xl border px-4 py-3 text-small">
@@ -198,28 +168,7 @@ export default async function TradesPage({
       ) : null}
 
       {accounts.length === 0 ? (
-        <div className="border-line rounded-2xl border p-8">
-          {/*
-           * Add Trade is not offered here, because it cannot be completed. The header
-           * button is already conditional on having an account; this states the reason
-           * and sends the trader somewhere that works.
-           *
-           * ?next=trade is an intent, not a destination: the server maps that one
-           * literal onto a route it chooses itself, so nothing here can be pointed at
-           * an address a caller supplies.
-           */}
-          <EmptyState
-            icon={Wallet}
-            label="No accounts yet"
-            title="Create an account to start recording trades."
-            description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate. Make one and you will come straight back here to record your first trade."
-            action={
-              <ButtonLink href="/app/accounts/new?next=trade" variant="primary" size="sm">
-                Create account
-              </ButtonLink>
-            }
-          />
-        </div>
+        <TradesNoAccount />
       ) : (
         <>
           <TradeFilters accounts={accounts} value={filters} />

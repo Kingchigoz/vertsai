@@ -2,11 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { Menu, X } from "lucide-react";
 
 import { Logo } from "@/components/brand/Logo";
-import { APP_NAV, isActiveRoute } from "@/lib/navigation";
+import { APP_NAV, isActiveRoute, navHref } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 
 /**
@@ -19,6 +19,8 @@ import { cn } from "@/lib/cn";
  */
 export function MobileNav() {
   const pathname = usePathname();
+  /* On the Trades list, Trades' own link keeps the account the list is filtered to (lib/navigation navHref). */
+  const accountParams = useSearchParams().getAll("account");
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -130,7 +132,7 @@ export function MobileNav() {
                   return (
                     <li key={item.href}>
                       <Link
-                        href={item.href}
+                        href={navHref(item, pathname, accountParams)}
                         onClick={() => setOpen(false)}
                         aria-current={active ? "page" : undefined}
                         className={cn(

@@ -10,14 +10,7 @@ function source(path: string) {
 
 const boundaries = [
   ["app/app/(home)/loading.tsx", "HomeLoading"],
-  ["app/app/accounts/loading.tsx", "AccountsLoading"],
-  ["app/app/trades/loading.tsx", "TradesLoading"],
-  ["app/app/playbook/loading.tsx", "PlaybookLoading"],
-  ["app/app/insights/loading.tsx", "InsightsLoading"],
-  ["app/app/development/loading.tsx", "DevelopmentLoading"],
   ["app/app/ai-coach/choose/loading.tsx", "CoachLoading"],
-  ["app/app/calendar/loading.tsx", "CalendarLoading"],
-  ["app/app/settings/loading.tsx", "SettingsLoading"],
 ] as const;
 
 test("every primary app destination owns a loading boundary", () => {
@@ -35,6 +28,76 @@ test("every primary app destination owns a loading boundary", () => {
   }
 });
 
+/*
+ * Accounts chooses its frame from the trader's own presentation hint (see
+ * tests/accounts-loading-state.test.ts): the first-run, the workspace's own skeleton, or
+ * nothing. Its account and edit pages keep the original AccountsLoading composition.
+ */
+test("Accounts owns a loading boundary drawn from its own destination", () => {
+  const file = source("app/app/accounts/loading.tsx");
+  assert.match(file, /export default async function Loading\(\)/);
+  assert.match(file, /<AccountsEntryLoading\b/);
+  assert.match(file, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<div className="mx-auto w-full max-w-5xl">\s*<AccountsWorkspaceSkeleton \/>/);
+  assert.match(file, /other=\{\s*<WorkspaceLoadingBackdrop>\s*<AccountsLoading \/>\s*<\/WorkspaceLoadingBackdrop>/);
+  assert.doesNotMatch(file, /prefetch|router\.prefetch/);
+});
+
+/*
+ * Calendar likewise draws its own destination: its "add an account" screen, its own heading,
+ * tabs and grid with placeholders, or nothing (see tests/calendar-loading-state.test.ts).
+ */
+test("Calendar owns a loading boundary drawn from its own destination", () => {
+  const file = source("app/app/calendar/loading.tsx");
+  assert.match(file, /export default async function Loading\(\)/);
+  assert.match(file, /<CalendarEntryLoading\b/);
+  assert.match(file, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<CalendarWorkspaceSkeleton serverToday=\{utcDay\(new Date\(\)\)\} \/>\s*<\/WorkspaceLoadingBackdrop>/);
+  assert.doesNotMatch(file, /prefetch|router\.prefetch/);
+});
+
+/*
+ * Trades draws its own header in every frame, and its "no accounts yet" block when that is
+ * known (see tests/trades-loading-state.test.ts). A trade, its edit form and the importer keep
+ * the original TradesLoading composition.
+ */
+test("Trades owns a loading boundary drawn from its own destination", () => {
+  const file = source("app/app/trades/loading.tsx");
+  assert.match(file, /export default async function Loading\(\)/);
+  assert.match(file, /<TradesEntryLoading\b/);
+  assert.match(file, /other=\{<TradesLoading \/>\}/);
+  assert.doesNotMatch(file, /prefetch|router\.prefetch/);
+});
+
+/*
+ * The Playbook draws its own first-run or header, from whether the trader has any setup
+ * (see tests/playbook-loading-state.test.ts). A setup, a new setup and an edit form keep the
+ * PlaybookLoading composition.
+ */
+test("Playbook owns a loading boundary drawn from its own destination", () => {
+  const file = source("app/app/playbook/loading.tsx");
+  assert.match(file, /export default async function Loading\(\)/);
+  assert.match(file, /<PlaybookEntryLoading\b/);
+  assert.match(file, /other=\{\s*<WorkspaceLoadingBackdrop>\s*<PlaybookLoading \/>\s*<\/WorkspaceLoadingBackdrop>/);
+  assert.doesNotMatch(file, /prefetch|router\.prefetch/);
+});
+
+/*
+ * Insights, Development and Settings draw their own screens while they load (see
+ * tests/screen-loading-state.test.ts): the hand-drawn rooms and rows that stood in for them
+ * are gone.
+ */
+test("Insights, Development and Settings own loading boundaries drawn from their own screens", () => {
+  assert.match(source("app/app/insights/loading.tsx"), /<InsightsEntryLoading\b/);
+  assert.match(source("app/app/development/loading.tsx"), /<DevelopmentEntryLoading\b/);
+  const settings = source("app/app/settings/loading.tsx");
+  assert.match(settings, /<SettingsHeader \/>/);
+  assert.match(settings, /<SettingsAccount>\s*<IdentityPlaceholder \/>\s*<\/SettingsAccount>/);
+  for (const path of ["app/app/insights/loading.tsx", "app/app/development/loading.tsx", "app/app/settings/loading.tsx"]) {
+    assert.doesNotMatch(source(path), /prefetch|router\.prefetch/, path);
+  }
+  const routeLoading = source("components/app/AppRouteLoading.tsx");
+  assert.doesNotMatch(routeLoading, /export function (InsightsLoading|DevelopmentLoading|SettingsLoading)\(/, "no stand-in left to drift");
+});
+
 test("primary loading compositions are static, accessible, and destination-specific", () => {
   const file = source("components/app/AppRouteLoading.tsx");
 
@@ -48,20 +111,13 @@ test("primary loading compositions are static, accessible, and destination-speci
   }
 
   // Route-specific structural anchors: dashboard, table, the Playbook shell while its
-  // design is replaced, the Insights and Development rooms, coach cards, month grid,
-  // and settings rows.
+  // design is replaced, and the coach cards.
   for (const marker of [
     "Discipline today. A better tomorrow.",
     '<PageHeading label="Accounts"',
     '<PageHeading label="Trades"',
     '<LoadingRegion label="Playbook"',
-    "Turn Your",
-    "Data Into",
-    "What are you",
-    "working on?",
     "aspect-[454/525]",
-    "Array.from({ length: 35 }",
-    "Appearance",
   ]) {
     assert.ok(file.includes(marker), `missing destination structure: ${marker}`);
   }

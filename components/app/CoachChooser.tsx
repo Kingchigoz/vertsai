@@ -6,6 +6,8 @@ import Link from "next/link";
 import { ArrowRight, UsersRound } from "lucide-react";
 
 import { chooseCoachAction, type StageFormState } from "@/app/app/ai-coach/actions";
+import { briefEntryClick } from "@/components/app/coach/CoachBriefEntry";
+import type { BriefPresentation } from "@/components/app/coach/brief-entry";
 import { cn } from "@/lib/cn";
 import { COACHES, coachById, type CoachId } from "@/lib/coach";
 import coachNora from "@/public/brand/coach-nora.png";
@@ -57,7 +59,16 @@ const FIXED_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
  * screen while they scroll past, and comes to rest under them. It is on the page's own
  * ground, takes its own space, and covers nothing.
  */
-export function CoachChooser({ initial, mode }: { initial: CoachId | null; mode: "start" | "resume" | "change" }) {
+export function CoachChooser({
+  initial,
+  mode,
+  briefPresentation = null,
+}: {
+  initial: CoachId | null;
+  mode: "start" | "resume" | "change";
+  /** Changing coach: the brief keeping things as they are returns to, as the page read the profile. Presentation only. */
+  briefPresentation?: BriefPresentation | null;
+}) {
   const [chosen, setChosen] = useState<CoachId | null>(initial);
   const [state, formAction, pending] = useActionState<StageFormState, FormData>(chooseCoachAction, { errors: {} });
   const name = coachById(chosen)?.displayName ?? null;
@@ -191,6 +202,7 @@ export function CoachChooser({ initial, mode }: { initial: CoachId | null; mode:
         {mode === "change" ? (
           <Link
             href="/app/ai-coach/brief"
+            onClick={briefPresentation ? briefEntryClick(briefPresentation) : undefined}
             className="text-muted hover:text-text focus-visible:ring-accent/60 inline-flex min-h-11 items-center rounded-md px-2 text-small underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
           >
             Keep things as they are

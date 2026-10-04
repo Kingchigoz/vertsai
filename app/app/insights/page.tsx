@@ -5,6 +5,8 @@ import { listAccounts } from "@/lib/firestore/accounts";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 import { InsightsFirstRun } from "@/components/app/InsightsFirstRun";
+import { PresenceStamp } from "@/components/app/PresenceStamp";
+import { presenceTag } from "@/lib/presence-server";
 
 export const metadata = { title: "Insights" };
 
@@ -64,6 +66,10 @@ export default async function InsightsPage({
     `/app/insights?account=${encodeURIComponent(next.account)}`;
 
   return (
-    <InsightsFirstRun theme={theme} accounts={accounts} account={account} accountHref={href} />
+    <>
+      {/* What the next loading screen may assume (lib/presence): whether there is an account. */}
+      {user ? <PresenceStamp tag={presenceTag(user.uid)} accounts={accounts.length > 0} /> : null}
+      <InsightsFirstRun theme={theme} accounts={accounts} account={account} accountHref={href} />
+    </>
   );
 }

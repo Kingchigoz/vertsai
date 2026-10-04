@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 
 import Image from "next/image";
 import { Logo } from "@/components/brand/Logo";
-import { NAV_GROUPS, navInGroup, isActiveRoute, type NavItem } from "@/lib/navigation";
+import { NAV_GROUPS, navHref, navInGroup, isActiveRoute, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
 import mountainDark from "@/public/brand/mountain.png";
@@ -287,9 +287,11 @@ export function Sidebar({
 /** One section in the rail: its icon, its name, and the marker on the rail's edge when active. */
 function RailLink({ item, active }: { item: NavItem; active: boolean }) {
   const Icon = item.icon;
+  const pathname = usePathname();
+  const accountParams = useSearchParams().getAll("account");
   return (
     <Link
-      href={item.href}
+      href={navHref(item, pathname, accountParams)}
       aria-current={active ? "page" : undefined}
       className={cn(
         "group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-small transition-colors duration-150 ease-out-soft",

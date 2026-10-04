@@ -1,5 +1,4 @@
 import { redirect } from "next/navigation";
-import { CalendarRange } from "lucide-react";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
@@ -22,11 +21,12 @@ import {
 } from "@/lib/trading/calendar";
 import { compareMonths, monthStats } from "@/lib/trading/calendar-stats";
 import { readEquityHistory } from "@/app/app/accounts/[accountId]/equity-history";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { ButtonLink } from "@/components/ui/Button";
 import { CalendarMonthGrid } from "@/components/app/CalendarMonthGrid";
 import { CalendarMonthResult } from "@/components/app/CalendarMonthStats";
-import { CalendarHeader } from "@/components/app/CalendarChrome";
+import { CalendarHeader, CalendarNoAccount } from "@/components/app/CalendarChrome";
+import { PresenceStamp } from "@/components/app/PresenceStamp";
+import { presenceTag } from "@/lib/presence-server";
+import { requestedCalendarAccount } from "@/lib/calendar-account";
 import { CalendarLayout } from "@/components/app/CalendarLayout";
 import { CalendarToolbar } from "@/components/app/CalendarToolbar";
 import { CalendarStats } from "@/components/app/CalendarStats";
@@ -111,24 +111,16 @@ export default async function CalendarPage({
 
   if (accounts.length === 0) {
     return (
-      <div className="mx-auto max-w-2xl py-16">
-        <EmptyState
-          icon={CalendarRange}
-          label="Calendar"
-          title="Add an account to start your calendar"
-          description="The calendar arranges your trades by date and shows what each month came to. It needs an account first, because a trading day — and the currency its results are counted in — is defined by the account it belongs to."
-          action={
-            <ButtonLink href="/app/accounts/new" variant="primary">
-              Add an account
-            </ButtonLink>
-          }
-        />
-      </div>
+      <>
+        {/* What the next loading screen may assume (lib/presence): no account. */}
+        <PresenceStamp tag={presenceTag(user.uid)} accounts={false} />
+        <CalendarNoAccount />
+      </>
     );
   }
 
   /* An account id from the URL is honoured only if this trader actually owns it. */
-  const requested = one(params.account);
+  const requested = requestedCalendarAccount(params.account) ?? "";
   const account = accounts.find((candidate) => candidate.id === requested) ?? accounts[0];
 
   const theme = await workspaceTheme(user.uid);
@@ -210,6 +202,7 @@ export default async function CalendarPage({
 
     return (
       <WorkspaceBackdrop theme={theme}>
+        <PresenceStamp tag={presenceTag(user.uid)} accounts />
         <AppPage className="flex flex-col gap-5 py-6">
           {header}
           <CalendarLayout tabs={tabs} activeTab="stats" toolbar={toolbar} toolbarInline>
@@ -267,6 +260,7 @@ export default async function CalendarPage({
 
   return (
     <WorkspaceBackdrop theme={theme}>
+      <PresenceStamp tag={presenceTag(user.uid)} accounts />
       <AppPage className="flex flex-col gap-5 py-6">
         {header}
 

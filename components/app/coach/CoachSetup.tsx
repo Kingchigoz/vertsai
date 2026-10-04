@@ -26,6 +26,9 @@ import {
   type SetupStage,
 } from "@/lib/coach";
 
+import { briefDestination } from "@/app/app/ai-coach/brief/brief-destination";
+
+import { briefEntryClick } from "./CoachBriefEntry";
 import { CoachBriefSheet } from "./CoachBriefSheet";
 import { CoachPortrait } from "./CoachPortrait";
 
@@ -108,6 +111,9 @@ export function CoachSetup({
   const order = SETUP_STAGES.map((s) => s.id);
   const index = order.indexOf(stage);
   const backHref = editing ? "/app/ai-coach/brief" : index === 0 ? "/app/ai-coach/choose" : `/app/ai-coach/setup?stage=${order[index - 1]}`;
+  /* Which face of the brief Cancel leads to, by the brief's own rule for the profile this screen was drawn with. */
+  const cancelling = editing ? briefDestination(profile) : null;
+  const cancelsTo = cancelling && "presentation" in cancelling ? cancelling.presentation : null;
   const filled = briefClauses(live).filter((clause) => clause.text !== null && clause.key !== "note").length;
 
   const missing =
@@ -431,6 +437,8 @@ export function CoachSetup({
             <div className="flex items-center justify-between gap-4">
               <Link
                 href={backHref}
+                /* Cancelling an edit returns to the brief, which shows what this profile shows: confirmed, or the end of setup. */
+                onClick={cancelsTo ? briefEntryClick(cancelsTo) : undefined}
                 className="text-muted hover:text-text focus-visible:ring-accent/60 -ml-2 inline-flex h-11 items-center gap-2 rounded-full px-2 text-body transition-colors focus-visible:ring-2 focus-visible:outline-none"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />

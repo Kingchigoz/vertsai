@@ -84,9 +84,9 @@ describe("the presence hint", () => {
   const tag = "0123456789abcdef";
 
   it("round-trips, and holds nothing but flags, a counter and a one-way tag", () => {
-    const value = serializePresence({ tag, accounts: true, finance: false, financeWrites: 41 });
+    const value = serializePresence({ tag, accounts: true, finance: false, setups: null, financeWrites: 41 });
     assert.equal(value, "1.0123456789abcdef.10.15");
-    assert.deepEqual(parsePresence(value), { tag, accounts: true, finance: false, financeWrites: 41 });
+    assert.deepEqual(parsePresence(value), { tag, accounts: true, finance: false, setups: null, financeWrites: 41 });
     assert.match(value, /^[0-9a-z.]+$/, "no characters a cookie would need to escape");
   });
 
@@ -94,19 +94,30 @@ describe("the presence hint", () => {
     for (const raw of [undefined, null, "", "garbage", "2.0123456789abcdef.11.0", "1.not-hex.11.0", "1.0123456789abcdef.1.0", 7]) {
       assert.deepEqual(parsePresence(raw), UNKNOWN_PRESENCE, String(raw));
     }
-    assert.deepEqual(parsePresence(`1.${tag}.x1.0`), { tag, accounts: null, finance: true, financeWrites: 0 });
+    assert.deepEqual(parsePresence(`1.${tag}.x1.0`), { tag, accounts: null, finance: true, setups: null, financeWrites: 0 });
   });
 
   it("gives another trader's flags to nobody", () => {
     const theirs = parsePresence(`1.${tag}.11.3`);
     assert.deepEqual(presenceFor(theirs, "fedcba9876543210"), { ...UNKNOWN_PRESENCE, tag: "fedcba9876543210" });
-    assert.deepEqual(applyPresence(theirs, "fedcba9876543210", { accounts: true }), { tag: "fedcba9876543210", accounts: true, finance: null, financeWrites: 0 });
+    assert.deepEqual(applyPresence(theirs, "fedcba9876543210", { accounts: true }), { tag: "fedcba9876543210", accounts: true, finance: null, setups: null, financeWrites: 0 });
   });
 
   it("only a write moves the counter, and a deletion makes a flag unknown rather than false", () => {
     const now = parsePresence(`1.${tag}.11.3`);
     assert.equal(applyPresence(now, tag, { accounts: true, finance: true }).financeWrites, 3);
-    assert.deepEqual(applyPresence(now, tag, { finance: null, financeWrite: true }), { tag, accounts: true, finance: null, financeWrites: 4 });
+    assert.deepEqual(applyPresence(now, tag, { finance: null, financeWrite: true }), { tag, accounts: true, finance: null, setups: null, financeWrites: 4 });
+  });
+
+  it("carries whether the trader has setups as a third flag, and still reads a value written before it", () => {
+    assert.equal(serializePresence({ tag, accounts: true, finance: true, setups: false, financeWrites: 2 }), "1.0123456789abcdef.110.2");
+    assert.deepEqual(parsePresence("1.0123456789abcdef.110.2"), { tag, accounts: true, finance: true, setups: false, financeWrites: 2 });
+    assert.deepEqual(parsePresence("1.0123456789abcdef.11.2"), { tag, accounts: true, finance: true, setups: null, financeWrites: 2 }, "two flags: setups unknown");
+    assert.equal(serializePresence({ tag, accounts: true, finance: true, setups: null, financeWrites: 2 }), "1.0123456789abcdef.11.2", "unknown setups writes the original form");
+    assert.deepEqual(parsePresence("1.0123456789abcdef.1101.2"), UNKNOWN_PRESENCE, "anything longer is not ours");
+    const now = parsePresence("1.0123456789abcdef.11.2");
+    assert.equal(applyPresence(now, tag, { setups: true }).setups, true);
+    assert.equal(applyPresence(now, tag, { setups: true }).financeWrites, 2, "a setup is not a Finance write");
   });
 
   it("is found in a cookie string by name", () => {
@@ -127,17 +138,36 @@ describe("the presence hint", () => {
     assert.deepEqual(readers, [
       "app/app/(home)/page.tsx",
       "app/app/accounts/actions.ts",
+      "app/app/accounts/loading.tsx",
+      "app/app/accounts/page.tsx",
+      "app/app/calendar/loading.tsx",
+      "app/app/calendar/page.tsx",
+      "app/app/development/loading.tsx",
+      "app/app/development/page.tsx",
       "app/app/finance/(workspace)/layout.tsx",
       "app/app/finance/actions.ts",
       "app/app/finance/loading.tsx",
+      "app/app/insights/loading.tsx",
+      "app/app/insights/page.tsx",
+      "app/app/playbook/actions.ts",
+      "app/app/playbook/loading.tsx",
+      "app/app/playbook/page.tsx",
+      "app/app/trades/loading.tsx",
+      "app/app/trades/page.tsx",
+      "components/app/AccountsEntryLoading.tsx",
+      "components/app/CalendarEntryLoading.tsx",
+      "components/app/DevelopmentEntryLoading.tsx",
+      "components/app/InsightsEntryLoading.tsx",
+      "components/app/PlaybookEntryLoading.tsx",
       "components/app/PresenceStamp.tsx",
+      "components/app/TradesEntryLoading.tsx",
       "components/app/finance/FinanceEntryLoading.tsx",
       "components/app/finance/FinanceLoadingShape.tsx",
       "lib/presence-server.ts",
     ]);
     /* The session-cookie tag is server code: no client component may reach it. */
     const identityUsers = [...files("app"), ...files("components"), ...files("lib")].filter((path) => src(path).includes('"@/lib/presence-identity"')).map((path) => relative(ROOT, join(ROOT, path))).sort();
-    assert.deepEqual(identityUsers, ["app/app/finance/loading.tsx", "lib/presence-server.ts"]);
+    assert.deepEqual(identityUsers, ["app/app/accounts/loading.tsx", "app/app/calendar/loading.tsx", "app/app/development/loading.tsx", "app/app/finance/loading.tsx", "app/app/insights/loading.tsx", "app/app/playbook/loading.tsx", "app/app/trades/loading.tsx", "lib/presence-server.ts"]);
     for (const path of identityUsers) assert.doesNotMatch(src(path), /^"use client"/);
     /* The layout only names whose browser it is; it never reads the hint. */
     assert.doesNotMatch(src("app/app/finance/(workspace)/layout.tsx"), /PRESENCE_COOKIE|parsePresence/);
@@ -291,7 +321,7 @@ describe("Finance presentation state belongs to one trader", () => {
   const A = "trader-a-uid";
   const B = "trader-b-uid";
   const jwt = (claims: object) => `e30.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.signature`;
-  const hintOfA = serializePresence({ tag: presenceTag(A), accounts: true, finance: true, financeWrites: 2 });
+  const hintOfA = serializePresence({ tag: presenceTag(A), accounts: true, finance: true, setups: null, financeWrites: 2 });
   const memoryOfA = JSON.stringify(withRecords(JSON.stringify(withKinds(null, presenceTag(A), { acctA: "funded" }, "acctA")), presenceTag(A), "acctA", true, 2));
   const entry = (raw: string, sessionTag: string | null) => {
     const known = presenceFor(parsePresence(raw), sessionTag);
@@ -311,7 +341,7 @@ describe("Finance presentation state belongs to one trader", () => {
 
   it("B — another trader's hint is ignored: neutral", () => {
     assert.equal(entry(hintOfA, presenceTagFromSessionCookie(jwt({ sub: B }))), "neutral");
-    const noAccountsOfA = serializePresence({ tag: presenceTag(A), accounts: false, finance: false, financeWrites: 0 });
+    const noAccountsOfA = serializePresence({ tag: presenceTag(A), accounts: false, finance: false, setups: null, financeWrites: 0 });
     assert.equal(entry(noAccountsOfA, presenceTag(B)), "neutral", "not even A's first-run");
   });
 
@@ -350,7 +380,7 @@ describe("Finance presentation state belongs to one trader", () => {
     assert.match(workspace, /<FinancePresenceTag\.Provider value=\{presenceTag\}>/);
     assert.match(workspace, /<PresenceStamp tag=\{presenceTag\} accounts=\{accounts\.length > 0\} finance=\{accounts\.length > 0 \? started : false\} \/>/);
     assert.match(src("app/app/finance/(workspace)/layout.tsx"), /presenceTag=\{presenceTag\(user\.uid\)\}/, "from the verified session user");
-    assert.deepEqual(applyPresence(parsePresence(hintOfA), presenceTag(B), { accounts: false, finance: false }), { tag: presenceTag(B), accounts: false, finance: false, financeWrites: 0 }, "B's own stamp replaces A's entirely");
+    assert.deepEqual(applyPresence(parsePresence(hintOfA), presenceTag(B), { accounts: false, finance: false }), { tag: presenceTag(B), accounts: false, finance: false, setups: null, financeWrites: 0 }, "B's own stamp replaces A's entirely");
     /* The unverified tag is used by the loading boundary only. */
     const loading = src("app/app/finance/loading.tsx");
     assert.match(loading, /sessionTag=\{presenceTagFromSessionCookie\(store\.get\(SESSION_COOKIE\)\?\.value\)\}/);
@@ -358,8 +388,8 @@ describe("Finance presentation state belongs to one trader", () => {
   });
 
   it("G — carries no financial value, name or identifier beyond a one-way tag", () => {
-    assert.deepEqual(Object.keys(parsePresence(hintOfA)).sort(), ["accounts", "finance", "financeWrites", "tag"]);
-    assert.match(hintOfA, /^1\.[0-9a-f]{16}\.[01x]{2}\.[0-9a-z]+$/);
+    assert.deepEqual(Object.keys(parsePresence(hintOfA)).sort(), ["accounts", "finance", "financeWrites", "setups", "tag"]);
+    assert.match(hintOfA, /^1\.[0-9a-f]{16}\.[01x]{2,3}\.[0-9a-z]+$/);
     const memory = JSON.parse(memoryOfA) as Record<string, unknown>;
     assert.deepEqual(Object.keys(memory).sort(), ["kinds", "last", "records", "tag", "writes"]);
     for (const value of Object.values(memory.records as object)) assert.equal(typeof value, "boolean");

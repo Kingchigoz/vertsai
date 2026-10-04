@@ -25,8 +25,9 @@ import {
   validateStage,
   type CoachProfile,
 } from "../lib/coach.ts";
+import { briefDestination } from "../app/app/ai-coach/brief/brief-destination.ts";
 
-const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const read =(path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const answered: CoachProfile = {
   ...EMPTY_PROFILE,
@@ -226,9 +227,11 @@ describe("Theo and Nora say only what is written for them", () => {
   });
 
   it("promises nothing the product does not do yet", () => {
-    const brief = read("app/app/ai-coach/brief/page.tsx");
+    /* The brief's fixed copy lives in its frame, which the page and its loading screen share. */
+    const brief = read("app/app/ai-coach/brief/page.tsx") + read("components/app/coach/CoachBriefChrome.tsx");
     const setup = read("components/app/coach/CoachSetup.tsx");
-    assert.match(brief, /Coaching sessions open as Vertsai Coach comes online\./);
+    assert.match(read("components/app/coach/CoachBriefChrome.tsx"), /Coaching sessions open as Vertsai Coach comes online\./);
+    assert.match(read("app/app/ai-coach/brief/page.tsx"), /<BriefNote coach=\{coach\.displayName\} \/>/);
     assert.match(setup, /Check-ins begin when coaching sessions open\./);
     for (const source of [brief, setup, read("components/app/coach/CoachWorkspace.tsx")]) {
       assert.doesNotMatch(source, /24\/7|in Settings|Chat now|Ask me anything/i);
@@ -269,7 +272,12 @@ describe("the setup screens", () => {
   it("opens only stages the trader has reached, and only with a coach chosen", () => {
     assert.match(setupPage, /if \(!profile\.coachId\) redirect\("\/app\/ai-coach\/choose"\)/);
     assert.match(setupPage, /reachableStage\(profile, requested\)/);
-    assert.match(briefPage, /if \(next\) redirect\(`\/app\/ai-coach\/setup\?stage=\$\{next\}`\)/);
+    /* The brief decides through brief-destination, from the stored profile: an unanswered stage is where it sends the trader. */
+    assert.match(briefPage, /const destination = briefDestination\(profile\);\s*if \("redirect" in destination\) redirect\(destination\.redirect\);/);
+    const unanswered = { ...answered, goal: null };
+    assert.ok(firstIncompleteStage(unanswered));
+    assert.deepEqual(briefDestination(unanswered), { redirect: `/app/ai-coach/setup?stage=${firstIncompleteStage(unanswered)}` });
+    assert.deepEqual(briefDestination({ ...answered, coachId: null }), { redirect: "/app/ai-coach/choose" });
   });
 
   it("takes the trader from the session in every action, and checks every field", () => {
@@ -407,10 +415,13 @@ it("adds Coach files only under Coach's own paths", () => {
   const root = new URL("..", import.meta.url).pathname;
   const files = walk(join(root, "components/app/coach")).map((path) => path.slice(root.length));
   assert.deepEqual(files.sort(), [
+    "components/app/coach/CoachBriefChrome.tsx",
+    "components/app/coach/CoachBriefEntry.tsx",
     "components/app/coach/CoachBriefSheet.tsx",
     "components/app/coach/CoachChoiceScreen.tsx",
     "components/app/coach/CoachPortrait.tsx",
     "components/app/coach/CoachSetup.tsx",
     "components/app/coach/CoachWorkspace.tsx",
+    "components/app/coach/brief-entry.ts",
   ]);
 });

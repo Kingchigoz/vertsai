@@ -18,7 +18,8 @@ const chooser = read("components/app/CoachChooser.tsx");
 const developmentFirstRun = read("components/app/DevelopmentFirstRun.tsx");
 const playbookFirstRun = read("components/app/PlaybookFirstRun.tsx");
 const coachPage = read("components/app/coach/CoachChoiceScreen.tsx");
-const settings = read("app/app/settings/page.tsx");
+const settings = read("app/app/settings/settings-screen.tsx");
+const settingsPage = read("app/app/settings/page.tsx");
 const action = read("app/app/settings/actions.ts");
 const sessionRoute = read("app/api/auth/session/route.ts");
 const session = read("lib/auth/session.ts");
@@ -254,6 +255,9 @@ describe("choosing a theme", () => {
     assert.match(settings, /name="theme"/);
     assert.match(settings, /aria-pressed/);
     assert.doesNotMatch(settings, /"use client"/);
+    // The page draws that very control, with the theme it resolved.
+    assert.match(settingsPage, /<SettingsAppearance theme=\{theme\} \/>/);
+    assert.doesNotMatch(settingsPage, /"use client"/);
   });
 
   /* Identity comes from the session and never from the form. */
@@ -296,7 +300,7 @@ describe("choosing a theme", () => {
    * helper as every other workspace, only to draw the shared mountain.
    */
   it("reads no theme for the choice, because the artwork does not depend on one", () => {
-    assert.match(coachPage, /<CoachChooser initial=\{chosen\} mode=\{mode\} \/>/);
+    assert.match(coachPage, /<CoachChooser initial=\{chosen\} mode=\{mode\} briefPresentation=\{briefPresentation\} \/>/);
     assert.doesNotMatch(coachPage, /getThemePreference|readTheme|resolveTheme|THEME_COOKIE/);
     assert.match(read("app/app/ai-coach/(workspace)/page.tsx"), /<WorkspaceBackdrop theme=\{await workspaceTheme\(user\.uid\)\}>/);
   });

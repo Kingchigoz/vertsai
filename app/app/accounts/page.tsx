@@ -1,11 +1,13 @@
 import { cookies } from "next/headers";
 
 import { AccountsFirstRun } from "@/components/app/AccountsFirstRun";
+import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { AccountsWorkspace } from "@/components/app/AccountsWorkspace";
 import { getSessionUser } from "@/lib/auth/session";
 import { countAccountTradingDays } from "@/lib/firestore/account-days";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { getThemePreference } from "@/lib/firestore/preferences";
+import { presenceTag } from "@/lib/presence-server";
 import { accountTotalsFor } from "@/lib/firestore/trades";
 import { accountPerformance, type AccountPerformance } from "@/lib/trading/performance";
 import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
@@ -44,7 +46,13 @@ export default async function AccountsPage() {
       readTheme(cookieTheme) ? null : await getThemePreference(user.uid),
     );
 
-    return <AccountsFirstRun theme={theme} createHref="/app/accounts/new" />;
+    return (
+      <>
+        {/* What the next loading screen may assume (lib/presence): no account. */}
+        <PresenceStamp tag={presenceTag(user.uid)} accounts={false} />
+        <AccountsFirstRun theme={theme} createHref="/app/accounts/new" />
+      </>
+    );
   }
 
   /*
@@ -97,6 +105,7 @@ export default async function AccountsPage() {
 
   return (
     <WorkspaceBackdrop theme={mountainTheme}>
+      <PresenceStamp tag={presenceTag(user.uid)} accounts />
       <div className="mx-auto w-full max-w-5xl">
         <AccountsWorkspace
           accounts={accounts}

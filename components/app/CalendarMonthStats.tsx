@@ -72,6 +72,12 @@ export function CalendarMonthResult({
  * the keyboard stops on. A row total that looked pressable and did nothing would be worse
  * than one that plainly does not.
  */
+/** A week's band (a column from xl): shared with the loading skeleton so the two cannot drift. */
+export const WEEK_BAND = cn(
+  "border-line-strong bg-surface-raised/45 col-span-7 flex items-baseline gap-x-3 border-b px-3 py-2",
+  "xl:col-span-1 xl:flex-col xl:items-start xl:gap-1 xl:border-l xl:border-b-line xl:p-2.5",
+);
+
 export function CalendarWeekSummary({
   week,
   currency,
@@ -89,12 +95,7 @@ export function CalendarWeekSummary({
       : `${week.trades} ${week.trades === 1 ? "trade" : "trades"} · ${week.tradedDays} ${week.tradedDays === 1 ? "day" : "days"}`;
 
   return (
-    <div
-      className={cn(
-        "border-line-strong bg-surface-raised/45 col-span-7 flex items-baseline gap-x-3 border-b px-3 py-2",
-        "xl:col-span-1 xl:flex-col xl:items-start xl:gap-1 xl:border-l xl:border-b-line xl:p-2.5",
-      )}
-    >
+    <div className={WEEK_BAND}>
       {/* Read in this order as a band (week, facts, result at the right); the column restacks it as week, result, facts. */}
       <span className="text-muted text-[0.8125rem] leading-none">Week {week.index}</span>
       <span className="text-faint text-[0.75rem] leading-none whitespace-nowrap xl:order-3 xl:text-muted">{facts}</span>

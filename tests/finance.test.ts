@@ -42,7 +42,10 @@ describe("who is signed in, and signing out", () => {
   it("lives in Settings, through the one existing sign-out", () => {
     assert.match(settings, /import \{ SidebarUser \} from "@\/components\/layout\/SidebarUser"/);
     assert.match(settings, /<SidebarUser name=\{user\.name\} email=\{user\.email\} \/>/);
-    assert.ok(settings.indexOf('id="account"') < settings.indexOf('id="appearance"'));
+    // Account above Appearance: in the sections themselves, and in the order the page draws them.
+    const screen = read("app/app/settings/settings-screen.tsx");
+    assert.ok(screen.indexOf('id="account"') < screen.indexOf('id="appearance"'));
+    assert.ok(settings.indexOf("<SettingsAccount>") < settings.indexOf("<SettingsAppearance"));
     assert.match(read("components/layout/SidebarUser.tsx"), /signOutEverywhereOnThisDevice\(\)/);
   });
 });

@@ -362,10 +362,10 @@ test("mobile drawer ends on its links, scrolls, preserves safe areas and traps e
   const { MobileNav } = load<{ MobileNav: (props: object) => Element }>("components/layout/MobileNav.tsx", {
     react: hook.react,
     "next/link": "Link",
-    "next/navigation": { usePathname: () => "/app" },
+    "next/navigation": { usePathname: () => "/app", useSearchParams: () => new URLSearchParams() },
     "lucide-react": { Menu: "Menu", X: "X" },
     "@/components/brand/Logo": { Logo: "Logo" },
-    "@/lib/navigation": { APP_NAV: [{ href: "/app", label: "Overview", icon: "Icon" }], isActiveRoute: () => true },
+    "@/lib/navigation": { APP_NAV: [{ href: "/app", label: "Overview", icon: "Icon" }], isActiveRoute: () => true, navHref: (item: { href: string }) => item.href },
     "@/lib/cn": { cn: (...parts: unknown[]) => parts.filter(Boolean).join(" ") },
   }, { document });
   const render = () => hook.render(() => MobileNav({}));

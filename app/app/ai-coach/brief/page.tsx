@@ -1,19 +1,36 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
+import {
+  ACCENT_TEXT,
+  BRIEF_ASIDE,
+  BRIEF_CARD,
+  BRIEF_GRID,
+  BRIEF_HEADING,
+  BRIEF_PAGE,
+  BriefBackLink,
+  BriefNote,
+  BriefReturnLink,
+  CONFIRMED_BRIEF_HEADING,
+  ConfirmedBriefIntro,
+  SIGNATURE_ROW,
+  SIGNATURE_TEXT,
+  SIGN_OFF,
+  SetupBriefHeading,
+  SetupBriefIntro,
+} from "@/components/app/coach/CoachBriefChrome";
+import { BriefEntrySettled } from "@/components/app/coach/CoachBriefEntry";
 import { CoachBriefSheet } from "@/components/app/coach/CoachBriefSheet";
 import { CoachPortrait } from "@/components/app/coach/CoachPortrait";
 import { getSessionUser } from "@/lib/auth/session";
 import { cn } from "@/lib/cn";
-import { coachById, firstIncompleteStage } from "@/lib/coach";
+import { coachById } from "@/lib/coach";
 import { getCoachProfile } from "@/lib/firestore/coach";
 
 import { confirmBriefAction } from "../actions";
+import { briefDestination } from "./brief-destination";
 
 export const metadata = { title: "Your coaching brief · Vertsai Coach" };
-
-const ACCENT_TEXT = "text-accent in-[[data-environment=depth][data-theme=light]]:text-accent-deep";
 
 /**
  * The coaching brief.
@@ -28,57 +45,37 @@ export default async function CoachBriefPage() {
   if (!user) redirect("/login?next=%2Fapp%2Fai-coach");
 
   const profile = await getCoachProfile(user.uid);
-  const coach = coachById(profile.coachId);
-  if (!coach) redirect("/app/ai-coach/choose");
-  const next = firstIncompleteStage(profile);
-  if (next) redirect(`/app/ai-coach/setup?stage=${next}`);
+  /* The stored profile alone decides; nothing the browser sends takes part (brief-destination). */
+  const destination = briefDestination(profile);
+  if ("redirect" in destination) redirect(destination.redirect);
+  const coach = coachById(profile.coachId)!;
 
-  const confirmed = profile.completedAt !== null;
+  const confirmed = destination.presentation === "completed";
   const name = profile.preferredName ?? "";
 
   return (
-    <div className="mx-auto w-full max-w-[75rem] pt-6 lg:pt-10">
-      {confirmed ? (
-        <Link
-          href="/app/ai-coach"
-          className="text-muted hover:text-text focus-visible:ring-accent/60 -ml-2 inline-flex h-10 items-center gap-2 rounded-full px-2 text-small transition-colors focus-visible:ring-2 focus-visible:outline-none"
-        >
-          <ArrowLeft className="size-4" aria-hidden="true" />
-          Vertsai Coach
-        </Link>
-      ) : null}
+    <div className={BRIEF_PAGE}>
+      <BriefEntrySettled />
+      {confirmed ? <BriefBackLink /> : null}
 
-      <div className="mt-4 grid gap-10 lg:mt-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-16">
+      <div className={BRIEF_GRID}>
         <div className="min-w-0">
-          <h1 className="text-[clamp(2rem,3vw+0.6rem,3.25rem)] leading-[1.05] font-semibold tracking-[-0.035em]">
-            {confirmed ? (
-              "Your coaching brief"
-            ) : (
-              <>
-                <span className={ACCENT_TEXT}>{coach.displayName}</span> is ready.
-              </>
-            )}
+          <h1 className={BRIEF_HEADING}>
+            {confirmed ? CONFIRMED_BRIEF_HEADING : <SetupBriefHeading coach={coach.displayName} />}
           </h1>
-          <p className="text-muted mt-3 max-w-[34rem] text-body">
-            {confirmed
-              ? `What you've told ${coach.displayName}. Change any part of it whenever you like.`
-              : "Here is your coaching brief. Read it through, and change anything that isn't quite right."}
-          </p>
+          {confirmed ? <ConfirmedBriefIntro coach={coach.displayName} /> : <SetupBriefIntro />}
 
-          <article
-            aria-label="Your coaching brief"
-            className="border-line-strong bg-surface mt-8 max-w-[44rem] rounded-3xl border p-6 shadow-[0_28px_70px_-40px_rgba(7,29,39,0.28)] sm:p-9"
-          >
+          <article aria-label="Your coaching brief" className={BRIEF_CARD}>
             <CoachBriefSheet profile={profile} mode="final" />
           </article>
         </div>
 
         {/* ── the coach's signature, and the way in ────────────────────────────── */}
-        <aside className="lg:sticky lg:top-10 lg:pt-24">
-          <div className="flex items-center gap-4 lg:block">
+        <aside className={BRIEF_ASIDE}>
+          <div className={SIGNATURE_ROW}>
             <CoachPortrait coach={coach} size={88} />
-            <div className="lg:mt-5">
-              <p className="font-hand text-text text-[1.875rem] leading-[1.15]">{coach.lines.signOff(name)}</p>
+            <div className={SIGNATURE_TEXT}>
+              <p className={SIGN_OFF}>{coach.lines.signOff(name)}</p>
               <svg viewBox="0 0 120 18" className={cn("mt-1.5 h-4 w-[7rem]", ACCENT_TEXT)} aria-hidden="true" fill="none">
                 <path
                   d="M2 11C26 4 74 2 114 5"
@@ -104,18 +101,10 @@ export default async function CoachBriefPage() {
             </div>
           </div>
 
-          <p className="text-muted mt-8 text-small leading-relaxed">
-            Coaching sessions open as Vertsai Coach comes online. {coach.displayName} will work from your trades,
-            Playbook and Development, and you can change this brief anytime.
-          </p>
+          <BriefNote coach={coach.displayName} />
 
           {confirmed ? (
-            <Link
-              href="/app/ai-coach"
-              className="border-line-strong hover:bg-surface-raised focus-visible:ring-accent/60 mt-6 inline-flex h-12 items-center justify-center gap-2 rounded-full border px-6 text-body font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
-            >
-              Back to Vertsai Coach
-            </Link>
+            <BriefReturnLink />
           ) : (
             <form
               action={confirmBriefAction}

@@ -138,7 +138,7 @@ describe("choosing a coach", () => {
   /* The stored coach wins; an incoming link is read through the validator, never trusted. */
   it("reads the coach back from the trader's preference first", () => {
     assert.match(route, /const chosen = profile\.coachId \?\? readCoachId\(query\.coach\);/);
-    assert.match(page, /<CoachChooser initial=\{chosen\} mode=\{mode\} \/>/);
+    assert.match(page, /<CoachChooser initial=\{chosen\} mode=\{mode\} briefPresentation=\{briefPresentation\} \/>/);
   });
 
   /*

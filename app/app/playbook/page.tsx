@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { ArrowUpDown, BookOpen, LayoutGrid, List, Plus, SearchX } from "lucide-react";
+import { ArrowUpDown, BookOpen, LayoutGrid, List, SearchX } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { SectionLabel } from "@/components/ui/SectionLabel";
 import { AppPage } from "@/components/layout/AppPage";
 import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
 import { workspaceTheme } from "@/components/app/workspace-theme";
 import { Ring, Sparkline } from "@/components/app/AccountMicroCharts";
+import { PlaybookHeader } from "@/components/app/PlaybookChrome";
 import { PlaybookFirstRun } from "@/components/app/PlaybookFirstRun";
+import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { FilterMenu, SetupActionsMenu } from "@/components/app/PlaybookMenu";
 import {
   Chip,
@@ -27,6 +28,7 @@ import {
 } from "@/components/app/PlaybookParts";
 import { setSetupFavoriteAction, setSetupStatusAction } from "@/app/app/playbook/actions";
 import { getSessionUser } from "@/lib/auth/session";
+import { presenceTag } from "@/lib/presence-server";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 import { listSetups } from "@/lib/firestore/setups";
@@ -76,7 +78,15 @@ export default async function PlaybookPage({
 
   const params = await searchParams;
   const setups = await listSetups(user.uid);
-  if (setups.length === 0) return <PlaybookFirstRunScreen uid={user.uid} />;
+  if (setups.length === 0) {
+    return (
+      <>
+        {/* What the next loading screen may assume (lib/presence): no setups yet. */}
+        <PresenceStamp tag={presenceTag(user.uid)} setups={false} />
+        <PlaybookFirstRunScreen uid={user.uid} />
+      </>
+    );
+  }
   const theme = await workspaceTheme(user.uid);
 
   /* ── what the trader asked to see ── */
@@ -147,24 +157,12 @@ export default async function PlaybookPage({
 
   return (
     <WorkspaceBackdrop theme={theme}>
+      {/* What the next loading screen may assume (lib/presence): this trader has setups. */}
+      <PresenceStamp tag={presenceTag(user.uid)} setups />
       <AppPage className="pb-8">
         <div className={SECTION_WIDTH}>
         {/* ─────────────────────────────────────────────────────────────── heading ── */}
-        <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-10 pb-7 lg:pt-12">
-          <div className="min-w-0">
-            <SectionLabel as="p">Playbook</SectionLabel>
-            <h1 className="mt-4 text-[clamp(2rem,3.4vw,2.75rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
-              Your <span className="text-accent in-[[data-environment=depth][data-theme=light]]:text-accent-deep">playbook</span>
-            </h1>
-            <p className="text-muted mt-3 text-body">
-              Your trading setups, rules and notes — all in one place.
-            </p>
-          </div>
-          <ButtonLink href="/app/playbook/new" variant="primary" size="md" className="max-sm:h-11">
-            <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-            Create setup
-          </ButtonLink>
-        </header>
+        <PlaybookHeader />
 
         {params.deleted === "1" ? (
           <p role="status" className="border-line bg-surface text-muted mb-6 rounded-xl border px-4 py-3 text-small">

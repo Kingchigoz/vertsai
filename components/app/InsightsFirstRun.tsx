@@ -70,6 +70,7 @@ export function InsightsFirstRun({
   accounts,
   account,
   accountHref,
+  chooser,
 }: {
   /*
    * The one thing this component is told about the theme, and the only thing it could
@@ -82,6 +83,11 @@ export function InsightsFirstRun({
   /** Absent only for a trader with no accounts at all, who gets no chooser. */
   account: TradingAccount | undefined;
   accountHref: (next: { account: string }) => string;
+  /**
+   * Stands in the chooser's place while Insights loads, before the accounts are read: the
+   * chooser's own box with nothing in it. The page never passes it.
+   */
+  chooser?: React.ReactNode;
 }) {
   const light = theme === "light";
 
@@ -240,9 +246,9 @@ export function InsightsFirstRun({
          * A trader with no accounts gets no chooser, because there is nothing to choose
          * between and an empty control is furniture.
          */}
-        {account ? (
+        {chooser ?? (account ? (
           <CalendarAccountSelect accounts={accounts} account={account} href={accountHref} />
-        ) : null}
+        ) : null)}
       </header>
 
       {/*

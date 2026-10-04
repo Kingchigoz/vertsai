@@ -85,6 +85,27 @@ export function CalendarAccountSelect({
   );
 }
 
+/**
+ * This control's own box — its border, padding and two lines of type — with nothing in it, for
+ * a loading screen that cannot yet know which account it will name.
+ */
+export function AccountSelectPlaceholder() {
+  return (
+    <div aria-hidden="true" className="border-line bg-surface w-full rounded-xl border px-3.5 py-2 sm:w-60">
+      <span className="relative block text-[0.875rem] leading-tight">
+        {/* In flow, so a header that sizes the chooser to its name sizes this to a typical one. */}
+        <span className="inline-block w-28" />
+        &nbsp;
+        <span className="bg-surface-raised absolute inset-y-0.5 left-0 w-28 rounded-md" />
+      </span>
+      <span className="relative block text-[0.75rem] leading-tight">
+        &nbsp;
+        <span className="bg-surface-raised absolute inset-y-0.5 left-0 w-20 rounded-md" />
+      </span>
+    </div>
+  );
+}
+
 function Identity({ account }: { account: TradingAccount }) {
   return (
     <span className="min-w-0 flex-1">

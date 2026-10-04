@@ -12,6 +12,9 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import { calendarHref, requestedCalendarAccount } from "./calendar-account.ts";
+import { requestedTradesAccount, tradesListHref } from "./trades-account.ts";
+
 export interface NavItem {
   label: string;
   href: string;
@@ -136,6 +139,32 @@ export function navInGroup(group: NavItem["group"]) {
 /** Look up a section by its route, for page titles and empty states. */
 export function findNavItem(href: string) {
   return APP_NAV.find((item) => item.href === href);
+}
+
+/**
+ * Where a section's link in the navigation goes, from where the trader is now.
+ *
+ * Always the section's own address, with two exceptions, both for the section you are already
+ * in, so that choosing it does not silently change the account you are looking at:
+ *
+ * - On the Trades list filtered to an account, Trades' own link keeps that account. Only there:
+ *   the list is the one place an account in the address is the list's filter. From a trade, New
+ *   Trade (whose account is only the form's starting choice), the importer or any other section,
+ *   Trades is the list of all accounts, as it always was. Read by the list's own rule
+ *   (lib/trades-account).
+ * - On Calendar for an account, Calendar's own link keeps that account, and only the account:
+ *   the month, tab and picker start afresh, as entering Calendar always has. Read by Calendar's
+ *   own rule (lib/calendar-account). From any other section, Calendar opens on the trader's
+ *   first account, as it always did.
+ *
+ * Either way the page checks the account itself, and shows its own default for one that is not
+ * the trader's: the link carries the request, never the decision.
+ */
+export function navHref(item: NavItem, pathname: string, accountParams: readonly string[]): string {
+  if (pathname.replace(/\/+$/u, "") !== item.href) return item.href;
+  if (item.href === "/app/trades") return tradesListHref(requestedTradesAccount(accountParams));
+  if (item.href === "/app/calendar") return calendarHref(requestedCalendarAccount(accountParams));
+  return item.href;
 }
 
 /**

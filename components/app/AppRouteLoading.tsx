@@ -184,16 +184,12 @@ export function TradesLoading() {
 }
 
 /**
- * Playbook, while it is being read.
+ * A setup, a new setup or a setup's edit form, while it is being read.
  *
- * The library of setup rows this used to stand in for is no longer what the route
- * renders, and a fallback that draws four cards before a page with none in it is not a
- * loading state — it is a flicker of a screen that never arrives. So it is now the shape
- * the route actually has: the heading, the line under it, and the account chooser beside
- * it. Nothing below, because there is nothing below.
- *
- * It will want rebuilding alongside the design that replaces the page. Until then this at
- * least does not promise something the next frame takes away.
+ * The Playbook list itself draws its own header or first-run while it loads
+ * (PlaybookEntryLoading); these three keep this quieter frame: a heading and the line under
+ * it, nothing more. No account chooser — the Playbook is the trader's own, never an
+ * account's — and nothing below, because what is below depends on the setup.
  */
 export function PlaybookLoading() {
   return (
@@ -205,100 +201,7 @@ export function PlaybookLoading() {
           </h1>
           <SkeletonLine className="mt-3 h-3 w-64 max-w-full" />
         </div>
-
-        <SkeletonLine className="h-14 w-60 max-w-full rounded-xl" />
       </header>
-    </LoadingRegion>
-  );
-}
-
-export function InsightsLoading() {
-  return (
-    <LoadingRegion
-      label="Insights"
-      className="relative isolate -mr-5 -mb-24 flex min-h-[max(32rem,calc(100dvh-7rem))] flex-col overflow-hidden sm:-mr-10"
-    >
-      {/* Static wall-shaped structure; no account or preference data enters the fallback. */}
-      <div className="bg-surface-raised/50 absolute inset-0 -z-20" />
-      <div className="border-line bg-surface/60 absolute top-[16%] right-[13%] h-[27%] w-[16%] border" />
-      <div className="bg-surface absolute right-[26%] bottom-[16%] h-[7%] w-[10%] rounded-full" />
-      <div className="bg-surface-raised absolute right-[6%] bottom-[10%] h-[16%] w-[16%]" />
-      <div className="from-bg/95 via-bg/70 absolute inset-0 -z-10 bg-linear-to-r to-transparent to-52%" />
-
-      <header className="relative flex items-start justify-end px-5 pt-6 sm:px-10">
-        <SkeletonLine className="h-14 w-60 rounded-xl" />
-      </header>
-
-      <div className="relative flex flex-1 items-center px-5 sm:px-10">
-        <div className="max-w-[26rem] py-10">
-          <SkeletonLine className="mb-5 h-px w-10" />
-          <p className="label text-accent">Insights</p>
-          <h1 className="text-text mt-4 text-[clamp(1.875rem,3.6vw,2.75rem)] leading-[1.12] font-bold tracking-[-0.03em]">
-            Turn Your
-            <br />
-            Data Into
-            <br />
-            <span className="text-accent">Insights</span>
-          </h1>
-          <SkeletonLine className="mt-6 h-4 w-full max-w-[24rem]" />
-          <SkeletonLine className="mt-3 h-4 w-4/5 max-w-[20rem]" />
-          <SkeletonLine className="mt-8 h-[3.875rem] w-72 rounded-2xl" />
-          <SkeletonLine className="mt-8 h-px w-10" />
-          <SkeletonLine className="mt-6 h-3 w-32" />
-        </div>
-      </div>
-    </LoadingRegion>
-  );
-}
-
-export function DevelopmentLoading() {
-  return (
-    <LoadingRegion label="Development" className="-mb-24 flex flex-col gap-6 pt-6">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="text-text text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
-            Development
-          </h1>
-          <SkeletonLine className="mt-3 h-3 w-72 max-w-full" />
-        </div>
-
-        <div className="flex items-start gap-8">
-          <SkeletonLine className="h-14 w-60 rounded-xl" />
-          <div className="hidden space-y-2 pt-1 lg:block">
-            <SkeletonLine className="ml-auto h-3 w-24" />
-            <SkeletonLine className="ml-auto h-3 w-28" />
-            <SkeletonLine className="ml-auto h-px w-10" />
-          </div>
-        </div>
-      </header>
-
-      <section className="bg-surface/40 relative isolate -mr-5 -mb-24 flex min-h-[max(26rem,calc(100dvh-7rem))] items-center overflow-hidden sm:-mr-10">
-        {/* Static room-shaped structure; no account or preference data enters the fallback. */}
-        <div className="bg-surface-raised/50 absolute inset-0 -z-20" />
-        <div className="border-line bg-surface/60 absolute top-[9%] right-[10%] h-[37%] w-[23%] border" />
-        <div className="bg-surface absolute right-[7%] bottom-[8%] h-[28%] w-[50%] rounded-t-[2.5rem]" />
-        <div className="bg-surface-raised absolute right-[31%] bottom-[29%] h-[31%] w-[15%] rounded-t-xl" />
-        <div className="from-bg/95 via-bg/70 absolute inset-0 -z-10 bg-linear-to-r to-transparent to-75%" />
-
-        <div className="relative max-w-[34rem] px-1 pt-8 pb-24 sm:pl-2 md:max-w-[54%] xl:max-w-[34rem]">
-          <SkeletonLine className="mb-5 h-px w-10" />
-          <p className="label text-muted leading-[1.9] tracking-[0.18em]">
-            A better trader
-            <br />
-            builds daily
-          </p>
-          <h2 className="text-text mt-5 text-[clamp(2.125rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.03em]">
-            What are you
-            <br />
-            <span className="text-accent">working on?</span>
-          </h2>
-          <SkeletonLine className="mt-7 h-4 w-full max-w-[30rem]" />
-          <SkeletonLine className="mt-3 h-4 w-5/6 max-w-[25rem]" />
-          <SkeletonLine className="mt-8 h-14 w-64 rounded-xl" />
-          <SkeletonLine className="mt-8 h-3 w-72 max-w-full" />
-          <SkeletonLine className="mt-5 ml-8 h-px w-12" />
-        </div>
-      </section>
     </LoadingRegion>
   );
 }
@@ -336,97 +239,6 @@ export function CoachLoading() {
             ))}
           </div>
         </aside>
-      </div>
-    </LoadingRegion>
-  );
-}
-
-export function CalendarLoading() {
-  return (
-    <LoadingRegion label="Calendar" className="flex flex-col gap-5 py-6">
-      <header className="flex flex-wrap items-start justify-between gap-5">
-        <div>
-          <SectionLabel as="p">Calendar</SectionLabel>
-          <h1 className="mt-3 text-[clamp(1.75rem,3.2vw,2.5rem)] leading-none font-semibold tracking-[-0.03em]">
-            Calendar
-          </h1>
-        </div>
-        <SkeletonLine className="h-11 w-52 rounded-xl" />
-      </header>
-      <div className="border-line flex flex-wrap items-center justify-between gap-4 border-y py-3">
-        <div className="flex gap-2">
-          {["w-28", "w-20", "w-20"].map((width, index) => (
-            <SkeletonLine key={`${width}-${index}`} className={cn("h-9 rounded-lg", width)} />
-          ))}
-        </div>
-        <div className="flex gap-2">
-          <SkeletonLine className="h-9 w-24 rounded-lg" />
-          <SkeletonLine className="h-9 w-32 rounded-lg" />
-        </div>
-      </div>
-      <div className="grid min-h-[34rem] gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="border-line bg-surface/30 overflow-hidden rounded-2xl border">
-          <div className="border-line grid grid-cols-7 border-b">
-            {Array.from({ length: 7 }, (_, day) => (
-              <div key={day} className="border-line border-r px-3 py-3 last:border-r-0">
-                <SkeletonLine className="mx-auto h-3 w-8" />
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-7 grid-rows-5">
-            {Array.from({ length: 35 }, (_, day) => (
-              <div key={day} className="border-line min-h-24 border-r border-b p-3 last:border-r-0">
-                <SkeletonLine className="h-3 w-5" />
-                {day % 4 === 0 ? <SkeletonLine className="mt-5 h-3 w-12" /> : null}
-              </div>
-            ))}
-          </div>
-        </div>
-        <Panel className="min-h-[26rem]">
-          <PanelHeading width="w-40" />
-          <div className="mt-8 grid grid-cols-2 gap-5">
-            {[0, 1, 2, 3].map((stat) => (
-              <div key={stat}>
-                <SkeletonLine className="h-3 w-16" />
-                <SkeletonLine className="mt-3 h-6 w-20" />
-              </div>
-            ))}
-          </div>
-          <div className="border-line mt-8 space-y-4 border-t pt-6">
-            <SkeletonLine className="h-4 w-full" />
-            <SkeletonLine className="h-4 w-5/6" />
-            <SkeletonLine className="h-4 w-3/4" />
-          </div>
-        </Panel>
-      </div>
-    </LoadingRegion>
-  );
-}
-
-export function SettingsLoading() {
-  return (
-    <LoadingRegion label="Settings" className="mx-auto w-full max-w-3xl">
-      <PageHeading label="Settings" />
-      <section className="border-line border-t py-8">
-        <h2 className="text-[1.0625rem]">Appearance</h2>
-        <SkeletonLine className="mt-4 h-3 w-full max-w-xl" />
-        <SkeletonLine className="mt-2 h-3 w-4/5 max-w-lg" />
-        <div className="border-line bg-surface mt-5 inline-flex gap-1 rounded-xl border p-1">
-          <SkeletonLine className="h-9 w-24 rounded-lg" />
-          <SkeletonLine className="h-9 w-24 rounded-lg" />
-        </div>
-      </section>
-      <div className="border-line border-t">
-        {[0, 1, 2].map((row) => (
-          <div key={row} className="border-line flex items-start gap-4 border-b py-5">
-            <div className="bg-surface-raised size-9 shrink-0 rounded-lg" />
-            <div className="min-w-0 flex-1">
-              <SkeletonLine className="h-5 w-52 max-w-full" />
-              <SkeletonLine className="mt-3 h-3 w-full max-w-lg" />
-              <SkeletonLine className="mt-2 h-3 w-3/4 max-w-md" />
-            </div>
-          </div>
-        ))}
       </div>
     </LoadingRegion>
   );

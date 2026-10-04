@@ -263,6 +263,43 @@ function AccountCard({
   );
 }
 
+/**
+ * The top of the Accounts workspace. Nothing in it depends on which accounts there are, so
+ * the loading screen draws this same header and the page that arrives lands on it unmoved.
+ */
+function AccountsHeader({ newAccountHref }: { newAccountHref: string }) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5 pt-12 pb-8 lg:pt-14">
+      <div>
+        <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
+          Your <span className="text-accent">accounts</span>
+        </h1>
+        <p className="text-muted mt-4 max-w-xl text-small">
+          Keep each account separate so your performance always has context.
+        </p>
+      </div>
+
+      <ButtonLink href={newAccountHref} variant="primary" size="md">
+        <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
+        Add account
+      </ButtonLink>
+    </div>
+  );
+}
+
+/** The column names, said once above the cards. Fixed, so the loading screen draws them too. */
+function AccountsColumns() {
+  return (
+    <div className={cn("grid gap-x-4 px-4", GRID_TEMPLATE)}>
+      {COLUMNS.map((column) => (
+        <span key={column} className="label text-faint pb-3 whitespace-nowrap">
+          {column}
+        </span>
+      ))}
+    </div>
+  );
+}
+
 export function AccountsWorkspace({
   accounts,
   performance,
@@ -333,21 +370,7 @@ export function AccountsWorkspace({
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-x-8 gap-y-5 pt-12 pb-8 lg:pt-14">
-        <div>
-          <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
-            Your <span className="text-accent">accounts</span>
-          </h1>
-          <p className="text-muted mt-4 max-w-xl text-small">
-            Keep each account separate so your performance always has context.
-          </p>
-        </div>
-
-        <ButtonLink href={newAccountHref} variant="primary" size="md">
-          <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-          Add account
-        </ButtonLink>
-      </div>
+      <AccountsHeader newAccountHref={newAccountHref} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Account type">
@@ -418,13 +441,7 @@ export function AccountsWorkspace({
 
       <div className="mt-6 overflow-x-auto">
         <div className="min-w-[50rem]">
-          <div className={cn("grid gap-x-4 px-4", GRID_TEMPLATE)}>
-            {COLUMNS.map((column) => (
-              <span key={column} className="label text-faint pb-3 whitespace-nowrap">
-                {column}
-              </span>
-            ))}
-          </div>
+          <AccountsColumns />
 
           {rows.length > 0 ? (
             <div className="space-y-3">
@@ -452,6 +469,68 @@ export function AccountsWorkspace({
               </button>
             </div>
           )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/*
+ * The four type tabs and two controls as they stand when they arrive (measured against the
+ * real ones), and the cards' own box and grid. Only what depends on the trader's accounts —
+ * the tab counts and the cards' contents — is drawn as a placeholder.
+ */
+const TAB_WIDTHS = ["w-[4.1875rem]", "w-[7.125rem]", "w-[5.875rem]", "w-[6.5rem]"] as const;
+const CONTROL_WIDTHS = ["w-[6.8125rem]", "w-[9.6875rem]"] as const;
+
+/**
+ * Accounts while the trader's accounts are being read, for a trader known to have some.
+ *
+ * The destination's own header and column names, then the type tabs, the two controls and
+ * three cards in exactly the boxes the real ones occupy, so the screen that arrives replaces
+ * only the placeholders. Nothing here is user data: no names, no counts, no balances.
+ */
+export function AccountsWorkspaceSkeleton() {
+  return (
+    <div data-route-loading="Accounts">
+      <span role="status" aria-live="polite" className="sr-only">Loading Accounts…</span>
+      <AccountsHeader newAccountHref="/app/accounts/new" />
+
+      <div aria-hidden="true" className="motion-safe:animate-pulse flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {TAB_WIDTHS.map((width) => (
+            <span key={width} className={cn("border-line-strong h-10 rounded-full border", width)} />
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          {CONTROL_WIDTHS.map((width) => (
+            <span key={width} className={cn("bg-surface border-line h-10 rounded-lg border", width)} />
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-6 overflow-x-auto">
+        <div className="min-w-[50rem]">
+          <AccountsColumns />
+          <div aria-hidden="true" className="motion-safe:animate-pulse space-y-3">
+            {[0, 1, 2].map((row) => (
+              <div key={row} className={cn("border-line grid items-center gap-x-4 rounded-2xl border px-4 py-3.5", GRID_TEMPLATE)}>
+                <span className="flex min-w-0 items-center gap-3">
+                  <span className="bg-surface border-line size-10 shrink-0 rounded-xl border" />
+                  <span className="min-w-0 flex-1">
+                    <span className="bg-surface block h-4 w-40 max-w-full rounded-md" />
+                    <span className="bg-surface mt-2 block h-3 w-24 max-w-full rounded-md" />
+                  </span>
+                </span>
+                <span className="bg-surface block h-6 w-20 rounded-full" />
+                <span className="bg-surface block h-4 w-16 rounded-md" />
+                <span className="bg-surface block h-4 w-12 rounded-md" />
+                <span className="bg-surface block h-4 w-12 rounded-md" />
+                <span className="bg-surface block h-4 w-12 rounded-md" />
+                <span className="bg-surface block h-4 w-8 rounded-md" />
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

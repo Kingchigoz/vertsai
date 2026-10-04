@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 import { CoachChooser } from "@/components/app/CoachChooser";
+import type { BriefPresentation } from "@/components/app/coach/brief-entry";
 import { SkeletonLine } from "@/components/ui/FormSkeleton";
 import { cn } from "@/lib/cn";
 import type { CoachId } from "@/lib/coach";
@@ -34,7 +35,16 @@ const SETUP_OUTLINE: { icon: LucideIcon; label: string }[] = [
 
 export type ChoiceMode = "start" | "resume" | "change";
 
-export function CoachChoiceScreen({ mode, chosen }: { mode: ChoiceMode; chosen: CoachId | null }) {
+export function CoachChoiceScreen({
+  mode,
+  chosen,
+  briefPresentation = null,
+}: {
+  mode: ChoiceMode;
+  chosen: CoachId | null;
+  /** Changing coach: which brief keeping things as they are returns to, as the page read the profile. Presentation only. */
+  briefPresentation?: BriefPresentation | null;
+}) {
   /*
    * The choice reads no theme. It used to, for the sole purpose of deciding which render of
    * the coach to show; the coach is the same picture in both themes now, so the question is
@@ -94,7 +104,7 @@ export function CoachChoiceScreen({ mode, chosen }: { mode: ChoiceMode; chosen: 
           </header>
 
           <div className="mx-auto mt-6 flex min-h-0 w-full max-w-[58rem] flex-1 flex-col">
-            <CoachChooser initial={chosen} mode={mode} />
+            <CoachChooser initial={chosen} mode={mode} briefPresentation={briefPresentation} />
           </div>
         </div>
 

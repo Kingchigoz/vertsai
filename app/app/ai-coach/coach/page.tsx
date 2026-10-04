@@ -5,6 +5,8 @@ import { getSessionUser } from "@/lib/auth/session";
 import { profileAnswered } from "@/lib/coach";
 import { getCoachProfile } from "@/lib/firestore/coach";
 
+import { briefDestination } from "../brief/brief-destination";
+
 export const metadata = { title: "Change your coach · Vertsai Coach" };
 
 /**
@@ -18,5 +20,7 @@ export default async function ChangeCoachPage() {
 
   const profile = await getCoachProfile(user.uid);
   if (!profileAnswered(profile)) redirect("/app/ai-coach/choose");
-  return <CoachChoiceScreen mode="change" chosen={profile.coachId} />;
+  /* Keep things as they are returns to the brief, which shows what this profile shows (brief-destination). */
+  const keepsTo = briefDestination(profile);
+  return <CoachChoiceScreen mode="change" chosen={profile.coachId} briefPresentation={"presentation" in keepsTo ? keepsTo.presentation : null} />;
 }

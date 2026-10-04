@@ -11,7 +11,7 @@ import {
 
 import { CalendarWeekSummary } from "./CalendarMonthStats";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+export const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /**
  * The month, as the calendar a trader recognises.
  *
@@ -50,7 +50,18 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
  * is in the band directly under the row.
  */
 /* Seven day columns; from xl an eighth, narrower, for the week's result. */
-const ROW = "grid grid-cols-7 xl:grid-cols-[repeat(7,minmax(0,1fr))_minmax(8.5rem,0.8fr)]";
+export const ROW = "grid grid-cols-7 xl:grid-cols-[repeat(7,minmax(0,1fr))_minmax(8.5rem,0.8fr)]";
+
+/** The calendar card, its weekday row and one day's cell: shared with the loading skeleton so the two cannot drift. */
+export const GRID_CARD = "border-line bg-surface/40 overflow-hidden rounded-2xl border [&>:last-child>*]:border-b-0";
+export const WEEKDAY_ROW = "border-line text-muted border-b";
+export const WEEKDAY_CELL = "px-1 py-2 text-center text-[0.8125rem] font-medium sm:px-3";
+export const WEEK_HEADING = "border-line-strong hidden border-l px-2.5 py-2 text-[0.8125rem] font-medium xl:block";
+export const DAY_CELL = cn(
+  "border-line @container relative flex min-w-0 flex-col gap-1 p-1.5 sm:p-2 xl:border-b",
+  /* Below xl a week's band is the foot of its own days: no rule between them, the rule after the band. */
+  "min-h-[3.25rem] sm:min-h-[calc(6.5rem+var(--calendar-wide,0px)*0.085)]",
+);
 
 export function CalendarMonthGrid({
   weeks,
@@ -76,14 +87,14 @@ export function CalendarMonthGrid({
 
   return (
     /* The last week's rules would double the card's own edge, so its bottom rules are dropped: the border is the bottom. */
-    <div className="border-line bg-surface/40 overflow-hidden rounded-2xl border [&>:last-child>*]:border-b-0">
-          <div className={cn(ROW, "border-line text-muted border-b")}>
+    <div className={GRID_CARD}>
+          <div className={cn(ROW, WEEKDAY_ROW)}>
             {WEEKDAYS.map((weekday) => (
-              <div key={weekday} className="px-1 py-2 text-center text-[0.8125rem] font-medium sm:px-3">
+              <div key={weekday} className={WEEKDAY_CELL}>
                 {weekday}
               </div>
             ))}
-            <div className="border-line-strong hidden border-l px-2.5 py-2 text-[0.8125rem] font-medium xl:block">Week</div>
+            <div className={WEEK_HEADING}>Week</div>
           </div>
 
           {weeks.map((week) => {
@@ -110,9 +121,7 @@ export function CalendarMonthGrid({
                 <div
                   key={cell.tradingDay}
                   className={cn(
-                    "border-line @container relative flex min-w-0 flex-col gap-1 p-1.5 sm:p-2 xl:border-b",
-                    /* Below xl a week's band is the foot of its own days: no rule between them, the rule after the band. */
-                    "min-h-[3.25rem] sm:min-h-[calc(6.5rem+var(--calendar-wide,0px)*0.085)]",
+                    DAY_CELL,
                     /* Saturday's right edge is the card's own below xl, and the week's divider from xl. */
                     column < 6 && "border-r",
                     cell.inMonth ? "" : "opacity-45",

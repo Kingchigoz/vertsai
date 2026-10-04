@@ -86,7 +86,14 @@ describe("the Playbook loading frames", () => {
 
   it("keeps the setup, new-setup and edit frame — without an account chooser", () => {
     assert.match(loading, /other=\{\s*<WorkspaceLoadingBackdrop>\s*<PlaybookLoading \/>\s*<\/WorkspaceLoadingBackdrop>/);
-    const frame = routeLoading.slice(routeLoading.indexOf("export function PlaybookLoading"), routeLoading.indexOf("export function InsightsLoading"));
+    /* Exactly PlaybookLoading's own body, from its declaration to its closing brace — nothing before or after it. */
+    const start = routeLoading.indexOf("export function PlaybookLoading()");
+    assert.ok(start >= 0, "PlaybookLoading still exists");
+    const end = routeLoading.indexOf("\n}\n", start);
+    assert.ok(end > start, "PlaybookLoading's body is found");
+    const frame = routeLoading.slice(start, end + 2);
+    assert.match(frame, /^export function PlaybookLoading\(\) \{\s*return \(\s*<LoadingRegion label="Playbook"/, "the frame is the Playbook's own");
+    assert.match(frame, /<h1[^>]*>\s*Playbook\s*<\/h1>/, "its heading");
     assert.doesNotMatch(frame, /h-14 w-60|account/i, "the Playbook is the trader's own");
   });
 

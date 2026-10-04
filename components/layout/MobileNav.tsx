@@ -19,7 +19,10 @@ import { cn } from "@/lib/cn";
  */
 export function MobileNav() {
   const pathname = usePathname();
-  /* On the Trades list, Trades' own link keeps the account the list is filtered to (lib/navigation navHref). */
+  /*
+   * On the Trades list and on Calendar, that section's own link keeps the account in the address
+   * (each read by its own page's rule); every other link is the section's own address (lib/navigation navHref).
+   */
   const accountParams = useSearchParams().getAll("account");
   const [open, setOpen] = useState(false);
   const panelId = useId();

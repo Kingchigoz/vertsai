@@ -27,7 +27,7 @@ import {
 } from "../lib/coach.ts";
 import { briefDestination } from "../app/app/ai-coach/brief/brief-destination.ts";
 
-const read =(path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const answered: CoachProfile = {
   ...EMPTY_PROFILE,

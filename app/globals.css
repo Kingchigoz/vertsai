@@ -825,3 +825,126 @@
   text-transform: uppercase;
   font-weight: 500;
 }
+
+/*
+ * ─── Vertsai Coach: the coaching room ──────────────────────────────────────────────
+ *
+ * State transitions only, as everywhere in the product: the coach's words arriving, a sheet
+ * opening, the coach thinking. The trader's own words never animate: they are typed and sent
+ * many times a session, and motion on them would only make Enter feel slower.
+ */
+:root {
+  /* A strong ease-out for things the system answers with; a drawer curve for sheets. */
+  --coach-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --coach-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+/* The coach's reply arrives: it rises a few pixels and settles. History is simply there. */
+@keyframes coach-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+.coach-arrive {
+  animation: coach-arrive 260ms var(--coach-ease-out) both;
+}
+
+/* The coach thinking: three beats, staggered, never a spinner. */
+@keyframes coach-beat {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+.coach-beats > span {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-accent);
+  animation: coach-beat 1.2s ease-in-out infinite;
+}
+.coach-beats > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.coach-beats > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+/* The coach is present: a quiet ring in the accent around their face at the head of the room. */
+.coach-presence {
+  box-shadow:
+    0 0 0 4px var(--color-bg),
+    0 0 0 5px color-mix(in oklab, var(--color-accent) 45%, transparent);
+}
+
+/*
+ * Sheets: transitions rather than keyframes, so an Escape mid-opening reverses from where it
+ * is. They rise from the foot of a phone and lift into place from sm; closing is quicker
+ * than opening, because by then the trader has decided.
+ */
+.coach-sheet {
+  opacity: 0;
+  transform: translateY(100%);
+  transition:
+    opacity 180ms ease-out,
+    transform 180ms var(--coach-ease-out),
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.coach-sheet[open] {
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    opacity 200ms ease-out,
+    transform 260ms var(--coach-ease-drawer),
+    overlay 260ms allow-discrete,
+    display 260ms allow-discrete;
+  @starting-style {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+@media (min-width: 40rem) {
+  .coach-sheet {
+    transform: translateY(8px) scale(0.98);
+  }
+  .coach-sheet[open] {
+    transform: none;
+    @starting-style {
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+}
+.coach-sheet::backdrop {
+  background: color-mix(in oklab, #000 55%, transparent);
+  opacity: 0;
+  transition:
+    opacity 180ms ease-out,
+    overlay 180ms allow-discrete,
+    display 180ms allow-discrete;
+}
+.coach-sheet[open]::backdrop {
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion keeps the meaning and drops the movement: steady beats, sheets that fade. */
+@media (prefers-reduced-motion: reduce) {
+  .coach-beats > span {
+    animation: none;
+    opacity: 0.7;
+  }
+  .coach-sheet,
+  .coach-sheet[open] {
+    transform: none;
+  }
+}

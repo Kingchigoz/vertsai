@@ -193,10 +193,12 @@ describe("which links may mark, and what", () => {
     assert.match(src("components/app/CoachChooser.tsx"), /href="\/app\/ai-coach\/brief"\s*onClick=\{briefPresentation \? briefEntryClick\(briefPresentation\) : undefined\}/);
   });
 
-  it("the confirmed workspace marks completed; it is drawn only for a complete profile", () => {
-    const workspace = src("components/app/coach/CoachWorkspace.tsx");
-    assert.equal(workspace.match(/<CoachBriefLink /g)?.length, 2);
-    assert.doesNotMatch(workspace, /<Link href="\/app\/ai-coach\/brief"/);
+  it("the confirmed room marks completed; it is drawn only for a complete profile", () => {
+    for (const file of ["CoachRoom.tsx", "CoachOpening.tsx", "ConversationContext.tsx"]) {
+      const room = src(`components/app/coach/room/${file}`);
+      assert.ok((room.match(/<CoachBriefLink /g)?.length ?? 0) >= 1, file);
+      assert.doesNotMatch(room, /<Link href="\/app\/ai-coach\/brief"/, file);
+    }
     assert.match(src("components/app/coach/CoachBriefEntry.tsx"), /onClick=\{briefEntryClick\("completed"\)\}/);
     assert.match(src("app/app/ai-coach/(workspace)/layout.tsx"), /if \(!profileComplete\(profile\)\) \{\s*return <CoachChoiceScreen/);
   });

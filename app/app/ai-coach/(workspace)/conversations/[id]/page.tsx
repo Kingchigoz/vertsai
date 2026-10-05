@@ -1,0 +1,61 @@
+import { notFound, redirect } from "next/navigation";
+
+import { CoachPortrait } from "@/components/app/coach/CoachPortrait";
+import { ConversationContext } from "@/components/app/coach/room/ConversationContext";
+import { ConversationView } from "@/components/app/coach/room/ConversationView";
+import { getRequestSessionUser } from "@/lib/auth/session";
+import { coachById, profileComplete } from "@/lib/coach";
+import { coachModelConfigured } from "@/lib/coach-provider";
+import { composerPrompt } from "@/lib/coach-room";
+import { getRequestCoachProfile } from "@/lib/firestore/coach";
+import { getConversation, listActiveCommitments } from "@/lib/firestore/coach-conversations";
+
+export const metadata = { title: "Conversation · Vertsai Coach" };
+
+/**
+ * One conversation with the coach: the thread, and beside it what the coach is looking at.
+ *
+ * Opening it is two reads (the conversation, which holds its messages and its fact sheet,
+ * and the trader's active commitments) and never a call to the language model: what the
+ * coach said was stored when they said it.
+ */
+export default async function ConversationPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await getRequestSessionUser();
+  if (!user) redirect("/login?next=%2Fapp%2Fai-coach");
+
+  const profile = await getRequestCoachProfile(user.uid);
+  if (!profileComplete(profile)) redirect("/app/ai-coach/choose");
+
+  const { id } = await params;
+  const [conversation, commitments] = await Promise.all([getConversation(user.uid, id), listActiveCommitments(user.uid)]);
+  if (!conversation) notFound();
+
+  /* The coach this conversation was had with, even if the trader has changed coach since. */
+  const coach = coachById(conversation.coachId)!;
+  const context = <ConversationContext coach={coach} conversation={conversation} commitments={commitments} />;
+
+  /*
+   * The context stands beside the thread only where both have room (from 1400px, after the
+   * product's own sidebar and the room's rail); narrower, it folds above the thread.
+   */
+  return (
+    <div className="min-[1400px]:grid min-[1400px]:grid-cols-[minmax(0,1fr)_19rem] min-[1400px]:gap-x-10 2xl:grid-cols-[minmax(0,1fr)_21rem] 2xl:gap-x-14">
+      <ConversationView
+        key={conversation.id}
+        id={conversation.id}
+        kind={conversation.subject.kind}
+        title={conversation.title}
+        createdAt={conversation.createdAt}
+        initialMessages={conversation.messages}
+        coachName={coach.displayName}
+        portrait={<CoachPortrait coach={coach} size={36} />}
+        modelReady={coachModelConfigured()}
+        context={context}
+        composerPlaceholder={composerPrompt(coach.id, conversation.subject)}
+      />
+      <aside aria-label="Context" className="sticky top-0 hidden h-dvh overflow-y-auto overscroll-contain pt-8 pb-10 min-[1400px]:block">
+        {context}
+      </aside>
+    </div>
+  );
+}

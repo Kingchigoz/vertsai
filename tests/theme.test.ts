@@ -302,7 +302,7 @@ describe("choosing a theme", () => {
   it("reads no theme for the choice, because the artwork does not depend on one", () => {
     assert.match(coachPage, /<CoachChooser initial=\{chosen\} mode=\{mode\} briefPresentation=\{briefPresentation\} \/>/);
     assert.doesNotMatch(coachPage, /getThemePreference|readTheme|resolveTheme|THEME_COOKIE/);
-    assert.match(read("app/app/ai-coach/(workspace)/page.tsx"), /<WorkspaceBackdrop theme=\{await workspaceTheme\(user\.uid\)\}>/);
+    assert.match(read("app/app/ai-coach/(workspace)/layout.tsx"), /<WorkspaceBackdrop theme=\{await workspaceTheme\(user\.uid\)\}>/);
   });
 
   it("does not read Firestore when a valid cookie has already decided the shell", () => {

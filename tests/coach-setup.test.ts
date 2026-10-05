@@ -204,37 +204,40 @@ describe("Theo and Nora say only what is written for them", () => {
     assert.match(setup, /<figcaption className="label text-faint">For example<\/figcaption>/);
   });
 
-  it("calls no model and fakes no conversation anywhere in Coach", () => {
-    const files = [
-      "lib/coach.ts",
-      "lib/firestore/coach.ts",
-      "app/app/ai-coach/actions.ts",
-      "app/app/ai-coach/choose/page.tsx",
-      "app/app/ai-coach/coach/page.tsx",
-      "app/app/ai-coach/(workspace)/page.tsx",
-      "app/app/ai-coach/setup/page.tsx",
-      "app/app/ai-coach/brief/page.tsx",
-      "components/app/CoachChooser.tsx",
-      ...readdirSync(new URL("../components/app/coach/", import.meta.url)).map((f) => `components/app/coach/${f}`),
-    ];
+  /*
+   * Coaching conversation is real now, and its boundary is the point: the language model is
+   * reached only from the server, only through one adapter, and nothing anywhere writes a
+   * reply in the coach's name that the model did not write.
+   */
+  it("reaches the model only from the server, through one adapter, and fakes no reply", () => {
+    const walk = (dir: string): string[] =>
+      readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((entry) =>
+        entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`],
+      );
+    const files = [...walk("components/app/coach"), ...walk("app/app/ai-coach"), "lib/coach.ts", "lib/coach-room.ts", "lib/coach-facts.ts", "lib/coach-ai.ts"];
     for (const file of files) {
       const source = read(file);
-      assert.doesNotMatch(source, /openai|anthropic|@ai-sdk|generateText|streamText|EventSource|\/api\/chat/i, file);
+      assert.doesNotMatch(source, /openai|anthropic|@ai-sdk|generateText|streamText|EventSource|\/api\/chat|generativelanguage/i, file);
     }
-    const workspace = read("components/app/coach/CoachWorkspace.tsx");
-    assert.doesNotMatch(workspace, /<textarea|<input|placeholder=/, "no message box that nothing would answer");
-    assert.match(workspace, /Not open yet/);
+    const provider = read("lib/coach-provider.ts");
+    assert.match(provider, /^import "server-only";/);
+    assert.match(provider, /generativelanguage\.googleapis\.com/);
+    assert.match(provider, /process\.env\.GEMINI_API_KEY/);
+    assert.doesNotMatch(provider, /NEXT_PUBLIC_/);
+    /* The only coach message the model is credited with is the text it returned. */
+    const actions = read("app/app/ai-coach/conversation-actions.ts");
+    assert.equal(actions.match(/newMessage\("coach", "model"/g)?.length, 1);
+    assert.match(actions, /newMessage\("coach", "model", result\.text\)/);
   });
 
-  it("promises nothing the product does not do yet", () => {
-    /* The brief's fixed copy lives in its frame, which the page and its loading screen share. */
+  it("promises nothing the product does not do", () => {
     const brief = read("app/app/ai-coach/brief/page.tsx") + read("components/app/coach/CoachBriefChrome.tsx");
     const setup = read("components/app/coach/CoachSetup.tsx");
-    assert.match(read("components/app/coach/CoachBriefChrome.tsx"), /Coaching sessions open as Vertsai Coach comes online\./);
+    assert.match(read("components/app/coach/CoachBriefChrome.tsx"), /coaches from this brief and from what Vertsai records/);
     assert.match(read("app/app/ai-coach/brief/page.tsx"), /<BriefNote coach=\{coach\.displayName\} \/>/);
-    assert.match(setup, /Check-ins begin when coaching sessions open\./);
-    for (const source of [brief, setup, read("components/app/coach/CoachWorkspace.tsx")]) {
-      assert.doesNotMatch(source, /24\/7|in Settings|Chat now|Ask me anything/i);
+    assert.match(setup, /Tells your coach when you'd like to go over things together\./);
+    for (const source of [brief, setup, read("components/app/coach/room/CoachOpening.tsx")]) {
+      assert.doesNotMatch(source, /24\/7|in Settings|Chat now|comes online|when coaching sessions open/i);
     }
   });
 
@@ -289,7 +292,7 @@ describe("the setup screens", () => {
   });
 
   it("shows the full artwork only on the choose screen", () => {
-    for (const source of [setup, briefPage, read("components/app/coach/CoachWorkspace.tsx")]) {
+    for (const source of [setup, briefPage, read("components/app/coach/room/CoachRoom.tsx"), read("components/app/coach/room/CoachOpening.tsx")]) {
       assert.doesNotMatch(source, /coach\.art\b|coach-theo|coach-nora/, "a portrait, never the card");
     }
     assert.match(setup, /<CoachPortrait coach=\{coach\} size=\{44\}/);
@@ -334,7 +337,7 @@ describe("every Coach screen loads behind its own skeleton", () => {
 
   it("shows the workspace only the workspace's skeleton, and decides nothing from a cookie", () => {
     const loading = read("app/app/ai-coach/(workspace)/loading.tsx");
-    assert.match(loading, /<CoachWorkspaceSkeleton \/>/);
+    assert.match(loading, /<CoachOpeningSkeleton \/>/);
     assert.doesNotMatch(loading, /CoachLoading|cookies\(|vertsai_coach/);
     const page = read("app/app/ai-coach/(workspace)/page.tsx");
     assert.match(page, /if \(!profileComplete\(profile\)\)/, "the stored profile decides");
@@ -366,31 +369,32 @@ describe("every Coach screen loads behind its own skeleton", () => {
     const layout = read("app/app/ai-coach/(workspace)/layout.tsx");
     assert.match(layout, /const profile = await getRequestCoachProfile\(user\.uid\);/);
     assert.match(layout, /if \(!profileComplete\(profile\)\) \{\s*return <CoachChoiceScreen mode=\{profile\.coachId \? "resume" : "start"\} chosen=\{profile\.coachId\} \/>;/);
-    assert.match(layout, /return children;/);
+    assert.match(layout, /<CoachRoom uid=\{user\.uid\} coach=\{coachById\(profile\.coachId\)!\}>\s*\{children\}\s*<\/CoachRoom>/);
     const code = layout.replace(/\/\*[\s\S]*?\*\//g, "");
     assert.doesNotMatch(code, /redirect\("\/app\/ai-coach\/(choose|setup|brief)/, "no hop through an empty frame");
-    assert.doesNotMatch(code, /import[^;]*(CoachWorkspace|Skeleton)/, "nothing of the workspace is drawn for a trader new to Coach");
+    assert.doesNotMatch(code, /import[^;]*Skeleton/, "nothing of the room is drawn for a trader new to Coach");
     assert.match(read("app/app/ai-coach/(workspace)/page.tsx"), /getRequestCoachProfile\(user\.uid\)/, "one read per request");
     assert.match(read("lib/firestore/coach.ts"), /export const getRequestCoachProfile = cache\(getCoachProfile\);/);
   });
 
-  /* The skeleton is the workspace itself with the trader's own content still to come. */
-  it("draws the workspace skeleton from the workspace's own composition", () => {
-    const workspace = read("components/app/coach/CoachWorkspace.tsx");
-    assert.match(workspace, /return <WorkspaceComposition loaded=\{\{ coach, profile \}\} \/>;/);
-    const skeleton = workspace.slice(workspace.indexOf("export function CoachWorkspaceSkeleton"), workspace.indexOf("const PLACEHOLDER"));
-    assert.match(skeleton, /<WorkspaceComposition loaded=\{null\} \/>/);
-    assert.match(skeleton, /aria-hidden="true" inert/, "nothing in it can be focused or followed");
-    assert.doesNotMatch(skeleton, /animate-pulse|SkeletonLine/, "the frame stays still; only placeholders breathe");
-    assert.match(workspace, /const PLACEHOLDER = "bg-surface-raised rounded-md motion-safe:animate-pulse";/);
+  /* Each skeleton is its destination's own column, with the trader's own content still to come. */
+  it("draws the opening and a conversation behind skeletons of their own shape", () => {
+    const opening = read("components/app/coach/room/CoachOpening.tsx");
+    const skeleton = opening.slice(opening.indexOf("export function CoachOpeningSkeleton"));
+    assert.match(skeleton, /data-route-loading="Vertsai Coach"/);
+    assert.match(skeleton, /<div aria-hidden="true">/, "nothing in it is announced twice");
+    assert.match(skeleton, /max-w-\[46rem\]/, "the opening's own column");
+    assert.match(opening.slice(0, opening.indexOf("export function CoachOpeningSkeleton")), /max-w-\[46rem\]/);
+    assert.doesNotMatch(skeleton, /<button|<a |href=/, "nothing in it can be followed");
+    assert.match(read("app/app/ai-coach/(workspace)/conversations/[id]/loading.tsx"), /<ConversationSkeleton \/>/);
+    assert.match(read("components/app/coach/room/ConversationSkeleton.tsx"), /data-route-loading="Conversation"/);
   });
 
   it("keeps the portrait placeholder the portrait's own circle", () => {
-    const workspace = read("components/app/coach/CoachWorkspace.tsx");
-    const portrait = workspace.match(/<span className="([^"]*size-16[^"]*)" \/>/)?.[1] ?? "";
+    const opening = read("components/app/coach/room/CoachOpening.tsx");
+    const portrait = opening.match(/<span className="([^"]*size-\[72px\][^"]*)" \/>/)?.[1] ?? "";
     assert.match(portrait, /\brounded-full\b/);
     assert.match(portrait, /\bring-1\b/);
-    assert.doesNotMatch(portrait, /rounded-md|PLACEHOLDER/, "no competing corner radius");
   });
 
   it("keeps no completion hint in a cookie", () => {
@@ -421,7 +425,24 @@ it("adds Coach files only under Coach's own paths", () => {
     "components/app/coach/CoachChoiceScreen.tsx",
     "components/app/coach/CoachPortrait.tsx",
     "components/app/coach/CoachSetup.tsx",
-    "components/app/coach/CoachWorkspace.tsx",
     "components/app/coach/brief-entry.ts",
+    "components/app/coach/room/ChooseSheet.tsx",
+    "components/app/coach/room/CoachOpening.tsx",
+    "components/app/coach/room/CoachRoom.tsx",
+    "components/app/coach/room/Commitments.tsx",
+    "components/app/coach/room/Composer.tsx",
+    "components/app/coach/room/ConversationContext.tsx",
+    "components/app/coach/room/ConversationList.tsx",
+    "components/app/coach/room/ConversationSkeleton.tsx",
+    "components/app/coach/room/ConversationView.tsx",
+    "components/app/coach/room/FactSheetView.tsx",
+    "components/app/coach/room/Messages.tsx",
+    "components/app/coach/room/OpeningStart.tsx",
+    "components/app/coach/room/RoomMobileBar.tsx",
+    "components/app/coach/room/Sheet.tsx",
+    "components/app/coach/room/StartForm.tsx",
+    "components/app/coach/room/Starters.tsx",
+    "components/app/coach/room/TradeCoachEntry.tsx",
+    "components/app/coach/room/parts.tsx",
   ]);
 });

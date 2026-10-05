@@ -354,7 +354,7 @@ export function CoachSetup({
                 <Reveal show={answeredBefore || style !== null}>
                   <Choices
                     legend="When would you like to hear from your coach?"
-                    hint="Check-ins begin when coaching sessions open. This sets how you'd like them."
+                    hint="Tells your coach when you'd like to go over things together."
                     error={state.errors.rhythm}
                   >
                     <div className="flex flex-wrap gap-2.5">

@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { listAccounts } from "@/lib/firestore/accounts";
+import { listConversations } from "@/lib/firestore/coach-conversations";
 import { hasFinanceRecords } from "@/lib/firestore/finance";
 import { getScopePreference, getThemePreference } from "@/lib/firestore/preferences";
 
@@ -19,6 +20,9 @@ import { getScopePreference, getThemePreference } from "@/lib/firestore/preferen
  */
 
 export const getRequestAccounts = cache(listAccounts);
+
+/* Coach's conversation history: the room's rail and the page inside it may both ask. */
+export const getRequestConversations = cache(listConversations);
 
 export const getRequestScopePreference = cache(getScopePreference);
 

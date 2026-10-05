@@ -1,39 +1,44 @@
 import { redirect } from "next/navigation";
 
-import { CoachWorkspace } from "@/components/app/coach/CoachWorkspace";
-import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
-import { workspaceTheme } from "@/components/app/workspace-theme";
-import { AppPage } from "@/components/layout/AppPage";
+import { CoachOpening } from "@/components/app/coach/room/CoachOpening";
 import { getRequestSessionUser } from "@/lib/auth/session";
 import { coachById, profileComplete } from "@/lib/coach";
+import { coachModelConfigured } from "@/lib/coach-provider";
 import { getRequestCoachProfile } from "@/lib/firestore/coach";
+import { roomStarters } from "@/lib/firestore/coach-context";
+import { listActiveCommitments } from "@/lib/firestore/coach-conversations";
+import { getRequestConversations } from "@/lib/firestore/request-reads";
 
 export const metadata = { title: "Vertsai Coach" };
 
 /**
- * Vertsai Coach: the workspace, and nothing else.
+ * Vertsai Coach, with nothing open: the coach greets the trader and offers the ways in.
  *
  * Who reaches it is decided by the layout beside this page, from the stored profile, before
- * the workspace skeleton is drawn; this page reuses that same read to draw the workspace.
- *
- * It sits in a route group so its loading boundary covers this page alone. The setup, brief
- * and choose screens beside it each load behind their own skeleton, and none of them is ever
- * shown this one on the way in.
+ * any skeleton is drawn; this page reuses that read. Everything it shows is read from the
+ * trader's records and computed here: no language model is asked anything to draw it.
  */
-export default async function CoachWorkspacePage() {
+export default async function CoachOpeningPage() {
   const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Fai-coach");
 
-  /* Read once per request: the layout has already read it, and sent anyone not set up away. */
   const profile = await getRequestCoachProfile(user.uid);
   if (!profileComplete(profile)) redirect("/app/ai-coach/choose");
 
-  /* The workspace stands with the rest of Vertsai under the shared mountain. */
+  const [starters, conversations, commitments] = await Promise.all([
+    roomStarters(user.uid),
+    getRequestConversations(user.uid),
+    listActiveCommitments(user.uid),
+  ]);
+
   return (
-    <WorkspaceBackdrop theme={await workspaceTheme(user.uid)}>
-      <AppPage>
-        <CoachWorkspace coach={coachById(profile.coachId)!} profile={profile} />
-      </AppPage>
-    </WorkspaceBackdrop>
+    <CoachOpening
+      coach={coachById(profile.coachId)!}
+      profile={profile}
+      starters={starters}
+      conversations={conversations}
+      commitments={commitments}
+      modelReady={coachModelConfigured()}
+    />
   );
 }

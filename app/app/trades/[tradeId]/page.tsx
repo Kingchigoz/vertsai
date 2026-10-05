@@ -19,6 +19,8 @@ import { TradeScreenshots } from "@/components/app/TradeScreenshots";
 import { TradeNoteCard } from "@/components/app/TradeNoteCard";
 import { TradeReview } from "@/components/app/TradeReview";
 import { TradeReviewCta } from "@/components/app/TradeReviewCta";
+import { CoachPortrait } from "@/components/app/coach/CoachPortrait";
+import { TradeCoachEntry } from "@/components/app/coach/room/TradeCoachEntry";
 import {
   abandonScreenshotAction,
   deleteScreenshotAction,
@@ -32,6 +34,8 @@ import {
 import { ButtonLink } from "@/components/ui/Button";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { getSessionUser } from "@/lib/auth/session";
+import { coachById, profileComplete } from "@/lib/coach";
+import { getCoachProfile } from "@/lib/firestore/coach";
 import { getAccount } from "@/lib/firestore/accounts";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
 import { getSetup, getSetupRevision } from "@/lib/firestore/setups";
@@ -182,6 +186,10 @@ export default async function TradeDetailPage({
         getSetupRevision(user.uid, trade.setup.setupId, trade.setup.revision).catch(() => null),
       ])
     : [null, null];
+
+  /* The trader's coach, if they have one: the way to talk this trade through with them. */
+  const coachProfile = await getCoachProfile(user.uid).catch(() => null);
+  const coach = coachProfile && profileComplete(coachProfile) ? coachById(coachProfile.coachId) : null;
 
   /*
    * The trader's own account of this trade, if they have written one.
@@ -496,6 +504,9 @@ export default async function TradeDetailPage({
             * opens it.
             */}
           {reviewUnavailable ? null : <TradeReviewCta reviewed={review !== null} />}
+
+          {/* Talking it through with their coach, beside reviewing it: the same subject, a conversation instead of a form. */}
+          {coach ? <TradeCoachEntry tradeId={trade.id} coachName={coach.displayName} portrait={<CoachPortrait coach={coach} size={36} />} /> : null}
 
           {/*
             * What this trade was supposed to be.

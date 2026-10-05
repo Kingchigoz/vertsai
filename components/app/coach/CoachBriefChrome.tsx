@@ -65,8 +65,8 @@ export function ConfirmedBriefIntro({ coach }: { coach: React.ReactNode }) {
 export function BriefNote({ coach }: { coach: React.ReactNode }) {
   return (
     <p className={BRIEF_NOTE}>
-      Coaching sessions open as Vertsai Coach comes online. {coach} will work from your trades, Playbook and
-      Development, and you can change this brief anytime.
+      {coach} coaches from this brief and from what Vertsai records: your trades, reviews and Playbook. You can
+      change this brief anytime.
     </p>
   );
 }

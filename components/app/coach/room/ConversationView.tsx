@@ -1,0 +1,305 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowLeft, ChevronDown, RotateCcw, Trash2 } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
+import { useFormStatus } from "react-dom";
+
+import {
+  deleteConversationAction,
+  requestReplyAction,
+  sendMessageAction,
+  type ConversationResult,
+  type ReplyProblem,
+} from "@/app/app/ai-coach/conversation-actions";
+import { cn } from "@/lib/cn";
+import { CONVERSATION_MAX_MESSAGES, KIND_LABELS, awaitingReply, type CoachMessage, type ConversationKind } from "@/lib/coach-room";
+
+import { Composer } from "./Composer";
+import { CoachSays, CoachThinking, ReplyNotice, TraderBubble } from "./Messages";
+import { LocalTime } from "./parts";
+import { ConversationsButton } from "./RoomMobileBar";
+
+const MOBILE_CONTROL =
+  "text-muted hover:text-text hover:bg-surface-raised focus-visible:ring-accent/60 inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-small transition-colors focus-visible:ring-2 focus-visible:outline-none";
+
+type Problem = ReplyProblem | "waiting";
+
+/**
+ * One conversation with the coach.
+ *
+ * The trader's words are stored the moment they send them; the coach's reply is written by
+ * the language model on the server and stored before it is shown, so opening a conversation
+ * again shows exactly what was said and asks the model nothing. When there is no reply, the
+ * place it would be says why, and offers to ask again only when asking again could help.
+ */
+export function ConversationView({
+  id,
+  kind,
+  title,
+  createdAt,
+  initialMessages,
+  coachName,
+  portrait,
+  modelReady,
+  context,
+  composerPlaceholder,
+}: {
+  id: string;
+  kind: ConversationKind;
+  title: string;
+  createdAt: string;
+  initialMessages: CoachMessage[];
+  coachName: string;
+  portrait: React.ReactNode;
+  modelReady: boolean;
+  /** Vertsai's facts and what the trader has agreed: beside the thread from xl, folded above it below. */
+  context: React.ReactNode;
+  composerPlaceholder: string;
+}) {
+  const [messages, setMessages] = useState(initialMessages);
+  const [draft, setDraft] = useState("");
+  const [sending, setSending] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [problem, setProblem] = useState<Problem>(() => (awaitingReply(initialMessages) ? (modelReady ? "waiting" : "unconfigured") : null));
+  const [retrying, startRetry] = useTransition();
+  const [, startSend] = useTransition();
+  /* What was already said when the page drew: only what arrives after it rises in. */
+  const [seen] = useState(() => new Set(initialMessages.map((m) => m.id)));
+  const end = useRef<HTMLDivElement>(null);
+
+  /* The server's copy moves on (another window, a refresh after a send): take it when it is ahead. */
+  const [served, setServed] = useState(initialMessages);
+  if (served !== initialMessages) {
+    setServed(initialMessages);
+    if (!sending && initialMessages.length > messages.length) setMessages(initialMessages);
+  }
+
+  /* Open at the latest words, as any conversation does. */
+  useLayoutEffect(() => {
+    if (initialMessages.length > 2) end.current?.scrollIntoView({ block: "end" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function settle(result: ConversationResult) {
+    if (result.ok) {
+      setMessages(result.messages);
+      setProblem(result.problem);
+      setError(null);
+    } else {
+      if (result.messages) setMessages(result.messages);
+      setError(result.error);
+    }
+  }
+
+  function send() {
+    const text = draft.trim();
+    if (!text || sending) return;
+    setSending(text);
+    setDraft("");
+    setError(null);
+    setProblem(null);
+    startSend(async () => {
+      try {
+        const result = await sendMessageAction(id, messages.length, text);
+        if (!result.ok && !result.messages) setDraft(text);
+        settle(result);
+      } catch {
+        setDraft(text);
+        setError("That didn't send. Your message is still in the box, so try again.");
+      } finally {
+        setSending(null);
+      }
+    });
+  }
+
+  function retry() {
+    setProblem(null);
+    startRetry(async () => {
+      try {
+        settle(await requestReplyAction(id));
+      } catch {
+        setProblem("failed");
+      }
+    });
+  }
+
+  /* Bring the newest thing said, or the coach thinking, into view. */
+  useEffect(() => {
+    if (sending || retrying || messages.length > initialMessages.length) end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages.length, sending, retrying]);
+
+  const thinking = (sending !== null && modelReady) || retrying;
+  const full = messages.length >= CONVERSATION_MAX_MESSAGES;
+
+  return (
+    <div className="flex min-h-[calc(100dvh-4rem)] min-w-0 flex-col lg:min-h-dvh">
+      {/* ── header ─────────────────────────────────────────────────────────── */}
+      {/* Sticky under the phone's bar; on a desktop it scrolls away with the thread and lays no band across the room. */}
+      <header className="bg-bg/85 border-line sticky top-16 z-20 -mx-5 border-b px-5 py-3 backdrop-blur-md sm:-mx-10 sm:px-10 lg:static lg:mx-0 lg:bg-transparent lg:px-0 lg:pt-8 lg:pb-4 lg:backdrop-blur-none">
+        {/* On a desktop the header shares the thread's column, so the title sits over the words it names. */}
+        <div className="flex items-center gap-2 lg:mx-auto lg:max-w-[44rem]">
+          <Link href="/app/ai-coach" className={cn(MOBILE_CONTROL, "-ml-3 px-2.5 lg:hidden")}>
+            <ArrowLeft className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+            <span className="sr-only">Back to Coach</span>
+          </Link>
+          <div className="min-w-0 flex-1">
+            <h1 className="truncate text-[1.0625rem] leading-tight font-semibold tracking-[-0.01em] lg:text-[1.25rem]">{title}</h1>
+            <p className="text-faint mt-0.5 truncate text-[0.75rem]">
+              {KIND_LABELS[kind]} with {coachName}
+              <LocalTime iso={createdAt} mode="full" prefix=", " />
+            </p>
+          </div>
+          <ConversationsButton coachName={coachName} className={cn(MOBILE_CONTROL, "max-sm:[&>span]:sr-only lg:hidden")} />
+          <DeleteConversation id={id} />
+        </div>
+      </header>
+
+      {/* ── what the coach is looking at, folded, below xl ─────────────────── */}
+      <details className="group border-line bg-surface/60 mx-auto mt-5 w-full max-w-[44rem] rounded-2xl border min-[1400px]:hidden">
+        <summary className="hover:bg-surface-raised/50 focus-visible:ring-accent/60 flex cursor-pointer list-none items-center gap-3 rounded-2xl px-4 py-3 transition-colors focus-visible:ring-2 focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+          <span className="min-w-0 flex-1 text-small">
+            <span className="font-medium">What {coachName} is looking at</span>
+          </span>
+          <ChevronDown className="text-muted size-4 shrink-0 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="border-line border-t px-4 pt-4 pb-5">{context}</div>
+      </details>
+
+      {/* ── the conversation ───────────────────────────────────────────────── */}
+      <ol className="mx-auto grid w-full max-w-[44rem] flex-1 content-start gap-7 pt-8 pb-10" aria-label="Conversation">
+        {messages.map((message, index) => {
+          const fresh = !seen.has(message.id);
+          const first = index === 0 || messages[index - 1].role !== message.role;
+          return (
+            <li key={message.id} className={cn(fresh && message.role === "coach" && "coach-arrive")}>
+              {message.role === "coach" ? (
+                <CoachSays name={coachName} portrait={portrait} text={message.text} first={first} />
+              ) : (
+                <TraderBubble text={message.text} />
+              )}
+            </li>
+          );
+        })}
+        {sending ? (
+          <li>
+            <TraderBubble text={sending} provisional />
+          </li>
+        ) : null}
+        {thinking ? (
+          <li className="coach-arrive">
+            <CoachThinking name={coachName} portrait={portrait} />
+          </li>
+        ) : problem ? (
+          <li className="coach-arrive">
+            <Problem problem={problem} coachName={coachName} portrait={portrait} onRetry={retry} />
+          </li>
+        ) : null}
+        <div ref={end} aria-hidden="true" />
+      </ol>
+
+      {/* ── the composer, always at hand ───────────────────────────────────── */}
+      <div className="from-bg via-bg/95 sticky bottom-0 z-10 mx-auto w-full max-w-[44rem] bg-gradient-to-t to-transparent pt-6 pb-4 lg:pb-6">
+        {full ? (
+          <p className="text-muted border-line rounded-2xl border px-4 py-3 text-small">
+            This conversation is full. <Link href="/app/ai-coach" className="text-text underline underline-offset-4">Start a new one</Link> to keep going.
+          </p>
+        ) : (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              send();
+            }}
+          >
+            <Composer value={draft} onChange={setDraft} pending={sending !== null} label={`Message ${coachName}`} placeholder={composerPlaceholder} />
+          </form>
+        )}
+        <div aria-live="polite" className="min-h-5 px-1 pt-2 text-small">
+          {error ? <p className="text-error">{error}</p> : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Problem({ problem, coachName, portrait, onRetry }: { problem: Exclude<Problem, null>; coachName: string; portrait: React.ReactNode; onRetry: () => void }) {
+  const again = (
+    <button
+      type="button"
+      onClick={onRetry}
+      className="border-line-strong hover:bg-surface-raised focus-visible:ring-accent/60 inline-flex h-9 items-center gap-2 rounded-full border px-4 text-small font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98]"
+    >
+      <RotateCcw className="size-3.5" strokeWidth={2} aria-hidden="true" />
+      Ask {coachName} to reply
+    </button>
+  );
+  switch (problem) {
+    case "unconfigured":
+      return (
+        <ReplyNotice
+          portrait={portrait}
+          title={`${coachName} can't reply yet`}
+          detail={`Coach's AI connection isn't set up on this Vertsai yet. What you wrote is saved here, and you can ask ${coachName} to reply once it is.`}
+        />
+      );
+    case "waiting":
+      return <ReplyNotice portrait={portrait} title={`${coachName} hasn't replied to this yet`} action={again} />;
+    case "limit":
+      return (
+        <ReplyNotice
+          portrait={portrait}
+          title={`That's all ${coachName} can reply to today`}
+          detail="There's a daily limit on coach replies. What you wrote is saved; ask again tomorrow."
+        />
+      );
+    case "blocked":
+      return <ReplyNotice portrait={portrait} title={`${coachName} couldn't answer that`} detail="Try putting it another way." action={again} />;
+    case "full":
+      return <ReplyNotice portrait={portrait} title="This conversation is full" detail="Start a new one to keep going." />;
+    default:
+      return (
+        <ReplyNotice
+          portrait={portrait}
+          title={`${coachName} didn't reply`}
+          detail="Something went wrong on the way. What you wrote is saved."
+          action={again}
+        />
+      );
+  }
+}
+
+function DeleteConversation({ id }: { id: string }) {
+  const [confirming, setConfirming] = useState(false);
+  if (!confirming) {
+    return (
+      <button type="button" onClick={() => setConfirming(true)} className={cn(MOBILE_CONTROL, "-mr-2 px-2.5")}>
+        <Trash2 className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+        <span className="sr-only">Delete this conversation</span>
+      </button>
+    );
+  }
+  return (
+    <form action={deleteConversationAction} className="flex items-center gap-1" onKeyDown={(event) => event.key === "Escape" && setConfirming(false)}>
+      <input type="hidden" name="conversationId" value={id} />
+      <span className="text-muted hidden text-small sm:inline">Delete it?</span>
+      <ConfirmDelete />
+      <button type="button" autoFocus onClick={() => setConfirming(false)} className={MOBILE_CONTROL}>
+        Keep
+      </button>
+    </form>
+  );
+}
+
+function ConfirmDelete() {
+  const { pending } = useFormStatus();
+  return (
+    <button
+      type="submit"
+      disabled={pending}
+      className="text-error hover:bg-error/10 focus-visible:ring-error/50 inline-flex h-10 items-center rounded-full px-3 text-small font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none"
+    >
+      {pending ? "Deleting…" : "Delete"}
+    </button>
+  );
+}

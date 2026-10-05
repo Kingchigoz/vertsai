@@ -96,6 +96,11 @@ describe("the workspace mountain", () => {
     const late = pages
       .filter((page) => drawsMountain(page.tags))
       .filter((page) => {
+        /*
+         * A persistent layout with no loading boundary above it is itself the first frame
+         * drawn, mountain included (Coach's room), so nothing can arrive before it.
+         */
+        if (page.boundary === null) return false;
         const boundary = page.boundary !== undefined ? page.boundary : boundaryOf(page.path);
         return !boundary || !loadingDrawsMountain(boundary);
       })

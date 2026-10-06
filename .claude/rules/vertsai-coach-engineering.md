@@ -727,6 +727,19 @@ Do not deploy.
 
 unless I explicitly authorize it.
 
+GITHUB BACKUP OF CHECKPOINTS (product owner, 2026-10-06)
+
+Completed, verified checkpoints are normally backed up to GitHub as part of the checkpoint workflow. Production deployment stays separately gated by my explicit approval.
+
+- `main` IS PRODUCTION. Vercel project `vertsai` deploys `main` to production automatically on every push. Never push `main` (or anything to `refs/heads/main`) without my explicit production approval. A plain `git push` from local `main` would do exactly that.
+- After a checkpoint commit, push it with an explicit refspec to the non-production `develop` branch: `git push origin <checkpoint-sha>:refs/heads/develop`. `develop` holds completed, verified checkpoints only, and must fast-forward.
+- Unfinished work that needs off-machine backup goes to a separate `wip/<topic>` branch as a snapshot commit built through a temporary index (`GIT_INDEX_FILE`), never through the real index, HEAD or working tree. Its message says UNFINISHED / DO NOT MERGE. Never merge `wip/*` into `develop` or `main`.
+- Every non-`main` branch push creates a Vercel preview deployment. Previews have no environment variables (Firebase credentials are Development/Production only) and require Vercel login. Never add Preview environment variables or change this without my approval.
+- After pushing, verify the remote refs, and that Vercel's production deployment did not change.
+- A local guard, `.git/hooks/pre-push` (installed with my approval; not tracked by git), refuses any push that would create, update or delete `main` on any remote. Never bypass it (`--no-verify`, editing or removing the hook) on your own.
+- Production release, only after my explicit approval for that specific release: confirm the verified sha on `develop`, then `VERTSAI_PRODUCTION_RELEASE=approved git push origin <sha>:refs/heads/main`. Approval for one release never carries over to the next.
+- If the guard is missing (a fresh clone, or another machine), treat that as a reason for more care, not less, and offer to reinstall it.
+
 ==================================================
 EXTERNAL AUDIT
 ==================================================

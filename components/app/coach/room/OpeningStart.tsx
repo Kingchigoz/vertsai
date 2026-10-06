@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 
 import { startConversationAction, type StartState } from "@/app/app/ai-coach/conversation-actions";
 import { cn } from "@/lib/cn";
+import { coachAppCheckToken } from "@/lib/coach-app-check-client";
 
 import { Composer } from "./Composer";
 import { CoachThinking, TraderBubble } from "./Messages";
@@ -29,7 +30,12 @@ export function OpeningStart({
 }) {
   const [text, setText] = useState("");
   const [sent, setSent] = useState("");
-  const [state, action, pending] = useActionState(startConversationAction, INITIAL);
+  /* Starting an open conversation asks for the coach's first reply: a token is minted for it, here, on submit. */
+  const [state, action, pending] = useActionState(async (previous: StartState, formData: FormData) => {
+    const token = await coachAppCheckToken();
+    if (token) formData.set("appCheckToken", token);
+    return startConversationAction(previous, formData);
+  }, INITIAL);
 
   return (
     <>
@@ -45,7 +51,8 @@ export function OpeningStart({
         <Composer
           value={text}
           onChange={setText}
-          pending={pending}
+          pending={pending && !modelReady}
+          locked={pending && modelReady}
           label={`Message ${coachName}`}
           placeholder={`Ask ${coachName} about your trading…`}
         />

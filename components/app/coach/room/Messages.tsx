@@ -27,7 +27,7 @@ export function CoachSays({
       <div className="pt-0.5">{first ? portrait : null}</div>
       <div className="min-w-0">
         {first ? <p className="text-small font-semibold leading-none">{name}</p> : null}
-        <p className={cn("text-[1rem] leading-[1.7] whitespace-pre-wrap", first && "mt-2")}>{text}</p>
+        <Paragraphs text={text} className={cn("text-[1rem] leading-[1.7]", first && "mt-2")} />
       </div>
     </div>
   );
@@ -37,11 +37,27 @@ export function CoachSays({
 export function TraderBubble({ text, className }: { text: string; provisional?: boolean; className?: string }) {
   return (
     <div className={cn("trader-message flex justify-end", className)}>
-      <p
-        className="bg-surface-raised/80 border-line max-w-[min(85%,34rem)] rounded-[1.25rem] rounded-br-md border px-4 py-3 text-body leading-relaxed whitespace-pre-wrap"
-      >
-        {text}
-      </p>
+      <Paragraphs
+        text={text}
+        className="bg-surface-raised/80 border-line max-w-[min(85%,34rem)] rounded-[1.25rem] rounded-br-md border px-4 py-3 text-body leading-relaxed"
+      />
+    </div>
+  );
+}
+
+/**
+ * Words as they were written, set as paragraphs: a blank line starts a new one, spaced by part
+ * of a line rather than a whole empty one, and a single line break stays where it was put.
+ */
+function Paragraphs({ text, className }: { text: string; className?: string }) {
+  const paragraphs = text.split(/\n\s*\n/u).filter((p) => p.trim());
+  return (
+    <div className={cn("grid gap-[0.75em]", className)}>
+      {paragraphs.map((p, i) => (
+        <p key={i} className="whitespace-pre-wrap">
+          {p.replace(/^\n+|\n+$/gu, "")}
+        </p>
+      ))}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
+import * as model from "../lib/coach-model.ts";
 import * as room from "../lib/coach-room.ts";
 
 /*
@@ -104,6 +105,7 @@ function harness() {
     "node:crypto": { randomUUID: () => `uuid${++auto}` },
     "@/lib/firestore/admin": { getAdminDb: () => db },
     "@/lib/coach-room": room,
+    "@/lib/coach-model": model,
   };
   const exports = {};
   const source = readFileSync(new URL("../lib/firestore/coach-conversations.ts", import.meta.url), "utf8");
@@ -179,11 +181,123 @@ describe("coaching conversations", () => {
     await new Promise((r) => setTimeout(r, 5));
     await h.repo.appendMessages("owner", a, 0, [h.repo.newMessage("trader", "trader", "Back to this")]);
     const list = await h.repo.listConversations("owner");
-    assert.deepEqual(list.map((c) => c.title), ["First", "Second"]);
+    assert.deepEqual(Array.from(list, (c) => c.title), ["First", "Second"]);
     assert.equal(list[0].preview, "Back to this");
     const listed = h.queries.at(-1)!;
     assert.equal(listed.orderBy, "updatedAt");
     assert.ok(listed.select && !listed.select.includes("messages"), "the messages are not read for the list");
+  });
+});
+
+describe("pinned conversations", () => {
+  const open = (h: ReturnType<typeof harness>, title: string, uid = "owner") =>
+    h.repo.createConversation(uid, { coachId: "male", subject: { kind: "open" }, title, facts: null, messages: [] });
+  const tick = () => new Promise((r) => setTimeout(r, 3));
+  const stored = (h: ReturnType<typeof harness>, id: string, uid = "owner") => h.store.get(`users/${uid}/coachConversations/${id}`)!;
+
+  it("pin to the head of the history, in the order pinned, and change nothing else about the conversation", async () => {
+    const h = harness();
+    const a = await open(h, "A");
+    await tick();
+    const b = await open(h, "B");
+    await tick();
+    const c = await open(h, "C");
+    const before = structuredClone(stored(h, a));
+    assert.equal(await h.repo.setConversationPinned("owner", a, true), "pinned");
+    await tick();
+    assert.equal(await h.repo.setConversationPinned("owner", b, true), "pinned");
+    assert.deepEqual(Array.from(await h.repo.listConversations("owner"), (x) => x.title), ["A", "B", "C"], "pins first, oldest pin on top");
+    const after = stored(h, a);
+    assert.equal(after.pinned, true);
+    assert.equal(typeof after.pinnedAt, "string");
+    for (const field of ["updatedAt", "messages", "messageCount", "preview", "facts", "factsAt", "coachId", "subject", "title"]) {
+      assert.deepEqual(after[field], before[field], `${field} is untouched by a pin`);
+    }
+    assert.equal(await h.repo.setConversationPinned("owner", a, true), "pinned", "pinning twice is still one pin");
+    assert.equal((await h.repo.getConversation("owner", c))?.pinnedAt, null);
+  });
+
+  it("hold at most three: a fourth is refused, never swapped in, until one is unpinned", async () => {
+    const h = harness();
+    const ids: string[] = [];
+    for (const title of ["One", "Two", "Three", "Four"]) {
+      ids.push(await open(h, title));
+      await tick();
+    }
+    for (const id of ids.slice(0, 3)) assert.equal(await h.repo.setConversationPinned("owner", id, true), "pinned");
+    assert.equal(await h.repo.setConversationPinned("owner", ids[3], true), "limit");
+    assert.equal(stored(h, ids[3]).pinned, undefined, "the fourth is not pinned");
+    assert.deepEqual(ids.slice(0, 3).map((id) => stored(h, id).pinned), [true, true, true], "and none of the three was replaced");
+
+    assert.equal(await h.repo.setConversationPinned("owner", ids[1], false), "unpinned");
+    assert.equal(stored(h, ids[1]).pinned, false);
+    assert.equal(stored(h, ids[1]).pinnedAt, null);
+    assert.equal(await h.repo.setConversationPinned("owner", ids[3], true), "pinned", "room again once one is unpinned");
+    const list = await h.repo.listConversations("owner");
+    assert.deepEqual(Array.from(list.filter((x) => x.pinnedAt), (x) => x.title), ["One", "Three", "Four"]);
+    assert.deepEqual(Array.from(list.filter((x) => !x.pinnedAt), (x) => x.title), ["Two"]);
+  });
+
+  it("an unpinned conversation goes back to its place by activity", async () => {
+    const h = harness();
+    const older = await open(h, "Older");
+    await tick();
+    await open(h, "Newer");
+    await h.repo.setConversationPinned("owner", older, true);
+    assert.deepEqual(Array.from(await h.repo.listConversations("owner"), (x) => x.title), ["Older", "Newer"]);
+    await h.repo.setConversationPinned("owner", older, false);
+    assert.deepEqual(Array.from(await h.repo.listConversations("owner"), (x) => x.title), ["Newer", "Older"]);
+  });
+
+  it("stay pinned as new messages and replies arrive", async () => {
+    const h = harness();
+    const id = await open(h, "Pinned");
+    await h.repo.setConversationPinned("owner", id, true);
+    const pinnedAt = stored(h, id).pinnedAt;
+    await h.repo.appendMessages("owner", id, 0, [h.repo.newMessage("trader", "trader", "Still here")]);
+    const reservation = await h.repo.reserveReply("owner", id, null);
+    assert.equal(reservation.kind, "reserved");
+    if (reservation.kind === "reserved") await h.repo.completeReply("owner", id, reservation.attempt.id, "A reply");
+    assert.equal(stored(h, id).pinned, true);
+    assert.equal(stored(h, id).pinnedAt, pinnedAt);
+    assert.equal((await h.repo.getConversation("owner", id))?.messages.length, 2);
+  });
+
+  it("go with the conversation when it is deleted, leaving nothing stale", async () => {
+    const h = harness();
+    const ids: string[] = [];
+    for (const title of ["One", "Two", "Three", "Four"]) ids.push(await open(h, title));
+    for (const id of ids.slice(0, 3)) await h.repo.setConversationPinned("owner", id, true);
+    await h.repo.deleteConversation("owner", ids[0]);
+    assert.ok(!(await h.repo.listConversations("owner")).some((x) => x.id === ids[0]));
+    assert.equal(await h.repo.setConversationPinned("owner", ids[3], true), "pinned", "the deleted pin no longer counts");
+    assert.equal(await h.repo.setConversationPinned("owner", ids[0], false), "missing");
+  });
+
+  it("are the trader's own: another uid cannot pin or unpin them", async () => {
+    const h = harness();
+    const id = await open(h, "Mine");
+    assert.equal(await h.repo.setConversationPinned("someone-else", id, true), "missing");
+    assert.equal(stored(h, id).pinned, undefined);
+    await h.repo.setConversationPinned("owner", id, true);
+    assert.equal(await h.repo.setConversationPinned("someone-else", id, false), "missing");
+    assert.equal(stored(h, id).pinned, true);
+    assert.equal(await h.repo.setConversationPinned("owner", "../someone-else/coachConversations/x", true), "missing");
+    assert.ok(![...h.store.keys()].some((key) => key.startsWith("users/someone-else/coachConversations")));
+    assert.equal((await h.repo.listConversations("someone-else")).length, 0);
+  });
+
+  it("head the history even when older than everything the recent list reads", async () => {
+    const h = harness();
+    const old = await open(h, "Old but pinned");
+    await h.repo.setConversationPinned("owner", old, true);
+    for (let i = 0; i < h.repo.CONVERSATION_LIST_LIMIT + 2; i++) {
+      await tick();
+      await open(h, `Recent ${i}`);
+    }
+    const list = await h.repo.listConversations("owner");
+    assert.equal(list[0].title, "Old but pinned");
+    assert.equal(list.filter((x) => x.id === old).length, 1, "listed once");
   });
 });
 

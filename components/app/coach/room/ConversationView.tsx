@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, ChevronDown, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronDown, Pin, RotateCcw, Trash2 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
 
 import {
   deleteConversationAction,
+  pinConversationAction,
   requestReplyAction,
   sendMessageAction,
   type ConversationResult,
   type ReplyProblem,
 } from "@/app/app/ai-coach/conversation-actions";
 import { cn } from "@/lib/cn";
+import { coachAppCheckToken } from "@/lib/coach-app-check-client";
 import { CONVERSATION_MAX_MESSAGES, KIND_LABELS, awaitingReply, type CoachMessage, type ConversationKind } from "@/lib/coach-room";
 
 import { Composer } from "./Composer";
@@ -22,6 +24,10 @@ import { ConversationsButton } from "./RoomMobileBar";
 
 const MOBILE_CONTROL =
   "text-muted hover:text-text hover:bg-surface-raised focus-visible:ring-accent/60 inline-flex h-10 items-center gap-1.5 rounded-full px-3 text-small transition-colors focus-visible:ring-2 focus-visible:outline-none";
+
+/* MOBILE_CONTROL without its ink, which the pin sets itself: lit while pinned, at rest otherwise. */
+const PIN_CONTROL =
+  "hover:bg-surface-raised focus-visible:ring-accent/60 inline-flex h-10 items-center rounded-full px-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none";
 
 type Problem = ReplyProblem | "waiting";
 
@@ -39,9 +45,11 @@ export function ConversationView({
   title,
   createdAt,
   initialMessages,
+  initialRetryOf,
   coachName,
   portrait,
   modelReady,
+  pinned,
   context,
   composerPlaceholder,
 }: {
@@ -50,14 +58,19 @@ export function ConversationView({
   title: string;
   createdAt: string;
   initialMessages: CoachMessage[];
+  /** The reply attempt an "ask again" would retry, if there is one: a retry names it, and is good once. */
+  initialRetryOf: string | null;
   coachName: string;
   portrait: React.ReactNode;
   modelReady: boolean;
+  /** Whether the trader has pinned it to the head of their history. */
+  pinned: boolean;
   /** Vertsai's facts and what the trader has agreed: beside the thread from xl, folded above it below. */
   context: React.ReactNode;
   composerPlaceholder: string;
 }) {
   const [messages, setMessages] = useState(initialMessages);
+  const [retryOf, setRetryOf] = useState(initialRetryOf);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +97,7 @@ export function ConversationView({
   function settle(result: ConversationResult) {
     if (result.ok) {
       setMessages(result.messages);
+      setRetryOf(result.retryOf ?? null);
       setProblem(result.problem);
       setError(null);
     } else {
@@ -101,7 +115,8 @@ export function ConversationView({
     setProblem(null);
     startSend(async () => {
       try {
-        const result = await sendMessageAction(id, messages.length, text);
+        /* An intentional request that may generate a reply: the one place a token is minted for sending. */
+        const result = await sendMessageAction(id, messages.length, text, await coachAppCheckToken());
         if (!result.ok && !result.messages) setDraft(text);
         settle(result);
       } catch {
@@ -117,7 +132,7 @@ export function ConversationView({
     setProblem(null);
     startRetry(async () => {
       try {
-        settle(await requestReplyAction(id));
+        settle(await requestReplyAction(id, retryOf, await coachAppCheckToken()));
       } catch {
         setProblem("failed");
       }
@@ -152,6 +167,7 @@ export function ConversationView({
             </p>
           </div>
           <ConversationsButton coachName={coachName} className={cn(MOBILE_CONTROL, "max-sm:[&>span]:sr-only lg:hidden")} />
+          <PinConversation id={id} pinned={pinned} />
           <DeleteConversation id={id} />
         </div>
       </header>
@@ -168,7 +184,7 @@ export function ConversationView({
       </details>
 
       {/* ── the conversation ───────────────────────────────────────────────── */}
-      <ol className="mx-auto grid w-full max-w-[44rem] flex-1 content-start gap-7 pt-8 pb-10" aria-label="Conversation">
+      <ol className="mx-auto grid w-full max-w-[44rem] flex-1 content-start gap-7 pt-8 pb-2" aria-label="Conversation">
         {messages.map((message, index) => {
           const fresh = !seen.has(message.id);
           const first = index === 0 || messages[index - 1].role !== message.role;
@@ -196,11 +212,10 @@ export function ConversationView({
             <Problem problem={problem} coachName={coachName} portrait={portrait} onRetry={retry} />
           </li>
         ) : null}
-        <div ref={end} aria-hidden="true" />
       </ol>
 
       {/* ── the composer, always at hand ───────────────────────────────────── */}
-      <div className="from-bg via-bg/95 sticky bottom-0 z-10 mx-auto w-full max-w-[44rem] bg-gradient-to-t to-transparent pt-6 pb-4 lg:pb-6">
+      <div className="from-bg sticky bottom-0 z-10 mx-auto w-full max-w-[44rem] bg-gradient-to-t from-50% to-transparent pt-10 pb-4 lg:pb-6">
         {full ? (
           <p className="text-muted border-line rounded-2xl border px-4 py-3 text-small">
             This conversation is full. <Link href="/app/ai-coach" className="text-text underline underline-offset-4">Start a new one</Link> to keep going.
@@ -212,13 +227,27 @@ export function ConversationView({
               send();
             }}
           >
-            <Composer value={draft} onChange={setDraft} pending={sending !== null} label={`Message ${coachName}`} placeholder={composerPlaceholder} />
+            {/* Once the coach is thinking, that is the one thing that shows waiting; the composer only rests until they reply. */}
+            <Composer
+              value={draft}
+              onChange={setDraft}
+              pending={sending !== null && !thinking}
+              locked={thinking}
+              followEnd
+              label={`Message ${coachName}`}
+              placeholder={composerPlaceholder}
+            />
           </form>
         )}
         <div aria-live="polite" className="min-h-5 px-1 pt-2 text-small">
           {error ? <p className="text-error">{error}</p> : null}
         </div>
       </div>
+      {/*
+       * The end of the conversation is the end of the page, below the composer, not the last message:
+       * brought into view, the newest words land above the composer rather than behind it.
+       */}
+      <div ref={end} aria-hidden="true" />
     </div>
   );
 }
@@ -267,6 +296,72 @@ function Problem({ problem, coachName, portrait, onRetry }: { problem: Exclude<P
         />
       );
   }
+}
+
+/**
+ * Pins the conversation to the head of the history, or lets it go. Drawn at once and confirmed
+ * by the server; when the server refuses (three are pinned already), the pin goes back and a
+ * short note under it says what to do, until the next press, Escape, or a few seconds pass.
+ */
+function PinConversation({ id, pinned: stored }: { id: string; pinned: boolean }) {
+  const [pinned, setPinned] = useState(stored);
+  const [note, setNote] = useState<string | null>(null);
+  const [pending, startPin] = useTransition();
+
+  /* The server's copy moves on (unpinned from the history beside it): take it. */
+  const [served, setServed] = useState(stored);
+  if (served !== stored) {
+    setServed(stored);
+    setPinned(stored);
+  }
+
+  useEffect(() => {
+    if (!note) return;
+    const timer = setTimeout(() => setNote(null), 6000);
+    return () => clearTimeout(timer);
+  }, [note]);
+
+  function toggle() {
+    if (pending) return;
+    const next = !pinned;
+    setPinned(next);
+    setNote(null);
+    startPin(async () => {
+      try {
+        const result = await pinConversationAction(id, next);
+        if (!result.ok) {
+          setPinned(!next);
+          setNote(result.error);
+        }
+      } catch {
+        setPinned(!next);
+        setNote("That didn't save. Try again.");
+      }
+    });
+  }
+
+  return (
+    <span className="relative" onKeyDown={(event) => event.key === "Escape" && setNote(null)}>
+      <button
+        type="button"
+        onClick={toggle}
+        aria-pressed={pinned}
+        title={pinned ? "Unpin" : "Pin to the top of your conversations"}
+        className={cn(PIN_CONTROL, pinned ? "text-accent in-[[data-theme=light]]:text-accent-deep" : "text-muted hover:text-text")}
+      >
+        <Pin className={cn("size-[18px] transition-transform duration-150", pinned && "rotate-45 fill-current")} strokeWidth={1.75} aria-hidden="true" />
+        <span className="sr-only">Pin this conversation</span>
+      </button>
+      {note ? (
+        <span
+          role="status"
+          className="border-line-strong bg-surface text-text absolute top-full right-0 z-30 mt-2 w-64 rounded-xl border px-3.5 py-2.5 text-small leading-snug shadow-[0_8px_20px_-12px_rgb(0_0_0/0.35)]"
+        >
+          {note}
+        </span>
+      ) : null}
+    </span>
+  );
 }
 
 function DeleteConversation({ id }: { id: string }) {

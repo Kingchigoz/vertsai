@@ -164,12 +164,32 @@ export function awaitingReply(messages: readonly CoachMessage[]): boolean {
  * finished string computed by Vertsai (lib/coach-facts), so the screen and the coach are
  * shown exactly the same thing and the model is never asked to work a number out.
  */
+/**
+ * Where a fact comes from, which decides what the coach may do with it.
+ *
+ *   computed   a figure Vertsai calculated: a total, count, subtotal, the trade engine's own
+ *              result for a trade. The only numbers the coach may present as Vertsai's figures.
+ *   record     one recorded item as it stands (an instrument, a time, one trade in a list). The
+ *              coach may quote it, never combine several into a new figure.
+ *   trader     the trader's own words or answers (review, journal, brief): what they said,
+ *              not a measurement.
+ *
+ * What the trader says in the conversation is a fourth source, carried as conversation turns
+ * and never as a fact row. A row stored without a source reads as "record": the safe default,
+ * since a record may be quoted but not added up.
+ */
+export const EVIDENCE_SOURCES = ["computed", "record", "trader"] as const;
+export type EvidenceSource = (typeof EVIDENCE_SOURCES)[number];
+
 export interface FactRow {
   label: string;
   value: string;
   /** Only for money: gain is emerald, loss is red, as everywhere else in Vertsai. */
   tone?: "gain" | "loss" | null;
+  source?: EvidenceSource;
 }
+
+export const rowSource = (row: FactRow): EvidenceSource => row.source ?? "record";
 
 export interface FactSection {
   title: string;
@@ -182,37 +202,74 @@ export interface FactSheet {
   sections: FactSection[];
   /** Said plainly when Vertsai had less than the subject implies (a missing review, no trades). */
   gaps: string[];
+  /**
+   * How many stored items (sections, rows, gaps) were left out or shortened when the sheet was
+   * read back, because they were malformed or beyond the limits below. Absent or 0: the sheet
+   * is exactly what was stored. Anything above 0: it is partial, and must be presented as such.
+   */
+  omitted?: number;
 }
 
 export const EMPTY_SHEET: FactSheet = { headline: "", sections: [], gaps: [] };
 
 const str = (value: unknown, max: number) => (typeof value === "string" ? value.slice(0, max) : null);
 
-/** A stored sheet, read back defensively. Anything malformed is dropped rather than shown. */
+/** Sheet limits: what a stored sheet is read back to. */
+export const SHEET_LIMITS = { sections: 12, rows: 40, title: 120, label: 120, value: 1200, headline: 200, gaps: 8, gap: 300 } as const;
+
+/**
+ * A stored sheet, read back defensively. Anything malformed or beyond SHEET_LIMITS is dropped
+ * or shortened rather than shown, and every such loss is counted in `omitted`, so the sheet
+ * never reads as complete when it is not. A sheet whose headline cannot be read is refused
+ * outright: there is nothing to attach the count to.
+ */
 export function readFactSheet(raw: unknown): FactSheet | null {
   if (!raw || typeof raw !== "object") return null;
   const data = raw as Record<string, unknown>;
-  const headline = str(data.headline, 200);
-  if (headline === null || !Array.isArray(data.sections)) return null;
+  if (typeof data.headline !== "string" || !Array.isArray(data.sections)) return null;
+  let omitted = typeof data.omitted === "number" && Number.isInteger(data.omitted) && data.omitted > 0 ? data.omitted : 0;
+  const cut = (value: string, max: number) => {
+    if (value.length > max) omitted += 1;
+    return value.slice(0, max);
+  };
+  const countRows = (section: unknown) => (section && typeof section === "object" && Array.isArray((section as Record<string, unknown>).rows) ? ((section as Record<string, unknown>).rows as unknown[]).length : 0);
+
+  const headline = cut(data.headline, SHEET_LIMITS.headline);
   const sections: FactSection[] = [];
-  for (const section of data.sections.slice(0, 12)) {
-    if (!section || typeof section !== "object") continue;
-    const s = section as Record<string, unknown>;
-    const title = str(s.title, 120);
-    if (title === null || !Array.isArray(s.rows)) continue;
+  for (const section of data.sections.slice(SHEET_LIMITS.sections)) omitted += 1 + countRows(section);
+  for (const section of data.sections.slice(0, SHEET_LIMITS.sections)) {
+    const s = section && typeof section === "object" ? (section as Record<string, unknown>) : null;
+    if (!s || typeof s.title !== "string" || !Array.isArray(s.rows)) {
+      omitted += 1 + countRows(section);
+      continue;
+    }
+    const title = cut(s.title, SHEET_LIMITS.title);
+    omitted += Math.max(0, s.rows.length - SHEET_LIMITS.rows);
     const rows: FactRow[] = [];
-    for (const row of s.rows.slice(0, 40)) {
-      if (!row || typeof row !== "object") continue;
-      const r = row as Record<string, unknown>;
-      const label = str(r.label, 120);
-      const value = str(r.value, 1200);
-      if (label === null || value === null) continue;
-      rows.push({ label, value, tone: r.tone === "gain" || r.tone === "loss" ? r.tone : null });
+    for (const row of s.rows.slice(0, SHEET_LIMITS.rows)) {
+      const r = row && typeof row === "object" ? (row as Record<string, unknown>) : null;
+      if (!r || typeof r.label !== "string" || typeof r.value !== "string") {
+        omitted += 1;
+        continue;
+      }
+      const source = (EVIDENCE_SOURCES as readonly unknown[]).includes(r.source) ? (r.source as EvidenceSource) : undefined;
+      rows.push({ label: cut(r.label, SHEET_LIMITS.label), value: cut(r.value, SHEET_LIMITS.value), tone: r.tone === "gain" || r.tone === "loss" ? r.tone : null, ...(source ? { source } : {}) });
     }
     sections.push({ title, rows });
   }
-  const gaps = Array.isArray(data.gaps) ? data.gaps.flatMap((gap) => (typeof gap === "string" ? [gap.slice(0, 300)] : [])).slice(0, 8) : [];
-  return { headline, sections, gaps };
+  const gaps: string[] = [];
+  if (Array.isArray(data.gaps)) {
+    for (const gap of data.gaps) {
+      if (typeof gap !== "string" || gaps.length >= SHEET_LIMITS.gaps) omitted += 1;
+      else gaps.push(cut(gap, SHEET_LIMITS.gap));
+    }
+  }
+  return omitted > 0 ? { headline, sections, gaps, omitted } : { headline, sections, gaps };
+}
+
+/** Whether a sheet is exactly what Vertsai computed, or lost something on the way back. */
+export function sheetComplete(sheet: FactSheet): boolean {
+  return !sheet.omitted;
 }
 
 /** The sheet as plain text: what the model is given, line for line what the screen shows. */
@@ -229,6 +286,52 @@ export function factSheetText(sheet: FactSheet): string {
   return lines.join("\n").trim();
 }
 
+/* ──────────────────────────────────────────────────────── reply attempts ───── */
+
+/**
+ * The reservation that lets one coach reply be generated at most once.
+ *
+ * A reply is owed to one trader message, so that message's id is the reply's identity. Before
+ * any model call, the server writes an attempt naming it, in a transaction that refuses if a
+ * live attempt for the same message already exists. Only the request holding the attempt calls
+ * the model, after the transaction has committed, and the reply is stored under the attempt's
+ * own id, so storing it twice is a no-op.
+ *
+ *   dispatching   reserved and (about to be) sent. Blocks every other attempt until it settles
+ *                 or goes stale, and blocks the trader adding a message meanwhile.
+ *   failed        settled: the provider refused or returned nothing usable. Nothing to keep.
+ *   unresolved    settled: no answer came back, so a reply may have been generated and lost.
+ *                 Never re-sent automatically; the trader asking again starts a new attempt.
+ *
+ * A dispatching attempt older than REPLY_STALE_MS (the process died, say) reads as
+ * unresolved, with the same rule.
+ */
+export type ReplyAttemptStatus = "dispatching" | "failed" | "unresolved";
+
+export interface ReplyAttempt {
+  id: string;
+  /** The trader message this reply answers. */
+  forMessageId: string;
+  status: ReplyAttemptStatus;
+  /** A failure category from lib/coach-errors, once settled. */
+  reason: string | null;
+  at: string;
+}
+
+export function readReplyAttempt(raw: unknown): ReplyAttempt | null {
+  if (!raw || typeof raw !== "object") return null;
+  const data = raw as Record<string, unknown>;
+  const status = data.status === "dispatching" || data.status === "failed" || data.status === "unresolved" ? data.status : null;
+  const at = readIso(data.at);
+  if (!status || !at || typeof data.id !== "string" || typeof data.forMessageId !== "string") return null;
+  return { id: data.id.slice(0, 64), forMessageId: data.forMessageId.slice(0, 64), status, reason: typeof data.reason === "string" ? data.reason.slice(0, 40) : null, at };
+}
+
+/** An attempt still in flight: dispatching and not yet stale. */
+export function replyInFlight(attempt: ReplyAttempt | null, now: number, staleMs: number): boolean {
+  return attempt !== null && attempt.status === "dispatching" && now - Date.parse(attempt.at) < staleMs;
+}
+
 /* ──────────────────────────────────────────────────────── conversations ───── */
 
 export interface Conversation {
@@ -241,6 +344,10 @@ export interface Conversation {
   /** When Vertsai computed the facts, which is when the conversation started. */
   factsAt: string | null;
   messages: CoachMessage[];
+  /** The latest reply attempt, if one is unsettled or failed; cleared when a reply is stored. */
+  replyAttempt: ReplyAttempt | null;
+  /** When the trader pinned it, or null. Only the history's presentation reads it; never the coach. */
+  pinnedAt: string | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -254,6 +361,8 @@ export interface ConversationSummary {
   /** The last thing said, shortened, for the list. */
   preview: string;
   messageCount: number;
+  /** When the trader pinned it, or null: pinned conversations head the history. */
+  pinnedAt: string | null;
   updatedAt: string;
 }
 
@@ -288,9 +397,19 @@ export function readConversation(id: string, raw: unknown): Conversation | null 
     facts: readFactSheet(data.facts),
     factsAt: readIso(data.factsAt),
     messages,
+    replyAttempt: readReplyAttempt(data.replyAttempt),
+    pinnedAt: readPin(data, updatedAt),
     createdAt,
     updatedAt,
   };
+}
+
+/**
+ * Pinned is `pinned: true` on the conversation; `pinnedAt` only orders the pins among
+ * themselves. A pin with no readable time still counts, ordered by the conversation's activity.
+ */
+function readPin(data: Record<string, unknown>, updatedAt: string): string | null {
+  return data.pinned === true ? (readIso(data.pinnedAt) ?? updatedAt) : null;
 }
 
 export function readConversationSummary(id: string, raw: unknown): ConversationSummary | null {
@@ -307,6 +426,7 @@ export function readConversationSummary(id: string, raw: unknown): ConversationS
     title: str(data.title, 120) ?? KIND_LABELS[subject.kind],
     preview: str(data.preview, 200) ?? "",
     messageCount: typeof data.messageCount === "number" && Number.isFinite(data.messageCount) ? data.messageCount : 0,
+    pinnedAt: readPin(data, updatedAt),
     updatedAt,
   };
 }
@@ -419,6 +539,12 @@ export function greeting(coachId: CoachId, name: string, returning: boolean): st
  */
 export const COMMITMENT_MAX = 160;
 export const ACTIVE_COMMITMENTS_MAX = 3;
+
+/**
+ * Conversations the trader can pin to the head of their history at once. A fourth is refused,
+ * never swapped in for one of the three: the trader unpins one first.
+ */
+export const PINNED_MAX = 3;
 
 export type CommitmentStatus = "active" | "kept" | "released";
 

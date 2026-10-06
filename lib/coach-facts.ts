@@ -44,9 +44,15 @@ type FactTrade = Pick<
   | "market"
   | "instrument"
   | "journal"
+  | "setup"
 >;
 
 const tone = (minor: number): FactRow["tone"] => (minor > 0 ? "gain" : minor < 0 ? "loss" : null);
+
+/* Every row says where it comes from (lib/coach-room EvidenceSource): what Vertsai computed, one record, or the trader's own words. */
+const computed = (label: string, value: string, rowTone: FactRow["tone"] = null): FactRow => ({ label, value, tone: rowTone, source: "computed" });
+const record = (label: string, value: string, rowTone: FactRow["tone"] = null): FactRow => ({ label, value, tone: rowTone, source: "record" });
+const said = (label: string, value: string): FactRow => ({ label, value, source: "trader" });
 const pnl = (minor: number, currency: string) => formatPnl(money(minor, currency));
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
@@ -57,8 +63,8 @@ export function accountLabel(account: Pick<FactAccount, "name" | "capitalKind">)
 
 function accountRows(account: FactAccount): FactRow[] {
   return [
-    { label: "Account", value: accountLabel(account) },
-    { label: "Capital", value: CAPITAL_KIND_MEANING[account.capitalKind] },
+    record("Account", accountLabel(account)),
+    record("Capital", CAPITAL_KIND_MEANING[account.capitalKind]),
   ];
 }
 
@@ -110,23 +116,23 @@ function tally(trades: readonly FactTrade[]): Tally {
 /** How the trader answered their reviews: adherence and the factors they recorded, counted. */
 function reviewRows(trades: readonly FactTrade[], reviews: ReviewLookup): { rows: FactRow[]; reviewed: number } {
   const found = trades.flatMap((t) => (reviews.has(t.id) ? [reviews.get(t.id)!] : []));
-  const rows: FactRow[] = [{ label: "Reviewed", value: `${found.length} of ${plural(trades.length, "trade")}` }];
+  const rows: FactRow[] = [computed("Reviewed", `${found.length} of ${plural(trades.length, "trade")}`)];
   if (found.length === 0) return { rows, reviewed: 0 };
 
   const adherence = (["yes", "partly", "no"] as const)
     .map((answer) => [answer, found.filter((r) => r.adherence === answer).length] as const)
     .filter(([, count]) => count > 0)
     .map(([answer, count]) => `${count} ${ADHERENCE_LABELS[answer].toLowerCase()}`);
-  rows.push({ label: "Followed the plan", value: adherence.join(", ") });
+  rows.push(computed("Followed the plan, by their own answers", adherence.join(", ")));
 
   const execution = (["clean", "okay", "poor"] as const)
     .map((answer) => [answer, found.filter((r) => r.execution === answer).length] as const)
     .filter(([, count]) => count > 0)
     .map(([answer, count]) => `${count} ${EXECUTION_LABELS[answer].toLowerCase()}`);
-  rows.push({ label: "Execution", value: execution.join(", ") });
+  rows.push(computed("Execution, by their own answers", execution.join(", ")));
 
   const factors = factorCounts(found);
-  if (factors.length) rows.push({ label: "Recorded in reviews", value: factors.slice(0, 5).map(([label, n]) => `${label} (${n})`).join(", ") });
+  if (factors.length) rows.push(computed("Recorded in reviews", factors.slice(0, 5).map(([label, n]) => `${label} (${n})`).join(", ")));
   return { rows, reviewed: found.length };
 }
 
@@ -147,61 +153,86 @@ export function factorCounts(reviews: readonly Pick<TradeReview, "factors">[]): 
 function resultRows(t: Tally, currency: string): FactRow[] {
   const rows: FactRow[] = [];
   if (t.closed.length) {
-    rows.push({ label: "Net result", value: pnl(t.netMinor, currency), tone: tone(t.netMinor) });
+    rows.push(computed("Net result", pnl(t.netMinor, currency), tone(t.netMinor)));
     const split = [`${t.wins} won`, `${t.losses} lost`];
     if (t.flat) split.push(`${t.flat} flat`);
-    rows.push({ label: "Closed trades", value: `${t.closed.length} (${split.join(", ")})` });
-    if (t.best) rows.push({ label: "Largest win", value: `${tradeName(t.best)}, ${pnl(t.best.netPnlMinor, currency)}`, tone: "gain" });
-    if (t.worst) rows.push({ label: "Largest loss", value: `${tradeName(t.worst)}, ${pnl(t.worst.netPnlMinor, currency)}`, tone: "loss" });
+    rows.push(computed("Closed trades", `${t.closed.length} (${split.join(", ")})`));
+    if (t.best) rows.push(computed("Largest win", `${tradeName(t.best)}, ${pnl(t.best.netPnlMinor, currency)}`, "gain"));
+    if (t.worst) rows.push(computed("Largest loss", `${tradeName(t.worst)}, ${pnl(t.worst.netPnlMinor, currency)}`, "loss"));
   }
-  if (t.open) rows.push({ label: "Still open", value: plural(t.open, "trade") });
+  if (t.open) rows.push(computed("Still open", plural(t.open, "trade")));
   return rows;
+}
+
+/**
+ * The result split by how the trader answered "did you follow your plan?" in their reviews,
+ * plus the trades with no answer. One account, one currency, summed by the same tally as every
+ * other total here, from each trade's own stored result.
+ *
+ * This is the subtotal a coach reaches for ("your planned trades were green; the impulsive one
+ * turned the day"), so Vertsai works it out rather than leaving the model to add rows up. The
+ * grouping is the trader's own answer, not Vertsai's judgement, and the label says so. Nothing
+ * is shown when no trade in the range has a review: there is no split to report.
+ */
+function planRows(trades: readonly FactTrade[], reviews: ReviewLookup, currency: string): FactRow[] {
+  if (!trades.some((trade) => reviews.has(trade.id))) return [];
+  const groups: [string, FactTrade[]][] = [
+    ...(["yes", "partly", "no"] as const).map((answer) => [`Answered "${ADHERENCE_LABELS[answer]}"`, trades.filter((trade) => reviews.get(trade.id)?.adherence === answer)] as [string, FactTrade[]]),
+    ["Not reviewed", trades.filter((trade) => !reviews.has(trade.id))],
+  ];
+  return groups
+    .filter(([, group]) => group.length > 0)
+    .map(([label, group]) => {
+      const t = tally(group);
+      const parts = [plural(group.length, "trade")];
+      if (t.closed.length) parts.push(pnl(t.netMinor, currency));
+      if (t.open) parts.push(`${t.open} still open`);
+      return computed(label, parts.join(", "), t.closed.length ? tone(t.netMinor) : null);
+    });
 }
 
 /* ─────────────────────────────────────────────────────────────── a trade ───── */
 
 export function tradeSheet(trade: FactTrade, account: FactAccount, review: TradeReview | null, setupName: string | null): FactSheet {
   const rows: FactRow[] = [
-    { label: "Instrument", value: trade.symbol },
-    { label: "Direction", value: trade.direction === "long" ? "Long" : "Short" },
-    { label: "Trading day", value: longDay(trade.tradingDay) },
-    { label: "Opened", value: clock(trade.openedAt, account.timezone) },
+    record("Instrument", trade.symbol),
+    record("Direction", trade.direction === "long" ? "Long" : "Short"),
+    record("Trading day", longDay(trade.tradingDay)),
+    record("Opened", clock(trade.openedAt, account.timezone)),
   ];
-  if (trade.closedAt) rows.push({ label: "Closed", value: clock(trade.closedAt, account.timezone) });
-  rows.push(
-    { label: "Quantity", value: formatQuantity(trade.quantity) },
-    { label: "Average entry", value: formatPrice(trade.avgEntry, trade.market, trade.instrument) },
-  );
-  if (trade.avgExit) rows.push({ label: "Average exit", value: formatPrice(trade.avgExit, trade.market, trade.instrument) });
+  if (trade.closedAt) rows.push(record("Closed", clock(trade.closedAt, account.timezone)));
+  rows.push(record("Quantity", formatQuantity(trade.quantity)), record("Average entry", formatPrice(trade.avgEntry, trade.market, trade.instrument)));
+  if (trade.avgExit) rows.push(record("Average exit", formatPrice(trade.avgExit, trade.market, trade.instrument)));
   if (trade.status === "closed") {
-    rows.push({ label: "Net result", value: pnl(trade.netPnlMinor, trade.currency), tone: tone(trade.netPnlMinor) });
-    if (trade.feesTotalMinor) rows.push({ label: "Fees", value: formatPnl(money(trade.feesTotalMinor, trade.currency)).replace(/^\+/u, "") });
+    /* The trade engine's own result: gross less every fee, computed from the fills (lib/trading/performance). */
+    rows.push(computed("Net result", pnl(trade.netPnlMinor, trade.currency), tone(trade.netPnlMinor)));
+    if (trade.feesTotalMinor) rows.push(computed("Fees", formatPnl(money(trade.feesTotalMinor, trade.currency)).replace(/^\+/u, "")));
   } else {
-    rows.push({ label: "Status", value: "Still open" });
+    rows.push(record("Status", "Still open"));
   }
-  rows.push({ label: "Playbook setup", value: setupName ?? "None recorded" });
+  rows.push(record("Playbook setup", setupName ?? "None recorded"));
 
   const sections: FactSection[] = [{ title: "The trade", rows }, { title: "Where", rows: accountRows(account) }];
   const gaps: string[] = [];
 
   if (review) {
     const reviewRowsList: FactRow[] = [
-      { label: "Followed the plan", value: ADHERENCE_LABELS[review.adherence] },
-      { label: "Execution", value: EXECUTION_LABELS[review.execution] },
+      said("Followed the plan", ADHERENCE_LABELS[review.adherence]),
+      said("Execution", EXECUTION_LABELS[review.execution]),
     ];
     const factors = review.factors.filter((f) => f !== "none").map((f) => REVIEW_FACTOR_LABELS[f]);
-    reviewRowsList.push({ label: "What got in the way", value: factors.length ? factors.join(", ") : "Nothing, they said" });
-    if (review.wentWell) reviewRowsList.push({ label: "What went well", value: review.wentWell });
-    if (review.differently) reviewRowsList.push({ label: "Would do differently", value: review.differently });
-    if (review.mindset) reviewRowsList.push({ label: "Mindset", value: review.mindset });
+    reviewRowsList.push(said("What got in the way", factors.length ? factors.join(", ") : "Nothing, they said"));
+    if (review.wentWell) reviewRowsList.push(said("What went well", review.wentWell));
+    if (review.differently) reviewRowsList.push(said("Would do differently", review.differently));
+    if (review.mindset) reviewRowsList.push(said("Mindset", review.mindset));
     sections.push({ title: "Their review", rows: reviewRowsList });
   } else {
     gaps.push("This trade hasn't been reviewed in Vertsai yet.");
   }
 
   const journal: FactRow[] = [];
-  if (trade.journal.reflection) journal.push({ label: "Reflection", value: trade.journal.reflection });
-  if (trade.journal.notes) journal.push({ label: "Notes", value: trade.journal.notes });
+  if (trade.journal.reflection) journal.push(said("Reflection", trade.journal.reflection));
+  if (trade.journal.notes) journal.push(said("Notes", trade.journal.notes));
   if (journal.length) sections.push({ title: "Their notes", rows: journal });
 
   return { headline: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}, ${account.name}`, sections, gaps };
@@ -209,7 +240,13 @@ export function tradeSheet(trade: FactTrade, account: FactAccount, review: Trade
 
 /* ───────────────────────────────────────────────────────────────── a day ───── */
 
-export function daySheet(account: FactAccount, tradingDay: string, trades: readonly FactTrade[], reviews: ReviewLookup): FactSheet {
+/**
+ * Setup names by id, for naming a trade's setup in the evidence. A trade only stores the id; a
+ * name that cannot be found is said as "a playbook setup" rather than guessed.
+ */
+export type SetupNames = ReadonlyMap<string, string>;
+
+export function daySheet(account: FactAccount, tradingDay: string, trades: readonly FactTrade[], reviews: ReviewLookup, setupNames: SetupNames = new Map()): FactSheet {
   const day = trades.filter((t) => t.accountId === account.id && t.tradingDay === tradingDay);
   const headline = `${longDay(tradingDay)}, ${account.name}`;
   if (day.length === 0) {
@@ -221,18 +258,31 @@ export function daySheet(account: FactAccount, tradingDay: string, trades: reado
   const reviewedCount = day.filter((trade) => reviews.has(trade.id)).length;
   /* Which ones lack a review is only worth saying line by line when some have one. */
   const markMissing = reviewedCount > 0 && reviewedCount < day.length;
-  const log: FactRow[] = ordered.map((trade) => ({
-    label: clock(trade.openedAt, account.timezone),
-    value:
-      trade.status === "closed"
-        ? `${tradeName(trade)}, ${pnl(trade.netPnlMinor, trade.currency)}${markMissing && !reviews.has(trade.id) ? ", not reviewed" : ""}`
-        : `${tradeName(trade)}, still open`,
-  }));
+  /*
+   * Each trade carries its own setup and its own review answers, so the coach never has to match
+   * the day's review counts to a trade itself.
+   */
+  const log: FactRow[] = ordered.map((trade) => {
+    const review = reviews.get(trade.id);
+    const factors = review ? review.factors.filter((f) => f !== "none").map((f) => REVIEW_FACTOR_LABELS[f].toLowerCase()) : [];
+    const marks = [
+      trade.setup ? `setup: ${setupNames.get(trade.setup.setupId) ?? "a playbook setup"}` : "no setup",
+      review ? `followed the plan: ${ADHERENCE_LABELS[review.adherence].toLowerCase()}, they said` : null,
+      factors.length ? `what got in the way: ${factors.join(", ")}, they said` : null,
+      markMissing && !review ? "not reviewed" : null,
+    ].filter(Boolean);
+    return record(
+      clock(trade.openedAt, account.timezone),
+      trade.status === "closed" ? [`${tradeName(trade)}, ${pnl(trade.netPnlMinor, trade.currency)}`, ...marks].join(", ") : `${tradeName(trade)}, still open`,
+    );
+  });
   const reviewed = reviewRows(day, reviews);
+  const byPlan = planRows(day, reviews, account.currency);
   return {
     headline,
     sections: [
-      { title: "The day", rows: [{ label: "Trades", value: plural(day.length, "trade") }, ...resultRows(t, account.currency)] },
+      { title: "The day", rows: [computed("Trades", plural(day.length, "trade")), ...resultRows(t, account.currency)] },
+      ...(byPlan.length ? [{ title: "Result by their plan answers", rows: byPlan }] : []),
       { title: "In order", rows: log },
       { title: "Their reviews", rows: reviewed.rows },
       { title: "Where", rows: accountRows(account) },
@@ -254,25 +304,23 @@ export function weekSheet(account: FactAccount, weekStart: string, trades: reado
   const days = [...new Set(week.map((trade) => trade.tradingDay))].sort();
   const byDay: FactRow[] = days.map((day) => {
     const d = tally(week.filter((trade) => trade.tradingDay === day));
-    return {
-      label: shortDay(day),
-      value: `${plural(d.closed.length + d.open, "trade")}${d.closed.length ? `, ${pnl(d.netMinor, account.currency)}` : ""}`,
-      tone: d.closed.length ? tone(d.netMinor) : null,
-    };
+    return computed(shortDay(day), `${plural(d.closed.length + d.open, "trade")}${d.closed.length ? `, ${pnl(d.netMinor, account.currency)}` : ""}`, d.closed.length ? tone(d.netMinor) : null);
   });
   const reviewed = reviewRows(week, reviews);
+  const byPlan = planRows(week, reviews, account.currency);
   return {
     headline,
     sections: [
       {
         title: "The week",
         rows: [
-          { label: "Dates", value: `${shortDay(weekStart)} to ${shortDay(weekEnd)}` },
-          { label: "Days traded", value: String(days.length) },
-          { label: "Trades", value: plural(week.length, "trade") },
+          record("Dates", `${shortDay(weekStart)} to ${shortDay(weekEnd)}`),
+          computed("Days traded", String(days.length)),
+          computed("Trades", plural(week.length, "trade")),
           ...resultRows(t, account.currency),
         ],
       },
+      ...(byPlan.length ? [{ title: "Result by their plan answers", rows: byPlan }] : []),
       { title: "Day by day", rows: byDay },
       { title: "Their reviews", rows: reviewed.rows },
       { title: "Where", rows: accountRows(account) },
@@ -300,7 +348,7 @@ export function focusSheet(focus: FocusId, trades: readonly FactTrade[], reviews
     sections: [
       {
         title: `Their last ${plural(trades.length, "trade")}`,
-        rows: [{ label: "Between", value: `${shortDay(days[0])} and ${shortDay(days.at(-1)!)}` }, ...reviewed.rows],
+        rows: [record("Between", `${shortDay(days[0])} and ${shortDay(days.at(-1)!)}`), ...reviewed.rows],
       },
     ],
     gaps: reviewed.reviewed === 0 ? ["None of these trades has a review, so there is nothing recorded about how they went."] : [],
@@ -325,19 +373,19 @@ export function prepareSheet(
   const focus = profile.focus.map((id) => FOCUS_AREAS.find((a) => a.id === id)!.label);
   sections.push({
     title: "What they're working on",
-    rows: [{ label: "Coaching focus", value: focus.join(", ") }],
+    rows: [said("Coaching focus", focus.join(", "))],
   });
-  if (setups.length) sections.push({ title: "Their playbook", rows: [{ label: "Active setups", value: setups.join(", ") }] });
+  if (setups.length) sections.push({ title: "Their playbook", rows: [record("Active setups", setups.join(", "))] });
   const gaps: string[] = [];
   if (lastDay) {
     const t = tally(lastDay.trades);
     sections.push({
       title: "Last trading day",
       rows: [
-        { label: "Day", value: longDay(lastDay.tradingDay) },
-        { label: "Trades", value: plural(lastDay.trades.length, "trade") },
+        record("Day", longDay(lastDay.tradingDay)),
+        computed("Trades", plural(lastDay.trades.length, "trade")),
         ...resultRows(t, lastDay.account.currency),
-        { label: "Account", value: accountLabel(lastDay.account) },
+        record("Account", accountLabel(lastDay.account)),
       ],
     });
   } else {
@@ -370,12 +418,12 @@ export function recentSheet(
       const own = trades.filter((t) => t.accountId === accountId);
       sections.push({
         title: accountLabel(account),
-        rows: [{ label: "Trades", value: plural(own.length, "trade") }, ...resultRows(tally(own), account.currency)],
+        rows: [computed("Trades", plural(own.length, "trade")), ...resultRows(tally(own), account.currency)],
       });
     }
     sections.unshift({
       title: `Their last ${plural(trades.length, "trade")}`,
-      rows: [{ label: "Between", value: `${shortDay(days[0])} and ${shortDay(days.at(-1)!)}` }, ...reviewRows(trades, reviews).rows],
+      rows: [record("Between", `${shortDay(days[0])} and ${shortDay(days.at(-1)!)}`), ...reviewRows(trades, reviews).rows],
     });
   }
   return { headline: "Recent trading", sections, gaps };

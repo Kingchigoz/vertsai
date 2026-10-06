@@ -10,12 +10,20 @@ import { MESSAGE_MAX } from "@/lib/coach-room";
  * Where the trader writes to their coach. Lives inside a <form>: Enter sends (by submitting
  * that form), Shift+Enter starts a new line, and the box grows with what is written up to
  * a limit, then scrolls.
+ *
+ * Two different waits, shown differently:
+ *   pending   the trader's own words are still on their way: the button says so (a spinner)
+ *   locked    their words are in and the coach is replying: nothing more can be sent yet, but
+ *             the button only rests. The coach's "is thinking" says what is happening; a
+ *             spinner here as well would read as the message still uploading.
  */
 export function Composer({
   value,
   onChange,
   placeholder,
   pending,
+  locked = false,
+  followEnd = false,
   disabled,
   autoFocus,
   label,
@@ -25,6 +33,9 @@ export function Composer({
   onChange: (value: string) => void;
   placeholder: string;
   pending: boolean;
+  locked?: boolean;
+  /** Pinned at the foot of a conversation: growing keeps a reader at the end of the page there. */
+  followEnd?: boolean;
   disabled?: boolean;
   autoFocus?: boolean;
   label: string;
@@ -32,13 +43,20 @@ export function Composer({
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
 
-  /* Grow with the text: reset, then take the content's own height, capped by max-height. */
+  /*
+   * Grow with the text: reset, then take the content's own height, capped by max-height. Pinned
+   * under a conversation, a trader reading at the end of the page stays at the end as it grows,
+   * so a long answer pushes the conversation up instead of climbing over the words it answers.
+   */
   useLayoutEffect(() => {
     const box = ref.current;
     if (!box) return;
+    const page = document.scrollingElement;
+    const atEnd = followEnd && page !== null && page.scrollHeight - page.clientHeight - page.scrollTop < 4;
     box.style.height = "auto";
     box.style.height = `${box.scrollHeight}px`;
-  }, [value]);
+    if (atEnd) page.scrollTop = page.scrollHeight;
+  }, [value, followEnd]);
 
   const length = [...value].length;
   const near = length > MESSAGE_MAX * 0.85;
@@ -48,7 +66,7 @@ export function Composer({
   return (
     <div
       className={cn(
-        "border-line-strong bg-surface focus-within:border-accent/50 focus-within:ring-accent/15 relative rounded-[1.375rem] border shadow-[0_12px_40px_-24px_rgb(0_0_0/0.55)] transition-[border-color,box-shadow] duration-200 focus-within:ring-4",
+        "border-line-strong bg-surface focus-within:border-accent/50 focus-within:ring-accent/15 relative rounded-[1.375rem] border shadow-[0_4px_14px_-8px_rgb(0_0_0/0.22)] transition-[border-color,box-shadow] duration-200 focus-within:ring-4",
         className,
       )}
     >
@@ -68,7 +86,7 @@ export function Composer({
         onKeyDown={(event) => {
           if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
             event.preventDefault();
-            if (!pending && !empty && !over) event.currentTarget.form?.requestSubmit();
+            if (!pending && !locked && !empty && !over) event.currentTarget.form?.requestSubmit();
           }
         }}
         className="placeholder:text-faint block max-h-[40vh] min-h-[3.5rem] w-full resize-none bg-transparent py-4 pr-16 pl-5 text-body leading-relaxed outline-none disabled:opacity-60"
@@ -81,7 +99,7 @@ export function Composer({
         ) : null}
         <button
           type="submit"
-          disabled={pending || empty || over || disabled}
+          disabled={pending || locked || empty || over || disabled}
           className="bg-accent text-on-accent focus-visible:ring-accent/60 focus-visible:ring-offset-surface disabled:bg-surface-raised disabled:text-faint inline-flex size-10 items-center justify-center rounded-full transition-[background-color,color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 disabled:active:scale-100"
         >
           {pending ? (

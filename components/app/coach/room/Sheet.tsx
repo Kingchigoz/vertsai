@@ -55,7 +55,7 @@ export function Sheet({
         if (event.target === event.currentTarget) onClose();
       }}
       className={cn(
-        "coach-sheet bg-surface text-text border-line-strong m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-3xl border p-0 shadow-[0_24px_80px_-24px_rgb(0_0_0/0.6)]",
+        "coach-sheet bg-surface text-text border-line-strong m-0 mt-auto max-h-[85dvh] w-full max-w-none overflow-hidden rounded-t-3xl border p-0 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.45)]",
         "sm:m-auto sm:max-h-[min(42rem,85dvh)] sm:w-[calc(100%-2rem)] sm:max-w-lg sm:rounded-3xl",
         className,
       )}

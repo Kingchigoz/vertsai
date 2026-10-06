@@ -82,7 +82,8 @@ export async function subjectFacts(uid: string, subject: Subject, profile: Coach
       const account = byId.get(subject.accountId);
       if (!account) throw new SubjectNotFoundError("That account isn't available.");
       const trades = await listTrades(uid, { accountId: account.id, fromTradingDay: subject.tradingDay, toTradingDay: subject.tradingDay, limit: 100 });
-      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, await reviewsFor(uid, trades)) };
+      const [reviews, setups] = await Promise.all([reviewsFor(uid, trades), trades.some((t) => t.setup) ? listSetups(uid) : Promise.resolve([])]);
+      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, reviews, new Map(setups.map((s) => [s.id, s.name]))) };
     }
     case "week": {
       const account = byId.get(subject.accountId);

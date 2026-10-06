@@ -32,6 +32,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
 
   /* The coach this conversation was had with, even if the trader has changed coach since. */
   const coach = coachById(conversation.coachId)!;
+  /* Folded above the thread below 1400px; beside it, the same context with its commitments docked. */
   const context = <ConversationContext coach={coach} conversation={conversation} commitments={commitments} />;
 
   /*
@@ -39,7 +40,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
    * product's own sidebar and the room's rail); narrower, it folds above the thread.
    */
   return (
-    <div className="min-[1400px]:grid min-[1400px]:grid-cols-[minmax(0,1fr)_19rem] min-[1400px]:gap-x-10 2xl:grid-cols-[minmax(0,1fr)_21rem] 2xl:gap-x-14">
+    /* Marks the room with this conversation's coach: the rail shows them, not the trader's current coach (CoachRoom). */
+    <div data-conversation-coach={conversation.coachId} className="min-[1400px]:grid min-[1400px]:grid-cols-[minmax(0,1fr)_19rem] min-[1400px]:gap-x-10 2xl:grid-cols-[minmax(0,1fr)_21rem] 2xl:gap-x-14">
       <ConversationView
         key={conversation.id}
         id={conversation.id}
@@ -47,14 +49,16 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         title={conversation.title}
         createdAt={conversation.createdAt}
         initialMessages={conversation.messages}
+        initialRetryOf={conversation.replyAttempt?.forMessageId === conversation.messages.at(-1)?.id ? conversation.replyAttempt!.id : null}
         coachName={coach.displayName}
         portrait={<CoachPortrait coach={coach} size={36} />}
         modelReady={coachModelConfigured()}
+        pinned={conversation.pinnedAt !== null}
         context={context}
         composerPlaceholder={composerPrompt(coach.id, conversation.subject)}
       />
-      <aside aria-label="Context" className="sticky top-0 hidden h-dvh overflow-y-auto overscroll-contain pt-8 pb-10 min-[1400px]:block">
-        {context}
+      <aside aria-label="Context" className="sticky top-0 hidden h-dvh min-[1400px]:block">
+        <ConversationContext coach={coach} conversation={conversation} commitments={commitments} docked />
       </aside>
     </div>
   );

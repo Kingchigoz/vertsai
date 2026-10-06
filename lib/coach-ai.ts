@@ -12,15 +12,137 @@
  *
  * Pure: building the request and reading the response are separate from sending it
  * (lib/coach-provider), so both can be checked without a network or a key.
+ *
+ * ─── What one request may hold ────────────────────────────────────────────────────
+ *
+ * Every request is bounded in characters, part by part, so no conversation can grow until
+ * Gemini refuses it. Characters rather than tokens: deterministic, needs no tokenizer, and at
+ * roughly four characters a token CONTEXT_BUDGET.total is about 9,000 tokens of input.
+ *
+ *   brief         the trader's own words about themselves; the note is clipped to fit
+ *   commitments   at most ACTIVE_COMMITMENTS_MAX, each already capped at entry
+ *   evidence      the fact sheet. Never cut silently: rows that do not fit are left out
+ *                 whole, and the coach is told how many, so a shortened sheet cannot pass
+ *                 for a complete one
+ *   history       newest first, whole messages, within HISTORY_WINDOW and the budget. The
+ *                 trader's latest message is always kept; when older ones are left out the
+ *                 coach is told so
+ *   total         a last check over everything. Past it the request is refused with
+ *                 "oversized" rather than sent. Nothing is ever summarised by another call.
+ *
+ * The standing instructions (persona and rules) are fixed text and are never trimmed.
  */
 
-import { EXPERIENCES, FOCUS_AREAS, GOALS, RHYTHMS, STYLES, listPhrase, type Coach, type CoachProfile } from "./coach.ts";
-import { KIND_LABELS, factSheetText, type CoachMessage, type Commitment, type Conversation } from "./coach-room.ts";
+import { EXPERIENCES, FOCUS_AREAS, GOALS, STYLES, listPhrase, type Coach, type CoachProfile, type StyleId } from "./coach.ts";
+import { coachGenerationConfig } from "./coach-model.ts";
+import {
+  ACTIVE_COMMITMENTS_MAX,
+  EVIDENCE_SOURCES,
+  KIND_LABELS,
+  rowSource,
+  sheetComplete,
+  type CoachMessage,
+  type Commitment,
+  type Conversation,
+  type EvidenceSource,
+  type FactSheet,
+} from "./coach-room.ts";
 
 /** The most recent messages sent with each request. Older ones stay on screen, not in the prompt. */
 export const HISTORY_WINDOW = 24;
-/** A coach reply is a reply, not an essay. */
-export const MAX_OUTPUT_TOKENS = 700;
+
+/** Characters. See "What one request may hold" above. */
+export const CONTEXT_BUDGET = {
+  brief: 1_500,
+  commitments: 800,
+  evidence: 8_000,
+  history: 16_000,
+  total: 36_000,
+} as const;
+
+const clip = (text: string, max: number) => ([...text].length <= max ? text : `${[...text].slice(0, Math.max(0, max - 1)).join("").trimEnd()}…`);
+
+/** How each source is introduced to the coach: what it is, and what may be done with it. */
+export const EVIDENCE_BLOCKS: Record<EvidenceSource, string> = {
+  computed: "VERTSAI'S FIGURES (computed by Vertsai; the only totals, counts, subtotals and results you may state as figures):",
+  record: "RECORDS (individual items as recorded; you may quote one, never add, average or compare several into a new figure):",
+  trader: "IN THE TRADER'S OWN WORDS (their review answers, notes and brief; what they said, not a measurement):",
+};
+
+/**
+ * The fact sheet as the coach reads it, within the evidence budget: the authoritative evidence
+ * contract, rendered.
+ *
+ * The rows are grouped by where they come from (lib/coach-room EvidenceSource), so a figure
+ * Vertsai computed, a single record and the trader's own words can never be mistaken for one
+ * another. The order is also the priority under the budget: Vertsai's figures first, then
+ * records, then the trader's words. Rows that do not fit are left out whole, from the first
+ * that does not fit onward, and counted.
+ *
+ * `complete` is false whenever the coach is not seeing everything Vertsai computed: rows left
+ * out here for the budget, or items the stored sheet lost when it was read back (`omitted`,
+ * lib/coach-room readFactSheet). The text says which, at the top and again at the end.
+ */
+export function boundedFactsText(sheet: FactSheet, budget: number = CONTEXT_BUDGET.evidence): { text: string; omittedRows: number; complete: boolean } {
+  const head = [clip(sheet.headline, 200)];
+  const gaps = sheet.gaps.length ? ["", "Not available:", ...sheet.gaps.map((gap) => `- ${clip(gap, 300)}`)] : [];
+  /* Room kept for the status line and the two lines that say what is missing. */
+  const reserve = 520;
+  let used = [...head, ...gaps].join("\n").length;
+  let omittedRows = 0;
+  const blocks: string[] = [];
+  for (const source of EVIDENCE_SOURCES) {
+    const block: string[] = [];
+    for (const section of sheet.sections) {
+      const rows = section.rows.filter((row) => rowSource(row) === source);
+      let headed = false;
+      for (const row of rows) {
+        const line = `- ${row.label}: ${row.value}`;
+        const cost = line.length + 1 + (block.length ? 0 : EVIDENCE_BLOCKS[source].length + 2) + (headed ? 0 : section.title.length + 3);
+        if (omittedRows > 0 || used + cost > budget - reserve) {
+          omittedRows += 1;
+          continue;
+        }
+        if (!block.length) block.push("", EVIDENCE_BLOCKS[source]);
+        if (!headed) {
+          block.push(`${clip(section.title, 120)}:`);
+          headed = true;
+        }
+        block.push(line);
+        used += cost;
+      }
+    }
+    blocks.push(...block);
+  }
+  const complete = omittedRows === 0 && sheetComplete(sheet);
+  const status = complete
+    ? "Evidence: complete. This is everything Vertsai computed for this conversation."
+    : "Evidence: PARTIAL. Vertsai could not give you all of it (see the end). Never describe it as their complete record or performance.";
+  const tail: string[] = [];
+  if (sheet.omitted) {
+    tail.push("", `Vertsai's stored sheet came back incomplete: ${sheet.omitted} item${sheet.omitted === 1 ? " is" : "s are"} missing or shortened. Do not treat what is above as complete; if the rest matters, say so.`);
+  }
+  if (omittedRows > 0) {
+    tail.push("", `Vertsai's sheet is longer than can be shown here: ${omittedRows} more row${omittedRows === 1 ? " is" : "s are"} not shown to you. Do not treat what is above as complete; if the rest matters, say so.`);
+  }
+  return { text: [...head, status, ...gaps, ...blocks, ...tail].join("\n").trim(), omittedRows, complete };
+}
+
+/* ─────────────────────────────────────────────── figures the coach did not get ───── */
+
+const FIGURE = /[+-]?\$\s?\d[\d,]*(?:\.\d+)?|\d+(?:\.\d+)?\s?%/gu;
+const normaliseFigure = (figure: string) => figure.replace(/^[+-]/u, "").replace(/[\s,$]/gu, "");
+
+/**
+ * Money amounts and percentages in a reply that appear nowhere in what the coach was given:
+ * Vertsai's evidence, its instructions, or the trader's own words. A figure here was derived
+ * by the model, which the evidence contract forbids. Deterministic, so it can be checked
+ * without trusting the model's account of itself.
+ */
+export function figuresNotInEvidence(reply: string, given: readonly string[]): string[] {
+  const known = new Set(given.flatMap((text) => (text.match(FIGURE) ?? []).map(normaliseFigure)));
+  return [...new Set((reply.match(FIGURE) ?? []).map(normaliseFigure))].filter((figure) => !known.has(figure));
+}
 
 const find = <T extends { id: string }>(options: readonly T[], id: string | null) => options.find((o) => o.id === id);
 
@@ -31,12 +153,58 @@ const PERSONA: Record<Coach["id"], string> = {
     "You are Nora, a trading coach. Insightful, encouraging, focused. Your belief: progress looks good on you. You notice feelings and patterns, and you help the trader see themselves clearly.",
 };
 
+/**
+ * How each communication style changes the way the coach speaks: reasoning, questioning,
+ * challenge and framing. Never the facts: every style works from the same evidence and the
+ * same rules. One of these is chosen by the trader's own setting; the others are not sent.
+ */
+export const STYLE_GUIDANCE: Record<StyleId, readonly string[]> = {
+  supportive: [
+    "Name what they did well in their process, specifically, before anything else.",
+    "Then name the mistake plainly. Encouraging, never soft or dishonest: don't skip or blur a mistake to protect their feelings.",
+    "Keep the language calm and constructive. Help them get the result back in perspective, then point them to one concrete next action.",
+  ],
+  direct: [
+    "Name the main issue in your first sentence. Few words, minimal cushioning, no preamble or padding.",
+    "Say plainly what should change.",
+    "Firm, never insulting, aggressive or theatrical.",
+  ],
+  analytical: [
+    "Lead with the evidence. Keep three things distinguishable: what Vertsai shows, the pattern in it, and your interpretation (\"Vertsai shows...\", \"the pattern is...\", \"my read is...\").",
+    "Explain why it matters for their trading, step by step, in plain sentences.",
+    "Say how sure you can be. Where the evidence is thin, partial or only their own words, say so; never present uncertainty as certainty.",
+  ],
+  challenging: [
+    "Question excuses and weak reasoning. Point out where what they say, or what their plan says, contradicts what Vertsai shows.",
+    "Hold them to account with the evidence above, and ask the uncomfortable question that would actually help.",
+    "Never shame, mock or ridicule, and never claim more certainty than the evidence gives.",
+  ],
+};
+
+const WEEKDAY_DATE = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\s+(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b/gu;
+const WEEKDAY_NAMES: Record<string, string> = { Mon: "Mondays", Tue: "Tuesdays", Wed: "Wednesdays", Thu: "Thursdays", Fri: "Fridays", Sat: "Saturdays", Sun: "Sundays" };
+
+/**
+ * Weekdays the supplied evidence uses for more than one date, as "Mondays: Mon 28 Sep and Mon
+ * 5 Oct". Read from the evidence itself, so the coach is told exactly which references would
+ * be ambiguous, using only dates Vertsai supplied.
+ */
+export function sharedWeekdays(evidence: string): string[] {
+  const dates = new Map<string, Set<string>>();
+  for (const [, day, date, month] of evidence.matchAll(WEEKDAY_DATE)) {
+    if (!dates.has(day)) dates.set(day, new Set());
+    dates.get(day)!.add(`${day} ${date} ${month}`);
+  }
+  return [...dates.entries()].filter(([, set]) => set.size > 1).map(([day, set]) => `${WEEKDAY_NAMES[day]}: ${listPhrase([...set])}`);
+}
+
 /** The standing instructions: who the coach is, who the trader is, and the rules. */
 export function systemInstruction(
   coach: Coach,
   profile: CoachProfile,
   conversation: Pick<Conversation, "subject" | "facts" | "factsAt">,
   commitments: readonly Pick<Commitment, "text">[],
+  options: { earlierOmitted?: boolean } = {},
 ): string {
   const name = profile.preferredName ?? "the trader";
   const style = find(STYLES, profile.style);
@@ -46,9 +214,16 @@ export function systemInstruction(
     find(GOALS, profile.goal)?.clause,
     profile.focus.length ? `Wants help with ${listPhrase(profile.focus.map((id) => find(FOCUS_AREAS, id)!.phrase))}.` : null,
     style ? `Coaching style they asked for: ${style.label}. ${style.clause}` : null,
-    find(RHYTHMS, profile.rhythm)?.clause,
-    profile.note ? `In their own words: "${profile.note}"` : null,
-  ].filter(Boolean);
+    /*
+     * Their cadence (when they'd like to hear from you) is deliberately not here: it decides
+     * when Vertsai offers coaching, never how you reason or answer once you are talking.
+     */
+  ].filter((line): line is string => Boolean(line));
+  /* The note is the one free-text part of the brief: it takes whatever room the rest leaves. */
+  if (profile.note) {
+    const room = CONTEXT_BUDGET.brief - brief.join("\n").length - 40;
+    brief.push(`In their own words: "${clip(profile.note, Math.max(0, room))}"`);
+  }
 
   const parts = [
     PERSONA[coach.id],
@@ -57,25 +232,46 @@ export function systemInstruction(
     ...brief.map((line) => `- ${line}`),
   ];
   if (commitments.length) {
-    parts.push("", "WHAT THEY HAVE AGREED WITH YOU TO WORK ON:", ...commitments.map((c) => `- ${c.text}`));
+    const held = commitments.slice(0, ACTIVE_COMMITMENTS_MAX).map((c) => `- ${clip(c.text, Math.floor(CONTEXT_BUDGET.commitments / ACTIVE_COMMITMENTS_MAX) - 2)}`);
+    parts.push("", "WHAT THEY HAVE AGREED WITH YOU TO WORK ON:", ...held);
   }
   parts.push("", `THIS CONVERSATION: ${KIND_LABELS[conversation.subject.kind]}.`);
+  let evidence = "";
   if (conversation.facts) {
+    evidence = boundedFactsText(conversation.facts).text;
     parts.push(
       `WHAT VERTSAI SHOWS (computed by Vertsai from their records${conversation.factsAt ? ` at ${conversation.factsAt}` : ""}; the trader sees the same sheet beside this conversation):`,
-      factSheetText(conversation.facts),
+      evidence,
     );
   } else {
     parts.push("Vertsai has not attached any records to this conversation.");
   }
+  if (options.earlierOmitted) {
+    parts.push("", "Earlier messages in this conversation are not shown to you. If the trader refers to something you can't see, ask them.");
+  }
+  if (style) {
+    parts.push(
+      "",
+      `HOW TO COACH THEM: they chose ${style.label}. This decides how you say things, never what the facts are.`,
+      `- You stay ${coach.displayName}, with your own voice and belief. Their chosen style decides how direct, how probing and how challenging you are; where your usual manner and their style differ, follow their style.`,
+      ...STYLE_GUIDANCE[style.id].map((line) => `- ${line}`),
+    );
+  }
+  const shared = sharedWeekdays(evidence);
   parts.push(
     "",
     "HOW YOU WORK:",
-    "- Vertsai computes; you interpret; the trader acts. Every number, count, price, date or result you mention must appear above exactly as written. Never calculate, estimate or invent one. If something they ask about is not above, say Vertsai hasn't shown you that here and ask them, or point them to where it lives in Vertsai (Trades, Playbook, Calendar, Accounts).",
+    "- Vertsai computes; you interpret; the trader acts. Every number, count, price, date or result you mention must appear above exactly as written. Never calculate, estimate or invent one.",
+    "- Only VERTSAI'S FIGURES are totals. Never combine records or figures into a new number: no sums, subtotals, differences, averages, win rates, percentages or numeric comparisons, however simple. Say what the figures mean in words instead (for example: their planned trades were green and one impulsive trade turned the day).",
+    "- If they ask for a number Vertsai hasn't given you here, don't work it out. Say Vertsai hasn't worked that out in this conversation, point them to where it lives in Vertsai (Trades, Playbook, Calendar, Accounts), and keep coaching from what you can see.",
+    "- Numbers and claims the trader makes in the conversation, or writes in their own words above, are what they told you, not Vertsai's figures. Don't repeat them back as established fact.",
+    "- If the evidence is marked PARTIAL, never describe it as their whole record or complete performance.",
     "- Never claim to have seen trades, charts, screenshots or history that are not above.",
     "- You coach process, behaviour and decision-making. Do not give trade signals, price predictions, or instructions to buy, sell, size or hold any instrument, and do not give financial, tax or legal advice. If asked, say that isn't your role and bring it back to their process.",
     "- Evaluation capital is simulated: treat its results as qualification progress, never as money earned.",
-    `- Match the style they asked for. Address them as ${name} sparingly, not in every message.`,
+    "- Name a session, day or trade the way Vertsai does above: by its date or time (for example \"Mon 28 Sep\" or \"the 10:07 trade\"). Never refer to one by a weekday alone, or as \"yesterday\" or \"last week\", unless Vertsai gives exactly that. Never work out or invent a date, weekday or session that is not above.",
+    ...(shared.length ? [`- More than one session here falls on the same weekday (${shared.join("; ")}). Always name these by date, never by the weekday alone.`] : []),
+    `- Address them as ${name} sparingly, not in every message.`,
     "- Be brief: usually 2 to 5 short sentences, at most about 150 words. Ask at most one question at a time, and make it a real one.",
     "- When it helps, suggest one small, concrete thing they could commit to. They decide whether to keep it.",
     "- If they describe distress beyond trading (for example harm to themselves, or crisis), respond with care, step out of coaching, and encourage them to reach someone they trust or local professional help.",
@@ -106,37 +302,118 @@ export function modelTurns(messages: readonly CoachMessage[]): ModelTurn[] {
   return turns;
 }
 
-/** A Gemini generateContent request body. */
-export function geminiRequest(system: string, turns: readonly ModelTurn[]) {
+/**
+ * The recent conversation within the history budget: whole messages, newest kept first, and
+ * the trader's latest message always. Null only if that one message could never fit.
+ */
+export function boundedMessages(messages: readonly CoachMessage[], budget: number = CONTEXT_BUDGET.history): { kept: CoachMessage[]; omitted: number } | null {
+  const recent = messages.slice(-HISTORY_WINDOW);
+  const kept: CoachMessage[] = [];
+  let used = 0;
+  for (let i = recent.length - 1; i >= 0; i -= 1) {
+    const cost = recent[i].text.length;
+    if (used + cost > budget) break;
+    kept.unshift(recent[i]);
+    used += cost;
+  }
+  const latest = messages.at(-1);
+  if (latest && kept.at(-1) !== latest) return null;
+  return { kept, omitted: messages.length - kept.length };
+}
+
+export interface CoachPrompt {
+  system: string;
+  turns: ModelTurn[];
+}
+
+/**
+ * `evidence` says what the coach was shown of Vertsai's facts: none attached, all of them, or
+ * part of them (and the prompt says which part is missing).
+ */
+export type PromptResult =
+  | { ok: true; prompt: CoachPrompt; omittedMessages: number; omittedFactRows: number; evidence: "none" | "complete" | "partial" }
+  | { ok: false; reason: "oversized" };
+
+/** Everything one reply is asked from, held to CONTEXT_BUDGET, or refused as oversized. */
+export function buildCoachPrompt(
+  coach: Coach,
+  profile: CoachProfile,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages">,
+  commitments: readonly Pick<Commitment, "text">[],
+): PromptResult {
+  const history = boundedMessages(conversation.messages);
+  if (!history) return { ok: false, reason: "oversized" };
+  const system = systemInstruction(coach, profile, conversation, commitments, { earlierOmitted: history.omitted > 0 });
+  const turns = modelTurns(history.kept);
+  const size = system.length + turns.reduce((sum, turn) => sum + turn.text.length, 0);
+  if (size > CONTEXT_BUDGET.total) return { ok: false, reason: "oversized" };
+  const facts = conversation.facts ? boundedFactsText(conversation.facts) : null;
   return {
-    systemInstruction: { parts: [{ text: system }] },
-    contents: turns.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
-    generationConfig: { maxOutputTokens: MAX_OUTPUT_TOKENS, temperature: 0.7 },
+    ok: true,
+    prompt: { system, turns },
+    omittedMessages: history.omitted,
+    omittedFactRows: facts?.omittedRows ?? 0,
+    evidence: facts === null ? "none" : facts.complete ? "complete" : "partial",
   };
 }
 
-export type ReplyResult =
-  | { ok: true; text: string }
-  | { ok: false; reason: "unconfigured" | "blocked" | "empty" | "failed" | "limit" };
+/**
+ * The Firebase AI Logic request for a prompt: the model settings from lib/coach-model, the
+ * instruction as text (as the SDK takes it), and the turns. No sampling parameters.
+ */
+export function coachRequest(prompt: CoachPrompt) {
+  return {
+    systemInstruction: prompt.system,
+    generationConfig: coachGenerationConfig(),
+    contents: prompt.turns.map((turn) => ({ role: turn.role, parts: [{ text: turn.text }] })),
+  };
+}
 
-/** The reply text from a Gemini response, or why there is none. */
+export type ReplyResult = { ok: true; text: string } | { ok: false; reason: "blocked" | "empty" | "malformed" | "truncated" };
+
+const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/**
+ * The reply text from a Gemini response, or why there is none. Never throws.
+ *
+ * Every level is checked before it is read, because the response comes from outside: a shape
+ * that is not the one documented is "malformed", not a crash. A reply cut off by the output
+ * limit is refused rather than stored half-said, and the emptiness check runs on the text as it
+ * would be stored, after tidyReply, so a reply that cleans away to nothing is never kept.
+ */
 export function readGeminiResponse(body: unknown): ReplyResult {
-  if (!body || typeof body !== "object") return { ok: false, reason: "failed" };
-  const data = body as {
-    promptFeedback?: { blockReason?: string };
-    candidates?: { content?: { parts?: { text?: unknown; thought?: unknown }[] }; finishReason?: string }[];
-  };
-  if (data.promptFeedback?.blockReason) return { ok: false, reason: "blocked" };
-  const candidate = data.candidates?.[0];
-  if (!candidate) return { ok: false, reason: "empty" };
-  if (candidate.finishReason === "SAFETY" || candidate.finishReason === "PROHIBITED_CONTENT") return { ok: false, reason: "blocked" };
-  const text = (candidate.content?.parts ?? [])
-    .filter((part) => typeof part.text === "string" && part.thought !== true)
-    .map((part) => part.text as string)
-    .join("")
-    .trim();
-  return text ? { ok: true, text: tidyReply(text) } : { ok: false, reason: "empty" };
+  if (!isObject(body)) return { ok: false, reason: "malformed" };
+  if (body.promptFeedback !== undefined && !isObject(body.promptFeedback)) return { ok: false, reason: "malformed" };
+  if (isObject(body.promptFeedback) && body.promptFeedback.blockReason) return { ok: false, reason: "blocked" };
+
+  if (body.candidates === undefined) return { ok: false, reason: "empty" };
+  if (!Array.isArray(body.candidates)) return { ok: false, reason: "malformed" };
+  if (body.candidates.length === 0) return { ok: false, reason: "empty" };
+  const candidate = body.candidates[0];
+  if (!isObject(candidate)) return { ok: false, reason: "malformed" };
+
+  const finish = candidate.finishReason;
+  if (finish !== undefined && typeof finish !== "string") return { ok: false, reason: "malformed" };
+  if (finish && BLOCKED_FINISH.has(finish)) return { ok: false, reason: "blocked" };
+  if (finish === "MAX_TOKENS") return { ok: false, reason: "truncated" };
+  if (finish && finish !== "STOP") return { ok: false, reason: "empty" };
+
+  if (candidate.content === undefined) return { ok: false, reason: "empty" };
+  if (!isObject(candidate.content)) return { ok: false, reason: "malformed" };
+  const parts = candidate.content.parts;
+  if (parts === undefined) return { ok: false, reason: "empty" };
+  if (!Array.isArray(parts) || !parts.every(isObject)) return { ok: false, reason: "malformed" };
+
+  const text = tidyReply(
+    parts
+      .filter((part) => typeof part.text === "string" && part.thought !== true)
+      .map((part) => part.text as string)
+      .join(""),
+  );
+  return text.length > 0 ? { ok: true, text } : { ok: false, reason: "empty" };
 }
+
+const BLOCKED_FINISH = new Set(["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST", "SPII", "RECITATION", "IMAGE_SAFETY"]);
 
 /** What the model returned, held to the house style: no em dashes, no stray markdown emphasis. */
 export function tidyReply(text: string): string {

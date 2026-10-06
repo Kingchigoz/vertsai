@@ -34,7 +34,7 @@ export function Commitments({
       {commitments.length ? (
         <ul className="grid gap-2">
           {commitments.map((c) => (
-            <CommitmentItem key={c.id} commitment={c} />
+            <CommitmentItem key={c.id} commitment={c} compact={compact} />
           ))}
         </ul>
       ) : (
@@ -61,17 +61,18 @@ export function Commitments({
   );
 }
 
-function CommitmentItem({ commitment }: { commitment: Pick<Commitment, "id" | "text"> }) {
+function CommitmentItem({ commitment, compact }: { commitment: Pick<Commitment, "id" | "text">; compact?: boolean }) {
   /* Settled the moment it is chosen: it steps back at once, and leaves when the server agrees. */
   const [settling, setSettling] = useState(false);
   return (
     <li
       className={cn(
-        "border-line bg-surface/60 group flex items-start gap-3 rounded-xl border px-3.5 py-3 transition-opacity duration-150",
+        "border-line bg-surface/60 group flex items-start gap-3 rounded-xl border transition-opacity duration-150",
+        compact ? "px-3 py-2.5" : "px-3.5 py-3",
         settling && "pointer-events-none opacity-40",
       )}
     >
-      <p className="min-w-0 flex-1 text-small leading-relaxed">{commitment.text}</p>
+      <p className={cn("min-w-0 flex-1 text-small", compact ? "leading-snug" : "leading-relaxed")}>{commitment.text}</p>
       <form action={settleCommitmentAction} onSubmit={() => setSettling(true)} className="-my-1 -mr-1.5 flex shrink-0 gap-0.5">
         <input type="hidden" name="commitmentId" value={commitment.id} />
         <SettleButton status="kept" label="Kept it" icon={<Check className="size-4" strokeWidth={2} aria-hidden="true" />} />

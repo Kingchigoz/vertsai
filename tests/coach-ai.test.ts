@@ -6,9 +6,10 @@ import ts from "typescript";
 
 import { coachById, type CoachProfile } from "../lib/coach.ts";
 import * as ai from "../lib/coach-ai.ts";
+import * as model from "../lib/coach-model.ts";
 import type { CoachMessage, Conversation } from "../lib/coach-room.ts";
 
-const { HISTORY_WINDOW, geminiRequest, modelTurns, readGeminiResponse, systemInstruction, tidyReply } = ai;
+const { HISTORY_WINDOW, coachRequest, modelTurns, readGeminiResponse, systemInstruction, tidyReply } = ai;
 
 const profile: CoachProfile = {
   coachId: "female",
@@ -66,9 +67,9 @@ describe("the conversation as the model reads it", () => {
     assert.equal(modelTurns(long).at(-1)!.text, `m${HISTORY_WINDOW + 9}`);
   });
 
-  it("is sent as a Gemini request with the instructions apart from the turns", () => {
-    const body = geminiRequest("system text", [{ role: "user", text: "hi" }]);
-    assert.deepEqual(body.systemInstruction, { parts: [{ text: "system text" }] });
+  it("is sent as a Firebase AI Logic request with the instructions apart from the turns", () => {
+    const body = coachRequest({ system: "system text", turns: [{ role: "user", text: "hi" }] });
+    assert.equal(body.systemInstruction, "system text");
     assert.deepEqual(body.contents, [{ role: "user", parts: [{ text: "hi" }] }]);
     assert.ok(body.generationConfig.maxOutputTokens <= 1000);
   });
@@ -80,7 +81,18 @@ describe("what comes back", () => {
     assert.deepEqual(readGeminiResponse({ promptFeedback: { blockReason: "SAFETY" } }), { ok: false, reason: "blocked" });
     assert.deepEqual(readGeminiResponse({ candidates: [{ finishReason: "SAFETY" }] }), { ok: false, reason: "blocked" });
     assert.deepEqual(readGeminiResponse({ candidates: [] }), { ok: false, reason: "empty" });
-    assert.deepEqual(readGeminiResponse("nonsense"), { ok: false, reason: "failed" });
+    assert.deepEqual(readGeminiResponse("nonsense"), { ok: false, reason: "malformed" });
+  });
+
+  it("reads a malformed response as malformed, without throwing, and a cleaned-away one as empty", () => {
+    for (const body of [{ candidates: [{ content: { parts: {} } }] }, { candidates: [{ content: { parts: [null] } }] }, { candidates: [null] }, { candidates: "x" }, { promptFeedback: "x" }, []]) {
+      assert.deepEqual(readGeminiResponse(body), { ok: false, reason: "malformed" }, JSON.stringify(body));
+    }
+    assert.deepEqual(readGeminiResponse({ candidates: [{ content: { parts: [{ text: "#" }] }, finishReason: "STOP" }] }), { ok: false, reason: "empty" });
+  });
+
+  it("refuses a reply cut off by the output limit rather than storing it half-said", () => {
+    assert.deepEqual(readGeminiResponse({ candidates: [{ content: { parts: [{ text: "You held the stop, but" }] }, finishReason: "MAX_TOKENS" }] }), { ok: false, reason: "truncated" });
   });
 
   it("never includes the model's own thinking", () => {
@@ -93,63 +105,104 @@ describe("what comes back", () => {
   });
 });
 
-/* The adapter itself, run against a stand-in fetch: no key and no network involved. */
-function provider(env: Record<string, string | undefined>) {
+/*
+ * The provider itself, run against stand-ins for the Firebase SDKs that record what they are
+ * asked: no network, no credentials, no Gemini call.
+ */
+type Verified = { appId: string; token: { app_id: string; aud: string[] } };
+const verifiedFor = (appId: string, project: string): Verified => ({ appId, token: { app_id: appId, aud: ["projects/123456789", `projects/${project}`] } });
+
+function provider(env: Record<string, string | undefined>, overrides: { enabled?: boolean; verify?: (token: string) => Promise<Verified> } = {}) {
+  const calls: { serverApp: unknown[]; getAI: unknown[]; getGenerativeModel: unknown[]; generateContent: unknown[]; deleted: number; envRead: string[] } = {
+    serverApp: [],
+    getAI: [],
+    getGenerativeModel: [],
+    generateContent: [],
+    deleted: 0,
+    envRead: [],
+  };
   const exports = {};
   const source = readFileSync(new URL("../lib/coach-provider.ts", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
-  const modules: Record<string, unknown> = { "server-only": {}, "@/lib/coach-ai": ai };
+  const modules: Record<string, unknown> = {
+    "server-only": {},
+    "firebase/app": {
+      initializeServerApp: (...args: unknown[]) => (calls.serverApp.push(args), { name: "server" }),
+      deleteApp: async () => void (calls.deleted += 1),
+    },
+    "firebase/ai": {
+      GoogleAIBackend: class {},
+      getAI: (...args: unknown[]) => (calls.getAI.push(args), {}),
+      getGenerativeModel: (...args: unknown[]) => {
+        calls.getGenerativeModel.push(args);
+        return { generateContent: async (request: unknown) => (calls.generateContent.push(request), { response: { candidates: [{ content: { parts: [{ text: "ok" }] }, finishReason: "STOP" }] } }) };
+      },
+    },
+    "firebase-admin/app-check": { getAppCheck: () => ({ verifyToken: overrides.verify ?? (async () => verifiedFor("web-app", "vertsai-dev")) }) },
+    "@/lib/auth/admin": { getAdminApp: () => ({}) },
+    "@/lib/coach-ai": ai,
+    "@/lib/coach-model": { ...model, COACH_REPLIES_ENABLED: overrides.enabled ?? model.COACH_REPLIES_ENABLED },
+    "@/lib/firebase-app-check": { DEVELOPMENT_PROJECT_ID: "vertsai-dev" },
+  };
   runInNewContext(outputText, {
     exports,
     require: (name: string) => {
       assert.ok(name in modules, `unexpected import ${name}`);
       return modules[name];
     },
-    process: { env },
-    AbortSignal,
-    JSON,
-    console: { error: () => {} },
+    process: { env: new Proxy(env, { get: (target, key: string) => (calls.envRead.push(key), target[key]) }) },
   });
-  return exports as typeof import("../lib/coach-provider.ts");
+  return { p: exports as typeof import("../lib/coach-provider.ts"), calls };
 }
 
+const DEV_ENV = {
+  NODE_ENV: "development",
+  VERTSAI_ENV: "development",
+  FIREBASE_PROJECT_ID: "vertsai-dev",
+  NEXT_PUBLIC_FIREBASE_PROJECT_ID: "vertsai-dev",
+  NEXT_PUBLIC_FIREBASE_APP_ID: "web-app",
+};
+const SAMPLING = ["temperature", "topK", "topP", "frequencyPenalty", "presencePenalty", "candidateCount"];
+
 describe("the model adapter", () => {
-  it("does nothing and says so when no key is configured", async () => {
-    const p = provider({});
-    assert.equal(p.coachModelConfigured(), false);
-    let called = false;
-    const result = await p.generateCoachReply("s", [{ role: "user", text: "hi" }], (async () => {
-      called = true;
-      return new Response("{}");
-    }) as typeof fetch);
-    /* Made inside the sandbox, so compared as plain data. */
-    assert.deepEqual({ ...result }, { ok: false, reason: "unconfigured" });
-    assert.equal(called, false);
+  it("replies only when enabled, and then only in development against vertsai-dev", () => {
+    /* Approved for personal development use on 2026-10-06; the environment checks below still bound it. */
+    assert.equal(model.COACH_REPLIES_ENABLED, true);
+    assert.equal(provider(DEV_ENV, { enabled: false }).p.coachModelConfigured(), false);
+    assert.equal(provider(DEV_ENV, { enabled: true }).p.coachModelConfigured(), true);
+    assert.equal(provider({ ...DEV_ENV, NODE_ENV: "production" }, { enabled: true }).p.coachModelConfigured(), false);
+    assert.equal(provider({ ...DEV_ENV, FIREBASE_PROJECT_ID: "vertsai", NEXT_PUBLIC_FIREBASE_PROJECT_ID: "vertsai" }, { enabled: true }).p.coachModelConfigured(), false);
   });
 
-  it("sends the key in a header, never in the address, to the configured model", async () => {
-    const p = provider({ GEMINI_API_KEY: "test-key", GEMINI_MODEL: "gemini-test-1" });
-    let url = "";
-    let headers: Record<string, string> = {};
-    const result = await p.generateCoachReply("s", [{ role: "user", text: "hi" }], (async (input: string, init: RequestInit) => {
-      url = input;
-      headers = init.headers as Record<string, string>;
-      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "Tell me more." }] } }] }));
-    }) as unknown as typeof fetch);
-    assert.deepEqual(result, { ok: true, text: "Tell me more." });
-    assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-test-1:generateContent");
-    assert.equal(headers["x-goog-api-key"], "test-key");
-    assert.doesNotMatch(url, /test-key/);
+  it("calls the one approved model through Firebase AI Logic, carrying the App Check token, with no sampling settings", async () => {
+    const { p, calls } = provider(DEV_ENV);
+    const response = await p.dispatchCoachPrompt({ system: "system text", turns: [{ role: "user", text: "hi" }] }, "app-check-token");
+    assert.deepEqual(ai.readGeminiResponse(response), { ok: true, text: "ok" });
+    assert.equal((calls.serverApp[0] as [unknown, { appCheckToken: string }])[1].appCheckToken, "app-check-token");
+    const [, params, options] = calls.getGenerativeModel[0] as [unknown, { model: string; systemInstruction: string; generationConfig: Record<string, unknown> }, { timeout: number }];
+    assert.equal(params.model, model.COACH_MODEL);
+    assert.equal(params.systemInstruction, "system text");
+    assert.deepEqual(Object.keys(params.generationConfig).sort(), [...model.COACH_GENERATION_KEYS].sort());
+    for (const key of SAMPLING) assert.ok(!(key in params.generationConfig), `${key} is not sent`);
+    assert.deepEqual(params.generationConfig.thinkingConfig, { thinkingLevel: "LOW" });
+    assert.equal(options.timeout, model.COACH_REQUEST_TIMEOUT_MS);
+    assert.equal(calls.generateContent.length, 1);
+    assert.equal(calls.deleted, 1, "the per-request app is released");
+    assert.ok(!calls.envRead.some((key) => /GEMINI/.test(key)), "no Gemini key or model is read from the environment");
   });
 
-  it("refuses an odd model name and reports a failed request without its body", async () => {
-    const p = provider({ GEMINI_API_KEY: "k", GEMINI_MODEL: "../../evil" });
-    let url = "";
-    const result = await p.generateCoachReply("s", [], (async (input: string) => {
-      url = input;
-      return new Response("echoed prompt", { status: 500 });
-    }) as unknown as typeof fetch);
-    assert.match(url, /models\/gemini-2\.5-flash:generateContent$/);
-    assert.deepEqual({ ...result }, { ok: false, reason: "failed" });
+  it("accepts only an App Check token for this web app and this project, and never throws", async () => {
+    assert.equal(await provider(DEV_ENV).p.verifyCoachAppCheck("t"), true);
+    /* Wrong app. */
+    assert.equal(await provider(DEV_ENV, { verify: async () => verifiedFor("another-app", "vertsai-dev") }).p.verifyCoachAppCheck("t"), false);
+    assert.equal(await provider(DEV_ENV, { verify: async () => ({ appId: "web-app", token: { app_id: "another-app", aud: ["projects/vertsai-dev"] } }) }).p.verifyCoachAppCheck("t"), false);
+    /* Wrong project, including production. */
+    assert.equal(await provider(DEV_ENV, { verify: async () => verifiedFor("web-app", "vertsai") }).p.verifyCoachAppCheck("t"), false);
+    assert.equal(await provider(DEV_ENV, { verify: async () => ({ appId: "web-app", token: { app_id: "web-app", aud: [] } }) }).p.verifyCoachAppCheck("t"), false);
+    /* Signature, expiry or issuer refused by the Admin SDK. */
+    assert.equal(await provider(DEV_ENV, { verify: async () => { throw new Error("bad signature"); } }).p.verifyCoachAppCheck("t"), false);
+    /* Nothing configured to bind to. */
+    assert.equal(await provider({ ...DEV_ENV, NEXT_PUBLIC_FIREBASE_APP_ID: undefined }).p.verifyCoachAppCheck("t"), false);
+    assert.equal(await provider({ ...DEV_ENV, FIREBASE_PROJECT_ID: undefined }).p.verifyCoachAppCheck("t"), false);
   });
 });

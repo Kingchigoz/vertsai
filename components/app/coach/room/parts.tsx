@@ -49,7 +49,7 @@ export function LocalTime({
 function describe(iso: string, mode: "relative" | "clock" | "full"): string {
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return "";
-  const clock = at.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+  const clock = at.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
   if (mode === "clock") return clock;
   const now = new Date();
   const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();

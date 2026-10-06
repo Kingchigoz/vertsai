@@ -1,14 +1,12 @@
-import Link from "next/link";
-import { Plus } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { Suspense } from "react";
 
-import { cn } from "@/lib/cn";
-import type { Coach } from "@/lib/coach";
+import { COACHES, type Coach } from "@/lib/coach";
 import { getRequestConversations } from "@/lib/firestore/request-reads";
 
 import { CoachBriefLink } from "../CoachBriefEntry";
 import { CoachPortrait } from "../CoachPortrait";
-import { ConversationList, ConversationListSkeleton } from "./ConversationList";
+import { ConversationList, ConversationListSkeleton, NewConversationLink } from "./ConversationList";
 
 /**
  * Vertsai Coach, once set up: a room with the trader's coach in it.
@@ -20,20 +18,46 @@ import { ConversationList, ConversationListSkeleton } from "./ConversationList";
  * From `lg` the rail stands on the left and stays put while the room scrolls. On a phone
  * there is no rail: each screen carries its own small header, and the history opens as a
  * sheet (RoomMobileBar).
+ *
+ * ─── Whose face is at the head ─────────────────────────────────────────────────────
+ *
+ * The trader's own coach, except while a conversation is open: then the coach that
+ * conversation was had with, so the rail never shows Theo beside a conversation with Nora.
+ * The rail is part of the layout, which is rendered once and kept as the trader moves
+ * between pages, so it cannot ask which conversation is open. Instead it carries a head for
+ * each coach, and a conversation page marks itself with its coach
+ * (`data-conversation-coach`); ROOM_IDENTITY shows the matching head. That is right in the
+ * server's first HTML, follows every navigation, and costs no read.
  */
 export function CoachRoom({ uid, coach, children }: { uid: string; coach: Coach; children: React.ReactNode }) {
   return (
-    <div className="lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] lg:gap-x-10 xl:gap-x-12">
-      <aside aria-label={`${coach.displayName}, your coach`} className="border-line sticky top-0 hidden h-dvh flex-col border-r pt-8 pr-5 lg:flex">
-        <RailHead coach={coach} />
-        <Link href="/app/ai-coach" className={cn(NEW_BUTTON, "mt-6")}>
-          <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
-          New conversation
-        </Link>
-        <nav aria-label="Conversations" className="-ml-3 mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-8">
-          <h2 className="label text-faint px-3 pb-3">Conversations</h2>
+    /*
+     * The room runs to the window's edges: it takes back the shell's gutter on the left, so the rail
+     * stands against the app's own sidebar as its second pane, and the shell's bottom padding, so the
+     * rail, the context beside a conversation and the composer stay pinned at the end of the page
+     * as everywhere else, rather than riding up with a band of nothing under them.
+     */
+    <div data-coach-room className="-mb-24 lg:-ml-10 lg:grid lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-x-10 xl:gap-x-12">
+      <style>{ROOM_IDENTITY}</style>
+      <aside
+        aria-label="Your coach and conversations"
+        className="border-line sticky top-0 hidden h-dvh flex-col border-r bg-[color-mix(in_oklab,var(--color-bg),var(--color-surface-raised)_70%)] pt-8 pr-3 pl-6 lg:flex"
+      >
+        {COACHES.map((c) => (
+          <RailHead key={c.id} coach={c} current={c.id === coach.id} />
+        ))}
+        {/*
+         * One column with one left edge: the coach's portrait, the new-conversation glyph and every
+         * history glyph line up, and each row's own surface bleeds out to either side of it.
+         */}
+        <NewConversationLink className="-ml-3 mt-6" />
+        <nav
+          aria-label="Conversations"
+          className="-ml-3 mt-6 min-h-0 flex-1 overflow-y-auto overscroll-contain pb-10 [mask-image:linear-gradient(to_bottom,black_calc(100%-2.5rem),transparent)] [scrollbar-width:thin]"
+        >
+          <h2 className="label text-faint px-3 pb-2.5">Conversations</h2>
           <Suspense fallback={<ConversationListSkeleton />}>
-            <RailConversations uid={uid} coachName={coach.displayName} />
+            <RailConversations uid={uid} coach={coach} />
           </Suspense>
         </nav>
       </aside>
@@ -42,24 +66,32 @@ export function CoachRoom({ uid, coach, children }: { uid: string; coach: Coach;
   );
 }
 
-async function RailConversations({ uid, coachName }: { uid: string; coachName: string }) {
+async function RailConversations({ uid, coach }: { uid: string; coach: Coach }) {
   const conversations = await getRequestConversations(uid);
-  return <ConversationList conversations={conversations} coachName={coachName} />;
+  return <ConversationList conversations={conversations} coachName={coach.displayName} currentCoachId={coach.id} />;
 }
 
-function RailHead({ coach }: { coach: Coach }) {
+/*
+ * Equal specificity throughout, so source order decides: the trader's own coach by default,
+ * nobody's head once any conversation is open, then that conversation's coach.
+ */
+const ROOM_IDENTITY = [
+  "[data-coach-room] [data-rail-coach]:not([data-current]) { display: none; }",
+  "[data-coach-room]:has([data-conversation-coach]) [data-rail-coach] { display: none; }",
+  ...COACHES.map((c) => `[data-coach-room]:has([data-conversation-coach="${c.id}"]) [data-rail-coach="${c.id}"] { display: flex; }`),
+].join("\n");
+
+function RailHead({ coach, current }: { coach: Coach; current: boolean }) {
   return (
-    <div className="flex items-center gap-3">
-      <CoachPortrait coach={coach} size={44} />
+    <div data-rail-coach={coach.id} data-current={current ? "" : undefined} className="flex items-center gap-3.5">
+      <CoachPortrait coach={coach} size={48} />
       <div className="min-w-0">
-        <p className="text-body leading-tight font-semibold">{coach.displayName}</p>
-        <CoachBriefLink className="text-muted hover:text-text focus-visible:ring-accent/60 -mx-1 rounded px-1 text-small underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none">
+        <p className="text-[1.0625rem] leading-tight font-semibold tracking-[-0.01em]">{coach.displayName}</p>
+        <CoachBriefLink className="group text-muted hover:text-text focus-visible:ring-accent/60 -mx-1 mt-0.5 inline-flex items-center gap-0.5 rounded px-1 text-small leading-5 transition-colors focus-visible:ring-2 focus-visible:outline-none">
           Your brief
+          <ChevronRight className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
         </CoachBriefLink>
       </div>
     </div>
   );
 }
-
-const NEW_BUTTON =
-  "border-line-strong hover:bg-surface-raised focus-visible:ring-accent/60 inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-small font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98]";

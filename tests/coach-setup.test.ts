@@ -214,20 +214,32 @@ describe("Theo and Nora say only what is written for them", () => {
       readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? walk(`${dir}/${entry.name}`) : [`${dir}/${entry.name}`],
       );
-    const files = [...walk("components/app/coach"), ...walk("app/app/ai-coach"), "lib/coach.ts", "lib/coach-room.ts", "lib/coach-facts.ts", "lib/coach-ai.ts"];
+    const files = [
+      ...walk("components/app/coach"),
+      ...walk("app/app/ai-coach"),
+      "lib/coach.ts",
+      "lib/coach-room.ts",
+      "lib/coach-facts.ts",
+      "lib/coach-ai.ts",
+      "lib/coach-reply.ts",
+      "lib/coach-errors.ts",
+      "lib/coach-model.ts",
+    ];
     for (const file of files) {
       const source = read(file);
-      assert.doesNotMatch(source, /openai|anthropic|@ai-sdk|generateText|streamText|EventSource|\/api\/chat|generativelanguage/i, file);
+      assert.doesNotMatch(source, /openai|anthropic|@ai-sdk|generateText|streamText|EventSource|\/api\/chat|generativelanguage|firebase\/ai/i, file);
     }
+    /* One transport: Firebase AI Logic, on the server, with no Gemini key anywhere. */
     const provider = read("lib/coach-provider.ts");
     assert.match(provider, /^import "server-only";/);
-    assert.match(provider, /generativelanguage\.googleapis\.com/);
-    assert.match(provider, /process\.env\.GEMINI_API_KEY/);
-    assert.doesNotMatch(provider, /NEXT_PUBLIC_/);
-    /* The only coach message the model is credited with is the text it returned. */
-    const actions = read("app/app/ai-coach/conversation-actions.ts");
-    assert.equal(actions.match(/newMessage\("coach", "model"/g)?.length, 1);
-    assert.match(actions, /newMessage\("coach", "model", result\.text\)/);
+    assert.match(provider, /from "firebase\/ai"/);
+    assert.doesNotMatch(provider, /generativelanguage|GEMINI_API_KEY|GEMINI_MODEL|x-goog-api-key/);
+    /* The only coach message the model is credited with is the text it returned, stored once under its attempt. */
+    const repository = read("lib/firestore/coach-conversations.ts");
+    assert.equal(repository.match(/newMessage\("coach", "model"/g)?.length, 1);
+    assert.match(repository, /newMessage\("coach", "model", text, new Date\(\)\.toISOString\(\), attemptId\)/);
+    assert.match(read("lib/coach-reply.ts"), /deps\.complete\(uid, request\.conversationId, attempt\.id, result\.text\)/);
+    assert.doesNotMatch(read("app/app/ai-coach/conversation-actions.ts"), /newMessage\("coach", "model"/);
   });
 
   it("promises nothing the product does not do", () => {

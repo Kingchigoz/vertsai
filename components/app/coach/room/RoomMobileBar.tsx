@@ -37,7 +37,7 @@ export function ConversationsButton({ coachName, className }: { coachName: strin
         <History className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
         <span>Conversations</span>
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Conversations" description={`Everything you've talked through with ${coachName}.`}>
+      <Sheet open={open} onClose={() => setOpen(false)} title="Conversations" description="Everything you've talked through with your coach.">
         {list === null ? (
           <ConversationListSkeleton />
         ) : list === "failed" ? (

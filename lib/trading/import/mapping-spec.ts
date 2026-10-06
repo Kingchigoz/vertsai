@@ -7,6 +7,14 @@ import { isValidIanaTimezone, type CanonicalTimestamp } from "./time-contract.ts
 import { resolveCanonicalTimestamp } from "./time-contract.ts";
 import { compareDecimal, decimalFromInt, decimalToString, parseDecimal } from "../decimal.ts";
 import { isCanonicalImportOrigin, isProviderPresetId } from "./origin-contract.ts";
+import {
+  decodeExecutionCostTotalDeclaration,
+  EXECUTION_COST_COMPONENT_TARGETS,
+  EXECUTION_COST_TOTAL_CONFIRMATION_REF,
+  EXECUTION_COST_TOTAL_TARGET,
+  executionCostTotalConfirmationValue,
+  type ExecutionCostTotalDeclaration,
+} from "./execution-cost-contract.ts";
 
 export const MAPPING_SPEC_LIMITS = { entries: 128, compositionInputs: 8, actionMappings: 128, ignoredColumns: 128, serializedBytes: 200_000 } as const;
 export type CanonicalMappingTarget =
@@ -17,7 +25,7 @@ export type CanonicalMappingTarget =
   | "instrument.base" | "instrument.quote" | "instrument.lotSize" | "instrument.contractSize" | "instrument.underlyingKind" | "instrument.settlement" | "instrument.pnlModel"
   | "action" | "quantity" | "quantityUnit" | "price" | "price.denomination" | "currency"
   | "external.executionId" | "external.orderId" | "external.accountRef"
-  | "financial.commission" | "financial.executionFee" | "financial.otherFee" | "financial.reportedGrossPnl" | "financial.reportedNetPnl";
+  | "financial.commission" | "financial.executionFee" | "financial.otherFee" | "financial.totalExecutionCost" | "financial.reportedGrossPnl" | "financial.reportedNetPnl";
 export type SafeTransform =
   | { kind: "trim" } | { kind: "uppercase" } | { kind: "lowercase" }
   | { kind: "canonical-decimal"; decimalSeparator: "." | ","; groupingSeparator: "," | "." | " " | null }
@@ -29,6 +37,9 @@ export type MappingInput =
   | { kind: "unavailable"; state: "missing" | "unknown"; reason: string };
 export interface MappingEntry { target: CanonicalMappingTarget; input: MappingInput; transforms: readonly SafeTransform[]; optional: boolean }
 export interface ActionMappingEntry { sourceValue: string; side: "buy" | "sell"; positionEffect: "unspecified" | "open" | "close" }
+export type FinancialMappingSemantics =
+  | { target: Exclude<Extract<CanonicalMappingTarget, `financial.${string}`>, "financial.totalExecutionCost">; scope: "execution" | "reconstructed-trade" | "financial-group" | "source-file"; basis: "source-reported" | "user-confirmed"; authority: "authoritative" | "advisory"; completeness: "complete" | "partial" | "unknown" }
+  | { target: "financial.totalExecutionCost"; scope: "execution"; basis: "source-reported" | "user-confirmed"; authority: "authoritative" | "advisory"; completeness: "complete" | "partial" | "unknown"; executionCostTotal: ExecutionCostTotalDeclaration };
 export interface GenericMappingSpecification {
   version: 1;
   schemaFingerprint: string;
@@ -41,13 +52,13 @@ export interface GenericMappingSpecification {
   currency: { source: "row" | "file"; value?: string; confirmationRef?: string; allowMixed: boolean; fx: "none" };
   feeSemantics: { sign: "cost-positive" | "cost-negative"; includes: "commission" | "execution-fee" | "other-fee" | "total-execution-cost"; confirmationRef?: string };
   externalIdentifiers?: Partial<Record<"execution" | "order" | "provider-account", { issuer: string; scope: string | null; confirmationRef: string }>>;
-  financialSemantics?: readonly { target: Extract<CanonicalMappingTarget, `financial.${string}`>; scope: "execution" | "reconstructed-trade" | "financial-group" | "source-file"; basis: "source-reported" | "user-confirmed"; authority: "authoritative" | "advisory"; completeness: "complete" | "partial" | "unknown" }[];
+  financialSemantics?: readonly FinancialMappingSemantics[];
 }
 export interface SavedMappingDefinition { version: 1; mappingId: string; ownerUid: string; revision: number; structuralSchemaFingerprint: string; specification: GenericMappingSpecification }
 export interface ProviderMappingPreset { version: 1; presetId: string; presetVersion: number; structuralSchemaFingerprints: readonly string[]; specification: GenericMappingSpecification }
-export interface MappingSpecIssue { code: "mapping-resource-limit" | "mapping-runtime-invalid" | "mapping-target-conflict" | "mapping-column-invalid" | "mapping-required-target-missing" | "mapping-confirmation-required" | "mapping-action-conflict" | "mapping-transform-invalid" | "mapping-schema-mismatch" | "diagnostic-limit"; target?: string; message: string }
+export interface MappingSpecIssue { code: "mapping-financial-decomposition-incomplete" | "mapping-resource-limit" | "mapping-runtime-invalid" | "mapping-target-conflict" | "mapping-column-invalid" | "mapping-required-target-missing" | "mapping-confirmation-required" | "mapping-action-conflict" | "mapping-transform-invalid" | "mapping-schema-mismatch" | "diagnostic-limit"; target?: string; message: string }
 
-const TARGETS = new Set<CanonicalMappingTarget>(["timestamp", "timestamp.date", "timestamp.time", "instrument.symbol", "instrument.market", "instrument.venue", "instrument.securityId", "instrument.settlementCurrency", "instrument.underlying", "instrument.expiry", "instrument.strike", "instrument.optionRight", "instrument.multiplier", "instrument.root", "instrument.contractMonth", "instrument.tickSize", "instrument.tickValue", "instrument.base", "instrument.quote", "instrument.lotSize", "instrument.contractSize", "instrument.underlyingKind", "instrument.settlement", "instrument.pnlModel", "action", "quantity", "quantityUnit", "price", "price.denomination", "currency", "external.executionId", "external.orderId", "external.accountRef", "financial.commission", "financial.executionFee", "financial.otherFee", "financial.reportedGrossPnl", "financial.reportedNetPnl"]);
+const TARGETS = new Set<CanonicalMappingTarget>(["timestamp", "timestamp.date", "timestamp.time", "instrument.symbol", "instrument.market", "instrument.venue", "instrument.securityId", "instrument.settlementCurrency", "instrument.underlying", "instrument.expiry", "instrument.strike", "instrument.optionRight", "instrument.multiplier", "instrument.root", "instrument.contractMonth", "instrument.tickSize", "instrument.tickValue", "instrument.base", "instrument.quote", "instrument.lotSize", "instrument.contractSize", "instrument.underlyingKind", "instrument.settlement", "instrument.pnlModel", "action", "quantity", "quantityUnit", "price", "price.denomination", "currency", "external.executionId", "external.orderId", "external.accountRef", "financial.commission", "financial.executionFee", "financial.otherFee", "financial.totalExecutionCost", "financial.reportedGrossPnl", "financial.reportedNetPnl"]);
 const DIGEST_PATTERN = /^[a-f0-9]{64}$/;
 const EXTERNAL_IDENTIFIER_NAMESPACE_PATTERN = /^[A-Za-z0-9:._/-]{1,160}$/;
 const FORMAT = /^(?:yyyy[-/.]MM[-/.]dd|dd[-/.]MM[-/.]yyyy|MM[-/.]dd[-/.]yyyy)(?:[ T](?:HH:mm:ss(?:\.S{1,9})?|hh:mm:ss(?:\.S{1,9})? a)(?:XXX|xxx|X|Z)?)?$/;
@@ -124,6 +135,36 @@ function isCompositionInputRuntimeDecodable(value: unknown): boolean {
   return typeof candidate.ordinal === "number" && typeof candidate.header === "string";
 }
 
+function isFinancialSemanticsRuntimeDecodable(
+  item: unknown,
+  strict: boolean,
+): item is FinancialMappingSemantics {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as Record<string, unknown>;
+  if (candidate.target === EXECUTION_COST_TOTAL_TARGET) {
+    return hasOnlyKeys(candidate, ["target", "scope", "basis", "authority", "completeness", "executionCostTotal"])
+      && candidate.scope === "execution"
+      && (candidate.basis === "source-reported" || candidate.basis === "user-confirmed")
+      && (candidate.authority === "authoritative" || candidate.authority === "advisory")
+      && (candidate.completeness === "complete" || candidate.completeness === "partial" || candidate.completeness === "unknown")
+      && decodeExecutionCostTotalDeclaration(candidate.executionCostTotal).ok;
+  }
+  if (!hasOnlyKeys(candidate, ["target", "scope", "basis", "authority", "completeness"])
+    || typeof candidate.target !== "string"
+    || typeof candidate.scope !== "string"
+    || typeof candidate.basis !== "string"
+    || typeof candidate.authority !== "string"
+    || typeof candidate.completeness !== "string") return false;
+  if (!strict) return true;
+  return isCanonicalMappingTarget(candidate.target)
+    && candidate.target.startsWith("financial.")
+    && candidate.target !== EXECUTION_COST_TOTAL_TARGET
+    && ["execution", "reconstructed-trade", "financial-group", "source-file"].includes(candidate.scope)
+    && ["source-reported", "user-confirmed"].includes(candidate.basis)
+    && ["authoritative", "advisory"].includes(candidate.authority)
+    && ["complete", "partial", "unknown"].includes(candidate.completeness);
+}
+
 /**
  * Decodes the complete data shape needed by the diagnostic validator without
  * deciding whether the decoded semantics are executable. This lets a hostile
@@ -168,7 +209,7 @@ function isMappingSpecificationRuntimeDecodable(value: unknown): value is Generi
     if (!hasOnlyKeys(specification.externalIdentifiers, ["execution", "order", "provider-account"])) return false;
     for (const semantics of Object.values(specification.externalIdentifiers)) if (semantics !== undefined && (!hasOnlyKeys(semantics, ["issuer", "scope", "confirmationRef"]) || typeof semantics.issuer !== "string" || (semantics.scope !== null && typeof semantics.scope !== "string") || typeof semantics.confirmationRef !== "string")) return false;
   }
-  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.some((item) => !item || !hasOnlyKeys(item, ["target", "scope", "basis", "authority", "completeness"]) || typeof item.target !== "string" || typeof item.scope !== "string" || typeof item.basis !== "string" || typeof item.authority !== "string" || typeof item.completeness !== "string"))) return false;
+  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.some((item) => !isFinancialSemanticsRuntimeDecodable(item, false)))) return false;
   return true;
 }
 
@@ -197,7 +238,7 @@ export function isMappingSpecificationRuntimeValid(value: unknown): value is Gen
     if (!hasOnlyKeys(specification.externalIdentifiers, ["execution", "order", "provider-account"])) return false;
     for (const semantics of Object.values(specification.externalIdentifiers)) if (semantics !== undefined && !isValidExternalIdentifierNamespace(semantics)) return false;
   }
-  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.length > MAPPING_SPEC_LIMITS.entries || specification.financialSemantics.some((item) => !hasOnlyKeys(item, ["target", "scope", "basis", "authority", "completeness"]) || typeof item.target !== "string" || !item.target.startsWith("financial.") || !["execution", "reconstructed-trade", "financial-group", "source-file"].includes(item.scope) || !["source-reported", "user-confirmed"].includes(item.basis) || !["authoritative", "advisory"].includes(item.authority) || !["complete", "partial", "unknown"].includes(item.completeness)))) return false;
+  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.length > MAPPING_SPEC_LIMITS.entries || specification.financialSemantics.some((item) => !isFinancialSemanticsRuntimeDecodable(item, true)))) return false;
   return true;
 }
 
@@ -503,8 +544,52 @@ export function validateMappingSpecification(args: { specification: GenericMappi
     if (!isValidExternalIdentifierNamespace(semantics) || !expectedConfirmation(confirmations, semantics.confirmationRef, { kind: "external-identifier", target, acceptedValue: accepted })) output.push({ code: "mapping-confirmation-required", target, message: "External identifier issuer/scope requires exact current confirmation." });
   }
   const semantics = specification.financialSemantics ?? []; const declared = new Set(semantics.map((item) => item.target));
-  if (semantics.length > MAPPING_SPEC_LIMITS.entries || declared.size !== semantics.length || semantics.some((item) => !hasOnlyKeys(item as unknown as Record<string, unknown>, ["target", "scope", "basis", "authority", "completeness"]) || !financialMappingSet.has(item.target) || !["execution", "reconstructed-trade", "financial-group", "source-file"].includes(item.scope) || !["source-reported", "user-confirmed"].includes(item.basis) || !["authoritative", "advisory"].includes(item.authority) || !["complete", "partial", "unknown"].includes(item.completeness))) output.push({ code: "mapping-target-conflict", target: "financial", message: "Financial semantics must be bounded, valid, and one-to-one with mapped fields." });
+  if (semantics.length > MAPPING_SPEC_LIMITS.entries || declared.size !== semantics.length || semantics.some((item) => !isFinancialSemanticsRuntimeDecodable(item, true) || !financialMappingSet.has(item.target))) output.push({ code: "mapping-target-conflict", target: "financial", message: "Financial semantics must be bounded, valid, and one-to-one with mapped fields." });
   for (const target of financialMappings) if (!declared.has(target)) output.push({ code: "mapping-confirmation-required", target, message: "A financial column requires explicit scope, authority, and completeness semantics." });
+  if (financialMappingSet.has(EXECUTION_COST_TOTAL_TARGET)) {
+    const total = semantics.find((item) => item.target === EXECUTION_COST_TOTAL_TARGET);
+    const decoded = total?.target === EXECUTION_COST_TOTAL_TARGET
+      ? decodeExecutionCostTotalDeclaration(total.executionCostTotal)
+      : { ok: false as const };
+    const mappedComponents = EXECUTION_COST_COMPONENT_TARGETS.filter((target) => financialMappingSet.has(target));
+    const includedComponents = decoded.ok ? decoded.value.includesComponentTargets : [];
+    const componentsMatch = mappedComponents.length === includedComponents.length
+      && mappedComponents.every((target) => includedComponents.includes(target));
+    const includedAreExecutionScoped = includedComponents.every((target) =>
+      semantics.some((item) => item.target === target && item.scope === "execution"));
+    if (includedComponents.some((target) => {
+      const matches = semantics.filter((item) => item.target === target);
+      return matches.length !== 1 || matches[0]!.completeness !== "complete";
+    })) output.push({ code: "mapping-financial-decomposition-incomplete", target: EXECUTION_COST_TOTAL_TARGET, message: "Every included execution-cost component must declare complete evidence." });
+    const reusedColumns = new Set<number>();
+    let sourceReuse = false;
+    for (const target of [...mappedComponents, EXECUTION_COST_TOTAL_TARGET]) {
+      const entry = entriesByTarget.get(target);
+      const columns = entry?.input.kind === "column"
+        ? [entry.input.ordinal]
+        : entry?.input.kind === "compose"
+          ? entry.input.inputs.map((input: { ordinal: number }) => input.ordinal)
+          : [];
+      for (const column of columns) {
+        if (reusedColumns.has(column)) sourceReuse = true;
+        reusedColumns.add(column);
+      }
+    }
+    if (!decoded.ok || !componentsMatch || !includedAreExecutionScoped || sourceReuse) {
+      output.push({ code: "mapping-target-conflict", target: EXECUTION_COST_TOTAL_TARGET, message: "The execution-cost total requires an exact, exhaustive, nonoverlapping execution-component declaration." });
+    }
+    const totalEntry = entriesByTarget.get(EXECUTION_COST_TOTAL_TARGET);
+    if (totalEntry?.input.kind === "constant" && total?.basis !== "user-confirmed") {
+      output.push({ code: "mapping-target-conflict", target: EXECUTION_COST_TOTAL_TARGET, message: "A constant execution-cost total requires a user-confirmed basis." });
+    }
+    if (!expectedConfirmation(confirmations, EXECUTION_COST_TOTAL_CONFIRMATION_REF, {
+      kind: "fee-semantics",
+      target: EXECUTION_COST_TOTAL_TARGET,
+      acceptedValue: executionCostTotalConfirmationValue(mappingDigest),
+    })) {
+      output.push({ code: "mapping-confirmation-required", target: EXECUTION_COST_TOTAL_TARGET, message: "The complete authoritative execution-cost total interpretation requires exact current confirmation." });
+    }
+  }
   return output.values;
 }
 
@@ -541,7 +626,15 @@ export function mappingSpecificationDigest(specification: GenericMappingSpecific
     ? Object.fromEntries(Object.entries(specification.externalIdentifiers).sort(([a], [b]) => a.localeCompare(b)).map(([kind, semantics]) => [kind, semantics ? { issuer: semantics.issuer, scope: semantics.scope } : semantics]))
     : undefined;
   const financialSemantics = specification.financialSemantics
-    ? [...specification.financialSemantics].map((item) => ({ ...item })).sort((a, b) => a.target.localeCompare(b.target))
+    ? [...specification.financialSemantics].map((item) => item.target === EXECUTION_COST_TOTAL_TARGET
+      ? {
+          ...item,
+          executionCostTotal: {
+            version: item.executionCostTotal.version,
+            includesComponentTargets: [...item.executionCostTotal.includesComponentTargets].sort(),
+          },
+        }
+      : { ...item }).sort((a, b) => a.target.localeCompare(b.target))
     : undefined;
   return digest({
     version: specification.version,

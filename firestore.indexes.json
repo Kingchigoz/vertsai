@@ -303,11 +303,28 @@
           "order": "ASCENDING"
         }
       ]
+    },
+    {
+      "collectionGroup": "importSessions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "accountId", "order": "ASCENDING" },
+        { "fieldPath": "createdAt", "order": "DESCENDING" }
+      ]
     }
   ],
   "fieldOverrides": [
+    { "collectionGroup": "preview", "fieldPath": "payload", "indexes": [] },
     { "collectionGroup": "executionClaims", "fieldPath": "bindings", "indexes": [] },
     { "collectionGroup": "items", "fieldPath": "work", "indexes": [] },
-    { "collectionGroup": "plan", "fieldPath": "items", "indexes": [] }
+    { "collectionGroup": "plan", "fieldPath": "items", "indexes": [] },
+    {"collectionGroup": "source", "fieldPath": "payload", "indexes": []},
+    {"collectionGroup": "importSessions", "fieldPath": "source", "indexes": []},
+    {"collectionGroup": "state", "fieldPath": "draft", "indexes": []},
+    {"collectionGroup": "state", "fieldPath": "assembledSpecification", "indexes": []},
+    {"collectionGroup": "state", "fieldPath": "confirmations", "indexes": []},
+    {"collectionGroup": "state", "fieldPath": "workflowAcknowledgment", "indexes": []},
+    {"collectionGroup": "state", "fieldPath": "selectedTemplate", "indexes": []},
+    {"collectionGroup": "importWorkflowMeta", "fieldPath": "sessionCountsByAccount", "indexes": []}
   ]
 }

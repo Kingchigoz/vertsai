@@ -1,0 +1,152 @@
+{
+  "version": 1,
+  "status": "corrected-candidate-ready-for-final-astra-audit",
+  "starting_head": "0167941b54d2f93fb281b801b7e347d2631991de",
+  "baseline_artifact": "/private/tmp/vertsai-phase3-final-baseline-_k0lmxc2/manifest.json",
+  "historical_unchanged": {
+    "app/app/trades/import/actions.ts": "d1c234633414813dfca3488fe5206b7151b95f0e7e15a99288e57ed1880f4a35",
+    "app/app/trades/import/page.tsx": "13acc330addcf0cd5679bdd19f0f90e170a786cb7c9af1e839a854ba41c283a7",
+    "app/app/trades/import/workflow-actions.ts": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba",
+    "components/app/TradeImport.tsx": "1d509411c8248d1115df93272d332d2bcfd31df1312ccc0242c9c3986ad3a304",
+    "docs/import-financial-contract.md": "8f7057335ea9cc1afb4f4d587eafaaa5f0075f83de35af5a450224dcb9447e79",
+    "docs/import-phase-1.md": "0f46e5bad32314b0a516a2f581199c77514d2ab2b66ef9ce37d4e61dd2777ef5",
+    "docs/import-phase-2.md": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2",
+    "firestore.rules": "66909aac03230846ff48df37c019ce1b8c245c94b897afc1b2243e751865cd8d",
+    "lib/firestore/import-coverage.ts": "eef01d13e1168b439d0ebb67faecfa4fe432d3b9aeae78b949bf02fd8dd010cc",
+    "lib/firestore/import-jobs.ts": "686ef1e0dd5b3132a9d65bc7456b8fe22cc2a0fe0adfa3dd5b262db7f7c809f4",
+    "lib/firestore/imports.ts": "d723cf7b72f1c4446d691f4f04f91be8e82c76ed58992685ce5a149f9600886e",
+    "lib/server/import-workflow.ts": "a5100f47fa09138a38b40e724f0a76d9c505d0f83cbea82d13db98c5b6058f48",
+    "lib/trading/import/adapters/trade-the-pool.ts": "3450755bd18ac5bb0da87dd544005f736fd089dfbd31775f8f36ff907273bda3",
+    "lib/trading/import/canonical-validation.ts": "e087b52fdcba510f24dad26876bb53420358aa72d70766c981e8a4265a212e1e",
+    "lib/trading/import/canonical.ts": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+    "lib/trading/import/contract-runtime.ts": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+    "lib/trading/import/csv.ts": "07497bba1c70e525b97dda6997bd3bec049278ceb9abcb987e1b14a4bb6bcf96",
+    "lib/trading/import/event-identity.ts": "7c96483dad9c7bf781c9e5f70151a96af77a3ed8acf4ba8a70b61079b909ff47",
+    "lib/trading/import/financial-groups.ts": "9dfae0b87db62e56f5d3e5cf5d89bdc02b175f655491b26834ba7ee906189306",
+    "lib/trading/import/financial-observations.ts": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+    "lib/trading/import/identity.ts": "6e225c9ca974af67fa4ea22fff5503866bb6a3db440411af7ca06e6bfabb13c3",
+    "lib/trading/import/inspection.ts": "8d21875f300399f190b41f7dc0a3604fc6410038d1aa4ade24bbb47b27a71364",
+    "lib/trading/import/jobs.ts": "c668a7afa3ddb5d625afde2f79e4a89f326a1b6555beb333ac274d64bd10481e",
+    "lib/trading/import/legacy-bridge.ts": "6339ddf69dcf8bfa7c57b209f31d835071cab019e20c40e1e8c12c4ece75953f",
+    "lib/trading/import/mapping-confirmations.ts": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8",
+    "lib/trading/import/mapping-review-state.ts": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489",
+    "lib/trading/import/mapping-suggestions.ts": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2",
+    "lib/trading/import/origin-contract.ts": "d74af36f0301828b602dce7af0555d68dc631d7bc1648aa729bca008147f1edb",
+    "lib/trading/import/preview.ts": "3a68f90ed1dabdf3f4f2e1a51ecc3e2b6bf90d2d01cbd0fb8deaea47ed8acebe",
+    "lib/trading/import/reconstruct.ts": "f982d0721c6a67c9c3be0d1f9365ce038be3081726279d0b32a9eb093c8934ba",
+    "lib/trading/import/registry.ts": "ca0df94f0f86136e4a04150781d4f6e7341b8e5fe744e02350b34e38ff7a62a3",
+    "lib/trading/import/retained-source.ts": "09e4952d13ec2bd054c1eed8d2a58da3cd42313efb0c7f21b9cbb4c2c577ab25",
+    "lib/trading/import/schema-fingerprint.ts": "01e825d8f72c2e65d0f7d1cf0b5d2b0e8d3e2d50332e1d68b165c3c6c5feeb93",
+    "lib/trading/import/session-review-action-contract.ts": "39248909f72ee142f78872c5762eb3b8a0ad727b4be46586bd7e8b460aa9a413",
+    "lib/trading/import/session-review-contract.ts": "147bd571d23c9c8ec3398379f07b710c94c6b3a09aea23754d387cf9ec5fd87f",
+    "lib/trading/import/source.ts": "b0aac8debc8efc8c786afe3f5e4ca5da7ea2cdbec8473211cf12017960012a4a",
+    "lib/trading/import/time-contract.ts": "4490ebc8e30477eaa6abc6da21588828806d79d3113a38ec8e4310ffdd99f89d",
+    "lib/trading/import/workflow-contract.ts": "e29775fbdd24b8a707508e988d70a182e858609a2b4682ad96aa26b397965bbb",
+    "tests/import-duplicate-repository.test.ts": "a144a8d5c7ae6265c9e1140e4ccd8d0da9179615eeca25274761559ae515ef6a",
+    "tests/import-parser-foundation.test.ts": "48fa35eed0f2bb61b08d348123a65a1b364940671c5e54310519f685d4cb3cb7",
+    "tests/import-phase-2-corrections.test.ts": "e4db5f3eb9b68b14860c140749c0022628c31d6f885d1ffe74b31c3275e2cc4c",
+    "tests/import-phase-2.test.ts": "45a2148ade4e62bcb003ac0ca73436106fc532124fbb36bf926ebbf6860bd31f",
+    "tests/import-phase-3-contract.test.ts": "9a2d8ab21604d91fabd41ec53bf0c7be199ea3daedbd4dee505a8782cbc11996",
+    "tests/import-phase-3-mapping-confirmations.test.ts": "36888c408a79798d0a853751b38b06aef6c53080af5f31ff4e1676f2f6dcc45e",
+    "tests/import-phase-3-mapping-workflow.test.ts": "4c58cb549ecc66d810cfaecfd4ab9c1a451872ea336e4da9ad3d34ef83c09831",
+    "tests/import-phase-3-review-state.test.ts": "6e4a6d5a878c4bfb5d88a7284fbd197cd866aa4abd7001dd5af68a5aa5fa4820",
+    "tests/import-phase-3-session-actions.test.ts": "62f37a608f4d20901cadd05e674062059fcf38ce7ebdc8433994f59afbed21ec",
+    "tests/import-phase-3-session-review-actions.test.ts": "ec3d9b5c0d246c116277f7ad76a37ef9bcdb2a23783a96dc8a8f3f4b549f95aa",
+    "tests/import-phase-3-source.test.ts": "1fe69e0d37f651e738f23ee47bbf80b5925c6cdbe8e91234610f0e9792ce896d",
+    "tests/import-phase-3-suggestions.test.ts": "4e698e44e907fdf6ccbbfab11624d5ae6c06c83b2c4669e267e05b777e8924c4",
+    "tests/trade-import-action.test.ts": "306e064d168fc636619f946d7ee65064d2c64778be43ee2f74ac3ae80523d2bb",
+    "tests/trade-import-ux.test.ts": "204ce266018bc8be3227a9483eca8fdf200eea4120a7296fb1c9af5881897323",
+    "tests/trade-import.test.ts": "5f54210e6e2c58e21ff26fb6b502007b9accc1831447edabae5c19f989dd0193"
+  },
+  "slice_9": {
+    "lib/trading/import/session-review-action-contract.ts": "39248909f72ee142f78872c5762eb3b8a0ad727b4be46586bd7e8b460aa9a413",
+    "lib/server/import-workflow.ts": "a5100f47fa09138a38b40e724f0a76d9c505d0f83cbea82d13db98c5b6058f48",
+    "app/app/trades/import/workflow-actions.ts": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba",
+    "tests/import-phase-3-session-review-actions.test.ts": "ec3d9b5c0d246c116277f7ad76a37ef9bcdb2a23783a96dc8a8f3f4b549f95aa"
+  },
+  "retired_historical": {
+    "firestore.indexes.json": {
+      "sha256": "1325bac8f381f99e6baa1f27892ff25d00bfc3a709779fdf0dde77c3a4f1db69",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "lib/firestore/import-sessions.ts": {
+      "sha256": "7650fddc14ad9aa181c00d0f9bc233affc9189ceda1fa6bbdf2e19f86be96350",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "lib/trading/import/mapping-draft.ts": {
+      "sha256": "6f6a4a56e4e9277c9bae97839cb6b0f3996b36963fbb8bb5ce69af1e53a466fe",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "lib/trading/import/mapping-spec.ts": {
+      "sha256": "766dfa339769cb863c6f2e83db1d6af4a1390beaf30496d90533c6e7441f02d0",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "lib/trading/import/mapping-workflow.ts": {
+      "sha256": "70994f6c49e9baa67946369b0b0a436d19bfb7578808db886a9c4e2d425e30da",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "lib/trading/import/provenance.ts": {
+      "sha256": "a7c107d197d406c478b2231ebf939438ef1fa0120ecb132c06e83309b8d5c7c4",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "lib/trading/import/session-contract.ts": {
+      "sha256": "9f77ccc59d5a0d404d1e5a6b681da714edc5da8cf51d13834db31b3886c1b8f5",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "tests/helpers/import-firestore.ts": {
+      "sha256": "fe8e2ef54904c2b9344117005608b45bd4252647617a0902037bd32702511788",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "tests/import-phase-3-session-repository.test.ts": {
+      "sha256": "ef791607b96cb4d92c7b7aa3134d75b45f57560e1106bd364aa97d32632a7a21",
+      "reason": "Authorized Slice 10 extension or mechanical obsolete mapping-draft hash retirement."
+    },
+    "tests/import-phase-3-session-review.test.ts": {
+      "sha256": "81a853e05ba0999fc5b84c8ebab36d7aa8d13485d39600270f83deacb9324c90",
+      "reason": "Exact original seven plus four authorized preview repository exports; no other assertion changes."
+    }
+  },
+  "final_files": {
+    "app/app/trades/import/preview-actions.ts": "23545cc7a3fc26e64b97b47bfbc164150fa7be12463a18a7d79b671fcc947e88",
+    "docs/import-phase-3-slice-10.md": "1d6cc17b25b5e63bacf39cb36be84a9d49697b1f9d0335354162a2d01116cda1",
+    "firestore.indexes.json": "90b970271d37b90516b9a745fe367445abe00d11be6c41fba6745248f5259f7c",
+    "lib/firestore/import-sessions.ts": "32c5e5851cffb6b3d709a77a3b1762c3cd605bca8709d31290fa1e8534fd700b",
+    "lib/server/import-preview.ts": "c8771a90986da5c0c6373fef70b940d0a4e5aa930f4e345f0c50f6e7b93a673e",
+    "lib/trading/import/execution-cost-contract.ts": "f4bb2a51e09071bf1cd668e345b6a077ede6a4c1fb364993bc33f8ada52e4870",
+    "lib/trading/import/generic-evaluation.ts": "08f119143204ba459fc0f279f4ba4ad4fb6632cac933374972abd67b803bfaa8",
+    "lib/trading/import/generic-provenance.ts": "a681448a40ec082a1c3c6e7fe8999b34eed139f554c65a9cf779c089a3054bc1",
+    "lib/trading/import/mapping-draft.ts": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+    "lib/trading/import/mapping-spec.ts": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+    "lib/trading/import/mapping-workflow.ts": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466",
+    "lib/trading/import/preview-approval.ts": "3989cb3862c5a735eb3c375a83390f58ca0f4800c7b3746be41ff9f10c642230",
+    "lib/trading/import/provenance.ts": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+    "lib/trading/import/session-contract.ts": "f91ef5759eb5793094120fa2da61a2b47d68cd3f366983fbae634c0bb27c0170",
+    "lib/trading/import/session-preview-contract.ts": "87c9f69f69e62aa05c0acafe8dd04a3679082255e6a6696568e1e94a523891b9",
+    "tests/helpers/import-firestore.ts": "a76d8e10cffd762dd6ae682cd55a7b45b46242314745b783ec89563bacc8ebea",
+    "tests/helpers/import-phase-3-slice-10.ts": "6e55ff2550c2b5a9e270a4c260bb02e46ec046fe1ea489d1d9bbe21badb9a234",
+    "tests/import-phase-3-financial-addendum.test.ts": "b3dcce5affb7698c06316cbbc087d40bbc0e530403e87cffd56757f8d8f01c03",
+    "tests/import-phase-3-generic-evaluation.test.ts": "4b906989a4507d17ed8eb986ddaf7c6928b871b352b5a0f25df2826ecc5f2dd7",
+    "tests/import-phase-3-generic-provenance.test.ts": "cda0694bad37e5265526c90be4d1607a7331da20e51f933ad3b6c42a78b7b73e",
+    "tests/import-phase-3-legacy-bridge.test.ts": "28bc957aea2fec1b37e5cba3ce9628d18416a7b575d946f12776657b9973c179",
+    "tests/import-phase-3-preview-approval.test.ts": "66eff0abf9e12238e2b9728805a5a9df05367c5256862b506065dddf8dfc822c",
+    "tests/import-phase-3-session-preview-actions.test.ts": "376de8c959dc325fc674712b889d0376963eda5bbaf4c04ee3c7c86931ae0164",
+    "tests/import-phase-3-session-preview-contract.test.ts": "e0b2fb78bd1fce0a70da3f485e61e54de32e6294f929acb5d9b4b60b3bd2bc1b",
+    "tests/import-phase-3-session-preview-repository.test.ts": "439d96e8492686ee1c1b9cdbfe1c616cba42389355421bc44a6ec2006913f5d7",
+    "tests/import-phase-3-session-repository.test.ts": "47fa7b53c95aff525a7e234d9ed9048e8aa9ea9a45e9e5bac56b031a47d46ebf",
+    "tests/import-phase-3-session-review.test.ts": "f3819891c062de0b74fb320028b8fc901c2348a940b87510758ded55f917f901"
+  },
+  "focused_contract": {
+    "tests": 120,
+    "passed": 120,
+    "failed": 0,
+    "skipped": 0,
+    "todo": 0,
+    "log": "/private/tmp/slice10-corrected-focused-final.log"
+  },
+  "expected_counts": {
+    "accepted_array": 196,
+    "foundations_array": 211,
+    "legacy_regressions": 179
+  },
+  "self_hash_excluded": true
+}

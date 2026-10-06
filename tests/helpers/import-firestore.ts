@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { runInNewContext } from "node:vm";
+import { runInThisContext } from "node:vm";
 import * as crypto from "node:crypto";
 import ts from "typescript";
 
@@ -18,6 +18,7 @@ export function importHarness() {
   const reads: string[] = [], writes: string[] = [];
   const queries: { path: string; limit: number }[] = [];
   let inject: ((paths: string[]) => void) | null = null;
+  let beforeCommit: (() => void | Promise<void>) | null = null;
   let conflicts = 0;
   function put(path: string, data: Data | undefined) {
     // Firestore map key ordering must not affect a persisted plan's digest.
@@ -37,6 +38,17 @@ export function importHarness() {
       orderBy: (field: string, nextDirection: "asc" | "desc" = "asc") => ref(path, filters, take, after, field, nextDirection),
       limit: (n: number) => ref(path, filters, n, after, order, direction),
       startAfter: (cursor: string | { id: string }) => ref(path, filters, take, typeof cursor === "string" ? cursor : cursor.id, order, direction),
+      async listCollections() {
+        const names = new Set([...store.keys()].filter((key) => key.startsWith(path + "/")).map((key) => key.slice(path.length + 1).split("/")[0]));
+        return [...names].map((name) => ref(`${path}/${name}`));
+      },
+      count() {
+        return { path, get: async () => {
+          const result = await ref(path, filters, take, after, order, direction).get();
+          assert.ok("docs" in result);
+          return { data: () => ({ count: result.docs.length }) };
+        } };
+      },
       async get() {
         reads.push(path);
         if (path.split("/").length % 2 === 0) return snapshot(path);
@@ -61,7 +73,7 @@ export function importHarness() {
         const observed = new Map<string, number>();
         const pending: { path: string; data?: Data; kind: string }[] = [];
         const tx = {
-          async get(target: Ref) {
+          async get(target: Pick<Ref, "path"> & { get(): Promise<unknown> }) {
             assert.equal(pending.length, 0, "Firestore reads must precede writes");
             observed.set(target.path, versions.get(target.path) ?? 0);
             return target.get();
@@ -76,6 +88,9 @@ export function importHarness() {
           if ([...observed].some(([path, v]) => (versions.get(path) ?? 0) !== v)) { conflicts++; continue; }
           throw error;
         }
+        const interleave = beforeCommit;
+        beforeCommit = null;
+        await interleave?.();
         if ([...observed].some(([path, v]) => (versions.get(path) ?? 0) !== v)) { conflicts++; continue; }
         inject?.(pending.map((p) => p.path));
         for (const item of pending) {
@@ -103,14 +118,20 @@ export function importHarness() {
     const exports = {};
     modules.set(path, exports);
     const code = ts.transpileModule(readFileSync(path, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-    runInNewContext(code, { exports, require: (next: string) => load(next, dirname(path)), console: { error() {} }, TextEncoder, Date, structuredClone });
+    const evaluate = runInThisContext(`(function(exports, require, console) {${code}\n})`, { filename: path });
+    evaluate(exports, (next: string) => load(next, dirname(path)), { error() {} });
     return exports;
   }
   return { store, reads, writes, queries, put, failure(fn: typeof inject) { inject = fn; }, conflicts: () => conflicts,
+    beforeCommit(fn: () => void | Promise<void>) { beforeCommit = fn; },
     seed(uid = "owner", accountId = "account") { put(`users/${uid}/accounts/${accountId}`, testAccount); },
     imports: load("@/lib/firestore/imports") as typeof import("../../lib/firestore/imports.ts"),
     jobs: load("@/lib/firestore/import-jobs") as typeof import("../../lib/firestore/import-jobs.ts"),
     coverage: load("@/lib/firestore/import-coverage") as typeof import("../../lib/firestore/import-coverage.ts"),
     trades: load("@/lib/firestore/trades") as typeof import("../../lib/firestore/trades.ts"),
+    get sessions() { return load("@/lib/firestore/import-sessions") as typeof import("../../lib/firestore/import-sessions.ts"); },
+    get accounts() { return load("@/lib/firestore/accounts") as typeof import("../../lib/firestore/accounts.ts"); },
+    get previewWorkflow() { return load("@/lib/server/import-preview") as typeof import("../../lib/server/import-preview.ts"); },
+    get workflow() { return load("@/lib/server/import-workflow") as typeof import("../../lib/server/import-workflow.ts"); },
   };
 }

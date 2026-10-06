@@ -6,6 +6,11 @@ import { actionSemanticsDigest, interpretMappedValue, isMappingSpecificationRunt
 import { compareDecimal, parseDecimal } from "../decimal.ts";
 import { digest } from "./event-identity.ts";
 import { isProviderPresetId } from "./origin-contract.ts";
+import {
+  EXECUTION_COST_TOTAL_CONFIRMATION_REF,
+  EXECUTION_COST_TOTAL_TARGET,
+  executionCostTotalConfirmationValue,
+} from "./execution-cost-contract.ts";
 
 export interface SourceLocation { artifactDigest: string; sourceOrdinal: number; line: number | null; columns: readonly number[] }
 export interface CanonicalValueProvenance {
@@ -80,6 +85,10 @@ function confirmationCanAuthorizeCanonicalTarget(confirmation: MappingConfirmati
   if (canonicalTarget === "timestamp" || canonicalTarget.startsWith("timestamp.")) return (confirmation.kind === "date-format" && confirmation.target === "timestamp") || (confirmation.kind === "timezone" && (confirmation.target === "timestamp.timezone" || confirmation.target === "timestamp.dstFold"));
   if (canonicalTarget === "currency" || canonicalTarget === "price.denomination" || canonicalTarget === "instrument.settlementCurrency") return confirmation.kind === "currency" && confirmation.target === "currency";
   if (canonicalTarget === "action") return confirmation.kind === "action-semantics" && confirmation.target === "action";
+  if (canonicalTarget === EXECUTION_COST_TOTAL_TARGET) {
+    return confirmation.kind === "fee-semantics"
+      && (confirmation.target === "financial" || confirmation.target === EXECUTION_COST_TOTAL_TARGET);
+  }
   if (canonicalTarget.startsWith("financial.")) return confirmation.kind === "fee-semantics" && confirmation.target === "financial";
   if (canonicalTarget.startsWith("external.")) return confirmation.kind === "external-identifier" && confirmation.target === canonicalTarget;
   return false;
@@ -139,6 +148,14 @@ function requiredConfirmations(specification: GenericMappingSpecification, entry
     else missing.push("financial fee semantics lack a confirmation reference");
     const matching = specification.financialSemantics?.filter((item) => item.target === target) ?? [];
     if (matching.length !== 1) missing.push("financial scope, authority, and completeness semantics are not declared exactly once");
+    if (target === EXECUTION_COST_TOTAL_TARGET) {
+      required.push({
+        ref: EXECUTION_COST_TOTAL_CONFIRMATION_REF,
+        kind: "fee-semantics",
+        target: EXECUTION_COST_TOTAL_TARGET,
+        acceptedValue: executionCostTotalConfirmationValue(mappingSpecificationDigest(specification)),
+      });
+    }
   }
   const externalKind = target === "external.executionId" ? "execution" : target === "external.orderId" ? "order" : target === "external.accountRef" ? "provider-account" : null;
   if (externalKind) {

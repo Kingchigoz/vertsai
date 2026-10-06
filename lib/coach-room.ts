@@ -286,6 +286,77 @@ export function factSheetText(sheet: FactSheet): string {
   return lines.join("\n").trim();
 }
 
+/* ─────────────────────────────────────────────────────── account scope ───── */
+
+/**
+ * Which of the trader's accounts a conversation is about, decided by Vertsai when it starts.
+ *
+ *   account       one account, known from the records: the trade's own account, the account a
+ *                 day or week review is for, or the trader's only account. The coach never asks
+ *                 which account; it is this one.
+ *   trader-wide   no one account: an open conversation, a focus area or the session ahead, for a
+ *                 trader with several accounts. The coach is given their accounts' display names
+ *                 and nothing else about them, so a question that depends on the account is
+ *                 answered by asking which, not by guessing or blending them.
+ *
+ * Data minimisation: an account here is its id and display name only. What its capital is
+ * reaches the coach through the evidence, where the coaching needs it, never for choosing an
+ * account. The scope is the coach's, not a section of the trader's screen.
+ *
+ * Computed on the server from accounts read beneath the trader's uid, never from a form, and
+ * stored with the conversation like its fact sheet: renaming or adding an account later does
+ * not change what an existing conversation is about. A conversation stored before scopes
+ * existed has none, and is coached exactly as it was.
+ */
+export interface ScopeAccount {
+  id: string;
+  name: string;
+}
+
+export type AccountScopeBasis = "trade" | "day" | "week" | "only";
+
+export type AccountScope =
+  | { kind: "account"; basis: AccountScopeBasis; account: ScopeAccount }
+  | { kind: "trader-wide"; accounts: ScopeAccount[]; total: number };
+
+/** The most accounts a trader-wide scope lists by name; the rest are counted. */
+export const SCOPE_ACCOUNTS_MAX = 12;
+export const SCOPE_NAME_MAX = 80;
+
+const SCOPE_BASES: readonly AccountScopeBasis[] = ["trade", "day", "week", "only"];
+
+function readScopeAccount(raw: unknown): ScopeAccount | null {
+  if (!raw || typeof raw !== "object") return null;
+  const data = raw as Record<string, unknown>;
+  if (!isSafeRecordId(data.id) || typeof data.name !== "string") return null;
+  const name = data.name.replace(/\s+/gu, " ").trim().slice(0, SCOPE_NAME_MAX);
+  if (!name) return null;
+  return { id: data.id, name };
+}
+
+/**
+ * A stored scope, read back strictly: anything malformed reads as no scope at all, so a damaged
+ * scope can never point the coach at the wrong account. It only loses the account guidance.
+ */
+export function readAccountScope(raw: unknown): AccountScope | null {
+  if (!raw || typeof raw !== "object") return null;
+  const data = raw as Record<string, unknown>;
+  if (data.kind === "account") {
+    const account = readScopeAccount(data.account);
+    const basis = (SCOPE_BASES as readonly unknown[]).includes(data.basis) ? (data.basis as AccountScopeBasis) : null;
+    return account && basis ? { kind: "account", basis, account } : null;
+  }
+  if (data.kind === "trader-wide") {
+    if (!Array.isArray(data.accounts) || data.accounts.length > SCOPE_ACCOUNTS_MAX) return null;
+    const accounts = data.accounts.map(readScopeAccount);
+    if (accounts.some((account) => account === null)) return null;
+    const total = data.total;
+    if (typeof total !== "number" || !Number.isInteger(total) || total < accounts.length) return null;
+    return { kind: "trader-wide", accounts: accounts as ScopeAccount[], total };
+  }
+  return null;
+}
+
 /* ──────────────────────────────────────────────────────── reply attempts ───── */
 
 /**
@@ -341,6 +412,8 @@ export interface Conversation {
   subject: Subject;
   title: string;
   facts: FactSheet | null;
+  /** Which account it is about, fixed when it started. Null for conversations from before scopes. */
+  accountScope: AccountScope | null;
   /** When Vertsai computed the facts, which is when the conversation started. */
   factsAt: string | null;
   messages: CoachMessage[];
@@ -395,6 +468,7 @@ export function readConversation(id: string, raw: unknown): Conversation | null 
     subject,
     title: str(data.title, 120) ?? KIND_LABELS[subject.kind],
     facts: readFactSheet(data.facts),
+    accountScope: readAccountScope(data.accountScope),
     factsAt: readIso(data.factsAt),
     messages,
     replyAttempt: readReplyAttempt(data.replyAttempt),

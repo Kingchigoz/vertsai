@@ -303,6 +303,21 @@ Record how many real Gemini generations were made.
 
 Never repeatedly generate paid responses just to test UI.
 
+LIVE CHROME VERIFICATION
+
+For user-visible Vertsai Coach work, Chrome is the primary live verification surface.
+
+When the objective affects behavior that can be observed through the application:
+
+- Keep the Vertsai development app open in Chrome during execution when practical.
+- Use Chrome throughout implementation to verify meaningful user-visible changes, not only once at the very end.
+- After implementing a meaningful user-visible change, verify the affected flow in Chrome before considering that portion complete.
+- Continue fixing issues discovered through Chrome without asking the product owner for routine approval.
+- Do not use Chrome merely to create activity when the current work is purely backend, test, infrastructure, or non-visual logic.
+- Final completion still requires appropriate end-to-end Chrome verification when the objective affects the user experience.
+
+Chrome verification is part of autonomous execution, not a checkpoint requiring product-owner approval.
+
 ==================================================
 AUTONOMOUS ORCHESTRATION LOOP
 ==================================================

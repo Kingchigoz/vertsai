@@ -22,6 +22,7 @@ import {
   type ConversationSummary,
   type FactSheet,
   type ReplyAttempt,
+  type AccountScope,
   type Subject,
 } from "@/lib/coach-room";
 import type { CoachId } from "@/lib/coach";
@@ -68,6 +69,8 @@ export interface NewConversation {
   subject: Subject;
   title: string;
   facts: FactSheet | null;
+  /** Fixed with the facts, from the same records (lib/firestore/coach-context subjectFacts). */
+  accountScope: AccountScope;
   messages: CoachMessage[];
 }
 
@@ -80,6 +83,7 @@ export async function createConversation(uid: string, input: NewConversation): P
     subject: input.subject,
     title: input.title,
     facts: input.facts,
+    accountScope: input.accountScope,
     factsAt: input.facts ? now : null,
     messages: input.messages,
     messageCount: input.messages.length,

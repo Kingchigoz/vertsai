@@ -20,6 +20,9 @@
  * roughly four characters a token CONTEXT_BUDGET.total is about 9,000 tokens of input.
  *
  *   brief         the trader's own words about themselves; the note is clipped to fit
+ *   accounts      which account the conversation is about, or the trader's account names
+ *                 (lib/coach-room AccountScope). Display names only, bounded by SCOPE_ACCOUNTS_MAX,
+ *                 and outside the evidence budget, so trimming the evidence can never lose it
  *   commitments   at most ACTIVE_COMMITMENTS_MAX, each already capped at entry
  *   evidence      the fact sheet. Never cut silently: rows that do not fit are left out
  *                 whole, and the coach is told how many, so a shortened sheet cannot pass
@@ -38,6 +41,7 @@ import { coachGenerationConfig } from "./coach-model.ts";
 import {
   ACTIVE_COMMITMENTS_MAX,
   EVIDENCE_SOURCES,
+  type AccountScope,
   KIND_LABELS,
   rowSource,
   sheetComplete,
@@ -54,6 +58,7 @@ export const HISTORY_WINDOW = 24;
 /** Characters. See "What one request may hold" above. */
 export const CONTEXT_BUDGET = {
   brief: 1_500,
+  accounts: 2_400,
   commitments: 800,
   evidence: 8_000,
   history: 16_000,
@@ -146,6 +151,45 @@ export function figuresNotInEvidence(reply: string, given: readonly string[]): s
 
 const find = <T extends { id: string }>(options: readonly T[], id: string | null) => options.find((o) => o.id === id);
 
+const SCOPE_BASIS: Record<Extract<AccountScope, { kind: "account" }>["basis"], string> = {
+  trade: "the trade this conversation is about was taken on it",
+  day: "this day review is for it",
+  week: "this weekly reflection is for it",
+  only: "it is their only account in Vertsai",
+};
+
+/**
+ * Which account the conversation is about, as the coach is told it (lib/coach-room AccountScope).
+ * Vertsai decided it from the records; the coach is told what follows from that: never ask about
+ * an account Vertsai already knows, ask when it genuinely doesn't, and never blend accounts.
+ */
+export function accountContextText(scope: AccountScope): string {
+  const named = (account: { name: string }) => `"${clip(account.name, 80)}"`;
+  if (scope.kind === "account") {
+    const name = named(scope.account);
+    const lines = [
+      `ACCOUNT: this conversation is about one account, ${name}. Vertsai decided this from their records: ${SCOPE_BASIS[scope.basis]}.`,
+      "- Everything Vertsai shows here is from this account. Don't ask them which account they mean; it is this one.",
+    ];
+    if (scope.basis !== "only") {
+      lines.push("- If they ask about a different account, say this conversation is about this one and Vertsai hasn't given you the other account's records here. They can start a conversation about it from Coach. Never describe another account.");
+    }
+    return clip(lines.join("\n"), CONTEXT_BUDGET.accounts);
+  }
+  if (scope.total === 0) return "ACCOUNTS: they have no trading accounts in Vertsai yet.";
+  const listed = scope.accounts.map((account) => `- ${named(account)}`);
+  if (scope.total > scope.accounts.length) listed.push(`- and ${scope.total - scope.accounts.length} more not listed here`);
+  return [
+    `ACCOUNTS: this conversation is not about one account. They have ${scope.total} accounts in Vertsai:`,
+    ...listed,
+    "- Where Vertsai's evidence here is about one account, it says which. Money is never combined across accounts, and you must never combine, compare or blend accounts' figures either.",
+    "- If what they ask depends on which account (its results, progress, rules or a session on it) and neither they nor the evidence here settles which, ask which account they mean before answering. Never guess.",
+    "- Once they name one, use only what Vertsai shows here for that account. If Vertsai shows nothing for it here, say so plainly; they can start a conversation about that account's day or week from Coach.",
+    "- A question about them as a trader (habits, discipline, mindset, process) does not depend on the account: answer it without asking.",
+    "- Never mention an account that is not in this list.",
+  ].join("\n");
+}
+
 const PERSONA: Record<Coach["id"], string> = {
   male:
     "You are Theo, a trading coach. Supportive, strategic, motivating. Your belief: discipline creates freedom. You speak plainly and warmly, and you keep the trader on their plan.",
@@ -202,7 +246,7 @@ export function sharedWeekdays(evidence: string): string[] {
 export function systemInstruction(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt">,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope">>,
   commitments: readonly Pick<Commitment, "text">[],
   options: { earlierOmitted?: boolean } = {},
 ): string {
@@ -236,6 +280,8 @@ export function systemInstruction(
     parts.push("", "WHAT THEY HAVE AGREED WITH YOU TO WORK ON:", ...held);
   }
   parts.push("", `THIS CONVERSATION: ${KIND_LABELS[conversation.subject.kind]}.`);
+  /* Before the evidence and outside its budget: which account this is never depends on what fits. */
+  if (conversation.accountScope) parts.push(accountContextText(conversation.accountScope), "");
   let evidence = "";
   if (conversation.facts) {
     evidence = boundedFactsText(conversation.facts).text;
@@ -338,7 +384,7 @@ export type PromptResult =
 export function buildCoachPrompt(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages">,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope">>,
   commitments: readonly Pick<Commitment, "text">[],
 ): PromptResult {
   const history = boundedMessages(conversation.messages);

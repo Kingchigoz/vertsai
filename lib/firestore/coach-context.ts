@@ -6,8 +6,8 @@ import { getReview } from "@/lib/firestore/reviews";
 import { getSetup, listSetups } from "@/lib/firestore/setups";
 import { getTrade, listTrades } from "@/lib/firestore/trades";
 import { FOCUS_AREAS, type CoachProfile } from "@/lib/coach";
-import { daySheet, focusSheet, prepareSheet, recentSheet, tradeName, tradeSheet, weekSheet, type ReviewLookup } from "@/lib/coach-facts";
-import { addDays, dayMonth, isSafeRecordId, longDay, shortDay, weekStartOf, type FactSheet, type Subject } from "@/lib/coach-room";
+import { accountScopeFor, daySheet, focusSheet, prepareSheet, recentSheet, tradeName, tradeSheet, weekSheet, type ReviewLookup } from "@/lib/coach-facts";
+import { addDays, dayMonth, isSafeRecordId, longDay, shortDay, weekStartOf, type AccountScope, type FactSheet, type Subject } from "@/lib/coach-room";
 import type { TradingAccount } from "@/lib/trading/accounts";
 import { formatPnl, money } from "@/lib/trading/money";
 import type { TradeReview } from "@/lib/trading/review";
@@ -61,10 +61,26 @@ export class SubjectNotFoundError extends Error {}
 export interface SubjectContext {
   title: string;
   facts: FactSheet;
+  /** Which account the conversation is about, from the same records as the facts. */
+  accountScope: AccountScope;
 }
 
+/**
+ * A conversation's title, facts and account scope, all from one read of the trader's accounts.
+ * The scope comes from the records the subject resolved to, never from the form that named it.
+ */
 export async function subjectFacts(uid: string, subject: Subject, profile: CoachProfile): Promise<SubjectContext> {
   const accounts = await listAccounts(uid);
+  const { title, facts, account } = await subjectSheet(uid, subject, profile, accounts);
+  return { title, facts, accountScope: accountScopeFor(subject, account, accounts) };
+}
+
+async function subjectSheet(
+  uid: string,
+  subject: Subject,
+  profile: CoachProfile,
+  accounts: readonly TradingAccount[],
+): Promise<{ title: string; facts: FactSheet; account: TradingAccount | null }> {
   const byId = new Map(accounts.map((a) => [a.id, a]));
 
   switch (subject.kind) {
@@ -76,25 +92,25 @@ export async function subjectFacts(uid: string, subject: Subject, profile: Coach
         getReview(uid, trade.id).catch(() => null),
         trade.setup ? getSetup(uid, trade.setup.setupId).catch(() => null) : Promise.resolve(null),
       ]);
-      return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null) };
+      return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null), account };
     }
     case "day": {
       const account = byId.get(subject.accountId);
       if (!account) throw new SubjectNotFoundError("That account isn't available.");
       const trades = await listTrades(uid, { accountId: account.id, fromTradingDay: subject.tradingDay, toTradingDay: subject.tradingDay, limit: 100 });
       const [reviews, setups] = await Promise.all([reviewsFor(uid, trades), trades.some((t) => t.setup) ? listSetups(uid) : Promise.resolve([])]);
-      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, reviews, new Map(setups.map((s) => [s.id, s.name]))) };
+      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, reviews, new Map(setups.map((s) => [s.id, s.name]))), account };
     }
     case "week": {
       const account = byId.get(subject.accountId);
       if (!account) throw new SubjectNotFoundError("That account isn't available.");
       const trades = await listTrades(uid, { accountId: account.id, fromTradingDay: subject.weekStart, toTradingDay: addDays(subject.weekStart, 6), limit: 200 });
-      return { title: `Week of ${dayMonth(subject.weekStart)}`, facts: weekSheet(account, subject.weekStart, trades, await reviewsFor(uid, trades)) };
+      return { title: `Week of ${dayMonth(subject.weekStart)}`, facts: weekSheet(account, subject.weekStart, trades, await reviewsFor(uid, trades)), account };
     }
     case "focus": {
       const trades = await latestTrades(uid, 30);
       const label = FOCUS_AREAS.find((a) => a.id === subject.focus)!.label;
-      return { title: label, facts: focusSheet(subject.focus, trades, await reviewsFor(uid, trades)) };
+      return { title: label, facts: focusSheet(subject.focus, trades, await reviewsFor(uid, trades)), account: null };
     }
     case "prepare": {
       const [latest, setups] = await Promise.all([latestTrades(uid, 1), listSetups(uid, { status: "active" })]);
@@ -108,11 +124,12 @@ export async function subjectFacts(uid: string, subject: Subject, profile: Coach
       return {
         title: `Before trading, ${shortDay(day)}`,
         facts: prepareSheet(profile, setups.slice(0, 8).map((s) => s.name), lastDay, day),
+        account: null,
       };
     }
     case "open": {
       const trades = await latestTrades(uid, 20);
-      return { title: "Conversation", facts: recentSheet(trades, byId, await reviewsFor(uid, trades)) };
+      return { title: "Conversation", facts: recentSheet(trades, byId, await reviewsFor(uid, trades)), account: null };
     }
   }
 }

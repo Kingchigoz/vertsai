@@ -14,7 +14,20 @@
  */
 
 import { FOCUS_AREAS, type CoachProfile, type FocusId } from "./coach.ts";
-import { addDays, dayMonth, longDay, shortDay, type FactRow, type FactSection, type FactSheet } from "./coach-room.ts";
+import {
+  SCOPE_ACCOUNTS_MAX,
+  SCOPE_NAME_MAX,
+  addDays,
+  dayMonth,
+  longDay,
+  shortDay,
+  type AccountScope,
+  type FactRow,
+  type FactSection,
+  type FactSheet,
+  type ScopeAccount,
+  type Subject,
+} from "./coach-room.ts";
 import { CAPITAL_KIND_LABELS, CAPITAL_KIND_MEANING, type TradingAccount } from "./trading/accounts.ts";
 import { formatPrice, formatQuantity } from "./trading/formatting.ts";
 import { formatPnl, money } from "./trading/money.ts";
@@ -427,4 +440,31 @@ export function recentSheet(
     });
   }
   return { headline: "Recent trading", sections, gaps };
+}
+
+/* ───────────────────────────────────────────────────────── account scope ───── */
+
+type ScopeSource = Pick<TradingAccount, "id" | "name" | "status">;
+
+/** Id and display name only (lib/coach-room ScopeAccount): nothing else is needed to choose an account. */
+function scopeAccount(account: ScopeSource): ScopeAccount {
+  return { id: account.id, name: account.name.replace(/\s+/gu, " ").trim().slice(0, SCOPE_NAME_MAX) };
+}
+
+/**
+ * Which account a new conversation is about (lib/coach-room AccountScope), from records only.
+ *
+ * `subjectAccount` is the account the subject itself resolved to beneath the trader's uid: the
+ * trade's own account, or the account a day or week names. A subject about one account is
+ * always scoped to it. Anything else is scoped to the trader's only account when they have
+ * exactly one, and is trader-wide otherwise: their accounts by name, active ones first, at most
+ * SCOPE_ACCOUNTS_MAX, the rest counted.
+ */
+export function accountScopeFor(subject: Subject, subjectAccount: ScopeSource | null, accounts: readonly ScopeSource[]): AccountScope {
+  if ((subject.kind === "trade" || subject.kind === "day" || subject.kind === "week") && subjectAccount) {
+    return { kind: "account", basis: subject.kind, account: scopeAccount(subjectAccount) };
+  }
+  if (accounts.length === 1) return { kind: "account", basis: "only", account: scopeAccount(accounts[0]) };
+  const ordered = [...accounts.filter((a) => a.status !== "archived"), ...accounts.filter((a) => a.status === "archived")];
+  return { kind: "trader-wide", accounts: ordered.slice(0, SCOPE_ACCOUNTS_MAX).map(scopeAccount), total: accounts.length };
 }

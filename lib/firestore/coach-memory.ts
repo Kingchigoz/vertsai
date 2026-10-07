@@ -16,7 +16,8 @@ import {
   readMemoryIntent,
   requestKey,
   requestOpen,
-  resolveMemoryAccount,
+  accountsIn,
+  resolveMemoryAccounts,
   setupNamedIn,
   type MemoryRequest,
   type Period,
@@ -76,33 +77,48 @@ export async function memoryForReply(uid: string, conversation: Conversation, no
       : undefined;
   /* Relevance never depends on the date, so it is decided before any read. */
   const probe = readMemoryIntent(latest.text, now.toISOString().slice(0, 10));
-  const latestAsks = memoryRelevant(probe) || (probe.cue && probe.mentionsSetup);
+  let latestAsks = memoryRelevant(probe) || (probe.cue && probe.mentionsSetup);
+  /* "Compare MAX50 and Funded 100K" names no date: whether it names two accounts needs their names, read only for a comparing message. */
+  let accounts: TradingAccount[] | null = null;
+  const readAccounts = async () => (accounts ??= await listAccounts(uid));
+  const resolvableFrom = (list: readonly TradingAccount[]): ResolvableAccount[] => list.map((a) => ({ id: a.id, name: a.name, capitalKind: a.capitalKind, archived: a.status === "archived" }));
+  if (!latestAsks && probe.compareWord && probe.cue) latestAsks = accountsIn(latest.text, resolvableFrom(await readAccounts())).length >= 2;
   const source = latestAsks ? latest : asked;
   if (!source) return conversation;
 
-  const accounts = await listAccounts(uid);
-  const resolvable: ResolvableAccount[] = accounts.map((a) => ({ id: a.id, name: a.name, capitalKind: a.capitalKind, archived: a.status === "archived" }));
-  const resolved = resolveMemoryAccount(
+  const owned = await readAccounts();
+  const resolvable = resolvableFrom(owned);
+  const sourceIntent = source === latest ? probe : readMemoryIntent(source.text, now.toISOString().slice(0, 10));
+  const last = conversation.memory[0];
+  const resolved = resolveMemoryAccounts(
     {
       latest: latest.text,
       asked: source === latest ? null : source.text,
       earlier: traderMessages.filter((m) => m.id !== latest.id && m.id !== source.id).map((m) => m.text).reverse(),
       scopeAccountId: scope.kind === "account" ? scope.account.id : null,
-      lastMemoryAccountId: conversation.memory[0]?.accountId ?? null,
+      lastMemoryAccountId: last?.accountId ?? null,
+      comparing: sourceIntent.compareWord,
+      accountsPlural: sourceIntent.accountsPlural,
+      pairAsked: source !== latest && pending?.two === true,
+      lastPair: last?.accountIds?.length === 2 ? [last.accountIds[0], last.accountIds[1]] : null,
+      plainFollowUp: sourceIntent.streak === null && !sourceIntent.weekday && sourceIntent.lastN === null,
     },
     resolvable,
   );
-  if (resolved.kind === "ambiguous") {
-    const ask: MemoryAsk = { request: source.id, on: latest.id, options: resolved.options };
-    note("account unclear, asking; nothing read");
+  if (resolved.kind === "ambiguous" || resolved.kind === "ambiguous-pair") {
+    const ask: MemoryAsk = { request: source.id, on: latest.id, options: resolved.options, two: resolved.kind === "ambiguous-pair" };
+    note(`${ask.two ? "accounts to compare" : "account"} unclear, asking; nothing read`);
     await setConversationMemory(uid, conversation.id, { memoryAsk: ask });
     return { ...conversation, memoryAsk: ask };
   }
-  const account = accounts.find((a) => a.id === resolved.accountId);
-  if (!account) return conversation;
+  const ids = resolved.kind === "pair" ? resolved.accountIds : [resolved.accountId];
+  const chosen = ids.map((id) => owned.find((a) => a.id === id));
+  if (chosen.some((a) => !a)) return conversation;
+  const [account, second] = chosen as TradingAccount[];
 
   const today = todayIn(account.timezone, now);
-  const intent = readMemoryIntent(source.text, today);
+  /* An answer to "which account?" may add dates ("MAX50 and QA, over last month"): read with the question it answers. */
+  const intent = readMemoryIntent(source === latest ? source.text : `${source.text}\n${latest.text}`, today);
   let request: MemoryRequest | null;
   let unmatchedSetup: string | null = null;
   let setups: SetupRef[] | null = null;
@@ -111,10 +127,12 @@ export async function memoryForReply(uid: string, conversation: Conversation, no
     const setupMatch = setups ? setupNamedIn(source.text, intent.setupPhrase, setups) : null;
     if (intent.setupPhrase && (setupMatch === null || setupMatch === "ambiguous")) unmatchedSetup = intent.setupPhrase;
     const setup = setupMatch && setupMatch !== "ambiguous" ? setupMatch : null;
-    if (!memoryRelevant(intent) && !setup) return conversation;
-    const symbol = await symbolFor(uid, account, intent.symbols, [...accountWords(resolvable), ...(setups ?? []).flatMap((s) => s.name.toUpperCase().split(/[^\p{L}\p{N}]+/u))]);
+    /* A comparison of two named accounts needs no date; anything else must still ask about history. */
+    if (!memoryRelevant(intent) && !setup && !second) return conversation;
+    const symbol = await symbolFor(uid, chosen as TradingAccount[], intent.symbols, [...accountWords(resolvable), ...(setups ?? []).flatMap((s) => s.name.toUpperCase().split(/[^\p{L}\p{N}]+/u))]);
     const previousTradingDay = intent.periods.some((p) => p.unit === "previous-trading-day") ? await previousDay(uid, account.id, today) : null;
-    request = memoryRequest(intent, { symbol, setup, previousTradingDay }, today);
+    const pair = second ? ([{ id: account.id, name: account.name }, { id: second.id, name: second.name }] as const) : null;
+    request = memoryRequest(intent, { symbol, setup, previousTradingDay, accounts: pair ? [pair[0], pair[1]] : null }, today);
   } catch (error) {
     console.error("[coach] memory: could not resolve the request", error instanceof Error ? error.name : "unknown");
     return withEntry(conversation, unavailableEntry(account, now));
@@ -136,14 +154,14 @@ export async function memoryForReply(uid: string, conversation: Conversation, no
   }
 
   try {
-    const sheet = await readEvidence(uid, account, request, setups);
+    const sheet = await readEvidence(uid, chosen as TradingAccount[], request, setups);
     if (unmatchedSetup) {
       sheet.gaps.unshift(`They mentioned a setup, "${unmatchedSetup.slice(0, 60)}", that Vertsai couldn't match to exactly one setup in their playbook, so this is not filtered by setup. Ask which setup they mean if it matters.`);
     }
-    const entry: MemoryEntry = { key, accountId: account.id, at: now.toISOString(), open: requestOpen(request, today), sheet };
+    const entry: MemoryEntry = { key, accountId: account.id, at: now.toISOString(), open: requestOpen(request, today), sheet, ...(second ? { accountIds: [account.id, second.id] } : {}) };
     const memory = [entry, ...conversation.memory.filter((e) => e.key !== key)].slice(0, MEMORY_KEPT);
     await setConversationMemory(uid, conversation.id, { memory, memoryAsk: null });
-    note(`read one account (${source === latest ? "asked" : "after asking which account"}): ${request.analysis}`);
+    note(`read ${second ? "two accounts, each on its own" : "one account"} (${source === latest ? "asked" : "after asking which account"}): ${request.analysis}`);
     return { ...conversation, memory, memoryAsk: null };
   } catch (error) {
     /* Unreadable history never stops a reply and never reads as "no trades"; it is not stored, so the next ask tries again. */
@@ -192,12 +210,14 @@ function spellings(symbol: string): string[] {
  * instrument ("my last 10 XYZ trades") is kept even with no trades, so the coach can say there are
  * none; a word that merely looks like one is dropped. Counted by Firestore, never downloaded.
  */
-async function symbolFor(uid: string, account: TradingAccount, candidates: readonly { token: string; explicit: boolean }[], notSymbols: readonly string[]): Promise<string | null> {
+async function symbolFor(uid: string, accounts: readonly TradingAccount[], candidates: readonly { token: string; explicit: boolean }[], notSymbols: readonly string[]): Promise<string | null> {
   const excluded = new Set(notSymbols);
   const usable = candidates.filter((c) => !excluded.has(c.token)).slice(0, 3);
   for (const candidate of usable) {
-    const snapshot = await trades(uid).where("accountId", "==", account.id).where("symbol", "in", spellings(candidate.token)).count().get();
-    if (snapshot.data().count > 0) return candidate.token;
+    for (const account of accounts) {
+      const snapshot = await trades(uid).where("accountId", "==", account.id).where("symbol", "in", spellings(candidate.token)).count().get();
+      if (snapshot.data().count > 0) return candidate.token;
+    }
   }
   return usable.find((c) => c.explicit)?.token ?? null;
 }
@@ -245,8 +265,14 @@ async function reviewsFor(uid: string, list: readonly Trade[]): Promise<ReviewLo
   return new Map(found.filter((r): r is TradeReview => r !== null).map((r) => [r.tradeId, r]));
 }
 
-async function readEvidence(uid: string, account: TradingAccount, request: MemoryRequest, knownSetups: SetupRef[] | null) {
+async function readEvidence(uid: string, chosen: readonly TradingAccount[], request: MemoryRequest, knownSetups: SetupRef[] | null) {
+  const [account] = chosen;
   const symbol = request.symbol;
+  if (request.analysis === "accounts") {
+    /* Each account read on its own, by its own id: two separate datasets, never one combined read. */
+    const reads = await Promise.all(chosen.map((a) => readSpan(uid, a.id, request.period, symbol)));
+    return memorySheet({ account, accounts: [chosen[0], chosen[1]], request, reads, reviews: new Map(), reviewsRead: false, setupNames: new Map() });
+  }
   const reads: SpanRead[] =
     request.analysis === "compare"
       ? await Promise.all(request.periods.map((p) => readSpan(uid, account.id, p, symbol)))

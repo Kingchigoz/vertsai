@@ -18,6 +18,7 @@
  */
 
 import {
+  accountLabel,
   accountRows,
   clock,
   planRows,
@@ -33,6 +34,7 @@ import {
 import { describePeriod, type MemoryRequest, type Period } from "./coach-memory-intent.ts";
 import { dayMonth, shortDay, weekStartOf, type FactRow, type FactSection, type FactSheet } from "./coach-room.ts";
 import { WEEKDAYS, weekdayPerformance } from "./trading/account-analytics.ts";
+import { CAPITAL_KIND_LABELS } from "./trading/accounts.ts";
 import { formatPnl, money } from "./trading/money.ts";
 import { winRate } from "./trading/performance.ts";
 import { ADHERENCE_LABELS, REVIEW_FACTOR_LABELS } from "./trading/review.ts";
@@ -60,6 +62,8 @@ export interface SpanRead {
 
 export interface MemoryInputs {
   account: FactAccount;
+  /** Both accounts, in order, for a two-account comparison; `account` is the first. One read each. */
+  accounts?: [FactAccount, FactAccount];
   request: MemoryRequest;
   /** One per period for a comparison, otherwise one. Already filtered to the account. */
   reads: SpanRead[];
@@ -247,7 +251,8 @@ function lastTradesSheet(inputs: MemoryInputs, count: number): FactSheet {
     return { headline: `${MEMORY_HEADLINE}: ${account.name}, ${what}`, sections, gaps };
   }
   if (latest.length < count) gaps.push(`Only ${plural(latest.length, `${words}trade`)} ${latest.length === 1 ? "is" : "are"} recorded on ${account.name}, fewer than the ${count} asked about.`);
-  if (!read.complete && latest.length < count) gaps.push(`Vertsai could only read part of ${account.name}'s history for this, so earlier ${words}trades may exist.`);
+  const partial = !read.complete && latest.length < count;
+  if (partial) gaps.push(`Vertsai could only read part of ${account.name}'s history for this, so earlier ${words}trades may exist.`);
   const days = latest.map((t) => t.tradingDay).sort();
   sections[0].rows.splice(1, 0, record("Between", `${shortDay(days[0])} and ${shortDay(days.at(-1)!)}`));
   sections.push({ title: `Across these ${plural(latest.length, "trade")}`, rows: totalsRows(latest, account.currency) });
@@ -255,7 +260,7 @@ function lastTradesSheet(inputs: MemoryInputs, count: number): FactSheet {
   sections.push(...reviews.sections.slice(0, 1));
   sections.push({ title: "Newest first", rows: latest.map((t) => tradeLine(t, account, inputs.reviews, setupNames)) });
   sections.push(...reviews.sections.slice(1));
-  return { headline: `${MEMORY_HEADLINE}: ${account.name}, ${what}`, sections, gaps: [...gaps, ...reviews.gaps] };
+  return { headline: `${MEMORY_HEADLINE}: ${account.name}, ${what}`, sections, gaps: [...gaps, ...reviews.gaps], ...(partial ? { incomplete: true } : {}) };
 }
 
 function compareSheet(inputs: MemoryInputs, periods: [Period, Period]): FactSheet {
@@ -308,18 +313,20 @@ export interface Occurrence {
 }
 
 /**
- * Every time `streak` closed trades in a row lost within one trading day, in the order they closed.
- * A run is a session's run: it never carries over from one trading day to the next. A run longer
- * than the streak counts once, when it reaches the streak. A flat trade is not a loss, so it ends a
- * run. Open trades have no result yet and are left out.
+ * Every time `streak` closed trades in a row lost, in the order they closed. By default a run is
+ * simply consecutive losing closed trades, so it carries across trading days (two losses Monday and
+ * one Tuesday are three in a row). With `sameDay`, asked for as "in one day", a run never carries
+ * over to the next trading day. A run longer than the streak counts once, when it reaches the
+ * streak. Any closed trade that didn't lose (a win or a flat trade) ends a run. Open trades have no
+ * result yet and are left out.
  */
-export function lossStreaks(trades: readonly FactTrade[], streak: number): Occurrence[] {
+export function lossStreaks(trades: readonly FactTrade[], streak: number, sameDay = false): Occurrence[] {
   const closed = trades.filter((t) => t.status === "closed" && t.closedAt).sort((a, b) => Date.parse(a.closedAt!) - Date.parse(b.closedAt!) || byOpened(a, b));
   const found: Occurrence[] = [];
   let run = 0;
   closed.forEach((trade, i) => {
-    const sameSession = i > 0 && closed[i - 1].tradingDay === trade.tradingDay;
-    run = trade.netPnlMinor < 0 ? (sameSession ? run : 0) + 1 : 0;
+    const continues = !sameDay || (i > 0 && closed[i - 1].tradingDay === trade.tradingDay);
+    run = trade.netPnlMinor < 0 ? (continues ? run : 0) + 1 : 0;
     if (run !== streak) return;
     const after = closed.slice(i + 1);
     found.push({ streak: closed.slice(i - streak + 1, i + 1), next: after[0] ?? null, sameDay: after.filter((t) => t.tradingDay === trade.tradingDay) });
@@ -327,16 +334,23 @@ export function lossStreaks(trades: readonly FactTrade[], streak: number): Occur
   return found;
 }
 
-function afterLossesSheet(inputs: MemoryInputs, streak: number, period: Period): FactSheet {
+function afterLossesSheet(inputs: MemoryInputs, streak: number, sameDay: boolean, period: Period): FactSheet {
   const { account, request } = inputs;
   const read = inputs.reads[0];
   const trades = filterTrades(read.trades, request);
   const what = describePeriod(period);
-  const runWords = streak === 1 ? "a losing trade" : `${streak} losing trades in a row`;
+  const runWords = streak === 1 ? "a losing trade" : `${streak} losing trades in a row${sameDay ? " in one day" : ""}`;
   const sections: FactSection[] = [lookedAt(inputs, [what])];
-  sections[0].rows.push(record("What counts", `${capital(runWords)} on the same trading day, in the order trades closed. A run never carries over to the next day. A run longer than ${streak} counts once. A flat trade ends a run, and open trades are left out.`));
+  sections[0].rows.push(
+    record(
+      "What counts",
+      sameDay
+        ? `${capital(runWords)}: on the same trading day, in the order trades closed. A run never carries over to the next day. A run longer than ${streak} counts once. Any closed trade that didn't lose (a win or a flat trade) ends a run; open trades are left out.`
+        : `${capital(runWords)}: consecutive losing closed trades in the order they closed, including across trading days. A run longer than ${streak} counts once. Any closed trade that didn't lose (a win or a flat trade) ends a run; open trades are left out. Runs are counted from the start of the dates looked at.`,
+    ),
+  );
   const gaps = readGaps(read, read.trades, period.label);
-  const found = lossStreaks(trades, streak);
+  const found = lossStreaks(trades, streak, sameDay);
   const all = tally(trades);
   if (!found.length) {
     gaps.unshift(`${capital(runWords)} didn't happen on ${account.name} for ${what}${trades.length ? "" : ": no closed trades are recorded then"}.`);
@@ -356,6 +370,8 @@ function afterLossesSheet(inputs: MemoryInputs, streak: number, period: Period):
     computed("The next closed trade", `${nextWon} won, ${nextLost} lost${nextFlat ? `, ${nextFlat} flat` : ""}${found.length > nexts.length ? `, ${found.length - nexts.length} with no trade after yet` : ""}`),
     computed("Stopped trading for the day after it", `${stopped} of ${found.length} times`),
   ];
+  const crossed = found.filter((o) => o.streak[0].tradingDay !== o.streak.at(-1)!.tradingDay).length;
+  if (!sameDay) counted.splice(1, 0, computed("Ran across more than one trading day", `${crossed} of ${found.length} times`));
   if (kept.length) {
     counted.push(
       computed("Kept trading the same day", `${kept.length} of ${found.length} times: ${plural(afterTrades.length, "more trade")}, ${afterTally.wins} won, ${afterTally.losses} lost, ${pnl(afterTally.netMinor, account.currency)} in all`, tone(afterTally.netMinor)),
@@ -370,7 +386,12 @@ function afterLossesSheet(inputs: MemoryInputs, streak: number, period: Period):
       ? `next: ${tradeName(o.next)}, ${pnl(o.next.netPnlMinor, o.next.currency)}${o.next.tradingDay === last.tradingDay ? " the same day" : ` on ${shortDay(o.next.tradingDay)}`}`
       : "no trade after it yet";
     const rest = o.sameDay.length ? `; ${plural(o.sameDay.length, "trade")} after it that day, ${pnl(tally(o.sameDay).netMinor, account.currency)}` : "; no more trades that day";
-    return computed(`${shortDay(last.tradingDay)} ${clock(last.closedAt!, account.timezone)}`, `losses: ${o.streak.map((t) => `${tradeName(t)} ${pnl(t.netPnlMinor, t.currency)}`).join(", ")}; ${next}${rest}`);
+    /* Each loss carries its own day when the run crossed days, so a session boundary is never hidden. */
+    const crossesDays = o.streak[0].tradingDay !== last.tradingDay;
+    const losses = o.streak.map((t) => `${tradeName(t)} ${pnl(t.netPnlMinor, t.currency)}${crossesDays ? ` (${shortDay(t.tradingDay)})` : ""}`).join(", ");
+    /* The run's own total, worked out here: it is the figure a coach reaches for, so the model never adds it up. */
+    const together = pnl(tally(o.streak).netMinor, account.currency);
+    return computed(`${shortDay(last.tradingDay)} ${clock(last.closedAt!, account.timezone)}`, `losses: ${losses}, ${together} together${crossesDays ? " across two or more days" : ""}; ${next}${rest}`);
   });
   sections.push({ title: found.length > OCCURRENCES_LISTED ? `The latest ${OCCURRENCES_LISTED} times, newest first` : "Each time, newest first", rows: listed });
   if (found.length < 3) gaps.push(`It happened only ${plural(found.length, "time")} in this window: too few to call it a pattern.`);
@@ -412,7 +433,18 @@ function weekdaySheet(inputs: MemoryInputs, period: Period): FactSheet {
 }
 
 /** The evidence for one request, for one account. */
+/**
+ * The evidence for one request. A sheet built from a read that stopped at its bound is marked
+ * incomplete (lib/coach-room FactSheet), so it can never be shown to the coach as complete.
+ */
 export function memorySheet(inputs: MemoryInputs): FactSheet {
+  const sheet = buildSheet(inputs);
+  /* "The latest N" decides for itself: older trades existing beyond them is what was asked, not a gap. */
+  if (inputs.request.analysis === "last-trades") return sheet;
+  return inputs.reads.some((read) => !read.complete) ? { ...sheet, incomplete: true } : sheet;
+}
+
+function buildSheet(inputs: MemoryInputs): FactSheet {
   const { request } = inputs;
   switch (request.analysis) {
     case "summary":
@@ -422,10 +454,53 @@ export function memorySheet(inputs: MemoryInputs): FactSheet {
     case "compare":
       return compareSheet(inputs, request.periods);
     case "after-losses":
-      return afterLossesSheet(inputs, request.streak, request.period);
+      return afterLossesSheet(inputs, request.streak, request.sameDay, request.period);
     case "weekday":
       return weekdaySheet(inputs, request.period);
+    case "accounts":
+      return accountsSheet(inputs, request.period);
   }
+}
+
+/**
+ * Two accounts over the same dates, side by side. Each account's figures are computed from its own
+ * trades alone, in its own currency, under its own heading; nothing is ever added across them. The
+ * side-by-side rows are Vertsai's, so the coach never works a difference out; a money difference is
+ * given only when both accounts keep the same currency, and a difference in what their capital is
+ * (an evaluation's results are not money earned) is said rather than smoothed over.
+ */
+function accountsSheet(inputs: MemoryInputs, period: Period): FactSheet {
+  const { request } = inputs;
+  const [a, b] = inputs.accounts!;
+  const sets = inputs.reads.map((read) => filterTrades(read.trades, request));
+  const what = describePeriod(period);
+  const looked: FactRow[] = [record("Dates", what), record("Accounts", `${accountLabel(a)} and ${accountLabel(b)}, each on its own`)];
+  if (request.symbol) looked.push(record("Instrument", request.symbol));
+  if (request.setup) looked.push(record("Playbook setup", request.setup.name));
+  const sections: FactSection[] = [{ title: "What Vertsai looked at", rows: looked }];
+  const gaps: string[] = [];
+  [a, b].forEach((account, i) => {
+    gaps.push(...readGaps(inputs.reads[i], inputs.reads[i].trades, `${account.name} for ${period.label}`));
+    if (!sets[i].length) gaps.push(`No ${filterWords(request)}trades are recorded on ${account.name} for ${what}.`);
+    sections.push({ title: accountLabel(account), rows: [...(sets[i].length ? totalsRows(sets[i], account.currency) : [computed("Trades", "0 trades")]), ...accountRows(account).slice(1)] });
+  });
+  const [ta, tb] = sets.map((s) => tally(s));
+  const side: FactRow[] = [computed("Trades", `${sets[0].length} on ${a.name}, ${sets[1].length} on ${b.name}`)];
+  if (ta.closed.length || tb.closed.length) {
+    side.push(computed("Net result", `${pnl(ta.netMinor, a.currency)} on ${a.name}, ${pnl(tb.netMinor, b.currency)} on ${b.name}`));
+    if (a.currency !== b.currency) gaps.push(`${a.name} keeps ${a.currency} and ${b.name} keeps ${b.currency}, so their results are not compared as money.`);
+    /* A difference means something only between two results: never against an account with nothing closed. */
+    else if (ta.closed.length && tb.closed.length) side.push(computed("Net result difference", `${pnl(ta.netMinor - tb.netMinor, a.currency)} (${a.name} against ${b.name})`, tone(ta.netMinor - tb.netMinor)));
+  }
+  const [ra, rb] = [rate(ta.wins, ta.losses), rate(tb.wins, tb.losses)];
+  if (ra !== null && rb !== null) side.push(computed("Win rate", `${ra}% on ${a.name}, ${rb}% on ${b.name} (${signed(ra - rb)} points)`));
+  side.push(computed("Days traded", `${dayTotals(sets[0]).length} on ${a.name}, ${dayTotals(sets[1]).length} on ${b.name}`));
+  sections.push({ title: `Side by side: ${a.name} against ${b.name}`, rows: side });
+  if (a.capitalKind !== b.capitalKind) {
+    gaps.push(`${a.name} is ${CAPITAL_KIND_LABELS[a.capitalKind].toLowerCase()} capital and ${b.name} is ${CAPITAL_KIND_LABELS[b.capitalKind].toLowerCase()} capital: compare how they traded, not the money as if it were the same kind.`);
+  }
+  if (period.ongoing) gaps.push(`${capital(period.label)} is still in progress: it covers ${shortDay(period.from)} to ${shortDay(period.to)} so far.`);
+  return { headline: `${MEMORY_HEADLINE}: ${a.name} against ${b.name}, ${period.label}`, sections, gaps };
 }
 
 /** Said instead of evidence when the history could not be read: never as "no trades". */

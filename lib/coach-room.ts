@@ -208,6 +208,11 @@ export interface FactSheet {
    * is exactly what was stored. Anything above 0: it is partial, and must be presented as such.
    */
   omitted?: number;
+  /**
+   * Vertsai itself could not cover everything the sheet is about (a read stopped at its bound).
+   * Set by the sheet's builder and said in its gaps; like `omitted`, it makes the sheet partial.
+   */
+  incomplete?: boolean;
 }
 
 export const EMPTY_SHEET: FactSheet = { headline: "", sections: [], gaps: [] };
@@ -264,12 +269,13 @@ export function readFactSheet(raw: unknown): FactSheet | null {
       else gaps.push(cut(gap, SHEET_LIMITS.gap));
     }
   }
-  return omitted > 0 ? { headline, sections, gaps, omitted } : { headline, sections, gaps };
+  const incomplete = data.incomplete === true ? { incomplete: true } : {};
+  return omitted > 0 ? { headline, sections, gaps, omitted, ...incomplete } : { headline, sections, gaps, ...incomplete };
 }
 
 /** Whether a sheet is exactly what Vertsai computed, or lost something on the way back. */
 export function sheetComplete(sheet: FactSheet): boolean {
-  return !sheet.omitted;
+  return !sheet.omitted && !sheet.incomplete;
 }
 
 /** The sheet as plain text: what the model is given, line for line what the screen shows. */
@@ -531,13 +537,17 @@ export interface MemoryAsk {
   on: string;
   /** The account names the trader's words fitted, when several did: offered back in the question. */
   options: string[];
+  /** They asked to compare accounts, so the question is which two. */
+  two: boolean;
 }
 
 export interface MemoryEntry {
   /** What was asked, resolved (lib/coach-memory-intent requestKey): the same key is the same evidence. */
   key: string;
-  /** The one account it is about. */
+  /** The account it is about; for a two-account comparison, the first of `accountIds`. */
   accountId: string;
+  /** Both accounts, in order, when it compares two; otherwise absent. */
+  accountIds?: string[];
   /** When Vertsai read it. */
   at: string;
   /** Whether it can still change (it reaches today, or it is "the latest N trades"), so it is reused only briefly. */
@@ -555,11 +565,12 @@ function readMemory(data: Record<string, unknown>): Pick<Conversation, "memory" 
     const sheet = readFactSheet(entry.sheet);
     const at = readIso(entry.at);
     if (!isSafeRecordId(entry.accountId) || typeof entry.key !== "string" || !entry.key || !at || !sheet) return [];
-    return [{ key: entry.key.slice(0, 300), accountId: entry.accountId, at, open: entry.open !== false, sheet }];
+    const pair = Array.isArray(entry.accountIds) && entry.accountIds.length === 2 && entry.accountIds.every(isSafeRecordId) && entry.accountIds[0] === entry.accountId ? { accountIds: entry.accountIds as string[] } : {};
+    return [{ key: entry.key.slice(0, 300), accountId: entry.accountId, at, open: entry.open !== false, sheet, ...pair }];
   }).slice(0, MEMORY_KEPT);
   const ask = data.memoryAsk && typeof data.memoryAsk === "object" ? (data.memoryAsk as Record<string, unknown>) : null;
   const options = ask && Array.isArray(ask.options) ? ask.options.filter((o): o is string => typeof o === "string" && o.length > 0).slice(0, 4).map((o) => o.slice(0, SCOPE_NAME_MAX)) : [];
-  const memoryAsk = ask && typeof ask.request === "string" && ask.request && typeof ask.on === "string" && ask.on ? { request: ask.request.slice(0, 64), on: ask.on.slice(0, 64), options } : null;
+  const memoryAsk = ask && typeof ask.request === "string" && ask.request && typeof ask.on === "string" && ask.on ? { request: ask.request.slice(0, 64), on: ask.on.slice(0, 64), options, two: ask.two === true } : null;
   return { memory, memoryAsk };
 }
 

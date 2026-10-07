@@ -5,6 +5,8 @@ import type { ResolvableAccount } from "../lib/coach-finance-intent.ts";
 import {
   LAST_TRADES_MAX,
   accountWords,
+  accountsIn,
+  resolveMemoryAccounts,
   memoryRelevant,
   memoryRequest,
   periodsIn,
@@ -220,5 +222,77 @@ describe("an account named as people say it", () => {
     assert.deepEqual(resolveMemoryAccount(clues({ latest: "how did my Topstep account do last week?", scopeAccountId: "qa" }), accounts), { kind: "ambiguous", options: [] });
     assert.deepEqual(resolveMemoryAccount(clues({ latest: "how did this account do last week?", scopeAccountId: "qa" }), accounts), { kind: "account", accountId: "qa" });
     assert.deepEqual(resolveMemoryAccount(clues({ latest: "how did my main account do last week?", scopeAccountId: "qa" }), accounts), { kind: "account", accountId: "qa" });
+  });
+});
+
+describe("same-day streaks only when asked", () => {
+  it("counts across days by default, and within one day when the trader says so", () => {
+    const general = request("What usually happens after I take three losses?")!;
+    assert.equal(general.analysis === "after-losses" && general.sameDay, false);
+    for (const text of ["What happens after three losses in one day?", "what do I do after 3 losses in the same session?", "after three losses in a single day, what happens?"]) {
+      const r = request(text)!;
+      assert.equal(r.analysis === "after-losses" && r.sameDay, true, text);
+    }
+    assert.notEqual(requestKey("qa", general), requestKey("qa", request("What happens after three losses in one day?")!), "they are different evidence");
+  });
+});
+
+describe("which two accounts to compare", () => {
+  const many: ResolvableAccount[] = [
+    { id: "max", name: "MAX50", capitalKind: "evaluation", archived: false },
+    { id: "f100", name: "Funded 100K", capitalKind: "funded", archived: false },
+    { id: "qa", name: "QA Coach (synthetic)", capitalKind: "cash", archived: false },
+    { id: "qae", name: "QA Evaluation (empty)", capitalKind: "evaluation", archived: false },
+  ];
+  const compare = (latest: string, over: Partial<Parameters<typeof resolveMemoryAccounts>[0]> = {}, list = many) => {
+    const intent = readMemoryIntent(latest, TODAY);
+    return resolveMemoryAccounts({ ...clues({ latest }), comparing: intent.compareWord, accountsPlural: intent.accountsPlural, pairAsked: false, lastPair: null, plainFollowUp: true, ...over }, list);
+  };
+
+  it("is the two the trader names, in the order written", () => {
+    assert.deepEqual(compare("Compare MAX50 and Funded 100K."), { kind: "pair", accountIds: ["max", "f100"] });
+    assert.deepEqual(compare("Is Funded 100K doing better than QA Coach this month?"), { kind: "pair", accountIds: ["f100", "qa"] });
+  });
+
+  it("uses a kind for the second account only when one other account is that kind", () => {
+    assert.deepEqual(compare("Compare my MAX50 with my evaluation account this month."), { kind: "pair", accountIds: ["max", "qae"] });
+    assert.deepEqual(compare("Compare my MAX50 with my funded account"), { kind: "pair", accountIds: ["max", "f100"] });
+  });
+
+  it("asks which two when more than two, or none, are named", () => {
+    assert.deepEqual(compare("Compare MAX50, Funded 100K and QA Coach"), { kind: "ambiguous-pair", options: ["MAX50", "Funded 100K", "QA Coach (synthetic)"] });
+    assert.deepEqual(compare("Which account have I been trading better on?"), { kind: "ambiguous-pair", options: [] });
+    assert.deepEqual(compare("Compare all my accounts this month"), { kind: "ambiguous-pair", options: [] });
+  });
+
+  it("doesn't ask when the trader only has two accounts", () => {
+    assert.deepEqual(compare("Which account have I been trading better on?", {}, many.slice(0, 2)), { kind: "pair", accountIds: ["max", "f100"] });
+  });
+
+  it("stays on one account for a comparison of periods, and continues a pair only for a plain follow-up", () => {
+    assert.deepEqual(compare("compare this week with last week on MAX50"), { kind: "account", accountId: "max" });
+    assert.deepEqual(compare("and last month?", { lastPair: ["max", "f100"] }), { kind: "pair", accountIds: ["max", "f100"] });
+    assert.equal(compare("what happens after three losses?", { lastPair: ["max", "f100"], plainFollowUp: false }).kind, "ambiguous");
+    assert.deepEqual(compare("which of my accounts is going better?", { lastPair: ["max", "f100"] }), { kind: "ambiguous-pair", options: [] }, "a question about all of them asks again");
+  });
+
+  it("finds each account once, by full name, short name or kind", () => {
+    assert.deepEqual(accountsIn("QA Coach vs MAX50", many).map((a) => a.id), ["qa", "max"]);
+  });
+
+  it("keeps patterns to one account: two named for a streak question is a question, not two summaries", () => {
+    assert.deepEqual(compare("What happens after three losses on MAX50 vs Funded 100K?", { plainFollowUp: false }), { kind: "ambiguous", options: ["MAX50", "Funded 100K"] });
+  });
+
+  it("is a question about history even with no date", () => {
+    assert.ok(memoryRelevant(readMemoryIntent("Which account have I been trading better on?", TODAY)));
+    assert.ok(memoryRelevant(readMemoryIntent("which of my accounts is going better?", TODAY)));
+  });
+
+  it("asks Vertsai for both accounts over one span, by default the last 30 days", () => {
+    const r = memoryRequest(readMemoryIntent("Compare MAX50 and Funded 100K.", TODAY), { ...found, accounts: [{ id: "max", name: "MAX50" }, { id: "f100", name: "Funded 100K" }] }, TODAY)!;
+    assert.equal(r.analysis, "accounts");
+    assert.equal(r.analysis === "accounts" && span(r.period), "2026-09-07..2026-10-06");
+    assert.match(requestKey("max", r), /^max\+f100\|accounts/);
   });
 });

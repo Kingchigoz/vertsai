@@ -287,6 +287,12 @@ export interface MemoryIntent {
   question: boolean;
   /** Words that say they are asking about how they traded, not only mentioning a time. */
   cue: boolean;
+  /** "in one day", "same session": a streak counted within one trading day. Otherwise a streak runs across days. */
+  sameDay: boolean;
+  /** Any comparing word, or "which account": possibly a comparison of two accounts, decided against their names. */
+  compareWord: boolean;
+  /** "which account", "my accounts", "both accounts": they are asking about their accounts against each other. */
+  accountsPlural: boolean;
 }
 
 export const LAST_TRADES_DEFAULT = 10;
@@ -308,6 +314,8 @@ const STREAK_PATTERNS: [RegExp, (m: RegExpExecArray) => number | null][] = [
 const WEEKDAY_ANALYSIS = /\b(?:mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|day\s+of\s+(?:the\s+)?week|days\s+of\s+(?:the\s+)?week|weekdays?|which\s+days?|what\s+days?|certain\s+days|every\s+(?:monday|tuesday|wednesday|thursday|friday))\b/iu;
 const RECENT = /\b(?:recently|lately|these\s+days|of\s+late)\b/iu;
 const QUESTION = /\?|\b(?:what|how|when|which|do\s+i|does|did|show\s+me|tell\s+me|look\s+at|check|compare|pull\s+up|go\s+through)\b/iu;
+const SAME_DAY = /\b(?:in|within|on)\s+(?:one|a|the\s+same|a\s+single|the\s+one)\s+(?:trading\s+)?(?:day|session)\b|\bsame\s+(?:trading\s+)?(?:day|session)\b|\bintraday\b|\bper\s+(?:day|session)\b/iu;
+const ACCOUNTS_PLURAL = /\bwhich\s+(?:of\s+(?:my|the)\s+)?(?:two\s+)?accounts?\b|\b(?:between|across|both(?:\s+of)?|compare|comparing)\s+(?:my\s+|the\s+)?(?:two\s+)?accounts\b|\b(?:my|the|two|all)\s+(?:two\s+)?accounts\b/iu;
 const HABITUAL = /\b(?:usually|generally|typically|normally|tend\s+to|tends\s+to|always|often|ever|every\s+time|whenever)\b/iu;
 const SETUP_WORD = /\b(?:setups?|playbook|strateg(?:y|ies)|plays?)\b/iu;
 const SETUP_PHRASE = /\b(?:my|the|this|that|our)\s+((?:[\w&'+-]+\s+){0,5}?[\w&'+-]+)\s+(?:setup|strategy|play)s?\b/iu;
@@ -367,6 +375,9 @@ export function readMemoryIntent(text: string, today: string): MemoryIntent {
     habitual: HABITUAL.test(text),
     question: QUESTION.test(text),
     cue: CUE.test(text),
+    sameDay: SAME_DAY.test(text),
+    compareWord: COMPARE.test(text) || ACCOUNTS_PLURAL.test(text),
+    accountsPlural: ACCOUNTS_PLURAL.test(text),
   };
 }
 
@@ -381,6 +392,8 @@ export function memoryRelevant(intent: MemoryIntent): boolean {
   /* "after a loss" is said as often as it is asked: only a question about it reads history. */
   if (intent.streak !== null) return intent.question || intent.habitual;
   if (intent.symbols.some((s) => s.explicit)) return true;
+  /* "Which of my accounts is going better?" is about their trading whatever words it uses. */
+  if (intent.accountsPlural && intent.compareWord) return true;
   if (!intent.cue) return false;
   return intent.periods.length > 0 || intent.weekday || intent.recent;
 }
@@ -388,6 +401,12 @@ export function memoryRelevant(intent: MemoryIntent): boolean {
 /* ───────────────────────────────────────────────────────────── the request ───── */
 
 export interface SetupRef {
+  id: string;
+  name: string;
+}
+
+/** An account a request is about: its id and display name, nothing more. */
+export interface AccountRef {
   id: string;
   name: string;
 }
@@ -400,10 +419,13 @@ export type MemoryRequest =
   | { analysis: "summary"; period: Period; symbol: string | null; setup: SetupRef | null }
   | { analysis: "last-trades"; count: number; symbol: string | null; setup: SetupRef | null }
   | { analysis: "compare"; periods: [Period, Period]; symbol: string | null; setup: SetupRef | null }
-  | { analysis: "after-losses"; streak: number; period: Period; symbol: string | null; setup: SetupRef | null }
-  | { analysis: "weekday"; period: Period; symbol: string | null; setup: SetupRef | null };
+  | { analysis: "after-losses"; streak: number; sameDay: boolean; period: Period; symbol: string | null; setup: SetupRef | null }
+  | { analysis: "weekday"; period: Period; symbol: string | null; setup: SetupRef | null }
+  /* Two accounts over the same dates: each read and computed on its own, then set side by side. */
+  | { analysis: "accounts"; accounts: [AccountRef, AccountRef]; period: Period; symbol: string | null; setup: SetupRef | null };
 
-export function defaultWindow(days: number, today: string, label = `the last ${days} days`): Period {
+/* A window Vertsai chose because they gave no dates: said so, so the coach answers from it rather than asking for dates. */
+export function defaultWindow(days: number, today: string, label = `the last ${days} days, chosen by Vertsai as no dates were given`): Period {
   return { from: addDays(today, -(days - 1)), to: today, unit: "range", label, ongoing: false };
 }
 
@@ -414,7 +436,7 @@ export function defaultWindow(days: number, today: string, label = `the last ${d
  */
 export function memoryRequest(
   intent: MemoryIntent,
-  found: { symbol: string | null; setup: SetupRef | null; previousTradingDay: string | null },
+  found: { symbol: string | null; setup: SetupRef | null; previousTradingDay: string | null; accounts?: [AccountRef, AccountRef] | null },
   today: string,
 ): MemoryRequest | null {
   const periods = intent.periods.flatMap((spec): Period[] => {
@@ -441,7 +463,9 @@ export function memoryRequest(
     return intent.recent ? defaultWindow(RECENT_WINDOW_DAYS, today) : defaultWindow(PATTERN_WINDOW_DAYS, today);
   };
 
-  if (intent.streak !== null) return { analysis: "after-losses", streak: intent.streak, period: patternWindow(), ...filters };
+  /* Two accounts: one span (the first they named, or the last 30 days), both accounts over it. */
+  if (found.accounts) return { analysis: "accounts", accounts: found.accounts, period: periods[0] ?? defaultWindow(RECENT_WINDOW_DAYS, today), ...filters };
+  if (intent.streak !== null) return { analysis: "after-losses", streak: intent.streak, sameDay: intent.sameDay, period: patternWindow(), ...filters };
   if (intent.weekday) return { analysis: "weekday", period: patternWindow(), ...filters };
   if (periods.length >= 2 || (intent.compare && periods.length === 1)) {
     const [first, second] = periods.length >= 2 ? periods : [periods[0], previousPeriod(periods[0])];
@@ -472,9 +496,11 @@ export function requestKey(accountId: string, request: MemoryRequest): string {
     case "compare":
       return `${accountId}|compare|${span(request.periods[0])}|${span(request.periods[1])}|${filter}`;
     case "after-losses":
-      return `${accountId}|after-losses|${request.streak}|${span(request.period)}|${filter}`;
+      return `${accountId}|after-losses|${request.streak}${request.sameDay ? "|same-day" : ""}|${span(request.period)}|${filter}`;
     case "weekday":
       return `${accountId}|weekday|${span(request.period)}|${filter}`;
+    case "accounts":
+      return `${request.accounts.map((a) => a.id).join("+")}|accounts|${span(request.period)}|${filter}`;
   }
 }
 
@@ -600,6 +626,94 @@ export function namesAnUnknownAccount(text: string): boolean {
     if (words.length && !words.every((w) => /^(?:funded|evaluation|eval|challenge|personal|cash|brokerage|prop)$/iu.test(w))) return true;
   }
   return false;
+}
+
+/* ───────────────────────────────────────────────────── two accounts at once ───── */
+
+/* What a capital kind is called, for "compare MAX50 with my evaluation account". */
+const KIND_NAMES: Record<ResolvableAccount["capitalKind"], RegExp> = {
+  funded: /\bfunded\b/iu,
+  evaluation: /\b(?:evaluation|eval|challenge)\b/iu,
+  cash: /\b(?:personal|cash|brokerage)\b/iu,
+};
+
+/**
+ * Every account a text names, in the order written: by full name, by name without its bracketed
+ * note (every account that fits), and by kind ("my evaluation account") when exactly one account of
+ * that kind is not already named. Used to find the two accounts of a comparison.
+ */
+export function accountsIn(text: string, accounts: readonly ResolvableAccount[]): ResolvableAccount[] {
+  const haystack = plain(text);
+  const at = (needle: string) => haystack.indexOf(needle);
+  const found = new Map<string, { account: ResolvableAccount; at: number }>();
+  for (const account of accounts) {
+    const full = plain(account.name);
+    const core = plain(account.name.replace(/\([^)]*\)/gu, " "));
+    const where = full.trim() && at(full) >= 0 ? at(full) : core.trim().length >= 3 && at(core) >= 0 ? at(core) : -1;
+    if (where >= 0) found.set(account.id, { account, at: where });
+  }
+  /* A name inside a longer name ("QA Coach" inside "QA Coach Funded") is that longer account only. */
+  for (const [id, { account }] of found) {
+    const own = plain(account.name.replace(/\([^)]*\)/gu, " "));
+    if ([...found.values()].some((other) => other.account.id !== id && plain(other.account.name).includes(own) && plain(other.account.name).length > own.length && haystack.includes(plain(other.account.name)))) found.delete(id);
+  }
+  for (const kind of Object.keys(KIND_NAMES) as ResolvableAccount["capitalKind"][]) {
+    const match = KIND_NAMES[kind].exec(text);
+    if (!match) continue;
+    const rest = accounts.filter((a) => !a.archived && a.capitalKind === kind && !found.has(a.id));
+    const named = [...found.values()].some((f) => plain(f.account.name).includes(plain(match[0])));
+    if (rest.length === 1 && !named) found.set(rest[0].id, { account: rest[0], at: match.index });
+  }
+  return [...found.values()].sort((a, b) => a.at - b.at).map((f) => f.account);
+}
+
+export interface ComparisonClues extends AccountClues {
+  /** The request (the latest message, or the one that asked) compares something. */
+  comparing: boolean;
+  /** It speaks of their accounts against each other ("which account", "my accounts"). */
+  accountsPlural: boolean;
+  /** The coach is waiting for them to say which two accounts. */
+  pairAsked: boolean;
+  /** The two accounts the last history in this conversation compared, if it compared two. */
+  lastPair: readonly [string, string] | null;
+  /**
+   * The request is a plain look at dates (no streak, weekday or "latest N"): the only kind two accounts
+   * are compared on, and the only follow-up that stays on the last pair ("and last month?").
+   */
+  plainFollowUp: boolean;
+}
+
+export type AccountsResolution = MemoryAccountResolution | { kind: "pair"; accountIds: [string, string] } | { kind: "ambiguous-pair"; options: string[] };
+
+/**
+ * One account, two accounts, or a question. Two only when the request compares accounts: both named
+ * (or one named and the other the only one of the kind they name), the pair last compared, or their
+ * only two accounts. Never more than two, and never every account: past that the coach asks which two.
+ */
+export function resolveMemoryAccounts(clues: ComparisonClues, accounts: readonly ResolvableAccount[]): AccountsResolution {
+  const named: ResolvableAccount[] = [];
+  for (const text of [clues.latest, clues.asked]) {
+    for (const account of text ? accountsIn(text, accounts) : []) if (!named.includes(account)) named.push(account);
+  }
+  const owned = (ids: readonly string[] | null) => (ids && ids.every((id) => accounts.some((a) => a.id === id)) ? ids : null);
+  const lastPair = owned(clues.lastPair);
+  /* Patterns (streaks, weekdays, the latest N) are one account at a time: naming two for one is a question. */
+  const wantsTwo = clues.plainFollowUp && (clues.pairAsked || (clues.comparing && (named.length >= 2 || clues.accountsPlural)) || (named.length === 0 && lastPair !== null && !clues.accountsPlural));
+  if (!wantsTwo) return resolveMemoryAccount({ ...clues, lastMemoryAccountId: lastPair ? null : clues.lastMemoryAccountId }, accounts);
+
+  const options = named.slice(0, ASK_OPTIONS_MAX).map((a) => a.name);
+  if (named.length === 2) return { kind: "pair", accountIds: [named[0].id, named[1].id] };
+  if (named.length > 2) return { kind: "ambiguous-pair", options };
+  /* The last pair carries a plain follow-up; a question about "my accounts" in general is asked again. */
+  if (named.length === 0 && lastPair && !clues.accountsPlural) return { kind: "pair", accountIds: [lastPair[0], lastPair[1]] };
+  const active = accounts.filter((a) => !a.archived);
+  const only = accounts.length === 2 ? accounts : active.length === 2 ? active : null;
+  if (only && (named.length === 0 || only.includes(named[0]))) {
+    const first = named[0] ?? only[0];
+    const second = only.find((a) => a !== first)!;
+    return { kind: "pair", accountIds: [first.id, second.id] };
+  }
+  return { kind: "ambiguous-pair", options };
 }
 
 /** Words of the trader's account names, which are never read as an instrument ("my MAX50 trades"). */

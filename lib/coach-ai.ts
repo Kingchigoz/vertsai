@@ -293,14 +293,16 @@ const FINANCE_ASK = FINANCE_ACCOUNT_ASK;
  * and never read as cause and effect.
  */
 export const MEMORY_RULES: readonly string[] = [
-  "Vertsai retrieved this because of what they asked. It covers only the account and dates under \"What Vertsai looked at\". The first time you use it, say in a few words what you looked at (the account and the dates).",
+  "Vertsai retrieved this because of what they asked. It covers only the account and dates under \"What Vertsai looked at\". The first time you use it, say in a few words what you looked at (the account and the dates). When Vertsai chose the dates because they gave none, answer from those dates; don't ask them for dates first.",
   "Its figures follow the same rule as every figure: quote VERTSAI'S FIGURES exactly. Never add, subtract, average or compare figures yourself. For a comparison, the only differences you may state are the ones in its \"Change\" section.",
   "Keep what Vertsai shows apart from what you make of it: say what the figures are, then give your read as your read.",
+  "Something that happened only a few times never happens \"always\" or \"every time\": say how many times it happened instead.",
   "Figures show what happened together, not why. Never say one thing caused, decided or proves another (not \"directly decided\", \"that's why\", \"keeps you profitable\"). What followed a streak or event is what happened next, nothing more. Say how much it rests on: a handful of trades, or a few occurrences, is too few to call a pattern, so say so.",
   "If it is marked PARTIAL or has a \"Not available\" list, say so plainly in a few words; never describe it as their whole record. If it shows no trades, say so plainly, and don't answer from other evidence as if it were this.",
   "A period marked still in progress hasn't finished: never treat it as a full week or month.",
+  "When it compares two accounts, each account's figures belong to that account alone: never add them together or speak of them as one result, and compare them only with Vertsai's side-by-side rows. Where their capital differs (an evaluation's results are not money earned), compare how they traded, not the money.",
   "Use it for what they asked and their follow-ups to it. When they have moved on, leave it out.",
-  "Stay their coach, not an analytics report: pick the one or two facts that matter for their question, connect them to their behaviour and decisions, and ask one real question. Never recite the sheet.",
+  "Stay their coach, not an analytics report: pick the one or two facts that matter for their question (at most three figures in a reply), connect them to their behaviour and decisions, and ask one real question. Never recite the sheet, and keep to the usual length.",
 ];
 
 /**
@@ -310,6 +312,13 @@ export const MEMORY_RULES: readonly string[] = [
 /** The ask outranks the conversation's own account note: they named an account, and Vertsai can look any of theirs up once it knows which. */
 export const MEMORY_ASK_OVERRIDES =
   "This comes before the ACCOUNT note above: don't tell them to start another conversation, and don't answer about this conversation's account instead. Once they say which account, Vertsai looks up that account's history here.";
+
+/** Said when they asked to compare accounts but Vertsai can't tell which two. Nothing was read. */
+export const MEMORY_ACCOUNTS_ASK =
+  "TRADING HISTORY: they asked to compare their accounts, but Vertsai can't tell which two they mean, so it hasn't looked at any history. Vertsai compares two accounts at a time, each on its own. Ask which two accounts they want compared, by name, in one short question. Give no figures, don't pick accounts for them, and don't compare more than two.";
+
+export const MEMORY_ACCOUNTS_ASK_AGAIN =
+  "TRADING HISTORY: they answered your question about which accounts to compare, but what they said doesn't name exactly two of their accounts as Vertsai has them, so Vertsai still hasn't looked at any history. Say so in a few words and ask for the two accounts' names as they appear in Vertsai. Give no figures.";
 
 export const MEMORY_ACCOUNT_ASK_AGAIN =
   "TRADING HISTORY: they answered your question about which account, but what they said doesn't name exactly one of their accounts as Vertsai has it, so Vertsai still hasn't looked at any history. Say so in a few words and ask them to give the account's name as it appears in Vertsai. Give no figures for it and don't guess an account.";
@@ -390,7 +399,9 @@ export function systemInstruction(
       `VERTSAI TRADING HISTORY (retrieved and computed by Vertsai from their records at ${memory.at}, because of what they asked; not shown beside this conversation):`,
       history,
     );
-    if (scope?.kind === "account" && scope.account.id !== memory.accountId) {
+    if (memory.accountIds?.length === 2) {
+      parts.push("", "This history compares two of their accounts side by side, because they asked for it, each computed on its own. You may discuss both, and the ACCOUNT note above doesn't stop you.");
+    } else if (scope?.kind === "account" && scope.account.id !== memory.accountId) {
       parts.push("", "This history is for a different account than the one this conversation is about, because they asked for it. You may discuss it, and the ACCOUNT note above doesn't stop you. Never combine or compare the two accounts' figures.");
     }
     parts.push("", "HOW TO USE THIS HISTORY:", ...MEMORY_RULES.map((line) => `- ${line}`));
@@ -399,7 +410,8 @@ export function systemInstruction(
     /* One plain paragraph, as the Finance ask is: instructions, never text to repeat. */
     const offered = conversation.memoryAsk?.options ?? [];
     const fit = offered.length ? ` Their words fit more than one account: ${listPhrase(offered.map((name) => clip(name, 80)))}. Offer those by name.` : "";
-    parts.push("", `${options.askMemoryAccountAgain ? MEMORY_ACCOUNT_ASK_AGAIN : MEMORY_ACCOUNT_ASK} ${MEMORY_ASK_OVERRIDES}${fit}`);
+    const ask = conversation.memoryAsk?.two ? (options.askMemoryAccountAgain ? MEMORY_ACCOUNTS_ASK_AGAIN : MEMORY_ACCOUNTS_ASK) : options.askMemoryAccountAgain ? MEMORY_ACCOUNT_ASK_AGAIN : MEMORY_ACCOUNT_ASK;
+    parts.push("", `${ask} ${MEMORY_ASK_OVERRIDES}${fit}`);
   }
   if (options.earlierOmitted) {
     parts.push("", "Earlier messages in this conversation are not shown to you. If the trader refers to something you can't see, ask them.");

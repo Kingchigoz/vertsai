@@ -117,8 +117,38 @@ describe("what followed a losing streak, found by Vertsai", () => {
     trade("2026-09-29", "09:30", 300),
   ];
 
-  it("counts a run once when it reaches the streak, within one trading day, and lets a flat trade end it", () => {
-    const found = lossStreaks(day, 3);
+  it("by default counts consecutive losses across trading days: two on one day and one the next are three", () => {
+    const found = lossStreaks([trade("2026-10-05", "15:00", -100), trade("2026-10-05", "15:30", -100), trade("2026-10-06", "09:40", -100), trade("2026-10-06", "10:00", 200)], 3);
+    assert.equal(found.length, 1);
+    assert.deepEqual(found[0].streak.map((t) => t.tradingDay), ["2026-10-05", "2026-10-05", "2026-10-06"]);
+    assert.equal(found[0].next!.netPnlMinor, 200);
+  });
+
+  it("counts three losses within one day, in both definitions", () => {
+    const oneDay = [trade("2026-10-05", "09:30", -100), trade("2026-10-05", "09:40", -100), trade("2026-10-05", "09:50", -100)];
+    assert.equal(lossStreaks(oneDay, 3).length, 1);
+    assert.equal(lossStreaks(oneDay, 3, true).length, 1);
+  });
+
+  it("ends a run on any closed trade that didn't lose: a win or a flat trade", () => {
+    assert.equal(lossStreaks([trade("2026-10-05", "09:30", -100), trade("2026-10-05", "09:40", -100), trade("2026-10-05", "09:45", 50), trade("2026-10-05", "09:50", -100)], 3).length, 0, "a win breaks it");
+    assert.equal(lossStreaks([trade("2026-10-05", "09:30", -100), trade("2026-10-05", "09:40", 0), trade("2026-10-05", "09:50", -100), trade("2026-10-05", "10:00", -100)], 3).length, 0, "a flat trade breaks it");
+    assert.equal(lossStreaks([trade("2026-10-05", "09:30", -100), trade("2026-10-05", "09:40", -100), trade("2026-10-05", "09:45", -100, { status: "open", closedAt: null } as Partial<FactTrade>), trade("2026-10-05", "09:50", -100)], 3).length, 1, "an open trade has no result and is left out");
+  });
+
+  it("across days unless asked for one day: the same history counted both ways", () => {
+    const across = lossStreaks(day, 3);
+    assert.equal(across.length, 2);
+    assert.deepEqual([across[1].streak[0].tradingDay, across[1].streak.at(-1)!.tradingDay], ["2026-09-25", "2026-09-28"], "Friday's two losses and Monday's first are three");
+    const sheet = memorySheet(inputs({ analysis: "after-losses", streak: 3, sameDay: false, period: p("2026-09-01", "2026-09-30", "September", "month"), ...noFilter }, [full(day)]));
+    assert.equal(rows(sheet, "After 3 losing trades in a row")["Ran across more than one trading day"], "1 of 2 times");
+    assert.match(rows(sheet, "What Vertsai looked at")["What counts"], /including across trading days/);
+    assert.match(Object.values(rows(sheet, /newest first/)).join(" "), /\(Fri 25 Sep\).*\(Mon 28 Sep\)/, "a run that crossed days carries each loss's day");
+    assert.match(Object.values(rows(sheet, /newest first/)).join(" "), /-\$3\.00 together across two or more days/, "Vertsai totals each run itself");
+  });
+
+  it("within one day when asked for that", () => {
+    const found = lossStreaks(day, 3, true);
     assert.equal(found.length, 2);
     assert.equal(found[0].next!.netPnlMinor, -100, "the 4th loss is what came next");
     assert.equal(found[0].sameDay.length, 3);
@@ -127,20 +157,20 @@ describe("what followed a losing streak, found by Vertsai", () => {
   });
 
   it("counts what happened next, against all trades, and never claims a pattern from two", () => {
-    const sheet = memorySheet(inputs({ analysis: "after-losses", streak: 3, period: p("2026-09-01", "2026-09-30", "September", "month"), ...noFilter }, [full(day)]));
-    const after = rows(sheet, "After 3 losing trades in a row");
+    const sheet = memorySheet(inputs({ analysis: "after-losses", streak: 3, sameDay: true, period: p("2026-09-01", "2026-09-30", "September", "month"), ...noFilter }, [full(day)]));
+    const after = rows(sheet, "After 3 losing trades in a row in one day");
     assert.equal(after["Times it happened"], "2");
     assert.equal(after["The next closed trade"], "1 won, 1 lost");
     assert.equal(after["Stopped trading for the day after it"], "1 of 2 times");
     assert.equal(after["Kept trading the same day"], "1 of 2 times: 3 more trades, 1 won, 2 lost, +$3.00 in all");
     assert.match(after["For comparison, all closed trades in this window"], /14 \(2 won, 11 lost, a 15% win rate\)/);
     assert.match(sheet.gaps.join(" "), /only 2 times in this window: too few to call it a pattern/);
-    assert.match(rows(sheet, "What Vertsai looked at")["What counts"], /flat trade ends a run/);
+    assert.match(rows(sheet, "What Vertsai looked at")["What counts"], /never carries over to the next day/);
   });
 
   it("says plainly when it never happened", () => {
-    const sheet = memorySheet(inputs({ analysis: "after-losses", streak: 3, period: p("2026-09-01", "2026-09-30"), ...noFilter }, [full([trade("2026-09-24", "09:30", 500)])]));
-    assert.match(sheet.gaps[0], /3 losing trades in a row didn't happen on QA Coach/);
+    const sheet = memorySheet(inputs({ analysis: "after-losses", streak: 3, sameDay: true, period: p("2026-09-01", "2026-09-30"), ...noFilter }, [full([trade("2026-09-24", "09:30", 500)])]));
+    assert.match(sheet.gaps[0], /3 losing trades in a row in one day didn't happen on QA Coach/);
   });
 });
 
@@ -166,7 +196,7 @@ describe("by weekday and the latest trades", () => {
     const many = Array.from({ length: 120 }, (_, i) => trade(room.addDays("2026-06-01", i), "09:30", i % 3 ? -100 : 250, { symbol: `S${i % 9}` }));
     for (const request of [
       { analysis: "summary", period: p("2026-06-01", "2026-09-30", "since June", "range"), ...noFilter },
-      { analysis: "after-losses", streak: 2, period: p("2026-06-01", "2026-09-30", "since June", "range"), ...noFilter },
+      { analysis: "after-losses", streak: 2, sameDay: false, period: p("2026-06-01", "2026-09-30", "since June", "range"), ...noFilter },
       { analysis: "weekday", period: p("2026-06-01", "2026-09-30", "since June", "range"), ...noFilter },
     ] as MemoryRequest[]) {
       const sheet = memorySheet(inputs(request, [full(many)], { reviewsRead: false }));
@@ -207,9 +237,9 @@ describe("what the coach is given", () => {
   });
 
   it("asks which account only for the message it was decided for", () => {
-    const asking = buildCoachPrompt(coachById("female")!, profile, conversation({ memoryAsk: { request: "m1", on: "m1", options: [] } }), []);
+    const asking = buildCoachPrompt(coachById("female")!, profile, conversation({ memoryAsk: { request: "m1", on: "m1", options: [], two: false } }), []);
     assert.ok(asking.ok && asking.prompt.system.includes(MEMORY_ACCOUNT_ASK));
-    const later = buildCoachPrompt(coachById("female")!, profile, conversation({ memoryAsk: { request: "m1", on: "m1", options: [] }, messages: [said("m1", "last week?"), said("m2", "Which account?", "coach"), said("m3", "never mind")] }), []);
+    const later = buildCoachPrompt(coachById("female")!, profile, conversation({ memoryAsk: { request: "m1", on: "m1", options: [], two: false }, messages: [said("m1", "last week?"), said("m2", "Which account?", "coach"), said("m3", "never mind")] }), []);
     assert.ok(later.ok && !later.prompt.system.includes(MEMORY_ACCOUNT_ASK));
   });
 
@@ -250,6 +280,9 @@ const ownTrades: FactTrade[] = [
   trade("2026-10-02", "09:43", -7000, { symbol: "SYNB" }), trade("2026-10-05", "09:40", 3000),
 ];
 
+const maxTrades: FactTrade[] = [trade("2026-09-10", "09:40", 65460, { accountId: "max", symbol: "GRML" }), trade("2026-09-11", "09:40", -20000, { accountId: "max", symbol: "GRML" })];
+const fundedTrades: FactTrade[] = [trade("2026-09-15", "09:40", 99900, { accountId: "f100", symbol: "ES" })];
+
 interface TradesQuery { accountId: string; symbols?: string[]; setupId?: string; fromTradingDay?: string; toTradingDay?: string; limit?: number }
 
 function harness(options: { fail?: boolean; tradesFor?: (q: TradesQuery) => FactTrade[] } = {}) {
@@ -258,6 +291,7 @@ function harness(options: { fail?: boolean; tradesFor?: (q: TradesQuery) => Fact
   const accounts = [
     { id: "qa", name: "QA Coach", capitalKind: "cash", currency: "USD", timezone: "America/New_York", status: "active" },
     { id: "max", name: "MAX50", capitalKind: "evaluation", currency: "USD", timezone: "America/New_York", status: "active" },
+    { id: "f100", name: "Funded 100K", capitalKind: "funded", currency: "USD", timezone: "America/New_York", status: "active" },
   ];
   const count = (uid: string, filters: string[]) => ({
     where: (field: string, op: string, value: unknown) => count(uid, [...filters, `${field}${op}${JSON.stringify(value)}`]),
@@ -274,7 +308,8 @@ function harness(options: { fail?: boolean; tradesFor?: (q: TradesQuery) => Fact
       listTrades: async (uid: string, q: TradesQuery) => {
         reads.push(`trades:${uid}:${q.accountId}:${q.fromTradingDay ?? ""}..${q.toTradingDay ?? ""}:${q.symbols?.[0] ?? ""}:limit ${q.limit}`);
         if (options.fail) throw new Error("boom");
-        const own = uid === "owner" && q.accountId === "qa" ? (options.tradesFor?.(q) ?? ownTrades) : [];
+        const byAccount: Record<string, FactTrade[]> = { qa: ownTrades, max: maxTrades, f100: fundedTrades };
+        const own = uid === "owner" ? (q.accountId === "qa" && options.tradesFor ? options.tradesFor(q) : (byAccount[q.accountId] ?? [])) : [];
         return own
           .filter((t) => (!q.fromTradingDay || t.tradingDay >= q.fromTradingDay) && (!q.toTradingDay || t.tradingDay <= q.toTradingDay) && (!q.symbols || q.symbols.includes(t.symbol)))
           .sort((a, b) => b.tradingDay.localeCompare(a.tradingDay))
@@ -309,15 +344,15 @@ describe("reading history for a reply", () => {
   it("asks which account, reading no trades, when Vertsai can't tell", async () => {
     const { server, reads, writes } = harness();
     const next = await server.memoryForReply("owner", ask("How did I trade last week?"), NOW);
-    assert.deepEqual({ ...next.memoryAsk }, { request: "m1", on: "m1", options: [] });
+    assert.deepEqual({ ...next.memoryAsk }, { request: "m1", on: "m1", options: [], two: false });
     assert.deepEqual(next.memory, []);
     assert.deepEqual(reads, ["accounts:owner"], "only the account names, never every account's trades");
-    assert.deepEqual(JSON.parse(JSON.stringify(writes)), [{ id: "c1", update: { memoryAsk: { request: "m1", on: "m1", options: [] } } }]);
+    assert.deepEqual(JSON.parse(JSON.stringify(writes)), [{ id: "c1", update: { memoryAsk: { request: "m1", on: "m1", options: [], two: false } } }]);
   });
 
   it("reads the account the answer names, for the question that was asked", async () => {
     const { server, reads } = harness();
-    const c = conversation({ messages: [said("m1", "How did I trade last week?"), said("m2", "Which account?", "coach"), said("m3", "QA Coach")], memoryAsk: { request: "m1", on: "m1", options: [] } });
+    const c = conversation({ messages: [said("m1", "How did I trade last week?"), said("m2", "Which account?", "coach"), said("m3", "QA Coach")], memoryAsk: { request: "m1", on: "m1", options: [], two: false } });
     const next = await server.memoryForReply("owner", c, NOW);
     assert.equal(next.memoryAsk, null);
     assert.equal(next.memory[0].accountId, "qa");
@@ -475,7 +510,7 @@ describe("in the reply pipeline", () => {
 describe("asking again", () => {
   it("tells the coach when an answer didn't settle which account", async () => {
     const { MEMORY_ACCOUNT_ASK_AGAIN } = await import("../lib/coach-ai.ts");
-    const c = conversation({ memoryAsk: { request: "m1", on: "m3", options: [] }, messages: [said("m1", "last week?"), said("m2", "Which account?", "coach"), said("m3", "the main one")] });
+    const c = conversation({ memoryAsk: { request: "m1", on: "m3", options: [], two: false }, messages: [said("m1", "last week?"), said("m2", "Which account?", "coach"), said("m3", "the main one")] });
     const built = buildCoachPrompt(coachById("female")!, profile, c, []);
     assert.ok(built.ok && built.prompt.system.includes(MEMORY_ACCOUNT_ASK_AGAIN) && !built.prompt.system.includes(MEMORY_ACCOUNT_ASK));
   });
@@ -488,7 +523,7 @@ describe("while asking which account", () => {
     const c = conversation({
       accountScope: { kind: "account", basis: "day", account: { id: "qa", name: "QA Coach" } },
       memory: [entry(old)],
-      memoryAsk: { request: "m1", on: "m1", options: ["QA Personal (populated)", "QA Personal (empty)"] },
+      memoryAsk: { request: "m1", on: "m1", options: ["QA Personal (populated)", "QA Personal (empty)"], two: false },
     });
     const built = buildCoachPrompt(coachById("female")!, profile, c, []);
     assert.ok(built.ok);
@@ -506,5 +541,158 @@ describe("a reply that repeats its instructions", () => {
     assert.deepEqual(readGeminiResponse({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: leaked }] } }] }), { ok: false, reason: "malformed" });
     assert.ok(!echoesInstructions("Which account do you mean: QA Personal (empty) or QA Personal (populated)?"));
     assert.ok(!echoesInstructions("Vertsai shows 3 losing trades in a row twice in the last 90 days."));
+  });
+});
+
+/* ─────────────────────────────────── two accounts, each on its own ───── */
+
+const accountA = { id: "max", name: "MAX50", capitalKind: "evaluation", currency: "USD", timezone: "America/New_York" } as const;
+const accountB = { id: "f100", name: "Funded 100K", capitalKind: "funded", currency: "USD", timezone: "America/New_York" } as const;
+const pairRequest = (period = p("2026-09-01", "2026-09-30", "last month", "month")): MemoryRequest => ({ analysis: "accounts", accounts: [{ id: "max", name: "MAX50" }, { id: "f100", name: "Funded 100K" }], period, ...noFilter });
+
+describe("comparing two accounts, computed by Vertsai", () => {
+  const a = [trade("2026-09-10", "09:40", 65460, { accountId: "max" }), trade("2026-09-11", "09:40", -20000, { accountId: "max" })];
+  const b = [trade("2026-09-15", "09:40", 99900, { accountId: "f100" })];
+
+  it("keeps each account's figures under its own heading, from its own trades only", () => {
+    const sheet = memorySheet({ ...inputs(pairRequest(), [full(a), full(b)]), account: accountA, accounts: [accountA, accountB] });
+    assert.equal(rows(sheet, "MAX50 (Evaluation)")["Net result"], "+$454.60");
+    assert.equal(rows(sheet, "MAX50 (Evaluation)").Trades, "2 trades");
+    assert.equal(rows(sheet, "Funded 100K (Funded)")["Net result"], "+$999.00");
+    assert.ok(!sheet.sections.some((s) => s.rows.some((r) => r.value.includes("+$1,453.60"))), "never one combined result");
+  });
+
+  it("gives the side-by-side figures itself, and flags capital that differs", () => {
+    const sheet = memorySheet({ ...inputs(pairRequest(), [full(a), full(b)]), account: accountA, accounts: [accountA, accountB] });
+    const side = rows(sheet, "Side by side: MAX50 against Funded 100K");
+    assert.equal(side.Trades, "2 on MAX50, 1 on Funded 100K");
+    assert.equal(side["Net result"], "+$454.60 on MAX50, +$999.00 on Funded 100K");
+    assert.equal(side["Net result difference"], "-$544.40 (MAX50 against Funded 100K)");
+    assert.equal(side["Win rate"], "50% on MAX50, 100% on Funded 100K (-50 points)");
+    assert.ok(sheet.sections.every((section) => section.rows.every((r) => r.source === "computed" || r.source === "record")));
+    assert.match(sheet.gaps.join(" "), /evaluation capital and Funded 100K is funded capital/);
+  });
+
+  it("never states a money difference across currencies", () => {
+    const eur = { ...accountB, currency: "EUR" } as const;
+    const sheet = memorySheet({ ...inputs(pairRequest(), [full(a), full(b.map((t) => ({ ...t, currency: "EUR" })))]), account: accountA, accounts: [accountA, eur] });
+    assert.equal(rows(sheet, /^Side by side/)["Net result difference"], undefined);
+    assert.match(sheet.gaps.join(" "), /not compared as money/);
+  });
+
+  it("says plainly when one account has no trades", () => {
+    const sheet = memorySheet({ ...inputs(pairRequest(), [full(a), full([])]), account: accountA, accounts: [accountA, accountB] });
+    assert.match(sheet.gaps.join(" "), /No trades are recorded on Funded 100K/);
+    assert.equal(rows(sheet, /^Side by side/)["Net result difference"], undefined, "no difference against nothing");
+    assert.doesNotMatch(sheet.gaps.join(" "), /not compared as money/, "the same currency is never said to differ");
+  });
+});
+
+describe("incomplete history stays identified as incomplete", () => {
+  const partial: SpanRead = { trades: [trade("2026-09-28", "09:40", 100)], complete: false, total: 900 };
+  for (const request of [
+    { analysis: "summary", period: p("2026-01-01", "2026-09-30", "this year", "range"), ...noFilter },
+    { analysis: "after-losses", streak: 3, sameDay: false, period: p("2026-01-01", "2026-09-30", "this year", "range"), ...noFilter },
+    { analysis: "weekday", period: p("2026-01-01", "2026-09-30", "this year", "range"), ...noFilter },
+  ] as MemoryRequest[]) {
+    it(`for ${request.analysis}: in the sheet, read back from storage, and in what the coach is told`, () => {
+      const sheet = memorySheet(inputs(request, [partial]));
+      assert.equal(sheet.incomplete, true);
+      assert.match(sheet.gaps.join(" "), /has 900 trades; Vertsai read only the latest 400/);
+      const stored = room.readFactSheet(JSON.parse(JSON.stringify(sheet)))!;
+      assert.equal(room.sheetComplete(stored), false);
+      const built = buildCoachPrompt(coachById("female")!, profile, conversation({ memory: [entry(stored)] }), []);
+      assert.ok(built.ok && built.prompt.system.includes("History evidence: PARTIAL"));
+    });
+  }
+  it("for a comparison of two accounts, when either read stopped short", () => {
+    const sheet = memorySheet({ ...inputs(pairRequest(), [full([]), partial]), account: accountA, accounts: [accountA, accountB] });
+    assert.equal(sheet.incomplete, true);
+  });
+  it("and a complete read is never marked incomplete", () => {
+    assert.equal(memorySheet(inputs({ analysis: "summary", period: p("2026-09-28", "2026-10-04"), ...noFilter }, [full([trade("2026-09-28", "09:40", 100)])])).incomplete, undefined);
+  });
+});
+
+describe("reading two accounts for a reply", () => {
+  const tradeAccounts = (reads: string[]) => [...new Set(reads.filter((r) => r.startsWith("trades:")).map((r) => r.split(":")[2]))].sort();
+
+  it("reads exactly the two named accounts, each on its own, and no third", async () => {
+    const { server, reads } = harness();
+    const next = await server.memoryForReply("owner", ask("Compare MAX50 and Funded 100K last month."), NOW);
+    assert.deepEqual(tradeAccounts(reads), ["f100", "max"]);
+    assert.deepEqual([...next.memory[0].accountIds!], ["max", "f100"]);
+    const sheet = next.memory[0].sheet;
+    assert.equal(rows(sheet, "MAX50 (Evaluation)")["Net result"], "+$454.60");
+    assert.equal(rows(sheet, "Funded 100K (Funded)")["Net result"], "+$999.00");
+    assert.ok(!JSON.stringify(sheet).includes("QA Coach"), "the third account is nowhere in the evidence");
+  });
+
+  it("needs no date to see a comparison of two named accounts", async () => {
+    const { server, reads } = harness();
+    const next = await server.memoryForReply("owner", ask("Compare MAX50 and Funded 100K."), NOW);
+    assert.equal(next.memory[0].accountIds?.length, 2);
+    assert.ok(reads.some((r) => r.includes(":2026-09-07..2026-10-06:")), "the last 30 days");
+  });
+
+  it("finds the second account from its kind when only one other account is that kind", async () => {
+    const { server } = harness();
+    const next = await server.memoryForReply("owner", ask("Compare my MAX50 with my funded account this month."), NOW);
+    assert.deepEqual([...next.memory[0].accountIds!], ["max", "f100"]);
+  });
+
+  it("asks which two, reading no trades, when a comparison names more than two or none", async () => {
+    for (const text of ["Which account have I been trading better on?", "Compare MAX50, Funded 100K and QA Coach this month"]) {
+      const { server, reads } = harness();
+      const next = await server.memoryForReply("owner", ask(text), NOW);
+      assert.equal(next.memoryAsk?.two, true, text);
+      assert.deepEqual(next.memory, []);
+      assert.deepEqual(tradeAccounts(reads), [], text);
+    }
+  });
+
+  it("takes dates given in the answer", async () => {
+    const { server, reads } = harness();
+    const c = conversation({ messages: [said("m1", "Which account have I been trading better on?"), said("m2", "Which two?", "coach"), said("m3", "MAX50 and Funded 100K, over last month")], memoryAsk: { request: "m1", on: "m1", options: [], two: true } });
+    await server.memoryForReply("owner", c, NOW);
+    assert.ok(reads.some((r) => r.startsWith("trades:owner:max:2026-09-01..2026-09-30")) && reads.some((r) => r.startsWith("trades:owner:f100:2026-09-01..2026-09-30")));
+  });
+
+  it("reads the two the trader names when answering", async () => {
+    const { server, reads } = harness();
+    const c = conversation({ messages: [said("m1", "Which account have I been trading better on?"), said("m2", "Which two?", "coach"), said("m3", "MAX50 and QA Coach")], memoryAsk: { request: "m1", on: "m1", options: [], two: true } });
+    const next = await server.memoryForReply("owner", c, NOW);
+    assert.deepEqual([...next.memory[0].accountIds!], ["max", "qa"]);
+    assert.deepEqual(tradeAccounts(reads), ["max", "qa"]);
+  });
+
+  it("keeps a single-account comparison of two periods on one account", async () => {
+    const { server, reads } = harness();
+    const next = await server.memoryForReply("owner", ask("Compare this week with last week on QA Coach"), NOW);
+    assert.equal(next.memory[0].accountIds, undefined);
+    assert.deepEqual(tradeAccounts(reads), ["qa"]);
+  });
+
+  it("stays on the pair for a plain follow-up, and never answers a streak question for two accounts at once", async () => {
+    const first = harness();
+    const held = await first.server.memoryForReply("owner", ask("Compare MAX50 and Funded 100K last month."), NOW);
+    const follow = harness();
+    const next = await follow.server.memoryForReply("owner", { ...held, messages: [...held.messages, said("m2", "ok", "coach"), said("m3", "And how did this month go?")] }, NOW);
+    assert.deepEqual([...next.memory[0].accountIds!], ["max", "f100"]);
+    const streak = harness();
+    const asked = await streak.server.memoryForReply("owner", { ...held, messages: [...held.messages, said("m2", "ok", "coach"), said("m3", "What usually happens after I take three losses?")] }, NOW);
+    assert.equal(asked.memoryAsk?.two, false, "one account at a time for a pattern: the coach asks which");
+  });
+});
+
+describe("the coach and two accounts", () => {
+  it("is told the comparison is two accounts, each on its own, never to be combined", async () => {
+    const { MEMORY_ACCOUNTS_ASK } = await import("../lib/coach-ai.ts");
+    const sheet = memorySheet({ ...inputs(pairRequest(), [full([]), full([])]), account: accountA, accounts: [accountA, accountB] });
+    const scoped = conversation({ accountScope: { kind: "account", basis: "day", account: { id: "qa", name: "QA Coach" } }, memory: [{ ...entry(sheet, "max"), accountIds: ["max", "f100"] }] });
+    const built = buildCoachPrompt(coachById("female")!, profile, scoped, []);
+    assert.ok(built.ok && /compares two of their accounts side by side/.test(built.prompt.system) && /never add them together/.test(built.prompt.system));
+    const asking = buildCoachPrompt(coachById("female")!, profile, conversation({ memoryAsk: { request: "m1", on: "m1", options: [], two: true } }), []);
+    assert.ok(asking.ok && asking.prompt.system.includes(MEMORY_ACCOUNTS_ASK));
   });
 });

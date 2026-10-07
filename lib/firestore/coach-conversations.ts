@@ -71,6 +71,8 @@ export interface NewConversation {
   facts: FactSheet | null;
   /** Fixed with the facts, from the same records (lib/firestore/coach-context subjectFacts). */
   accountScope: AccountScope;
+  /** Vertsai Finance for that scope, fixed with the facts (lib/firestore/coach-finance). */
+  finance: FactSheet | null;
   messages: CoachMessage[];
 }
 
@@ -84,6 +86,7 @@ export async function createConversation(uid: string, input: NewConversation): P
     title: input.title,
     facts: input.facts,
     accountScope: input.accountScope,
+    finance: input.finance,
     factsAt: input.facts ? now : null,
     messages: input.messages,
     messageCount: input.messages.length,

@@ -143,6 +143,7 @@ export async function startConversationAction(_state: StartState, formData: Form
       title: first ? titleFromText(first.text) : context.title,
       facts: context.facts,
       accountScope: context.accountScope,
+      finance: context.finance,
       messages: first ? [first] : question ? [newMessage("coach", "written", question)] : [],
     });
     if (first) {

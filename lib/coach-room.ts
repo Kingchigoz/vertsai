@@ -414,6 +414,12 @@ export interface Conversation {
   facts: FactSheet | null;
   /** Which account it is about, fixed when it started. Null for conversations from before scopes. */
   accountScope: AccountScope | null;
+  /**
+   * What Vertsai Finance showed for the accounts in that scope when it started (lib/coach-finance),
+   * dated by `factsAt` like the facts. The coach's, for when Finance is relevant; not shown beside
+   * the conversation. Null for conversations from before Finance awareness.
+   */
+  finance: FactSheet | null;
   /** When Vertsai computed the facts, which is when the conversation started. */
   factsAt: string | null;
   messages: CoachMessage[];
@@ -469,6 +475,7 @@ export function readConversation(id: string, raw: unknown): Conversation | null 
     title: str(data.title, 120) ?? KIND_LABELS[subject.kind],
     facts: readFactSheet(data.facts),
     accountScope: readAccountScope(data.accountScope),
+    finance: readFactSheet(data.finance),
     factsAt: readIso(data.factsAt),
     messages,
     replyAttempt: readReplyAttempt(data.replyAttempt),

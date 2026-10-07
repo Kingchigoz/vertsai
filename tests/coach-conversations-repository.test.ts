@@ -136,6 +136,7 @@ describe("coaching conversations", () => {
       title: "GRML short, Tue 29 Sep",
       facts: { headline: "GRML short", sections: [], gaps: [] },
       accountScope: max50,
+      finance: { headline: "Vertsai Finance", sections: [], gaps: ["No Finance records are kept for MAX50."] },
       messages: [question],
     });
     assert.deepEqual([...h.store.keys()], [`users/owner/coachConversations/${id}`]);
@@ -145,6 +146,7 @@ describe("coaching conversations", () => {
     assert.equal(typeof stored.factsAt, "string", "dated when Vertsai computed the facts");
     assert.equal((await h.repo.getConversation("owner", id))?.messages[0].origin, "written");
     assert.deepEqual((await h.repo.getConversation("owner", id))?.accountScope, max50, "the account it is about is stored with it and read back as it was");
+    assert.deepEqual((await h.repo.getConversation("owner", id))?.finance?.gaps, ["No Finance records are kept for MAX50."], "its Finance evidence is fixed with it too");
     assert.equal(await h.repo.getConversation("someone-else", id), null);
   });
 
@@ -156,7 +158,7 @@ describe("coaching conversations", () => {
 
   it("adds messages only to the conversation the caller last saw", async () => {
     const h = harness();
-    const id = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "open" }, title: "Hi", facts: null, accountScope: wide, messages: [] });
+    const id = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "open" }, title: "Hi", facts: null, accountScope: wide, finance: null, messages: [] });
     const reply = h.repo.newMessage("trader", "trader", "First");
     const after = await h.repo.appendMessages("owner", id, 0, [reply]);
     assert.equal(after.messages.length, 1);
@@ -166,9 +168,9 @@ describe("coaching conversations", () => {
 
   it("finds the conversation already had about a trade, day or week, and only that one", async () => {
     const h = harness();
-    const trade = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "trade", tradeId: "t1" }, title: "T", facts: null, accountScope: wide, messages: [] });
-    await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "trade", tradeId: "t2" }, title: "U", facts: null, accountScope: wide, messages: [] });
-    const day = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "day", accountId: "a", tradingDay: "2026-09-21" }, title: "D", facts: null, accountScope: wide, messages: [] });
+    const trade = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "trade", tradeId: "t1" }, title: "T", facts: null, accountScope: wide, finance: null, messages: [] });
+    await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "trade", tradeId: "t2" }, title: "U", facts: null, accountScope: wide, finance: null, messages: [] });
+    const day = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "day", accountId: "a", tradingDay: "2026-09-21" }, title: "D", facts: null, accountScope: wide, finance: null, messages: [] });
     assert.equal(await h.repo.findConversation("owner", { kind: "trade", tradeId: "t1" }), trade);
     assert.equal(await h.repo.findConversation("owner", { kind: "trade", tradeId: "t3" }), null);
     assert.equal(await h.repo.findConversation("owner", { kind: "day", accountId: "a", tradingDay: "2026-09-21" }), day);
@@ -179,9 +181,9 @@ describe("coaching conversations", () => {
 
   it("lists the history newest first, by one field and without the messages", async () => {
     const h = harness();
-    const a = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "open" }, title: "First", facts: null, accountScope: wide, messages: [] });
+    const a = await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "open" }, title: "First", facts: null, accountScope: wide, finance: null, messages: [] });
     await new Promise((r) => setTimeout(r, 5));
-    await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "prepare" }, title: "Second", facts: null, accountScope: wide, messages: [] });
+    await h.repo.createConversation("owner", { coachId: "male", subject: { kind: "prepare" }, title: "Second", facts: null, accountScope: wide, finance: null, messages: [] });
     await new Promise((r) => setTimeout(r, 5));
     await h.repo.appendMessages("owner", a, 0, [h.repo.newMessage("trader", "trader", "Back to this")]);
     const list = await h.repo.listConversations("owner");
@@ -195,7 +197,7 @@ describe("coaching conversations", () => {
 
 describe("pinned conversations", () => {
   const open = (h: ReturnType<typeof harness>, title: string, uid = "owner") =>
-    h.repo.createConversation(uid, { coachId: "male", subject: { kind: "open" }, title, facts: null, accountScope: wide, messages: [] });
+    h.repo.createConversation(uid, { coachId: "male", subject: { kind: "open" }, title, facts: null, accountScope: wide, finance: null, messages: [] });
   const tick = () => new Promise((r) => setTimeout(r, 3));
   const stored = (h: ReturnType<typeof harness>, id: string, uid = "owner") => h.store.get(`users/${uid}/coachConversations/${id}`)!;
 

@@ -27,6 +27,8 @@
  *   evidence      the fact sheet. Never cut silently: rows that do not fit are left out
  *                 whole, and the coach is told how many, so a shortened sheet cannot pass
  *                 for a complete one
+ *   finance       Vertsai Finance for the accounts in scope (lib/coach-finance), rendered like the
+ *                 evidence and never cut silently either. Used only when Finance is relevant
  *   history       newest first, whole messages, within HISTORY_WINDOW and the budget. The
  *                 trader's latest message is always kept; when older ones are left out the
  *                 coach is told so
@@ -61,6 +63,7 @@ export const CONTEXT_BUDGET = {
   accounts: 2_400,
   commitments: 800,
   evidence: 8_000,
+  finance: 3_000,
   history: 16_000,
   total: 36_000,
 } as const;
@@ -88,7 +91,11 @@ export const EVIDENCE_BLOCKS: Record<EvidenceSource, string> = {
  * out here for the budget, or items the stored sheet lost when it was read back (`omitted`,
  * lib/coach-room readFactSheet). The text says which, at the top and again at the end.
  */
-export function boundedFactsText(sheet: FactSheet, budget: number = CONTEXT_BUDGET.evidence): { text: string; omittedRows: number; complete: boolean } {
+export function boundedFactsText(
+  sheet: FactSheet,
+  budget: number = CONTEXT_BUDGET.evidence,
+  of: "conversation" | "finance" = "conversation",
+): { text: string; omittedRows: number; complete: boolean } {
   const head = [clip(sheet.headline, 200)];
   const gaps = sheet.gaps.length ? ["", "Not available:", ...sheet.gaps.map((gap) => `- ${clip(gap, 300)}`)] : [];
   /* Room kept for the status line and the two lines that say what is missing. */
@@ -120,9 +127,14 @@ export function boundedFactsText(sheet: FactSheet, budget: number = CONTEXT_BUDG
     blocks.push(...block);
   }
   const complete = omittedRows === 0 && sheetComplete(sheet);
-  const status = complete
-    ? "Evidence: complete. This is everything Vertsai computed for this conversation."
-    : "Evidence: PARTIAL. Vertsai could not give you all of it (see the end). Never describe it as their complete record or performance.";
+  const status =
+    of === "finance"
+      ? complete
+        ? "Finance evidence: complete. This is everything Vertsai Finance gave for this conversation."
+        : "Finance evidence: PARTIAL. Vertsai could not give you all of it (see the end). Never describe it as their complete Finance."
+      : complete
+        ? "Evidence: complete. This is everything Vertsai computed for this conversation."
+        : "Evidence: PARTIAL. Vertsai could not give you all of it (see the end). Never describe it as their complete record or performance.";
   const tail: string[] = [];
   if (sheet.omitted) {
     tail.push("", `Vertsai's stored sheet came back incomplete: ${sheet.omitted} item${sheet.omitted === 1 ? " is" : "s are"} missing or shortened. Do not treat what is above as complete; if the rest matters, say so.`);
@@ -242,11 +254,26 @@ export function sharedWeekdays(evidence: string): string[] {
   return [...dates.entries()].filter(([, set]) => set.size > 1).map(([day, set]) => `${WEEKDAY_NAMES[day]}: ${listPhrase([...set])}`);
 }
 
+/**
+ * When and how the coach may use Vertsai Finance. Contextual, never proactive: Finance enters a
+ * reply only when the trader raises it, when it bears on what they are discussing, or when the
+ * before-and-after rows do; otherwise it stays out, however much of it there is.
+ */
+export const FINANCE_RULES: readonly string[] = [
+  "Leave Finance out of your reply unless (a) they ask about payouts, withdrawals, deposits, allocations, costs or anything else Finance keeps, (b) Finance is materially relevant to what they are already discussing, for example they connect how they traded to a payout or to money taken out, or (c) the before-and-after rows bear directly on what they are discussing.",
+  "Otherwise say nothing about payouts, withdrawals, allocations or costs. Never volunteer Finance figures, and never repeat ones they already know or you have already given.",
+  "When you do use Finance, stay their trading coach: connect it to their behaviour and decisions, not a financial report. The first time you use it in this conversation, say it comes from Vertsai Finance; after that, don't repeat where it comes from.",
+  "Finance figures follow the same rule as every figure: quote them exactly as written. Never add, subtract, average or compare them, and never work out a total, balance, remaining amount or percentage.",
+  "A payout is their share of a funded account's profit; a withdrawal is their own money leaving a personal account. Neither is trading P&L: never combine either with trading results.",
+  "Finance belongs to the account it is listed under. Never combine or compare Finance across accounts.",
+  "The before-and-after rows count a handful of events. Weigh all of them, not just the ones that fit: if some events don't show what the trader feels, say so. For any event you mention, give both sides, the days before and the days after, never only the side that fits. Never claim a payout or withdrawal caused anything, and never call one or two events a pattern.",
+];
+
 /** The standing instructions: who the coach is, who the trader is, and the rules. */
 export function systemInstruction(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope">>,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope" | "finance">>,
   commitments: readonly Pick<Commitment, "text">[],
   options: { earlierOmitted?: boolean } = {},
 ): string {
@@ -291,6 +318,16 @@ export function systemInstruction(
     );
   } else {
     parts.push("Vertsai has not attached any records to this conversation.");
+  }
+  if (conversation.finance) {
+    parts.push(
+      "",
+      `VERTSAI FINANCE (computed by Vertsai Finance from their Finance records${conversation.factsAt ? ` at ${conversation.factsAt}` : ""}; not shown beside this conversation, the trader keeps it in Finance):`,
+      boundedFactsText(conversation.finance, CONTEXT_BUDGET.finance, "finance").text,
+      "",
+      "HOW TO USE FINANCE:",
+      ...FINANCE_RULES.map((line) => `- ${line}`),
+    );
   }
   if (options.earlierOmitted) {
     parts.push("", "Earlier messages in this conversation are not shown to you. If the trader refers to something you can't see, ask them.");
@@ -384,7 +421,7 @@ export type PromptResult =
 export function buildCoachPrompt(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope">>,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope" | "finance">>,
   commitments: readonly Pick<Commitment, "text">[],
 ): PromptResult {
   const history = boundedMessages(conversation.messages);

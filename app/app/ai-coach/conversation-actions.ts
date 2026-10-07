@@ -22,6 +22,7 @@ import {
 } from "@/lib/coach-room";
 import { getCoachProfile } from "@/lib/firestore/coach";
 import { SubjectNotFoundError, subjectChoices, subjectFacts, type SubjectChoice } from "@/lib/firestore/coach-context";
+import { financeForReply } from "@/lib/firestore/coach-finance";
 import {
   CommitmentLimitError,
   ConversationChangedError,
@@ -82,6 +83,7 @@ const replyDeps: ReplyDeps = {
   complete: completeReply,
   settle: settleReplyAttempt,
   dispatch: dispatchCoachPrompt,
+  prepareFinance: financeForReply,
   log: (line) => console.error(line),
 };
 
@@ -143,7 +145,6 @@ export async function startConversationAction(_state: StartState, formData: Form
       title: first ? titleFromText(first.text) : context.title,
       facts: context.facts,
       accountScope: context.accountScope,
-      finance: context.finance,
       messages: first ? [first] : question ? [newMessage("coach", "written", question)] : [],
     });
     if (first) {

@@ -71,8 +71,6 @@ export interface NewConversation {
   facts: FactSheet | null;
   /** Fixed with the facts, from the same records (lib/firestore/coach-context subjectFacts). */
   accountScope: AccountScope;
-  /** Vertsai Finance for that scope, fixed with the facts (lib/firestore/coach-finance). */
-  finance: FactSheet | null;
   messages: CoachMessage[];
 }
 
@@ -86,7 +84,11 @@ export async function createConversation(uid: string, input: NewConversation): P
     title: input.title,
     facts: input.facts,
     accountScope: input.accountScope,
-    finance: input.finance,
+    /* No Finance at the start: read only once the trader's words make it relevant (lib/firestore/coach-finance). */
+    finance: null,
+    financeAccountId: null,
+    financeAt: null,
+    financeAsk: null,
     factsAt: input.facts ? now : null,
     messages: input.messages,
     messageCount: input.messages.length,
@@ -103,6 +105,19 @@ export async function createConversation(uid: string, input: NewConversation): P
  * a subject reopens it rather than starting a second. Equality filters only, so Firestore
  * answers it from its single-field indexes; nothing composite is needed.
  */
+/**
+ * Records Vertsai Finance for one account on the conversation, or that the coach should ask which
+ * account. Only these fields are written, so it can never overwrite a message or a reply attempt.
+ */
+export type FinanceUpdate =
+  | { finance: FactSheet; financeAccountId: string; financeAt: string; financeAsk: null }
+  | { financeAsk: string | null };
+
+export async function setConversationFinance(uid: string, id: string, update: FinanceUpdate): Promise<void> {
+  if (!isSafeRecordId(id)) throw new Error("Unsafe identifier.");
+  await conversations(uid).doc(id).update(update);
+}
+
 export async function findConversation(uid: string, subject: Subject): Promise<string | null> {
   let query: FirebaseFirestore.Query = conversations(uid).where("subject.kind", "==", subject.kind);
   switch (subject.kind) {

@@ -5,7 +5,8 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
 import { coachById, type CoachProfile } from "../lib/coach.ts";
-import { CONTEXT_BUDGET, FINANCE_RULES, buildCoachPrompt, figuresNotInEvidence, systemInstruction } from "../lib/coach-ai.ts";
+import { CONTEXT_BUDGET, FINANCE_ACCOUNT_ASK, FINANCE_RULES, buildCoachPrompt, figuresNotInEvidence, systemInstruction } from "../lib/coach-ai.ts";
+import * as intent from "../lib/coach-finance-intent.ts";
 import * as coachFinance from "../lib/coach-finance.ts";
 import {
   AROUND_DAYS,
@@ -251,11 +252,11 @@ describe("what the coach is told about Finance", () => {
   const facts: FactSheet = { headline: "SYNA long, Mon 5 Oct, QA Funded 50K", sections: [{ title: "The trade", rows: [{ label: "Net result", value: "+$95.00", source: "computed" }] }], gaps: [] };
   const finance = scopedFinanceSheet(funded, records(fundedEntries, { allocations: fundedAllocations }), null, [], TODAY);
   const scope: room.AccountScope = { kind: "account", basis: "trade", account: { id: "fund1", name: "QA Funded 50K" } };
-  const base = { subject: { kind: "trade", tradeId: "t1" } as room.Subject, facts, factsAt: "2026-10-06T00:00:00.000Z", accountScope: scope };
+  const base = { subject: { kind: "trade", tradeId: "t1" } as room.Subject, facts, factsAt: "2026-10-01T00:00:00.000Z", accountScope: scope, financeAt: "2026-10-06T00:00:00.000Z" };
 
   it("gets Vertsai Finance as its own block, labelled as Finance's and not shown beside the conversation", () => {
     const system = systemInstruction(coach, profile, { ...base, finance }, []);
-    assert.match(system, /VERTSAI FINANCE \(computed by Vertsai Finance from their Finance records at 2026-10-06T00:00:00\.000Z; not shown beside this conversation/);
+    assert.match(system, /VERTSAI FINANCE \(computed by Vertsai Finance from their Finance records at 2026-10-06T00:00:00\.000Z, for the one account it names; not shown beside this conversation/);
     assert.match(system, /Finance evidence: complete\./);
     assert.match(system, /- Payouts received, all time: 2 payouts, \$1,900\.00/);
     assert.ok(system.indexOf("VERTSAI FINANCE") > system.indexOf("WHAT VERTSAI SHOWS"), "after the conversation's own evidence");
@@ -270,6 +271,7 @@ describe("what the coach is told about Finance", () => {
     assert.match(system, /Neither is trading P&L/);
     assert.match(system, /Never combine or compare Finance across accounts/);
     assert.match(system, /never call one or two events a pattern/);
+    assert.match(system, /Never say or imply that a payout or withdrawal led to a particular trade, entry, decision or result/);
     assert.match(system, /The first time you use it in this conversation, say it comes from Vertsai Finance; after that, don't repeat where it comes from\./);
     assert.match(system, /give both sides, the days before and the days after, never only the side that fits/);
     assert.match(system, /Weigh all of them, not just the ones that fit: if some events don't show what the trader feels, say so\./);
@@ -301,69 +303,153 @@ describe("what the coach is told about Finance", () => {
   });
 });
 
+describe("asking which account, when Vertsai can't tell", () => {
+  const coach = coachById("female")!;
+  const profile = { coachId: "female", preferredName: "Ama", experience: "few-years", goal: "funded", focus: ["exits"], style: "direct", rhythm: "end-of-day", note: null, completedAt: "2026-10-01T00:00:00.000Z", updatedAt: null } as CoachProfile;
+  const msg = (id: string, role: "trader" | "coach", text: string) => ({ id, role, origin: role === "trader" ? "trader" : "model", text, at: TODAY }) as room.CoachMessage;
+  const wide: room.AccountScope = { kind: "trader-wide", accounts: [{ id: "fund1", name: "QA Funded 50K" }, { id: "cash1", name: "QA Personal" }], total: 2 };
+  const convo = (messages: room.CoachMessage[], financeAsk: string | null) => ({ subject: { kind: "open" } as room.Subject, facts: null, factsAt: null, accountScope: wide, finance: null, financeAt: null, financeAsk, messages });
+
+  it("tells the coach to ask, with no Finance at all, only for the message it was decided for", () => {
+    const asking = buildCoachPrompt(coach, profile, convo([msg("m1", "trader", "How much was my last payout?")], "m1"), []);
+    assert.ok(asking.ok);
+    assert.ok(asking.prompt.system.includes(FINANCE_ACCOUNT_ASK));
+    assert.doesNotMatch(asking.prompt.system, /VERTSAI FINANCE|\$\d/u, "no Finance figures of any account");
+    const answered = buildCoachPrompt(coach, profile, convo([msg("m1", "trader", "How much was my last payout?"), msg("c1", "coach", "Which account?"), msg("m2", "trader", "QA Funded 50K")], "m1"), []);
+    assert.ok(answered.ok && !answered.prompt.system.includes(FINANCE_ACCOUNT_ASK), "an answered question is never asked again");
+  });
+});
+
 /*
- * The server half: lib/firestore/coach-finance, with stand-in repositories. Finance is read
- * beneath the trader's own uid, for the scope's accounts and no others.
+ * The server half: lib/firestore/coach-finance financeForReply, with stand-in repositories.
+ * Finance is read only when the trader's words make it relevant, for one account, beneath the
+ * trader's own uid, and never again once the conversation holds it.
  */
-function loader(financeByAccount: Record<string, AccountFinanceRecords>, options: { fail?: boolean } = {}) {
+const tradingAccount = (a: FinanceAccount, status: "active" | "archived" = "active") => ({ ...a, timezone: "America/New_York", status }) as unknown as import("../lib/trading/accounts.ts").TradingAccount;
+
+function replyFinance(financeByAccount: Record<string, AccountFinanceRecords>, options: { fail?: boolean; accounts?: ReturnType<typeof tradingAccount>[] } = {}) {
   const reads: string[] = [];
+  const writes: { id: string; update: Record<string, unknown> }[] = [];
+  const accounts = options.accounts ?? [tradingAccount(funded), tradingAccount(personal), tradingAccount(evaluation)];
   const modules: Record<string, unknown> = {
     "server-only": {},
+    "@/lib/firestore/accounts": { listAccounts: async (uid: string) => (reads.push(`accounts:${uid}`), uid === "owner" ? accounts : []) },
+    "@/lib/firestore/coach-conversations": { setConversationFinance: async (_uid: string, id: string, update: Record<string, unknown>) => void writes.push({ id, update }) },
     "@/lib/firestore/finance": {
       readAccountFinance: async (uid: string, accountId: string) => {
         reads.push(`finance:${uid}:${accountId}`);
         if (options.fail) throw new Error("boom");
-        return uid === "owner" ? (financeByAccount[accountId] ?? records([])) : records([]);
+        return financeByAccount[accountId] ?? records([]);
       },
     },
     "@/lib/firestore/trades": {
-      listTrades: async (uid: string, query: { accountId: string; fromTradingDay: string; toTradingDay: string; limit: number }) => {
-        reads.push(`trades:${uid}:${query.accountId}:${query.fromTradingDay}..${query.toTradingDay}:${query.limit}`);
-        return [];
-      },
+      getTrade: async (_uid: string, id: string) => (reads.push(`trade:${id}`), { id, tradingDay: "2026-09-24" }),
+      listTrades: async (uid: string, query: { accountId: string; fromTradingDay: string; toTradingDay: string }) => (reads.push(`trades:${uid}:${query.accountId}:${query.fromTradingDay}..${query.toTradingDay}`), []),
     },
     "@/lib/coach-finance": coachFinance,
+    "@/lib/coach-finance-intent": intent,
     "@/lib/coach-room": room,
     "@/lib/trading/finance-period": financePeriod,
   };
   const exports = {};
   const source = readFileSync(new URL("../lib/firestore/coach-finance.ts", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
-  runInNewContext(outputText, { exports, require: (name: string) => (assert.ok(name in modules, `unexpected import ${name}`), modules[name]), Date, Error, Map, Set, Promise, console: { error: () => {} } });
-  return { finance: exports as typeof import("../lib/firestore/coach-finance.ts"), reads };
+  runInNewContext(outputText, { exports, require: (name: string) => (assert.ok(name in modules, `unexpected import ${name}`), modules[name]), Date, Error, Map, Set, Promise, console: { error: () => {}, info: () => {} } });
+  return { finance: exports as typeof import("../lib/firestore/coach-finance.ts"), reads, writes };
 }
 
-const account = (a: FinanceAccount) => ({ ...a, timezone: "America/New_York", status: "active" }) as unknown as import("../lib/trading/accounts.ts").TradingAccount;
+let m = 0;
+const said = (text: string, role: "trader" | "coach" = "trader") => ({ id: `msg${++m}`, role, origin: role === "trader" ? "trader" : "model", text, at: TODAY }) as room.CoachMessage;
+function conversation(over: Partial<room.Conversation> & Pick<room.Conversation, "messages">): room.Conversation {
+  return {
+    id: "c1", coachId: "female", subject: { kind: "open" }, title: "T", facts: null, factsAt: null,
+    accountScope: { kind: "trader-wide", accounts: [{ id: "fund1", name: "QA Funded 50K" }, { id: "cash1", name: "QA Personal" }, { id: "eval1", name: "MAX50" }], total: 3 },
+    finance: null, financeAccountId: null, financeAt: null, financeAsk: null, replyAttempt: null, pinnedAt: null, createdAt: TODAY, updatedAt: TODAY,
+    ...over,
+  };
+}
+const fundedFinance = { fund1: records(fundedEntries, { allocations: fundedAllocations }), cash1: records([withdrawal("2026-10-01", 20_000)]) };
 
-describe("reading Finance for a new conversation, on the server", () => {
-  const all = [account(funded), account(personal), account(evaluation)];
-
-  it("reads only the scope's account, and trades only around its recent payouts", async () => {
-    const { finance, reads } = loader({ fund1: records(fundedEntries, { allocations: fundedAllocations }) });
-    const sheet = await finance.financeEvidence("owner", { kind: "account", basis: "trade", account: { id: "fund1", name: "QA Funded 50K" } }, all, { from: "2026-09-24", to: "2026-09-24", noun: "trade" });
-    assert.deepEqual(reads, ["finance:owner:fund1", "trades:owner:fund1:2026-09-14..2026-09-28:200", "trades:owner:fund1:2026-07-03..2026-07-17:200"]);
-    assert.equal(sheet.sections[0].title, "Finance: QA Funded 50K (Funded)");
-    assert.ok(sheet.sections.some((s) => s.title === "Finance around this trade"));
+describe("Finance for a reply, read only when needed", () => {
+  it("reads nothing when the trader's words have nothing to do with Finance", async () => {
+    const { finance, reads, writes } = replyFinance(fundedFinance);
+    const c = conversation({ messages: [said("I rushed my entry and broke my plan.")] });
+    assert.equal(await finance.financeForReply("owner", c), c);
+    assert.deepEqual([reads, writes], [[], []]);
   });
 
-  it("reads each listed account for a trader-wide conversation, and nothing it doesn't list", async () => {
-    const { finance, reads } = loader({ fund1: records(fundedEntries), cash1: records([withdrawal("2026-10-01", 20_000)]) });
-    const sheet = await finance.financeEvidence("owner", { kind: "trader-wide", accounts: [{ id: "fund1", name: "QA Funded 50K" }, { id: "cash1", name: "QA Personal" }], total: 2 }, all, null);
-    assert.deepEqual(reads.sort(), ["finance:owner:cash1", "finance:owner:fund1"]);
-    assert.equal(sheet.sections.length, 2);
+  it("asks which account when Vertsai can't tell, reading account names only and no Finance", async () => {
+    const { finance, reads, writes } = replyFinance(fundedFinance);
+    const ask = said("How much was my last payout?");
+    const next = await finance.financeForReply("owner", conversation({ messages: [ask] }));
+    assert.equal(next.financeAsk, ask.id);
+    assert.equal(next.finance, null);
+    assert.deepEqual(reads, ["accounts:owner"], "no account's Finance was read");
+    assert.equal(JSON.stringify(writes.map((w) => w.update)), JSON.stringify([{ financeAsk: ask.id }]));
   });
 
-  it("never lets an unreadable Finance stop a conversation, or pass for having no payouts", async () => {
-    const { finance } = loader({}, { fail: true });
-    const sheet = await finance.financeEvidence("owner", { kind: "account", basis: "day", account: { id: "fund1", name: "QA Funded 50K" } }, all, null);
-    assert.equal(sheet.sections.length, 0);
-    assert.match(sheet.gaps[0], /couldn't read Finance when this conversation started/);
+  it("after the trader answers, reads that one account's Finance only", async () => {
+    const { finance, reads, writes } = replyFinance(fundedFinance);
+    const ask = said("How much was my last payout?");
+    const next = await finance.financeForReply("owner", conversation({ messages: [ask, said("Which account?", "coach"), said("The QA Funded 50K one")], financeAsk: ask.id }));
+    assert.equal(next.financeAccountId, "fund1");
+    assert.equal(next.financeAsk, null);
+    assert.equal(next.finance!.sections[0].title, "Finance: QA Funded 50K (Funded)");
+    assert.ok(reads.every((r) => !r.includes("cash1") && !r.includes("eval1")), `only fund1 was read: ${reads.join(", ")}`);
+    assert.equal(writes.length, 1);
+    assert.equal(writes[0].update.financeAccountId, "fund1");
   });
 
-  it("reads nothing for an account the trader doesn't own", async () => {
-    const { finance, reads } = loader({});
-    const sheet = await finance.financeEvidence("owner", { kind: "account", basis: "trade", account: { id: "someone-elses", name: "X" } }, all, null);
+  it("doesn't ask when the trader names the account, by name or as their only one of a kind", async () => {
+    const byName = replyFinance(fundedFinance);
+    assert.equal((await byName.finance.financeForReply("owner", conversation({ messages: [said("Did I allocate my QA Personal withdrawal?")] }))).financeAccountId, "cash1");
+    const byKind = replyFinance(fundedFinance);
+    assert.equal((await byKind.finance.financeForReply("owner", conversation({ messages: [said("How are payouts going on my funded account?")] }))).financeAccountId, "fund1");
+  });
+
+  it("doesn't ask in a conversation about one account, and places Finance around its dates", async () => {
+    const { finance, reads } = replyFinance(fundedFinance);
+    const next = await finance.financeForReply("owner", conversation({ subject: { kind: "trade", tradeId: "t9" }, accountScope: { kind: "account", basis: "trade", account: { id: "fund1", name: "QA Funded 50K" } }, messages: [said("I sized up right after my payout.")] }));
+    assert.equal(next.financeAccountId, "fund1");
+    assert.equal(next.financeAsk, null);
+    assert.ok(next.finance!.sections.some((s) => s.title === "Finance around this trade"));
+    assert.ok(reads.includes("trade:t9") && reads.includes("finance:owner:fund1"));
+  });
+
+  it("never reads Finance again for the account the conversation already holds", async () => {
+    const { finance, reads, writes } = replyFinance(fundedFinance);
+    const held = conversation({ finance: { headline: "Vertsai Finance", sections: [], gaps: [] }, financeAccountId: "fund1", financeAt: TODAY, messages: [said("payout on QA Funded 50K?"), said("ok", "coach"), said("And how was that payout allocated?")] });
+    assert.equal(await finance.financeForReply("owner", held), held);
+    assert.ok(!reads.some((r) => r.startsWith("finance:")), "no Finance read on a repeated question");
+    assert.deepEqual(writes, []);
+  });
+
+  it("replaces, never adds to, the Finance when the trader moves to another account", async () => {
+    const { finance } = replyFinance(fundedFinance);
+    const held = conversation({ finance: { headline: "Vertsai Finance", sections: [{ title: "Finance: QA Funded 50K (Funded)", rows: [] }], gaps: [] }, financeAccountId: "fund1", financeAt: TODAY, messages: [said("What about withdrawals on QA Personal?")] });
+    const next = await finance.financeForReply("owner", held);
+    assert.equal(next.financeAccountId, "cash1");
+    assert.deepEqual(next.finance!.sections.map((s) => s.title).filter((t) => t.startsWith("Finance:")), ["Finance: QA Personal (Cash)"]);
+  });
+
+  it("only resolves among the conversation's own accounts, beneath the trader's uid", async () => {
+    const { finance, reads } = replyFinance(fundedFinance);
+    const next = await finance.financeForReply("intruder", conversation({ messages: [said("How was my QA Funded 50K payout?")] }));
+    assert.equal(next.finance, null);
+    assert.ok(!reads.some((r) => r.startsWith("finance:")));
+  });
+
+  it("never lets unreadable Finance pass for no payouts, and doesn't store the failure", async () => {
+    const { finance, writes } = replyFinance(fundedFinance, { fail: true });
+    const next = await finance.financeForReply("owner", conversation({ messages: [said("How much was my last QA Funded 50K payout?")] }));
+    assert.match(next.finance!.gaps[0], /couldn't read Finance for this account just now/);
+    assert.deepEqual(writes, [], "the next question tries again");
+  });
+
+  it("leaves a conversation from before account scopes exactly as it was", async () => {
+    const { finance, reads } = replyFinance(fundedFinance);
+    const legacy = conversation({ accountScope: null, messages: [said("How much was my last payout?")] });
+    assert.equal(await finance.financeForReply("owner", legacy), legacy);
     assert.deepEqual(reads, []);
-    assert.match(sheet.gaps[0], /couldn't read Finance/);
   });
 });

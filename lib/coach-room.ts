@@ -415,11 +415,22 @@ export interface Conversation {
   /** Which account it is about, fixed when it started. Null for conversations from before scopes. */
   accountScope: AccountScope | null;
   /**
-   * What Vertsai Finance showed for the accounts in that scope when it started (lib/coach-finance),
-   * dated by `factsAt` like the facts. The coach's, for when Finance is relevant; not shown beside
-   * the conversation. Null for conversations from before Finance awareness.
+   * Vertsai Finance for one account (lib/coach-finance), read the first time the trader's words
+   * made Finance relevant and Vertsai could tell which account (lib/coach-finance-intent), then
+   * kept for the rest of the conversation. The coach's; not shown beside the conversation. Null
+   * until then, and always null without `financeAccountId`: a sheet stored without the account
+   * it belongs to is never given to the coach.
    */
   finance: FactSheet | null;
+  /** The one account `finance` is for. */
+  financeAccountId: string | null;
+  /** When it was read, which can be long after the conversation started. */
+  financeAt: string | null;
+  /**
+   * The trader message for which Finance was relevant but Vertsai couldn't tell which account:
+   * the coach asks which, and the trader's answer resolves it. Null otherwise.
+   */
+  financeAsk: string | null;
   /** When Vertsai computed the facts, which is when the conversation started. */
   factsAt: string | null;
   messages: CoachMessage[];
@@ -475,13 +486,24 @@ export function readConversation(id: string, raw: unknown): Conversation | null 
     title: str(data.title, 120) ?? KIND_LABELS[subject.kind],
     facts: readFactSheet(data.facts),
     accountScope: readAccountScope(data.accountScope),
-    finance: readFactSheet(data.finance),
+    ...readFinance(data),
     factsAt: readIso(data.factsAt),
     messages,
     replyAttempt: readReplyAttempt(data.replyAttempt),
     pinnedAt: readPin(data, updatedAt),
     createdAt,
     updatedAt,
+  };
+}
+
+/** Finance only with the account it belongs to; a pending "which account?" only with its message. */
+function readFinance(data: Record<string, unknown>): Pick<Conversation, "finance" | "financeAccountId" | "financeAt" | "financeAsk"> {
+  const financeAccountId = isSafeRecordId(data.financeAccountId) ? data.financeAccountId : null;
+  return {
+    finance: financeAccountId ? readFactSheet(data.finance) : null,
+    financeAccountId,
+    financeAt: financeAccountId ? readIso(data.financeAt) : null,
+    financeAsk: typeof data.financeAsk === "string" && data.financeAsk.length > 0 ? data.financeAsk.slice(0, 64) : null,
   };
 }
 

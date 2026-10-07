@@ -1,13 +1,11 @@
 import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
-import { financeEvidence } from "@/lib/firestore/coach-finance";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { getReview } from "@/lib/firestore/reviews";
 import { getSetup, listSetups } from "@/lib/firestore/setups";
 import { getTrade, listTrades } from "@/lib/firestore/trades";
 import { FOCUS_AREAS, type CoachProfile } from "@/lib/coach";
-import type { FinanceWindow } from "@/lib/coach-finance";
 import { accountScopeFor, daySheet, focusSheet, prepareSheet, recentSheet, tradeName, tradeSheet, weekSheet, type ReviewLookup } from "@/lib/coach-facts";
 import { addDays, dayMonth, isSafeRecordId, longDay, shortDay, weekStartOf, type AccountScope, type FactSheet, type Subject } from "@/lib/coach-room";
 import type { TradingAccount } from "@/lib/trading/accounts";
@@ -65,8 +63,6 @@ export interface SubjectContext {
   facts: FactSheet;
   /** Which account the conversation is about, from the same records as the facts. */
   accountScope: AccountScope;
-  /** Vertsai Finance for the accounts in that scope (lib/coach-finance): the coach's, not shown beside it. */
-  finance: FactSheet;
 }
 
 /**
@@ -75,9 +71,9 @@ export interface SubjectContext {
  */
 export async function subjectFacts(uid: string, subject: Subject, profile: CoachProfile): Promise<SubjectContext> {
   const accounts = await listAccounts(uid);
-  const { title, facts, account, window } = await subjectSheet(uid, subject, profile, accounts);
-  const accountScope = accountScopeFor(subject, account, accounts);
-  return { title, facts, accountScope, finance: await financeEvidence(uid, accountScope, accounts, window) };
+  const { title, facts, account } = await subjectSheet(uid, subject, profile, accounts);
+  /* No Finance here: it is read only when the trader's words make it relevant (lib/firestore/coach-finance). */
+  return { title, facts, accountScope: accountScopeFor(subject, account, accounts) };
 }
 
 async function subjectSheet(
@@ -85,7 +81,7 @@ async function subjectSheet(
   subject: Subject,
   profile: CoachProfile,
   accounts: readonly TradingAccount[],
-): Promise<{ title: string; facts: FactSheet; account: TradingAccount | null; window: FinanceWindow | null }> {
+): Promise<{ title: string; facts: FactSheet; account: TradingAccount | null }> {
   const byId = new Map(accounts.map((a) => [a.id, a]));
 
   switch (subject.kind) {
@@ -97,25 +93,25 @@ async function subjectSheet(
         getReview(uid, trade.id).catch(() => null),
         trade.setup ? getSetup(uid, trade.setup.setupId).catch(() => null) : Promise.resolve(null),
       ]);
-      return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null), account, window: { from: trade.tradingDay, to: trade.tradingDay, noun: "trade" } };
+      return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null), account };
     }
     case "day": {
       const account = byId.get(subject.accountId);
       if (!account) throw new SubjectNotFoundError("That account isn't available.");
       const trades = await listTrades(uid, { accountId: account.id, fromTradingDay: subject.tradingDay, toTradingDay: subject.tradingDay, limit: 100 });
       const [reviews, setups] = await Promise.all([reviewsFor(uid, trades), trades.some((t) => t.setup) ? listSetups(uid) : Promise.resolve([])]);
-      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, reviews, new Map(setups.map((s) => [s.id, s.name]))), account, window: { from: subject.tradingDay, to: subject.tradingDay, noun: "day" } };
+      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, reviews, new Map(setups.map((s) => [s.id, s.name]))), account };
     }
     case "week": {
       const account = byId.get(subject.accountId);
       if (!account) throw new SubjectNotFoundError("That account isn't available.");
       const trades = await listTrades(uid, { accountId: account.id, fromTradingDay: subject.weekStart, toTradingDay: addDays(subject.weekStart, 6), limit: 200 });
-      return { title: `Week of ${dayMonth(subject.weekStart)}`, facts: weekSheet(account, subject.weekStart, trades, await reviewsFor(uid, trades)), account, window: { from: subject.weekStart, to: addDays(subject.weekStart, 6), noun: "week" } };
+      return { title: `Week of ${dayMonth(subject.weekStart)}`, facts: weekSheet(account, subject.weekStart, trades, await reviewsFor(uid, trades)), account };
     }
     case "focus": {
       const trades = await latestTrades(uid, 30);
       const label = FOCUS_AREAS.find((a) => a.id === subject.focus)!.label;
-      return { title: label, facts: focusSheet(subject.focus, trades, await reviewsFor(uid, trades)), account: null, window: null };
+      return { title: label, facts: focusSheet(subject.focus, trades, await reviewsFor(uid, trades)), account: null };
     }
     case "prepare": {
       const [latest, setups] = await Promise.all([latestTrades(uid, 1), listSetups(uid, { status: "active" })]);
@@ -130,12 +126,11 @@ async function subjectSheet(
         title: `Before trading, ${shortDay(day)}`,
         facts: prepareSheet(profile, setups.slice(0, 8).map((s) => s.name), lastDay, day),
         account: null,
-        window: null,
       };
     }
     case "open": {
       const trades = await latestTrades(uid, 20);
-      return { title: "Conversation", facts: recentSheet(trades, byId, await reviewsFor(uid, trades)), account: null, window: null };
+      return { title: "Conversation", facts: recentSheet(trades, byId, await reviewsFor(uid, trades)), account: null };
     }
   }
 }

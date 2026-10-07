@@ -267,15 +267,25 @@ export const FINANCE_RULES: readonly string[] = [
   "A payout is their share of a funded account's profit; a withdrawal is their own money leaving a personal account. Neither is trading P&L: never combine either with trading results.",
   "Finance belongs to the account it is listed under. Never combine or compare Finance across accounts.",
   "The before-and-after rows count a handful of events. Weigh all of them, not just the ones that fit: if some events don't show what the trader feels, say so. For any event you mention, give both sides, the days before and the days after, never only the side that fits. Never claim a payout or withdrawal caused anything, and never call one or two events a pattern.",
+  "Never say or imply that a payout or withdrawal led to a particular trade, entry, decision or result (not even \"which shows up as\" or \"that's why\"). If they ask whether it changed how they traded, answer from the before-and-after rows, both sides, and say plainly that the rows can't show what caused it.",
 ];
+
+/**
+ * Said when the trader's words make Finance relevant but Vertsai can't tell which account they
+ * mean. No Finance was read, so there is nothing to quote: the coach asks, and the trader's answer
+ * lets Vertsai read that one account (lib/firestore/coach-finance).
+ */
+export const FINANCE_ACCOUNT_ASK =
+  "FINANCE: what they just said is about Finance (payouts, withdrawals, deposits, allocations or costs), but Vertsai can't tell which of their accounts they mean, so it hasn't looked at any Finance. Ask which account they mean, by its name, in one short question. Give no Finance figures, don't guess an account, and don't say what any account's Finance shows.";
+const FINANCE_ASK = FINANCE_ACCOUNT_ASK;
 
 /** The standing instructions: who the coach is, who the trader is, and the rules. */
 export function systemInstruction(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope" | "finance">>,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt">>,
   commitments: readonly Pick<Commitment, "text">[],
-  options: { earlierOmitted?: boolean } = {},
+  options: { earlierOmitted?: boolean; askFinanceAccount?: boolean } = {},
 ): string {
   const name = profile.preferredName ?? "the trader";
   const style = find(STYLES, profile.style);
@@ -322,13 +332,14 @@ export function systemInstruction(
   if (conversation.finance) {
     parts.push(
       "",
-      `VERTSAI FINANCE (computed by Vertsai Finance from their Finance records${conversation.factsAt ? ` at ${conversation.factsAt}` : ""}; not shown beside this conversation, the trader keeps it in Finance):`,
+      `VERTSAI FINANCE (computed by Vertsai Finance from their Finance records${conversation.financeAt ? ` at ${conversation.financeAt}` : ""}, for the one account it names; not shown beside this conversation, the trader keeps it in Finance):`,
       boundedFactsText(conversation.finance, CONTEXT_BUDGET.finance, "finance").text,
       "",
       "HOW TO USE FINANCE:",
       ...FINANCE_RULES.map((line) => `- ${line}`),
     );
   }
+  if (options.askFinanceAccount && !conversation.finance) parts.push("", FINANCE_ASK);
   if (options.earlierOmitted) {
     parts.push("", "Earlier messages in this conversation are not shown to you. If the trader refers to something you can't see, ask them.");
   }
@@ -421,12 +432,15 @@ export type PromptResult =
 export function buildCoachPrompt(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope" | "finance">>,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt" | "financeAsk">>,
   commitments: readonly Pick<Commitment, "text">[],
 ): PromptResult {
   const history = boundedMessages(conversation.messages);
   if (!history) return { ok: false, reason: "oversized" };
-  const system = systemInstruction(coach, profile, conversation, commitments, { earlierOmitted: history.omitted > 0 });
+  /* Asked only for the message it was decided for: an answered "which account?" is never asked again. */
+  const latest = conversation.messages.at(-1);
+  const askFinanceAccount = Boolean(conversation.financeAsk && latest?.role === "trader" && conversation.financeAsk === latest.id);
+  const system = systemInstruction(coach, profile, conversation, commitments, { earlierOmitted: history.omitted > 0, askFinanceAccount });
   const turns = modelTurns(history.kept);
   const size = system.length + turns.reduce((sum, turn) => sum + turn.text.length, 0);
   if (size > CONTEXT_BUDGET.total) return { ok: false, reason: "oversized" };

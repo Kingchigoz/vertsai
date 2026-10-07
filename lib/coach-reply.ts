@@ -10,6 +10,9 @@
  *                           replies are disabled; a missing one is refused unless they are
  *   5. may Coach reply      enabled, room in the conversation, today's limit not reached
  *   6. reserve              a transaction claims the reply for this request (lib/firestore)
+ *   6b. finance             only now, and only if the trader's words make it relevant: one
+ *                           account's Finance (lib/firestore/coach-finance). Never before the
+ *                           reservation, so a refused or duplicate request reads nothing
  *   7. bound                the prompt, built from the reserved copy, within CONTEXT_BUDGET
  *   8. dispatch             one call, outside every transaction, with that token
  *   9. settle               store the reply under the attempt's id, or record why not
@@ -50,6 +53,11 @@ export interface ReplyDeps {
   settle(uid: string, id: string, attemptId: string, status: "failed" | "unresolved", reason: FailureCategory): Promise<void>;
   /** The model call. Resolves to the provider's response; throws whatever the provider throws. */
   dispatch(prompt: CoachPrompt, appCheckToken: string): Promise<unknown>;
+  /**
+   * Vertsai Finance for this reply, when the trader's words make it relevant (lib/firestore/coach-finance).
+   * Returns the conversation the prompt is built from. Optional: without it, no Finance is read.
+   */
+  prepareFinance?(uid: string, conversation: Conversation): Promise<Conversation>;
   /** One line per outcome: a category and, at most, an HTTP status. Never provider text. */
   log(line: string): void;
 }
@@ -146,7 +154,15 @@ export async function runCoachReply(deps: ReplyDeps, request: ReplyRequest): Pro
     return { ...refuse(category, reservation.conversation), dispatched, retryOf: attempt.id };
   };
 
-  const built = buildCoachPrompt(deps.coachFor(reservation.conversation), request.profile, reservation.conversation, await deps.activeCommitments(uid));
+  let prepared = reservation.conversation;
+  if (deps.prepareFinance) {
+    try {
+      prepared = await deps.prepareFinance(uid, reservation.conversation);
+    } catch {
+      deps.log("[coach] could not prepare Finance; replying without it");
+    }
+  }
+  const built = buildCoachPrompt(deps.coachFor(prepared), request.profile, prepared, await deps.activeCommitments(uid));
   if (!built.ok) return settle("failed", "oversized", 0);
 
   let response: unknown;

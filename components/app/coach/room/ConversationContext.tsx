@@ -17,7 +17,7 @@ export function ConversationContext({
   docked = false,
 }: {
   coach: Coach;
-  conversation: Pick<Conversation, "id" | "facts" | "factsAt"> & Partial<Pick<Conversation, "finance">>;
+  conversation: Pick<Conversation, "id" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope">>;
   commitments: readonly Commitment[];
   /**
    * Standing beside the thread, the full height of the window: the facts scroll, and what the
@@ -46,8 +46,8 @@ export function ConversationContext({
   );
   const sources = (
     <p className="text-faint text-[0.75rem] leading-relaxed">
-      {/* Says every source the coach has: Vertsai Finance too, where this conversation was given it (lib/coach-finance). */}
-      {coach.displayName} coaches from your brief, these facts{conversation.finance ? ", your Finance when it's relevant" : ""} and what you say here.{" "}
+      {/* Says every source the coach has: Vertsai Finance too, read when relevant in any conversation that knows its accounts (lib/firestore/coach-finance). */}
+      {coach.displayName} coaches from your brief, these facts{conversation.accountScope ? ", your Finance when it's relevant" : ""} and what you say here.{" "}
       <CoachBriefLink className="text-muted hover:text-text underline underline-offset-4">See your brief</CoachBriefLink>
     </p>
   );

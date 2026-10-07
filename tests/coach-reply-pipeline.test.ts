@@ -770,3 +770,42 @@ describe("tokens are minted only for an intentional request", () => {
     assert.deepEqual(unregistered.logged, []);
   });
 });
+
+describe("Finance is prepared only for a reply that will actually be generated", () => {
+  it("is prepared after the reservation, once, and never for a refused or duplicate request", async () => {
+    const h = harness();
+    seed(h, [trader("m1", "How much was my last payout?")]);
+    const p = pipeline(h);
+    const prepared: string[] = [];
+    p.deps.prepareFinance = async (_uid, conversation) => {
+      prepared.push(conversation.replyAttempt?.status ?? "none");
+      return conversation;
+    };
+    await p.ask({ appCheckToken: "forged-token" });
+    assert.deepEqual(prepared, [], "a refused request reads no Finance");
+    await Promise.all([p.ask(), p.ask()]);
+    assert.deepEqual(prepared, ["dispatching"], "only the request holding the reservation, after it was taken");
+    assert.equal(p.dispatches.length, 1);
+  });
+
+  it("builds the prompt from what Finance preparation returns, and replies without it if that fails", async () => {
+    const h = harness();
+    seed(h, [trader("m1", "How much was my last payout?")]);
+    const p = pipeline(h);
+    let system = "";
+    p.deps.dispatch = async (prompt) => ((system = prompt.system), OK_RESPONSE);
+    p.deps.prepareFinance = async (_uid, conversation) => ({ ...conversation, finance: { headline: "Vertsai Finance", sections: [{ title: "Finance: QA Funded 50K (Funded)", rows: [{ label: "Latest payout received", value: "Wed 30 Sep, $13,425.60", source: "record" }] }], gaps: [] }, financeAccountId: "fund1", financeAt: "2026-10-07T00:00:00.000Z" });
+    await p.ask();
+    assert.match(system, /- Latest payout received: Wed 30 Sep, \$13,425\.60/);
+
+    const h2 = harness();
+    seed(h2, [trader("m1", "How much was my last payout?")]);
+    const p2 = pipeline(h2);
+    p2.deps.prepareFinance = async () => {
+      throw new Error("boom");
+    };
+    const outcome = await p2.ask();
+    assert.equal(outcome.dispatched, 1, "the reply still happens");
+    assert.ok(p2.logs.some((line) => line.includes("could not prepare Finance")));
+  });
+});

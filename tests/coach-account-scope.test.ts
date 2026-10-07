@@ -213,7 +213,6 @@ function context(accounts: TradingAccount[], trades: Trade[]) {
   const modules: Record<string, unknown> = {
     "server-only": {},
     "@/lib/firestore/admin": { getAdminDb: () => assert.fail("no direct database access") },
-    "@/lib/firestore/coach-finance": { financeEvidence: async (_uid: string, scope: AccountScope) => ({ headline: "Vertsai Finance", sections: [], gaps: [`finance for ${scope.kind}`] }) },
     "@/lib/firestore/accounts": { listAccounts: async (uid: string) => (reads.push(`accounts:${uid}`), uid === "owner" ? accounts : []) },
     "@/lib/firestore/reviews": { getReview: async () => null },
     "@/lib/firestore/setups": { getSetup: async () => null, listSetups: async () => [] },
@@ -277,7 +276,7 @@ describe("the account scope a conversation starts with, on the server", () => {
     const { ctx } = context(accounts, trades);
     const started = await ctx.subjectFacts("owner", { kind: "trade", tradeId: "t-max" }, profile);
     assert.deepEqual(started.accountScope, { kind: "account", basis: "trade", account: { id: "eval1", name: "MAX50" } });
-    assert.deepEqual(started.finance.gaps, ["finance for account"], "Finance is read for the scope Vertsai decided");
+    assert.ok(!("finance" in started), "starting a conversation reads no Finance at all");
   });
 
   it("takes a day's or week's account only when it is the trader's own", async () => {

@@ -21,6 +21,8 @@ import {
   type Conversation,
   type ConversationSummary,
   type FactSheet,
+  type MemoryAsk,
+  type MemoryEntry,
   type ReplyAttempt,
   type AccountScope,
   type Subject,
@@ -89,6 +91,9 @@ export async function createConversation(uid: string, input: NewConversation): P
     financeAccountId: null,
     financeAt: null,
     financeAsk: null,
+    /* No trading history either: read only when the trader asks for it (lib/firestore/coach-memory). */
+    memory: [],
+    memoryAsk: null,
     factsAt: input.facts ? now : null,
     messages: input.messages,
     messageCount: input.messages.length,
@@ -114,6 +119,18 @@ export type FinanceUpdate =
   | { financeAsk: string | null };
 
 export async function setConversationFinance(uid: string, id: string, update: FinanceUpdate): Promise<void> {
+  if (!isSafeRecordId(id)) throw new Error("Unsafe identifier.");
+  await conversations(uid).doc(id).update(update);
+}
+
+/**
+ * Records retrieved trading history on the conversation (most recently used first, at most
+ * MEMORY_KEPT), or that the coach should ask which account. Only these fields are written, so it can
+ * never overwrite a message, a reply attempt or the conversation's own facts.
+ */
+export type MemoryUpdate = { memory: MemoryEntry[]; memoryAsk: null } | { memoryAsk: MemoryAsk | null };
+
+export async function setConversationMemory(uid: string, id: string, update: MemoryUpdate): Promise<void> {
   if (!isSafeRecordId(id)) throw new Error("Unsafe identifier.");
   await conversations(uid).doc(id).update(update);
 }

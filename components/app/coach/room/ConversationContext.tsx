@@ -46,8 +46,8 @@ export function ConversationContext({
   );
   const sources = (
     <p className="text-faint text-[0.75rem] leading-relaxed">
-      {/* Says every source the coach has: Vertsai Finance too, read when relevant in any conversation that knows its accounts (lib/firestore/coach-finance). */}
-      {coach.displayName} coaches from your brief, these facts{conversation.accountScope ? ", your Finance when it's relevant" : ""} and what you say here.{" "}
+      {/* Says every source the coach has: your trading history when you ask about it, and Vertsai Finance when relevant, in any conversation that knows its accounts (lib/firestore/coach-memory, coach-finance). */}
+      {coach.displayName} coaches from your brief, these facts{conversation.accountScope ? ", your trading history when you ask, your Finance when it's relevant" : ""} and what you say here.{" "}
       <CoachBriefLink className="text-muted hover:text-text underline underline-offset-4">See your brief</CoachBriefLink>
     </p>
   );

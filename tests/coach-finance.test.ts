@@ -364,7 +364,7 @@ function conversation(over: Partial<room.Conversation> & Pick<room.Conversation,
   return {
     id: "c1", coachId: "female", subject: { kind: "open" }, title: "T", facts: null, factsAt: null,
     accountScope: { kind: "trader-wide", accounts: [{ id: "fund1", name: "QA Funded 50K" }, { id: "cash1", name: "QA Personal" }, { id: "eval1", name: "MAX50" }], total: 3 },
-    finance: null, financeAccountId: null, financeAt: null, financeAsk: null, replyAttempt: null, pinnedAt: null, createdAt: TODAY, updatedAt: TODAY,
+    finance: null, financeAccountId: null, financeAt: null, financeAsk: null, memory: [], memoryAsk: null, replyAttempt: null, pinnedAt: null, createdAt: TODAY, updatedAt: TODAY,
     ...over,
   };
 }

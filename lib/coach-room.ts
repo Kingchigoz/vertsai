@@ -431,6 +431,19 @@ export interface Conversation {
    * the coach asks which, and the trader's answer resolves it. Null otherwise.
    */
   financeAsk: string | null;
+  /**
+   * Trading history Vertsai retrieved because the trader asked for it (lib/firestore/coach-memory):
+   * at most MEMORY_KEPT entries, most recently used first, each for one account. The coach is given
+   * only the first. Kept so the same question never reads the same records twice. Never shown
+   * beside the conversation, and never changes its facts.
+   */
+  memory: MemoryEntry[];
+  /**
+   * History was asked for but Vertsai couldn't tell which account: `request` is the trader message
+   * that asked, `on` the message the coach was told to ask "which account?" for. The trader's answer
+   * resolves it. Null otherwise.
+   */
+  memoryAsk: MemoryAsk | null;
   /** When Vertsai computed the facts, which is when the conversation started. */
   factsAt: string | null;
   messages: CoachMessage[];
@@ -487,6 +500,7 @@ export function readConversation(id: string, raw: unknown): Conversation | null 
     facts: readFactSheet(data.facts),
     accountScope: readAccountScope(data.accountScope),
     ...readFinance(data),
+    ...readMemory(data),
     factsAt: readIso(data.factsAt),
     messages,
     replyAttempt: readReplyAttempt(data.replyAttempt),
@@ -505,6 +519,48 @@ function readFinance(data: Record<string, unknown>): Pick<Conversation, "finance
     financeAt: financeAccountId ? readIso(data.financeAt) : null,
     financeAsk: typeof data.financeAsk === "string" && data.financeAsk.length > 0 ? data.financeAsk.slice(0, 64) : null,
   };
+}
+
+/* ──────────────────────────────────────────────────────── trading memory ───── */
+
+/** Retrieved trading history a conversation keeps for reuse; older ones are dropped. */
+export const MEMORY_KEPT = 3;
+
+export interface MemoryAsk {
+  request: string;
+  on: string;
+  /** The account names the trader's words fitted, when several did: offered back in the question. */
+  options: string[];
+}
+
+export interface MemoryEntry {
+  /** What was asked, resolved (lib/coach-memory-intent requestKey): the same key is the same evidence. */
+  key: string;
+  /** The one account it is about. */
+  accountId: string;
+  /** When Vertsai read it. */
+  at: string;
+  /** Whether it can still change (it reaches today, or it is "the latest N trades"), so it is reused only briefly. */
+  open: boolean;
+  sheet: FactSheet;
+}
+
+/** Strict: an entry without its account, key or a readable sheet is dropped, never given to the coach. */
+function readMemory(data: Record<string, unknown>): Pick<Conversation, "memory" | "memoryAsk"> {
+  /* A few more than are kept are looked at, so one malformed entry doesn't cost a good one its place. */
+  const entries = Array.isArray(data.memory) ? data.memory.slice(0, MEMORY_KEPT * 3) : [];
+  const memory = entries.flatMap((raw): MemoryEntry[] => {
+    if (!raw || typeof raw !== "object") return [];
+    const entry = raw as Record<string, unknown>;
+    const sheet = readFactSheet(entry.sheet);
+    const at = readIso(entry.at);
+    if (!isSafeRecordId(entry.accountId) || typeof entry.key !== "string" || !entry.key || !at || !sheet) return [];
+    return [{ key: entry.key.slice(0, 300), accountId: entry.accountId, at, open: entry.open !== false, sheet }];
+  }).slice(0, MEMORY_KEPT);
+  const ask = data.memoryAsk && typeof data.memoryAsk === "object" ? (data.memoryAsk as Record<string, unknown>) : null;
+  const options = ask && Array.isArray(ask.options) ? ask.options.filter((o): o is string => typeof o === "string" && o.length > 0).slice(0, 4).map((o) => o.slice(0, SCOPE_NAME_MAX)) : [];
+  const memoryAsk = ask && typeof ask.request === "string" && ask.request && typeof ask.on === "string" && ask.on ? { request: ask.request.slice(0, 64), on: ask.on.slice(0, 64), options } : null;
+  return { memory, memoryAsk };
 }
 
 /**

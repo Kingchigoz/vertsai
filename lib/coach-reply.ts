@@ -13,6 +13,8 @@
  *   6b. finance             only now, and only if the trader's words make it relevant: one
  *                           account's Finance (lib/firestore/coach-finance). Never before the
  *                           reservation, so a refused or duplicate request reads nothing
+ *   6c. history             likewise: one account's trading history, only when the trader asks
+ *                           for it (lib/firestore/coach-memory), bounded and computed by Vertsai
  *   7. bound                the prompt, built from the reserved copy, within CONTEXT_BUDGET
  *   8. dispatch             one call, outside every transaction, with that token
  *   9. settle               store the reply under the attempt's id, or record why not
@@ -58,6 +60,11 @@ export interface ReplyDeps {
    * Returns the conversation the prompt is built from. Optional: without it, no Finance is read.
    */
   prepareFinance?(uid: string, conversation: Conversation): Promise<Conversation>;
+  /**
+   * Trading history for this reply, when the trader asks for it (lib/firestore/coach-memory). Returns
+   * the conversation the prompt is built from. Optional: without it, no history is read.
+   */
+  prepareMemory?(uid: string, conversation: Conversation): Promise<Conversation>;
   /** One line per outcome: a category and, at most, an HTTP status. Never provider text. */
   log(line: string): void;
 }
@@ -160,6 +167,13 @@ export async function runCoachReply(deps: ReplyDeps, request: ReplyRequest): Pro
       prepared = await deps.prepareFinance(uid, reservation.conversation);
     } catch {
       deps.log("[coach] could not prepare Finance; replying without it");
+    }
+  }
+  if (deps.prepareMemory) {
+    try {
+      prepared = await deps.prepareMemory(uid, prepared);
+    } catch {
+      deps.log("[coach] could not prepare trading history; replying without it");
     }
   }
   const built = buildCoachPrompt(deps.coachFor(prepared), request.profile, prepared, await deps.activeCommitments(uid));

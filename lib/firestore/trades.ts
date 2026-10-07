@@ -795,6 +795,13 @@ export interface TradeQuery {
   capitalKind?: CapitalKind;
   market?: Market;
   status?: TradeStatus;
+  /**
+   * Any of these exact symbols (at most 10): the spellings of one instrument a reader is looking
+   * for, as symbols are stored as typed. Read-only filters; nothing here changes what a trade is.
+   */
+  symbols?: readonly string[];
+  /** Trades linked to this playbook setup. */
+  setupId?: string;
   /** Inclusive "YYYY-MM-DD" bounds on tradingDay. */
   fromTradingDay?: string;
   toTradingDay?: string;
@@ -840,6 +847,8 @@ function filteredQuery(uid: string, query: TradeQuery): FirebaseFirestore.Query 
   if (query.capitalKind) ref = ref.where("capitalKind", "==", query.capitalKind);
   if (query.market) ref = ref.where("market", "==", query.market);
   if (query.status) ref = ref.where("status", "==", query.status);
+  if (query.symbols?.length) ref = ref.where("symbol", "in", query.symbols.slice(0, 10));
+  if (query.setupId) ref = ref.where("setup.setupId", "==", query.setupId);
   if (query.fromTradingDay) ref = ref.where("tradingDay", ">=", query.fromTradingDay);
   if (query.toTradingDay) ref = ref.where("tradingDay", "<=", query.toTradingDay);
 
@@ -852,6 +861,8 @@ function matchesQuery(trade: Trade, query: TradeQuery): boolean {
   if (query.capitalKind !== undefined && trade.capitalKind !== query.capitalKind) return false;
   if (query.market !== undefined && trade.market !== query.market) return false;
   if (query.status !== undefined && trade.status !== query.status) return false;
+  if (query.symbols?.length && !query.symbols.includes(trade.symbol)) return false;
+  if (query.setupId !== undefined && trade.setup?.setupId !== query.setupId) return false;
   if (query.fromTradingDay !== undefined && trade.tradingDay < query.fromTradingDay) return false;
   if (query.toTradingDay !== undefined && trade.tradingDay > query.toTradingDay) return false;
   return true;

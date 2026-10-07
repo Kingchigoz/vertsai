@@ -29,6 +29,9 @@
  *                 for a complete one
  *   finance       Vertsai Finance for the accounts in scope (lib/coach-finance), rendered like the
  *                 evidence and never cut silently either. Used only when Finance is relevant
+ *   memory        trading history Vertsai retrieved because the trader asked for it
+ *                 (lib/coach-memory): one account, resolved dates, already computed. Rendered like
+ *                 the evidence, never cut silently. Only the most recently used one is sent
  *   history       newest first, whole messages, within HISTORY_WINDOW and the budget. The
  *                 trader's latest message is always kept; when older ones are left out the
  *                 coach is told so
@@ -64,8 +67,9 @@ export const CONTEXT_BUDGET = {
   commitments: 800,
   evidence: 8_000,
   finance: 3_000,
+  memory: 6_000,
   history: 16_000,
-  total: 36_000,
+  total: 44_000,
 } as const;
 
 const clip = (text: string, max: number) => ([...text].length <= max ? text : `${[...text].slice(0, Math.max(0, max - 1)).join("").trimEnd()}…`);
@@ -94,7 +98,7 @@ export const EVIDENCE_BLOCKS: Record<EvidenceSource, string> = {
 export function boundedFactsText(
   sheet: FactSheet,
   budget: number = CONTEXT_BUDGET.evidence,
-  of: "conversation" | "finance" = "conversation",
+  of: "conversation" | "finance" | "memory" = "conversation",
 ): { text: string; omittedRows: number; complete: boolean } {
   const head = [clip(sheet.headline, 200)];
   const gaps = sheet.gaps.length ? ["", "Not available:", ...sheet.gaps.map((gap) => `- ${clip(gap, 300)}`)] : [];
@@ -128,7 +132,11 @@ export function boundedFactsText(
   }
   const complete = omittedRows === 0 && sheetComplete(sheet);
   const status =
-    of === "finance"
+    of === "memory"
+      ? complete
+        ? "History evidence: complete for what it says it looked at."
+        : "History evidence: PARTIAL. Vertsai could not give you all of it (see the end). Never describe it as their complete history."
+      : of === "finance"
       ? complete
         ? "Finance evidence: complete. This is everything Vertsai Finance gave for this conversation."
         : "Finance evidence: PARTIAL. Vertsai could not give you all of it (see the end). Never describe it as their complete Finance."
@@ -279,13 +287,43 @@ export const FINANCE_ACCOUNT_ASK =
   "FINANCE: what they just said is about Finance (payouts, withdrawals, deposits, allocations or costs), but Vertsai can't tell which of their accounts they mean, so it hasn't looked at any Finance. Ask which account they mean, by its name, in one short question. Give no Finance figures, don't guess an account, and don't say what any account's Finance shows.";
 const FINANCE_ASK = FINANCE_ACCOUNT_ASK;
 
+/**
+ * How the coach may use trading history Vertsai retrieved (lib/coach-memory): Vertsai's figures,
+ * for one account and stated dates, interpreted as a coach would, never recited, never recomputed,
+ * and never read as cause and effect.
+ */
+export const MEMORY_RULES: readonly string[] = [
+  "Vertsai retrieved this because of what they asked. It covers only the account and dates under \"What Vertsai looked at\". The first time you use it, say in a few words what you looked at (the account and the dates).",
+  "Its figures follow the same rule as every figure: quote VERTSAI'S FIGURES exactly. Never add, subtract, average or compare figures yourself. For a comparison, the only differences you may state are the ones in its \"Change\" section.",
+  "Keep what Vertsai shows apart from what you make of it: say what the figures are, then give your read as your read.",
+  "Figures show what happened together, not why. Never say one thing caused, decided or proves another (not \"directly decided\", \"that's why\", \"keeps you profitable\"). What followed a streak or event is what happened next, nothing more. Say how much it rests on: a handful of trades, or a few occurrences, is too few to call a pattern, so say so.",
+  "If it is marked PARTIAL or has a \"Not available\" list, say so plainly in a few words; never describe it as their whole record. If it shows no trades, say so plainly, and don't answer from other evidence as if it were this.",
+  "A period marked still in progress hasn't finished: never treat it as a full week or month.",
+  "Use it for what they asked and their follow-ups to it. When they have moved on, leave it out.",
+  "Stay their coach, not an analytics report: pick the one or two facts that matter for their question, connect them to their behaviour and decisions, and ask one real question. Never recite the sheet.",
+];
+
+/**
+ * Said when the trader asked about their trading history but Vertsai can't tell which account they
+ * mean. Nothing was read; the trader's answer lets Vertsai read that one account (lib/firestore/coach-memory).
+ */
+/** The ask outranks the conversation's own account note: they named an account, and Vertsai can look any of theirs up once it knows which. */
+export const MEMORY_ASK_OVERRIDES =
+  "This comes before the ACCOUNT note above: don't tell them to start another conversation, and don't answer about this conversation's account instead. Once they say which account, Vertsai looks up that account's history here.";
+
+export const MEMORY_ACCOUNT_ASK_AGAIN =
+  "TRADING HISTORY: they answered your question about which account, but what they said doesn't name exactly one of their accounts as Vertsai has it, so Vertsai still hasn't looked at any history. Say so in a few words and ask them to give the account's name as it appears in Vertsai. Give no figures for it and don't guess an account.";
+
+export const MEMORY_ACCOUNT_ASK =
+  "TRADING HISTORY: they asked about their trading beyond what Vertsai shows here, but Vertsai can't tell which of their accounts they mean, so it hasn't looked at any history. Vertsai looks at one account at a time. Ask which account they mean, by its name, in one short question. Give no figures for it, don't guess an account, and don't answer from another account's evidence.";
+
 /** The standing instructions: who the coach is, who the trader is, and the rules. */
 export function systemInstruction(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt">>,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt" | "memory" | "memoryAsk">>,
   commitments: readonly Pick<Commitment, "text">[],
-  options: { earlierOmitted?: boolean; askFinanceAccount?: boolean } = {},
+  options: { earlierOmitted?: boolean; askFinanceAccount?: boolean; askMemoryAccount?: boolean; askMemoryAccountAgain?: boolean } = {},
 ): string {
   const name = profile.preferredName ?? "the trader";
   const style = find(STYLES, profile.style);
@@ -340,6 +378,29 @@ export function systemInstruction(
     );
   }
   if (options.askFinanceAccount && !conversation.finance) parts.push("", FINANCE_ASK);
+  /* While asking which account, no earlier history is shown: it is about something else, and could be answered from by mistake. */
+  const asking = options.askMemoryAccount || options.askMemoryAccountAgain;
+  const memory = asking ? undefined : conversation.memory?.[0];
+  let history = "";
+  if (memory) {
+    const scope = conversation.accountScope;
+    history = boundedFactsText(memory.sheet, CONTEXT_BUDGET.memory, "memory").text;
+    parts.push(
+      "",
+      `VERTSAI TRADING HISTORY (retrieved and computed by Vertsai from their records at ${memory.at}, because of what they asked; not shown beside this conversation):`,
+      history,
+    );
+    if (scope?.kind === "account" && scope.account.id !== memory.accountId) {
+      parts.push("", "This history is for a different account than the one this conversation is about, because they asked for it. You may discuss it, and the ACCOUNT note above doesn't stop you. Never combine or compare the two accounts' figures.");
+    }
+    parts.push("", "HOW TO USE THIS HISTORY:", ...MEMORY_RULES.map((line) => `- ${line}`));
+  }
+  if (asking) {
+    /* One plain paragraph, as the Finance ask is: instructions, never text to repeat. */
+    const offered = conversation.memoryAsk?.options ?? [];
+    const fit = offered.length ? ` Their words fit more than one account: ${listPhrase(offered.map((name) => clip(name, 80)))}. Offer those by name.` : "";
+    parts.push("", `${options.askMemoryAccountAgain ? MEMORY_ACCOUNT_ASK_AGAIN : MEMORY_ACCOUNT_ASK} ${MEMORY_ASK_OVERRIDES}${fit}`);
+  }
   if (options.earlierOmitted) {
     parts.push("", "Earlier messages in this conversation are not shown to you. If the trader refers to something you can't see, ask them.");
   }
@@ -351,7 +412,7 @@ export function systemInstruction(
       ...STYLE_GUIDANCE[style.id].map((line) => `- ${line}`),
     );
   }
-  const shared = sharedWeekdays(evidence);
+  const shared = sharedWeekdays(`${evidence}\n${history}`);
   parts.push(
     "",
     "HOW YOU WORK:",
@@ -432,7 +493,7 @@ export type PromptResult =
 export function buildCoachPrompt(
   coach: Coach,
   profile: CoachProfile,
-  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt" | "financeAsk">>,
+  conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt" | "financeAsk" | "memory" | "memoryAsk">>,
   commitments: readonly Pick<Commitment, "text">[],
 ): PromptResult {
   const history = boundedMessages(conversation.messages);
@@ -440,7 +501,10 @@ export function buildCoachPrompt(
   /* Asked only for the message it was decided for: an answered "which account?" is never asked again. */
   const latest = conversation.messages.at(-1);
   const askFinanceAccount = Boolean(conversation.financeAsk && latest?.role === "trader" && conversation.financeAsk === latest.id);
-  const system = systemInstruction(coach, profile, conversation, commitments, { earlierOmitted: history.omitted > 0, askFinanceAccount });
+  /* Asked for the message it was decided for. When that message is itself an answer that didn't settle it, the coach says so. */
+  const asking = Boolean(conversation.memoryAsk && latest?.role === "trader" && conversation.memoryAsk.on === latest.id);
+  const again = asking && conversation.memoryAsk!.request !== conversation.memoryAsk!.on;
+  const system = systemInstruction(coach, profile, conversation, commitments, { earlierOmitted: history.omitted > 0, askFinanceAccount, askMemoryAccount: asking && !again, askMemoryAccountAgain: again });
   const turns = modelTurns(history.kept);
   const size = system.length + turns.reduce((sum, turn) => sum + turn.text.length, 0);
   if (size > CONTEXT_BUDGET.total) return { ok: false, reason: "oversized" };
@@ -478,6 +542,28 @@ const isObject = (value: unknown): value is Record<string, unknown> => typeof va
  * limit is refused rather than stored half-said, and the emptiness check runs on the text as it
  * would be stored, after tidyReply, so a reply that cleans away to nothing is never kept.
  */
+/*
+ * Phrases only the standing instructions use. A reply containing one is repeating its instructions
+ * (or its reasoning about them) to the trader, so it is refused rather than stored.
+ */
+const INSTRUCTION_ECHOES = [
+  "HOW YOU WORK:",
+  "HOW TO USE THIS HISTORY",
+  "HOW TO USE FINANCE",
+  "TRADING HISTORY: they",
+  "FINANCE: what they just said",
+  "the ACCOUNT note",
+  "VERTSAI'S FIGURES (",
+  "THE TRADER'S BRIEF (",
+  "Their words fit more than one account",
+  "Offer those by name",
+];
+
+/** Whether a reply repeats the coach's standing instructions. Deterministic: exact phrases only. */
+export function echoesInstructions(text: string): boolean {
+  return INSTRUCTION_ECHOES.some((phrase) => text.includes(phrase));
+}
+
 export function readGeminiResponse(body: unknown): ReplyResult {
   if (!isObject(body)) return { ok: false, reason: "malformed" };
   if (body.promptFeedback !== undefined && !isObject(body.promptFeedback)) return { ok: false, reason: "malformed" };
@@ -507,6 +593,7 @@ export function readGeminiResponse(body: unknown): ReplyResult {
       .map((part) => part.text as string)
       .join(""),
   );
+  if (echoesInstructions(text)) return { ok: false, reason: "malformed" };
   return text.length > 0 ? { ok: true, text } : { ok: false, reason: "empty" };
 }
 

@@ -61,8 +61,11 @@ const KIND_WORDS: Record<CapitalKind, RegExp> = {
   cash: /\b(?:personal|cash|brokerage|own money)\b/iu,
 };
 
-/** The accounts a piece of text names: by full name, or by kind when only one account is that kind. */
-function namedIn(text: string, accounts: readonly ResolvableAccount[]): ResolvableAccount[] {
+/**
+ * The accounts a piece of text names: by full name, or by kind when only one account is that kind.
+ * Shared with trading memory (lib/coach-memory-intent), which resolves accounts the same way.
+ */
+export function accountsNamedIn(text: string, accounts: readonly ResolvableAccount[]): ResolvableAccount[] {
   const haystack = normalise(text);
   const byName = accounts.filter((account) => {
     const name = normalise(account.name);
@@ -87,7 +90,7 @@ export type AccountResolution = { kind: "account"; accountId: string } | { kind:
 export function resolveFinanceAccount(traderMessagesNewestFirst: readonly string[], accounts: readonly ResolvableAccount[]): AccountResolution {
   if (accounts.length === 1) return { kind: "account", accountId: accounts[0].id };
   for (const text of traderMessagesNewestFirst.slice(0, RESOLUTION_LOOKBACK)) {
-    const named = namedIn(text, accounts);
+    const named = accountsNamedIn(text, accounts);
     if (named.length === 1) return { kind: "account", accountId: named[0].id };
     if (named.length > 1) return { kind: "ambiguous" };
   }

@@ -23,6 +23,7 @@ import {
 import { getCoachProfile } from "@/lib/firestore/coach";
 import { SubjectNotFoundError, subjectChoices, subjectFacts, type SubjectChoice } from "@/lib/firestore/coach-context";
 import { financeForReply } from "@/lib/firestore/coach-finance";
+import { memoryForReply } from "@/lib/firestore/coach-memory";
 import {
   CommitmentLimitError,
   ConversationChangedError,
@@ -84,6 +85,7 @@ const replyDeps: ReplyDeps = {
   settle: settleReplyAttempt,
   dispatch: dispatchCoachPrompt,
   prepareFinance: financeForReply,
+  prepareMemory: (uid, conversation) => memoryForReply(uid, conversation),
   log: (line) => console.error(line),
 };
 

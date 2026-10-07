@@ -37,8 +37,8 @@ import type { Trade } from "./trading/trades.ts";
 
 export type ReviewLookup = ReadonlyMap<string, TradeReview>;
 
-type FactAccount = Pick<TradingAccount, "id" | "name" | "capitalKind" | "currency" | "timezone">;
-type FactTrade = Pick<
+export type FactAccount = Pick<TradingAccount, "id" | "name" | "capitalKind" | "currency" | "timezone">;
+export type FactTrade = Pick<
   Trade,
   | "id"
   | "accountId"
@@ -74,7 +74,7 @@ export function accountLabel(account: Pick<FactAccount, "name" | "capitalKind">)
   return `${account.name} (${CAPITAL_KIND_LABELS[account.capitalKind]})`;
 }
 
-function accountRows(account: FactAccount): FactRow[] {
+export function accountRows(account: FactAccount): FactRow[] {
   return [
     record("Account", accountLabel(account)),
     record("Capital", CAPITAL_KIND_MEANING[account.capitalKind]),
@@ -82,7 +82,7 @@ function accountRows(account: FactAccount): FactRow[] {
 }
 
 /** "09:42", in the account's own timezone. */
-function clock(instant: string, timeZone: string): string {
+export function clock(instant: string, timeZone: string): string {
   const time = civilTimeAt(new Date(instant), timeZone);
   return `${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}`;
 }
@@ -94,7 +94,7 @@ export function tradeName(trade: Pick<FactTrade, "symbol" | "direction">): strin
 
 /* ──────────────────────────────────────────────────────────── tallies ───── */
 
-interface Tally {
+export interface Tally {
   closed: FactTrade[];
   open: number;
   wins: number;
@@ -106,7 +106,7 @@ interface Tally {
 }
 
 /** Closed trades only carry a result; one account, so one currency. */
-function tally(trades: readonly FactTrade[]): Tally {
+export function tally(trades: readonly FactTrade[]): Tally {
   const closed = trades.filter((t) => t.status === "closed");
   let best: FactTrade | null = null;
   let worst: FactTrade | null = null;
@@ -127,7 +127,7 @@ function tally(trades: readonly FactTrade[]): Tally {
 }
 
 /** How the trader answered their reviews: adherence and the factors they recorded, counted. */
-function reviewRows(trades: readonly FactTrade[], reviews: ReviewLookup): { rows: FactRow[]; reviewed: number } {
+export function reviewRows(trades: readonly FactTrade[], reviews: ReviewLookup): { rows: FactRow[]; reviewed: number } {
   const found = trades.flatMap((t) => (reviews.has(t.id) ? [reviews.get(t.id)!] : []));
   const rows: FactRow[] = [computed("Reviewed", `${found.length} of ${plural(trades.length, "trade")}`)];
   if (found.length === 0) return { rows, reviewed: 0 };
@@ -163,7 +163,7 @@ export function factorCounts(reviews: readonly Pick<TradeReview, "factors">[]): 
     .map(([factor, n]) => [REVIEW_FACTOR_LABELS[factor as keyof typeof REVIEW_FACTOR_LABELS], n]);
 }
 
-function resultRows(t: Tally, currency: string): FactRow[] {
+export function resultRows(t: Tally, currency: string): FactRow[] {
   const rows: FactRow[] = [];
   if (t.closed.length) {
     rows.push(computed("Net result", pnl(t.netMinor, currency), tone(t.netMinor)));
@@ -187,7 +187,7 @@ function resultRows(t: Tally, currency: string): FactRow[] {
  * grouping is the trader's own answer, not Vertsai's judgement, and the label says so. Nothing
  * is shown when no trade in the range has a review: there is no split to report.
  */
-function planRows(trades: readonly FactTrade[], reviews: ReviewLookup, currency: string): FactRow[] {
+export function planRows(trades: readonly FactTrade[], reviews: ReviewLookup, currency: string): FactRow[] {
   if (!trades.some((trade) => reviews.has(trade.id))) return [];
   const groups: [string, FactTrade[]][] = [
     ...(["yes", "partly", "no"] as const).map((answer) => [`Answered "${ADHERENCE_LABELS[answer]}"`, trades.filter((trade) => reviews.get(trade.id)?.adherence === answer)] as [string, FactTrade[]]),

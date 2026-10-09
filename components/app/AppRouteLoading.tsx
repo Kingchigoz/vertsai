@@ -1,3 +1,4 @@
+import { AppPage } from "@/components/layout/AppPage";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SkeletonLine } from "@/components/ui/FormSkeleton";
 import { cn } from "@/lib/cn";
@@ -77,8 +78,10 @@ function PanelHeading({ width = "w-32" }: { width?: string }) {
 }
 
 export function HomeLoading() {
+  /* In Home's own AppPage frame, so a large monitor does not watch the page widen when it arrives. */
   return (
-    <LoadingRegion label="Home" className="mx-auto w-full max-w-[1400px] pb-4">
+    <AppPage>
+    <LoadingRegion label="Home" className="pb-4">
       <header className="bg-hero-ground border-line relative mt-6 overflow-hidden rounded-2xl border px-6 py-10 sm:px-10 sm:py-12">
         <SectionLabel as="p" tone="accent">
           Discipline today. A better tomorrow.
@@ -122,6 +125,7 @@ export function HomeLoading() {
         </div>
       </div>
     </LoadingRegion>
+    </AppPage>
   );
 }
 

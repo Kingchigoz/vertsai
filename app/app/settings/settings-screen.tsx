@@ -1,5 +1,6 @@
 import { Bell, Globe2, LogOut, Moon, SlidersHorizontal, Sun } from "lucide-react";
 
+import { PAGE_COLUMN } from "@/components/layout/AppPage";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
@@ -43,8 +44,20 @@ const SETTINGS = [
   },
 ];
 
-/** The page's own column. */
-export const SETTINGS_COLUMN = "mx-auto w-full max-w-3xl";
+/**
+ * The page's own column: the centred column Accounts is drawn in (PAGE_COLUMN), so the two
+ * pages that are not workspaces share one composition, and from xl each section sets its
+ * label beside its control (SECTION_ROW) so a large monitor's width is grouped, not spread.
+ */
+export const SETTINGS_COLUMN = PAGE_COLUMN;
+
+/** A section's heading and description beside its control from xl; stacked below that. */
+const SECTION_ROW = "border-line border-t py-8 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-x-16";
+/**
+ * The control's side of SECTION_ROW: under the description when stacked, level with the
+ * heading beside it. Capped, so the sign-out stays within reach of the name it signs out.
+ */
+const SECTION_CONTROL = "mt-5 min-w-0 max-w-2xl xl:mt-0";
 
 export function SettingsHeader() {
   return (
@@ -68,14 +81,16 @@ export function SettingsHeader() {
  */
 export function SettingsAccount({ children }: { children: React.ReactNode }) {
   return (
-    <section className="border-line border-t py-8" aria-labelledby="account">
-      <h2 id="account" className="text-[1.0625rem]">
-        Account
-      </h2>
-      <p className="text-muted mt-1.5 max-w-xl text-small">
-        Signed in on this device. Signing out ends the session here.
-      </p>
-      <div className="mt-5">{children}</div>
+    <section className={SECTION_ROW} aria-labelledby="account">
+      <div>
+        <h2 id="account" className="text-[1.0625rem]">
+          Account
+        </h2>
+        <p className="text-muted mt-1.5 max-w-xl text-small">
+          Signed in on this device. Signing out ends the session here.
+        </p>
+      </div>
+      <div className={SECTION_CONTROL}>{children}</div>
     </section>
   );
 }
@@ -120,16 +135,18 @@ export function IdentityPlaceholder() {
  */
 export function SettingsAppearance({ theme }: { theme: Theme | null }) {
   return (
-    <section className="border-line border-t py-8" aria-labelledby="appearance">
-      <h2 id="appearance" className="text-[1.0625rem]">
-        Appearance
-      </h2>
-      <p className="text-muted mt-1.5 max-w-xl text-small">
-        Vertsai opens in light. Choose dark and it stays dark — on this browser and on your
-        account, until you change it back.
-      </p>
+    <section className={SECTION_ROW} aria-labelledby="appearance">
+      <div>
+        <h2 id="appearance" className="text-[1.0625rem]">
+          Appearance
+        </h2>
+        <p className="text-muted mt-1.5 max-w-xl text-small">
+          Vertsai opens in light. Choose dark and it stays dark — on this browser and on your
+          account, until you change it back.
+        </p>
+      </div>
 
-      <form action={setThemeAction} className="mt-5">
+      <form action={setThemeAction} className={SECTION_CONTROL}>
         <fieldset className="border-line bg-surface inline-flex gap-1 rounded-xl border p-1">
           <legend className="sr-only">Theme</legend>
           {THEME_CHOICES.map(({ id, label, icon: Icon }) => {

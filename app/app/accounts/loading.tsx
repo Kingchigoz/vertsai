@@ -4,6 +4,7 @@ import { AccountsEntryLoading } from "@/components/app/AccountsEntryLoading";
 import { AccountsWorkspaceSkeleton } from "@/components/app/AccountsWorkspace";
 import { AccountsLoading } from "@/components/app/AppRouteLoading";
 import { WorkspaceLoadingBackdrop } from "@/components/app/WorkspaceLoadingBackdrop";
+import { PAGE_COLUMN } from "@/components/layout/AppPage";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { PRESENCE_COOKIE } from "@/lib/presence";
 import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
@@ -31,7 +32,7 @@ export default async function Loading() {
       sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
       workspace={
         <WorkspaceLoadingBackdrop>
-          <div className="mx-auto w-full max-w-5xl">
+          <div className={PAGE_COLUMN}>
             <AccountsWorkspaceSkeleton />
           </div>
         </WorkspaceLoadingBackdrop>

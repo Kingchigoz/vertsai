@@ -73,8 +73,8 @@ describe("the Accounts loading frames", () => {
   });
 
   it("B — draws the workspace's own header and columns, in the page's own column, under the mountain", () => {
-    assert.match(loading, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<div className="mx-auto w-full max-w-5xl">\s*<AccountsWorkspaceSkeleton \/>/);
-    assert.match(page, /<div className="mx-auto w-full max-w-5xl">\s*<AccountsWorkspace\b/, "the page's column is the skeleton's");
+    assert.match(loading, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<div className=\{PAGE_COLUMN\}>\s*<AccountsWorkspaceSkeleton \/>/);
+    assert.match(page, /<div className=\{PAGE_COLUMN\}>\s*<AccountsWorkspace\b/, "the page's column is the skeleton's");
     assert.match(skeleton, /<AccountsHeader newAccountHref="\/app\/accounts\/new" \/>/);
     assert.match(skeleton, /<AccountsColumns \/>/);
     const live = workspace.slice(workspace.indexOf("export function AccountsWorkspace("), workspace.indexOf("export function AccountsWorkspaceSkeleton"));

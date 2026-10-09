@@ -1,0 +1,65 @@
+# Vertsai — permanent responsive layout directive
+
+Scope: every Vertsai page and every UI change in the signed-in app (`app/app/**`, `components/**`), whoever
+makes it. It adds to, and never overrides or weakens, the other project instructions (CLAUDE.md → AGENTS.md)
+or the Coach directive (`vertsai-coach-engineering.md`, whose design freeze still governs Coach). Set by the
+product owner on 2026-10-09 after pages that looked right on a laptop stretched or spread out on large monitors.
+
+## The requirement
+
+Large screens are not optional polish. A page, or a change to one, is not done until it has been checked at
+**desktop, large desktop and ultrawide, tablet and mobile**, and composes well at each:
+
+| Class | Viewport widths to check (CSS px) |
+|---|---|
+| Laptop / desktop | 1440, 1728 |
+| Large desktop | 1920, 2560 |
+| Ultrawide | 3440 |
+| Tablet | 768–1024 |
+| Mobile | 390 |
+
+If a width genuinely cannot be checked, say so in the report — never imply it was. A Chrome window cannot be
+made wider than its display; render the page in a same-origin iframe of the exact width instead (it is a real
+viewport for media queries and `vw`). Host the harness on a static file (e.g. `/brand/*.png`), not a Next page,
+or dev-server hot reloads will wipe it.
+
+## Composition rules
+
+Trades is the reference workspace; Calendar, Finance and Accounts support it (see also the Screen Review
+directive, `vertsai-screen-review.md`, which names Calendar, Finance and Trades). Consistent composition, not
+identical pages.
+
+1. **Use the shared frames in `components/layout/AppPage.tsx`; never invent a page-level max-width.**
+   - `AppPage` — workspaces that fill (Trades, Calendar, Finance, Insights, Home, Account detail, Coach).
+     It grows the gutter from 1728px and caps content at 2560px, centred.
+   - `PAGE_COLUMN` — the centred 64rem column for list and preferences pages (Accounts, Settings). Widen it
+     only together with the Accounts list's column template, which gives extra width to the name column.
+   - Focused forms (add/edit trade, add/edit account) keep their own narrow centred form measure.
+   - Playbook's `SECTION_WIDTH` (120rem, centred) is its own documented cap.
+   A new page picks one of these. A different frame needs a stated reason in a comment beside it.
+2. **The page's loading screen uses the same frame as the page**, so nothing moves or widens when it arrives.
+3. **Centred, balanced composition.** Content groups sit together with equal gutters; no page floats a
+   laptop-sized island in the middle of a 2560px canvas, and no related items (a label and its control, a name
+   and its action) end up a screen-width apart.
+4. **Grids distribute, they do not hand all extra width to one column.** Use `fr` tracks with `minmax()`
+   minimums (keep the existing minimums so narrow screens are unchanged) rather than one `1fr` beside fixed
+   widths.
+5. **Nothing stretches without limit.** Charts, cards, prose and form controls keep sensible proportions:
+   prose stays within a reading measure (`max-w-prose`/`60ch`-ish), controls within `max-w-xl`–`2xl`, charts
+   grow in height as they grow in width (see Calendar/Account detail) or stop growing.
+6. **Use existing tokens and breakpoints** (Tailwind `sm/md/lg/xl/2xl`, the `min-[2200px]` large-screen step
+   already used by Account detail and Home). No one-off breakpoints without a reason.
+7. **No horizontal page overflow at any width.** Wide tables scroll inside their own `overflow-x-auto`
+   container, never the page. Navigation (rail ≥ lg, mobile nav below) must stay intact.
+8. **Intentional exceptions stay exceptions:** the Coach multi-panel workspace, full-bleed first-run heroes
+   (Accounts, Development, Insights, Finance first runs), and the focused forms above.
+9. **Layout fixes are not redesigns.** Keep typography, colours, components, navigation and branding. Fix the
+   frame, distribution and proportions; do not restyle.
+
+## Verification for any page/UI change
+
+- Measure in Chrome at the widths above: heading position, content block width and both gutters, and
+  `document.documentElement.scrollWidth <= innerWidth`.
+- Look at screenshots at 1440, 1920, 2560 and 3440, plus 768 and 390. Compare against Trades at the same width.
+- Update source-shape tests that assert the frame (e.g. `tests/accounts-loading-state.test.ts`) together with it.
+- Report which widths were verified and which could not be.

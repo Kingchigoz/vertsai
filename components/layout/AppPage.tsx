@@ -48,6 +48,18 @@ const workspace = {
   maxWidth: `${WORKSPACE_CAP + GUTTER_GROWTH * 2}px`,
 } as const;
 
+/**
+ * The centred column a list or preferences page is drawn in (Accounts, Settings), as opposed
+ * to the workspaces that fill AppPage (Trades, Calendar, Finance). Its heading sits at the
+ * top of the column, and the column is centred in the shell at every width, so the two pages
+ * share one composition and the gutters either side always match.
+ *
+ * It does not grow past 64rem. The Accounts list hands any extra width to its name column
+ * (AccountsWorkspace's GRID_TEMPLATE), so a wider column would open a gap between a name and
+ * its figures instead of using the space; widen this only together with that template.
+ */
+export const PAGE_COLUMN = "mx-auto w-full max-w-5xl";
+
 export function AppPage({
   className,
   children,

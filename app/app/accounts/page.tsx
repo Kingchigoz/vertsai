@@ -14,6 +14,7 @@ import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 import { redirect } from "next/navigation";
 import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
 import { workspaceTheme } from "@/components/app/workspace-theme";
+import { PAGE_COLUMN } from "@/components/layout/AppPage";
 
 export const metadata = { title: "Accounts" };
 
@@ -106,7 +107,7 @@ export default async function AccountsPage() {
   return (
     <WorkspaceBackdrop theme={mountainTheme}>
       <PresenceStamp tag={presenceTag(user.uid)} accounts />
-      <div className="mx-auto w-full max-w-5xl">
+      <div className={PAGE_COLUMN}>
         <AccountsWorkspace
           accounts={accounts}
           performance={performance}

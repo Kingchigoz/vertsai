@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { CoachPortrait } from "@/components/app/coach/CoachPortrait";
 import { ConversationContext } from "@/components/app/coach/room/ConversationContext";
+import { CONVERSATION_COLUMNS } from "@/components/app/coach/room/ConversationSkeleton";
 import { ConversationView } from "@/components/app/coach/room/ConversationView";
 import { getRequestSessionUser } from "@/lib/auth/session";
 import { coachById, profileComplete } from "@/lib/coach";
@@ -41,7 +42,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
    */
   return (
     /* Marks the room with this conversation's coach: the rail shows them, not the trader's current coach (CoachRoom). */
-    <div data-conversation-coach={conversation.coachId} className="min-[1400px]:grid min-[1400px]:grid-cols-[minmax(0,1fr)_19rem] min-[1400px]:gap-x-10 2xl:grid-cols-[minmax(0,1fr)_21rem] 2xl:gap-x-14">
+    <div data-conversation-coach={conversation.coachId} className={CONVERSATION_COLUMNS}>
       <ConversationView
         key={conversation.id}
         id={conversation.id}

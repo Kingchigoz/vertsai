@@ -5,7 +5,9 @@ import { cn } from "@/lib/cn";
  *
  * The coach's words are set like a letter, on the page itself, beside their face: they are
  * the substance of the room, not a bubble in it. The trader's words sit in a quiet surface
- * on the right, the way your own voice reads in any conversation.
+ * on the right, the way your own voice reads in any conversation. In the light theme the raised
+ * surface is all but the page's own white, so their words sit on the hairline tone instead, a
+ * clear step darker than the page and still neutral.
  */
 
 export function CoachSays({
@@ -39,7 +41,7 @@ export function TraderBubble({ text, className }: { text: string; provisional?: 
     <div className={cn("trader-message flex justify-end", className)}>
       <Paragraphs
         text={text}
-        className="bg-surface-raised/80 border-line max-w-[min(85%,34rem)] rounded-[1.25rem] rounded-br-md border px-4 py-3 text-body leading-relaxed"
+        className="bg-surface-raised border-line-strong max-w-[min(85%,34rem)] rounded-[1.25rem] rounded-br-md border px-4 py-3 text-body leading-relaxed in-[[data-theme=light]]:bg-line"
       />
     </div>
   );

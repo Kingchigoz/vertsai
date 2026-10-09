@@ -55,6 +55,8 @@ export function Composer({
     const atEnd = followEnd && page !== null && page.scrollHeight - page.clientHeight - page.scrollTop < 4;
     box.style.height = "auto";
     box.style.height = `${box.scrollHeight}px`;
+    /* A scrollbar only once the text outgrows the box: otherwise an empty track stands at its edge. */
+    box.style.overflowY = box.scrollHeight > box.clientHeight ? "auto" : "hidden";
     if (atEnd) page.scrollTop = page.scrollHeight;
   }, [value, followEnd]);
 

@@ -25,15 +25,21 @@ or dev-server hot reloads will wipe it.
 
 ## Composition rules
 
-Trades is the reference workspace; Calendar, Finance and Accounts support it (see also the Screen Review
-directive, `vertsai-screen-review.md`, which names Calendar, Finance and Trades). Consistent composition, not
-identical pages.
+**Calendar, Finance and Trades together are the large-screen reference** (as in the Screen Review directive,
+`vertsai-screen-review.md`, which this follows and never replaces). Study how they handle content width, spacing,
+alignment, proportions and grouping, and compare every page against all three at the same width. Consistent
+composition, not identical pages: preserve each page's own design rather than copying another's layout.
+
+**Wider is not better.** Never stretch content just because the screen has room. A page is only as wide as
+its content composes well; related cards, charts, statistics, labels and controls stay visually grouped.
 
 1. **Use the shared frames in `components/layout/AppPage.tsx`; never invent a page-level max-width.**
    - `AppPage` — workspaces that fill (Trades, Calendar, Finance, Insights, Home, Account detail, Coach).
      It grows the gutter from 1728px and caps content at 2560px, centred.
-   - `PAGE_COLUMN` — the centred 64rem column for list and preferences pages (Accounts, Settings). Widen it
-     only together with the Accounts list's column template, which gives extra width to the name column.
+   - `PAGE_COLUMN` — the centred 64rem column for the Accounts list. Widen it only together with the
+     Accounts list's column template, which gives extra width to the name column.
+   - Settings keeps its own centred 48rem column (`SETTINGS_COLUMN`), with each control beside its label
+     from xl.
    - Focused forms (add/edit trade, add/edit account) keep their own narrow centred form measure.
    - Playbook's `SECTION_WIDTH` (120rem, centred) is its own documented cap.
    A new page picks one of these. A different frame needs a stated reason in a comment beside it.

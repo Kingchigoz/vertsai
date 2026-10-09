@@ -1,6 +1,5 @@
 import { Bell, Globe2, LogOut, Moon, SlidersHorizontal, Sun } from "lucide-react";
 
-import { PAGE_COLUMN } from "@/components/layout/AppPage";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
@@ -45,19 +44,22 @@ const SETTINGS = [
 ];
 
 /**
- * The page's own column: the centred column Accounts is drawn in (PAGE_COLUMN), so the two
- * pages that are not workspaces share one composition, and from xl each section sets its
- * label beside its control (SECTION_ROW) so a large monitor's width is grouped, not spread.
+ * The page's own column: centred, and no wider than a settings page's content needs. Wider is
+ * not better here; a 64rem column only pushed each control further from its label.
  */
-export const SETTINGS_COLUMN = PAGE_COLUMN;
+export const SETTINGS_COLUMN = "mx-auto w-full max-w-3xl";
 
-/** A section's heading and description beside its control from xl; stacked below that. */
-const SECTION_ROW = "border-line border-t py-8 xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] xl:gap-x-16";
 /**
- * The control's side of SECTION_ROW: under the description when stacked, level with the
- * heading beside it. Capped, so the sign-out stays within reach of the name it signs out.
+ * A section's heading and description, with its control right beside them from xl and below
+ * them before that. The heading column is narrow and the gap small, so the two read as one
+ * group rather than as two ends of a row.
  */
-const SECTION_CONTROL = "mt-5 min-w-0 max-w-2xl xl:mt-0";
+const SECTION_ROW = "border-line border-t py-8 xl:grid xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] xl:gap-x-10";
+/**
+ * The control's side of SECTION_ROW. Capped, so the sign-out stays beside the name it signs
+ * out rather than at the far end of the row.
+ */
+const SECTION_CONTROL = "mt-5 min-w-0 max-w-md xl:mt-0";
 
 export function SettingsHeader() {
   return (

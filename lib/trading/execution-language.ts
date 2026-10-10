@@ -3,6 +3,7 @@ import {
   addDecimal,
   compareDecimal,
   isZeroDecimal,
+  parseDecimal,
   parseUserDecimal,
   subtractDecimal,
   type Decimal,
@@ -203,4 +204,17 @@ export function describeExecutions(market: Market | null): string {
 /** "contracts", "shares", "lots" — the market's own word, never a hard-coded one. */
 export function quantityUnit(market: Market | null): string {
   return market ? MARKET_SPECS[market].quantityUnit : "units";
+}
+
+/** A concrete quantity's unit; asset denominations keep their recorded spelling. */
+export function quantityUnitFor(quantity: string, unit: string): string {
+  const parsed = parseDecimal(quantity);
+  if (!parsed || compareDecimal(parsed, { units: 1n, scale: 0 }) !== 0) return unit;
+  switch (unit) {
+    case "contracts": return "contract";
+    case "shares": return "share";
+    case "lots": return "lot";
+    case "units": return "unit";
+    default: return unit;
+  }
 }

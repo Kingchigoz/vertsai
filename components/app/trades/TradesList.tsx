@@ -1,5 +1,7 @@
 "use client";
 
+import { quantityUnitFor } from "@/lib/trading/execution-language";
+
 import Link from "next/link";
 import { Info } from "lucide-react";
 
@@ -64,7 +66,7 @@ interface Column {
   cell: (row: TradeRowView) => React.ReactNode;
 }
 
-const sizeText = (row: TradeRowView) => `${quantityText(row.openedQuantity)} ${row.quantityUnit}`;
+const sizeText = (row: TradeRowView) => `${quantityText(row.openedQuantity)} ${quantityUnitFor(row.openedQuantity, row.quantityUnit)}`;
 const fillsText = (row: TradeRowView) => `${row.fillCount.toLocaleString("en-US")} ${row.fillCount === 1 ? "fill" : "fills"}`;
 
 function AccountCell({ row }: { row: TradeRowView }) {

@@ -85,6 +85,6 @@ describe("R8 Overview quantity unit grammar",()=>{
   });
   it("preserves asset denomination units verbatim for one and multiple units",()=>{
     assert.deepEqual(quantities("1","2","BTC"),["1 BTC","2 BTC"]);
-    assert.deepEqual(quantities("1","1","units"),["1 units","1 units"]);
+    assert.deepEqual(quantities("1","1","units"),["1 unit","1 unit"]);
   });
 });

@@ -1,3 +1,4 @@
+import { quantityUnitFor } from "@/lib/trading/execution-language";
 import Link from "next/link";
 import { ListOrdered, Pencil, SlidersHorizontal } from "lucide-react";
 
@@ -144,14 +145,14 @@ export function TradeFills({
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-0">
           <SummaryGroup
             label="Bought"
-            value={`${quantityText(summary.totalBought)} ${quantityUnit}`}
+            value={`${quantityText(summary.totalBought)} ${quantityUnitFor(summary.totalBought, quantityUnit)}`}
             average="Average buy price"
             averageValue={summary.averageBuy === null ? <span className="text-faint">No buys</span> : priceText(summary.averageBuy, market)}
             className="md:pr-8"
           />
           <SummaryGroup
             label="Sold"
-            value={`${quantityText(summary.totalSold)} ${quantityUnit}`}
+            value={`${quantityText(summary.totalSold)} ${quantityUnitFor(summary.totalSold, quantityUnit)}`}
             average="Average sell price"
             averageValue={summary.averageSell === null ? <span className="text-faint">No sells</span> : priceText(summary.averageSell, market)}
             className="md:border-line md:border-l md:pl-8 lg:border-r lg:px-8"

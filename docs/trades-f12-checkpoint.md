@@ -1,0 +1,11 @@
+# F-12 shared quantity unit grammar successor
+
+King approved F-12: trade list desktop Size and mobile cards, detail-header open size ("1 of 1 share open"), Fills summaries, and the F-11 Overview use the shared `quantityUnitFor` helper next to `quantityUnit`. Exact normalized decimal one selects contract, share, lot or unit; other quantities keep the plural. Unknown denominations remain verbatim. Open header grammar follows total opened while remaining and opening quantities retain their original displayed values. Quantity selection is display-only and never changes financial, execution, or Journal payloads.
+
+The authentic clean predecessor is HEAD 148fa4e5bf8738b9b5e37b381c21428ebafd6f99: 2,609 tracked files, 931 literal sources and 1,678 immutable artifacts. It was captured before product edits. The compressed content-addressed predecessor package and reporter receipt preserve whole original R8 guard six, R8 display six and execution-language seventeen leaves without overlays or filters. Replay restores that exact predecessor and verifies its closure before and after execution.
+
+This append-only successor continues eight paths: five product files, execution-language tests, R8 display tests and the R8 guard. R8 display's original "1 units" expectation becomes "1 unit" for the shared finite English-unit rule; the full authentic original display test remains replayed in the predecessor tree. Only the first four current R8 guard callbacks dispatch the authentic original F-12 predecessor group. Its last two original historical callbacks remain byte-identical and live. Parent helpers, fixture/authority, literal pins and archives remain unchanged.
+
+The new current guard authenticates every changed or added actual byte and exact mode before inverse projection into the unchanged R8 validation helper. It retains the complete inherited financial/evidence protection and all 1,678 original immutable artifacts. Unrelated current work is outside this live protected scope. The snapshot describes authentic history, not permission to freeze unrelated current files.
+
+Focused behavior and checkpoint tests, TypeScript and lint are checked before independent Astra audit. The full suite runs once after Astra PASS. King authorizes a local commit on codex/trades-r8-fixes only; no push, deployment or browser use is part of F-12.

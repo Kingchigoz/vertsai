@@ -60,3 +60,6 @@ next-env.d.ts
 /app/zz-preview/
 /app/zz-*/
 /.impeccable/
+
+# Checkpoint packages live in the operator checkpoint store. Tracked archives stay tracked.
+/.agent/**/history/*.json.gz

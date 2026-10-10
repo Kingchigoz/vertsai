@@ -44,22 +44,40 @@ const SETTINGS = [
 ];
 
 /**
- * The page's own column: centred, and no wider than a settings page's content needs. Wider is
- * not better here; a 64rem column only pushed each control further from its label.
+ * The page's own layout inside AppPage, the frame Trades, Calendar and Finance are drawn in, so
+ * the heading stands where theirs does and the gutters match theirs at every width. Settings used
+ * to be a centred 48rem column of its own, which on a large monitor left a thin strip in the
+ * middle of the canvas.
  */
-export const SETTINGS_COLUMN = "mx-auto w-full max-w-3xl";
+export const SETTINGS_COLUMN = "w-full";
 
 /**
- * A section's heading and description, with its control right beside them from xl and below
- * them before that. The heading column is narrow and the gap small, so the two read as one
- * group rather than as two ends of a row.
+ * The sections below the heading, grouped the way the workspaces group their cards: stacked
+ * before xl, as they always have been; from xl what can be set now beside what is still to come;
+ * and from the large-screen step each section its own column (Account, Appearance, what is still
+ * to come), of one height so their closing rules line up, and no group is a long row stretched
+ * across an empty screen.
  */
-const SECTION_ROW = "border-line border-t py-8 xl:grid xl:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] xl:gap-x-10";
+export const SETTINGS_GROUPS =
+  "xl:grid xl:grid-cols-2 xl:items-start xl:gap-x-12 2xl:gap-x-16 xl:min-[2200px]:grid-cols-3 xl:min-[2200px]:items-stretch";
+
+/**
+ * The working sections' group, closed by a rule as the list beside it is. From the large-screen
+ * step it steps aside, so each of its sections is a column of the grid.
+ */
+export const SETTINGS_NOW = "min-w-0 xl:border-line xl:border-b min-[2200px]:contents";
+
+/**
+ * A section: its heading and description, and its control right below them, so the two read as
+ * one group at every width rather than as two ends of a row. Closed by its own rule once it is a
+ * column of its own.
+ */
+const SECTION_ROW = "border-line border-t py-8 min-[2200px]:border-b";
 /**
  * The control's side of SECTION_ROW. Capped, so the sign-out stays beside the name it signs
- * out rather than at the far end of the row.
+ * out rather than at the far end of the group.
  */
-const SECTION_CONTROL = "mt-5 min-w-0 max-w-md xl:mt-0";
+const SECTION_CONTROL = "mt-5 min-w-0 max-w-md";
 
 export function SettingsHeader() {
   return (
@@ -181,7 +199,7 @@ export function SettingsAppearance({ theme }: { theme: Theme | null }) {
 
 export function SettingsUpcoming() {
   return (
-    <ul className="border-line border-t">
+    <ul className="border-line min-w-0 border-t">
       {SETTINGS.map((item) => {
         const Icon = item.icon;
 

@@ -1,11 +1,20 @@
 import { cookies } from "next/headers";
 
+import { AppPage } from "@/components/layout/AppPage";
 import { SidebarUser } from "@/components/layout/SidebarUser";
 import { getSessionUser } from "@/lib/auth/session";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 
-import { SETTINGS_COLUMN, SettingsAccount, SettingsAppearance, SettingsHeader, SettingsUpcoming } from "./settings-screen";
+import {
+  SETTINGS_COLUMN,
+  SETTINGS_GROUPS,
+  SETTINGS_NOW,
+  SettingsAccount,
+  SettingsAppearance,
+  SettingsHeader,
+  SettingsUpcoming,
+} from "./settings-screen";
 
 export const metadata = { title: "Settings" };
 
@@ -26,18 +35,24 @@ export default async function SettingsPage() {
   );
 
   return (
-    <div className={SETTINGS_COLUMN}>
-      <SettingsHeader />
+    <AppPage>
+      <div className={SETTINGS_COLUMN}>
+        <SettingsHeader />
 
-      {user ? (
-        <SettingsAccount>
-          <SidebarUser name={user.name} email={user.email} />
-        </SettingsAccount>
-      ) : null}
+        <div className={SETTINGS_GROUPS}>
+          <div className={SETTINGS_NOW}>
+            {user ? (
+              <SettingsAccount>
+                <SidebarUser name={user.name} email={user.email} />
+              </SettingsAccount>
+            ) : null}
 
-      <SettingsAppearance theme={theme} />
+            <SettingsAppearance theme={theme} />
+          </div>
 
-      <SettingsUpcoming />
-    </div>
+          <SettingsUpcoming />
+        </div>
+      </div>
+    </AppPage>
   );
 }

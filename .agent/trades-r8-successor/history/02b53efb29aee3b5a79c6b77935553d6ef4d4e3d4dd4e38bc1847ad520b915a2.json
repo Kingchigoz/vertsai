@@ -1,0 +1,11 @@
+{
+  "profile": "R8_CANDIDATE_TRIAL_2",
+  "reason": "Exact near-one decimal quantity grammar correction before final sign-off",
+  "sources": {
+    ".agent/trades-r8-successor/AUTHORITY.json": "05838a5552c238a48021cbcc2f914fb95e3c7c1df70d5636ba424c0b813bf019",
+    "tests/fixtures/trades-r8-successor-hashes.json": "05838a5552c238a48021cbcc2f914fb95e3c7c1df70d5636ba424c0b813bf019",
+    "tests/helpers/trades-r8-successor.ts": "5923bedf6ba7741393bc91abb357b1490ada46cbce27998eee07fc9325d267e1",
+    "tests/trades-r8-display.test.ts": "dd33fc1c508916abd53a82fc981b2eb55ab9b4d0b323d0dd06dbbbc5d2f95c98",
+    "components/app/trades/TradeOverview.tsx": "f7bf495f0c4153163682777a6aaf1b5dc9e2635da4f2751f2fb559ffd8d1d34a"
+  }
+}

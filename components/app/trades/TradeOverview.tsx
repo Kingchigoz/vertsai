@@ -60,7 +60,9 @@ function Figure({ label, children }: { label: string; children: React.ReactNode 
 
 export function TradeOverview({ view }: { view: TradeOverviewView }) {
   const open = view.status === "open";
-  const unit = view.quantityUnit;
+  const unit = (quantity: string) => quantityText(quantity) === "1"
+    ? ({ contracts: "contract", shares: "share", lots: "lot" } as Record<string, string>)[view.quantityUnit] ?? view.quantityUnit
+    : view.quantityUnit;
   const held = heldText(view.openedAt, view.closedAt);
   const tz = view.account.timezone;
   const instrumentFacts = Object.entries(view.instrument)
@@ -70,8 +72,8 @@ export function TradeOverview({ view }: { view: TradeOverviewView }) {
 
   // Direction, fills, account and market already stand in the header above every tab.
   const position = [
-    { label: "Total opened", value: `${quantityText(view.openedQuantity)} ${unit}` },
-    { label: open ? "Current size" : "Remaining", value: `${quantityText(view.remainingQuantity)} ${unit}` },
+    { label: "Total opened", value: `${quantityText(view.openedQuantity)} ${unit(view.openedQuantity)}` },
+    { label: open ? "Current size" : "Remaining", value: `${quantityText(view.remainingQuantity)} ${unit(view.remainingQuantity)}` },
     { label: "Entry basis", hint: "Weighted position basis", value: priceText(view.entryBasis, view.market) },
     { label: "Exit average", value: view.exitBasis === null ? <span className="text-faint">No exits yet</span> : priceText(view.exitBasis, view.market) },
     { label: "Opened", value: instantText(view.openedAt, tz) },

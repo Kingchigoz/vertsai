@@ -1,0 +1,17 @@
+{
+  "profile": "R8_CANDIDATE_TRIAL_1",
+  "reason": "TypeScript fixture schema/account typing errors and superseded wrapper unused warnings",
+  "authoritySha256": "ab021818d360d623f6d4c9fe9bba67b95096cb9eaa96a675661c56b381b92c72",
+  "helperSha256": "ccc9348e627afa9f9b88a4927400d24e31e1ae93c50c6e96b9a094cfa6f80876",
+  "displaySourceSha256": "f5078b1ac4660ba337623836059d79884ddea82d4437da1937fa8fd93ce02c5a",
+  "rows": {
+    "components/app/trades/TradesNavigation.tsx": "027d2fddb55966ebf62ddc9770ae884be34a48e92e0d38e0c85d815436f366fc",
+    "components/app/trades/TradeJournalForm.tsx": "670ab8dc6c40dc3d235e57be86aa83b674ca4d750b79f43d5f6c5941d7e600c0",
+    "components/app/trades/TradeOverview.tsx": "f7bf495f0c4153163682777a6aaf1b5dc9e2635da4f2751f2fb559ffd8d1d34a",
+    "app/app/trades/[tradeId]/page.tsx": "49fb703c5c235a69d70a0603b4c4b0aa5f4dc0263c01e3a7cdd8122e86bf29bb",
+    "tests/trades-navigation.test.ts": "45a7310158808b2011b3ea7042ff3535fec9e99bd3a04af3a2c8c5827b2ff6a8",
+    "tests/trades-f08-successor.test.ts": "81e2f34f68853dc5db0058ab25b4307d48a067c8b60482f3724bbaa9672b04bd",
+    "tests/trade-overview-presentation-successor.test.ts": "23050f3ae1c7376787ee9876b3be6438843ed4c6bf742639b1721222aae68ed2"
+  },
+  "preservedBeforeCandidateRepinning": true
+}

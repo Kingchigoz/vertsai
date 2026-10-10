@@ -20,10 +20,10 @@ const SECTIONS: Record<JournalField, { icon: LucideIcon; prompt: string }> = {
 };
 
 /** The Journal tab. Behaviour lives in JournalController; this file is presentation only. */
-export function TradeJournalForm({ tradeId, initial }: { tradeId: string; initial: TradeJournalView }) {
+export function TradeJournalForm({ tradeId, initial, timezone }: { tradeId: string; initial: TradeJournalView; timezone: string }) {
   return (
     <JournalController tradeId={tradeId} initial={initial}>
-      {(state) => <JournalSurface state={state} />}
+      {(state) => <JournalSurface state={state} timezone={timezone} />}
     </JournalController>
   );
 }
@@ -36,7 +36,7 @@ function SectionMark({ icon: Icon }: { icon: LucideIcon }) {
   );
 }
 
-function JournalSurface({ state }: { state: JournalControllerState }) {
+function JournalSurface({ state, timezone }: { state: JournalControllerState; timezone: string }) {
   const { saved, draft, dirty, pending, result, latest } = state;
   const [editing, setEditing] = useState(false);
   const [seenResult, setSeenResult] = useState(result);
@@ -79,8 +79,8 @@ function JournalSurface({ state }: { state: JournalControllerState }) {
   };
 
   const lastEdited = saved.updatedAt ? (
-    <span className="text-faint text-small" suppressHydrationWarning>
-      Last edited {instantText(saved.updatedAt, Intl.DateTimeFormat().resolvedOptions().timeZone)}
+    <span className="text-faint text-small">
+      Last edited {instantText(saved.updatedAt, timezone)}
     </span>
   ) : null;
 

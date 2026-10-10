@@ -12,6 +12,25 @@ function primary(event: MouseEvent) { return event.button === 0 && !event.metaKe
 function remember(href: string, rowId: string) {
   try { sessionStorage.setItem(scrollKey(href), JSON.stringify({ y: window.scrollY, rowId })); } catch { /* Private browsing may deny session storage. */ }
 }
+// Keep history intent through the detail -> list remount. Bubble listeners run
+// only after the Journal capture guard accepts the history navigation. Intent
+// stays in memory, so saved session rows alone cannot steal focus on a new load.
+let historyHost: Window | null = null;
+let historyReturn: { href: string; serial: number } | null = null;
+let historySerial = 0;
+const historySubscribers = new Set<() => void>();
+function observeTradesHistory() {
+  if (historyHost === window) return;
+  historyHost = window;
+  const returned = () => {
+    historyReturn = window.location.pathname === "/app/trades"
+      ? { href: `${window.location.pathname}${window.location.search}`, serial: ++historySerial }
+      : null;
+    for (const subscriber of historySubscribers) subscriber();
+  };
+  window.addEventListener("popstate", returned);
+  window.addEventListener("pageshow", (event) => { if (event.persisted) returned(); });
+}
 /** Functional transition boundary. Committed results stay visibly pending and inert. */
 export function TradesNavigation({ canonicalHref, children }: { canonicalHref: string; children: ReactNode }) {
   const router = useRouter();
@@ -25,27 +44,43 @@ export function TradeListController({page, accounts, deleteTrades, children, sum
   const [pending,startTransition]=useTransition(), [actionPending,setActionPending]=useState(false);
   const [selected,setSelected]=useState<Set<string>>(new Set()), [message,setMessage]=useState<string|null>(null);
   useEffect(()=>{
-    let record: {y:number;rowId:string}|null=null;
-    try {
-      if(sessionStorage.getItem("vertsai.trades.explicitReturn") !== page.canonicalHref) return;
-      record=JSON.parse(sessionStorage.getItem(scrollKey(page.canonicalHref))??"null");
-    } catch { return; }
-    if(!record || !Number.isFinite(record.y)) return;
-    const saved=record;
-    const frame=requestAnimationFrame(()=>{
-      try { if(sessionStorage.getItem("vertsai.trades.explicitReturn") !== page.canonicalHref) return; } catch { return; }
-      const origin=page.rows.find(row=>row.id===saved.rowId);
-      const links=origin?container.current?.querySelectorAll<HTMLAnchorElement>(`[data-trade-id="${origin.id.replace(/[^A-Za-z0-9_-]/g, "")}"] a[href]`):undefined;
-      // Both responsive layouts exist in the DOM. Restore an actionable symbol
-      // link in the visible layout, preserving its exact originating page context.
-      const link=Array.from(links??[]).find(candidate=>candidate.getAttribute("href")===origin?.detailHref && candidate.getClientRects().length>0);
-      (link??document.querySelector<HTMLElement>("[data-trades-heading]"))?.focus({preventScroll:true});
-      window.scrollTo({top:Math.max(0,Math.min(saved.y,document.documentElement.scrollHeight-innerHeight)),behavior:"instant"});
-      try { sessionStorage.removeItem("vertsai.trades.explicitReturn"); } catch {}
-    });
-    return ()=>cancelAnimationFrame(frame);
+    observeTradesHistory();
+    let frame: number | undefined;
+    const restore = () => {
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      if (`${window.location.pathname}${window.location.search}` !== page.canonicalHref) return;
+      let record: {y:number;rowId:string}|null=null;
+      let explicit = false;
+      const history = historyReturn?.href === page.canonicalHref ? historyReturn : null;
+      try {
+        explicit=sessionStorage.getItem("vertsai.trades.explicitReturn") === page.canonicalHref;
+        if (!explicit && !history) return;
+        record=JSON.parse(sessionStorage.getItem(scrollKey(page.canonicalHref))??"null");
+      } catch { return; }
+      if(!record || !Number.isFinite(record.y) || typeof record.rowId !== "string") return;
+      const saved=record;
+      frame=requestAnimationFrame(()=>{
+        if (`${window.location.pathname}${window.location.search}` !== page.canonicalHref) return;
+        const acceptedHistory = history !== null && historyReturn?.serial === history.serial;
+        let acceptedExplicit = false;
+        try { acceptedExplicit = explicit && sessionStorage.getItem("vertsai.trades.explicitReturn") === page.canonicalHref; } catch { /* History can still restore. */ }
+        if (!acceptedExplicit && !acceptedHistory) return;
+        const origin=page.rows.find(row=>row.id===saved.rowId);
+        const links=origin?container.current?.querySelectorAll<HTMLAnchorElement>(`[data-trade-id="${origin.id.replace(/[^A-Za-z0-9_-]/g, "")}"] a[href]`):undefined;
+        // Both responsive layouts exist in the DOM. Restore an actionable symbol
+        // link in the visible layout, preserving its exact originating page context.
+        const link=Array.from(links??[]).find(candidate=>candidate.getAttribute("href")===origin?.detailHref && candidate.getClientRects().length>0);
+        (link??document.querySelector<HTMLElement>("[data-trades-heading]"))?.focus({preventScroll:true});
+        window.scrollTo({top:Math.max(0,Math.min(saved.y,document.documentElement.scrollHeight-innerHeight)),behavior:"instant"});
+        if (acceptedHistory) historyReturn = null;
+        if (acceptedExplicit) try { sessionStorage.removeItem("vertsai.trades.explicitReturn"); } catch {}
+      });
+    };
+    historySubscribers.add(restore);
+    restore();
+    return ()=>{ if (frame !== undefined) cancelAnimationFrame(frame); historySubscribers.delete(restore); };
   },[page.canonicalHref,page.rows]);
-  const navigate=(href:string)=>startTransition(()=>router.push(href));
+  const navigate=(href:string)=>{historyReturn=null;startTransition(()=>router.push(href));};
   const link=(event:MouseEvent<HTMLAnchorElement>,href:string,rowId?:string)=>{
     if(!primary(event))return;
     if(rowId)remember(page.canonicalHref,rowId);
@@ -77,8 +112,10 @@ export function TradeListController({page, accounts, deleteTrades, children, sum
 }
 export function TradeDetailNavigation({base,tab,identity,children}:{base:TradeDetailBaseView;tab:TradeTab;identity:TradeIdentityView;children:ReactNode}) {
   const router=useRouter(),[pending,startTransition]=useTransition();
+  useEffect(() => { observeTradesHistory(); }, []);
   const navigate=(event:MouseEvent<HTMLAnchorElement>,href:string,returning=false)=>{
     if(!primary(event))return;
+    historyReturn=null;
     event.preventDefault();
     if(returning)try{sessionStorage.setItem("vertsai.trades.explicitReturn",base.returnHref);}catch{}
     startTransition(()=>router.push(href,{scroll:false}));

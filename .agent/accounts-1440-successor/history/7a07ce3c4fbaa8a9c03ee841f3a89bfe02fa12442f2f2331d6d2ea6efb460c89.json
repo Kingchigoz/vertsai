@@ -1,0 +1,250 @@
+{
+  "status": "PASS",
+  "profile": "PRE_ACCOUNTS_1440_SUCCESSOR_HISTORY",
+  "root": "/private/tmp/vertsai-accounts-col",
+  "predecessorCommit": "a83dd8e71e2b5347d7bd7c11d96c0d219291de17",
+  "treeSha256": "4f5db6795b254cee32108157821d1b959a0b391cfb9f8313d6073105224b1ab5",
+  "fileResultPins": {
+    "tests/accounts-name-successor.test.ts": {
+      "sourceSha256": "7d4d6c93e25304ef46bfd1f7df4778551b2a9c156a3bbe3e4ca54c527083cab2",
+      "leaves": 7,
+      "leafNamesSha256": "24077057caff8f24443b90f4514da5a5a632ba45e72c56bd5eb42b3b4509bc50"
+    }
+  },
+  "reporterSha256": "268662782b7422281a1584792ce1bf8a4e694d7d4efdedd5016aa8bf9650861f",
+  "files": [
+    "tests/accounts-name-successor.test.ts"
+  ],
+  "argv": [
+    "node",
+    "--experimental-strip-types",
+    "--test",
+    "--test-reporter=./.agent/trades-checkpoint-successor/reporter.mjs",
+    "tests/accounts-name-successor.test.ts"
+  ],
+  "exitCode": 0,
+  "events": [
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "authenticates live bytes and the one-line GRID_TEMPLATE change before unchanged Accounts grid and earlier guards",
+        "nesting": 1,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 13057.513209,
+          "type": "test"
+        },
+        "line": 13,
+        "column": 2,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection",
+        "nesting": 1,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 1052.054458,
+          "type": "test"
+        },
+        "line": 19,
+        "column": 2,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits",
+        "nesting": 1,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 30944.616625,
+          "type": "test"
+        },
+        "line": 27,
+        "column": 2,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects modified modes, symlinks and missing current or inherited files",
+        "nesting": 1,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 1357.383,
+          "type": "test"
+        },
+        "line": 33,
+        "column": 2,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "seals the authentic complete2585-file predecessor closure and rejects content, metadata, private paths or extras",
+        "nesting": 1,
+        "testNumber": 5,
+        "details": {
+          "duration_ms": 486.638292,
+          "type": "test"
+        },
+        "line": 37,
+        "column": 2,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "replays all six authentic original Accounts grid leaves with exact provenance and rejects filtered or incomplete evidence",
+        "nesting": 1,
+        "testNumber": 6,
+        "details": {
+          "duration_ms": 376202.559875,
+          "type": "test"
+        },
+        "line": 42,
+        "column": 2,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "computes unchanged narrow minimum-bound tracks and reduced wide Name spans without a browser",
+        "nesting": 1,
+        "testNumber": 7,
+        "details": {
+          "duration_ms": 2.933208,
+          "type": "test"
+        },
+        "line": 46,
+        "column": 2,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "Accounts name-column successor preserves accepted history and authenticates the exact approved fractions",
+        "nesting": 0,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 423105.5615,
+          "type": "suite"
+        },
+        "line": 12,
+        "column": 1,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 7,
+          "failed": 0,
+          "passed": 7,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 1,
+          "suites": 1
+        },
+        "duration_ms": 423110.227541,
+        "file": "/private/tmp/vertsai-accounts-col/tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "tests 7",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "suites 1",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "pass 7",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "fail 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "cancelled 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "skipped 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "todo 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "duration_ms 423390.76",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 7,
+          "failed": 0,
+          "passed": 7,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 1,
+          "suites": 1
+        },
+        "duration_ms": 423390.76
+      }
+    }
+  ],
+  "eventsSha256": "72bd54789461f272331b2709505cb0e8f276eea924f690e51046315e08d1518b",
+  "beforeAfterExactSourceVerification": true,
+  "originalWholeFilesNoOverlayOrFilter": true
+}

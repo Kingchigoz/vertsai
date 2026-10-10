@@ -88,7 +88,7 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
  * now that Actions is gone.
  */
 const GRID_TEMPLATE =
-  "grid-cols-[minmax(11rem,1.6fr)_minmax(7.5rem,0.8fr)_minmax(6.5rem,1fr)_minmax(7rem,1fr)_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_minmax(5.5rem,0.8fr)]";
+  "grid-cols-[minmax(16rem,1.6fr)_minmax(7.5rem,0.8fr)_minmax(6.5rem,1fr)_minmax(7rem,1fr)_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_minmax(5.5rem,0.8fr)]";
 
 const COLUMNS = ["Name", "Type", "Balance", "Profit target", "Daily loss", "Max loss", "Days"];
 

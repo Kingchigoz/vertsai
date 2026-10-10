@@ -34,12 +34,16 @@ composition, not identical pages: preserve each page's own design rather than co
 its content composes well; related cards, charts, statistics, labels and controls stay visually grouped.
 
 1. **Use the shared frames in `components/layout/AppPage.tsx`; never invent a page-level max-width.**
-   - `AppPage` — workspaces that fill (Trades, Calendar, Finance, Insights, Home, Account detail, Coach).
-     It grows the gutter from 1728px and caps content at 2560px, centred.
-   - `PAGE_COLUMN` — the centred 64rem column for the Accounts list. Widen it only together with the
-     Accounts list's column template, which gives extra width to the name column.
-   - Settings keeps its own centred 48rem column (`SETTINGS_COLUMN`), with each control beside its label
-     from xl.
+   - `AppPage` — workspaces that fill (Trades, Calendar, Finance, Insights, Home, Account detail, Coach,
+     Settings). It grows the gutter from 1728px and caps content at 2560px, centred.
+   - Settings sits in `AppPage` like the references, its heading where theirs is. Its sections group
+     inside it rather than stretching: stacked before xl, two groups (what can be set now, what is
+     still to come) from xl, one column per section from `min-[2200px]`; each control sits directly
+     under its label.
+   - `PAGE_COLUMN` — the centred 64rem column for the Accounts list, for now. Accounts belongs in
+     `AppPage` like Trades, but only together with a distributing column template in
+     `AccountsWorkspace` (`GRID_TEMPLATE`), which today hands all extra width to the name column;
+     move one without the other and a name stands a screen-width from its figures.
    - Focused forms (add/edit trade, add/edit account) keep their own narrow centred form measure.
    - Playbook's `SECTION_WIDTH` (120rem, centred) is its own documented cap.
    A new page picks one of these. A different frame needs a stated reason in a comment beside it.
@@ -54,7 +58,9 @@ its content composes well; related cards, charts, statistics, labels and control
    prose stays within a reading measure (`max-w-prose`/`60ch`-ish), controls within `max-w-xl`–`2xl`, charts
    grow in height as they grow in width (see Calendar/Account detail) or stop growing.
 6. **Use existing tokens and breakpoints** (Tailwind `sm/md/lg/xl/2xl`, the `min-[2200px]` large-screen step
-   already used by Account detail and Home). No one-off breakpoints without a reason.
+   already used by Account detail, Home and Settings). No one-off breakpoints without a reason. Tailwind
+   emits `min-[2200px]:` before `xl:`/`2xl:`, so when both set the same property, stack the step on the
+   breakpoint it overrides (`xl:min-[2200px]:grid-cols-3`, as Home does with `lg:`).
 7. **No horizontal page overflow at any width.** Wide tables scroll inside their own `overflow-x-auto`
    container, never the page. Navigation (rail ≥ lg, mobile nav below) must stay intact.
 8. **Intentional exceptions stay exceptions:** the Coach multi-panel workspace, full-bleed first-run heroes

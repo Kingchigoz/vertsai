@@ -1,10 +1,13 @@
 import { cookies } from "next/headers";
 
+import { AppPage } from "@/components/layout/AppPage";
 import { THEME_COOKIE, readTheme } from "@/lib/theme";
 
 import {
   IdentityPlaceholder,
   SETTINGS_COLUMN,
+  SETTINGS_GROUPS,
+  SETTINGS_NOW,
   SettingsAccount,
   SettingsAppearance,
   SettingsHeader,
@@ -23,14 +26,20 @@ import {
 export default async function Loading() {
   const theme = readTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <div data-route-loading="Settings" className={SETTINGS_COLUMN}>
-      <span role="status" aria-live="polite" className="sr-only">Loading Settings…</span>
-      <SettingsHeader />
-      <SettingsAccount>
-        <IdentityPlaceholder />
-      </SettingsAccount>
-      <SettingsAppearance theme={theme} />
-      <SettingsUpcoming />
-    </div>
+    <AppPage>
+      <div data-route-loading="Settings" className={SETTINGS_COLUMN}>
+        <span role="status" aria-live="polite" className="sr-only">Loading Settings…</span>
+        <SettingsHeader />
+        <div className={SETTINGS_GROUPS}>
+          <div className={SETTINGS_NOW}>
+            <SettingsAccount>
+              <IdentityPlaceholder />
+            </SettingsAccount>
+            <SettingsAppearance theme={theme} />
+          </div>
+          <SettingsUpcoming />
+        </div>
+      </div>
+    </AppPage>
   );
 }

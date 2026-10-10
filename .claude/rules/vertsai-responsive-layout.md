@@ -44,7 +44,10 @@ its content composes well; related cards, charts, statistics, labels and control
      `GRID_TEMPLATE` shares extra width across every column (`minmax()` tracks keeping the old
      widths as minimums) rather than handing it all to the name; the two belong together, so never
      revert one without the other, or a name stands a screen-width from its figures.
-   - Focused forms (add/edit trade, add/edit account) keep their own narrow centred form measure.
+   - Focused forms keep a narrow form measure but are not centred: they sit in `AppPage` and start at
+     the frame's left edge, so their heading lines up with Trades, Calendar and Finance. Add/edit trade
+     do this (`AppPage` > `max-w-3xl` column, no `mx-auto`); add/edit account still centre theirs
+     until they are moved the same way.
    - Playbook's `SECTION_WIDTH` (120rem, centred) is its own documented cap.
    A new page picks one of these. A different frame needs a stated reason in a comment beside it.
 2. **The page's loading screen uses the same frame as the page**, so nothing moves or widens when it arrives.

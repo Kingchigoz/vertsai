@@ -25,18 +25,18 @@ function currentRaw(): string | null {
  * draw the right frame. Presentation only (see lib/presence). Writes nothing when the cookie
  * already says the same thing, and never moves the Finance write counter: only a write does.
  */
-export function PresenceStamp({ tag, accounts, finance, setups }: { tag: string; accounts?: PresenceFlag; finance?: PresenceFlag; setups?: PresenceFlag }) {
+export function PresenceStamp({ tag, accounts, finance, setups, development }: { tag: string; accounts?: PresenceFlag; finance?: PresenceFlag; setups?: PresenceFlag; development?: PresenceFlag }) {
   useEffect(() => {
     try {
       const raw = currentRaw();
-      const next = serializePresence(applyPresence(parsePresence(raw), tag, { accounts, finance, setups }));
+      const next = serializePresence(applyPresence(parsePresence(raw), tag, { accounts, finance, setups, development }));
       if (next === raw) return;
       const secure = location.protocol === "https:" ? "; Secure" : "";
       document.cookie = `${PRESENCE_COOKIE}=${next}; Path=/; Max-Age=${PRESENCE_COOKIE_MAX_AGE}; SameSite=Lax${secure}`;
     } catch {
       /* Cookies blocked: every loading screen stays neutral, which is always correct. */
     }
-  }, [tag, accounts, finance, setups]);
+  }, [tag, accounts, finance, setups, development]);
   return null;
 }
 

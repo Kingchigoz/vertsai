@@ -38,13 +38,15 @@ function harness(setups: string[] = ["setup-1"]) {
     data: () => (data === undefined ? undefined : structuredClone(data)),
   });
 
-  function collectionRef(path: string) {
+  function collectionRef(path: string, filters: Array<[string, unknown]> = [], maximum = Infinity) {
     return {
       path,
       doc: (id: string) => docRef(`${path}/${id}`),
+      where: (field: string, _op: string, value: unknown) => collectionRef(path, [...filters, [field, value]], maximum),
+      limit: (value: number) => collectionRef(path, filters, value),
       count: () => ({ get: async () => ({ data: () => ({ count: childrenOf(path).length }) }) }),
       get: async () => {
-        const rows = childrenOf(path);
+        const rows = childrenOf(path).filter(([, data]) => filters.every(([field, value]) => data[field] === value)).slice(0, maximum);
         return {
           size: rows.length,
           empty: rows.length === 0,
@@ -490,6 +492,18 @@ describe("removing examples", () => {
 });
 
 describe("signed access", () => {
+  it("keeps missing previews visible through a placeholder and never signs the original", async () => {
+    const h = harness();
+    const { id } = await upload(h);
+    const record = h.docs.get(`users/owner/setups/setup-1/examples/${id}`)!;
+    record.previewPath = null;
+    const examples = await h.examples.listSetupExamples("owner", "setup-1");
+    const previews = await h.examples.signSetupExamplePreviews(examples);
+    assert.equal(previews.has(id!), true, "the existing Playbook route retains this evidence");
+    assert.ok(previews.get(id!)?.startsWith("data:image/svg+xml,"));
+    assert.match(decodeURIComponent(previews.get(id!)!), /Preview unavailable/);
+    assert.equal(previews.get(id!)?.includes("original.png"), false);
+  });
   it("signs previews for the gallery and the original on request", async () => {
     const h = harness();
     const { id } = await upload(h);

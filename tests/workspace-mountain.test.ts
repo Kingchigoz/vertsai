@@ -72,7 +72,14 @@ const pages = files(APP, "page.tsx").map((path) => {
   /* Drawn by its persistent layout: tagged as drawing it, and arriving behind the skeleton above that layout. */
   return layout ? { path, imports: own.imports, tags: new Set([...own.tags, "FinanceWorkspace"]), boundary: boundaryAbove(layout) } : { path, ...own, boundary: undefined };
 });
+/*
+ * Trades' boundary also serves the importer, which has no mountain, so it cannot wrap every
+ * frame. Its list frames draw the same cookie-themed mountain inside TradesEntryLoading
+ * (pinned by tests/trades-loading-state.test.ts) and count as drawing it here.
+ */
 const loadingDrawsMountain = (path: string) => read(path).tags.has("WorkspaceLoadingBackdrop");
+/* For the Trades list only: its delegate draws the mountain; the importer's frame does not. */
+const loadingDrawsMountainFor = (path: string, page: string) => loadingDrawsMountain(path) || (name(page) === "app/app/trades/page.tsx" && read(path).tags.has("TradesEntryLoading"));
 const name = (path: string) => relative(ROOT, path);
 
 describe("the workspace mountain", () => {
@@ -102,7 +109,7 @@ describe("the workspace mountain", () => {
          */
         if (page.boundary === null) return false;
         const boundary = page.boundary !== undefined ? page.boundary : boundaryOf(page.path);
-        return !boundary || !loadingDrawsMountain(boundary);
+        return !boundary || !loadingDrawsMountainFor(boundary, page.path);
       })
       .map((page) => name(page.path));
     assert.deepEqual(late, []);

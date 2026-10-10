@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import { useCallback, useRef, useState } from "react";
+import { Maximize2 } from "lucide-react";
 
 import { SetupCover } from "@/components/app/SetupCover";
-import { cn } from "@/lib/cn";
+import { ScreenshotViewer } from "@/components/app/media/ScreenshotViewer";
 
 export interface PreviewShot {
   id: string;
@@ -36,64 +36,21 @@ export function SetupScreenshotPreview({
   shots: PreviewShot[];
   signOriginal: (setupId: string, exampleId: string) => Promise<string | null>;
 }) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const opener = useRef<HTMLButtonElement | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const fallback = useRef<HTMLElement | null>(null);
   const [index, setIndex] = useState<number | null>(null);
-  const [originals, setOriginals] = useState<Record<string, string>>({});
-  const requested = useRef(new Set<string>());
-
-  const current = index === null ? null : shots[index];
-
-  const load = useCallback(
-    (shot: PreviewShot) => {
-      if (requested.current.has(shot.id)) return;
-      requested.current.add(shot.id);
-      void signOriginal(setupId, shot.id)
-        .then((url) => {
-          if (url) setOriginals((all) => ({ ...all, [shot.id]: url }));
-          else requested.current.delete(shot.id);
-        })
-        .catch(() => requested.current.delete(shot.id));
-    },
-    [setupId, signOriginal],
-  );
-
+  const loadOriginal = useCallback((id: string) => signOriginal(setupId, id), [setupId, signOriginal]);
   const open = (at: number, source: HTMLButtonElement) => {
     opener.current = source;
     setIndex(at);
-    load(shots[at]!);
-    dialog.current?.showModal();
   };
-
-  // The next index is worked out here, not in a state updater: fetching the original calls a
-  // server action, which must not run while React is rendering.
-  const step = useCallback(
-    (by: 1 | -1) => {
-      if (index === null) return;
-      const next = (index + by + shots.length) % shots.length;
-      setIndex(next);
-      load(shots[next]!);
-    },
-    [index, load, shots],
-  );
-
-  // The page behind stays put while the preview is open.
-  useEffect(() => {
-    if (index === null) return;
-    const root = document.documentElement;
-    const before = root.style.overflow;
-    root.style.overflow = "hidden";
-    return () => {
-      root.style.overflow = before;
-    };
-  }, [index]);
 
   if (shots.length === 0) return null;
   const [cover, ...others] = shots;
 
   return (
     <>
-      <figure className="flex flex-1 flex-col">
+      <figure ref={fallback} tabIndex={-1} className="flex flex-1 flex-col">
         <button
           type="button"
           onClick={(event) => open(0, event.currentTarget)}
@@ -134,103 +91,17 @@ export function SetupScreenshotPreview({
         ) : null}
       </figure>
 
-      <dialog
-        ref={dialog}
-        aria-label={`${setupName}: screenshot`}
-        onClose={() => {
-          setIndex(null);
-          // The browser restores focus itself; this makes sure it lands on the screenshot pressed.
-          opener.current?.focus({ preventScroll: true });
-        }}
-        onClick={(event) => {
-          // A press on the dialog itself is a press on the backdrop around the image.
-          if (event.target === event.currentTarget) event.currentTarget.close();
-        }}
-        onKeyDown={(event) => {
-          if (shots.length < 2) return;
-          if (event.key === "ArrowRight") step(1);
-          if (event.key === "ArrowLeft") step(-1);
-        }}
-        className="m-0 h-dvh max-h-none w-dvw max-w-none overflow-hidden bg-transparent p-0 text-white backdrop:bg-hero-ground/90 backdrop:backdrop-blur-sm"
-      >
-        {current ? (
-          <div className="pointer-events-none flex h-full flex-col items-center justify-center gap-3 px-4 pt-16 pb-6 sm:px-16">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              key={current.id}
-              src={originals[current.id] ?? current.previewUrl}
-              alt={current.caption ?? `Screenshot of ${setupName}`}
-              width={current.width}
-              height={current.height}
-              /*
-               * Sized by the screenshot's own proportions, not by whichever file is showing, so the
-               * small preview and the original that replaces it fill the same box without a jump:
-               * as wide as the window allows, as tall as the space under the controls allows.
-               */
-              style={{
-                aspectRatio: `${current.width} / ${current.height}`,
-                width: `min(100%, calc((100dvh - 9rem) * ${current.width / current.height}))`,
-              }}
-              className="pointer-events-auto h-auto rounded-lg object-contain shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)]"
-            />
-            <p className="pointer-events-auto flex max-w-[65ch] flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center text-small text-white/80">
-              <span className="text-white">{current.label}</span>
-              {current.caption ? <span>{current.caption}</span> : null}
-              {shots.length > 1 ? (
-                <span className="tabular-nums text-white/60">
-                  {index! + 1} of {shots.length}
-                </span>
-              ) : null}
-            </p>
-          </div>
-        ) : null}
-
-        <button
-          type="button"
-          onClick={() => dialog.current?.close()}
-          className="absolute top-4 right-4 flex h-11 items-center gap-2 rounded-full bg-white/10 pr-4 pl-3 text-small text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-        >
-          <X className="size-4" strokeWidth={2} aria-hidden="true" />
-          Close
-        </button>
-
-        {shots.length > 1 ? (
-          <>
-            <NavButton side="left" label="Previous screenshot" onClick={() => step(-1)}>
-              <ChevronLeft className="size-5" strokeWidth={2} aria-hidden="true" />
-            </NavButton>
-            <NavButton side="right" label="Next screenshot" onClick={() => step(1)}>
-              <ChevronRight className="size-5" strokeWidth={2} aria-hidden="true" />
-            </NavButton>
-          </>
-        ) : null}
-      </dialog>
+      {index !== null ? <ScreenshotViewer
+        label={`${setupName}: screenshot`}
+        shots={shots}
+        index={index}
+        onIndex={setIndex}
+        onClose={() => setIndex(null)}
+        signOriginal={loadOriginal}
+        opener={opener}
+        fallback={fallback}
+        wrapNavigation
+      /> : null}
     </>
-  );
-}
-
-function NavButton({
-  side,
-  label,
-  onClick,
-  children,
-}: {
-  side: "left" | "right";
-  label: string;
-  onClick: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={onClick}
-      className={cn(
-        "absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/10 text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white",
-        side === "left" ? "left-3 sm:left-4" : "right-3 sm:right-4",
-      )}
-    >
-      {children}
-    </button>
   );
 }

@@ -37,6 +37,8 @@ export interface Presence {
   finance: PresenceFlag;
   /** Whether the trader has any Playbook setup (the Playbook is the trader's, not an account's). */
   setups: PresenceFlag;
+  /** Whether the trader has a current Development focus (active or paused). Absent when not known. */
+  development?: PresenceFlag;
   /**
    * Bumped by every Finance write that can change whether an account has records, so anything
    * remembered about one account's records before that write is known to be out of date.
@@ -55,11 +57,14 @@ const flagIn = (value: string | undefined): PresenceFlag => (value === "1" ? tru
 /**
  * The cookie's value. Always readable back by parsePresence. The setups flag is a third
  * character added only once it is known, so a value written before it existed — two flags —
- * is still read, with setups unknown.
+ * is still read, with setups unknown. The development flag is a fourth, added the same way
+ * (setups is written as unknown before it when only development is known).
  */
 export function serializePresence(presence: Presence): string {
   const writes = Number.isSafeInteger(presence.financeWrites) && presence.financeWrites >= 0 ? presence.financeWrites : 0;
-  const flags = `${flagOut(presence.accounts)}${flagOut(presence.finance)}${presence.setups === null ? "" : flagOut(presence.setups)}`;
+  const development = presence.development ?? null;
+  const third = presence.setups === null && development === null ? "" : flagOut(presence.setups);
+  const flags = `${flagOut(presence.accounts)}${flagOut(presence.finance)}${third}${development === null ? "" : flagOut(development)}`;
   return [VERSION, presence.tag ?? "", flags, writes.toString(36)].join(".");
 }
 
@@ -67,13 +72,14 @@ export function serializePresence(presence: Presence): string {
 export function parsePresence(raw: unknown): Presence {
   if (typeof raw !== "string") return UNKNOWN_PRESENCE;
   const [version, tag, flags, writes] = raw.split(".");
-  if (version !== VERSION || !TAG.test(tag ?? "") || !flags || (flags.length !== 2 && flags.length !== 3)) return UNKNOWN_PRESENCE;
+  if (version !== VERSION || !TAG.test(tag ?? "") || !flags || flags.length < 2 || flags.length > 4) return UNKNOWN_PRESENCE;
   const count = Number.parseInt(writes ?? "", 36);
   return {
     tag: tag!,
     accounts: flagIn(flags[0]),
     finance: flagIn(flags[1]),
     setups: flagIn(flags[2]),
+    ...(flagIn(flags[3]) === null ? {} : { development: flagIn(flags[3]) }),
     financeWrites: Number.isSafeInteger(count) && count >= 0 ? count : 0,
   };
 }
@@ -87,6 +93,7 @@ export interface PresencePatch {
   accounts?: PresenceFlag;
   finance?: PresenceFlag;
   setups?: PresenceFlag;
+  development?: PresenceFlag;
   /** A Finance write that may have changed whether an account has records. */
   financeWrite?: boolean;
 }
@@ -99,6 +106,7 @@ export function applyPresence(current: Presence, tag: string, patch: PresencePat
     accounts: patch.accounts === undefined ? base.accounts : patch.accounts,
     finance: patch.finance === undefined ? base.finance : patch.finance,
     setups: patch.setups === undefined ? base.setups : patch.setups,
+    ...((patch.development === undefined ? base.development : patch.development) == null ? {} : { development: patch.development === undefined ? base.development : patch.development }),
     financeWrites: patch.financeWrite ? base.financeWrites + 1 : base.financeWrites,
   };
 }

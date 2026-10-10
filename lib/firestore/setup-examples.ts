@@ -4,7 +4,7 @@ import {
   abandonAttachmentUpload,
   deleteAttachment,
   finalizeAttachmentUpload,
-  listAttachments,
+  listReadyAttachments,
   purgeAttachments,
   reserveAttachmentUpload,
   signAttachment,
@@ -101,7 +101,7 @@ function toExample(image: TradeScreenshot): SetupExample {
 }
 
 export async function listSetupExamples(uid: string, setupId: string): Promise<SetupExample[]> {
-  const images = await listAttachments(setupScope(uid, setupId));
+  const images = await listReadyAttachments(setupScope(uid, setupId));
   return images.map(toExample);
 }
 
@@ -216,9 +216,14 @@ export async function signSetupExamplePreviews(
   const signed = new Map<string, string>();
   await Promise.all(
     examples.map(async (example) => {
+      if (!example.previewPath) {
+        // Keep evidence visible through the existing adapter, without signing its original.
+        signed.set(example.id, `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><rect width="720" height="480" fill="#eeeeee"/><text x="360" y="240" text-anchor="middle" fill="#333333" font-family="sans-serif" font-size="24">Preview unavailable</text></svg>')}`);
+        return;
+      }
       try {
         const [url] = await getAdminBucket()
-          .file(example.previewPath ?? example.storagePath)
+          .file(example.previewPath)
           .getSignedUrl({ action: "read", version: "v4", accessibleAt: new Date(accessibleAt), expires });
         signed.set(example.id, url);
       } catch (error) {

@@ -39,6 +39,12 @@
   --color-accent: #14d1a1;
   --color-accent-deep: #079b7d;
   --color-accent-light: #39e6bc;
+  /*
+   * Accent as small text (12-14px labels and figures). On the dark ground the accent itself
+   * clears AA; the light theme redefines this a step deeper, because its accent reads 3.4:1
+   * on white and small type needs 4.5:1.
+   */
+  --color-accent-ink: #14d1a1;
 
   /*
    * Red, and what it is for.
@@ -644,6 +650,8 @@
   --color-accent: #00c3ae;
   --color-accent-deep: #099b8c;
   --color-accent-light: #2fd9c4;
+  /* 5.2:1 on white, 4.9:1 on the raised surface: small accent text that passes AA. */
+  --color-accent-ink: #067a6e;
 
   --color-error: #d53f4c;
   --color-caution: #b5741a;

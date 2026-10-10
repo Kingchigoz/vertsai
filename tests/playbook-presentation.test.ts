@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { assertPlaybookActivation, assertViewerDismissal, assertViewerFocus, assertViewerFit } from "./helpers/trades-ux-behavior.ts";
 
 /*
  * The Playbook's presentation, read from source. These components are .tsx and the suite
@@ -12,7 +13,6 @@ const page = read("app/app/playbook/page.tsx");
 const parts = read("components/app/PlaybookParts.tsx");
 const form = read("components/app/SetupForm.tsx");
 const detail = read("app/app/playbook/[setupId]/page.tsx");
-const preview = read("components/app/SetupScreenshotPreview.tsx");
 
 const card = page.slice(page.indexOf("function SetupCard("), page.indexOf("function Metrics("));
 
@@ -109,27 +109,20 @@ describe("a long setup type", () => {
 });
 
 describe("the screenshot preview", () => {
-  it("opens a modal dialog from the screenshot and loads the original through the setup's own action", () => {
+  it("opens a modal dialog from the screenshot and loads the original through the setup's own action", async () => {
     assert.match(detail, /<SetupScreenshotPreview[^>]*signOriginal=\{signExampleAction\}/);
-    assert.match(preview, /dialog\.current\?\.showModal\(\)/);
-    assert.match(preview, /aria-haspopup="dialog"/);
+    await assertPlaybookActivation();
   });
 
   it("closes from its Close button and the backdrop, and Escape through the native dialog", () => {
-    assert.match(preview, /onClick=\{\(\) => dialog\.current\?\.close\(\)\}/);
-    assert.match(preview, /event\.target === event\.currentTarget\) event\.currentTarget\.close\(\)/);
-    assert.match(preview, /<dialog/);
+    assertViewerDismissal();
   });
 
   it("returns focus to the screenshot that opened it", () => {
-    assert.match(preview, /opener\.current = source/);
-    assert.match(preview, /onClose=\{\(\) => \{[\s\S]*opener\.current\?\.focus/);
+    assertViewerFocus();
   });
 
   it("shows the whole image, never cropped", () => {
-    const image = preview.slice(preview.indexOf("<img"), preview.indexOf("/>", preview.indexOf("<img")));
-    assert.match(image, /object-contain/);
-    assert.match(image, /width=\{current\.width\}/);
-    assert.doesNotMatch(image, /object-cover/);
+    assertViewerFit();
   });
 });

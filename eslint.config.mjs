@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Immutable importer checkpoint evidence and historical reconstruction scripts.
+    // Their exact bytes are checked by the successor preservation guard, not current lint.
+    ".agent/importer/**",
   ]),
 ]);
 

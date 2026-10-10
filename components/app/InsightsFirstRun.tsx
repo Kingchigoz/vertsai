@@ -1,5 +1,8 @@
 import Image from "next/image";
-import { BarChart3 } from "lucide-react";
+import Link from "next/link";
+
+import { ButtonLink } from "@/components/ui/Button";
+import { Plus, Upload } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
@@ -71,6 +74,8 @@ export function InsightsFirstRun({
   account,
   accountHref,
   chooser,
+  progress,
+  action = { href: "/app/accounts/new", label: "Add an account" },
 }: {
   /*
    * The one thing this component is told about the theme, and the only thing it could
@@ -84,10 +89,21 @@ export function InsightsFirstRun({
   account: TradingAccount | undefined;
   accountHref: (next: { account: string }) => string;
   /**
-   * Stands in the chooser's place while Insights loads, before the accounts are read: the
-   * chooser's own box with nothing in it. The page never passes it.
+   * What stands in the header's chooser place: the Insights scope chooser (All accounts or one)
+   * when the page has a trader with history still building, or, while Insights loads, the
+   * chooser's own box with nothing in it.
    */
   chooser?: React.ReactNode;
+  /**
+   * How far this scope's history has to go before Insights can begin: closed trades so far, and
+   * how many it needs. Absent for a trader with no accounts.
+   */
+  progress?: { trades: number; needed: number };
+  /**
+   * Where the next step is: recording trades on the account in view, or adding an account for a
+   * trader with none. Defaults to adding an account.
+   */
+  action?: { href: string; label: string };
 }) {
   const light = theme === "light";
 
@@ -234,6 +250,13 @@ export function InsightsFirstRun({
       )}
 
       {/*
+       * On a phone the copy runs the plate's full width, so no left-to-right wash can keep the
+       * mug and notebook from sitting behind the meter and the lines under it: the plate is held
+       * back as a whole there, still visible, never behind words at full strength.
+       */}
+      <div aria-hidden="true" className="bg-bg/75 absolute inset-0 -z-10 md:hidden" />
+
+      {/*
        * The header row: the account chooser and nothing beside it. Insights reads one
        * account's own trade history — a different account is a different history to
        * read, the same reasoning Calendar and Development already scope by — so the
@@ -268,15 +291,16 @@ export function InsightsFirstRun({
            */}
           <span aria-hidden="true" className="bg-accent mb-8 block h-px w-10" />
 
-          <p className="label text-accent">Insights</p>
+          {/* Accent on the dark desk; on the day wall, where the accent is 1.5:1 against the plate, the ink tone with the accent rule above it. */}
+          <p className="label text-accent-ink in-[[data-theme=light]]:text-text/75">Insights</p>
 
           <h1 className="text-text mt-9 text-[clamp(1.875rem,3.6vw,2.75rem)] leading-[1.12] font-bold tracking-[-0.03em]">
-            Turn Your
+            Turn your
             <br />
-            Data Into
+            data into
             <br />
             {/* The word the whole screen is named for is the one word in accent. */}
-            <span className="text-accent">Insights</span>
+            <span className="text-accent-ink">Insights</span>
           </h1>
 
           <p className="text-muted mt-6 max-w-[19.5rem] text-[1.0625rem] leading-[1.6]">
@@ -284,25 +308,43 @@ export function InsightsFirstRun({
           </p>
 
           {/*
-           * ─── The one action, and what it does today ──────────────────────────────
+           * ─── The one action ──────────────────────────────────────────────────────────
            *
-           * Nothing yet. There is no analysis behind this button — no model, no pattern
-           * detection, nothing reading a trader's history — because none of that has
-           * been built. Inventing a response for it here would be deciding Insights'
-           * whole data model as a side effect of drawing its empty state, which is
-           * exactly the decision Development left open at this same stage. So it is
-           * marked unavailable to assistive technology and says so out loud, instead of
-           * navigating somewhere that would have to be unbuilt later.
+           * What moves the trader toward their first Insight: recording trades on the account in
+           * view (or adding an account, for a trader with none). A real link, never a button that
+           * looks pressable and does nothing.
            */}
-          <button
-            type="button"
-            aria-disabled="true"
-            className="from-accent-light to-accent text-on-accent ease-out-soft mt-11 inline-flex h-[3.875rem] max-w-full cursor-default items-center justify-center gap-4 rounded-2xl bg-linear-to-r px-10 text-base font-semibold whitespace-nowrap transition-colors duration-150 hover:from-accent hover:to-accent-deep"
-          >
-            <BarChart3 className="size-5" strokeWidth={2.5} aria-hidden="true" />
-            Start trading to see insights
-            <span className="sr-only">— not available yet</span>
-          </button>
+          {/* The same primary action every first run uses (Finance, Accounts): one button family across Vertsai. */}
+          <ButtonLink href={action.href} variant="primary" size="lg" className="mt-10 h-[3.25rem] gap-3 rounded-lg! px-8 text-[1.0625rem] font-bold!">
+            <Plus className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" />
+            {action.label}
+          </ButtonLink>
+
+          {/*
+           * Where the history stands: closed trades so far against what Insights needs to say
+           * anything with confidence (lib/insights/directive), one step per trade.
+           */}
+          {progress ? (
+            <div className="mt-6 max-w-[19.5rem]">
+              <div className="flex gap-[3px]" role="img" aria-label={`${Math.min(progress.trades, progress.needed)} of ${progress.needed} closed trades`}>
+                {Array.from({ length: progress.needed }, (_, i) => (
+                  <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < progress.trades ? "bg-accent" : "bg-text/15")} />
+                ))}
+              </div>
+              <p className="text-muted mt-3 text-small text-pretty">
+                {progress.trades === 0
+                  ? `Insights begin at ${progress.needed} closed trades. None in this view yet.`
+                  : `${progress.trades} of ${progress.needed} closed trades. ${Math.max(0, progress.needed - progress.trades)} more and Vertsai starts looking for patterns.`}
+              </p>
+              <Link
+                href="/app/trades/import"
+                className="text-muted hover:text-text focus-visible:outline-accent-ink mt-1 inline-flex min-h-10 items-center gap-1.5 rounded-md text-small font-medium underline-offset-4 transition-colors duration-150 hover:underline focus-visible:outline-2"
+              >
+                <Upload className="size-3.5" strokeWidth={2} aria-hidden="true" />
+                Or import trades from a file
+              </Link>
+            </div>
+          ) : null}
 
           <span aria-hidden="true" className="bg-accent mt-10 block h-px w-10" />
 

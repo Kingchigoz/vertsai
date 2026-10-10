@@ -3,14 +3,16 @@ import type { Theme } from "@/lib/theme";
 import { DevelopmentFirstRun } from "@/components/app/DevelopmentFirstRun";
 
 /**
- * The Development screen: its wall, its header and its first-run invitation.
+ * The Development screen before there is a focus: its wall, its header and its first-run
+ * invitation.
  *
- * Shared by the page and its loading screen, so the two are the same screen. The only part
- * that depends on the trader is the account chooser, passed as `chooser`: the real one from
- * the page, a box of the same size from a loading screen that knows the trader has an account,
- * and nothing for a trader with none.
+ * Shared by the page and its loading screen, so the two are the same screen. Development is not
+ * scoped by a header selector: which accounts a focus follows is chosen when it is started, and
+ * belongs to the focus. What depends on the trader is the action's destination and what follows
+ * it (Insights it can follow, the last focus), passed in by the page; the loading frame passes
+ * neither.
  */
-export function DevelopmentScreen({ theme, chooser }: { theme: Theme; chooser: React.ReactNode }) {
+export function DevelopmentScreen({ theme, action, children }: { theme: Theme; action: { href: string; label: string } | null; children?: React.ReactNode }) {
   return (
     /* No bottom padding: the hero below reaches the window's edge, and this would stop it. */
     <div
@@ -50,35 +52,15 @@ export function DevelopmentScreen({ theme, chooser }: { theme: Theme; chooser: R
             Development
           </h1>
           <p className="text-muted mt-1 text-[0.9375rem]">
-            Small steps. A stronger, more consistent you.
+            What you are working on, and whether it is changing.
           </p>
         </div>
 
-        <div className="flex items-start gap-8">
-          {/*
-           * The product's own account control, not a second one built to match a picture.
-           * A trader with no accounts gets no chooser, because there is nothing to choose
-           * between and an empty control is furniture.
-           */}
-          {chooser}
-
-          {/*
-           * The mark the reference sets opposite the title. Presentational, and hidden from
-           * anything that reads the page aloud — it is a mark, not a sentence.
-           */}
-          <p
-            aria-hidden="true"
-            className="label text-muted hidden pt-1 text-right leading-[2.1] lg:block"
-          >
-            Process today.
-            <br />
-            A better tomorrow.
-            <span className="mt-2 ml-auto block h-px w-10 bg-[var(--development-rule)]" />
-          </p>
-        </div>
       </header>
 
-      <DevelopmentFirstRun theme={theme} />
+      <DevelopmentFirstRun theme={theme} action={action}>
+        {children}
+      </DevelopmentFirstRun>
     </div>
   );
 }

@@ -15,12 +15,20 @@ import { InsightsFirstRun } from "@/components/app/InsightsFirstRun";
 import { InsightsScreen } from "@/components/app/insights/InsightsScreen";
 import { InsightsScopeSelect, type ScopeOption } from "@/components/app/insights/InsightsScopeSelect";
 import { PresenceStamp } from "@/components/app/PresenceStamp";
+import { DIRECTIVE } from "@/lib/insights/directive";
 import { buildInterpretationPrompt, interpretationVersion } from "@/lib/insights/interpret";
 import { insightsModelConfigured } from "@/lib/insights/provider";
 import { resolveInsightScope, scopeParam } from "@/lib/insights/scope";
 import { loadInsights } from "@/lib/insights/store";
 import { wordingAllowanceSpent } from "@/lib/insights/usage";
 import { presenceTag } from "@/lib/presence-server";
+import { insightRef } from "@/lib/insights/handoff-ref";
+import { scopeKey } from "@/lib/insights/version";
+import { insightEligibility } from "@/lib/development/eligibility";
+import { developmentHrefForInsight } from "@/lib/development/insight-source";
+import { resolveScope, sameInsightFocus } from "@/lib/development/scope";
+import { currentFocus } from "@/lib/development/store";
+import type { InsightsReport } from "@/lib/insights/types";
 
 export const metadata = { title: "Insights" };
 
@@ -99,11 +107,14 @@ async function populated(uid: string, scope: InsightScope, accounts: readonly Tr
         account={undefined}
         accountHref={firstRunHref}
         chooser={chooser}
+        progress={{ trades: loaded.report.coverage.trades, needed: DIRECTIVE.minTradesForInsights }}
+        action={{ href: scope.kind === "account" ? `/app/trades/new?account=${encodeURIComponent(scope.accountId)}` : "/app/trades/new", label: "Add a trade" }}
       />
     );
   }
 
   const report = loaded.ok ? loaded.report : null;
+  const development = report ? await developmentLinks(uid, report, accounts) : {};
   const interpretation = loaded.ok ? loaded.stored.interpretation : null;
   const worded = report && interpretation?.version === interpretationVersion(report) ? interpretation : null;
   /* Ask for wording only where the action could give it: never once today's allowance is spent. */
@@ -128,6 +139,7 @@ async function populated(uid: string, scope: InsightScope, accounts: readonly Tr
             chooser={chooser}
             initialSelected={insightIdFromRef(requestedInsight)}
             scopeParam={scopeParam(scope)}
+            development={development}
           />
         ) : (
           <InsightsUnavailable chooser={chooser} retryHref={`/app/insights?account=${encodeURIComponent(scopeParam(scope))}`} />
@@ -135,6 +147,28 @@ async function populated(uid: string, scope: InsightScope, accounts: readonly Tr
       </AppPage>
     </WorkspaceBackdrop>
   );
+}
+
+/**
+ * "Work on this", per finding, decided by Development's own eligibility contract
+ * (lib/development/eligibility): only findings Development can follow get one, and a finding the
+ * trader is already working on links to their focus instead. References only; Development reads
+ * the stored Insight itself. One extra read (the current focus pointer and document).
+ */
+async function developmentLinks(uid: string, report: InsightsReport, accounts: readonly TradingAccount[]): Promise<Record<string, { kind: "work" | "view"; href: string }>> {
+  const current = await currentFocus(uid).catch(() => null);
+  const key = scopeKey(report.scope);
+  const links: Record<string, { kind: "work" | "view"; href: string }> = {};
+  for (const insight of report.insights) {
+    const eligibility = insightEligibility(insight, report.scope);
+    const ref = insightRef(insight.id);
+    if (!eligibility.eligible || !ref) continue;
+    const scope = resolveScope(eligibility.scope.kind === "trader" ? { kind: "trader" } : { kind: eligibility.scope.kind, accountIds: eligibility.scope.accountIds }, accounts);
+    if (!scope) continue;
+    const same = sameInsightFocus(current, insight.key, scope);
+    links[insight.id] = same ? { kind: "view", href: "/app/development" } : { kind: "work", href: developmentHrefForInsight(key, ref) };
+  }
+  return links;
 }
 
 function InsightsUnavailable({ chooser, retryHref }: { chooser: React.ReactNode; retryHref: string }) {

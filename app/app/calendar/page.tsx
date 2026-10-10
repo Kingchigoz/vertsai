@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
@@ -30,6 +31,7 @@ import { requestedCalendarAccount } from "@/lib/calendar-account";
 import { CalendarLayout } from "@/components/app/CalendarLayout";
 import { CalendarToolbar } from "@/components/app/CalendarToolbar";
 import { CalendarStats } from "@/components/app/CalendarStats";
+import { readCalendarFocus } from "@/lib/calendar-focus";
 import { AppPage } from "@/components/layout/AppPage";
 import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
 import { workspaceTheme } from "@/components/app/workspace-theme";
@@ -249,6 +251,9 @@ export default async function CalendarPage({
     readAccountTradedSpan(user.uid, account.id),
   ]);
 
+  /* Days another surface (Insights) asked to point out in this month, if any: outlined, nothing more. */
+  const focus = readCalendarFocus(params, month);
+
   const financials = buildCalendarFinancials(month, tradeReads);
   const tradeDataAvailable = financials.monthAvailable;
   const weeklyDataAvailable = financials.weekAvailability.every(Boolean);
@@ -294,6 +299,18 @@ export default async function CalendarPage({
           </div>
         ) : null}
 
+        {focus.days.length ? (
+          <p role="status" className="text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem]">
+            <span aria-hidden="true" className="ring-accent/70 size-3 rounded-[3px] ring-2 ring-inset" />
+            {focus.days.length === 1 ? "The day from your Insight is outlined." : `${focus.days.length} days from your Insight are outlined.`}
+            {focus.back ? (
+              <Link href={focus.back} className="text-accent hover:text-accent-light font-medium underline-offset-4 hover:underline">
+                Back to the Insight
+              </Link>
+            ) : null}
+          </p>
+        ) : null}
+
         <CalendarLayout
           tabs={tabs}
           activeTab="calendar"
@@ -313,6 +330,7 @@ export default async function CalendarPage({
             currency={account.currency}
             weekSummaries={financials.weeks}
             weekAvailability={financials.weekAvailability}
+            focusDays={focus.days}
           />
         </CalendarLayout>
       </AppPage>

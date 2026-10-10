@@ -1,28 +1,35 @@
 "use client";
 
 import { developmentEntryFrame } from "@/app/app/development/development-loading";
-import { AccountSelectPlaceholder } from "@/components/app/CalendarAccountSelect";
 import { DevelopmentScreen } from "@/components/app/DevelopmentScreen";
 import { usePresenceRaw } from "@/components/app/PresenceStamp";
 import { parsePresence, presenceFor } from "@/lib/presence";
 import type { Theme } from "@/lib/theme";
 
 /**
- * Entering Development: the screen itself, before the accounts are read.
+ * Entering Development: the screen that is coming, before anything is read.
  *
- * Development draws the same invitation for every trader; only its header depends on whether
- * they have an account. So this draws that very screen — its wall, header, room and call to
- * start — with the chooser's box held for a trader known to have an account, without it for
- * one known to have none, and nothing when that is not known. The hint is the signed-in
- * trader's own (lib/presence); another trader's, or any when `sessionTag` is unknown, is
- * ignored. Presentation only: the page reads the accounts and draws the real chooser.
+ * A trader known to have a current focus gets the workspace's own shape (`workspace`, drawn by the
+ * loading boundary inside the mountain backdrop); one known to have none gets the first-run screen
+ * itself, its action drawn without a destination; anything else a neutral frame. The hint is the
+ * signed-in trader's own (lib/presence); another trader's, or any when `sessionTag` is unknown, is
+ * ignored. Presentation only: the page reads the focus and draws the real screen.
  *
  * The room needs the theme; without a readable theme cookie the frame is neutral rather than a
  * guessed plate.
  */
-export function DevelopmentEntryLoading({ theme, presence, sessionTag }: { theme: Theme | null; presence: string | null; sessionTag: string | null }) {
+export function DevelopmentEntryLoading({ theme, presence, sessionTag, workspace }: { theme: Theme | null; presence: string | null; sessionTag: string | null; workspace: React.ReactNode }) {
   const known = presenceFor(parsePresence(usePresenceRaw(presence)), sessionTag);
-  const frame = developmentEntryFrame(known.accounts);
+  const frame = developmentEntryFrame(known.development, known.accounts);
+
+  if (frame === "workspace") {
+    return (
+      <div data-route-loading="Development">
+        <span role="status" aria-live="polite" className="sr-only">Loading Development…</span>
+        {workspace}
+      </div>
+    );
+  }
 
   if (frame === "neutral" || !theme) {
     return (
@@ -35,7 +42,7 @@ export function DevelopmentEntryLoading({ theme, presence, sessionTag }: { theme
   return (
     <div data-route-loading="Development">
       <span role="status" aria-live="polite" className="sr-only">Loading Development…</span>
-      <DevelopmentScreen theme={theme} chooser={frame === "with-account" ? <AccountSelectPlaceholder /> : null} />
+      <DevelopmentScreen theme={theme} action={null} />
     </div>
   );
 }

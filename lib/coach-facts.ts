@@ -502,7 +502,7 @@ function scopeAccount(account: ScopeSource): ScopeAccount {
  * SCOPE_ACCOUNTS_MAX, the rest counted.
  */
 export function accountScopeFor(subject: Subject, subjectAccount: ScopeSource | null, accounts: readonly ScopeSource[]): AccountScope {
-  if ((subject.kind === "trade" || subject.kind === "day" || subject.kind === "week" || subject.kind === "insight") && subjectAccount) {
+  if ((subject.kind === "trade" || subject.kind === "day" || subject.kind === "week" || subject.kind === "insight" || subject.kind === "development") && subjectAccount) {
     return { kind: "account", basis: subject.kind, account: scopeAccount(subjectAccount) };
   }
   if (accounts.length === 1) return { kind: "account", basis: "only", account: scopeAccount(accounts[0]) };

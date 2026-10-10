@@ -25,7 +25,7 @@ import { FOCUS_AREAS, coachById, readCoachId, type CoachId, type FocusId } from 
 
 /* ──────────────────────────────────────────────────────────────── kinds ───── */
 
-export const CONVERSATION_KINDS = ["open", "trade", "day", "week", "focus", "prepare", "insight"] as const;
+export const CONVERSATION_KINDS = ["open", "trade", "day", "week", "focus", "prepare", "insight", "development"] as const;
 export type ConversationKind = (typeof CONVERSATION_KINDS)[number];
 
 export const KIND_LABELS: Record<ConversationKind, string> = {
@@ -36,6 +36,7 @@ export const KIND_LABELS: Record<ConversationKind, string> = {
   focus: "Working on",
   prepare: "Before trading",
   insight: "Insight",
+  development: "Development focus",
 };
 
 export type Subject =
@@ -50,7 +51,14 @@ export type Subject =
    * content. `scope` and `ref` name a record that surface keeps for the trader; Coach resolves
    * them beneath the trader's uid and builds its own fact sheet from what comes back.
    */
-  | { kind: "insight"; scope: string; ref: string };
+  | { kind: "insight"; scope: string; ref: string }
+  /**
+   * Handed over from Development (lib/development/coach-handoff): the trader's focus by id, and the
+   * revision of its evidence when they asked (`stamp`, "e" and a number). Coach resolves the focus
+   * beneath the trader's uid; the stamp only decides whether an earlier conversation about the same
+   * focus still describes the same evidence, so new progress starts a new conversation.
+   */
+  | { kind: "development"; focusId: string; stamp: string };
 
 /* Firestore document ids the trader's own records use: no slashes, nothing exotic. */
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/u;
@@ -109,6 +117,8 @@ export function readSubject(raw: unknown): Subject | null {
     }
     case "insight":
       return isSafeRecordId(data.scope) && isSafeRecordId(data.ref) ? { kind: "insight", scope: data.scope, ref: data.ref } : null;
+    case "development":
+      return isSafeRecordId(data.focusId) && typeof data.stamp === "string" && /^e\d{1,9}$/u.test(data.stamp) ? { kind: "development", focusId: data.focusId, stamp: data.stamp } : null;
     default:
       return null;
   }
@@ -129,6 +139,8 @@ export function subjectFromForm(form: { get(name: string): FormDataEntryValue | 
     focus: value("focus"),
     scope: value("scope"),
     ref: value("ref"),
+    focusId: value("focusId"),
+    stamp: value("stamp"),
   });
 }
 
@@ -330,7 +342,7 @@ export interface ScopeAccount {
   name: string;
 }
 
-export type AccountScopeBasis = "trade" | "day" | "week" | "insight" | "only";
+export type AccountScopeBasis = "trade" | "day" | "week" | "insight" | "development" | "only";
 
 export type AccountScope =
   | { kind: "account"; basis: AccountScopeBasis; account: ScopeAccount }
@@ -340,7 +352,7 @@ export type AccountScope =
 export const SCOPE_ACCOUNTS_MAX = 12;
 export const SCOPE_NAME_MAX = 80;
 
-const SCOPE_BASES: readonly AccountScopeBasis[] = ["trade", "day", "week", "insight", "only"];
+const SCOPE_BASES: readonly AccountScopeBasis[] = ["trade", "day", "week", "insight", "development", "only"];
 
 function readScopeAccount(raw: unknown): ScopeAccount | null {
   if (!raw || typeof raw !== "object") return null;
@@ -695,7 +707,10 @@ export function openingQuestion(coachId: CoachId, subject: Subject): string | nu
       return theo
         ? "I have this Insight open beside us. Where do you want to start: why it might be happening, the trades behind it, or whether it has happened before?"
         : "I have this Insight open with us. What would you like to understand about it: why it might be happening, the trades behind it, or whether it has happened before?";
-
+    case "development":
+      return theo
+        ? "I have your development focus open beside us, with Vertsai's count of how it has gone. Where do you want to start: the situations you missed, what has changed since you began, or what to do next time?"
+        : "I have your development focus open with us, and how it has gone so far. What would you like to look at: the moments it slipped, what has changed since you started, or what would help next time?";
   }
 }
 

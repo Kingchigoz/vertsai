@@ -318,7 +318,9 @@ describe("Calendar route wiring", () => {
     const grid = read("components/app/CalendarMonthGrid.tsx");
     assert.doesNotMatch(grid, /hrefFor/u);
     assert.doesNotMatch(grid, /<Link/u);
-    assert.doesNotMatch(grid, /ring-accent|aria-current="date"/u);
+    assert.doesNotMatch(grid, /aria-current="date"/u);
+    /* The one accent outline is the marker another surface asks for (lib/calendar-focus), never a selected cell. */
+    assert.ok((grid.match(/ring-accent/gu) ?? []).length === 1 && /focused\.has\(cell\.tradingDay\) && cell\.inMonth && "ring-accent/u.test(grid));
     assert.doesNotMatch(grid, /hover:bg-surface\b/u);
     assert.doesNotMatch(page, /hrefFor=/u);
   });

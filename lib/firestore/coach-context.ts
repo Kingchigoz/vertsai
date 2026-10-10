@@ -216,11 +216,14 @@ async function subjectSheet(
         account: null,
       };
     }
-    case "insight": {
+    case "insight":
+    case "development": {
       const context = await resolveHandoff(uid, subject).catch(() => null);
       if (!context) {
         throw new SubjectNotFoundError(
-          "That Insight isn't available any more. Open Insights to see what Vertsai found most recently.",
+          subject.kind === "insight"
+            ? "That Insight isn't available any more. Open Insights to see what Vertsai found most recently."
+            : "That development focus isn't available any more. Open Development to see what you're working on.",
         );
       }
       const account = context.accountId ? byId.get(context.accountId) ?? null : null;

@@ -177,6 +177,7 @@ const SCOPE_BASIS: Record<Extract<AccountScope, { kind: "account" }>["basis"], s
   day: "this day review is for it",
   week: "this weekly reflection is for it",
   insight: "the Insight this conversation is about was found in its trades",
+  development: "the development focus this conversation is about follows it",
   only: "it is their only account in Vertsai",
 };
 

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { cn } from "@/lib/cn";
@@ -67,7 +68,16 @@ function roomFor(theme: Theme) {
  */
 export function DevelopmentFirstRun({
   theme,
+  action,
+  children,
 }: {
+  /**
+   * Where the one action goes: starting a focus for a trader with accounts, adding an account for
+   * one without. Null on the loading frame, which draws the same button without a destination.
+   */
+  action: { href: string; label: string } | null;
+  /** What follows the action: Insights Development can follow, and the last focus, when there are any. */
+  children?: React.ReactNode;
   /*
    * The one thing this component is told, and the only thing it could not work out from
    * tokens: which room it is standing in. Ink, hairlines, the accent and the button are all
@@ -252,55 +262,42 @@ export function DevelopmentFirstRun({
           light ? "md:max-w-[46%]" : "md:max-w-[54%]",
         )}
       >
-        {/*
-         * The rule above the eyebrow is the reference's, and it is drawn rather than
-         * written: a short hairline the type hangs from. Hidden from anything reading the
-         * page aloud, because it says nothing.
-         */}
-        <span aria-hidden="true" className="mb-5 block h-px w-10 bg-[var(--development-rule)]" />
-
-        <p className="label text-muted leading-[1.9] tracking-[0.18em]">
-          A better trader
-          <br />
-          builds daily
-        </p>
-
-        <h1 className="text-text mt-5 text-[clamp(2.125rem,4.2vw,3.25rem)] leading-[1.08] font-bold tracking-[-0.03em]">
+<h2 className="text-text text-[clamp(2.125rem,4.2vw,3.25rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
           What are you
           <br />
           {/* The question is the accent, not the whole heading: one emphasis, on the ask. */}
           <span className="text-accent">working on?</span>
-        </h1>
+        </h2>
 
         <p className="text-muted mt-6 max-w-[30rem] text-[1.0625rem] leading-[1.65]">
-          Choose one behavior you want to improve. Vertsai will help you follow it through
-          your trades and reviews.
+          Choose one behaviour to work on. Vertsai records where you are starting, then follows every situation where it matters.
         </p>
 
         {/*
-         * ─── The one action, and what it does today ──────────────────────────────────
+         * ─── The one action ──────────────────────────────────────────────────────────
          *
-         * Nothing. There is no Development record, no claim and no workflow behind it yet —
-         * that is the next thing to be designed, deliberately, rather than invented here to
-         * make a button feel alive. So it is marked unavailable to assistive technology and
-         * says so out loud to anyone who cannot see that it does not move, instead of
-         * navigating somewhere that would have to be unbuilt later.
+         * Starts a focus: the choice of behaviour and accounts, then a proposal the trader reads
+         * before anything is recorded. A trader with no account is sent to add one first, because
+         * there is nothing yet for Development to follow. The loading frame draws the same button
+         * with no destination, so nothing moves when the page arrives.
          */}
-        <button
-          type="button"
-          aria-disabled="true"
-          className="from-accent-light to-accent text-on-accent ease-out-soft mt-8 inline-flex h-14 max-w-full cursor-default items-center justify-center gap-2.5 rounded-xl bg-linear-to-r px-8 text-base font-semibold whitespace-nowrap transition-colors duration-150 hover:from-accent hover:to-accent-deep"
-        >
-          <Plus className="size-[18px]" strokeWidth={2.5} aria-hidden="true" />
-          Start a development focus
-          <span className="sr-only">— not available yet</span>
-        </button>
+        {action ? (
+          <Link
+            href={action.href}
+            className="from-accent-light to-accent text-on-accent ease-out-soft focus-visible:outline-accent-ink mt-8 inline-flex h-14 max-w-full items-center justify-center gap-2.5 rounded-xl bg-linear-to-r px-8 text-base font-semibold whitespace-nowrap relative overflow-hidden transition-[scale] duration-150 after:pointer-events-none after:absolute after:inset-0 after:bg-white/12 after:opacity-0 after:transition-opacity after:duration-150 hover:after:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
+          >
+            <Plus className="size-[18px]" strokeWidth={2.5} aria-hidden="true" />
+            {action.label}
+          </Link>
+        ) : (
+          <span aria-hidden="true" className="from-accent-light to-accent text-on-accent mt-8 inline-flex h-14 max-w-full items-center justify-center gap-2.5 rounded-xl bg-linear-to-r px-8 text-base font-semibold whitespace-nowrap">
+            <Plus className="size-[18px]" strokeWidth={2.5} aria-hidden="true" />
+            Start a development focus
+          </span>
+        )}
 
-        <p className="text-muted mt-8 text-[0.9375rem] italic">
-          &ldquo;A little progress each day adds up to big results.&rdquo;
-        </p>
+        {children}
 
-        <span aria-hidden="true" className="mt-5 ml-8 block h-px w-12 bg-[var(--development-rule)]" />
       </div>
     </section>
   );

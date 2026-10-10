@@ -31,8 +31,15 @@ const message = (role: "trader" | "coach", text: string, origin = role === "trad
   ({ id: `${role}-${text.length}`, role, origin, text, at }) as CoachMessage;
 
 describe("what a conversation is about", () => {
-  it("reads exactly the seven kinds of subject, and nothing else", () => {
-    assert.deepEqual([...CONVERSATION_KINDS], ["open", "trade", "day", "week", "focus", "prepare", "insight"]);
+  it("reads exactly the eight kinds of subject, and nothing else", () => {
+    assert.deepEqual([...CONVERSATION_KINDS], ["open", "trade", "day", "week", "focus", "prepare", "insight", "development"]);
+    /* A development focus handed over from Development: its id and the evidence revision, nothing else. */
+    assert.deepEqual(readSubject({ kind: "development", focusId: "f_1", stamp: "e3" }), { kind: "development", focusId: "f_1", stamp: "e3" });
+    assert.equal(readSubject({ kind: "development", focusId: "../f", stamp: "e3" }), null);
+    assert.equal(readSubject({ kind: "development", focusId: "f_1", stamp: "3" }), null);
+    assert.equal(readSubject({ kind: "development", focusId: "f_1" }), null);
+    /* An Insight handed over from Insights: a reference only (lib/firestore/coach-handoff). */
+    assert.deepEqual(readSubject({ kind: "insight", scope: "all", ref: "abc_123" }), { kind: "insight", scope: "all", ref: "abc_123" });
     assert.deepEqual(readSubject({ kind: "open" }), { kind: "open" });
     assert.deepEqual(readSubject({ kind: "trade", tradeId: "abc_123" }), { kind: "trade", tradeId: "abc_123" });
     assert.deepEqual(readSubject({ kind: "day", accountId: "acc1", tradingDay: "2026-09-29" }), { kind: "day", accountId: "acc1", tradingDay: "2026-09-29" });

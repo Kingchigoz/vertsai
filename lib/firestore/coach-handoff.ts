@@ -1,5 +1,6 @@
 import "server-only";
 
+import { developmentHandoff } from "@/lib/development/coach-handoff";
 import { insightHandoff } from "@/lib/insights/coach-handoff";
 import type { FactSheet, Subject } from "@/lib/coach-room";
 
@@ -24,12 +25,14 @@ export interface HandoffContext {
   accountId: string | null;
 }
 
-export type HandoffSubject = Extract<Subject, { kind: "insight" }>;
+export type HandoffSubject = Extract<Subject, { kind: "insight" | "development" }>;
 
 export async function resolveHandoff(uid: string, subject: HandoffSubject): Promise<HandoffContext | null> {
   switch (subject.kind) {
     case "insight":
       return insightHandoff(uid, subject.scope, subject.ref);
+    case "development":
+      return developmentHandoff(uid, subject.focusId);
   }
 }
 

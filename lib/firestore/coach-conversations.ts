@@ -150,6 +150,9 @@ export async function findConversation(uid: string, subject: Subject): Promise<s
     case "insight":
       query = query.where("subject.scope", "==", subject.scope).where("subject.ref", "==", subject.ref);
       break;
+    case "development":
+      query = query.where("subject.focusId", "==", subject.focusId).where("subject.stamp", "==", subject.stamp);
+      break;
     default:
       return null;
   }

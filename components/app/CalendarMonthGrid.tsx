@@ -71,6 +71,7 @@ export function CalendarMonthGrid({
   currency,
   weekSummaries,
   weekAvailability,
+  focusDays = [],
 }: {
   weeks: CalendarCell[][];
   days: ReadonlyMap<string, DayAggregate>;
@@ -82,7 +83,10 @@ export function CalendarMonthGrid({
   weekSummaries: readonly WeekSummary[];
   /** False only for rows whose month or required neighbouring edge is incomplete; same order as weekSummaries. */
   weekAvailability: readonly boolean[];
+  /** Days another surface asked to point out (lib/calendar-focus): outlined, and named for screen readers. */
+  focusDays?: readonly string[];
 }) {
+  const focused = new Set(focusDays);
   const summaryOf = new Map(weekSummaries.map((week, index) => [week.from, { week, available: weekAvailability[index] === true }]));
 
   return (
@@ -125,6 +129,7 @@ export function CalendarMonthGrid({
                     /* Saturday's right edge is the card's own below xl, and the week's divider from xl. */
                     column < 6 && "border-r",
                     cell.inMonth ? "" : "opacity-45",
+                    focused.has(cell.tradingDay) && cell.inMonth && "ring-accent/70 relative ring-2 ring-inset",
                   )}
                   /*
                    * A day that made or lost money says so with its ground as well as its
@@ -151,6 +156,7 @@ export function CalendarMonthGrid({
                     )}
                   >
                     {cell.day}
+                    {focused.has(cell.tradingDay) && cell.inMonth ? <span className="sr-only">, from your Insight</span> : null}
                   </span>
 
                   {noTrades ? (

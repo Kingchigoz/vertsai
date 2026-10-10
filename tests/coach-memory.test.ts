@@ -35,7 +35,7 @@ function trade(day: string, time: string, cents: number, over: Partial<FactTrade
   return {
     id: `t${++n}`, accountId: "qa", symbol: "SYNA", direction: "long", status: "closed", quantity: "100", avgEntry: "10", avgExit: "11",
     openedAt: opened.toISOString(), closedAt: new Date(opened.getTime() + 5 * 60_000).toISOString(), tradingDay: day,
-    netPnlMinor: cents, feesTotalMinor: 0, currency: "USD", market: "stocks", instrument: { kind: "stock" }, journal: { notes: "", reflection: "" }, setup: null,
+    netPnlMinor: cents, feesTotalMinor: 0, currency: "USD", market: "stocks", instrument: { kind: "stock" }, setup: null,
     ...over,
   } as unknown as FactTrade;
 }
@@ -708,4 +708,15 @@ describe("the coach and two accounts", () => {
     const asking = buildCoachPrompt(coachById("female")!, profile, conversation({ memoryAsk: { request: "m1", on: "m1", options: [], two: true } }), []);
     assert.ok(asking.ok && asking.prompt.system.includes(MEMORY_ACCOUNTS_ASK));
   });
+});
+
+
+it("memory financial/review evidence is identical when an old stored trade carries legacy prose",()=>{
+  const clean=trade("2026-10-08","09:40",12345);
+  const legacy={...clean,journal:{notes:"Legacy note secret",reflection:"Legacy reflection secret"}};
+  const review={tradeId:clean.id,setupContext:{state:"none" as const},adherence:"yes" as const,execution:"clean" as const,factors:[],wentWell:"Saved review evidence",differently:null,mindset:null,revision:1,createdAt:"2026-10-08T14:00:00.000Z",updatedAt:"2026-10-08T14:00:00.000Z"};
+  const evidence=inputs({analysis:"last-trades",count:1,...noFilter},[full([clean])],{reviews:new Map([[clean.id,review]])});
+  const expected=memorySheet(evidence);
+  const actual=memorySheet({...evidence,reads:[full([legacy])]});
+  assert.deepEqual(actual,expected);assert.doesNotMatch(JSON.stringify(actual),/Legacy note secret|Legacy reflection secret/);
 });

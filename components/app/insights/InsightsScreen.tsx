@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, CalendarDays, Check, ChevronDown, Crosshair, Layers, LoaderCircle, MessageCircle, Minus, Plus, Sparkles, TrendingUp, Upload, Wallet } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, ChevronDown, Compass, Crosshair, Layers, LoaderCircle, MessageCircle, Minus, Plus, Sparkles, TrendingUp, Upload, Wallet } from "lucide-react";
 
 import { wordInsightsAction } from "@/app/app/insights/actions";
 import { StartForm } from "@/components/app/coach/room/StartForm";
@@ -40,8 +40,9 @@ import { CompareBars, InsightVisualFor, MONEY_TONES, toneClass } from "./Insight
  *                        reload, or coming back from Calendar or Coach, lands on the same finding
  *   Ask Coach            starts (or reopens) a Coach conversation about this finding: Coach is handed
  *                        a reference and reads the stored evidence itself (lib/firestore/coach-handoff)
- *   Open <month>         Calendar at the month holding most of the finding's days
- *   a day                that day's month in Calendar
+ *   Open <month>         Calendar at the month holding most of the finding's days, those days
+ *                        outlined, with a way back to this finding
+ *   a day                that day's month in Calendar, that day outlined
  *   How Vertsai arrived  opens the plain-language method and any evidence the figures don't show
  *   How Insights works   what Insights does, in a trader's words; and, separately, anything that
  *                        could not be checked yet and what it needs
@@ -49,6 +50,11 @@ import { CompareBars, InsightVisualFor, MONEY_TONES, toneClass } from "./Insight
  * In All accounts every finding also says where it was found (lib/insights/trader): across the
  * trader's trading, one account by name, or the same pattern in several accounts. On the stage
  * always; in the list only where it is not the trader's trading as a whole, which is the default.
+ *
+ *   Work on this         a finding Development can follow (lib/development/eligibility, decided by the
+ *                        page): opens Development's proposal for it, which the trader reads before
+ *                        anything is recorded; "View development focus" once they are working on it.
+ *                        Findings Development cannot follow get no such action at all
  *
  * Nothing else is clickable.
  *
@@ -75,6 +81,7 @@ export function InsightsScreen({
   chooser,
   initialSelected,
   scopeParam,
+  development = {},
 }: {
   report: InsightsReport;
   accountNames: Readonly<Record<string, string>>;
@@ -92,6 +99,8 @@ export function InsightsScreen({
   initialSelected: string | null;
   /** This scope as the address's `?account=` value. */
   scopeParam: string;
+  /** Per finding id: Development can follow it ("work"), or the trader already is ("view"). */
+  development?: Readonly<Record<string, { kind: "work" | "view"; href: string }>>;
 }) {
   const [words, setWords] = useState(initialWording);
   const [summary, setSummary] = useState(initialSummary);
@@ -191,7 +200,7 @@ export function InsightsScreen({
           {/* Top-aligned: the stage keeps its own height, not the list's, so a long list never leaves the evidence half empty. */}
           <div className="flex min-w-0 flex-col gap-6">
             <section ref={stage} aria-label="Selected finding" className="scroll-mt-6">
-              <Stage key={selected.id} insight={selected} next={nextOf(view.all, selected.id)} onSelect={select} />
+              <Stage key={selected.id} insight={selected} next={nextOf(view.all, selected.id)} onSelect={select} development={development[selected.id] ?? null} />
             </section>
             {/* Side by side, the explanations follow the finding, not the longer list beside it. */}
             <Explanations className="hidden xl:flex" view={view} several={several} />
@@ -226,7 +235,7 @@ function nextOf(all: InsightView[], id: string): InsightView | null {
   return order[(at + 1) % order.length] ?? null;
 }
 
-function Stage({ insight, next, onSelect }: { insight: InsightView; next: InsightView | null; onSelect: (insight: InsightView) => void }) {
+function Stage({ insight, next, onSelect, development }: { insight: InsightView; next: InsightView | null; onSelect: (insight: InsightView) => void; development: { kind: "work" | "view"; href: string } | null }) {
   const strength = insight.polarity === "strength";
   return (
     /*
@@ -246,7 +255,7 @@ function Stage({ insight, next, onSelect }: { insight: InsightView; next: Insigh
           <h2 className="text-text mt-5 max-w-[22ch] text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.025em] text-balance sm:text-[2.125rem]">{insight.title}</h2>
           <p className="text-text/85 mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed">{insight.observation}</p>
           <Why text={insight.why} className="mt-6" />
-          <Actions insight={insight} className="mt-7" />
+          <Actions insight={insight} development={development} className="mt-7" />
         </div>
 
         {/* The evidence it rests on: a tinted panel of its own, where the picture has room. */}
@@ -798,7 +807,7 @@ function Figure({ figure, emphasis, hideLabel = false, secondary = false }: { fi
   );
 }
 
-function Actions({ insight, className }: { insight: InsightView; className?: string }) {
+function Actions({ insight, development, className }: { insight: InsightView; development: { kind: "work" | "view"; href: string } | null; className?: string }) {
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start", className)}>
       {insight.coach ? (
@@ -814,11 +823,17 @@ function Actions({ insight, className }: { insight: InsightView; className?: str
           )}
         </StartForm>
       ) : null}
+      {development ? (
+        <Link href={development.href} className={buttonClassName({ variant: "secondary", size: "md", className: "w-full sm:w-auto" })}>
+          <Compass className="size-4" strokeWidth={2} aria-hidden="true" />
+          {development.kind === "view" ? "View development focus" : "Work on this"}
+        </Link>
+      ) : null}
       {insight.calendar ? (
-        <Link href={insight.calendar.href} title={`Open ${insight.calendar.label} in Calendar`} className={buttonClassName({ variant: "secondary", size: "md", className: "w-full sm:w-auto" })}>
+        <Link href={insight.calendar.href} title={`In Calendar: ${insight.calendar.detail}`} className={buttonClassName({ variant: "secondary", size: "md", className: "w-full sm:w-auto" })}>
           <CalendarDays className="size-4" strokeWidth={2} aria-hidden="true" />
           Open {insight.calendar.label}
-          <span className="sr-only">in Calendar</span>
+          <span className="sr-only">in Calendar, {insight.calendar.detail}</span>
         </Link>
       ) : null}
     </div>

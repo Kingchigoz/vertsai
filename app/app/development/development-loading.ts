@@ -1,15 +1,15 @@
 /**
  * The frame Development's loading boundary draws, before anything is read.
  *
- * Development is one screen for every trader — its first-run invitation — and only its header
- * changes with what they have: the account chooser, for a trader with an account. So the frame
- * is that screen, with the chooser's box held when the trader is known to have an account,
- * without it when known to have none, and nothing at all when that is not known
- * (lib/presence's accounts flag decides).
+ * Development is two screens: the workspace of a trader with a current focus, and the first-run
+ * invitation of one without. The signed-in trader's own presentation hint (lib/presence) says
+ * which was true last time; a trader with no account cannot have a focus. Anything not known draws
+ * a neutral frame rather than the wrong screen.
  */
-export type DevelopmentEntryFrame = "with-account" | "no-account" | "neutral";
+export type DevelopmentEntryFrame = "workspace" | "first-run" | "neutral";
 
-export function developmentEntryFrame(accounts: boolean | null): DevelopmentEntryFrame {
-  if (accounts === null) return "neutral";
-  return accounts ? "with-account" : "no-account";
+export function developmentEntryFrame(development: boolean | null | undefined, accounts: boolean | null): DevelopmentEntryFrame {
+  if (development === true) return "workspace";
+  if (development === false || accounts === false) return "first-run";
+  return "neutral";
 }

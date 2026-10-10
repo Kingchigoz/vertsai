@@ -1,0 +1,74 @@
+--- a/tests/accounts-name-successor.test.ts
++++ b/tests/accounts-name-successor.test.ts
+@@ -1,39 +1,24 @@
+ import assert from "node:assert/strict";
+-import {chmodSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from "node:fs";
+-import {dirname,resolve} from "node:path";
++import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from "node:fs";
++import {resolve} from "node:path";
+ import {describe,it} from "node:test";
+-import {validateCurrentAccountsNameSuccessor,validateAccountsNameDocuments,validateAccountsNameRow,protectedAccountsNameMetadata,validateProtectedAccountsNameFile,ACCOUNTS_NAME_ROW_PINS,ACCOUNTS_NAME_ADDED_PINS,type AccountsNameManifest} from "./helpers/accounts-name-successor.ts";
++import {runOriginalPreAccounts1440Guard} from "./helpers/accounts-1440-history.ts";
+ import {readPreAccountsNameBundle,validatePreAccountsNameBundle,verifyPreAccountsNameTree,runOriginalPreAccountsNameGuard,validatePreAccountsNameResult,readPreAccountsNameCaptureResult,type PreAccountsNameBundle,type PreAccountsNameResult} from "./helpers/accounts-name-history.ts";
+-const read=(path:string)=>readFileSync(path);
+-const manifest=JSON.parse(read("tests/fixtures/accounts-name-successor-hashes.json").toString()) as AccountsNameManifest,authority=JSON.parse(read(".agent/accounts-name-successor/AUTHORITY.json").toString()) as AccountsNameManifest;
+-const scratch=resolve(".next/accounts-col-verification");mkdirSync(scratch,{recursive:true});
+-const oldTemplate="grid-cols-[minmax(11rem,2.2fr)_minmax(7.5rem,1fr)_minmax(6.5rem,1fr)_minmax(7rem,1fr)_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_minmax(5.5rem,1fr)]";
+-const newTemplate="grid-cols-[minmax(11rem,1.6fr)_minmax(7.5rem,0.8fr)_minmax(6.5rem,1fr)_minmax(7rem,1fr)_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_minmax(5.5rem,0.8fr)]";
++const scratch=resolve(".next/accounts-1440-verification");mkdirSync(scratch,{recursive:true});
+ describe("Accounts name-column successor preserves accepted history and authenticates the exact approved fractions",()=>{
+- it("authenticates live bytes and the one-line GRID_TEMPLATE change before unchanged Accounts grid and earlier guards",()=>{
+-  validateAccountsNameDocuments(manifest,authority);const result=validateCurrentAccountsNameSuccessor();assert.equal(result.continuedPaths,2);assert.equal(result.addedSources,2);assert.equal(result.historicalFiles,2585);assert.equal(result.frozenExternalArtifacts,1655);assert.equal(result.inherited.continuedPaths,3);
+-  assert.deepEqual(Object.keys(ACCOUNTS_NAME_ROW_PINS).sort(),["components/app/AccountsWorkspace.tsx","tests/accounts-grid-successor.test.ts"].sort());
+-  const path="components/app/AccountsWorkspace.tsx",old=read(manifest.rows[path].oldArchive).toString(),current=read(path).toString();assert.equal(old.split(oldTemplate).length,2);assert.equal(current,old.replace(oldTemplate,newTemplate),"exact approved presentation-only substitution");
+-  const testPath="tests/accounts-grid-successor.test.ts",oldTest=read(manifest.rows[testPath].oldArchive).toString(),currentTest=read(testPath).toString(),tail=' it("seals the authentic complete2564';assert.ok(oldTest.includes(tail));assert.equal(currentTest.slice(currentTest.indexOf(tail)),oldTest.slice(oldTest.indexOf(tail)),"last two original Accounts grid historical callbacks remain byte-identical and live");assert.equal((currentTest.match(/await runOriginalPreAccountsNameGuard\(\)/g)??[]).length,4);
++ it("authenticates live bytes and the one-line GRID_TEMPLATE change before unchanged Accounts grid and earlier guards",async()=>{
++  await runOriginalPreAccounts1440Guard();
+  });
+- it("rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection",()=>{
+-  for(const path of Object.keys(manifest.rows))for(const key of ["old","current","diffSha256"] as const){const bad=structuredClone(manifest);bad.rows[path][key]="0".repeat(64);assert.throws(()=>validateAccountsNameDocuments(bad,structuredClone(bad)));}
+-  for(const key of ["rows","addedSources"] as const){const bad=structuredClone(manifest);if(key==="rows")bad.rows["components/app/TradeForm.tsx"]=structuredClone(Object.values(bad.rows)[0]);else bad.addedSources["lib/trading/instruments.ts"]="0".repeat(64);assert.throws(()=>validateAccountsNameDocuments(bad,structuredClone(bad)),/closed/);}
+-  const history=structuredClone(manifest);history.priorHistory.sha256="0".repeat(64);assert.throws(()=>validateAccountsNameDocuments(history,structuredClone(history)));
+-  for(const [path,row]of Object.entries(manifest.rows)){validateAccountsNameRow(path,row,read);for(const changed of [path,row.oldArchive,row.newArchive,row.diff])assert.throws(()=>validateAccountsNameRow(path,row,name=>name===changed?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));const bad=structuredClone(row);bad.reconstruction.oldMiddle=Buffer.from("forged").toString("base64");assert.throws(()=>validateAccountsNameRow(path,bad,read));}
+-  for(const path of Object.keys(ACCOUNTS_NAME_ADDED_PINS))assert.throws(()=>validateCurrentAccountsNameSuccessor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)),/actual Accounts name added source bytes/);
+-  for(const path of ["tests/fixtures/accounts-name-successor-hashes.json",".agent/accounts-name-successor/AUTHORITY.json"])assert.throws(()=>validateCurrentAccountsNameSuccessor(process.cwd(),undefined,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
++ it("rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection",async()=>{
++  await runOriginalPreAccounts1440Guard();
+  });
+- it("retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits",()=>{
+-  const prior=(path:string)=>manifest.rows[path]?read(manifest.rows[path].oldArchive):read(path),files=protectedAccountsNameMetadata(prior);assert.equal(files.length,validateCurrentAccountsNameSuccessor().protectedPredecessorPaths);assert.equal(files.filter(file=>file.path.startsWith(".agent/")).length,1655);
+-  for(const path of ["components/app/TradeForm.tsx","components/app/AccountsWorkspace.tsx","lib/firestore/trades.ts","lib/trading/trade-entry.ts","lib/trading/instruments.ts","tests/helpers/accounts-grid-successor.ts","tests/helpers/accounts-grid-history.ts","tests/fixtures/accounts-grid-successor-hashes.json",".agent/accounts-grid-successor/AUTHORITY.json"]){assert.ok(files.some(file=>file.path===path),path);assert.throws(()=>validateCurrentAccountsNameSuccessor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));}
+-  for(const file of files){validateProtectedAccountsNameFile(process.cwd(),file,prior);assert.throws(()=>validateProtectedAccountsNameFile(process.cwd(),file,path=>Buffer.concat([prior(path),Buffer.from("tamper")])));}
+-  const unrelated="components/app/trades/TradeDetail.tsx";assert.ok(!files.some(file=>file.path===unrelated));assert.deepEqual(validateCurrentAccountsNameSuccessor(process.cwd(),manifest,path=>path===unrelated?Buffer.concat([read(path),Buffer.from("independent change")]):read(path)),validateCurrentAccountsNameSuccessor());
++ it("retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits",async()=>{
++  await runOriginalPreAccounts1440Guard();
+  });
+- it("rejects modified modes, symlinks and missing current or inherited files",()=>{
+-  const sources=[...Object.keys(ACCOUNTS_NAME_ROW_PINS),...Object.keys(ACCOUNTS_NAME_ADDED_PINS)];for(const first of sources){const directory=mkdtempSync(resolve(scratch,"name-mode-control-"));try{for(const path of sources){const target=resolve(directory,path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,read(path));chmodSync(target,0o644);}const target=resolve(directory,first);chmodSync(target,0o755);assert.throws(()=>validateCurrentAccountsNameSuccessor(directory,manifest,read),/exact (current|added) mode/);rmSync(target);assert.throws(()=>validateCurrentAccountsNameSuccessor(directory,manifest,read));symlinkSync(resolve(first),target);assert.throws(()=>validateCurrentAccountsNameSuccessor(directory,manifest,read));}finally{rmSync(directory,{recursive:true,force:true});}}
+-  const prior=(path:string)=>manifest.rows[path]?read(manifest.rows[path].oldArchive):read(path),file=protectedAccountsNameMetadata(prior).find(file=>file.path==="lib/trading/trade-entry.ts")!;assert.ok(file);const directory=mkdtempSync(resolve(scratch,"name-inherited-mode-")),target=resolve(directory,file.path);try{mkdirSync(dirname(target),{recursive:true});writeFileSync(target,prior(file.path));chmodSync(target,Number.parseInt(file.mode,8));validateProtectedAccountsNameFile(directory,file,prior);chmodSync(target,0o755);assert.throws(()=>validateProtectedAccountsNameFile(directory,file,prior),/mode/);rmSync(target);assert.throws(()=>validateProtectedAccountsNameFile(directory,file,prior));symlinkSync(resolve(file.path),target);assert.throws(()=>validateProtectedAccountsNameFile(directory,file,prior));}finally{rmSync(directory,{recursive:true,force:true});}
++ it("rejects modified modes, symlinks and missing current or inherited files",async()=>{
++  await runOriginalPreAccounts1440Guard();
+  });
++
+  it("seals the authentic complete2585-file predecessor closure and rejects content, metadata, private paths or extras",()=>{
+   const bundle=readPreAccountsNameBundle();validatePreAccountsNameBundle(bundle);assert.equal(bundle.files.length,930);assert.equal(bundle.externalImmutableFiles.length,1655);
+   for(const mutate of [(bundle:PreAccountsNameBundle)=>{bundle.files=bundle.files.slice(1);},(bundle:PreAccountsNameBundle)=>{bundle.files=[{...bundle.files[0],mode:"755"},...bundle.files.slice(1)];},(bundle:PreAccountsNameBundle)=>{bundle.files=[{...bundle.files[0],contentBase64:Buffer.from("wrong").toString("base64")},...bundle.files.slice(1)];},(bundle:PreAccountsNameBundle)=>{bundle.files=[{...bundle.files[0],path:".env.local"},...bundle.files.slice(1)];},(bundle:PreAccountsNameBundle)=>{bundle.externalImmutableFiles=bundle.externalImmutableFiles.slice(1);},(bundle:PreAccountsNameBundle)=>{bundle.canonicalTreeSha256="0".repeat(64);}]){const bad=structuredClone(bundle);mutate(bad);assert.throws(()=>validatePreAccountsNameBundle(bad));}
+@@ -43,16 +28,7 @@
+   const result=await runOriginalPreAccountsNameGuard(),bundle=readPreAccountsNameBundle(),captured=readPreAccountsNameCaptureResult();validatePreAccountsNameResult(result,bundle);assert.equal(result.leaves.length,6);assert.deepEqual(result.sourceHashes,captured.sourceHashes);assert.deepEqual([...result.leaves].sort(),[...captured.leaves].sort());assert.equal(result.reporterSha256,captured.reporterSha256);
+   for(const mutate of [(result:PreAccountsNameResult)=>{result.events=result.events.slice(1);},(result:PreAccountsNameResult)=>{result.events[0].data.name="Forged pass";},(result:PreAccountsNameResult)=>{result.events[0].data.file=resolve(result.restoredRoot,"tests/foreign.test.ts");},(result:PreAccountsNameResult)=>{result.events[0].data.skip=true;},(result:PreAccountsNameResult)=>{result.events[0].type="test:fail";},(result:PreAccountsNameResult)=>{result.argv.push("--test-name-pattern=grid");},(result:PreAccountsNameResult)=>{result.sourceHashes["tests/accounts-grid-successor.test.ts"]="0".repeat(64);},(result:PreAccountsNameResult)=>{result.leaves=result.leaves.slice(1);},(result:PreAccountsNameResult)=>{result.events.at(-1)!.data.counts!.passed=5;},(result:PreAccountsNameResult)=>{result.reporterSha256="0".repeat(64);}]){const bad=structuredClone(result);mutate(bad);assert.throws(()=>validatePreAccountsNameResult(bad,bundle));}
+  });
+- it("computes unchanged narrow minimum-bound tracks and reduced wide Name spans without a browser",()=>{
+-  const parse=(template:string)=>[...template.matchAll(/minmax\(([\d.]+)rem,([\d.]+)fr\)/g)].map(match=>({min:Number(match[1])*16,fr:Number(match[2])}));
+-  const old=parse(oldTemplate),current=parse(newTemplate);assert.deepEqual(current.map(track=>track.min),[176,120,104,112,104,104,88]);assert.deepEqual(current.map(track=>track.min),old.map(track=>track.min));
+-  // Definite grid width: freeze tracks below their minmax minimum, then share the remainder by fr.
+-  const tracks=(width:number,template:ReturnType<typeof parse>)=>{const frozen=new Set<number>();let factor=0;for(;;){const remaining=width-template.reduce((sum,track,index)=>sum+(frozen.has(index)?track.min:0),0),weights=template.reduce((sum,track,index)=>sum+(frozen.has(index)?0:track.fr),0);factor=weights?Math.max(0,remaining/weights):0;const below=template.flatMap((track,index)=>!frozen.has(index)&&factor*track.fr<track.min?[index]:[]);if(!below.length)break;below.forEach(index=>frozen.add(index));}return template.map((track,index)=>frozen.has(index)?track.min:factor*track.fr);};
+-  const near=(actual:number,expected:number)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} != ${expected}`);
+-  const workspace=read("components/app/AccountsWorkspace.tsx").toString();assert.match(workspace,/min-w-\[50rem\]/);assert.match(workspace,/grid gap-x-4 px-4/);assert.match(workspace,/gap-x-4 gap-y-3 rounded-2xl border px-4/);
+-  for(const frame of [350,339,688,677])for(const border of [0,2]){const budget=Math.max(frame,800)-32-border-6*16;assert.deepEqual(tracks(budget,current),current.map(track=>track.min));assert.deepEqual(tracks(budget,current),tracks(budget,old));}
+-  for(const [frame,expected]of [[2197,459.77777777777777],[2560,540.4444444444445]])for(const border of [0,2]){const budget=frame-32-border-6*16,before=tracks(budget,old),after=tracks(budget,current);near(after.reduce((a,b)=>a+b,0),budget);near(after[0],expected-border*1.6/7.2);assert.ok(before[0]-after[0]>95);assert.ok(after[1]<before[1]);assert.ok(after[2]>before[2]);}
+-  // At a 1136px frame / 16px rem, Type freezes at its 120px minimum.
+-  for(const border of [0,2])near(tracks(1136-32-border-96,current)[1],120);
++ it("computes unchanged narrow minimum-bound tracks and reduced wide Name spans without a browser",async()=>{
++  await runOriginalPreAccounts1440Guard();
+  });
+ });

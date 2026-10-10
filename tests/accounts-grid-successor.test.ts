@@ -1,22 +1,22 @@
 import assert from "node:assert/strict";
+import {runOriginalCheckpointStorageGuard} from "./helpers/checkpoint-storage-successor.ts";
 import {mkdtempSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {resolve} from "node:path";
 import {describe,it} from "node:test";
 import {readPreAccountsGridBundle,validatePreAccountsGridBundle,verifyPreAccountsGridTree,runOriginalPreAccountsGridGuard,validatePreAccountsGridResult,readPreAccountsGridCaptureResult,type PreAccountsGridBundle,type PreAccountsGridResult} from "./helpers/accounts-grid-history.ts";
-import {runOriginalPreAccountsNameGuard} from "./helpers/accounts-name-history.ts";
 describe("Accounts grid successor preserves every historical pin and authenticates the approved continuation",()=>{
  it("authenticates actual Accounts bytes before exact projection into unchanged F08 and all earlier guards",async()=>{
-  await runOriginalPreAccountsNameGuard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("rejects self-authorized scope, source and evidence tampering, stale pins and forged inverses",async()=>{
-  await runOriginalPreAccountsNameGuard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("protects every inherited financial and immutable artifact while allowing unrelated source edits",async()=>{
-  await runOriginalPreAccountsNameGuard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("rejects modified actual modes, symlinks and missing current and inherited sources",async()=>{
-  await runOriginalPreAccountsNameGuard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("seals the authentic complete2564-file closure and refuses content, metadata, private paths or extras",()=>{
   const bundle=readPreAccountsGridBundle();validatePreAccountsGridBundle(bundle);assert.equal(bundle.files.length,925);assert.equal(bundle.externalImmutableFiles.length,1639);

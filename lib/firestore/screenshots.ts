@@ -274,6 +274,19 @@ export async function listAttachments(scope: AttachmentScope): Promise<TradeScre
   );
 }
 
+/** Ready gallery reads are bounded independently of pending upload reservations. */
+export async function listReadyAttachments(scope: AttachmentScope): Promise<TradeScreenshot[]> {
+  await requireParent(scope);
+  const snapshot = await attachmentsCollection(scope)
+    .where("status", "==", "ready")
+    .limit(scope.limit + 1)
+    .get();
+  if (snapshot.size > scope.limit) {
+    throw new MalformedScreenshotError("Screenshot limit exceeded.");
+  }
+  return sortScreenshots(snapshot.docs.map((doc) => toScreenshot(scope, doc.id, doc.data())));
+}
+
 /* ────────────────────────────────────────────────────────── phase one ───── */
 
 export type ReserveResult =
@@ -829,11 +842,13 @@ export async function signPreviews(
   // Structural, not TradeScreenshot: every kind of attachment signs its previews the
   // same way, and only these three fields are involved.
   screenshots: readonly { id: string; previewPath: string | null; storagePath: string }[],
+  options: { previewOnly?: boolean } = {},
 ): Promise<Map<string, string>> {
   const signed = new Map<string, string>();
 
   await Promise.all(
     screenshots.map(async (screenshot) => {
+      if (options.previewOnly && !screenshot.previewPath) return;
       try {
         signed.set(screenshot.id, await signPath(screenshot.previewPath ?? screenshot.storagePath));
       } catch (error) {
@@ -861,6 +876,31 @@ export async function signPreviews(
  */
 export const listScreenshots = (uid: string, tradeId: string) =>
   listAttachments(tradeScope(uid, tradeId));
+
+export interface ScreenshotPreviewView {
+  id: string;
+  width: number;
+  height: number;
+  byteSize: number;
+  contentType: string;
+  originalFilename: string | null;
+  position: number;
+  previewUrl: string | null;
+  previewExpiresAt: string | null;
+}
+
+/** Chart payload: owned bounded metadata and preview URLs, never private object paths. */
+export async function getScreenshotPreviews(uid: string, tradeId: string): Promise<ScreenshotPreviewView[]> {
+  const shots = await listReadyAttachments(tradeScope(uid, tradeId));
+  const earliestExpiry = new Date(Date.now() + SIGNED_URL_TTL_MS).toISOString();
+  const urls = await signPreviews(shots, { previewOnly: true });
+  return shots.map((shot) => ({
+    id: shot.id, width: shot.width, height: shot.height, byteSize: shot.byteSize,
+    contentType: shot.contentType, originalFilename: shot.originalFilename, position: shot.position,
+    previewUrl: urls.get(shot.id) ?? null,
+    previewExpiresAt: urls.has(shot.id) ? earliestExpiry : null,
+  }));
+}
 
 export const reserveScreenshotUpload = (uid: string, tradeId: string, input: ReserveInput) =>
   reserveAttachmentUpload(tradeScope(uid, tradeId), input);

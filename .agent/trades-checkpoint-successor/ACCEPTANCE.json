@@ -1,0 +1,12 @@
+{
+  "status": "PENDING_INDEPENDENT_ASTRA_FINAL_REVIEW",
+  "authoritySha256": "269c7f3ec8d3d18a13ffc480b9fe104a0f500a1e49147626a45767cfb115950f",
+  "manifestSha256": "269c7f3ec8d3d18a13ffc480b9fe104a0f500a1e49147626a45767cfb115950f",
+  "profiles": [
+    "RAW_PHASE6_HISTORY",
+    "PROJECTED_IMPORTER_CHECKPOINT_HISTORY",
+    "CURRENT_TRADES_SUCCESSOR"
+  ],
+  "priorAcceptancePreserved": true,
+  "noCommitPushDeploy": true
+}

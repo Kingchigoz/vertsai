@@ -1,0 +1,239 @@
+{
+  "status": "PASS_CODE_VERIFICATION_GO_AHEAD \u2014 INTEGRATED_BROWSER_AUTH_BLOCKED",
+  "candidate": "/private/tmp/vertsai-coach-journal-candidate-wy10g6rv",
+  "liveSourceModifiedByReviewer": false,
+  "focusedTests": {
+    "log": "/private/tmp/vertsai-astra-journal-provisional-tests.log",
+    "sha256": "ca716ee3f1c6694af25cfd73dce71bfd7d227f2a0cbcc86e28c414bd886b1237",
+    "pass": 340,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0
+  },
+  "findings": [
+    {
+      "id": "J-ASTRA-1",
+      "origin": "Root original whole-file probe; independently verified by reviewer",
+      "issue": "Initial2073 historical package omitted firestore.indexes.json and firestore.rules, both required by current285 guard",
+      "status": "RESOLVED \u2014 final independently executed historical349/current29 checks PASS; corrected source reviewed and hash-bound",
+      "initialPackage": "Rejected as executable closure; prior internal byte-integrity report does not grant acceptance",
+      "correction": "Exactly two authentic original Track B baseline files appended; all2073 initial records unchanged; no assertion/source rewrite"
+    },
+    {
+      "id": "J-ASTRA-2",
+      "issue": "mkdtemp may return /var path while Node pass events use /private/var real path, breaking exact per-file provenance comparison",
+      "status": "RESOLVED \u2014 final independently executed historical349/current29 checks PASS; corrected source reviewed and hash-bound",
+      "evidence": "Independent original345 run report-processing reproduced alias mismatch; helper uses same raw tmpdir path"
+    },
+    {
+      "id": "J-ASTRA-3",
+      "issue": "Historical child executed candidate-root reporter checked only before spawn; full post-tree check covered copied reporter instead",
+      "status": "RESOLVED \u2014 final independently executed historical349/current29 checks PASS; corrected source reviewed and hash-bound",
+      "scope": "Narrow execution integrity correction; no assertion or authority change"
+    },
+    {
+      "id": "J-ASTRA-4",
+      "origin": "Root review, independently confirmed",
+      "issue": "Current guard unintentionally enforced all2075 historical closure files as permanent protected inventory",
+      "status": "RESOLVED \u2014 final independently executed historical349/current29 checks PASS; corrected source reviewed and hash-bound"
+    },
+    {
+      "id": "J-ASTRA-5",
+      "issue": "Per-file count/name pins and leaf evidence incorrectly include temporary directory suffix (-XwgugH/tests/...) instead of exact tests/... paths",
+      "status": "RESOLVED \u2014 final independently executed historical349/current29 checks PASS; corrected source reviewed and hash-bound",
+      "evidence": "/private/tmp/vertsai-astra-journal-authority-final.log",
+      "note": "Observed during in-flight implementation before freeze"
+    }
+  ],
+  "verified": [
+    "Pure tradeSheet accepts explicit JournalLookup keyed by exact trade ID; four labeled trader-provenance fields, blanks omitted, per-field 1000 cap and exact absence gap; no embedded legacy prose fallback.",
+    "Owned caller uses same-request verified parent, batch/dedup lookup; journal failures propagate, foreign/missing subjects do not read Journal.",
+    "Aggregate/memory production behavior unchanged; regression equality test retains financial/review semantics.",
+    "Public form/action/default/prefill/draft retirement removes legacy prose consumption; edit passes stored legacy journal unchanged.",
+    "Real financial action test preserves all legacy fields including custom nested values despite forged notes/reflection/journal submission.",
+    "All deletion test section bytes unchanged; original F5 action assertions differ only by legitimate journal-write retirement expectation."
+  ],
+  "authorityRequirements": [
+    "Independent fixed complete tree digest and closed external immutable path list",
+    "External lstat mode/length/hash checks before copy; no symlinks or candidate overlay",
+    "Whole original Phase1 files run unchanged with actual pass-event counts and zero skipped/cancelled/fail",
+    "Current still-applicable auth/deletion/financial assertions remain live",
+    "Prior Phase1 authority, fixtures, helper, importer and receipts immutable; later browser decision separate append-only artifact"
+  ],
+  "compatibilityDecision": "Optional deprecated notes?:string allowed solely immutable fixture type compatibility; no runtime read/write/serialization or field in generated DTOs.",
+  "pending": [
+    "Authenticated new Add/Edit/detail/Coach browser verification",
+    "Auth-safe F04 pagination retest and remaining Phase1 mobile/responsive checks",
+    "Cleanup of identified QA-owned temporary trade and setup",
+    "Separate appended integrated/browser acceptance receipt after those checks"
+  ],
+  "independentAdditionalProbes": {
+    "normal-edit": {
+      "path": "/private/tmp/vertsai-astra-journal-normal-edit.log",
+      "sha256": "1f9b8a654a3b7e6d8dfcf5f31b26497d4cd45f41b5d0c9715c0bc78919990955",
+      "status": "PASS"
+    },
+    "no-legacy-read": {
+      "path": "/private/tmp/vertsai-astra-journal-no-legacy-read.log",
+      "sha256": "4dd79851c19e413bd627c15ad8c15d737443626266b26015492e339e1292fb48",
+      "status": "PASS"
+    }
+  },
+  "historicalPackageVerification": "/private/tmp/vertsai-astra-phase1-complete-history-verification.json",
+  "groupBoundaryDecision": "One fixed12-whole-file child execution is acceptable, with entire authenticated tree verified before/after, exact argv/source hashes, per-file expected leaf coverage, zero failure/skip/cancel/todo, and no source-mutating original tests.",
+  "historicalExecution": "/private/tmp/vertsai-astra-phase1-complete-original-result.json",
+  "decision": "CODE PASS / GO AHEAD: applied Journal retirement and original22-failure resolution pass independent source/integrity review and all final automated gates. This is not integrated browser/release approval. Authentication currently blocks the remaining authorized browser verification and QA cleanup.",
+  "verifiedAtUTC": "2026-10-09T08:31:22.341659+00:00",
+  "authoritySha256": "9cf6575557b6d09474bb61bb0bb8797fb2dec93fad15b6acc0d32f37113eb57a",
+  "freezeVerification": "/private/tmp/vertsai-astra-journal-frozen-source-verification.json",
+  "rowVerification": "/private/tmp/vertsai-astra-journal-26-row-verification.json",
+  "finalIndependentChecks": {
+    "actualHistoricalRunner": {
+      "path": "/private/tmp/vertsai-astra-journal-corrected-runner-result.json",
+      "sha256": "589f844d4c5e92c84ec77ec6e71f10b7c94e8f0f79e859f9d62a8e5356615c5e",
+      "pass": 349,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0,
+      "executedByReviewer": true
+    },
+    "currentGuardAndActions": {
+      "path": "/private/tmp/vertsai-astra-journal-current-guard-corrected.log",
+      "sha256": "cf6788e774fb74c519961525924a7eaa1414dec23e3bc481b2bafcd4b471e418",
+      "pass": 29,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0,
+      "executedByReviewer": true
+    },
+    "solFinalFocused": {
+      "path": "/private/tmp/vertsai-coach-journal-candidate-final-focused.log",
+      "sha256": "ea6017492854b55bd03a83727cfc40358a174b7860752e79452b667797b5f77b",
+      "pass": 358,
+      "fail": 0,
+      "skip": 0,
+      "cancel": 0,
+      "executedByReviewer": false
+    }
+  },
+  "protectedBoundary": {
+    "currentUnion": 1512,
+    "originalInventory": 285,
+    "continuedInventory": 11,
+    "immutablePriorArtifacts": 1209,
+    "importerArtifacts": 1140,
+    "closedContinuationRows": 26,
+    "unchangedProtected": 1486,
+    "historicalClosure": 2075,
+    "historicalClosureNotPermanentCurrentFreeze": true
+  },
+  "limitations": [
+    "Reviewer performed no browser automation, credentials entry, cloud writes, commits, pushes or deployments.",
+    "Phase1 code verification remains accepted separately; integrated browser acceptance is explicitly incomplete.",
+    "Optional deprecated notes type member exists only for immutable fixture compatibility; independent getter probe confirms no runtime consumption."
+  ],
+  "liveApplyReview": {
+    "status": "PASS_APPLIED_BYTES_AND_PRESERVATION",
+    "files": 113,
+    "mismatches": 0,
+    "immutableImporterFiles": 1140,
+    "immutableMismatches": 0,
+    "headUnchanged": true,
+    "indexUnchanged": true,
+    "liveFocusedPass": 380,
+    "liveFocusedFail": 0,
+    "liveFocusedSkip": 0,
+    "authStatus": "AUTH_BLOCKED",
+    "indexStatus": "explicit vertsai-dev read-only report:47READY exact definitions;22overrides exact"
+  },
+  "liveEvidence": {
+    "vertsai-journal-live-apply-report.json": {
+      "path": "/private/tmp/vertsai-journal-live-apply-report.json",
+      "sha256": "a9da5259c21ac1b6afda28f2ce8ceea1c44b5b6bd797ac2c009f68870455a70e"
+    },
+    "vertsai-journal-live-focused.log": {
+      "path": "/private/tmp/vertsai-journal-live-focused.log",
+      "sha256": "d596594fc439c07f228d92dcf150e690be546add47df357912cafa744814fc17"
+    },
+    "vertsai-claude-journal-auth-check-result.json": {
+      "path": "/private/tmp/vertsai-claude-journal-auth-check-result.json",
+      "sha256": "6206924616faeb7474282c1440742212dc690ec816c05076d951c896d27871a9"
+    },
+    "vertsai-journal-dev-index-verification.json": {
+      "path": "/private/tmp/vertsai-journal-dev-index-verification.json",
+      "sha256": "545b65db55376d6251bf69736fd3186446b3a38aa9aecca7a40d463b5e7d3ed9"
+    }
+  },
+  "liveBroadGatesReviewed": {
+    "gatesFile": "/private/tmp/vertsai-journal-live-gates.json",
+    "verifiedLogHashes": {
+      "focused": true,
+      "typeScript": true,
+      "eslint": true,
+      "productionBuild": true
+    },
+    "typeScript": 0,
+    "eslint": 0,
+    "productionBuild": 0,
+    "buildInputFiles": 2162,
+    "unchangedBuildRuntimeSourceFiles": 2161,
+    "onlyBuildDifference": "next-env.d.ts generated dev-to-production route/root-params type import paths",
+    "fullSuite": "PASS3621",
+    "browser": "AUTH_BLOCKED"
+  },
+  "liveFullSuite": {
+    "path": "/private/tmp/vertsai-journal-live-full-tests.log",
+    "sha256": "db0e75f5010839de8c563097f82daa522c69716d46da41e3d709e074362c0f02",
+    "tests": 3621,
+    "suites": 565,
+    "pass": 3621,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "durationMs": 289472.73775,
+    "countScope": "Current outer suite; preserved349 predecessor child assertions and older15 historical child assertions recorded separately, not added to this count."
+  },
+  "finalPreservation": {
+    "path": "/private/tmp/vertsai-astra-journal-live-final-preservation.json",
+    "sha256": "58e5cf16ba380795a0d8e73520bc4d6daba3ddc02341ea7d02623cc86ed07f12",
+    "verifiedAtUTC": "2026-10-09T08:31:22.341659+00:00",
+    "afterFullSuite": true,
+    "reviewed113Mismatches": [],
+    "immutableImporterCount": 1140,
+    "immutableImporterMismatches": [],
+    "liveBuildInputMismatches": [],
+    "headUnchanged": true,
+    "indexUnchanged": true
+  },
+  "all22Coherence": "All original22 diagnoses and Phase1 fixes remain preserved. Current public Action note assertion is explicitly superseded by the later user-authorized Journal retirement and replaced with whole-journal preservation. Original349 whole-file assertions still execute unchanged historically; applicable financial/auth/deletion/revision/idempotency checks remain live. Prior authority/helpers/fixtures/ACCEPTANCE were not repinned or rewritten.",
+  "finalizedAtUTC": "2026-10-09T08:32:00.383393+00:00",
+  "priorEvolvingAuditRecord": {
+    "path": "/private/tmp/vertsai-track-d-astra-journal-report.json",
+    "sha256": "fa6c9437bdc06f6189cb425d3d8795ce2496819d7a11c9d459c3a8b2b5a70e03",
+    "note": "This working audit record was updated as live gates completed; it is not represented as an immutable pre-apply candidate receipt. It is now preserved unchanged."
+  },
+  "finalLiveGateRecord": {
+    "path": "/private/tmp/vertsai-journal-live-gates.json",
+    "sha256": "84426e5c5dea302e9d3dd144fef1a27e38b069297dab05c9cf193dfe0b14bea2",
+    "status": "ALL_CODE_GATES_PASS_INTEGRATED_BROWSER_AUTH_BLOCKED",
+    "allRecordedGateLogHashesVerified": true
+  },
+  "priorCheckpointArtifacts": {
+    "count": 69,
+    "unchanged": true,
+    "originalAcceptanceUnchanged": true
+  },
+  "browserDecision": {
+    "status": "AUTH_BLOCKED",
+    "notApprovedForIntegratedRelease": true,
+    "verifiedAuthEvidence": "/private/tmp/vertsai-claude-journal-auth-check-result.json",
+    "remaining": [
+      "New Add/Edit/detail/Coach live browser paths",
+      "Auth-safe F04 pagination diagnosis; no product/no-bug claim yet",
+      "Remaining responsive/mobile checks",
+      "QA-owned temporary trade/setup cleanup"
+    ],
+    "thirdPartyChartLimitation": "Toolbar cross-market selection and iframe persistence were observed; new-symbol market bars/repaint was not conclusively observable."
+  }
+}

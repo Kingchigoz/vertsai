@@ -1,0 +1,41 @@
+{
+  "status": "BUILD_BLOCKED_BY_ENVIRONMENT",
+  "finishedAtUTC": "2026-10-09T17:11:01.211778+00:00",
+  "exitCode": 1,
+  "command": "npm run build",
+  "root": "/private/tmp/vertsai-r2-build-wmroji4r",
+  "defaultTurbopack": true,
+  "nextVersion": "16.3.4",
+  "cacheProvenance": {
+    "path": "/private/tmp/vertsai-r2-cache-retry-provenance.json",
+    "sha256": "3ee416c663ce5d733565de14dd613fdfad18fa543d5d5119d466aef60c5d94cf",
+    "priorCacheUnchanged": true,
+    "priorCacheTreeSha256": "18d5d8fa087541231b7178b2b1093443add1fa3c4e01a09afa3c14bce8038698",
+    "cacheOnlyCopiedNoBuildOutput": true
+  },
+  "failure": "PostCSS evaluation for app/globals.css requires an internal worker port; sandbox rejects binding with Operation not permitted (os error 1)",
+  "fontNetworkErrorsOnCacheRetry": false,
+  "priorNetworkFailurePreserved": {
+    "path": "/private/tmp/vertsai-r2-live-build-network-failure.log",
+    "sha256": "dc57a64e52656db1e2a1757c2e5a0ea2fb5ff828f0293b152a262c4d3cade921"
+  },
+  "log": {
+    "path": "/private/tmp/vertsai-r2-cache-retry-build.log",
+    "bytes": 4020,
+    "sha256": "ed0d7f7e028d04a42a3cc42a5192b19ec87623b305ccf63f6c0d2d65b3b5ef57"
+  },
+  "panicLog": {
+    "path": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/next-panic-43a8693c248ff5328b52d42a2c63f57b.log",
+    "bytes": 1315,
+    "sha256": "1d0e519a971fc489e3b3dd86c68efb84b9632e32d1f6cbf8c4b5ad21ab77e451"
+  },
+  "reviewedSourceCountVerifiedBeforeAndAfter": 2239,
+  "sourceFreezeSha256": "6fdd4bd5a20294621a57cfd7e7ce441d7f06fa6ce015c430194e445e7d2de00d",
+  "buildSourceDifferences": [],
+  "liveSourceDifferences": [],
+  "nextEnvRestorationNeeded": false,
+  "successfulFreshBuildOrNewClientOutputClaimed": false,
+  "newBuildIdPresent": false,
+  "sourceConfigurationDependenciesOrPrivateEnvironmentModified": false,
+  "noEscalationProxyMockFontOrSandboxBypass": true
+}

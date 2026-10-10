@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "profile": "TRADES_F04_IMPLEMENTER_FINAL_SOURCE_FREEZE",
+  "sourceMutationClosed": true,
+  "files": [
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "345f05a2bd818b2b0a56cdddc2217d0b3a79b8721e735075ecab7d9ed5eddd2c",
+      "bytes": 66959,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "ada0d2fd24aab9978528be7d760b7f4c0ae415419477b5e416bbe9a6f7a830bc",
+      "bytes": 30830,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "1723a8d1c3f3ada384e9bfba6667aad68229beff23628a314d0696c168aa36a4",
+      "bytes": 33114,
+      "mode": "644"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "sha256": "03826088a5e2c8257a3462db2f5237a7a1559e298acad87bced8f0e82d53ff19",
+      "bytes": 63934,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trade-symbols.ts",
+      "sha256": "3d098d647d9ce48db32c91d39700083db6fe10b8c2517ac7b8eb89f0fdfc7c92",
+      "bytes": 651,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trades-r4-successor.test.ts",
+      "sha256": "9a3068d506d384ce59d83d53d40caec74cdd0c35e4041c1e6dc25853059a99e0",
+      "bytes": 4461,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trade-symbols-f04.test.ts",
+      "sha256": "2e3df632769c3f584d8a1f35a41d05d6f1139659c3c86c22b6b532bfc4802701",
+      "bytes": 27530,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trades-f04-successor.test.ts",
+      "sha256": "ca19fe81d252d14b46b340b2feb5291d3a7f120a818f66cb81568b2889bd6ea7",
+      "bytes": 11680,
+      "mode": "644"
+    },
+    {
+      "path": "tests/helpers/trades-f04-history.ts",
+      "sha256": "ba6d6dcfc938d9b12a71acce07f6a113c488777f9f2a2c5132708824b73aa878",
+      "bytes": 14567,
+      "mode": "644"
+    },
+    {
+      "path": "tests/helpers/trades-f04-successor.ts",
+      "sha256": "a8068a5ddf5cf1d4672754ea46439e83e2a1c3c65aafd152e0459fbc301d57ca",
+      "bytes": 8913,
+      "mode": "644"
+    },
+    {
+      "path": "tests/fixtures/trades-f04-successor-hashes.json",
+      "sha256": "776bb5aa9f79e7dc26c6372861ae0510f63b5fb42c0980ae4c756a9b8ed284fd",
+      "bytes": 253535,
+      "mode": "644"
+    },
+    {
+      "path": ".agent/trades-f04-successor/AUTHORITY.json",
+      "sha256": "776bb5aa9f79e7dc26c6372861ae0510f63b5fb42c0980ae4c756a9b8ed284fd",
+      "bytes": 253535,
+      "mode": "644"
+    },
+    {
+      "path": "docs/trades-f04-checkpoint.md",
+      "sha256": "ad1ed1e000426f84726c1f6463b4d1d6740f14637a8339c68d4bd58bfbbc8642",
+      "bytes": 4040,
+      "mode": "644"
+    }
+  ],
+  "continuedPaths": [
+    "components/app/TradeForm.tsx",
+    "lib/trading/trade-entry.ts",
+    "lib/trading/trades.ts",
+    "lib/firestore/trades.ts",
+    "tests/trades-r4-successor.test.ts"
+  ],
+  "addedSources": [
+    "lib/trading/trade-symbols.ts",
+    "tests/trade-symbols-f04.test.ts",
+    "tests/trades-f04-successor.test.ts",
+    "docs/trades-f04-checkpoint.md"
+  ],
+  "unchangedDomainExclusions": [
+    "lib/trading/instruments.ts",
+    "lib/trading/import/canonical-validation.ts",
+    "lib/trading/import/financial-observations.ts"
+  ],
+  "requiredRootGates": "pending independent sequential root execution",
+  "implementerFinalFocused": "running against these exact sources; evidence appended only after completion"
+}

@@ -1,0 +1,64 @@
+--- phase1/app/app/trades/[tradeId]/page.tsx
++++ journal-retirement/app/app/trades/[tradeId]/page.tsx
+@@ -1,5 +1,5 @@
+ import { Suspense } from "react";
+-import { AlertTriangle, Database, FileText, Info } from "lucide-react";
++import { AlertTriangle, Database, Info } from "lucide-react";
+ import Link from "next/link";
+ import { notFound, redirect } from "next/navigation";
+ import { getSessionUser } from "@/lib/auth/session";
+@@ -7,7 +7,6 @@
+ import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
+ import { getAccount } from "@/lib/firestore/accounts";
+ import { getSetup, getSetupRevision } from "@/lib/firestore/setups";
+-import { getReview, MalformedReviewError } from "@/lib/firestore/reviews";
+ import { getTradeJournal } from "@/lib/firestore/trade-journals";
+ import { getScreenshotPreviews } from "@/lib/firestore/screenshots";
+ import { tradeNeighbours, validateTradeOrigin, TradesQueryUnavailable } from "@/lib/firestore/trades-view";
+@@ -26,13 +25,11 @@
+ import { AppPage } from "@/components/layout/AppPage";
+ import { TRADE_DETAIL_COLUMN } from "@/components/app/TradesChrome";
+ import { TradeScreenshots } from "@/components/app/TradeScreenshots";
+-import { TradeNoteCard } from "@/components/app/TradeNoteCard";
+-import { TradeReview } from "@/components/app/TradeReview";
+ import { TradeFinancialEvidence } from "@/components/app/TradeFinancialEvidence";
+ import { TradeEnrichmentHistory } from "@/components/app/TradeEnrichmentHistory";
+ import { TradeDraftCompletion } from "@/components/app/TradeDraftCompletion";
+ import { DeleteTradeForm } from "@/components/app/DeleteTradeForm";
+-import { abandonScreenshotAction, deleteScreenshotAction, deleteTradeAction, finalizeScreenshotAction, reserveScreenshotAction, signScreenshotOriginalAction, saveTradeReviewAction, updateTradeNoteAction } from "@/app/app/trades/actions";
++import { abandonScreenshotAction, deleteScreenshotAction, deleteTradeAction, finalizeScreenshotAction, reserveScreenshotAction, signScreenshotOriginalAction } from "@/app/app/trades/actions";
+ import { projectTradeBase, projectTradeRow, projectTradeOverview, projectTradeSetupLink, projectTradeFills, assertPresentationBudget, type TradeDetailBaseView, type TradeRowView } from "@/lib/trading/trades-presentation";
+ import { resolveTradingViewSymbol } from "@/lib/trading/tradingview-symbols";
+ import { parseTradeReturnTo, parseTradeTab, parseTradesContext, safeTradeId, tradesContextHref } from "@/lib/trades-navigation";
+@@ -41,10 +38,6 @@
+ import type { TradingAccount } from "@/lib/trading/accounts";
+ export const metadata = { title: "Trade" };
+ 
+-function legacyLabel(key: string): string {
+-  const spaced = key.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]+/g, " ").toLowerCase();
+-  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+-}
+ function HideLink({ href }: { href: string }) {
+   return <Link href={href} prefetch={false} scroll={false} className={buttonClassName({ variant: "secondary", size: "sm", className: "max-sm:h-11" })}>Hide</Link>;
+ }
+@@ -59,12 +52,6 @@
+   const financialGroupUnavailable=financialGroups?.status==="unavailable"||Boolean(trade.financial?.originalGroupRef&&!financialGroup);
+   const summary = <TradePanel icon={Database} title="Financial audit evidence" description="The verified records behind this trade's financial figures." action={<HideLink href={hideHref}/>}><section aria-label="Lazy financial audit"><TradeEnrichmentHistory trade={trade} history={enrichmentHistory}/>{trade.financial?<TradeFinancialEvidence trade={trade as import("@/lib/trading/trades").FinancialTrade} group={financialGroup} groupUnavailable={financialGroupUnavailable}/>:<p className="text-muted text-small">Recorded fills and their derived values are the financial authority for this record.</p>}</section></TradePanel>;
+   return summary;
+-}
+-async function Legacy({uid,trade,hideHref}:{uid:string;trade:Trade;hideHref:string}) {
+-  let review=null,unavailable=false;
+-  try {review=await getReview(uid,trade.id);}catch(error){if(!(error instanceof MalformedReviewError))throw error;unavailable=true;}
+-  const entries=Object.entries(trade.journal).filter(([key])=>key!=="notes"&&key!=="screenshots");
+-  return <TradePanel icon={FileText} title="Earlier notes and review" description="Legacy planning and reflection are preserved separately from the four-field Trade Journal." action={<HideLink href={hideHref}/>}><section aria-label="Legacy trade records" className="space-y-6">{entries.length?<dl className="divide-line divide-y">{entries.map(([key,value])=><div key={key} className="py-3 first:pt-0 last:pb-0"><dt className="label text-faint">{legacyLabel(key)}</dt><dd className={`mt-1 text-small whitespace-pre-wrap ${typeof value==="string"&&value?"":"text-faint"}`}>{typeof value==="string"&&value?value:"Not recorded"}</dd></div>)}</dl>:null}<TradeNoteCard tradeId={trade.id} note={trade.journal.notes} saveNote={updateTradeNoteAction}/><TradeReview tradeId={trade.id} review={review} hasSetup={!!trade.setup} unavailable={unavailable} saveReview={saveTradeReviewAction}/></section></TradePanel>;
+ }
+ async function Chart({uid,trade,account}:{uid:string;trade:Trade;account:TradingAccount}) {
+   const [screenshots,theme]=await Promise.all([getScreenshotPreviews(uid,trade.id),workspaceTheme(uid)]);
+@@ -108,6 +95,6 @@
+   const fallback=tab==="overview"?<OverviewSkeleton/>:tab==="chart"?<ChartSkeleton/>:tab==="fills"?<FillsSkeleton/>:<JournalSkeleton/>;
+   const theme=await workspaceTheme(user.uid);
+   return <WorkspaceBackdrop theme={theme}><AppPage><div className={TRADE_DETAIL_COLUMN}>{completedRequest ? <TradeDraftCompletion requestId={completedRequest} /> : null}{notices.length?<div className="space-y-1 pt-8 lg:pt-10">{notices.map(n=><p key={n} role="status" className="text-muted flex items-start gap-2 text-small"><Info className="mt-0.5 size-4 shrink-0" aria-hidden="true"/>{n}</p>)}</div>:null}<TradeDetailNavigation base={base} tab={tab} identity={identity}><Suspense key={`${trade.id}:${tab}`} fallback={fallback}>
+-    {overview?<div className="space-y-4 lg:space-y-5"><TradeOverview view={overview}/>{query.audit==="1"?<Suspense fallback={<EvidenceSkeleton/>}><Audit uid={user.uid} trade={trade} hideHref={base.tabHrefs.overview}/></Suspense>:null}{query.legacy==="1"?<Suspense fallback={<EvidenceSkeleton/>}><Legacy uid={user.uid} trade={trade} hideHref={base.tabHrefs.overview}/></Suspense>:null}<div className="border-line border-t pt-6"><DeleteTradeForm tradeId={trade.id} summary={`${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`} action={deleteInContext}/></div></div>:tab==="chart"?<Chart uid={user.uid} trade={trade} account={account}/>:tab==="fills"?<Fills trade={trade} row={row} base={base} offset={query.fillOffset} note={identity.volumeNote}/>:<Journal uid={user.uid} trade={trade}/>}
++    {overview?<div className="space-y-4 lg:space-y-5"><TradeOverview view={overview}/>{query.audit==="1"?<Suspense fallback={<EvidenceSkeleton/>}><Audit uid={user.uid} trade={trade} hideHref={base.tabHrefs.overview}/></Suspense>:null}<div className="border-line border-t pt-6"><DeleteTradeForm tradeId={trade.id} summary={`${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`} action={deleteInContext}/></div></div>:tab==="chart"?<Chart uid={user.uid} trade={trade} account={account}/>:tab==="fills"?<Fills trade={trade} row={row} base={base} offset={query.fillOffset} note={identity.volumeNote}/>:<Journal uid={user.uid} trade={trade}/>}
+   </Suspense></TradeDetailNavigation></div></AppPage></WorkspaceBackdrop>;
+ }

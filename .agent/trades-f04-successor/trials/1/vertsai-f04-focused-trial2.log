@@ -1,0 +1,528 @@
+TAP version 13
+# (node:25832) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-symbols-f04.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F04 bounded manual display symbols
+    # Subtest: keeps the total ASCII limit and legacy punctuation compatibility
+    ok 1 - keeps the total ASCII limit and legacy punctuation compatibility
+      ---
+      duration_ms: 0.878375
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label ES1!
+    ok 2 - accepts and normalizes approved display label ES1!
+      ---
+      duration_ms: 23.85425
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label NQ1!
+    ok 3 - accepts and normalizes approved display label NQ1!
+      ---
+      duration_ms: 1.475667
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label CL1!
+    ok 4 - accepts and normalizes approved display label CL1!
+      ---
+      duration_ms: 1.2015
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label GC1!
+    ok 5 - accepts and normalizes approved display label GC1!
+      ---
+      duration_ms: 0.809083
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label CME_MINI:ES1!
+    ok 6 - accepts and normalizes approved display label CME_MINI:ES1!
+      ---
+      duration_ms: 0.722542
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label NYSE:AAPL
+    ok 7 - accepts and normalizes approved display label NYSE:AAPL
+      ---
+      duration_ms: 0.535
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label cme_mini:es1!
+    ok 8 - accepts and normalizes approved display label cme_mini:es1!
+      ---
+      duration_ms: 4.010834
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label 1_X:1.A/B-C_D!
+    ok 9 - accepts and normalizes approved display label 1_X:1.A/B-C_D!
+      ---
+      duration_ms: 0.81275
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBB!
+    ok 10 - accepts and normalizes approved display label A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBB!
+      ---
+      duration_ms: 0.874458
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label ""
+    ok 11 - refuses malformed ASCII or bounded display label ""
+      ---
+      duration_ms: 0.3825
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label " "
+    ok 12 - refuses malformed ASCII or bounded display label " "
+      ---
+      duration_ms: 0.297792
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES!!"
+    ok 13 - refuses malformed ASCII or bounded display label "ES!!"
+      ---
+      duration_ms: 0.281583
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "!ES"
+    ok 14 - refuses malformed ASCII or bounded display label "!ES"
+      ---
+      duration_ms: 0.273958
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "E!S"
+    ok 15 - refuses malformed ASCII or bounded display label "E!S"
+      ---
+      duration_ms: 0.273166
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES!:X"
+    ok 16 - refuses malformed ASCII or bounded display label "ES!:X"
+      ---
+      duration_ms: 0.270583
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME::ES1!"
+    ok 17 - refuses malformed ASCII or bounded display label "CME::ES1!"
+      ---
+      duration_ms: 0.269583
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label ":ES1!"
+    ok 18 - refuses malformed ASCII or bounded display label ":ES1!"
+      ---
+      duration_ms: 0.284375
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME:"
+    ok 19 - refuses malformed ASCII or bounded display label "CME:"
+      ---
+      duration_ms: 0.266875
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label ".CME:ES1!"
+    ok 20 - refuses malformed ASCII or bounded display label ".CME:ES1!"
+      ---
+      duration_ms: 0.276583
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME/XX:ES1!"
+    ok 21 - refuses malformed ASCII or bounded display label "CME/XX:ES1!"
+      ---
+      duration_ms: 0.268166
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME.X:ES1!"
+    ok 22 - refuses malformed ASCII or bounded display label "CME.X:ES1!"
+      ---
+      duration_ms: 0.275875
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "$ES1!"
+    ok 23 - refuses malformed ASCII or bounded display label "$ES1!"
+      ---
+      duration_ms: 0.252
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES 1!"
+    ok 24 - refuses malformed ASCII or bounded display label "ES 1!"
+      ---
+      duration_ms: 0.263375
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES\\t1!"
+    ok 25 - refuses malformed ASCII or bounded display label "ES\\t1!"
+      ---
+      duration_ms: 0.258
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES\\n1!"
+    ok 26 - refuses malformed ASCII or bounded display label "ES\\n1!"
+      ---
+      duration_ms: 0.249833
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES\\u00001!"
+    ok 27 - refuses malformed ASCII or bounded display label "ES\\u00001!"
+      ---
+      duration_ms: 0.248834
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ÉS1!"
+    ok 28 - refuses malformed ASCII or bounded display label "ÉS1!"
+      ---
+      duration_ms: 0.256416
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ſS1!"
+    ok 29 - refuses malformed ASCII or bounded display label "ſS1!"
+      ---
+      duration_ms: 0.416083
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ｅｓ1!"
+    ok 30 - refuses malformed ASCII or bounded display label "ｅｓ1!"
+      ---
+      duration_ms: 0.26275
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!​"
+    ok 31 - refuses malformed ASCII or bounded display label "ES1!​"
+      ---
+      duration_ms: 0.258
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!<script>"
+    ok 32 - refuses malformed ASCII or bounded display label "ES1!<script>"
+      ---
+      duration_ms: 0.255208
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!?x=1"
+    ok 33 - refuses malformed ASCII or bounded display label "ES1!?x=1"
+      ---
+      duration_ms: 0.249167
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!\#fragment"
+    ok 34 - refuses malformed ASCII or bounded display label "ES1!\#fragment"
+      ---
+      duration_ms: 0.248917
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "https://host/ES1!"
+    ok 35 - refuses malformed ASCII or bounded display label "https://host/ES1!"
+      ---
+      duration_ms: 0.251458
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ok 36 - refuses malformed ASCII or bounded display label "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ---
+      duration_ms: 0.249291
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB!"
+    ok 37 - refuses malformed ASCII or bounded display label "A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB!"
+      ---
+      duration_ms: 0.24975
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "A:B\\r!"
+    ok 38 - refuses malformed ASCII or bounded display label "A:B\\r!"
+      ---
+      duration_ms: 0.252709
+      type: 'test'
+      ...
+    # Subtest: does not trim direct constructors or stored data and rejects lowercase stored data
+    ok 39 - does not trim direct constructors or stored data and rejects lowercase stored data
+      ---
+      duration_ms: 693.10125
+      type: 'test'
+      ...
+    # Subtest: actual form preserves display labels, error wiring and native limit in create/edit
+    ok 40 - actual form preserves display labels, error wiring and native limit in create/edit
+      ---
+      duration_ms: 459.865125
+      type: 'test'
+      ...
+    1..40
+ok 1 - F04 bounded manual display symbols
+  ---
+  duration_ms: 1197.312125
+  type: 'suite'
+  ...
+# Subtest: F04 futures economics come from recorded specifications
+    # Subtest: ES long closed aliases preserve exact P&L
+    ok 1 - ES long closed aliases preserve exact P&L
+      ---
+      duration_ms: 1.217042
+      type: 'test'
+      ...
+    # Subtest: ES long partial aliases preserve exact P&L
+    ok 2 - ES long partial aliases preserve exact P&L
+      ---
+      duration_ms: 1.214625
+      type: 'test'
+      ...
+    # Subtest: ES short closed aliases preserve exact P&L
+    ok 3 - ES short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.685667
+      type: 'test'
+      ...
+    # Subtest: ES short partial aliases preserve exact P&L
+    ok 4 - ES short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.901334
+      type: 'test'
+      ...
+    # Subtest: NQ long closed aliases preserve exact P&L
+    ok 5 - NQ long closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.607125
+      type: 'test'
+      ...
+    # Subtest: NQ long partial aliases preserve exact P&L
+    ok 6 - NQ long partial aliases preserve exact P&L
+      ---
+      duration_ms: 2.775834
+      type: 'test'
+      ...
+    # Subtest: NQ short closed aliases preserve exact P&L
+    ok 7 - NQ short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.635917
+      type: 'test'
+      ...
+    # Subtest: NQ short partial aliases preserve exact P&L
+    ok 8 - NQ short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.767625
+      type: 'test'
+      ...
+    # Subtest: CL long closed aliases preserve exact P&L
+    ok 9 - CL long closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.612416
+      type: 'test'
+      ...
+    # Subtest: CL long partial aliases preserve exact P&L
+    ok 10 - CL long partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.746833
+      type: 'test'
+      ...
+    # Subtest: CL short closed aliases preserve exact P&L
+    ok 11 - CL short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.56725
+      type: 'test'
+      ...
+    # Subtest: CL short partial aliases preserve exact P&L
+    ok 12 - CL short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.752334
+      type: 'test'
+      ...
+    # Subtest: GC long closed aliases preserve exact P&L
+    ok 13 - GC long closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.555083
+      type: 'test'
+      ...
+    # Subtest: GC long partial aliases preserve exact P&L
+    ok 14 - GC long partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.702292
+      type: 'test'
+      ...
+    # Subtest: GC short closed aliases preserve exact P&L
+    ok 15 - GC short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.739208
+      type: 'test'
+      ...
+    # Subtest: GC short partial aliases preserve exact P&L
+    ok 16 - GC short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.678958
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded root=
+    ok 17 - refuses invalid recorded root=
+      ---
+      duration_ms: 0.168583
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded root=ES1!
+    ok 18 - refuses invalid recorded root=ES1!
+      ---
+      duration_ms: 0.254584
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded root=CME:ES
+    ok 19 - refuses invalid recorded root=CME:ES
+      ---
+      duration_ms: 0.138916
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded contractMonth=
+    ok 20 - refuses invalid recorded contractMonth=
+      ---
+      duration_ms: 0.1255
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded contractMonth=2026-13
+    ok 21 - refuses invalid recorded contractMonth=2026-13
+      ---
+      duration_ms: 0.127375
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickSize=
+    ok 22 - refuses invalid recorded tickSize=
+      ---
+      duration_ms: 0.12125
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickSize=0
+    ok 23 - refuses invalid recorded tickSize=0
+      ---
+      duration_ms: 0.127292
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickSize=-0.25
+    ok 24 - refuses invalid recorded tickSize=-0.25
+      ---
+      duration_ms: 0.150084
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickValue=
+    ok 25 - refuses invalid recorded tickValue=
+      ---
+      duration_ms: 0.120542
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickValue=0
+    ok 26 - refuses invalid recorded tickValue=0
+      ---
+      duration_ms: 0.133083
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickValue=bad
+    ok 27 - refuses invalid recorded tickValue=bad
+      ---
+      duration_ms: 0.127208
+      type: 'test'
+      ...
+    # Subtest: retains currency mismatch and instrument-market mismatch refusals
+    ok 28 - retains currency mismatch and instrument-market mismatch refusals
+      ---
+      duration_ms: 0.226
+      type: 'test'
+      ...
+    # Subtest: does not infer futures or autoenable markets from a symbol
+    ok 29 - does not infer futures or autoenable markets from a symbol
+      ---
+      duration_ms: 0.298375
+      type: 'test'
+      ...
+    1..29
+ok 2 - F04 futures economics come from recorded specifications
+  ---
+  duration_ms: 16.683416
+  type: 'suite'
+  ...
+# Subtest: F04 persistence, editing and charts
+    # Subtest: creates, reads, lists, edits and reopens ES1!
+    ok 1 - creates, reads, lists, edits and reopens ES1!
+      ---
+      duration_ms: 415.754667
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens NQ1!
+    ok 2 - creates, reads, lists, edits and reopens NQ1!
+      ---
+      duration_ms: 394.111708
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens CL1!
+    ok 3 - creates, reads, lists, edits and reopens CL1!
+      ---
+      duration_ms: 391.698209
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens GC1!
+    ok 4 - creates, reads, lists, edits and reopens GC1!
+      ---
+      duration_ms: 401.209542
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens CME_MINI:ES1!
+    ok 5 - creates, reads, lists, edits and reopens CME_MINI:ES1!
+      ---
+      duration_ms: 386.33475
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens NYSE:AAPL
+    ok 6 - creates, reads, lists, edits and reopens NYSE:AAPL
+      ---
+      duration_ms: 387.289167
+      type: 'test'
+      ...
+    # Subtest: legacy imported labels can be manually edited while new importer admission stays strict
+    ok 7 - legacy imported labels can be manually edited while new importer admission stays strict
+      ---
+      duration_ms: 385.996791
+      type: 'test'
+      ...
+    # Subtest: actual add/edit actions preserve owned-account, market and revision checks
+    ok 8 - actual add/edit actions preserve owned-account, market and revision checks
+      ---
+      duration_ms: 562.934875
+      type: 'test'
+      ...
+    1..8
+ok 3 - F04 persistence, editing and charts
+  ---
+  duration_ms: 3325.655584
+  type: 'suite'
+  ...
+# Subtest: F04 importer and financial boundaries
+    # Subtest: canonical import identities and asset denominations retain their original domain
+    ok 1 - canonical import identities and asset denominations retain their original domain
+      ---
+      duration_ms: 3.020041
+      type: 'test'
+      ...
+    # Subtest: default financial import construction retains strict symbol admission
+    ok 2 - default financial import construction retains strict symbol admission
+      ---
+      duration_ms: 208.162666
+      type: 'test'
+      ...
+    # Subtest: owned desktop financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+    ok 3 - owned desktop financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+      ---
+      duration_ms: 1516.013166
+      type: 'test'
+      ...
+    # Subtest: owned reversal financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+    ok 4 - owned reversal financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+      ---
+      duration_ms: 3187.060708
+      type: 'test'
+      ...
+    1..4
+ok 4 - F04 importer and financial boundaries
+  ---
+  duration_ms: 4914.432459
+  type: 'suite'
+  ...
+1..4
+# tests 81
+# suites 4
+# pass 81
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10203.557084

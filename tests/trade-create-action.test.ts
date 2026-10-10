@@ -10,6 +10,7 @@ const nextRequest = "22222222-2222-4222-8222-222222222222";
 /** Runs the real Server Action with only its session, repository and Next boundaries replaced. */
 function harness() {
   const calls = {
+    rawEntries: [] as Record<string,unknown>[],
     accounts: [] as [string, string][],
     creates: [] as [string, unknown, string][],
     prior: [] as [string, string][],
@@ -78,11 +79,10 @@ function harness() {
     },
     "@/lib/trading/trade-entry": {
       INSTRUMENT_FIELDS: { stocks: [] },
-      buildTradeEntry: (raw: unknown) => ({
-        ok: true,
-        input: { accountId: (raw as { accountId: string }).accountId },
-        notices: [],
-      }),
+      buildTradeEntry: (raw: Record<string,unknown>) => {
+        calls.rawEntries.push(raw);
+        return {ok:true,input:{accountId:raw.accountId},notices:[]};
+      },
     },
     "@/lib/trading/markets": { isMarket: (value: unknown) => value === "stocks" },
     "@/lib/trading/trade-request": {
@@ -91,7 +91,6 @@ function harness() {
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value),
     },
     "@/lib/trading/trades": {},
-    // Pure note rules, shared with the browser so both apply the same limit.
     /*
      * The review layer, registered rather than waved through. The action imports these
      * because saving a review is a trades action; stubbing them keeps this suite about
@@ -106,12 +105,7 @@ function harness() {
     "@/lib/trading/review": {
       validateReviewInput: () => ({ ok: false, errors: {}, message: "not under test" }),
     },
-    "@/lib/trading/trade-notes": {
-      checkNote: (value: unknown) =>
-        typeof value === "string"
-          ? { ok: true, note: value.trim() === "" ? null : value.trim() }
-          : { ok: false, message: "That note could not be read." },
-    },
+
   };
 
   const source = readFileSync(
@@ -225,4 +219,15 @@ describe("Add Trade Server Action", () => {
     assert.equal(h.calls.accounts.length, 0);
     assert.equal(h.calls.creates.length, 0);
   });
+});
+
+
+it("create parser drops forged retired prose before invoking the entry builder",async()=>{
+  const h=harness(),data=h.form(firstRequest);
+  data.set("notes","Forged note");data.set("reflection","Forged reflection");data.set("journal",JSON.stringify({notes:"Forged embedded journal"}));
+  await assert.rejects(h.action(previous,data),{message:`redirect:/app/trades/manual-${firstRequest}-1?saved=1&attempt=${firstRequest}`});
+  assert.equal(h.calls.rawEntries.length,1);
+  const raw=h.calls.rawEntries[0];for(const key of ["notes","reflection","journal"])assert.equal(Object.hasOwn(raw,key),false);
+  assert.equal(raw.accountId,"account-1");assert.equal(raw.market,"stocks");assert.equal(raw.mode,"simple");
+  assert.deepEqual(h.calls.accounts,[["owner","account-1"]]);assert.equal(h.calls.creates.length,1);assert.deepEqual(h.calls.revalidated,["/app/trades","/app/accounts/account-1"]);
 });

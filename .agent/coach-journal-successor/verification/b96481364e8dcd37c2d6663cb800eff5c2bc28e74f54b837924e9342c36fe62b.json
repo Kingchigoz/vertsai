@@ -1,0 +1,54 @@
+{
+  "recordedAtUTC": "2026-10-09T07:27:49.551999+00:00",
+  "status": "PASS_CODE_GATES_PENDING_CHROME",
+  "checks": {
+    "tsc": {
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-track-b-final-tsc.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "eslint": {
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-track-b-final-eslint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "build": {
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-track-b-final-build.log",
+      "sha256": "5e9e1773d7293604504bb8c4aafb48478c7de76ef316fa8c18bbc9668030b303",
+      "bytes": 2327,
+      "sourceManifest": "/private/tmp/vertsai-track-b-build-source-manifest.json",
+      "sourceManifestSha256": "bee8a43ec6515bd66c61976920be8ea8c799c19e3c62aa580ea53ae661bde29b"
+    },
+    "focusedNavigation": {
+      "tests": 15,
+      "pass": 15,
+      "fail": 0,
+      "skip": 0,
+      "log": "/private/tmp/vertsai-track-b-F03-focused.log"
+    },
+    "fullSuite": {
+      "status": "PASS",
+      "session": 97357,
+      "log": "/private/tmp/vertsai-track-b-final-full-tests.log",
+      "command": "npm test",
+      "startedAfterFinalBuild": true,
+      "exitCode": 0,
+      "summary": {
+        "tests": 3612,
+        "suites": 561,
+        "pass": 3612,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "sha256": "79719b3e80229cb3e800b501f440fe38294981ded7b7daa5f2c5ed018905d89e"
+    }
+  },
+  "preservationEvidence": "/private/tmp/vertsai-track-b-preservation-and-build-drift.json",
+  "indexEvidence": "/private/tmp/vertsai-track-b-index-verification.json",
+  "updatedAtUTC": "2026-10-09T07:35:31.151005+00:00"
+}

@@ -4,8 +4,7 @@ import { describe, it } from "node:test";
 import { runInNewContext } from "node:vm";
 import ts from "typescript";
 
-// The real note rules, so the action is tested against what actually ships.
-import * as tradeNotes from "../lib/trading/trade-notes.ts";
+import * as tradesNavigation from "../lib/trades-navigation.ts";
 
 /**
  * The two Server Actions the trades list added: editing a note in place, and deleting
@@ -78,6 +77,8 @@ function harness(trades: StoredTrade[] = [trade()]) {
   let conflictOnUpdate = false;
 
   const modules: Record<string, unknown> = {
+    "@/lib/trades-navigation": tradesNavigation,
+    "@/lib/firestore/trades-view": { validateTradeOrigin: async (_uid: string, context: unknown) => context },
     "next/cache": { revalidatePath: (path: string) => calls.revalidated.push(path) },
     "next/navigation": {
       redirect: (path: string) => {
@@ -157,7 +158,6 @@ function harness(trades: StoredTrade[] = [trade()]) {
     "@/lib/trading/review": {
       validateReviewInput: () => ({ ok: false, errors: {}, message: "not under test" }),
     },
-    "@/lib/trading/trade-notes": tradeNotes,
   };
 
   /*
@@ -181,13 +181,9 @@ function harness(trades: StoredTrade[] = [trade()]) {
 
   return {
     actions: exports as {
-      updateTradeNoteAction: (
-        tradeId: string,
-        note: string,
-      ) => Promise<{ ok: true } | { ok: false; message: string; conflict?: boolean }>;
       deleteTradesAction: (
         ids: string[],
-      ) => Promise<{ deleted: string[]; failed: { id: string; message: string }[] }>;
+      ) => Promise<{ deleted: string[]; failed: { id: string; message: string }[]; warnings?: string[] }>;
     },
     store,
     calls,
@@ -197,115 +193,12 @@ function harness(trades: StoredTrade[] = [trade()]) {
   };
 }
 
-/* ───────────────────────────────────────────────────────────────── notes ───── */
-
-describe("editing a note from the trade page", () => {
-  it("adds a note to a trade that had none", async () => {
-    const h = harness();
-    const result = await h.actions.updateTradeNoteAction("trade-1", "Waited for the retest.");
-
-    assert.ok(result.ok);
-    assert.equal(h.calls.updates.length, 1);
-    assert.equal(
-      (h.calls.updates[0].input.journal as { notes: string }).notes,
-      "Waited for the retest.",
-    );
-  });
-
-  it("replaces an existing note", async () => {
-    const h = harness([trade({ journal: { notes: "old thinking", tags: [] } })]);
-    await h.actions.updateTradeNoteAction("trade-1", "new thinking");
-
-    assert.equal((h.calls.updates[0].input.journal as { notes: string }).notes, "new thinking");
-  });
-
-  /* The whole risk of a second write path: it must never become a second trade. */
-  it("updates the existing trade and never creates another", async () => {
-    const h = harness();
-    await h.actions.updateTradeNoteAction("trade-1", "a note");
-
-    assert.equal(h.calls.creates, 0);
-    assert.equal(h.calls.updates[0].tradeId, "trade-1");
-    assert.equal(h.store.size, 1);
-  });
-
-  it("saves against the revision it read, so a concurrent edit is caught", async () => {
-    const h = harness([trade({ revision: 7 })]);
-    await h.actions.updateTradeNoteAction("trade-1", "a note");
-    assert.equal(h.calls.updates[0].revision, 7);
-  });
-
-  it("reports a conflict instead of overwriting somebody's newer edit", async () => {
-    const h = harness();
-    h.causeConflict();
-    const result = await h.actions.updateTradeNoteAction("trade-1", "a note");
-
-    assert.equal(result.ok, false);
-    assert.ok(!result.ok && result.conflict);
-    assert.equal(h.calls.updates.length, 0);
-  });
-
-  it("clears the note when the box is emptied", async () => {
-    const h = harness([trade({ journal: { notes: "something", tags: [] } })]);
-    const result = await h.actions.updateTradeNoteAction("trade-1", "   ");
-
-    assert.ok(result.ok);
-    assert.equal((h.calls.updates[0].input.journal as { notes: null }).notes, null);
-  });
-
-  it("keeps the rest of the journal when only the note changes", async () => {
-    const h = harness([trade({ journal: { notes: null, tags: ["momentum"] } })]);
-    await h.actions.updateTradeNoteAction("trade-1", "a note");
-
-    const journal = h.calls.updates[0].input.journal as { notes: string; tags: string[] };
-    assert.deepEqual(journal.tags, ["momentum"]);
-  });
-
-  /*
-   * Everything except the note is rebuilt from the stored trade, so a request cannot
-   * smuggle a price or an account through the notes field.
-   */
-  it("rebuilds every other field from what is stored", async () => {
-    const h = harness();
-    await h.actions.updateTradeNoteAction("trade-1", "a note");
-
-    const input = h.calls.updates[0].input;
-    assert.equal(input.accountId, "account-1");
-    assert.equal(input.symbol, "NVDA");
-    assert.equal(input.otherFeesMinor, 125);
-    assert.equal(input.source, "manual");
-    assert.deepEqual(input.executions, [{ sequence: 0, side: "buy" }]);
-  });
-
-  it("refuses a trade that is not the caller's", async () => {
-    const h = harness();
-    const result = await h.actions.updateTradeNoteAction("someone-elses-trade", "a note");
-
-    assert.equal(result.ok, false);
-    assert.equal(h.calls.updates.length, 0);
-  });
-
-  it("refuses a malformed id before looking anything up", async () => {
-    const h = harness();
-    for (const id of ["../../etc", "a/b", "", "x".repeat(65)]) {
-      const result = await h.actions.updateTradeNoteAction(id, "a note");
-      assert.equal(result.ok, false, id);
-    }
-    assert.equal(h.calls.updates.length, 0);
-  });
-
-  it("refuses a note past the limit rather than truncating it", async () => {
-    const h = harness();
-    const result = await h.actions.updateTradeNoteAction("trade-1", "x".repeat(5001));
-
-    assert.equal(result.ok, false);
-    assert.equal(h.calls.updates.length, 0);
-  });
-
-  it("refreshes the trade page after a successful save", async () => {
-    const h = harness();
-    await h.actions.updateTradeNoteAction("trade-1", "a note");
-    assert.ok(h.calls.revalidated.includes("/app/trades/trade-1"));
+describe("the retired product save-note endpoint", () => {
+  it("exports no dedicated legacy prose writer and performs no writes or invalidations", () => {
+    const h=harness();
+    assert.equal(Object.hasOwn(h.actions,"updateTradeNoteAction"),false);
+    assert.deepEqual(h.calls.updates,[]);assert.equal(h.calls.creates,0);
+    assert.deepEqual(h.calls.deletes,[]);assert.deepEqual(h.calls.purges,[]);assert.deepEqual(h.calls.revalidated,[]);
   });
 });
 
@@ -372,12 +265,13 @@ describe("deleting a selection from the list", () => {
     assert.deepEqual(h.calls.deletes, ["t1"]);
   });
 
-  it("drops malformed ids rather than looking them up", async () => {
+  it("rejects a malformed selection without looking it up or partially deleting", async () => {
     const h = harness(three());
     const result = await h.actions.deleteTradesAction(["../../etc/passwd", "t1", "a/b"]);
 
-    assert.deepEqual([...result.deleted], ["t1"]);
-    assert.deepEqual([...result.failed], []);
+    assert.deepEqual([...result.deleted], []);
+    assert.equal(result.failed.length, 1);
+    assert.equal(h.calls.deletes.length, 0);
   });
 
   it("deletes a trade once even if it is listed twice", async () => {
@@ -397,13 +291,15 @@ describe("deleting a selection from the list", () => {
     assert.deepEqual(h.calls.revalidated, []);
   });
 
-  it("caps how many one call may destroy", async () => {
+  it("rejects more than 25 without silently truncating the selected rows", async () => {
     const many = Array.from({ length: 80 }, (_, i) => trade({ id: `t${i}` }));
     const h = harness(many);
     const result = await h.actions.deleteTradesAction(many.map((t) => t.id));
 
-    assert.equal(result.deleted.length, 50);
-    assert.equal(h.store.size, 30);
+    assert.equal(result.deleted.length, 0);
+    assert.equal(result.failed.length, 80);
+    assert.equal(h.store.size, 80);
+    assert.equal(h.calls.deletes.length, 0);
   });
 
   /*
@@ -447,6 +343,8 @@ describe("deleting a selection from the list", () => {
     assert.deepEqual([...result.deleted], ["t1"]);
     assert.deepEqual([...result.failed], []);
     assert.equal(h.store.has("t1"), false);
+    assert.equal(result.warnings?.length, 1);
+    assert.match(result.warnings![0], /Cleanup remains incomplete/);
   });
 
   it("refreshes the list only when something actually went", async () => {
@@ -465,3 +363,63 @@ describe("deleting a selection from the list", () => {
     assert.ok(h.calls.revalidated.includes("/app/accounts/account-1"));
   });
 });
+
+// Closed Trades follow-on to F5-07.06. Frozen importer loaders remain unchanged.
+// Load the real current origin validator/parser and real financial repository;
+// only Next/auth, isolated Admin storage and unrelated action ports are substituted.
+import { loadCurrentFinancialEditAction } from "./helpers/trades-financial-action.ts";
+import { phase5RepositoryFixture, withFinancialWrites, ok } from "./helpers/import-phase-5.ts";
+import { emptyTradeEntry, tradeToEntryInput } from "../lib/trading/trade-entry.ts";
+
+it("Trades successor actual financial edit preserves every F5-07.06 assertion with real origin ownership and revision checks",async()=>withFinancialWrites(async()=>{
+  const f=await phase5RepositoryFixture(),job=ok(await f.h.sessions.approveImportSessionPreview(f.uid,f.approvalRequest));await f.h.jobs.resumeImportJob(f.uid,"account",job.jobId);
+  const path=[...f.h.store.keys()].find(p=>/^users\/owner\/trades\/[^/]+$/.test(p))!;
+  const saved=f.h.store.get(path)!;saved.journal={...saved.journal as object,notes:"Saved legacy note",reflection:"Saved legacy reflection",plannedEntry:"3.5",plannedStop:"3.1",plannedTarget:"4.8",executionGrade:"A",rulesFollowed:["Wait"],rulesBroken:["Chased"],tags:["momentum"],screenshots:["users/owner/legacy.png"],legacyCustom:{marker:"Kept exactly"}};
+  const trade=await f.h.trades.getTrade(f.uid,path.split("/").at(-1)!);assert.ok(trade?.financial);
+  const raw=tradeToEntryInput(trade,f.account.timezone,"USD"),ui=loadCurrentFinancialEditAction(f.h);
+  function form(price?:string){
+    const d=new FormData();for(const [key,value]of Object.entries(raw))if(typeof value==="string")d.set(key,value);
+    d.set("revision",String(trade!.revision));d.set("reportedNetPnlMinor","999999");d.set("financial",JSON.stringify({...trade!.financial,effectiveNet:{state:"known",amountMinor:999999}}));d.set("uid","other");
+    d.set("returnTo",`/app/trades?account=account&after=${trade!.id}`);d.set("detailTab","journal");
+    for(const [index,fill]of raw.fills.entries())for(const key of ["side","quantity","price","date","time","fee"]as const)d.append("fill."+key,key==="price"&&index===1&&price?price:fill[key]);return d;
+  }
+  const before=structuredClone([...f.h.store]);
+  const denied=await ui.actions.updateTradeAction(trade.id,{errors:{},message:null},form("4.20"));assert.match(denied.message??"",/Acknowledge/);assert.deepEqual([...f.h.store],before);assert.equal(ui.revalidated.length,0);
+  const metadata=form();metadata.set("notes","Action note");metadata.set("reflection","Forged reflection");metadata.set("journal",JSON.stringify({notes:null,reflection:null}));
+  await assert.rejects(async()=>{const result=await ui.actions.updateTradeAction(trade.id,{errors:{},message:null},metadata);throw Error("unexpected:"+JSON.stringify(result));},/redirect:.*tab=journal.*saved=1/);
+  const after=await f.h.trades.getTrade(f.uid,trade.id);assert.ok(after?.financial);assert.equal(after.netPnlMinor,11450);assert.equal(after.feesTotalMinor,null);assert.deepEqual(after.financial,trade.financial);assert.deepEqual(after.executions,trade.executions);assert.deepEqual(after.journal,trade.journal);assert.equal(after.revision,trade.revision+1);assert.ok(ui.revalidated.includes("/app/trades"));assert.ok(ui.revalidated.includes("/app/accounts/account"));
+  assert.ok(f.h.reads.filter(p=>p.startsWith("users/")).every(p=>p.startsWith("users/owner/")));
+  const stale=await ui.actions.updateTradeAction(trade.id,{errors:{},message:null},form());assert.equal(stale.conflict,true);assert.deepEqual((await f.h.trades.getTrade(f.uid,trade.id))?.financial,after.financial);
+  const foreign=tradesNavigation.parseTradesContext({account:"foreign",after:trade.id}).context;
+  assert.equal(await ui.origin.validateTradeOrigin(f.uid,foreign),null);
+  const missing=tradesNavigation.parseTradesContext({account:"account",after:"foreign-trade"}).context;
+  assert.equal((await ui.origin.validateTradeOrigin(f.uid,missing))?.after,null);
+  const writes=f.h.writes.length,reads=f.h.reads.length;ui.signOut();await assert.rejects(()=>ui.actions.updateTradeAction(trade.id,{errors:{},message:null},form()),/redirect:\/login/);assert.equal(f.h.reads.length,reads);assert.equal(f.h.writes.length,writes);
+}));
+
+
+it("actual Add Trade action ignores retired prose and persists the verified financial entry only",async()=>withFinancialWrites(async()=>{
+  const f=await phase5RepositoryFixture(),ui=loadCurrentFinancialEditAction(f.h);
+  const raw={...emptyTradeEntry("account","stocks","USD"),symbol:"NEW",entryDate:"2026-09-08",entryTime:"09:35",entryPrice:"10",quantity:"2",exitDate:"2026-09-08",exitTime:"10:35",exitPrice:"11",fees:"0.25"};
+  const data=new FormData();for(const [key,value]of Object.entries(raw))if(typeof value==="string")data.set(key,value);
+  data.set("createRequestId","11111111-1111-4111-8111-111111111111");data.set("notes","Injected note");data.set("reflection","Injected reflection");data.set("journal",JSON.stringify({notes:"Injected journal",plannedStop:"0"}));data.set("uid","foreign");data.set("netPnlMinor","999999");
+  await assert.rejects(ui.actions.createTradeAction({errors:{},message:null},data),/redirect:.*saved=1/);
+  const paths=[...f.h.store.keys()].filter(path=>/^users\/owner\/trades\/[^/]+$/.test(path));assert.equal(paths.length,1);
+  const saved=await f.h.trades.getTrade(f.uid,paths[0].split("/").at(-1)!);assert.ok(saved);
+  assert.equal(saved.symbol,"NEW");assert.equal(saved.accountId,"account");assert.equal(saved.source,"manual");assert.equal(saved.netPnlMinor,175);assert.equal(saved.executions.length,2);assert.equal(saved.executions[0].price,"10");assert.equal(saved.executions[1].price,"11");assert.equal(saved.journal.notes,null);assert.equal(saved.journal.reflection,null);assert.equal(saved.journal.plannedStop,null);
+  assert.ok(f.h.reads.filter(path=>path.startsWith("users/")).every(path=>path.startsWith("users/owner/")));
+}));
+
+it("actual normal economic edit preserves every saved legacy journal value while ignoring removed form fields",async()=>withFinancialWrites(async()=>{
+  const f=await phase5RepositoryFixture(),ui=loadCurrentFinancialEditAction(f.h);
+  const raw={...emptyTradeEntry("account","stocks","USD"),symbol:"AUDIT",entryDate:"2026-09-08",entryTime:"09:35",entryPrice:"10",quantity:"2",exitDate:"2026-09-08",exitTime:"10:35",exitPrice:"11",fees:"0.25"};
+  function form(input:typeof raw){const data=new FormData();for(const [key,value]of Object.entries(input))if(typeof value==="string")data.set(key,value);return data;}
+  const create=form(raw);create.set("createRequestId","22222222-2222-4222-8222-222222222222");
+  await assert.rejects(ui.actions.createTradeAction({errors:{},message:null},create),/redirect:/);
+  const path=[...f.h.store.keys()].find(path=>/^users\/owner\/trades\/[^/]+$/.test(path));assert.ok(path);
+  const stored=f.h.store.get(path)!;stored.journal={...stored.journal as object,notes:"OLD NOTES",reflection:"OLD REFLECTION",plannedEntry:"10",plannedStop:"9",plannedTarget:"12",executionGrade:"A",tags:["historic"],rulesFollowed:["kept"],rulesBroken:["old"],screenshots:["historical-key"],legacyCustom:{value:["nested",1]}};
+  const before=await f.h.trades.getTrade(f.uid,path.split("/").at(-1)!);assert.ok(before&&!before.financial);assert.equal(before.netPnlMinor,175);
+  const edit=form({...tradeToEntryInput(before,f.account.timezone,"USD"),exitPrice:"11.50"});edit.set("revision",String(before.revision));edit.set("notes","FORGED");edit.set("reflection","FORGED");edit.set("journal","{}");
+  await assert.rejects(ui.actions.updateTradeAction(before.id,{errors:{},message:null},edit),/redirect:/);
+  const after=await f.h.trades.getTrade(f.uid,before.id);assert.ok(after);assert.deepEqual(after.journal,before.journal);assert.equal(after.netPnlMinor,275);assert.equal(after.revision,before.revision+1);assert.equal(after.source,before.source);assert.equal(after.importId,before.importId);assert.deepEqual(after.grouping,before.grouping);
+}));

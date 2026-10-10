@@ -21,7 +21,7 @@ import {
   type ConversationSummary,
 } from "@/lib/coach-room";
 import { getCoachProfile } from "@/lib/firestore/coach";
-import { SubjectNotFoundError, subjectChoices, subjectFacts, type SubjectChoice } from "@/lib/firestore/coach-context";
+import { SubjectNotFoundError, subjectChoices, subjectFacts, journalForReply, type SubjectChoice } from "@/lib/firestore/coach-context";
 import { financeForReply } from "@/lib/firestore/coach-finance";
 import { memoryForReply } from "@/lib/firestore/coach-memory";
 import {
@@ -86,6 +86,7 @@ const replyDeps: ReplyDeps = {
   dispatch: dispatchCoachPrompt,
   prepareFinance: financeForReply,
   prepareMemory: (uid, conversation) => memoryForReply(uid, conversation),
+  prepareJournal: journalForReply,
   log: (line) => console.error(line),
 };
 
@@ -139,7 +140,7 @@ export async function startConversationAction(_state: StartState, formData: Form
     const existing = first ? null : await findConversation(uid, subject);
     if (existing) redirect(`/app/ai-coach/conversations/${existing}`);
 
-    const context = await subjectFacts(uid, subject, profile);
+    const context = await subjectFacts(uid, subject, profile, first?.text);
     const question = openingQuestion(profile.coachId!, subject);
     id = await createConversation(uid, {
       coachId: profile.coachId!,

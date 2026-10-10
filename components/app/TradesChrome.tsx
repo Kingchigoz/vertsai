@@ -4,8 +4,14 @@ import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
-/** The Trades page's own column. Shared with its loading screen so the two cannot drift. */
-export const TRADES_COLUMN = "mx-auto w-full max-w-[1200px] pb-4";
+/**
+ * The Trades column, inside AppPage. Shared with the loading screens so they cannot drift.
+ * Like Finance, Trades fills the workspace at every width: AppPage already widens the gutter
+ * on large monitors and caps the content for ultrawide screens, so a page never floats in a
+ * band of empty canvas. List and detail share it, so opening a trade never moves the edge.
+ */
+export const TRADES_COLUMN = "w-full pb-4";
+export const TRADE_DETAIL_COLUMN = TRADES_COLUMN;
 
 /**
  * The top of the Trades page: what it is and, for a trader with an account, the two ways to
@@ -23,9 +29,7 @@ export function TradesHeader({ addTradeHref }: { /** Null when the trader has no
             Trades
           </h1>
           <p className="text-muted mt-4 max-w-xl text-small">
-            What you actually did, in your own record. Every figure below is derived
-            from the fills you entered and is shown in its own account&apos;s currency —
-            Vertsai never blends money from accounts that hold different kinds of it.
+            Every trade you have recorded. Figures come from your own fills and stay in each account&apos;s currency.
           </p>
         </div>
 

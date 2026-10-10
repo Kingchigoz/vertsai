@@ -1,0 +1,53 @@
+--- a/lib/firestore/trades.ts
++++ b/lib/firestore/trades.ts
+@@ -37,6 +37,7 @@
+   EMPTY_JOURNAL,
+   buildTrade,
+   buildFinancialTrade,
++  buildTradeForEdit,
+   isFinancialTradeInput,
+   type ImportTradeInput,
+   preserveFinancialBasis,
+@@ -54,6 +55,7 @@
+   type TradeSource,
+ } from "@/lib/trading/trades";
+ import { executionIdentityBasis } from "@/lib/trading/executions";
++import { isTradeDisplaySymbol } from "@/lib/trading/trade-symbols";
+ import type { CapitalKind } from "@/lib/trading/accounts";
+ import { deriveFinancialTrade, deriveTrade, type Direction, type PnlMethod, type TradeStatus } from "@/lib/trading/trade-derivation";
+ import { tradeIdForCreateRequest } from "@/lib/trading/trade-request";
+@@ -381,7 +383,7 @@
+   };
+ 
+   const trade:Trade = financial!==undefined ? {...decoded,financial} as FinancialTrade : decoded as LegacyTrade;
+-  if (!/^[A-Z0-9._/-]{1,32}$/.test(trade.symbol)) bad("symbol");
++  if (!isTradeDisplaySymbol(trade.symbol) || trade.symbol !== trade.symbol.toUpperCase()) bad("symbol");
+   if (trade.setup && !isSafeSetupId(trade.setup.setupId)) bad("setup.setupId");
+   if (trade.revision < 1) bad("revision");
+   if (trade.grouping.version < 1) bad("grouping.version");
+@@ -446,6 +448,7 @@
+   input: TradeInput,
+   transaction: FirebaseFirestore.Transaction,
+   cache?: Map<string, ReturnType<typeof getAccount>>,
++  editing = false,
+ ): Promise<Omit<Trade, "id" | "setup">> {
+   let accountPromise = cache?.get(input.accountId);
+   if (!accountPromise) {
+@@ -455,7 +458,7 @@
+   const account = await accountPromise;
+   if (!account) throw new Error("The account is missing or invalid; trade was not saved.");
+   if (account.status !== "active") throw new Error("Account is archived; trade was not saved.");
+-  const result = buildTrade(input, account);
++  const result = editing ? buildTradeForEdit(input, account) : buildTrade(input, account);
+   if (!result.ok) throw new Error(describeTradeFailure(result));
+   return result.trade;
+ }
+@@ -1063,7 +1066,7 @@
+     await validateAgainstOwnedAccount(uid, existing, accounts, transaction);
+     let financialEdit:ReturnType<typeof rebuildFinancialTradeForEdit>|null=null;
+     let rebuiltInput:Omit<Trade,"id"|"setup">;
+-    if(existing.financial){const destination=await getAccount(uid,input.accountId,transaction);if(!destination||destination.status!=="active")throw new Error("The destination account is unavailable.");financialEdit=rebuildFinancialTradeForEdit(existing,input,destination);rebuiltInput=financialEdit.trade;}else{if("financialMode" in input)throw new Error("Legacy trades require the manual editing mode.");rebuiltInput=await buildOwnedTrade(uid,input,transaction,accounts);}
++    if(existing.financial){const destination=await getAccount(uid,input.accountId,transaction);if(!destination||destination.status!=="active")throw new Error("The destination account is unavailable.");financialEdit=rebuildFinancialTradeForEdit(existing,input,destination);rebuiltInput=financialEdit.trade;}else{if("financialMode" in input)throw new Error("Legacy trades require the manual editing mode.");rebuiltInput=await buildOwnedTrade(uid,input,transaction,accounts,true);}
+     const groupInvalidation=financialEdit?.invalidateGroup?await readFinancialGroupInvalidation(transaction,uid,existing,"economic-edit",rebuiltInput.updatedAt):null;
+     // Source provenance is repository-owned after creation. A metadata editor or other
+     // caller cannot accidentally detach a modern import from its durable identity job.

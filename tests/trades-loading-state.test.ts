@@ -237,9 +237,21 @@ describe("the Trades loading frames", () => {
     assert.match(page, /\{accounts\.length === 0 \? \(\s*<TradesNoAccount \/>/);
   });
 
-  it("never draws a trade row, a filter or a figure before they are read, and no mountain", () => {
-    assert.doesNotMatch(entry, /TradeFilters|TradeTable|TradeListSelection|Skeleton|grid-cols|\$\d|pnl/i);
-    assert.doesNotMatch(entry + loading, /WorkspaceMountain|WorkspaceBackdrop|WorkspaceLoadingBackdrop/);
+  /*
+   * Changed 2026-10-08 by the product owner's Trades UI directive: the list's loading frame
+   * now draws the arriving geometry (tabs, toolbar, rows as placeholder bars) and carries
+   * the workspace mountain like Calendar, Playbook and Finance. What it still must never do
+   * is draw a figure, a real filter control or real data before they are read.
+   */
+  it("never draws a real filter, a row's data or a figure before they are read", () => {
+    assert.doesNotMatch(entry, /TradeFilters|TradeTable|TradeListSelection|TradesFilters|TradesListView|grid-cols|\$\d|pnl/i);
+    assert.match(entry, /<TradesListSkeleton view=\{view\} \/>/, "the workspace frame draws placeholder geometry only");
+  });
+
+  it("carries the workspace mountain from the theme cookie, never guessed", () => {
+    assert.match(loading, /theme=\{readTheme\(store\.get\(THEME_COOKIE\)\?\.value\)\}/);
+    assert.match(entry, /<WorkspaceBackdrop theme=\{theme\}>/);
+    assert.match(page, /<WorkspaceBackdrop theme=\{theme\}>/);
   });
 
   it("keeps a trade's, its edit form's and the importer's original skeleton", () => {

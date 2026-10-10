@@ -1,0 +1,28 @@
+{
+  "reason": "Identical previously diagnosed duplicate generated declarations reappeared. Installed Next generator writes canonical names only; exact duplicates backed up and removed. No source/config/compiler assertion change.",
+  "sourceFilesChanged": false,
+  "runtimeBundlesChanged": false,
+  "records": [
+    {
+      "path": "/Users/king/Documents/vertsai/.next/dev/types/cache-life.d 2.ts",
+      "backup": "/private/tmp/vertsai-journal-duplicate-types-backup-fvzjknox/cache-life.d 2.ts",
+      "sha256": "4f984436b10cfb43ccf7fc3114dcb851cbefa4d58b7d8ae741aaae0f6e330129",
+      "canonical": "/Users/king/Documents/vertsai/.next/dev/types/cache-life.d.ts",
+      "identicalCanonicalBytes": true,
+      "mtime": 1791528998.0
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.next/dev/types/routes.d 2.ts",
+      "backup": "/private/tmp/vertsai-journal-duplicate-types-backup-fvzjknox/routes.d 2.ts",
+      "sha256": "5e2385687ff85a11dbeb1104ee84df704cc4150ec0a2f9efe97d7391d6d9bd78",
+      "canonical": "/Users/king/Documents/vertsai/.next/dev/types/routes.d.ts",
+      "identicalCanonicalBytes": true,
+      "mtime": 1791528998.0
+    }
+  ],
+  "initialTypeScriptExitCode": 2,
+  "initialDiagnosticsCapturedFromToolOutput": [
+    ".next/dev/types/cache-life.d 2.ts(3,1): error TS6200: Definitions of the following identifiers conflict with those in another file: unstable_cache, updateTag, revalidateTag, revalidatePath, refresh, unstable_noStore, io, cacheTag, unstable_cacheTag, unstable_cacheLife",
+    ".next/dev/types/routes.d 2.ts(111,8): error TS2300: Duplicate identifier 'LayoutProps'."
+  ]
+}

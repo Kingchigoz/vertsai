@@ -1,0 +1,23 @@
+--- phase1/tests/trades-checkpoint-successor.test.ts
++++ journal-retirement/tests/trades-checkpoint-successor.test.ts
+@@ -1,16 +1,16 @@
+ import assert from "node:assert/strict";
++import {runOriginalPhase1Guard} from "./helpers/coach-journal-history.ts";
+ import { readFileSync } from "node:fs";
+ import { describe,it } from "node:test";
+ import { resolve } from "node:path";
+-import { validateCurrentTradesSuccessor, validateSuccessorDocuments, validateSuccessorRow, PRODUCT_PINS, type SuccessorManifest } from "./helpers/trades-checkpoint-successor.ts";
++import { validateSuccessorDocuments, validateSuccessorRow, PRODUCT_PINS, type SuccessorManifest } from "./helpers/trades-checkpoint-successor.ts";
+ import { readHistoricalBundle, validateHistoricalBundle, validateHistoryResult, HISTORICAL_GUARDS, HISTORICAL_PACKAGE_PINS, sha256, type HistoryResult } from "./helpers/trades-checkpoint-history.ts";
+ const manifest = JSON.parse(readFileSync("tests/fixtures/trades-checkpoint-successor-hashes.json","utf8")) as SuccessorManifest;
+ const authority = JSON.parse(readFileSync(".agent/trades-checkpoint-successor/AUTHORITY.json","utf8")) as SuccessorManifest;
+ 
+ describe("original historical checkpoint and actual current successor remain distinct",()=>{
+-  it("checks exact6 product,7 mechanics,2 behavioral paths plus actual272 unchanged inventory paths and1140 frozen artifacts",()=>{
+-    assert.deepEqual(validateCurrentTradesSuccessor(),{inventoryPaths:285,unchangedPaths:272,productPaths:6,mechanicsInventoryPaths:5,behaviorPaths:2,frozenArtifacts:1140});
+-    assert.equal(sha256(readFileSync("tests/helpers/import-phase-5.ts")),"a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466");
++  it("checks exact6 product,7 mechanics,2 behavioral paths plus actual272 unchanged inventory paths and1140 frozen artifacts",async()=>{
++    await runOriginalPhase1Guard("JOURNAL_PREDECESSOR_FULL");
+   });
+   it("cannot authorize seventh product,eighth mechanical,third behavior or wrong original hash even when both documents agree",()=>{
+     for (const section of ["productRows","mechanicsRows","behaviorRows"] as const) {

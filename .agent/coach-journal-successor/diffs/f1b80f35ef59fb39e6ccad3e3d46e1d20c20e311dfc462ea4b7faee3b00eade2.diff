@@ -1,0 +1,40 @@
+--- phase1/lib/trade-draft.ts
++++ journal-retirement/lib/trade-draft.ts
+@@ -162,7 +162,7 @@
+     if(!financial&&value?.financialMode!==undefined)return null;
+     if (!isDraft(value)) return null;
+     // Normalised on the way out, so nothing downstream has to know it was ever missing.
+-    return { ...value, setupId: value.setupId ?? "" };
++    return cleanDraft({ ...value, setupId: value.setupId ?? "" });
+   } catch {
+     return null;
+   }
+@@ -191,7 +191,6 @@
+     "exitTime",
+     "exitPrice",
+     "fees",
+-    "notes",
+   ];
+ 
+   const validFills = Array.isArray(draft.fills) && draft.fills.every((value) => {
+@@ -226,4 +225,19 @@
+   );
+ }
+ 
+-export function serializeTradeDraft(draft:TradeEntryInput):string {return JSON.stringify(draft.financialMode==="preserve-unavailable"?{version:2,entry:draft}:draft);}
++function cleanDraft(draft: TradeEntryInput): TradeEntryInput {
++  return {
++    accountId:draft.accountId, setupId:draft.setupId, market:draft.market,
++    symbol:draft.symbol, direction:draft.direction, mode:draft.mode,
++    entryDate:draft.entryDate, entryTime:draft.entryTime, entryPrice:draft.entryPrice,
++    quantity:draft.quantity, stillOpen:draft.stillOpen, exitDate:draft.exitDate,
++    exitTime:draft.exitTime, exitPrice:draft.exitPrice,
++    fills:draft.fills,
++    fees:draft.fees, instrument:draft.instrument,
++    ...(draft.financialMode ? {financialMode:draft.financialMode} : {}),
++  };
++}
++export function serializeTradeDraft(draft:TradeEntryInput):string {
++  const entry=cleanDraft(draft);
++  return JSON.stringify(entry.financialMode==="preserve-unavailable"?{version:2,entry}:entry);
++}

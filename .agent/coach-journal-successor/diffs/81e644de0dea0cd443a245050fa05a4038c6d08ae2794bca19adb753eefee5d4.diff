@@ -1,0 +1,32 @@
+--- phase1/tests/trade-playbook-ux.test.ts
++++ journal-retirement/tests/trade-playbook-ux.test.ts
+@@ -176,10 +176,9 @@
+     );
+   });
+ 
+-  it("carries the association through a note edit instead of dropping it", () => {
+-    // updateTrade rebuilds the whole document, so anything not carried here is lost.
+-    const note = tradeActions.slice(tradeActions.indexOf("const input: TradeUpdateInput = {", tradeActions.indexOf("updateTradeNoteAction")));
+-    assert.match(note, /setupId: existing\.setup\?\.setupId \?\? null/);
++  it("retains setup ownership while the public legacy note writer is retired", () => {
++    assert.equal(tradeActions.includes("updateTradeNoteAction"),false);
++    assert.match(tradeActions,/journal: existing\.journal/);
+   });
+ });
+ 
+@@ -233,7 +232,7 @@
+     const html = overviewHtml({ id: linked.setupId, revision: 2, status: "active" });
+     assert.match(html, /href="\/app\/playbook\/setup_a"/);
+     assert.doesNotMatch(html, /<form|<textarea|<input|<button|action=/);
+-    assert.match(html, /Earlier notes and review/);
++    assert.doesNotMatch(html, /Earlier notes and review|legacy=|Notes|reflection/);
+   });
+ });
+ 
+@@ -370,3 +369,6 @@
+     assert.doesNotMatch(newSetupPage, /listAccounts|accounts\.length|account/i);
+   });
+ });
++
++import {assertRetiredTradeFormProse} from "./helpers/trades-ux-behavior.ts";
++it("Add and Edit mount the actual financial form without retired prose controls",()=>assertRetiredTradeFormProse());

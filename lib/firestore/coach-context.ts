@@ -1,14 +1,17 @@
-import { handoffSheet, resolveHandoff } from "@/lib/firestore/coach-handoff";
 import "server-only";
+import { namedJournalIntent, mayNameJournalTrade, hasJournalIdentityClues, journalReference, JOURNAL_CANDIDATES_MAX, JOURNAL_REFERENCE_LOOKBACK, JOURNAL_TRADES_MAX } from "@/lib/coach-journal-intent";
+import { resolveMemoryAccount } from "@/lib/coach-memory-intent";
 
 import { getAdminDb } from "@/lib/firestore/admin";
 import { listAccounts } from "@/lib/firestore/accounts";
+import { getTradeJournal } from "@/lib/firestore/trade-journals";
 import { getReview } from "@/lib/firestore/reviews";
 import { getSetup, listSetups } from "@/lib/firestore/setups";
 import { getTrade, listTrades } from "@/lib/firestore/trades";
 import { FOCUS_AREAS, type CoachProfile } from "@/lib/coach";
-import { accountScopeFor, daySheet, focusSheet, prepareSheet, recentSheet, tradeName, tradeSheet, weekSheet, type ReviewLookup } from "@/lib/coach-facts";
-import { addDays, dayMonth, isSafeRecordId, longDay, shortDay, weekStartOf, type AccountScope, type FactSheet, type Subject } from "@/lib/coach-room";
+import { handoffSheet, resolveHandoff } from "@/lib/firestore/coach-handoff";
+import { accountScopeFor, daySheet, focusSheet, prepareSheet, recentSheet, tradeName, tradeSheet, weekSheet, journalEvidence, type ReviewLookup, type JournalLookup } from "@/lib/coach-facts";
+import { addDays, dayMonth, isSafeRecordId, longDay, shortDay, weekStartOf, type AccountScope, type FactSheet, type Conversation, type Subject } from "@/lib/coach-room";
 import type { TradingAccount } from "@/lib/trading/accounts";
 import { formatPnl, money } from "@/lib/trading/money";
 import type { TradeReview } from "@/lib/trading/review";
@@ -29,6 +32,12 @@ import { civilTimeAt } from "@/lib/trading/trading-day";
  * Every read is beneath the trader's own uid, through the same repositories the rest of
  * Vertsai uses, so an id from a form that is not theirs simply does not resolve.
  */
+
+/** Only same-request owned, verified Trades may supply the trusted parent. */
+export async function journalLookupFor(uid: string, trades: readonly Trade[]): Promise<JournalLookup> {
+  const scoped = new Map(trades.map(trade=>[trade.id,trade]));
+  return new Map(await Promise.all([...scoped].map(async ([id,trade])=>[id,await getTradeJournal(uid,id,trade)] as const)));
+}
 
 async function reviewsFor(uid: string, trades: readonly Trade[]): Promise<ReviewLookup> {
   const found = await Promise.all(
@@ -70,17 +79,92 @@ export interface SubjectContext {
  * A conversation's title, facts and account scope, all from one read of the trader's accounts.
  * The scope comes from the records the subject resolved to, never from the form that named it.
  */
-export async function subjectFacts(uid: string, subject: Subject, profile: CoachProfile): Promise<SubjectContext> {
+export async function subjectFacts(uid: string, subject: Subject, profile: CoachProfile, firstText?: string): Promise<SubjectContext> {
   const accounts = await listAccounts(uid);
+  if (subject.kind === "open" && firstText) {
+    const selected = await resolveNamedJournalTrades(uid, firstText, [], null, accounts);
+    if (selected.kind === "resolved") {
+      const trade = selected.trades[0];
+      const context = await ownedTradeContext(uid, trade, accounts.find(a=>a.id===trade.accountId)!);
+      return { title: context.title, facts: context.facts, accountScope: accountScopeFor({kind:"trade",tradeId:trade.id}, context.account, accounts) };
+    }
+    const context = await subjectSheet(uid, subject, profile, accounts);
+    if (selected.kind === "unresolved") context.facts = {...context.facts, gaps:[...context.facts.gaps, selected.reason]};
+    return {title:context.title,facts:context.facts,accountScope:accountScopeFor(subject,context.account,accounts)};
+  }
   const { title, facts, account } = await subjectSheet(uid, subject, profile, accounts);
   /* No Finance here: it is read only when the trader's words make it relevant (lib/firestore/coach-finance). */
   return { title, facts, accountScope: accountScopeFor(subject, account, accounts) };
+}
+
+type JournalSelection = {kind:"none"} | {kind:"unresolved";reason:string} | {kind:"resolved";trades:Trade[]};
+
+async function resolveNamedJournalTrades(uid:string,text:string,earlier:readonly string[],scopeAccountId:string|null,accounts:readonly TradingAccount[]):Promise<JournalSelection> {
+  const unresolved=(reason:string):JournalSelection=>({kind:"unresolved",reason});
+  const latestHasIdentity=hasJournalIdentityClues(text,today(undefined),accounts);
+  if(latestHasIdentity&&!namedJournalIntent(text,today(undefined),accounts))return unresolved("The requested trade identity is incomplete or ambiguous; its Journal was not loaded. Name one account, symbol and trading day.");
+  const referenceTexts = [text, ...(journalReference(text)&&!latestHasIdentity ? earlier.slice(0,JOURNAL_REFERENCE_LOOKBACK) : [])];
+  let selectedText:string|null=null;
+  for(const candidate of referenceTexts) {
+    if(namedJournalIntent(candidate,today(undefined),accounts)){selectedText=candidate;break;}
+    if(hasJournalIdentityClues(candidate,today(undefined),accounts))return unresolved("The most recent trade reference is incomplete or ambiguous; its Journal was not loaded. Ask which trade they mean.");
+  }
+  if(!selectedText) return journalReference(text) ? unresolved("The requested trade was not resolved; its Journal was not loaded. Name its account, symbol and trading day.") : {kind:"none"};
+  const resolved=resolveMemoryAccount({latest:text,asked:selectedText,earlier:[],scopeAccountId,lastMemoryAccountId:null},accounts.map(a=>({...a,archived:a.status==="archived"})));
+  if(resolved.kind!=="account")return unresolved("The account for the requested trade is ambiguous; its Journal was not loaded. Ask which account they mean.");
+  if(scopeAccountId&&resolved.accountId!==scopeAccountId)return unresolved("The requested trade is on a different account from this conversation; its Journal was not loaded. Ask them to start a conversation for that account.");
+  const account=accounts.find(a=>a.id===resolved.accountId)!;
+  const intent=namedJournalIntent(selectedText,today(account),accounts);
+  if(!intent)return unresolved("The requested trade was not resolved; its Journal was not loaded.");
+  const candidates=await listTrades(uid,{accountId:account.id,fromTradingDay:intent.tradingDay,toTradingDay:intent.tradingDay,limit:JOURNAL_CANDIDATES_MAX+1});
+  if(candidates.length>JOURNAL_CANDIDATES_MAX)return unresolved("The bounded trade search was incomplete; its Journal was not loaded. Ask for a specific trade.");
+  const matches=candidates.filter(t=>t.accountId===account.id&&t.tradingDay===intent.tradingDay&&t.symbol.toUpperCase()===intent.symbol.toUpperCase());
+  if(matches.length!==1)return unresolved(matches.length ? "More than one owned trade matches that account, symbol and day; its Journal was not loaded. Ask which trade they mean." : "No owned trade was resolved for that account, symbol and day; its Journal was not loaded.");
+  return {kind:"resolved",trades:matches};
+}
+
+export interface ReplyJournalEvidence {sheet:FactSheet;at:string}
+/** Fresh reply-local evidence: never written into conversation facts or the financial memory cache. */
+export async function journalForReply(uid:string,conversation:Conversation):Promise<ReplyJournalEvidence|null> {
+  const traderMessages=conversation.messages.filter(m=>m.role==="trader");
+  const latest=traderMessages.at(-1);
+  if(!latest)return null;
+  if(conversation.subject.kind!=="trade"&&!journalReference(latest.text)&&!mayNameJournalTrade(latest.text,today(undefined)))return null;
+  const accounts=await listAccounts(uid);
+  let selected:JournalSelection;
+  if(conversation.subject.kind==="trade"&&!hasJournalIdentityClues(latest.text,today(undefined),accounts)){
+    const trade=await getTrade(uid,conversation.subject.tradeId);
+    selected=trade&&accounts.some(a=>a.id===trade.accountId)&&!(conversation.accountScope?.kind==="account"&&conversation.accountScope.account.id!==trade.accountId)?{kind:"resolved",trades:[trade]}:{kind:"unresolved",reason:"The owned trade is unavailable; its Journal was not loaded."};
+  }else selected=await resolveNamedJournalTrades(uid,latest.text,traderMessages.slice(0,-1).reverse().map(m=>m.text),conversation.accountScope?.kind==="account"?conversation.accountScope.account.id:null,accounts);
+  if(selected.kind==="none")return null;
+  const at=new Date().toISOString();
+  if(selected.kind==="unresolved")return {at,sheet:{headline:"Requested trade Journal",sections:[],gaps:[selected.reason]}};
+  if(selected.trades.length>JOURNAL_TRADES_MAX)throw new Error("Journal evidence read bound exceeded.");
+  const journals=await journalLookupFor(uid,selected.trades);
+  const sections:FactSheet["sections"]=[],gaps:string[]=[];
+  for(const trade of selected.trades){
+    const account=accounts.find(a=>a.id===trade.accountId)!;
+    const entry=journalEvidence(trade.id,journals);
+    const label=`${tradeName(trade)}, ${longDay(trade.tradingDay)}, ${account.name}`;
+    sections.push({title:label,rows:[{label:"Trade",value:trade.id,source:"record"},{label:"Account",value:account.name,source:"record"},{label:"Instrument",value:trade.symbol,source:"record"},{label:"Trading day",value:longDay(trade.tradingDay),source:"record"},...entry.rows]});
+    if(entry.gap)gaps.push(`${label}: ${entry.gap}`);
+  }
+  return {at,sheet:{headline:"Fresh Journal evidence for the requested owned trade",sections,gaps}};
 }
 
 async function financialRead(uid:string,trades:readonly Trade[],limit:number) {
  if(!trades.some(t=>t.financial?.groupRef))return{groups:new Map(),groupReadUnavailable:false,dataComplete:trades.length<limit};
  const {readFinancialGroups}=await import("@/lib/firestore/import-financial-groups");
  const joined=await readFinancialGroups(uid,trades);return{groups:joined.groups,groupReadUnavailable:joined.status!=="available",dataComplete:trades.length<limit};
+}
+
+async function ownedTradeContext(uid:string,trade:Trade,account:TradingAccount):Promise<{title:string;facts:FactSheet;account:TradingAccount}> {
+  const [review, setup, journals] = await Promise.all([
+    getReview(uid, trade.id).catch(() => null),
+    trade.setup ? getSetup(uid, trade.setup.setupId).catch(() => null) : Promise.resolve(null),
+    journalLookupFor(uid,[trade]),
+  ]);
+  return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null, journals), account };
 }
 
 async function subjectSheet(
@@ -96,11 +180,7 @@ async function subjectSheet(
       const trade = await getTrade(uid, subject.tradeId).catch(() => null);
       const account = trade ? byId.get(trade.accountId) : undefined;
       if (!trade || !account) throw new SubjectNotFoundError("That trade isn't available.");
-      const [review, setup] = await Promise.all([
-        getReview(uid, trade.id).catch(() => null),
-        trade.setup ? getSetup(uid, trade.setup.setupId).catch(() => null) : Promise.resolve(null),
-      ]);
-      return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null), account };
+      return ownedTradeContext(uid, trade, account);
     }
     case "day": {
       const account = byId.get(subject.accountId);

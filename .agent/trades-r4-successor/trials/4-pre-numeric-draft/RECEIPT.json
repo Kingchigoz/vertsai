@@ -1,0 +1,20 @@
+{
+  "profile": "unregistered intermediate no-suffix draft before consolidated final A1/A2 clauses",
+  "files": [
+    {
+      "path": "lib/coach-journal-intent.ts",
+      "sha256": "98667d8292a3886b83ae730958ef5c53089ae825041ef57bb31976daa3ea20e9",
+      "bytes": 4411
+    },
+    {
+      "path": "tests/coach-subject-journal-r4.test.ts",
+      "sha256": "3095a484606be9ea15a83a72937c023631330e7afb31dd0e8e90baf4a280cd1a",
+      "bytes": 21726
+    },
+    {
+      "path": "docs/trades-r4-checkpoint.md",
+      "sha256": "6d537b650cf820a648a2dcab3b7fc1e3fbc401229d21538bb090031a7afdee0b",
+      "bytes": 4016
+    }
+  ]
+}

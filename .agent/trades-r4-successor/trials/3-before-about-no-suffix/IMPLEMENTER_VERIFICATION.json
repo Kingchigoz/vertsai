@@ -1,0 +1,101 @@
+{
+  "status": "PASS",
+  "scope": "R4 F05 deictic subject Journal with rejected-date and qualified-token barriers, F06 native select width classes, known-zero fee display",
+  "continuedPaths": [
+    "lib/coach-journal-intent.ts",
+    "components/app/TradeForm.tsx",
+    "lib/trading/trade-entry.ts",
+    "tests/trade-overview-presentation-successor.test.ts"
+  ],
+  "currentProtectedPredecessorPaths": 1726,
+  "addedSources": [
+    "tests/trades-r4-successor.test.ts",
+    "tests/coach-subject-journal-r4.test.ts",
+    "tests/trade-form-width-r4.test.ts",
+    "tests/trade-entry-fees-r4.test.ts",
+    "docs/trades-r4-checkpoint.md"
+  ],
+  "historicalFiles": 2301,
+  "literalSources": 904,
+  "immutableExternalArtifacts": 1397,
+  "predecessorCapture": "a4368a659f0c6f5b7c5526eb0abace50e44f0d02c4ef2e3ac6e46b8ca68f12bd",
+  "checks": {
+    "postAuditSuccessorCurrentBehaviorAndUnchangedNamedCoachFocused": {
+      "tests": 122,
+      "pass": 122,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    },
+    "fullTsconfig": {
+      "command": "./node_modules/.bin/tsc --noEmit --incremental false",
+      "exitCode": 0,
+      "diagnosticCount": 0,
+      "diagnosticsCompleteUnfiltered": true
+    },
+    "scopedEslint": {
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "auditCorrections": {
+    "R4-A1": "Rejected ISO/month-name explicit date candidates are validated using existing periodsIn and retained as identity barriers; named selection refuses valid+rejected mixed dates. No global memory parser change.",
+    "R4-A2": "Normalization applies only to bare deictic spans with ticker-character left exclusion; whole qualified trade tokens retain identity in any case. Prefixless qualified references stay unresolved; existing explicit my/review/for full identifiers and prefixless complete dollar symbols preserve bounded owned tuple selection."
+  },
+  "logs": {
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-audit-corrections-focused-1.log": {
+      "sha256": "290bdb25a48c8acf7d1ca187c15bb2fcabfd550f679eeded5ca8ffb07472fdb4",
+      "bytes": 28255
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-audit-corrections-focused-2.log": {
+      "sha256": "1e5a71864cda7c1288cafabaef0b52cc45e922bedcfd1f291f27100dc300aa80",
+      "bytes": 34366
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-audit-corrections-tsc-1.log": {
+      "sha256": "bbbdf93b064afc10b7647122784eb26baf5e7b59a92968e563e654eb503822ff",
+      "bytes": 349
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-audit-corrections-tsc-2.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-audit-corrections-eslint-1.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-audit-corrections-generated-duplicates.json": {
+      "sha256": "a7ce0c1a4fabe9aeab44a350cf8584e978168e8950e580d02578e0280c26a91c",
+      "bytes": 1047
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-generated-quarantine.json": {
+      "sha256": "1d026eb21ba4583054055e928774578a0c1cf31d68ec3f8379af7b4fcae1e454",
+      "bytes": 2167
+    }
+  },
+  "priorCandidateReceipts": [
+    ".agent/trades-r4-successor/trials/1/FREEZE.json",
+    ".agent/trades-r4-successor/trials/2-before-audit-corrections/RECEIPT.json"
+  ],
+  "preservedFailedChecks": {
+    "newWidthTestDraft": "Trial1 log retains wrong new Account description assumption (46/48); accepted pre-R4 control rendering proved Account multi-child description absent before correcting newtest only.",
+    "tscGeneratedDuplicates": {
+      "exitCode": 2,
+      "diagnosticCount": 2,
+      "completeDiagnostics": true,
+      "files": [
+        ".next/types/cache-life.d 3.ts",
+        ".next/types/routes.d 3.ts"
+      ],
+      "resolution": "Root reversibly quarantined four suffix-3 generated files proven byte-identical to canonical files; no source/canonical/config edit, deletion or filtering; full actual tsc rerun exit0."
+    }
+  },
+  "browserLayoutProved": false,
+  "layoutLimitation": "Class and rendered-control assertions do not establish native browser layout at390px; fresh browser retest remains to root.",
+  "accountDescriptionContinuity": "Preexisting Account+AddAccount children array leaves Account describedBy undefined; real label/id/name/invalid/error paragraph and Market description retained. No new accessibility association claimed.",
+  "excluded": "F04 symbol/futures/account permission; AccountsWorkspace; globalField; financial memory parser; engine/write boundaries; other agents work; commits/pushes/deployments/migrations/production/data writes",
+  "freezeSha256": "70d91ae8a882c52fe4372a4b94e21fefae160adf0097a958d9300dbd764ef753",
+  "requiredRootGatesPending": true,
+  "independentAuditPending": true
+}

@@ -37,6 +37,9 @@ import { ADHERENCE_LABELS, EXECUTION_LABELS, REVIEW_FACTOR_LABELS, type TradeRev
 import { civilTimeAt } from "./trading/trading-day.ts";
 import type { Trade } from "./trading/trades.ts";
 
+import { JOURNAL_FIELDS, JOURNAL_FIELD_LABELS, MAX_JOURNAL_TEXT, type TradeJournalContent } from "./trading/trade-journal.ts";
+
+export type JournalLookup = ReadonlyMap<string, TradeJournalContent>;
 export type ReviewLookup = ReadonlyMap<string, TradeReview>;
 
 export type FactAccount = Pick<TradingAccount, "id" | "name" | "capitalKind" | "currency" | "timezone">;
@@ -58,7 +61,6 @@ export type FactTrade = Pick<
   | "currency"
   | "market"
   | "instrument"
-  | "journal"
   | "setup"
   | "financial"
 >;
@@ -224,7 +226,7 @@ export function planRows(trades: readonly FactTrade[], reviews: ReviewLookup, cu
 
 /* ─────────────────────────────────────────────────────────────── a trade ───── */
 
-export function tradeSheet(trade: FactTrade, account: FactAccount, review: TradeReview | null, setupName: string | null): FactSheet {
+export function tradeSheet(trade: FactTrade, account: FactAccount, review: TradeReview | null, setupName: string | null, journals: JournalLookup): FactSheet {
   const rows: FactRow[] = [
     record("Instrument", trade.symbol),
     record("Direction", trade.direction === "long" ? "Long" : "Short"),
@@ -263,12 +265,23 @@ export function tradeSheet(trade: FactTrade, account: FactAccount, review: Trade
     gaps.push("This trade hasn't been reviewed in Vertsai yet.");
   }
 
-  const journal: FactRow[] = [];
-  if (trade.journal.reflection) journal.push(said("Reflection", trade.journal.reflection));
-  if (trade.journal.notes) journal.push(said("Notes", trade.journal.notes));
-  if (journal.length) sections.push({ title: "Their notes", rows: journal });
+  const journal = journalEvidence(trade.id, journals);
+  if (journal.rows.length) sections.push({ title: "Their journal", rows: journal.rows });
+  if (journal.gap) gaps.push(journal.gap);
 
   return { headline: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}, ${account.name}`, sections, gaps };
+}
+
+/** Lookup membership distinguishes a successful empty read from evidence never loaded. */
+export function journalEvidence(tradeId: string, journals: JournalLookup): { rows: FactRow[]; gap: string | null } {
+  if (!journals.has(tradeId)) return { rows: [], gap: "Journal was not loaded for this trade" };
+  const entry = journals.get(tradeId);
+  const rows: FactRow[] = [];
+  for (const field of JOURNAL_FIELDS) {
+    const text = entry?.[field]?.trim();
+    if (text) rows.push(said(JOURNAL_FIELD_LABELS[field], text.slice(0, MAX_JOURNAL_TEXT)));
+  }
+  return { rows, gap: rows.length ? null : "No journal entry for this trade yet" };
 }
 
 /* ───────────────────────────────────────────────────────────────── a day ───── */

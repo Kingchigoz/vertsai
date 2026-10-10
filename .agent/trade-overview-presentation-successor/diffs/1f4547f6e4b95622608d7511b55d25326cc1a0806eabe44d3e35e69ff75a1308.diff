@@ -1,0 +1,49 @@
+--- a/components/app/trades/TradeOverview.tsx
++++ b/components/app/trades/TradeOverview.tsx
+@@ -6,7 +6,7 @@
+ import type { TradeOverviewView } from "@/lib/trading/trades-presentation";
+ import {
+   AmountFigure, FactList, PnlFigure, TradePanel,
+-  dayText, heldText, instantText, marketLabel, priceText, quantityText,
++  dayText, heldText, instantText, priceText, quantityText,
+ } from "@/components/app/trades/trades-ui";
+ 
+ const COMPLETE_COVERAGE = "Complete financial coverage.";
+@@ -68,23 +68,20 @@
+     .filter(([key, value]) => key !== "settlementCurrency" || value !== view.account.currency)
+     .map(([key, value]) => ({ label: labelFor(key), value: instrumentValue(value) }));
+ 
++  // Direction, fills, account and market already stand in the header above every tab.
+   const position = [
+-    { label: "Direction", value: view.direction === "long" ? "Long" : "Short" },
+     { label: "Total opened", value: `${quantityText(view.openedQuantity)} ${unit}` },
+     { label: open ? "Current size" : "Remaining", value: `${quantityText(view.remainingQuantity)} ${unit}` },
+     { label: "Entry basis", hint: "Weighted position basis", value: priceText(view.entryBasis, view.market) },
+     { label: "Exit average", value: view.exitBasis === null ? <span className="text-faint">No exits yet</span> : priceText(view.exitBasis, view.market) },
+-    { label: "Fills", value: String(view.fillCount) },
+     { label: "Opened", value: instantText(view.openedAt, tz) },
+     { label: "Closed", value: view.closedAt ? instantText(view.closedAt, tz) : "Still open" },
+     ...(held ? [{ label: "Held", value: held }] : []),
+   ];
+ 
+   const tradeFacts = [
+-    { label: "Account", value: view.account.name },
+     { label: "Capital", value: CAPITAL_KIND_LABELS[view.account.capitalKind] },
+     { label: "Currency", value: view.account.currency },
+-    { label: "Market", value: marketLabel(view.market) },
+     ...instrumentFacts,
+     { label: "Trading day starts", value: boundaryText(view.dayBoundaryMinutes) },
+     {
+@@ -111,7 +108,11 @@
+         <div className="space-y-4 lg:col-span-7 lg:space-y-5">
+           <TradePanel icon={BarChart3} title="Costs and breakdown">
+             <div className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3">
+-              <Figure label="Gross P&L"><PnlFigure value={view.gross} size="row" /></Figure>
++              {/* An open position has only realized partial exits so far; say so rather than
++                  show a bare "Gross P&L $0.00" that reads as the trade's performance. */}
++              <Figure label={open ? "Realized gross to date" : "Gross P&L"}>
++                {open && view.exitBasis === null ? <span className="text-faint">No exits yet</span> : <PnlFigure value={view.gross} size="row" />}
++              </Figure>
+               <Figure label="Commission"><AmountFigure value={view.commission} /></Figure>
+               <Figure label="Other costs"><AmountFigure value={view.otherCosts} /></Figure>
+               <Figure label="Total costs"><AmountFigure value={view.totalCosts} /></Figure>

@@ -1,0 +1,34 @@
+--- a/lib/coach-reply.ts
++++ b/lib/coach-reply.ts
+@@ -29,7 +29,7 @@
+ import type { Coach, CoachProfile } from "./coach.ts";
+ import { buildCoachPrompt, figuresNotInEvidence, readGeminiResponse, type CoachPrompt } from "./coach-ai.ts";
+ import { classifyProviderError, isFailureCategory, problemFor, type FailureCategory, type ReplyProblem } from "./coach-errors.ts";
+-import { CONVERSATION_MAX_MESSAGES, awaitingReply, type Commitment, type Conversation, type ReplyAttempt } from "./coach-room.ts";
++import { CONVERSATION_MAX_MESSAGES, awaitingReply, type Commitment, type Conversation, type ReplyAttempt, type FactSheet } from "./coach-room.ts";
+ 
+ type Reservation =
+   | { kind: "reserved"; attempt: ReplyAttempt; conversation: Conversation }
+@@ -65,6 +65,8 @@
+    * the conversation the prompt is built from. Optional: without it, no history is read.
+    */
+   prepareMemory?(uid: string, conversation: Conversation): Promise<Conversation>;
++  /** Fresh owned-trade Journal evidence, after reservation; never cached with financial memory. */
++  prepareJournal?(uid: string, conversation: Conversation): Promise<{sheet:FactSheet;at:string}|null>;
+   /** One line per outcome: a category and, at most, an HTTP status. Never provider text. */
+   log(line: string): void;
+ }
+@@ -176,7 +178,12 @@
+       deps.log("[coach] could not prepare trading history; replying without it");
+     }
+   }
+-  const built = buildCoachPrompt(deps.coachFor(prepared), request.profile, prepared, await deps.activeCommitments(uid));
++  let journal: {sheet:FactSheet;at:string}|null = null;
++  if (deps.prepareJournal) {
++    try { journal = await deps.prepareJournal(uid, prepared); }
++    catch { deps.log("[coach] could not load requested Journal evidence"); return settle("failed", "unavailable", 0); }
++  }
++  const built = buildCoachPrompt(deps.coachFor(prepared), request.profile, prepared, await deps.activeCommitments(uid), journal);
+   if (!built.ok) return settle("failed", "oversized", 0);
+ 
+   let response: unknown;

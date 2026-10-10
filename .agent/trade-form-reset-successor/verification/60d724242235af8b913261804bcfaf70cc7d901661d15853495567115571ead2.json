@@ -1,0 +1,27 @@
+{
+  "status": "PASS_UNCHANGED_INSTALLED_RUNTIME_MATERIALIZED",
+  "root": "/private/tmp/vertsai-r2-build-wmroji4r/node_modules",
+  "manifestPins": [
+    {
+      "path": ".package-lock.json",
+      "sha256": "26010ce4461e5446f555ee3310b92ea1f74952ef83c581a4a5eb0c70da58b2c4"
+    },
+    {
+      "path": "next/package.json",
+      "sha256": "c4ef8a1c8da320a162485f96d35df7745da90e6becc36882d6e81be9df66eec1"
+    },
+    {
+      "path": "react/package.json",
+      "sha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6"
+    },
+    {
+      "path": "react-dom/package.json",
+      "sha256": "7c82f0967114d4b5d38b1f07e543af87c9919e8d3243f9604004819319cb2200"
+    },
+    {
+      "path": "typescript/package.json",
+      "sha256": "822ef7ca6452205657b6288b066481ecf508bfbf43455d715cf7d3ec457561e6"
+    }
+  ],
+  "addedPackages": false
+}

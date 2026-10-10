@@ -1,0 +1,34 @@
+--- a/lib/coach-facts.ts
++++ b/lib/coach-facts.ts
+@@ -265,16 +265,23 @@
+     gaps.push("This trade hasn't been reviewed in Vertsai yet.");
+   }
+ 
+-  const journal: FactRow[] = [];
+-  const entry = journals.get(trade.id);
++  const journal = journalEvidence(trade.id, journals);
++  if (journal.rows.length) sections.push({ title: "Their journal", rows: journal.rows });
++  if (journal.gap) gaps.push(journal.gap);
++
++  return { headline: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}, ${account.name}`, sections, gaps };
++}
++
++/** Lookup membership distinguishes a successful empty read from evidence never loaded. */
++export function journalEvidence(tradeId: string, journals: JournalLookup): { rows: FactRow[]; gap: string | null } {
++  if (!journals.has(tradeId)) return { rows: [], gap: "Journal was not loaded for this trade" };
++  const entry = journals.get(tradeId);
++  const rows: FactRow[] = [];
+   for (const field of JOURNAL_FIELDS) {
+     const text = entry?.[field]?.trim();
+-    if (text) journal.push(said(JOURNAL_FIELD_LABELS[field], text.slice(0, MAX_JOURNAL_TEXT)));
+-  }
+-  if (journal.length) sections.push({ title: "Their journal", rows: journal });
+-  else gaps.push("No journal entry for this trade yet");
+-
+-  return { headline: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}, ${account.name}`, sections, gaps };
++    if (text) rows.push(said(JOURNAL_FIELD_LABELS[field], text.slice(0, MAX_JOURNAL_TEXT)));
++  }
++  return { rows, gap: rows.length ? null : "No journal entry for this trade yet" };
+ }
+ 
+ /* ───────────────────────────────────────────────────────────────── a day ───── */

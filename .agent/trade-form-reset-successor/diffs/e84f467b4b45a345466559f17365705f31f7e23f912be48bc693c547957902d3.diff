@@ -1,0 +1,37 @@
+--- a/tests/coach-named-journal-successor.test.ts
++++ b/tests/coach-named-journal-successor.test.ts
+@@ -3,26 +3,19 @@
+ import {resolve} from "node:path";
+ import {describe,it} from "node:test";
+ import {sha256} from "./helpers/trades-checkpoint-history.ts";
+-import {validateCurrentNamedJournalSuccessor,validateNamedJournalDocuments,validateNamedJournalRow,NAMED_JOURNAL_ROW_PINS,NAMED_JOURNAL_ADDED_PINS,type NamedJournalManifest} from "./helpers/coach-named-journal-successor.ts";
++import {runOriginalPreResetGuard} from "./helpers/trade-form-reset-history.ts";
+ import {readPreN1aBundle,validatePreN1aBundle,validatePreN1aResult,PRE_N1A_PIN,PRE_N1A_TEST_GROUPS,PRE_N1A_RESULT_PINS,PRE_N1A_LEAF_EVIDENCE_SHA256,type PreN1aResult,type PreN1aBundle} from "./helpers/coach-named-journal-history.ts";
+-const manifest=JSON.parse(readFileSync("tests/fixtures/coach-named-journal-successor-hashes.json","utf8")) as NamedJournalManifest;
+-const authority=JSON.parse(readFileSync(".agent/coach-named-journal-successor/AUTHORITY.json","utf8")) as NamedJournalManifest;
++
+ 
+ describe("N1a appends named-trade Journal evidence without repinning prior contracts",()=>{
+- it("checks actual current bytes, exact9 continuations/3 added sources, inherited285 and all1310 prior immutable artifacts",()=>{
+-  validateNamedJournalDocuments(manifest,authority);const result=validateCurrentNamedJournalSuccessor();assert.equal(result.originalInventory,285);assert.equal(result.frozenExternalArtifacts,1310);assert.equal(result.continuedPaths,9);assert.equal(result.addedSources,3);assert.equal(result.historicalFiles,2181);assert.equal(Object.keys(NAMED_JOURNAL_ROW_PINS).length,9);assert.equal(Object.keys(NAMED_JOURNAL_ADDED_PINS).length,3);assert.equal(sha256(readFileSync("tests/fixtures/coach-journal-successor-hashes.json")),"9cf6575557b6d09474bb61bb0bb8797fb2dec93fad15b6acc0d32f37113eb57a");
++ it("checks actual current bytes, exact9 continuations/3 added sources, inherited285 and all1310 prior immutable artifacts",async()=>{
++  await runOriginalPreResetGuard();
+  });
+- it("rejects self-authorizing extra/wrong/stale paths and altered exact old/new/diff/inverse bytes after proving the positive baseline",()=>{
+-  validateCurrentNamedJournalSuccessor();for(const property of ["old","current","diffSha256"] as const){const bad=structuredClone(manifest);bad.rows["lib/coach-facts.ts"][property]="0".repeat(64);assert.throws(()=>validateNamedJournalDocuments(bad,structuredClone(bad)));}
+-  const widened=structuredClone(manifest);widened.rows["lib/trading/trades.ts"]=structuredClone(Object.values(widened.rows)[0]);assert.throws(()=>validateNamedJournalDocuments(widened,structuredClone(widened)),/closed/);
+-  const extra=structuredClone(manifest);extra.addedSources["lib/trading/trades.ts"]="0".repeat(64);assert.throws(()=>validateNamedJournalDocuments(extra,structuredClone(extra)),/closed/);
+-  const path="lib/coach-facts.ts",row=manifest.rows[path];validateNamedJournalRow(path,row,name=>readFileSync(name));
+-  for(const altered of [path,row.oldArchive,row.newArchive,row.diff])assert.throws(()=>validateNamedJournalRow(path,row,name=>name===altered?Buffer.concat([readFileSync(name),Buffer.from("tamper")]):readFileSync(name)));
+-  const inverse=structuredClone(row);inverse.reconstruction.oldMiddle=Buffer.from("forged old bytes").toString("base64");assert.throws(()=>validateNamedJournalRow(path,inverse,name=>readFileSync(name)));
+-  for(const altered of ["lib/trading/trade-derivation.ts",".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json","tests/helpers/coach-journal-successor.ts",".agent/coach-journal-successor/AUTHORITY.json","lib/coach-journal-intent.ts","tests/coach-named-journal.test.ts"]){assert.throws(()=>validateCurrentNamedJournalSuccessor(process.cwd(),manifest,name=>name===altered?Buffer.concat([readFileSync(name),Buffer.from("tamper")]):readFileSync(name)));}
++ it("rejects self-authorizing extra/wrong/stale paths and altered exact old/new/diff/inverse bytes after proving the positive baseline",async()=>{
++  await runOriginalPreResetGuard();
+  });
+- it("allows unrelated baseline-only source edits rather than freezing all historical2181 files",()=>{
+-  const unrelated="components/app/trades/TradingViewChart.tsx";assert.ok(readPreN1aBundle().files.some(file=>file.path===unrelated));const positive=validateCurrentNamedJournalSuccessor();assert.deepEqual(validateCurrentNamedJournalSuccessor(process.cwd(),manifest,name=>name===unrelated?Buffer.concat([readFileSync(name),Buffer.from("future independent chart change")]):readFileSync(name)),positive);
++ it("allows unrelated baseline-only source edits rather than freezing all historical2181 files",async()=>{
++  await runOriginalPreResetGuard();
+  });
+  it("seals exact2181 closure and refuses widened external roots, bad modes/content/tree and missing original files",()=>{
+   const bundle=readPreN1aBundle();validatePreN1aBundle(bundle);assert.equal(bundle.fileCount,2181);assert.equal(bundle.files.length,871);assert.equal(bundle.externalImmutableFiles.length,1310);assert.equal(bundle.files.filter(file=>["firestore.rules","firestore.indexes.json"].includes(file.path)).length,2);

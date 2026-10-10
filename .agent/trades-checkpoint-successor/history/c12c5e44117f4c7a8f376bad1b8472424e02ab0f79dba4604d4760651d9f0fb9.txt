@@ -1,0 +1,94 @@
+import { Suspense } from "react";
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import { getSessionUser } from "@/lib/auth/session";
+import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
+import { getAccount } from "@/lib/firestore/accounts";
+import { getSetupRevision } from "@/lib/firestore/setups";
+import { getReview, MalformedReviewError } from "@/lib/firestore/reviews";
+import { getTradeJournal } from "@/lib/firestore/trade-journals";
+import { getScreenshotPreviews } from "@/lib/firestore/screenshots";
+import { tradeNeighbours, validateTradeOrigin } from "@/lib/firestore/trades-view";
+import { readFinancialGroups, readHistoricalFinancialGroup } from "@/lib/firestore/import-financial-groups";
+import { readHistoricalEnrichment, historicalEnrichmentGroup } from "@/lib/firestore/import-enrichment-readers";
+import { TradeDetailNavigation } from "@/components/app/trades/TradesNavigation";
+import { JournalController } from "@/components/app/trades/JournalController";
+import { TradingViewChart } from "@/components/app/trades/TradingViewChart";
+import { workspaceTheme } from "@/components/app/workspace-theme";
+import { TradeScreenshots } from "@/components/app/TradeScreenshots";
+import { TradeNoteCard } from "@/components/app/TradeNoteCard";
+import { TradeReview } from "@/components/app/TradeReview";
+import { TradeFinancialEvidence } from "@/components/app/TradeFinancialEvidence";
+import { TradeEnrichmentHistory } from "@/components/app/TradeEnrichmentHistory";
+import { TradeDraftCompletion } from "@/components/app/TradeDraftCompletion";
+import { DeleteTradeForm } from "@/components/app/DeleteTradeForm";
+import { abandonScreenshotAction, deleteScreenshotAction, deleteTradeAction, finalizeScreenshotAction, reserveScreenshotAction, signScreenshotOriginalAction, saveTradeReviewAction, updateTradeNoteAction } from "@/app/app/trades/actions";
+import { projectTradeBase, projectTradeRow, projectTradeOverview, projectTradeFills, assertPresentationBudget, type TradeMoneyView, type TradeOverviewView, type TradeDetailBaseView, type TradeRowView } from "@/lib/trading/trades-presentation";
+import { resolveTradingViewSymbol } from "@/lib/trading/tradingview-symbols";
+import { parseTradeReturnTo, parseTradeTab, parseTradesContext, safeTradeId, tradesContextHref } from "@/lib/trades-navigation";
+import { describeTradeVolume } from "@/lib/trading/formatting";
+import { formatMoney } from "@/lib/trading/money";
+import { isTradeCreateRequestId, tradeIdForCreateRequest } from "@/lib/trading/trade-request";
+import type { Trade } from "@/lib/trading/trades";
+import type { TradingAccount } from "@/lib/trading/accounts";
+export const metadata = { title: "Trade" };
+function money(value:TradeMoneyView) { return value.state==="known"?`${formatMoney({minor:value.amountMinor,currency:value.currency})} · ${value.basis}`:`Unavailable · ${value.reason}`; }
+function Overview({view}:{view:TradeOverviewView}) {
+  const facts: [string,React.ReactNode][]=[
+    ["Status / direction",`${view.status} / ${view.direction}`],["Account",`${view.account.name} · ${view.account.currency} · ${view.account.capitalKind}`],
+    ["Market",view.market],["Instrument",Object.entries(view.instrument).map(([key,value])=>`${key}: ${value}`).join(" · ")],
+    ["Total opened quantity",`${view.openedQuantity} ${view.quantityUnit}`],["Remaining quantity",`${view.remainingQuantity} ${view.quantityUnit}`],["Entry position basis",view.entryBasis],["Exit average",view.exitBasis??"No exits"],
+    ["Opened",`${view.openedAt} · ${view.account.timezone}`],["Closed",view.closedAt??"Still open"],["Recorded account days",`Opening ${view.openTradingDay} · effective ${view.tradingDay} · day boundary ${view.dayBoundaryMinutes} minutes`],
+    [`${view.resultLabel}: gross`,money(view.gross)],[`${view.resultLabel}: net`,money(view.net)],["Commission",money(view.commission)],["Other costs",money(view.otherCosts)],["Total costs",money(view.totalCosts)],["Source-reported net",money(view.reportedNet)],
+    ["Financial coverage",view.coverage],["Setup revision",view.setup?`${view.setup.name} · revision ${view.setup.revision}`:"Unavailable or no linked setup"],
+    ["Fills",view.fillCount],["Source",`${view.source}${view.importId?` · import ${view.importId}`:""}`],["Grouping",`${view.grouping.strategy} · version ${view.grouping.version}`],["Created",view.createdAt],["Updated",view.updatedAt]
+  ];
+  return <section aria-label="Recorded trade overview"><dl className="divide-line divide-y">{facts.map(([term,value])=><div key={term} className="flex flex-wrap justify-between gap-4 py-3"><dt>{term}</dt><dd>{value}</dd></div>)}</dl><div className="flex gap-6 py-6"><Link href={view.auditHref} prefetch={false} scroll={false}>Read financial audit evidence</Link><Link href={view.legacyHref} prefetch={false} scroll={false}>Legacy notes and structured review</Link></div></section>;
+}
+async function Audit({uid,trade}:{uid:string;trade:Trade}) {
+  const user = { uid };
+  const enrichmentHistory=trade.financial?.version===3?await readHistoricalEnrichment(user.uid,trade):null;
+  const financialGroups=trade.financial?.groupRef?await readFinancialGroups(user.uid,[trade]):null;
+  const financialGroup=financialGroups?.status==="available"?financialGroups.groups.get(trade.financial!.groupRef!)??null:trade.financial?.version===3?historicalEnrichmentGroup(trade,enrichmentHistory):trade.financial?.originalGroupRef?await readHistoricalFinancialGroup(user.uid,trade):null;
+  const financialGroupUnavailable=financialGroups?.status==="unavailable"||Boolean(trade.financial?.originalGroupRef&&!financialGroup);
+  const summary = <section aria-label="Lazy financial audit"><TradeEnrichmentHistory trade={trade} history={enrichmentHistory}/>{trade.financial?<TradeFinancialEvidence trade={trade as import("@/lib/trading/trades").FinancialTrade} group={financialGroup} groupUnavailable={financialGroupUnavailable}/>:<p>Recorded fills and their derived values are the financial authority for this record.</p>}</section>;
+  return summary;
+}
+async function Legacy({uid,trade}:{uid:string;trade:Trade}) {
+  let review=null,unavailable=false;
+  try {review=await getReview(uid,trade.id);}catch(error){if(!(error instanceof MalformedReviewError))throw error;unavailable=true;}
+  return <section aria-label="Legacy trade records"><p>Legacy planning and reflection are preserved separately from the four-field Trade Journal.</p><dl>{Object.entries(trade.journal).filter(([key])=>key!=="notes"&&key!=="screenshots").map(([key,value])=><div key={key}><dt>{key}</dt><dd className="whitespace-pre-wrap">{typeof value==="string"?value:"Not recorded"}</dd></div>)}</dl><TradeNoteCard tradeId={trade.id} note={trade.journal.notes} saveNote={updateTradeNoteAction}/><TradeReview tradeId={trade.id} review={review} hasSetup={!!trade.setup} unavailable={unavailable} saveReview={saveTradeReviewAction}/></section>;
+}
+async function Chart({uid,trade,account}:{uid:string;trade:Trade;account:TradingAccount}) {
+  const [screenshots,theme]=await Promise.all([getScreenshotPreviews(uid,trade.id),workspaceTheme(uid)]);
+  const resolution=resolveTradingViewSymbol({symbol:trade.symbol,instrument:trade.instrument});
+  return <section aria-label="Trade chart"><p>Recorded entry {trade.openedAt}; exit {trade.closedAt??"still open"}. Account timezone: {account.timezone}. Widget chart timezone: UTC.</p><TradingViewChart resolution={resolution} theme={theme}/><section aria-label="Screenshot evidence" className="py-8"><h2>Screenshot evidence</h2><TradeScreenshots tradeId={trade.id} screenshots={screenshots} actions={{reserve:reserveScreenshotAction,finalize:finalizeScreenshotAction,abandon:abandonScreenshotAction,remove:deleteScreenshotAction,signOriginal:signScreenshotOriginalAction}}/></section></section>;
+}
+async function Journal({uid,trade}:{uid:string;trade:Trade}) { return <JournalController key={trade.id} tradeId={trade.id} initial={await getTradeJournal(uid,trade.id,trade)}/>; }
+function Fills({trade,row,base,offset}:{trade:Trade;row:TradeRowView;base:TradeDetailBaseView;offset:unknown}) {
+  const view=projectTradeFills(trade,row,base,offset),summary=view.summary;
+  return <section aria-label="Recorded fills"><p>{summary.count} fills · bought {summary.totalBought}, sold {summary.totalSold}. Average buy {summary.averageBuy??"No buys"}; average sell {summary.averageSell??"No sells"}. Side averages summarize fills and differ from position basis.</p><p>Fill fee subtotal: {summary.fees.state==="known"?formatMoney({minor:summary.fees.amountMinor,currency:view.currency}):`Unavailable; ${summary.fees.knownCount} known fees subtotal ${formatMoney({minor:summary.fees.knownSubtotalMinor,currency:view.currency})}, ${summary.fees.unknownCount} unavailable.`}</p><p>Trade total costs: {money(view.costs.totalCosts)} · {row.resultLabel}: {money(view.costs.net)}.</p><Link href={base.editHref} prefetch={false}>Edit fills</Link><div className="overflow-x-auto"><table className="w-full text-left"><thead><tr>{["Instant","Sequence","Side","Quantity","Price","Fee","Broker ID"].map(h=><th key={h} className="p-3">{h}</th>)}</tr></thead><tbody>{view.rows.map(fill=><tr key={fill.sequence}><td className="p-3">{fill.at} · {view.timezone}</td><td className="p-3">{fill.sequence}</td><td className="p-3">{fill.side}</td><td className="p-3">{fill.quantity}</td><td className="p-3">{fill.price}</td><td className="p-3">{fill.feeMinor===null?"Unavailable":formatMoney({minor:fill.feeMinor,currency:view.currency})}</td><td className="p-3">{fill.externalId??"—"}</td></tr>)}</tbody></table></div><p>{view.rows.length} of {view.total} fills shown.</p><nav aria-label="Fill windows" className="flex gap-4">{view.previousHref?<Link href={view.previousHref} prefetch={false} scroll={false}>Previous fills</Link>:null}{view.nextHref?<Link href={view.nextHref} prefetch={false} scroll={false}>Next fills</Link>:null}</nav></section>;
+}
+export default async function TradeDetailPage({params,searchParams}:{params:Promise<{tradeId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}) {
+  const {tradeId}=await params,query=await searchParams,user=await getSessionUser();if(!user)redirect("/login?next=%2Fapp%2Ftrades");if(!safeTradeId(tradeId))notFound();
+  let trade;
+  try{trade=await getTrade(user.uid,tradeId);}catch(error){if(!(error instanceof MalformedTradeError))throw error;return <div role="alert" className="pt-12"><h1>This trade&apos;s record is inconsistent.</h1><p>Its verified financial facts could not be read.</p><Link href="/app/trades">Back to Trades</Link></div>;}
+  if(!trade)notFound();const account=await getAccount(user.uid,trade.accountId);if(!account)notFound();
+  const tab=parseTradeTab(query.tab),origin=parseTradeReturnTo(query.returnTo);
+  const validated=origin?await validateTradeOrigin(user.uid,origin):null;
+  const context=validated??parseTradesContext({account:trade.accountId}).context;
+  const returnHref=tradesContextHref(context),revision=trade.setup?await getSetupRevision(user.uid,trade.setup.setupId,trade.setup.revision):null;
+  const row=projectTradeRow(trade,account,context,revision?.name??null),neighbours=await tradeNeighbours(user.uid,trade,context),base=projectTradeBase(trade,row,tab,returnHref,neighbours);
+  assertPresentationBudget(base,64*1024);
+  async function deleteInContext(previous: {message:string|null}, formData:FormData) {
+    "use server";
+    return deleteTradeAction(previous,formData,returnHref);
+  }
+  const completedAttempt = query.saved === "1" && isTradeCreateRequestId(query.attempt) ? query.attempt : null;
+  const completedRequest = completedAttempt && trade.id === tradeIdForCreateRequest(completedAttempt) ? completedAttempt : null;
+  const overview=tab==="overview"?projectTradeOverview(trade,row,account,base.tabHrefs.overview):null;
+  if(overview)assertPresentationBudget(overview,64*1024);
+  return <div className="mx-auto w-full max-w-[1200px] pb-4">{completedRequest ? <TradeDraftCompletion requestId={completedRequest} /> : null}<header className="pt-12 pb-6 lg:pt-14"><h1 className="text-3xl">{base.symbol}</h1><p>{base.direction} · {base.status} · {base.account.name} · {base.account.currency}</p><p>{describeTradeVolume(1,row.fillCount)}{row.fillCount>1?" · Scaling in or out does not make a second trade.":""}</p>{query.saved==="1"?<p role="status">Trade saved.</p>:null}{query.dst==="1"?<p role="status">A timestamp was adjusted for the account&apos;s daylight saving transition.</p>:null}</header><TradeDetailNavigation base={base} tab={tab}><Suspense key={`${trade.id}:${tab}`} fallback={<div role="status" className="min-h-96">Loading {tab}…</div>}>
+    {overview?<><Overview view={overview}/>{query.audit==="1"?<Suspense fallback={<p role="status">Loading verified financial evidence…</p>}><Audit uid={user.uid} trade={trade}/></Suspense>:null}{query.legacy==="1"?<Suspense fallback={<p role="status">Loading legacy records…</p>}><Legacy uid={user.uid} trade={trade}/></Suspense>:null}<DeleteTradeForm tradeId={trade.id} summary={`${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`} action={deleteInContext}/></>:tab==="chart"?<Chart uid={user.uid} trade={trade} account={account}/>:tab==="fills"?<Fills trade={trade} row={row} base={base} offset={query.fillOffset}/>:<Journal uid={user.uid} trade={trade}/>}
+  </Suspense></TradeDetailNavigation></div>;
+}

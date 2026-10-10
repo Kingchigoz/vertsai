@@ -1,0 +1,58 @@
+--- phase1/components/app/TradeForm.tsx
++++ journal-retirement/components/app/TradeForm.tsx
+@@ -342,7 +342,6 @@
+     initial.fills.length > 0 ? initial.fills : [{ ...EMPTY_FILL }],
+   );
+   const [fees, setFees] = useState(initial.fees);
+-  const [notes, setNotes] = useState(initial.notes);
+   const [dirty, setDirty] = useState(false);
+ 
+   /*
+@@ -540,7 +539,6 @@
+       fills,
+       fees,
+       instrument,
+-      notes,
+     }),
+     [
+       initial.financialMode,
+@@ -552,7 +550,6 @@
+       fills,
+       instrument,
+       market,
+-      notes,
+       simple,
+       stillOpen,
+       symbol,
+@@ -1025,7 +1022,7 @@
+ 
+       {/* ── the rest ── */}
+       <fieldset className="mt-10 min-w-0">
+-        <legend className="label text-faint mb-4">Costs and notes</legend>
++        <legend className="label text-faint mb-4">Costs</legend>
+ 
+         <div className="grid gap-6 sm:grid-cols-2">
+           <Field
+@@ -1050,22 +1047,6 @@
+             />
+           </Field>
+         </div>
+-
+-        <Field
+-          id="notes"
+-          label="Notes (optional)"
+-          className="mt-6"
+-          hint="What you were thinking. The rest of the journal arrives with the Playbook."
+-        >
+-          <textarea
+-            id="notes"
+-            name="notes"
+-            rows={4}
+-            value={notes}
+-            onChange={(event) => setNotes(event.target.value)}
+-            className="bg-surface border-line text-text placeholder:text-faint hover:border-line-strong focus:border-line-strong rounded-xl border px-4 py-3 text-body transition-colors duration-150"
+-          />
+-        </Field>
+ 
+         {/*
+          * Says the feature exists, where a trader would otherwise go looking for it.

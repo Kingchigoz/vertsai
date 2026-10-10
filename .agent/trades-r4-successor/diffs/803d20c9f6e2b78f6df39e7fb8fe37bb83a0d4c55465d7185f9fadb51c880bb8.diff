@@ -1,0 +1,33 @@
+--- a/lib/coach-journal-intent.ts
++++ b/lib/coach-journal-intent.ts
+@@ -7,8 +7,13 @@
+ export const JOURNAL_REFERENCE_LOOKBACK = 3;
+ export const journalReference = (text: string) => /\b(?:journal|that trade|this trade|same trade)\b/iu.test(text);
+ 
++// Deictic references can arrive in any case. Keep them out of the uppercase
++// symbol scanner while retaining explicit $symbols, account clauses and dates.
++const journalIdentityText = (text: string) => text.replace(/\b(?:(?:my|review|for)\s+)?(?:this|that|same)\s+trade\b/giu, phrase => phrase.toLowerCase());
++const hasNamedTradeIdentity = (text: string) => [...text.matchAll(/\b(?:my|review|for)\s+(\S+)\s+trade\b/giu)].some(match => !["THIS", "THAT", "SAME", "JOURNAL"].includes(match[1].toUpperCase()));
++
+ export function namedJournalIntent(text: string, today: string, accounts: readonly TradingAccount[]) {
+-  const intent = readMemoryIntent(text, today);
++  const intent = readMemoryIntent(journalIdentityText(text), today);
+   const excluded = new Set(accountWords(accounts));
+   const named = [...text.matchAll(/\b(?:my|review|for)\s+([$]?[A-Za-z0-9][A-Za-z0-9.:/_-]{0,31})\s+trade\b/giu)].map(match=>match[1].replace(/^\$/u,"").toUpperCase()).filter(symbol=>!["THIS","THAT","SAME","JOURNAL"].includes(symbol));
+   const symbols = [...new Set([...named,...intent.symbols.filter(s => !excluded.has(s.token)&&!named.some(symbol=>symbol.split(/[^A-Z0-9]+/u).includes(s.token))).map(s => s.token)])];
+@@ -19,11 +24,11 @@
+ 
+ /** Preflight only decides whether to resolve; it never establishes ownership or a unique match. */
+ export function mayNameJournalTrade(text:string,today:string) {
+-  const intent=readMemoryIntent(text,today);
+-  return /\b(?:my|review|for)\s+\S+\s+trade\b/iu.test(text) || (intent.symbols.length>0 && intent.periods.some(p=>p.unit==="day"&&p.from===p.to));
++  const intent=readMemoryIntent(journalIdentityText(text),today);
++  return hasNamedTradeIdentity(text) || (intent.symbols.length>0 && intent.periods.some(p=>p.unit==="day"&&p.from===p.to));
+ }
+ export function hasJournalIdentityClues(text:string,today:string,accounts:readonly TradingAccount[]) {
+-  const intent=readMemoryIntent(text,today);
++  const intent=readMemoryIntent(journalIdentityText(text),today);
+   const excluded=new Set(accountWords(accounts));
+-  return namedForMemory(text,accounts.map(a=>({...a,archived:a.status==="archived"}))).length>0 || namesAnUnknownAccount(text) || intent.periods.length>0 || /\b(?:my|review|for)\s+\S+\s+trade\b/iu.test(text) || intent.symbols.some(s=>!excluded.has(s.token));
++  return namedForMemory(text,accounts.map(a=>({...a,archived:a.status==="archived"}))).length>0 || namesAnUnknownAccount(text) || intent.periods.length>0 || hasNamedTradeIdentity(text) || intent.symbols.some(s=>!excluded.has(s.token));
+ }

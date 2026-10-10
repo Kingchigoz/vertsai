@@ -68,6 +68,7 @@ export const CONTEXT_BUDGET = {
   evidence: 8_000,
   finance: 3_000,
   memory: 6_000,
+  journal: 6_000,
   history: 16_000,
   total: 44_000,
 } as const;
@@ -78,7 +79,7 @@ const clip = (text: string, max: number) => ([...text].length <= max ? text : `$
 export const EVIDENCE_BLOCKS: Record<EvidenceSource, string> = {
   computed: "VERTSAI'S FIGURES (computed by Vertsai; the only totals, counts, subtotals and results you may state as figures):",
   record: "RECORDS (individual items as recorded; you may quote one, never add, average or compare several into a new figure):",
-  trader: "IN THE TRADER'S OWN WORDS (their review answers, notes and brief; what they said, not a measurement):",
+  trader: "IN THE TRADER'S OWN WORDS (their review answers, journal and brief; what they said, not a measurement):",
 };
 
 /**
@@ -333,7 +334,7 @@ export function systemInstruction(
   profile: CoachProfile,
   conversation: Pick<Conversation, "subject" | "facts" | "factsAt"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt" | "memory" | "memoryAsk">>,
   commitments: readonly Pick<Commitment, "text">[],
-  options: { earlierOmitted?: boolean; askFinanceAccount?: boolean; askMemoryAccount?: boolean; askMemoryAccountAgain?: boolean } = {},
+  options: { earlierOmitted?: boolean; askFinanceAccount?: boolean; askMemoryAccount?: boolean; askMemoryAccountAgain?: boolean; journal?: {sheet:FactSheet;at:string}|null } = {},
 ): string {
   const name = profile.preferredName ?? "the trader";
   const style = find(STYLES, profile.style);
@@ -369,7 +370,8 @@ export function systemInstruction(
   if (conversation.accountScope) parts.push(accountContextText(conversation.accountScope), "");
   let evidence = "";
   if (conversation.facts) {
-    evidence = boundedFactsText(conversation.facts).text;
+    const facts = options.journal ? {...conversation.facts, sections:conversation.facts.sections.filter(section=>section.title!=="Their journal"),gaps:conversation.facts.gaps.filter(gap=>gap!=="No journal entry for this trade yet"&&gap!=="Journal was not loaded for this trade")} : conversation.facts;
+    evidence = boundedFactsText(facts).text;
     parts.push(
       `WHAT VERTSAI SHOWS (computed by Vertsai from their records${conversation.factsAt ? ` at ${conversation.factsAt}` : ""}; the trader sees the same sheet beside this conversation):`,
       evidence,
@@ -377,6 +379,7 @@ export function systemInstruction(
   } else {
     parts.push("Vertsai has not attached any records to this conversation.");
   }
+  if (options.journal) parts.push("", `FRESH TRADE JOURNAL (read from their owned trade Journal at ${options.journal.at} for this reply; replaces any opening Journal snapshot; not cached with financial history):`, boundedFactsText(options.journal.sheet, CONTEXT_BUDGET.journal).text, "Journal fields are the trader's words, not financial facts. Not loaded, unavailable or omitted evidence does not mean their Journal is empty. If the trade could not be resolved, ask for the missing identity instead of guessing.");
   if (conversation.finance) {
     parts.push(
       "",
@@ -435,6 +438,7 @@ export function systemInstruction(
     "- Numbers and claims the trader makes in the conversation, or writes in their own words above, are what they told you, not Vertsai's figures. Don't repeat them back as established fact.",
     "- If the evidence is marked PARTIAL, never describe it as their whole record or complete performance.",
     "- Never claim to have seen trades, charts, screenshots or history that are not above.",
+    "- Say a trade Journal is empty only when Vertsai explicitly reports a successful empty Journal read. A Journal that was not loaded, unavailable, not resolved or omitted from the prompt is unknown; never claim no entry exists.",
     "- You coach process, behaviour and decision-making. Do not give trade signals, price predictions, or instructions to buy, sell, size or hold any instrument, and do not give financial, tax or legal advice. If asked, say that isn't your role and bring it back to their process.",
     "- Evaluation capital is simulated: treat its results as qualification progress, never as money earned.",
     "- Name a session, day or trade the way Vertsai does above: by its date or time (for example \"Mon 28 Sep\" or \"the 10:07 trade\"). Never refer to one by a weekday alone, or as \"yesterday\" or \"last week\", unless Vertsai gives exactly that. Never work out or invent a date, weekday or session that is not above.",
@@ -508,6 +512,7 @@ export function buildCoachPrompt(
   profile: CoachProfile,
   conversation: Pick<Conversation, "subject" | "facts" | "factsAt" | "messages"> & Partial<Pick<Conversation, "accountScope" | "finance" | "financeAt" | "financeAsk" | "memory" | "memoryAsk">>,
   commitments: readonly Pick<Commitment, "text">[],
+  journal: {sheet:FactSheet;at:string}|null = null,
 ): PromptResult {
   const history = boundedMessages(conversation.messages);
   if (!history) return { ok: false, reason: "oversized" };
@@ -517,7 +522,7 @@ export function buildCoachPrompt(
   /* Asked for the message it was decided for. When that message is itself an answer that didn't settle it, the coach says so. */
   const asking = Boolean(conversation.memoryAsk && latest?.role === "trader" && conversation.memoryAsk.on === latest.id);
   const again = asking && conversation.memoryAsk!.request !== conversation.memoryAsk!.on;
-  const system = systemInstruction(coach, profile, conversation, commitments, { earlierOmitted: history.omitted > 0, askFinanceAccount, askMemoryAccount: asking && !again, askMemoryAccountAgain: again });
+  const system = systemInstruction(coach, profile, conversation, commitments, { earlierOmitted: history.omitted > 0, askFinanceAccount, askMemoryAccount: asking && !again, askMemoryAccountAgain: again, journal });
   const turns = modelTurns(history.kept);
   const size = system.length + turns.reduce((sum, turn) => sum + turn.text.length, 0);
   if (size > CONTEXT_BUDGET.total) return { ok: false, reason: "oversized" };

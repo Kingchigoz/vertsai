@@ -37,6 +37,8 @@ import {
   EMPTY_JOURNAL,
   buildTrade,
   buildFinancialTrade,
+  buildTradeForEdit,
+  isTradeDisplaySymbol,
   isFinancialTradeInput,
   type ImportTradeInput,
   preserveFinancialBasis,
@@ -381,7 +383,7 @@ export function decodeStoredTrade(id: string, data: FirebaseFirestore.DocumentDa
   };
 
   const trade:Trade = financial!==undefined ? {...decoded,financial} as FinancialTrade : decoded as LegacyTrade;
-  if (!/^[A-Z0-9._/-]{1,32}$/.test(trade.symbol)) bad("symbol");
+  if (!isTradeDisplaySymbol(trade.symbol) || trade.symbol !== trade.symbol.toUpperCase()) bad("symbol");
   if (trade.setup && !isSafeSetupId(trade.setup.setupId)) bad("setup.setupId");
   if (trade.revision < 1) bad("revision");
   if (trade.grouping.version < 1) bad("grouping.version");
@@ -446,6 +448,7 @@ async function buildOwnedTrade(
   input: TradeInput,
   transaction: FirebaseFirestore.Transaction,
   cache?: Map<string, ReturnType<typeof getAccount>>,
+  editing = false,
 ): Promise<Omit<Trade, "id" | "setup">> {
   let accountPromise = cache?.get(input.accountId);
   if (!accountPromise) {
@@ -455,7 +458,7 @@ async function buildOwnedTrade(
   const account = await accountPromise;
   if (!account) throw new Error("The account is missing or invalid; trade was not saved.");
   if (account.status !== "active") throw new Error("Account is archived; trade was not saved.");
-  const result = buildTrade(input, account);
+  const result = editing ? buildTradeForEdit(input, account) : buildTrade(input, account);
   if (!result.ok) throw new Error(describeTradeFailure(result));
   return result.trade;
 }
@@ -766,6 +769,17 @@ function touchTradeAccount(
 
 export class TradeConflictError extends Error {}
 
+/** Verified parent read for independent child transactions, preserving all financial proofs. */
+export async function verifyTradeParentInTransaction(uid: string, tradeId: string, transaction: FirebaseFirestore.Transaction): Promise<Trade | null> {
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(tradeId)) return null;
+  const doc = await transaction.get(tradesCollection(uid).doc(tradeId));
+  if (!doc.exists) return null;
+  const trade = decodeStoredTrade(doc.id, doc.data() ?? {});
+  await validateAgainstOwnedAccount(uid, trade, undefined, transaction);
+  await verifyEnrichedTrades(uid, [trade], transaction);
+  return trade;
+}
+
 export async function getTrade(uid: string, tradeId: string): Promise<Trade | null> {
   const doc = await tradesCollection(uid).doc(tradeId).get();
   if (!doc.exists) return null;
@@ -890,7 +904,7 @@ export async function listTrades(uid: string, query: TradeQuery = {}): Promise<T
 }
 
 /** The filters, without an ordering or a bound. Shared by both list functions. */
-function filteredQuery(uid: string, query: TradeQuery): FirebaseFirestore.Query {
+export function filteredQuery(uid: string, query: TradeQuery): FirebaseFirestore.Query {
   let ref: FirebaseFirestore.Query = tradesCollection(uid);
 
   if (query.accountId) ref = ref.where("accountId", "==", query.accountId);
@@ -924,7 +938,7 @@ function matchesQuery(trade: Trade, query: TradeQuery): boolean {
  * The account cache is what stops this being N reads: a page of fifty trades spread
  * across three accounts reads three accounts, not fifty.
  */
-async function hydrate(
+export async function hydrate(
   uid: string,
   docs: readonly FirebaseFirestore.DocumentSnapshot[],
 ): Promise<Trade[]> {
@@ -1052,7 +1066,7 @@ export async function updateTrade(
     await validateAgainstOwnedAccount(uid, existing, accounts, transaction);
     let financialEdit:ReturnType<typeof rebuildFinancialTradeForEdit>|null=null;
     let rebuiltInput:Omit<Trade,"id"|"setup">;
-    if(existing.financial){const destination=await getAccount(uid,input.accountId,transaction);if(!destination||destination.status!=="active")throw new Error("The destination account is unavailable.");financialEdit=rebuildFinancialTradeForEdit(existing,input,destination);rebuiltInput=financialEdit.trade;}else{if("financialMode" in input)throw new Error("Legacy trades require the manual editing mode.");rebuiltInput=await buildOwnedTrade(uid,input,transaction,accounts);}
+    if(existing.financial){const destination=await getAccount(uid,input.accountId,transaction);if(!destination||destination.status!=="active")throw new Error("The destination account is unavailable.");financialEdit=rebuildFinancialTradeForEdit(existing,input,destination);rebuiltInput=financialEdit.trade;}else{if("financialMode" in input)throw new Error("Legacy trades require the manual editing mode.");rebuiltInput=await buildOwnedTrade(uid,input,transaction,accounts,true);}
     const groupInvalidation=financialEdit?.invalidateGroup?await readFinancialGroupInvalidation(transaction,uid,existing,"economic-edit",rebuiltInput.updatedAt):null;
     // Source provenance is repository-owned after creation. A metadata editor or other
     // caller cannot accidentally detach a modern import from its durable identity job.
@@ -1131,6 +1145,8 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
      */
 
     transaction.delete(ref);
+    // Shares the parent transaction with journal CAS saves; deleted parents cannot resurrect a journal.
+    transaction.delete(ref.collection("journal").doc("content"));
     commitDays(transaction, uid, days, deltas);
     commitFinancialGroupInvalidation(transaction,groupInvalidation);
     /*

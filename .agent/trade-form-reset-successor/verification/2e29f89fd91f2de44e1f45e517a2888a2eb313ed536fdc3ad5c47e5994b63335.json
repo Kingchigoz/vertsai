@@ -1,0 +1,140 @@
+{
+  "root": "/private/tmp/vertsai-r2-candidate-rgthg_vb",
+  "sourceRoot": "/Users/king/Documents/vertsai",
+  "capturedAtUTC": "2026-10-09T17:05:14.555541+00:00",
+  "baselineSha256": "ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf",
+  "candidateAudit": "/private/tmp/vertsai-r2-astra-candidate-report.json",
+  "candidateAuditSha256": "0a41ca096abf5b9de3f83991855f441d6d668e11fc6e69373f5f8798d8505562",
+  "records": [
+    {
+      "path": ".agent/trade-form-reset-successor/AUTHORITY.json",
+      "sha256": "fee58e0a7ea932d2b84e91d12b62a321ac9985cf85d0e05fabd19d8e37eed581",
+      "mode": "644",
+      "bytes": 9131
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/README.md",
+      "sha256": "7127a912c7f7dcab5a8b7e02b7e5f4c897979daec398048a35ebfbd2004e1166",
+      "mode": "644",
+      "bytes": 3920
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/diffs/280ce95af955cf4096d317618dd56e46271f71668795dd1dd740e141c9670a31.diff",
+      "sha256": "280ce95af955cf4096d317618dd56e46271f71668795dd1dd740e141c9670a31",
+      "mode": "644",
+      "bytes": 387
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/diffs/e84f467b4b45a345466559f17365705f31f7e23f912be48bc693c547957902d3.diff",
+      "sha256": "e84f467b4b45a345466559f17365705f31f7e23f912be48bc693c547957902d3",
+      "mode": "644",
+      "bytes": 5162
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/07aa4b282187192b204cfa82dd376998035104830da4339fca9448b267d29032.json",
+      "sha256": "07aa4b282187192b204cfa82dd376998035104830da4339fca9448b267d29032",
+      "mode": "644",
+      "bytes": 6189
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/10c5058b9a23c6557d91d47845870948cec2cabc47ca2f5407a6a61f9ea45587.json",
+      "sha256": "10c5058b9a23c6557d91d47845870948cec2cabc47ca2f5407a6a61f9ea45587",
+      "mode": "644",
+      "bytes": 675
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/2fafa8bf8941400ddc9cfc6b79496395bb234f9118e351e228b2a2e70bfc1562.txt",
+      "sha256": "2fafa8bf8941400ddc9cfc6b79496395bb234f9118e351e228b2a2e70bfc1562",
+      "mode": "644",
+      "bytes": 4463
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9.txt",
+      "sha256": "3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9",
+      "mode": "644",
+      "bytes": 66743
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/65743e1d69235cfa729c622f8f9189f75373c8e13e9f922c57ddabc95457270a.txt",
+      "sha256": "65743e1d69235cfa729c622f8f9189f75373c8e13e9f922c57ddabc95457270a",
+      "mode": "644",
+      "bytes": 7407
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/7e5c4e8b4697ebb91d87279ec3920c3eeb6ccb4dc812318040129a14bf4ed140.txt",
+      "sha256": "7e5c4e8b4697ebb91d87279ec3920c3eeb6ccb4dc812318040129a14bf4ed140",
+      "mode": "644",
+      "bytes": 66602
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/83713c347e6e12a463f0f4ff99ad8014ebab7f823c62f6a58c07099fd15bc0f2.log",
+      "sha256": "83713c347e6e12a463f0f4ff99ad8014ebab7f823c62f6a58c07099fd15bc0f2",
+      "mode": "644",
+      "bytes": 3279
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf.json",
+      "sha256": "ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf",
+      "mode": "644",
+      "bytes": 474788
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/pre-reset-sources.json.gz",
+      "sha256": "554fbad52e620c790581ecb7de7307edf8116476729624248755c0609e5d9399",
+      "mode": "644",
+      "bytes": 56399875
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9",
+      "mode": "644",
+      "bytes": 66743
+    },
+    {
+      "path": "tests/coach-named-journal-successor.test.ts",
+      "sha256": "2fafa8bf8941400ddc9cfc6b79496395bb234f9118e351e228b2a2e70bfc1562",
+      "mode": "644",
+      "bytes": 4463
+    },
+    {
+      "path": "tests/fixtures/trade-form-reset-successor-hashes.json",
+      "sha256": "fee58e0a7ea932d2b84e91d12b62a321ac9985cf85d0e05fabd19d8e37eed581",
+      "mode": "644",
+      "bytes": 9131
+    },
+    {
+      "path": "tests/helpers/trade-form-reset-history.ts",
+      "sha256": "c17a21dfe3ce0a25e0fc9f020b196d345f72ef2b3b8c95b3fd47b71ed35d8095",
+      "mode": "644",
+      "bytes": 12625
+    },
+    {
+      "path": "tests/helpers/trade-form-reset-successor.ts",
+      "sha256": "ea6917f33781da07e3340d77401f0484bc2c7e0370cd441a0f0d3399898aee86",
+      "mode": "644",
+      "bytes": 7496
+    },
+    {
+      "path": "tests/trade-form-reset-successor.test.ts",
+      "sha256": "c72ba9f7716f44dc0daee9d268092941782a9ee14214ae838bb2621b10ed2d2f",
+      "mode": "644",
+      "bytes": 9937
+    },
+    {
+      "path": "tests/trade-form-reset.test.ts",
+      "sha256": "3ea707cb238cbf6336caebd7a83be656c799577fd22a167478a88f025a63549c",
+      "mode": "644",
+      "bytes": 7559
+    }
+  ],
+  "unchangedBaseline": 2219,
+  "changedExisting": 2,
+  "newFiles": 18,
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "indexSha256": "e592d84aec12bc7c24bc2c590086145470a261b46f619e6e578952e1b24ff171",
+  "status": "APPLIED_REVIEWED_BYTES_ONLY",
+  "backup": "/private/tmp/vertsai-r2-live-backup-5o7skgsm",
+  "appliedAtUTC": "2026-10-09T17:05:15.089980+00:00",
+  "allSourceFilesVerified": 2239,
+  "commitsPushesDeploys": false
+}

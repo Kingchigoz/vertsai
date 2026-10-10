@@ -1,0 +1,87 @@
+--- phase1/tests/coach-account-scope.test.ts
++++ journal-retirement/tests/coach-account-scope.test.ts
+@@ -1,3 +1,4 @@
++import { emptyTradeJournal, type TradeJournalView } from "../lib/trading/trade-journal.ts";
+ import assert from "node:assert/strict";
+ import { readFileSync } from "node:fs";
+ import { describe, it } from "node:test";
+@@ -208,13 +209,15 @@
+  * The server half: lib/firestore/coach-context, run with stand-in repositories. The scope comes
+  * from the records the subject resolves to beneath the trader's uid, never from the form.
+  */
+-function context(accounts: TradingAccount[], trades: Trade[]) {
++function context(accounts: TradingAccount[], trades: Trade[], journals: ReadonlyMap<string,TradeJournalView> = new Map(), failure?: unknown, pending?: (id:string)=>Promise<TradeJournalView>) {
++  const journalReads: {uid:string;id:string;parent:Trade}[]=[];
+   const reads: string[] = [];
+   const modules: Record<string, unknown> = {
+     "server-only": {},
+     "@/lib/firestore/admin": { getAdminDb: () => assert.fail("no direct database access") },
+     "@/lib/firestore/accounts": { listAccounts: async (uid: string) => (reads.push(`accounts:${uid}`), uid === "owner" ? accounts : []) },
+     "@/lib/firestore/reviews": { getReview: async () => null },
++    "@/lib/firestore/trade-journals": {getTradeJournal:async(uid:string,id:string,parent:Trade)=>{assert.equal(uid,"owner");assert.equal(parent,trades.find(t=>t.id===id));journalReads.push({uid,id,parent});if(failure)throw failure;if(pending)return pending(id);return journals.get(id)??emptyTradeJournal();}},
+     "@/lib/firestore/setups": { getSetup: async () => null, listSetups: async () => [] },
+     /* Handoffs from other surfaces (Insights) resolve through here; none are exercised by these tests. */
+     "@/lib/firestore/coach-handoff": { resolveHandoff: async () => null, handoffSheet: () => ({ headline: "", sections: [], gaps: [] }) },
+@@ -245,7 +248,7 @@
+     Promise,
+     console,
+   });
+-  return { ctx: exports as typeof import("../lib/firestore/coach-context.ts"), reads };
++  return { ctx: exports as typeof import("../lib/firestore/coach-context.ts"), reads, journalReads };
+ }
+ 
+ const trade = (id: string, accountId: string, day: string) =>
+@@ -306,3 +309,53 @@
+     }
+   });
+ });
++
++
++describe("owned Coach Journal loading",()=>{
++  const a=trade("journal-a","eval1","2026-10-08"),b=trade("journal-b","eval1","2026-10-08");
++  const content={...emptyTradeJournal(),preTrade:"Wait for entry",postTrade:"Stayed patient",revision:1,createdAt:"2026-10-08T12:00:00Z",updatedAt:"2026-10-08T12:00:00Z"};
++  it("batches and deduplicates only supplied verified parents without doing builder reads",async()=>{
++    const {ctx,journalReads}=context([max50],[a,b],new Map([[a.id,content]]));
++    const lookup=await ctx.journalLookupFor("owner",[a,b,a]);
++    assert.deepEqual(journalReads.map(r=>[r.uid,r.id]),[["owner",a.id],["owner",b.id]]);
++    assert.equal(journalReads[0].parent,a);assert.equal(journalReads[1].parent,b);
++    assert.equal(lookup.get(a.id),content);assert.deepEqual(lookup.get(b.id),emptyTradeJournal());assert.equal(lookup.size,2);
++  });
++  it("dispatches all unique owned Journal reads before awaiting either and preserves out-of-order results",async()=>{
++    const resolveA:{current?: (journal:TradeJournalView)=>void}={},resolveB:{current?: (journal:TradeJournalView)=>void}={};
++    const pendingA=new Promise<TradeJournalView>(resolve=>{resolveA.current=resolve;}),pendingB=new Promise<TradeJournalView>(resolve=>{resolveB.current=resolve;});
++    const {ctx,journalReads}=context([max50],[a,b],new Map(),undefined,id=>id===a.id?pendingA:pendingB);
++    let finished=false;const result=ctx.journalLookupFor("owner",[a,b,a]).then(map=>{finished=true;return map;});
++    await Promise.resolve();assert.deepEqual(journalReads.map(read=>read.id),[a.id,b.id]);assert.equal(finished,false);
++    const second={...content,postTrade:"Second Journal"};resolveB.current!(second);await Promise.resolve();assert.equal(finished,false);
++    resolveA.current!(content);const map=await result;
++    assert.equal(map.get(a.id),content);assert.equal(map.get(b.id),second);assert.equal(map.size,2);
++  });
++  it("single trade context reads its own Journal, preserves account and excludes legacy words",async()=>{
++    const legacy={...a,journal:{...a.journal,notes:"Old note",reflection:"Old reflection"}};
++    const {ctx,journalReads}=context([max50],[legacy],new Map([[a.id,content]]));
++    const result=await ctx.subjectFacts("owner",{kind:"trade",tradeId:a.id},profile);
++    assert.deepEqual(journalReads.map(r=>[r.uid,r.id]),[["owner",a.id]]);
++    assert.deepEqual(result.accountScope,{kind:"account",basis:"trade",account:{id:"eval1",name:"MAX50"}});
++    assert.deepEqual(result.facts.sections.find(s=>s.title==="Their journal")!.rows,[{label:"Pre-Trade",value:"Wait for entry",source:"trader"},{label:"Post-Trade",value:"Stayed patient",source:"trader"}]);
++    assert.doesNotMatch(JSON.stringify(result.facts),/Old note|Old reflection/);
++  });
++  it("missing Journal is an explicit gap; foreign or missing subjects never read it",async()=>{
++    const {ctx,journalReads}=context([max50],[a]);
++    assert.equal((await ctx.subjectFacts("owner",{kind:"trade",tradeId:a.id},profile)).facts.gaps.includes("No journal entry for this trade yet"),true);
++    const count=journalReads.length;
++    for(const [uid,id] of [["intruder",a.id],["owner","absent"]])await assert.rejects(()=>ctx.subjectFacts(uid,{kind:"trade",tradeId:id},profile),/That trade isn't available/);
++    assert.equal(journalReads.length,count);
++  });
++  it("malformed/security/read errors propagate exactly, never becoming a missing entry or legacy fallback",async()=>{
++    for(const failure of [new Error("Malformed journal"),Object.assign(new Error("Permission denied"),{code:7}),new Error("Read unavailable")]){
++      const {ctx}=context([max50],[a],new Map(),failure);
++      await assert.rejects(()=>ctx.subjectFacts("owner",{kind:"trade",tradeId:a.id},profile),error=>error===failure);
++    }
++  });
++  it("aggregate context keeps its old bounded evidence and reads no extra Journal",async()=>{
++    const {ctx,journalReads}=context([max50],[a]);
++    for(const subject of [{kind:"day",accountId:"eval1",tradingDay:"2026-10-08"},{kind:"week",accountId:"eval1",weekStart:"2026-10-05"},{kind:"open"},{kind:"focus",focus:"exits"},{kind:"prepare"}] as Subject[])await ctx.subjectFacts("owner",subject,profile);
++    assert.deepEqual(journalReads,[]);
++  });
++});

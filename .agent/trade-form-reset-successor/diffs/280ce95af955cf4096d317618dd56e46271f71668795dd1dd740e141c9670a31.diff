@@ -1,0 +1,11 @@
+--- a/components/app/TradeForm.tsx
++++ b/components/app/TradeForm.tsx
+@@ -602,6 +602,8 @@
+     <form
+       ref={formRef}
+       action={formAction}
++      // React resets action forms after validation returns; these values belong to state.
++      onReset={(event) => event.preventDefault()}
+       onSubmit={preserveCreateAttempt}
+       onChange={(event) => {
+         setDirty(true);

@@ -1,0 +1,61 @@
+--- phase1/app/dev/coach-qa/seed-action.ts
++++ journal-retirement/app/dev/coach-qa/seed-action.ts
+@@ -1,5 +1,6 @@
+ "use server";
+ 
++import { saveTradeJournal } from "@/lib/firestore/trade-journals";
+ import { getSessionUser } from "@/lib/auth/session";
+ import { readCoachId, readStyle } from "@/lib/coach";
+ import { createAccount, getAccount, listAccounts } from "@/lib/firestore/accounts";
+@@ -43,7 +44,7 @@
+   pnlCents: number;
+   open?: boolean;
+   setup?: boolean;
+-  note?: string;
++  postTrade?: string;
+   review?: { plan: Plan; execution: "clean" | "okay" | "poor"; factors: string[]; mindset?: string; differently?: string; wentWell?: string };
+ }
+ 
+@@ -63,7 +64,7 @@
+   { day: "2026-09-24", time: "10:26", minutes: 7, symbol: "SYNB", direction: "short", pnlCents: -7500, review: revenge(`Tilted ${TAG}`) },
+   { day: "2026-09-24", time: "11:05", minutes: 8, symbol: "SYNA", direction: "long", pnlCents: 3000, review: revenge(`Trying to finish green ${TAG}`) },
+   /* Fri 25 Sep: an early planned loss, and they stopped: a disciplined loss. */
+-  { day: "2026-09-25", time: "09:45", minutes: 11, symbol: "SYNB", direction: "long", pnlCents: -7000, setup: true, note: `Stopped for the day after this, per plan ${TAG}`, review: yes("clean", `Took the stop and walked away ${TAG}`) },
++  { day: "2026-09-25", time: "09:45", minutes: 11, symbol: "SYNB", direction: "long", pnlCents: -7000, setup: true, postTrade: `Stopped for the day after this, per plan ${TAG}`, review: yes("clean", `Took the stop and walked away ${TAG}`) },
+   /* Mon 28 Sep: early planned loss, then overtrading. */
+   { day: "2026-09-28", time: "09:40", minutes: 10, symbol: "SYNA", direction: "long", pnlCents: -8000, setup: true, review: yes("okay") },
+   { day: "2026-09-28", time: "09:56", minutes: 3, symbol: "SYNA", direction: "short", pnlCents: -9500, review: revenge(`Revenge entry ${TAG}`) },
+@@ -78,7 +79,7 @@
+   /* Wed 30 Sep: planned trades, one impulsive re-entry two minutes after a stop. */
+   { day: "2026-09-30", time: "09:41", minutes: 15, symbol: "SYNA", direction: "long", pnlCents: 6250, setup: true, review: yes() },
+   { day: "2026-09-30", time: "10:05", minutes: 1, symbol: "SYNA", direction: "short", pnlCents: -5000, setup: true, review: yes("okay") },
+-  { day: "2026-09-30", time: "10:07", minutes: 4, symbol: "SYNA", direction: "short", pnlCents: -13750, note: `Re-entered two minutes after the stop at double size ${TAG}`, review: { plan: "no", execution: "poor", factors: ["revenge", "poor-sizing"], mindset: `I was sure it was going lower and wanted the loss back ${TAG}` } },
++  { day: "2026-09-30", time: "10:07", minutes: 4, symbol: "SYNA", direction: "short", pnlCents: -13750, postTrade: `Re-entered two minutes after the stop at double size ${TAG}`, review: { plan: "no", execution: "poor", factors: ["revenge", "poor-sizing"], mindset: `I was sure it was going lower and wanted the loss back ${TAG}` } },
+   { day: "2026-09-30", time: "11:20", minutes: 18, symbol: "SYNB", direction: "long", pnlCents: 4000, setup: true, review: yes("clean", `Reset and took a clean setup ${TAG}`) },
+   /* Thu 1 Oct: early loss, a pause, a planned recovery. */
+   { day: "2026-10-01", time: "09:39", minutes: 8, symbol: "SYNB", direction: "short", pnlCents: -5500, setup: true, review: yes("okay") },
+@@ -91,7 +92,7 @@
+   { day: "2026-10-02", time: "10:52", minutes: 5, symbol: "SYNA", direction: "long", pnlCents: -6000 },
+   /* Mon 5 Oct: early loss, a 15-minute pause, one planned trade: the disciplined recovery. */
+   { day: "2026-10-05", time: "09:40", minutes: 10, symbol: "SYNB", direction: "long", pnlCents: -5000, setup: true, review: yes("okay") },
+-  { day: "2026-10-05", time: "10:12", minutes: 21, symbol: "SYNA", direction: "long", pnlCents: 9500, setup: true, note: `Walked away for 15 minutes after the first loss ${TAG}`, review: yes("clean", `The pause worked ${TAG}`) },
++  { day: "2026-10-05", time: "10:12", minutes: 21, symbol: "SYNA", direction: "long", pnlCents: 9500, setup: true, postTrade: `Walked away for 15 minutes after the first loss ${TAG}`, review: yes("clean", `The pause worked ${TAG}`) },
+   /* Tue 6 Oct: one position still open. */
+   { day: "2026-10-06", time: "09:47", minutes: 0, symbol: "SYNA", direction: "long", pnlCents: 0, setup: true, open: true },
+ ];
+@@ -180,7 +181,6 @@
+         fills: [],
+         fees: "0",
+         instrument: {},
+-        notes: t.note ?? "",
+       } as Parameters<typeof buildTradeEntry>[0],
+       account,
+     );
+@@ -190,6 +190,7 @@
+     }
+     const tradeId = await createTrade(uid, built.input);
+     tradeIds.push(tradeId);
++    if(t.postTrade)await saveTradeJournal(uid,tradeId,{expectedRevision:null,preTrade:null,duringTrade:null,postTrade:t.postTrade,keyTakeaway:null});
+     if (t.review) {
+       const review = validateReviewInput({
+         adherence: t.review.plan,

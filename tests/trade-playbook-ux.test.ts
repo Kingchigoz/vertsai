@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
+import { assertSetupRouteReads, overviewHtml, assertFrozenListJoin, assertActiveSetupLayout, assertActiveListInteraction, linked } from "./helpers/trades-ux-behavior.ts";
+import { projectTradeSetupLink } from "../lib/trading/trades-presentation.ts";
+
 import { toTradeFormSetup } from "../lib/trading/playbook.ts";
 
 /*
@@ -16,9 +19,6 @@ const read = (path: string) =>
   readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
 const form = read("components/app/TradeForm.tsx");
-const table = read("components/app/TradeTable.tsx");
-const detail = read("app/app/trades/[tradeId]/page.tsx");
-const list = read("app/app/trades/page.tsx");
 const setupPage = read("app/app/playbook/[setupId]/page.tsx");
 const playbookActions = read("app/app/playbook/actions.ts");
 const tradeActions = read("app/app/trades/actions.ts");
@@ -176,91 +176,93 @@ describe("what the server does with the id it was sent", () => {
     );
   });
 
-  it("carries the association through a note edit instead of dropping it", () => {
-    // updateTrade rebuilds the whole document, so anything not carried here is lost.
-    const note = tradeActions.slice(tradeActions.indexOf("const input: TradeUpdateInput = {", tradeActions.indexOf("updateTradeNoteAction")));
-    assert.match(note, /setupId: existing\.setup\?\.setupId \?\? null/);
+  it("retains setup ownership while the public legacy note writer is retired", () => {
+    assert.equal(tradeActions.includes("updateTradeNoteAction"),false);
+    assert.match(tradeActions,/journal: existing\.journal/);
   });
 });
 
 /* ──────────────────────────────────────────────────────────── trade detail ───── */
 
 describe("the setup on a trade", () => {
-  it("reads the setup beneath the session uid, beside the trade's own link", () => {
-    assert.match(detail, /getSetup\(user\.uid, trade\.setup\.setupId\)/);
-    assert.match(
-      detail,
-      /getSetupRevision\(user\.uid, trade\.setup\.setupId, trade\.setup\.revision\)/,
-    );
+  it("reads the setup beneath the session uid, beside the trade's own link", async () => {
+    await assertSetupRouteReads();
   });
 
   it("says all three things a trade can say about its setup", () => {
-    assert.match(detail, /No setup assigned/);
-    assert.match(detail, /href=\{`\/app\/playbook\/\$\{setup\.id\}`\}/);
-    assert.match(detail, /\{setupRevision\.name\}/);
-    assert.match(detail, /\{describeSetup\(setupRevision\)\}/);
-    assert.match(detail, /setup\?\.status === "archived"/);
+    const absent = overviewHtml(null, null, false);
+    assert.match(absent, /None linked/);
+    assert.doesNotMatch(absent, /href="\/app\/playbook\//);
+    for (const status of ["active", "archived"] as const) {
+      const html = overviewHtml({ id: linked.setupId, revision: 2, status });
+      assert.match(html, /href="\/app\/playbook\/setup_a"/);
+      assert.match(html, /Frozen name/);
+      assert.match(html, /Version 2 used for this trade/);
+      assert.match(html, status === "archived" ? /Archived in your Playbook/ : /Current Playbook version/);
+    }
+    const missing = overviewHtml(null);
+    assert.match(missing, /Frozen name/);
+    assert.match(missing, /No longer in your Playbook/);
+    assert.doesNotMatch(missing, /href="\/app\/playbook\//);
+    const missingFrozen = overviewHtml({ id: linked.setupId, revision: 3, status: "active" }, null);
+    assert.match(missingFrozen, /Setup name not recorded/);
+    assert.match(missingFrozen, /href="\/app\/playbook\/setup_a"/);
+    assert.doesNotMatch(missingFrozen, /Frozen name|Today's name/);
+    const bothMissing = overviewHtml(null, null);
+    assert.match(bothMissing, /Setup name not recorded/);
+    assert.match(bothMissing, /Version 2 used for this trade/);
+    assert.match(bothMissing, /No longer in your Playbook/);
+    assert.doesNotMatch(bothMissing, /href="\/app\/playbook\//);
   });
 
   it("notices that the playbook has moved on without claiming to explain how", () => {
-    assert.match(detail, /setup\.revision !== trade\.setup\.revision/);
-    assert.match(detail, /has been edited since this trade was filed under it/);
-    // No revision numbers on the page, and no diff: both are Phase 3C.
-    assert.equal(/Revision \{/.test(detail), false);
+    for (const status of ["active", "archived"] as const) {
+      const changed = overviewHtml({ id: linked.setupId, revision: 3, status });
+      assert.match(changed, status === "archived" ? /Archived in your Playbook · edited since, now version 3/ : /Edited since · Playbook is on version 3/);
+      assert.match(changed, /Version 2 used for this trade/);
+      if (status === "archived") assert.match(changed, /Archived in your Playbook/);
+      const unchanged = overviewHtml({ id: linked.setupId, revision: 2, status });
+      assert.doesNotMatch(unchanged, /Edited since/);
+    }
+    assert.throws(() => projectTradeSetupLink(linked, null, { id: linked.setupId, revision: 1, status: "active" }), /integrity/);
+    assert.throws(() => projectTradeSetupLink(linked, null, { id: "foreign", revision: 3, status: "active" }), /integrity/);
   });
 
   it("does not grow a second way to write the trade", () => {
-    const panel = detail.slice(detail.indexOf('title="Setup"'), detail.indexOf('title="Position"'));
-    for (const writer of ["<form", "action=", "useState"]) {
-      assert.equal(panel.includes(writer), false, `${writer} belongs on Edit trade`);
-    }
+    const html = overviewHtml({ id: linked.setupId, revision: 2, status: "active" });
+    assert.match(html, /href="\/app\/playbook\/setup_a"/);
+    assert.doesNotMatch(html, /<form|<textarea|<input|<button|action=/);
+    assert.doesNotMatch(html, /Earlier notes and review|legacy=|Notes|reflection/);
   });
 });
 
-/* ───────────────────────────────────────────────────────────── trades list ───── */
-
+/* The active list receives frozen labels from Results, bounded to displayed revisions. */
 describe("the setup in the trades table", () => {
-  it("joins each historical name rather than silently using the setup's current name", () => {
-    assert.match(list, /await listSetups\(user\.uid\)/);
-    assert.match(list, /getSetupRevision\(/);
-    assert.match(list, /name: revision\.name/);
-    assert.match(list, /setups=\{setupsByTrade\}/);
-    assert.match(table, /setups\.get\(trade\.id\)\?\.name/);
-    // Archived included: a row may well be filed under a setup since retired.
-    assert.equal(/listSetups\(user\.uid, \{ status/.test(list), false);
+  it("joins each historical name rather than silently using the setup's current name", async () => {
+    await assertFrozenListJoin();
+    await assertFrozenListJoin(true);
+    for (const error of [Error("malformed frozen snapshot"), Object.assign(Error("permission"), { code: 7 }), Error("storage failure")]) {
+      await assert.rejects(assertFrozenListJoin(false, error), thrown => thrown === error);
+    }
   });
 
   it("costs the mobile table no width", () => {
-    assert.match(table, /hidden px-5 py-3 text-left md:table-cell/);
-    assert.match(table, /<td className="hidden px-5 py-3\.5 md:table-cell">/);
-    // Below md the information moves into the Symbol cell instead of widening the table.
-    assert.match(table, /<span className="text-muted block md:hidden">/);
-
-    /*
-     * This used to pin min-w-[48rem] outright. That was the right guard for the wrong
-     * thing: the claim is that *the setup column* adds no width below md, not that the
-     * table's minimum is frozen against every later column. The Fills column has since
-     * widened it legitimately, so the claim is now checked directly — both halves of the
-     * setup column are hidden until md, so neither contributes to the narrow layout.
-     */
-    const setupHeader = /<th[^>]*className="([^"]*)"[^>]*>\s*Setup/.exec(table)?.[1] ?? "";
-    assert.match(setupHeader, /\bhidden\b/);
-    assert.match(setupHeader, /\bmd:table-cell\b/);
+    assertActiveSetupLayout();
   });
 
   it("leaves row navigation, selection and bulk deletion exactly as they were", () => {
-    assert.match(table, /ROW_INTERACTIVE_SELECTOR/);
-    assert.match(table, /router\.push\(`\/app\/trades\/\$\{tradeId\}`\)/);
-    assert.match(table, /selection\.onToggle\(trade\.id, event\.target\.checked\)/);
-    assert.match(table, /headerCheckboxState\(pageIds, selection\.selected\)/);
-    // The setup column is never a click target, so it cannot swallow a row click.
-    const cell = table.slice(table.indexOf('<td className="hidden px-5 py-3.5 md:table-cell">'));
-    assert.equal(cell.slice(0, cell.indexOf("</td>")).includes("href"), false);
+    assertActiveListInteraction();
   });
 
   it("is absent where it was not asked for", () => {
-    assert.match(table, /setups\?: TradeTableSetups;/);
-    assert.match(table, /\{setups \? \(/);
+    const source = read("components/app/trades/TradesList.tsx");
+    assert.match(source, /view === "log"/);
+    assert.match(source, /view === "open"/);
+    assert.match(source, /context\.view/);
+    // The active list's default Log omits a dedicated Setup column; scoped views use it.
+    const logColumns = source.slice(source.indexOf('view === "log"'), source.indexOf('view === "open"'));
+    assert.ok(logColumns.length > 0);
+    assert.doesNotMatch(logColumns, /key: "setup"/);
   });
 });
 
@@ -367,3 +369,6 @@ describe("the playbook is trader-wide", () => {
     assert.doesNotMatch(newSetupPage, /listAccounts|accounts\.length|account/i);
   });
 });
+
+import {assertRetiredTradeFormProse} from "./helpers/trades-ux-behavior.ts";
+it("Add and Edit mount the actual financial form without retired prose controls",()=>assertRetiredTradeFormProse());

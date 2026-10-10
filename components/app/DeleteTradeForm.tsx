@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/Button";
 
@@ -32,10 +32,18 @@ export function DeleteTradeForm({
 }) {
   const [state, formAction, pending] = useActionState(action, { message: null });
   const [open, setOpen] = useState(false);
+  // The button and the confirmation replace each other, so focus moves with them instead of
+  // falling to <body>: into the confirmation on "Keep it", and back to this button after.
+  const returnFocus = useRef(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open && returnFocus.current) { returnFocus.current = false; trigger.current?.focus(); }
+  }, [open]);
 
   if (!open) {
     return (
       <button
+        ref={trigger}
         type="button"
         onClick={() => setOpen(true)}
         className="text-muted hover:text-text border-line hover:border-line-strong rounded-full border px-5 py-2.5 text-small transition-colors duration-150"
@@ -71,14 +79,15 @@ export function DeleteTradeForm({
           variant="secondary"
           size="md"
           disabled={pending}
-          className="border-accent/40 text-text"
+          className="border-error/40! text-error! hover:bg-error/10"
         >
           {pending ? "Deleting…" : "Delete permanently"}
         </Button>
         <button
           type="button"
-          onClick={() => setOpen(false)}
-          className="text-muted hover:text-text text-small transition-colors duration-150"
+          autoFocus
+          onClick={() => { returnFocus.current = true; setOpen(false); }}
+          className="text-muted hover:text-text min-h-10 px-1 text-small transition-colors duration-150"
         >
           Keep it
         </button>

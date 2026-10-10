@@ -1,0 +1,2030 @@
+{
+  "reviewer": "Independent Astra re-audit requested at Astra6.1Medium stage",
+  "reviewedAtUTC": "2026-10-09T01:21:05.492799+00:00",
+  "verdict": "PASS / GO AHEAD",
+  "scope": "Trades SOL technical/core implementation only, exact frozen36 allowed source files. Stop before CLAUDE UI/design. This is not whole-worktree green certification, historical checkpoint reacceptance, deployment approval, authenticated production E2E or full visual completion.",
+  "candidateManifest": "/private/tmp/vertsai-trades-fix-audit-candidate/manifest.json",
+  "candidateManifestSHA256": "43e3a09843edf34f1743fed9c384f73225fcfe4177666fb2ed9e0db79d5cb95b",
+  "implementationManifest": "/private/tmp/vertsai-trades-sol-candidate/manifest.json",
+  "implementationManifestSHA256": "6a9b35eaf35f369cdd4a704d04b0479814ec609b6652257a504b01be31270370",
+  "findingsDisposition": [
+    {
+      "priority": "P1",
+      "finding": "six-path successor registration",
+      "status": "CLOSED: exact narrow follow-on explicitly independently ACCEPTED here"
+    },
+    {
+      "priority": "P1",
+      "finding": "actual financial edit executable successor coverage",
+      "status": "CLOSED: all original assertions retained in actual current source-bound closed harness; create dependency regression corrected and original4/4passes"
+    },
+    {
+      "priority": "P2",
+      "finding": "StrictMode cancelled restoration consumes marker",
+      "status": "CLOSED: marker consumed after actual restoration; independently executed replay/clamp/removed-row/history tests and bound Chrome retest"
+    }
+  ],
+  "remainingValidatedFindings": [],
+  "acceptedClosedSixPathFollowOn": {
+    "authority": "/private/tmp/vertsai-trades-follow-on/authority.json",
+    "authoritySHA256": "74e40f3e9a73bb6e4bed8daacd7ea4c6b584df16f0d641c61811759ee52db40e",
+    "acceptedInventorySHA256": "e242c8164a25a309ce7d0b8598deb746874dbf15a944a3a5dfdb0c91f350aae6",
+    "status": "INDEPENDENTLY ACCEPTED FOR THIS EXACT TRADES CORE CANDIDATE; historical records/pins preserved",
+    "paths": [
+      {
+        "path": "app/app/trades/[tradeId]/page.tsx",
+        "acceptedOldSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+        "candidateNewSHA256": "c12c5e44117f4c7a8f376bad1b8472424e02ab0f79dba4604d4760651d9f0fb9",
+        "archiveSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+        "diffSHA256": "b589a442a137f2bb83f5a56064da4aa1b162b9ff37596e95dd2f46cd74e068ca"
+      },
+      {
+        "path": "app/app/trades/actions.ts",
+        "acceptedOldSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+        "candidateNewSHA256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1",
+        "archiveSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+        "diffSHA256": "52b7f813717c66f6b66c04dec1635e1e45f1923b8069e39783d74445e2964305"
+      },
+      {
+        "path": "components/app/TradeForm.tsx",
+        "acceptedOldSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+        "candidateNewSHA256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a",
+        "archiveSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+        "diffSHA256": "c01bde9b2b7b7a50d37805e22a9c8c192d770cbf05abb3dd86a90f1c3414ed42"
+      },
+      {
+        "path": "firestore.indexes.json",
+        "acceptedOldSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+        "candidateNewSHA256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356",
+        "archiveSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+        "diffSHA256": "34e7a696bd56516e81ca2841cfa61c1ff3b713974865ded93e9218db25fa8f19"
+      },
+      {
+        "path": "lib/firestore/trades.ts",
+        "acceptedOldSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+        "candidateNewSHA256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f",
+        "archiveSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+        "diffSHA256": "0fa4447f9ad9c74364ffda03338683854a1aca214cc02d4fc6121e594fa46127"
+      },
+      {
+        "path": "tests/trades-ux.test.ts",
+        "acceptedOldSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+        "candidateNewSHA256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+        "archiveSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+        "diffSHA256": "6e0c04adce1af1cbb843af04bba816eed55f7cd9c6be013af7bcf4d6da2b3de1"
+      }
+    ],
+    "proof": "Exact closed six-set, authentic original285 terminal inventory hashes, captured baseline equality, literal current hashes, archive bytes, diff hashes and inverse reconstruction independently verified. Every1130preserved artifact independently matched current bytes."
+  },
+  "sourcePreservation": {
+    "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "indexSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+    "indexUnchanged": true,
+    "frozen36SourcesMatchAtVerdict": true,
+    "capturedExistingFilesCompared": 1854,
+    "undeclaredExistingDrift": [],
+    "preservedFrozenArtifactCount": 1130,
+    "unrelated30ArtifactDeltas": "Concurrent owner evidence only, outside Trades code scope; preserved and not claimed as authored or accepted here.",
+    "unrelatedArtifactDeltas": "Frozen fix snapshot had30other .agent artifacts; root final preservation now31 after separate owner GateConflict2 addition and STATE update. No Trades code/index/HEAD drift; these remain preserved/out of scope.",
+    "rootFinalPreservationDirectory": "/private/tmp/vertsai-trades-final-preservation",
+    "concurrentFinalOwnerArtifacts": [
+      ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CONFLICT_2.json",
+      ".agent/importer/STATE.json"
+    ]
+  },
+  "independentCommands": [
+    {
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-list-actions.test.ts",
+        "tests/trades-navigation.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/screenshot-viewer.test.ts",
+        "tests/setup-examples.test.ts",
+        "tests/trades-view.test.ts"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "log": "/private/tmp/vertsai-astra-reaudit-focused.log",
+      "logSHA256": "95f537336ba845515576a86ebf236bed6ba0198db1f4030072c36cd10a2a3846",
+      "exitCode": 0,
+      "tests": 90,
+      "pass": 90,
+      "fail": 0
+    },
+    {
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/reviews.test.ts",
+        "tests/review-actions.test.ts",
+        "tests/trade-row.test.ts"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "log": "/private/tmp/vertsai-astra-reaudit-legacy.log",
+      "logSHA256": "d84ba10dd331a04033d9c4e63eac2b35530a0e227cdf5758ecdfb7d5eb330715",
+      "exitCode": 0,
+      "tests": 35,
+      "pass": 35,
+      "fail": 0,
+      "scopeNote": "Executed existing financial UI and row suites. Two nonexistent review path arguments in this invocation contributed no tests; review coverage is separately supplied by the113-test retained invocation. All six untouched P5UI tests passed."
+    },
+    {
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/review.test.ts",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-row.test.ts"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "log": "/private/tmp/vertsai-astra-reaudit-retained.log",
+      "logSHA256": "8af1a6f59cacda785c809680f6efe777153c56d777f707dacf0c9746354be5c1",
+      "exitCode": 0,
+      "tests": 113,
+      "pass": 113,
+      "fail": 0
+    }
+  ],
+  "independentTests": {
+    "tests": 238,
+    "pass": 238,
+    "fail": 0
+  },
+  "requiredFinalChecks": {
+    "capturedAt": "2026-10-09T01:09:01.632772+00:00",
+    "checks": [
+      {
+        "check": "types",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-trades-final-fix-types.log",
+        "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "argv": [
+          "npx",
+          "tsc",
+          "--noEmit"
+        ],
+        "cwd": "/Users/king/Documents/vertsai",
+        "startedAt": null,
+        "completedAt": null,
+        "exactExecutionTimestamps": "Not captured at command invocation/completion; never reconstructed as exact times. Tool command sessions and confirmed exit codes were recorded. File times below are filesystem evidence only.",
+        "logFilesystemCreatedAt": "2026-10-09T01:06:32.982615+00:00",
+        "logFilesystemLastWrittenAt": "2026-10-09T01:06:32.982615+00:00",
+        "completionObservedByPostCheckAt": "2026-10-09T01:10:48.791212+00:00",
+        "sourceBindings": [
+          {
+            "path": "tests/trade-list-actions.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "b22e13d622160bd5f56cfaf7d180d07dbe826321ce9b79be9335f03eac695c9f",
+            "candidateSHA256": "3199625e0a88022fa30e158bb1403cf2a22ab1d73f90b3d55d1bb6c93bb95fc8",
+            "bytes": 24902
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "0f8b13523e65d98dc260ee5d4b1f29c67362e9f84b210ab4df067fa88887657e",
+            "candidateSHA256": "7715664c4c2506a096ac83f34b03ce4b2c20d05140ae385baf5967d29753d8a4",
+            "bytes": 5806
+          },
+          {
+            "path": "components/app/TradeScreenshots.tsx",
+            "kind": "modified",
+            "baselineSHA256": "6d904e7c6e2288e8621d391ec4ef84c6911691c8b21289a95313647f29e047b9",
+            "candidateSHA256": "a654dfad5bedf88f5ed12531eef482f598a72157612e13819cee42a971a978ff",
+            "bytes": 16274
+          },
+          {
+            "path": "components/app/TradeForm.tsx",
+            "kind": "modified",
+            "baselineSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+            "candidateSHA256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a",
+            "bytes": 67299
+          },
+          {
+            "path": "components/app/SetupScreenshotPreview.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4125ac02d3d9991741a5ae46c712a25136ce2854fb33d4b830c6a38cc39d9b06",
+            "candidateSHA256": "bc6c1ce7d2b835875aa4b667267a0703b179fabbf537a3896ed086e767469960",
+            "bytes": 4384
+          },
+          {
+            "path": "tests/trades-ux.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+            "candidateSHA256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+            "bytes": 30755
+          },
+          {
+            "path": "app/app/trades/[tradeId]/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+            "candidateSHA256": "c12c5e44117f4c7a8f376bad1b8472424e02ab0f79dba4604d4760651d9f0fb9",
+            "bytes": 13424
+          },
+          {
+            "path": "app/app/trades/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "621988eed357cb3d6f8459429780712560412f84eac339ea54c57ba6aaff2ef3",
+            "candidateSHA256": "229761eb6278b7f722f7a8f7d7243743060a595b60ffb395980c768b6aa5bd5b",
+            "bytes": 5390
+          },
+          {
+            "path": "lib/firestore/setup-examples.ts",
+            "kind": "modified",
+            "baselineSHA256": "682a684a25eaf380cdda37b5cc0c262b3daae0602c4792cb794bccc1224dd234",
+            "candidateSHA256": "5447840b4cc6d5c20c9de94ad8741582c6bd096ad9ff4de573406fd439aba150",
+            "bytes": 10080
+          },
+          {
+            "path": "lib/firestore/trades.ts",
+            "kind": "modified",
+            "baselineSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+            "candidateSHA256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f",
+            "bytes": 63779
+          },
+          {
+            "path": "tests/setup-examples.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "25feb2c321b6e80d73daa15f4411ff25503ee3e55fccc76b85bebac9ec685687",
+            "candidateSHA256": "94557edb66535ce8a9514dc357e3c7ceef934d00247c35a484c608b1d343576b",
+            "bytes": 24381
+          },
+          {
+            "path": "firestore.indexes.json",
+            "kind": "modified",
+            "baselineSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+            "candidateSHA256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356",
+            "bytes": 19394
+          },
+          {
+            "path": "app/app/trades/actions.ts",
+            "kind": "modified",
+            "baselineSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+            "candidateSHA256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1",
+            "bytes": 30020
+          },
+          {
+            "path": "tests/trade-volume.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "c66960408881f30599c04b57cfa7bfe1a9856f9905717c84d08c4b72b0f9aa10",
+            "candidateSHA256": "56e4b9b7ef5b691034daafcf8f67b013938a21ddbfa029f89f1c2e4f776762ab",
+            "bytes": 7449
+          },
+          {
+            "path": "lib/firestore/screenshots.ts",
+            "kind": "modified",
+            "baselineSHA256": "4ba6f54e7a7c89b2d901ed62ef210b39e816ba57b7d4c2c8fee9efff9cef1d90",
+            "candidateSHA256": "fa2923350864305d01b323644c4c428efa0a990d7be3d4311c6fb882689522e1",
+            "bytes": 36501
+          },
+          {
+            "path": "lib/trades-navigation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "776b7c53450c13ece645b04bcd3928d403ada8db3803dae2eccb6e9ef90ecc30",
+            "bytes": 5506
+          },
+          {
+            "path": "lib/firestore/trades-view.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f2c14b5e3c0f0de6950ded640b651a55349e1f0f9b3b2864c12acb9250f78212",
+            "bytes": 7221
+          },
+          {
+            "path": "lib/trading/fill-summary.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a3c56f2c4e0d69713fcf57a82f7da46fb1a4bae2dd2190e4ccbde883595b530c",
+            "bytes": 2839
+          },
+          {
+            "path": "lib/trading/trades-presentation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "6160875b51abb2eb7abde2dc20da03d26bcc2c39c948142d571aecf763167927",
+            "bytes": 7731
+          },
+          {
+            "path": "components/app/trades/TradesNavigation.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2cc024fb59a031478d1ee204e3b2b4a385a2ed552753bd6852b421e59ceb1062",
+            "bytes": 11366
+          },
+          {
+            "path": "app/app/trades/[tradeId]/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "85a7c5be1e7bc167f6e1c784a42bd7e57ab867713dff9994f85f887454cfb3ce",
+            "bytes": 221
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "dcdfb1093d390288818e4717d74651ec242966122c53071418b68d3796cfdff5",
+            "bytes": 221
+          },
+          {
+            "path": "tests/trades-navigation.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2fbfab832b331bf5e9b3c85f86a1e20adab083ea4d403369a58e5e32b766d288",
+            "bytes": 6183
+          },
+          {
+            "path": "tests/trades-view.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "977e0025b6b0e394a3fefdda838dda546a4fbef26665edbe126c7948d4d7bcaa",
+            "bytes": 9038
+          },
+          {
+            "path": "tests/trade-fill-summary.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f767abef10d7b90f257a9dcf56cdebeed2a4a22c6f09ddcb744e6a4481ff01de",
+            "bytes": 5729
+          },
+          {
+            "path": "components/app/media/ScreenshotViewer.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eba7ff591e51be0387ae46b2d1f6b88363071899330db73bc723a314bf9e246c",
+            "bytes": 7508
+          },
+          {
+            "path": "components/app/trades/TradingViewChart.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "75f67d9cc3861c1bf737e1ff0dce9632b2fb104cd46f2b2ce6e8d88d52b32cde",
+            "bytes": 8614
+          },
+          {
+            "path": "lib/trading/tradingview-symbols.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eb532e7ea3858d37d688270093d1e9f996ceae15fa2c8dd0e2610664519d3cb0",
+            "bytes": 2718
+          },
+          {
+            "path": "tests/screenshot-viewer.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "55a661ec40174af2a0a64f9643b304e085292cdd4b653d52ae1b568980adb297",
+            "bytes": 13011
+          },
+          {
+            "path": "tests/tradingview-symbols.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "7f989bced3f89551ad03d93ad03f81cb31c3a4cad25c02b4d9848eba14845f47",
+            "bytes": 9710
+          },
+          {
+            "path": "lib/trading/trade-journal.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f76c0ab1be8e206af6a31a10a997450bda72106f3ee42aa38611856f717c291a",
+            "bytes": 3659
+          },
+          {
+            "path": "lib/firestore/trade-journals.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "284f64f0425a77ba04e248a17919730b84e4b5dabcaf70e41d553054d81070e7",
+            "bytes": 4856
+          },
+          {
+            "path": "app/app/trades/[tradeId]/journal-actions.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "e132e0722f4909e5d0ee7500da11f32f271105a33491c085a1ae0f46f813289d",
+            "bytes": 2117
+          },
+          {
+            "path": "components/app/trades/JournalController.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "fefa94584b9bcaace90002650bcc5e71ec1a255db55efe225282fde11aa21c0a",
+            "bytes": 10668
+          },
+          {
+            "path": "tests/trade-journal.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a83bd5cf7553a98971bdee7076ee7953c313a834a67518cf65ba70d0020b018f",
+            "bytes": 9570
+          },
+          {
+            "path": "tests/trade-journal-repository.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f199a137e4065f0be814ec1c4717997d292c35bd89e5acdf1f76e80b9ad06ba9",
+            "bytes": 14699
+          }
+        ],
+        "sourceSnapshot": {
+          "path": "/private/tmp/vertsai-trades-sol-candidate/manifest.json",
+          "sha256": "6a9b35eaf35f369cdd4a704d04b0479814ec609b6652257a504b01be31270370",
+          "capturedAt": "2026-10-09T01:06:30.994114+00:00"
+        },
+        "sourceAllStillMatchAtPostCheck": true,
+        "headPre": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "headPost": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "indexPreSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexPostSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexUnchanged": true
+      },
+      {
+        "check": "scoped lint",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-trades-final-fix-lint.log",
+        "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "argv": [
+          "node_modules/.bin/eslint",
+          "app/app/trades/actions.ts",
+          "components/app/trades/TradesNavigation.tsx",
+          "tests/trade-list-actions.test.ts",
+          "tests/trades-navigation.test.ts"
+        ],
+        "cwd": "/Users/king/Documents/vertsai",
+        "startedAt": null,
+        "completedAt": null,
+        "exactExecutionTimestamps": "Not captured at command invocation/completion; never reconstructed as exact times. Tool command sessions and confirmed exit codes were recorded. File times below are filesystem evidence only.",
+        "logFilesystemCreatedAt": "2026-10-09T01:06:34.160143+00:00",
+        "logFilesystemLastWrittenAt": "2026-10-09T01:06:34.160143+00:00",
+        "completionObservedByPostCheckAt": "2026-10-09T01:10:48.791212+00:00",
+        "sourceBindings": [
+          {
+            "path": "tests/trade-list-actions.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "b22e13d622160bd5f56cfaf7d180d07dbe826321ce9b79be9335f03eac695c9f",
+            "candidateSHA256": "3199625e0a88022fa30e158bb1403cf2a22ab1d73f90b3d55d1bb6c93bb95fc8",
+            "bytes": 24902
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "0f8b13523e65d98dc260ee5d4b1f29c67362e9f84b210ab4df067fa88887657e",
+            "candidateSHA256": "7715664c4c2506a096ac83f34b03ce4b2c20d05140ae385baf5967d29753d8a4",
+            "bytes": 5806
+          },
+          {
+            "path": "components/app/TradeScreenshots.tsx",
+            "kind": "modified",
+            "baselineSHA256": "6d904e7c6e2288e8621d391ec4ef84c6911691c8b21289a95313647f29e047b9",
+            "candidateSHA256": "a654dfad5bedf88f5ed12531eef482f598a72157612e13819cee42a971a978ff",
+            "bytes": 16274
+          },
+          {
+            "path": "components/app/TradeForm.tsx",
+            "kind": "modified",
+            "baselineSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+            "candidateSHA256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a",
+            "bytes": 67299
+          },
+          {
+            "path": "components/app/SetupScreenshotPreview.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4125ac02d3d9991741a5ae46c712a25136ce2854fb33d4b830c6a38cc39d9b06",
+            "candidateSHA256": "bc6c1ce7d2b835875aa4b667267a0703b179fabbf537a3896ed086e767469960",
+            "bytes": 4384
+          },
+          {
+            "path": "tests/trades-ux.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+            "candidateSHA256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+            "bytes": 30755
+          },
+          {
+            "path": "app/app/trades/[tradeId]/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+            "candidateSHA256": "c12c5e44117f4c7a8f376bad1b8472424e02ab0f79dba4604d4760651d9f0fb9",
+            "bytes": 13424
+          },
+          {
+            "path": "app/app/trades/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "621988eed357cb3d6f8459429780712560412f84eac339ea54c57ba6aaff2ef3",
+            "candidateSHA256": "229761eb6278b7f722f7a8f7d7243743060a595b60ffb395980c768b6aa5bd5b",
+            "bytes": 5390
+          },
+          {
+            "path": "lib/firestore/setup-examples.ts",
+            "kind": "modified",
+            "baselineSHA256": "682a684a25eaf380cdda37b5cc0c262b3daae0602c4792cb794bccc1224dd234",
+            "candidateSHA256": "5447840b4cc6d5c20c9de94ad8741582c6bd096ad9ff4de573406fd439aba150",
+            "bytes": 10080
+          },
+          {
+            "path": "lib/firestore/trades.ts",
+            "kind": "modified",
+            "baselineSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+            "candidateSHA256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f",
+            "bytes": 63779
+          },
+          {
+            "path": "tests/setup-examples.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "25feb2c321b6e80d73daa15f4411ff25503ee3e55fccc76b85bebac9ec685687",
+            "candidateSHA256": "94557edb66535ce8a9514dc357e3c7ceef934d00247c35a484c608b1d343576b",
+            "bytes": 24381
+          },
+          {
+            "path": "firestore.indexes.json",
+            "kind": "modified",
+            "baselineSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+            "candidateSHA256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356",
+            "bytes": 19394
+          },
+          {
+            "path": "app/app/trades/actions.ts",
+            "kind": "modified",
+            "baselineSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+            "candidateSHA256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1",
+            "bytes": 30020
+          },
+          {
+            "path": "tests/trade-volume.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "c66960408881f30599c04b57cfa7bfe1a9856f9905717c84d08c4b72b0f9aa10",
+            "candidateSHA256": "56e4b9b7ef5b691034daafcf8f67b013938a21ddbfa029f89f1c2e4f776762ab",
+            "bytes": 7449
+          },
+          {
+            "path": "lib/firestore/screenshots.ts",
+            "kind": "modified",
+            "baselineSHA256": "4ba6f54e7a7c89b2d901ed62ef210b39e816ba57b7d4c2c8fee9efff9cef1d90",
+            "candidateSHA256": "fa2923350864305d01b323644c4c428efa0a990d7be3d4311c6fb882689522e1",
+            "bytes": 36501
+          },
+          {
+            "path": "lib/trades-navigation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "776b7c53450c13ece645b04bcd3928d403ada8db3803dae2eccb6e9ef90ecc30",
+            "bytes": 5506
+          },
+          {
+            "path": "lib/firestore/trades-view.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f2c14b5e3c0f0de6950ded640b651a55349e1f0f9b3b2864c12acb9250f78212",
+            "bytes": 7221
+          },
+          {
+            "path": "lib/trading/fill-summary.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a3c56f2c4e0d69713fcf57a82f7da46fb1a4bae2dd2190e4ccbde883595b530c",
+            "bytes": 2839
+          },
+          {
+            "path": "lib/trading/trades-presentation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "6160875b51abb2eb7abde2dc20da03d26bcc2c39c948142d571aecf763167927",
+            "bytes": 7731
+          },
+          {
+            "path": "components/app/trades/TradesNavigation.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2cc024fb59a031478d1ee204e3b2b4a385a2ed552753bd6852b421e59ceb1062",
+            "bytes": 11366
+          },
+          {
+            "path": "app/app/trades/[tradeId]/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "85a7c5be1e7bc167f6e1c784a42bd7e57ab867713dff9994f85f887454cfb3ce",
+            "bytes": 221
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "dcdfb1093d390288818e4717d74651ec242966122c53071418b68d3796cfdff5",
+            "bytes": 221
+          },
+          {
+            "path": "tests/trades-navigation.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2fbfab832b331bf5e9b3c85f86a1e20adab083ea4d403369a58e5e32b766d288",
+            "bytes": 6183
+          },
+          {
+            "path": "tests/trades-view.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "977e0025b6b0e394a3fefdda838dda546a4fbef26665edbe126c7948d4d7bcaa",
+            "bytes": 9038
+          },
+          {
+            "path": "tests/trade-fill-summary.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f767abef10d7b90f257a9dcf56cdebeed2a4a22c6f09ddcb744e6a4481ff01de",
+            "bytes": 5729
+          },
+          {
+            "path": "components/app/media/ScreenshotViewer.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eba7ff591e51be0387ae46b2d1f6b88363071899330db73bc723a314bf9e246c",
+            "bytes": 7508
+          },
+          {
+            "path": "components/app/trades/TradingViewChart.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "75f67d9cc3861c1bf737e1ff0dce9632b2fb104cd46f2b2ce6e8d88d52b32cde",
+            "bytes": 8614
+          },
+          {
+            "path": "lib/trading/tradingview-symbols.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eb532e7ea3858d37d688270093d1e9f996ceae15fa2c8dd0e2610664519d3cb0",
+            "bytes": 2718
+          },
+          {
+            "path": "tests/screenshot-viewer.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "55a661ec40174af2a0a64f9643b304e085292cdd4b653d52ae1b568980adb297",
+            "bytes": 13011
+          },
+          {
+            "path": "tests/tradingview-symbols.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "7f989bced3f89551ad03d93ad03f81cb31c3a4cad25c02b4d9848eba14845f47",
+            "bytes": 9710
+          },
+          {
+            "path": "lib/trading/trade-journal.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f76c0ab1be8e206af6a31a10a997450bda72106f3ee42aa38611856f717c291a",
+            "bytes": 3659
+          },
+          {
+            "path": "lib/firestore/trade-journals.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "284f64f0425a77ba04e248a17919730b84e4b5dabcaf70e41d553054d81070e7",
+            "bytes": 4856
+          },
+          {
+            "path": "app/app/trades/[tradeId]/journal-actions.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "e132e0722f4909e5d0ee7500da11f32f271105a33491c085a1ae0f46f813289d",
+            "bytes": 2117
+          },
+          {
+            "path": "components/app/trades/JournalController.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "fefa94584b9bcaace90002650bcc5e71ec1a255db55efe225282fde11aa21c0a",
+            "bytes": 10668
+          },
+          {
+            "path": "tests/trade-journal.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a83bd5cf7553a98971bdee7076ee7953c313a834a67518cf65ba70d0020b018f",
+            "bytes": 9570
+          },
+          {
+            "path": "tests/trade-journal-repository.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f199a137e4065f0be814ec1c4717997d292c35bd89e5acdf1f76e80b9ad06ba9",
+            "bytes": 14699
+          }
+        ],
+        "sourceSnapshot": {
+          "path": "/private/tmp/vertsai-trades-sol-candidate/manifest.json",
+          "sha256": "6a9b35eaf35f369cdd4a704d04b0479814ec609b6652257a504b01be31270370",
+          "capturedAt": "2026-10-09T01:06:30.994114+00:00"
+        },
+        "sourceAllStillMatchAtPostCheck": true,
+        "headPre": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "headPost": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "indexPreSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexPostSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexUnchanged": true
+      },
+      {
+        "check": "build webpack",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-trades-final-fix-build.log",
+        "logSHA256": "f2913eb3c5a51663e50ff6bcf745438dd4129f3c28953bbe8b24d2bc87a5157e",
+        "argv": [
+          "npm",
+          "run",
+          "build",
+          "--",
+          "--webpack"
+        ],
+        "cwd": "/Users/king/Documents/vertsai",
+        "startedAt": null,
+        "completedAt": null,
+        "exactExecutionTimestamps": "Not captured at command invocation/completion; never reconstructed as exact times. Tool command sessions and confirmed exit codes were recorded. File times below are filesystem evidence only.",
+        "logFilesystemCreatedAt": "2026-10-09T01:06:45.230787+00:00",
+        "logFilesystemLastWrittenAt": "2026-10-09T01:08:39.310940+00:00",
+        "completionObservedByPostCheckAt": "2026-10-09T01:10:48.791212+00:00",
+        "sourceBindings": [
+          {
+            "path": "tests/trade-list-actions.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "b22e13d622160bd5f56cfaf7d180d07dbe826321ce9b79be9335f03eac695c9f",
+            "candidateSHA256": "3199625e0a88022fa30e158bb1403cf2a22ab1d73f90b3d55d1bb6c93bb95fc8",
+            "bytes": 24902
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "0f8b13523e65d98dc260ee5d4b1f29c67362e9f84b210ab4df067fa88887657e",
+            "candidateSHA256": "7715664c4c2506a096ac83f34b03ce4b2c20d05140ae385baf5967d29753d8a4",
+            "bytes": 5806
+          },
+          {
+            "path": "components/app/TradeScreenshots.tsx",
+            "kind": "modified",
+            "baselineSHA256": "6d904e7c6e2288e8621d391ec4ef84c6911691c8b21289a95313647f29e047b9",
+            "candidateSHA256": "a654dfad5bedf88f5ed12531eef482f598a72157612e13819cee42a971a978ff",
+            "bytes": 16274
+          },
+          {
+            "path": "components/app/TradeForm.tsx",
+            "kind": "modified",
+            "baselineSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+            "candidateSHA256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a",
+            "bytes": 67299
+          },
+          {
+            "path": "components/app/SetupScreenshotPreview.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4125ac02d3d9991741a5ae46c712a25136ce2854fb33d4b830c6a38cc39d9b06",
+            "candidateSHA256": "bc6c1ce7d2b835875aa4b667267a0703b179fabbf537a3896ed086e767469960",
+            "bytes": 4384
+          },
+          {
+            "path": "tests/trades-ux.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+            "candidateSHA256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+            "bytes": 30755
+          },
+          {
+            "path": "app/app/trades/[tradeId]/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+            "candidateSHA256": "c12c5e44117f4c7a8f376bad1b8472424e02ab0f79dba4604d4760651d9f0fb9",
+            "bytes": 13424
+          },
+          {
+            "path": "app/app/trades/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "621988eed357cb3d6f8459429780712560412f84eac339ea54c57ba6aaff2ef3",
+            "candidateSHA256": "229761eb6278b7f722f7a8f7d7243743060a595b60ffb395980c768b6aa5bd5b",
+            "bytes": 5390
+          },
+          {
+            "path": "lib/firestore/setup-examples.ts",
+            "kind": "modified",
+            "baselineSHA256": "682a684a25eaf380cdda37b5cc0c262b3daae0602c4792cb794bccc1224dd234",
+            "candidateSHA256": "5447840b4cc6d5c20c9de94ad8741582c6bd096ad9ff4de573406fd439aba150",
+            "bytes": 10080
+          },
+          {
+            "path": "lib/firestore/trades.ts",
+            "kind": "modified",
+            "baselineSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+            "candidateSHA256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f",
+            "bytes": 63779
+          },
+          {
+            "path": "tests/setup-examples.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "25feb2c321b6e80d73daa15f4411ff25503ee3e55fccc76b85bebac9ec685687",
+            "candidateSHA256": "94557edb66535ce8a9514dc357e3c7ceef934d00247c35a484c608b1d343576b",
+            "bytes": 24381
+          },
+          {
+            "path": "firestore.indexes.json",
+            "kind": "modified",
+            "baselineSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+            "candidateSHA256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356",
+            "bytes": 19394
+          },
+          {
+            "path": "app/app/trades/actions.ts",
+            "kind": "modified",
+            "baselineSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+            "candidateSHA256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1",
+            "bytes": 30020
+          },
+          {
+            "path": "tests/trade-volume.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "c66960408881f30599c04b57cfa7bfe1a9856f9905717c84d08c4b72b0f9aa10",
+            "candidateSHA256": "56e4b9b7ef5b691034daafcf8f67b013938a21ddbfa029f89f1c2e4f776762ab",
+            "bytes": 7449
+          },
+          {
+            "path": "lib/firestore/screenshots.ts",
+            "kind": "modified",
+            "baselineSHA256": "4ba6f54e7a7c89b2d901ed62ef210b39e816ba57b7d4c2c8fee9efff9cef1d90",
+            "candidateSHA256": "fa2923350864305d01b323644c4c428efa0a990d7be3d4311c6fb882689522e1",
+            "bytes": 36501
+          },
+          {
+            "path": "lib/trades-navigation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "776b7c53450c13ece645b04bcd3928d403ada8db3803dae2eccb6e9ef90ecc30",
+            "bytes": 5506
+          },
+          {
+            "path": "lib/firestore/trades-view.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f2c14b5e3c0f0de6950ded640b651a55349e1f0f9b3b2864c12acb9250f78212",
+            "bytes": 7221
+          },
+          {
+            "path": "lib/trading/fill-summary.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a3c56f2c4e0d69713fcf57a82f7da46fb1a4bae2dd2190e4ccbde883595b530c",
+            "bytes": 2839
+          },
+          {
+            "path": "lib/trading/trades-presentation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "6160875b51abb2eb7abde2dc20da03d26bcc2c39c948142d571aecf763167927",
+            "bytes": 7731
+          },
+          {
+            "path": "components/app/trades/TradesNavigation.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2cc024fb59a031478d1ee204e3b2b4a385a2ed552753bd6852b421e59ceb1062",
+            "bytes": 11366
+          },
+          {
+            "path": "app/app/trades/[tradeId]/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "85a7c5be1e7bc167f6e1c784a42bd7e57ab867713dff9994f85f887454cfb3ce",
+            "bytes": 221
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "dcdfb1093d390288818e4717d74651ec242966122c53071418b68d3796cfdff5",
+            "bytes": 221
+          },
+          {
+            "path": "tests/trades-navigation.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2fbfab832b331bf5e9b3c85f86a1e20adab083ea4d403369a58e5e32b766d288",
+            "bytes": 6183
+          },
+          {
+            "path": "tests/trades-view.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "977e0025b6b0e394a3fefdda838dda546a4fbef26665edbe126c7948d4d7bcaa",
+            "bytes": 9038
+          },
+          {
+            "path": "tests/trade-fill-summary.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f767abef10d7b90f257a9dcf56cdebeed2a4a22c6f09ddcb744e6a4481ff01de",
+            "bytes": 5729
+          },
+          {
+            "path": "components/app/media/ScreenshotViewer.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eba7ff591e51be0387ae46b2d1f6b88363071899330db73bc723a314bf9e246c",
+            "bytes": 7508
+          },
+          {
+            "path": "components/app/trades/TradingViewChart.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "75f67d9cc3861c1bf737e1ff0dce9632b2fb104cd46f2b2ce6e8d88d52b32cde",
+            "bytes": 8614
+          },
+          {
+            "path": "lib/trading/tradingview-symbols.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eb532e7ea3858d37d688270093d1e9f996ceae15fa2c8dd0e2610664519d3cb0",
+            "bytes": 2718
+          },
+          {
+            "path": "tests/screenshot-viewer.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "55a661ec40174af2a0a64f9643b304e085292cdd4b653d52ae1b568980adb297",
+            "bytes": 13011
+          },
+          {
+            "path": "tests/tradingview-symbols.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "7f989bced3f89551ad03d93ad03f81cb31c3a4cad25c02b4d9848eba14845f47",
+            "bytes": 9710
+          },
+          {
+            "path": "lib/trading/trade-journal.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f76c0ab1be8e206af6a31a10a997450bda72106f3ee42aa38611856f717c291a",
+            "bytes": 3659
+          },
+          {
+            "path": "lib/firestore/trade-journals.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "284f64f0425a77ba04e248a17919730b84e4b5dabcaf70e41d553054d81070e7",
+            "bytes": 4856
+          },
+          {
+            "path": "app/app/trades/[tradeId]/journal-actions.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "e132e0722f4909e5d0ee7500da11f32f271105a33491c085a1ae0f46f813289d",
+            "bytes": 2117
+          },
+          {
+            "path": "components/app/trades/JournalController.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "fefa94584b9bcaace90002650bcc5e71ec1a255db55efe225282fde11aa21c0a",
+            "bytes": 10668
+          },
+          {
+            "path": "tests/trade-journal.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a83bd5cf7553a98971bdee7076ee7953c313a834a67518cf65ba70d0020b018f",
+            "bytes": 9570
+          },
+          {
+            "path": "tests/trade-journal-repository.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f199a137e4065f0be814ec1c4717997d292c35bd89e5acdf1f76e80b9ad06ba9",
+            "bytes": 14699
+          }
+        ],
+        "sourceSnapshot": {
+          "path": "/private/tmp/vertsai-trades-sol-candidate/manifest.json",
+          "sha256": "6a9b35eaf35f369cdd4a704d04b0479814ec609b6652257a504b01be31270370",
+          "capturedAt": "2026-10-09T01:06:30.994114+00:00"
+        },
+        "sourceAllStillMatchAtPostCheck": true,
+        "headPre": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "headPost": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "indexPreSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexPostSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexUnchanged": true
+      },
+      {
+        "check": "full lint",
+        "exitCode": 1,
+        "log": "/private/tmp/vertsai-trades-final-fix-full-lint.log",
+        "logSHA256": "daeedfd020f178667f80fac146b5d40b2e2d1cf44fe122a0b90f3e2086e5dc25",
+        "argv": [
+          "npm",
+          "run",
+          "lint"
+        ],
+        "cwd": "/Users/king/Documents/vertsai",
+        "startedAt": null,
+        "completedAt": null,
+        "exactExecutionTimestamps": "Not captured at command invocation/completion; never reconstructed as exact times. Tool command sessions and confirmed exit codes were recorded. File times below are filesystem evidence only.",
+        "logFilesystemCreatedAt": "2026-10-09T01:06:46.408735+00:00",
+        "logFilesystemLastWrittenAt": "2026-10-09T01:08:30.063118+00:00",
+        "completionObservedByPostCheckAt": "2026-10-09T01:10:48.791212+00:00",
+        "sourceBindings": [
+          {
+            "path": "tests/trade-list-actions.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "b22e13d622160bd5f56cfaf7d180d07dbe826321ce9b79be9335f03eac695c9f",
+            "candidateSHA256": "3199625e0a88022fa30e158bb1403cf2a22ab1d73f90b3d55d1bb6c93bb95fc8",
+            "bytes": 24902
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "0f8b13523e65d98dc260ee5d4b1f29c67362e9f84b210ab4df067fa88887657e",
+            "candidateSHA256": "7715664c4c2506a096ac83f34b03ce4b2c20d05140ae385baf5967d29753d8a4",
+            "bytes": 5806
+          },
+          {
+            "path": "components/app/TradeScreenshots.tsx",
+            "kind": "modified",
+            "baselineSHA256": "6d904e7c6e2288e8621d391ec4ef84c6911691c8b21289a95313647f29e047b9",
+            "candidateSHA256": "a654dfad5bedf88f5ed12531eef482f598a72157612e13819cee42a971a978ff",
+            "bytes": 16274
+          },
+          {
+            "path": "components/app/TradeForm.tsx",
+            "kind": "modified",
+            "baselineSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+            "candidateSHA256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a",
+            "bytes": 67299
+          },
+          {
+            "path": "components/app/SetupScreenshotPreview.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4125ac02d3d9991741a5ae46c712a25136ce2854fb33d4b830c6a38cc39d9b06",
+            "candidateSHA256": "bc6c1ce7d2b835875aa4b667267a0703b179fabbf537a3896ed086e767469960",
+            "bytes": 4384
+          },
+          {
+            "path": "tests/trades-ux.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+            "candidateSHA256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+            "bytes": 30755
+          },
+          {
+            "path": "app/app/trades/[tradeId]/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+            "candidateSHA256": "c12c5e44117f4c7a8f376bad1b8472424e02ab0f79dba4604d4760651d9f0fb9",
+            "bytes": 13424
+          },
+          {
+            "path": "app/app/trades/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "621988eed357cb3d6f8459429780712560412f84eac339ea54c57ba6aaff2ef3",
+            "candidateSHA256": "229761eb6278b7f722f7a8f7d7243743060a595b60ffb395980c768b6aa5bd5b",
+            "bytes": 5390
+          },
+          {
+            "path": "lib/firestore/setup-examples.ts",
+            "kind": "modified",
+            "baselineSHA256": "682a684a25eaf380cdda37b5cc0c262b3daae0602c4792cb794bccc1224dd234",
+            "candidateSHA256": "5447840b4cc6d5c20c9de94ad8741582c6bd096ad9ff4de573406fd439aba150",
+            "bytes": 10080
+          },
+          {
+            "path": "lib/firestore/trades.ts",
+            "kind": "modified",
+            "baselineSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+            "candidateSHA256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f",
+            "bytes": 63779
+          },
+          {
+            "path": "tests/setup-examples.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "25feb2c321b6e80d73daa15f4411ff25503ee3e55fccc76b85bebac9ec685687",
+            "candidateSHA256": "94557edb66535ce8a9514dc357e3c7ceef934d00247c35a484c608b1d343576b",
+            "bytes": 24381
+          },
+          {
+            "path": "firestore.indexes.json",
+            "kind": "modified",
+            "baselineSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+            "candidateSHA256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356",
+            "bytes": 19394
+          },
+          {
+            "path": "app/app/trades/actions.ts",
+            "kind": "modified",
+            "baselineSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+            "candidateSHA256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1",
+            "bytes": 30020
+          },
+          {
+            "path": "tests/trade-volume.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "c66960408881f30599c04b57cfa7bfe1a9856f9905717c84d08c4b72b0f9aa10",
+            "candidateSHA256": "56e4b9b7ef5b691034daafcf8f67b013938a21ddbfa029f89f1c2e4f776762ab",
+            "bytes": 7449
+          },
+          {
+            "path": "lib/firestore/screenshots.ts",
+            "kind": "modified",
+            "baselineSHA256": "4ba6f54e7a7c89b2d901ed62ef210b39e816ba57b7d4c2c8fee9efff9cef1d90",
+            "candidateSHA256": "fa2923350864305d01b323644c4c428efa0a990d7be3d4311c6fb882689522e1",
+            "bytes": 36501
+          },
+          {
+            "path": "lib/trades-navigation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "776b7c53450c13ece645b04bcd3928d403ada8db3803dae2eccb6e9ef90ecc30",
+            "bytes": 5506
+          },
+          {
+            "path": "lib/firestore/trades-view.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f2c14b5e3c0f0de6950ded640b651a55349e1f0f9b3b2864c12acb9250f78212",
+            "bytes": 7221
+          },
+          {
+            "path": "lib/trading/fill-summary.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a3c56f2c4e0d69713fcf57a82f7da46fb1a4bae2dd2190e4ccbde883595b530c",
+            "bytes": 2839
+          },
+          {
+            "path": "lib/trading/trades-presentation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "6160875b51abb2eb7abde2dc20da03d26bcc2c39c948142d571aecf763167927",
+            "bytes": 7731
+          },
+          {
+            "path": "components/app/trades/TradesNavigation.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2cc024fb59a031478d1ee204e3b2b4a385a2ed552753bd6852b421e59ceb1062",
+            "bytes": 11366
+          },
+          {
+            "path": "app/app/trades/[tradeId]/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "85a7c5be1e7bc167f6e1c784a42bd7e57ab867713dff9994f85f887454cfb3ce",
+            "bytes": 221
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "dcdfb1093d390288818e4717d74651ec242966122c53071418b68d3796cfdff5",
+            "bytes": 221
+          },
+          {
+            "path": "tests/trades-navigation.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2fbfab832b331bf5e9b3c85f86a1e20adab083ea4d403369a58e5e32b766d288",
+            "bytes": 6183
+          },
+          {
+            "path": "tests/trades-view.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "977e0025b6b0e394a3fefdda838dda546a4fbef26665edbe126c7948d4d7bcaa",
+            "bytes": 9038
+          },
+          {
+            "path": "tests/trade-fill-summary.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f767abef10d7b90f257a9dcf56cdebeed2a4a22c6f09ddcb744e6a4481ff01de",
+            "bytes": 5729
+          },
+          {
+            "path": "components/app/media/ScreenshotViewer.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eba7ff591e51be0387ae46b2d1f6b88363071899330db73bc723a314bf9e246c",
+            "bytes": 7508
+          },
+          {
+            "path": "components/app/trades/TradingViewChart.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "75f67d9cc3861c1bf737e1ff0dce9632b2fb104cd46f2b2ce6e8d88d52b32cde",
+            "bytes": 8614
+          },
+          {
+            "path": "lib/trading/tradingview-symbols.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eb532e7ea3858d37d688270093d1e9f996ceae15fa2c8dd0e2610664519d3cb0",
+            "bytes": 2718
+          },
+          {
+            "path": "tests/screenshot-viewer.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "55a661ec40174af2a0a64f9643b304e085292cdd4b653d52ae1b568980adb297",
+            "bytes": 13011
+          },
+          {
+            "path": "tests/tradingview-symbols.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "7f989bced3f89551ad03d93ad03f81cb31c3a4cad25c02b4d9848eba14845f47",
+            "bytes": 9710
+          },
+          {
+            "path": "lib/trading/trade-journal.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f76c0ab1be8e206af6a31a10a997450bda72106f3ee42aa38611856f717c291a",
+            "bytes": 3659
+          },
+          {
+            "path": "lib/firestore/trade-journals.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "284f64f0425a77ba04e248a17919730b84e4b5dabcaf70e41d553054d81070e7",
+            "bytes": 4856
+          },
+          {
+            "path": "app/app/trades/[tradeId]/journal-actions.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "e132e0722f4909e5d0ee7500da11f32f271105a33491c085a1ae0f46f813289d",
+            "bytes": 2117
+          },
+          {
+            "path": "components/app/trades/JournalController.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "fefa94584b9bcaace90002650bcc5e71ec1a255db55efe225282fde11aa21c0a",
+            "bytes": 10668
+          },
+          {
+            "path": "tests/trade-journal.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a83bd5cf7553a98971bdee7076ee7953c313a834a67518cf65ba70d0020b018f",
+            "bytes": 9570
+          },
+          {
+            "path": "tests/trade-journal-repository.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f199a137e4065f0be814ec1c4717997d292c35bd89e5acdf1f76e80b9ad06ba9",
+            "bytes": 14699
+          }
+        ],
+        "sourceSnapshot": {
+          "path": "/private/tmp/vertsai-trades-sol-candidate/manifest.json",
+          "sha256": "6a9b35eaf35f369cdd4a704d04b0479814ec609b6652257a504b01be31270370",
+          "capturedAt": "2026-10-09T01:06:30.994114+00:00"
+        },
+        "sourceAllStillMatchAtPostCheck": true,
+        "headPre": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "headPost": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "indexPreSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexPostSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexUnchanged": true
+      },
+      {
+        "check": "original create + successor financial + scroll effects",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-trades-fix-actions-regression.log",
+        "logSHA256": "83b0d6079d4f4785e3cf258f260e303d07b25e570e1a7128d7ab15c7f2960f8e",
+        "argv": [
+          "node",
+          "--experimental-strip-types",
+          "--test",
+          "tests/trade-create-action.test.ts",
+          "tests/trade-list-actions.test.ts",
+          "tests/trades-navigation.test.ts"
+        ],
+        "cwd": "/Users/king/Documents/vertsai",
+        "startedAt": null,
+        "completedAt": null,
+        "exactExecutionTimestamps": "Not captured at command invocation/completion; never reconstructed as exact times. Tool command sessions and confirmed exit codes were recorded. File times below are filesystem evidence only.",
+        "logFilesystemCreatedAt": "2026-10-09T01:05:58.831597+00:00",
+        "logFilesystemLastWrittenAt": "2026-10-09T01:06:07.945077+00:00",
+        "completionObservedByPostCheckAt": "2026-10-09T01:10:48.791212+00:00",
+        "sourceBindings": [
+          {
+            "path": "tests/trade-list-actions.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "b22e13d622160bd5f56cfaf7d180d07dbe826321ce9b79be9335f03eac695c9f",
+            "candidateSHA256": "3199625e0a88022fa30e158bb1403cf2a22ab1d73f90b3d55d1bb6c93bb95fc8",
+            "bytes": 24902
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "0f8b13523e65d98dc260ee5d4b1f29c67362e9f84b210ab4df067fa88887657e",
+            "candidateSHA256": "7715664c4c2506a096ac83f34b03ce4b2c20d05140ae385baf5967d29753d8a4",
+            "bytes": 5806
+          },
+          {
+            "path": "components/app/TradeScreenshots.tsx",
+            "kind": "modified",
+            "baselineSHA256": "6d904e7c6e2288e8621d391ec4ef84c6911691c8b21289a95313647f29e047b9",
+            "candidateSHA256": "a654dfad5bedf88f5ed12531eef482f598a72157612e13819cee42a971a978ff",
+            "bytes": 16274
+          },
+          {
+            "path": "components/app/TradeForm.tsx",
+            "kind": "modified",
+            "baselineSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+            "candidateSHA256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a",
+            "bytes": 67299
+          },
+          {
+            "path": "components/app/SetupScreenshotPreview.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4125ac02d3d9991741a5ae46c712a25136ce2854fb33d4b830c6a38cc39d9b06",
+            "candidateSHA256": "bc6c1ce7d2b835875aa4b667267a0703b179fabbf537a3896ed086e767469960",
+            "bytes": 4384
+          },
+          {
+            "path": "tests/trades-ux.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+            "candidateSHA256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+            "bytes": 30755
+          },
+          {
+            "path": "app/app/trades/[tradeId]/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+            "candidateSHA256": "c12c5e44117f4c7a8f376bad1b8472424e02ab0f79dba4604d4760651d9f0fb9",
+            "bytes": 13424
+          },
+          {
+            "path": "app/app/trades/page.tsx",
+            "kind": "modified",
+            "baselineSHA256": "621988eed357cb3d6f8459429780712560412f84eac339ea54c57ba6aaff2ef3",
+            "candidateSHA256": "229761eb6278b7f722f7a8f7d7243743060a595b60ffb395980c768b6aa5bd5b",
+            "bytes": 5390
+          },
+          {
+            "path": "lib/firestore/setup-examples.ts",
+            "kind": "modified",
+            "baselineSHA256": "682a684a25eaf380cdda37b5cc0c262b3daae0602c4792cb794bccc1224dd234",
+            "candidateSHA256": "5447840b4cc6d5c20c9de94ad8741582c6bd096ad9ff4de573406fd439aba150",
+            "bytes": 10080
+          },
+          {
+            "path": "lib/firestore/trades.ts",
+            "kind": "modified",
+            "baselineSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+            "candidateSHA256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f",
+            "bytes": 63779
+          },
+          {
+            "path": "tests/setup-examples.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "25feb2c321b6e80d73daa15f4411ff25503ee3e55fccc76b85bebac9ec685687",
+            "candidateSHA256": "94557edb66535ce8a9514dc357e3c7ceef934d00247c35a484c608b1d343576b",
+            "bytes": 24381
+          },
+          {
+            "path": "firestore.indexes.json",
+            "kind": "modified",
+            "baselineSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+            "candidateSHA256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356",
+            "bytes": 19394
+          },
+          {
+            "path": "app/app/trades/actions.ts",
+            "kind": "modified",
+            "baselineSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+            "candidateSHA256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1",
+            "bytes": 30020
+          },
+          {
+            "path": "tests/trade-volume.test.ts",
+            "kind": "modified",
+            "baselineSHA256": "c66960408881f30599c04b57cfa7bfe1a9856f9905717c84d08c4b72b0f9aa10",
+            "candidateSHA256": "56e4b9b7ef5b691034daafcf8f67b013938a21ddbfa029f89f1c2e4f776762ab",
+            "bytes": 7449
+          },
+          {
+            "path": "lib/firestore/screenshots.ts",
+            "kind": "modified",
+            "baselineSHA256": "4ba6f54e7a7c89b2d901ed62ef210b39e816ba57b7d4c2c8fee9efff9cef1d90",
+            "candidateSHA256": "fa2923350864305d01b323644c4c428efa0a990d7be3d4311c6fb882689522e1",
+            "bytes": 36501
+          },
+          {
+            "path": "lib/trades-navigation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "776b7c53450c13ece645b04bcd3928d403ada8db3803dae2eccb6e9ef90ecc30",
+            "bytes": 5506
+          },
+          {
+            "path": "lib/firestore/trades-view.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f2c14b5e3c0f0de6950ded640b651a55349e1f0f9b3b2864c12acb9250f78212",
+            "bytes": 7221
+          },
+          {
+            "path": "lib/trading/fill-summary.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a3c56f2c4e0d69713fcf57a82f7da46fb1a4bae2dd2190e4ccbde883595b530c",
+            "bytes": 2839
+          },
+          {
+            "path": "lib/trading/trades-presentation.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "6160875b51abb2eb7abde2dc20da03d26bcc2c39c948142d571aecf763167927",
+            "bytes": 7731
+          },
+          {
+            "path": "components/app/trades/TradesNavigation.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2cc024fb59a031478d1ee204e3b2b4a385a2ed552753bd6852b421e59ceb1062",
+            "bytes": 11366
+          },
+          {
+            "path": "app/app/trades/[tradeId]/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "85a7c5be1e7bc167f6e1c784a42bd7e57ab867713dff9994f85f887454cfb3ce",
+            "bytes": 221
+          },
+          {
+            "path": "app/app/trades/[tradeId]/edit/loading.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "dcdfb1093d390288818e4717d74651ec242966122c53071418b68d3796cfdff5",
+            "bytes": 221
+          },
+          {
+            "path": "tests/trades-navigation.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "2fbfab832b331bf5e9b3c85f86a1e20adab083ea4d403369a58e5e32b766d288",
+            "bytes": 6183
+          },
+          {
+            "path": "tests/trades-view.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "977e0025b6b0e394a3fefdda838dda546a4fbef26665edbe126c7948d4d7bcaa",
+            "bytes": 9038
+          },
+          {
+            "path": "tests/trade-fill-summary.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f767abef10d7b90f257a9dcf56cdebeed2a4a22c6f09ddcb744e6a4481ff01de",
+            "bytes": 5729
+          },
+          {
+            "path": "components/app/media/ScreenshotViewer.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eba7ff591e51be0387ae46b2d1f6b88363071899330db73bc723a314bf9e246c",
+            "bytes": 7508
+          },
+          {
+            "path": "components/app/trades/TradingViewChart.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "75f67d9cc3861c1bf737e1ff0dce9632b2fb104cd46f2b2ce6e8d88d52b32cde",
+            "bytes": 8614
+          },
+          {
+            "path": "lib/trading/tradingview-symbols.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "eb532e7ea3858d37d688270093d1e9f996ceae15fa2c8dd0e2610664519d3cb0",
+            "bytes": 2718
+          },
+          {
+            "path": "tests/screenshot-viewer.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "55a661ec40174af2a0a64f9643b304e085292cdd4b653d52ae1b568980adb297",
+            "bytes": 13011
+          },
+          {
+            "path": "tests/tradingview-symbols.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "7f989bced3f89551ad03d93ad03f81cb31c3a4cad25c02b4d9848eba14845f47",
+            "bytes": 9710
+          },
+          {
+            "path": "lib/trading/trade-journal.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f76c0ab1be8e206af6a31a10a997450bda72106f3ee42aa38611856f717c291a",
+            "bytes": 3659
+          },
+          {
+            "path": "lib/firestore/trade-journals.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "284f64f0425a77ba04e248a17919730b84e4b5dabcaf70e41d553054d81070e7",
+            "bytes": 4856
+          },
+          {
+            "path": "app/app/trades/[tradeId]/journal-actions.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "e132e0722f4909e5d0ee7500da11f32f271105a33491c085a1ae0f46f813289d",
+            "bytes": 2117
+          },
+          {
+            "path": "components/app/trades/JournalController.tsx",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "fefa94584b9bcaace90002650bcc5e71ec1a255db55efe225282fde11aa21c0a",
+            "bytes": 10668
+          },
+          {
+            "path": "tests/trade-journal.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "a83bd5cf7553a98971bdee7076ee7953c313a834a67518cf65ba70d0020b018f",
+            "bytes": 9570
+          },
+          {
+            "path": "tests/trade-journal-repository.test.ts",
+            "kind": "new",
+            "baselineSHA256": null,
+            "candidateSHA256": "f199a137e4065f0be814ec1c4717997d292c35bd89e5acdf1f76e80b9ad06ba9",
+            "bytes": 14699
+          }
+        ],
+        "sourceSnapshot": {
+          "path": "/private/tmp/vertsai-trades-sol-candidate/manifest.json",
+          "sha256": "6a9b35eaf35f369cdd4a704d04b0479814ec609b6652257a504b01be31270370",
+          "capturedAt": "2026-10-09T01:06:30.994114+00:00"
+        },
+        "sourceAllStillMatchAtPostCheck": true,
+        "headPre": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "headPost": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+        "indexPreSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexPostSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+        "indexUnchanged": true
+      }
+    ],
+    "fullSuite": "running; separate /private/tmp/vertsai-trades-final-full-run.json",
+    "bindingNote": "All36 snapshot source bindings verified unchanged at post-check. HEAD/index baseline and postchecks identical. Exact invocation/exit wallclock timestamps were not captured for these commands; distinct final full npm run records exact start/end via wrapper."
+  },
+  "postFullTypes": {
+    "argv": [
+      "npx",
+      "tsc",
+      "--noEmit"
+    ],
+    "cwd": "/Users/king/Documents/vertsai",
+    "startedAt": "2026-10-09T01:19:26.445543+00:00",
+    "manifest": "/private/tmp/vertsai-trades-sol-candidate/manifest.json",
+    "manifestSHA256": "6a9b35eaf35f369cdd4a704d04b0479814ec609b6652257a504b01be31270370",
+    "sourceBindings": [
+      {
+        "path": "tests/trade-list-actions.test.ts",
+        "kind": "modified",
+        "baselineSHA256": "b22e13d622160bd5f56cfaf7d180d07dbe826321ce9b79be9335f03eac695c9f",
+        "candidateSHA256": "3199625e0a88022fa30e158bb1403cf2a22ab1d73f90b3d55d1bb6c93bb95fc8",
+        "bytes": 24902
+      },
+      {
+        "path": "app/app/trades/[tradeId]/edit/page.tsx",
+        "kind": "modified",
+        "baselineSHA256": "0f8b13523e65d98dc260ee5d4b1f29c67362e9f84b210ab4df067fa88887657e",
+        "candidateSHA256": "7715664c4c2506a096ac83f34b03ce4b2c20d05140ae385baf5967d29753d8a4",
+        "bytes": 5806
+      },
+      {
+        "path": "components/app/TradeScreenshots.tsx",
+        "kind": "modified",
+        "baselineSHA256": "6d904e7c6e2288e8621d391ec4ef84c6911691c8b21289a95313647f29e047b9",
+        "candidateSHA256": "a654dfad5bedf88f5ed12531eef482f598a72157612e13819cee42a971a978ff",
+        "bytes": 16274
+      },
+      {
+        "path": "components/app/TradeForm.tsx",
+        "kind": "modified",
+        "baselineSHA256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+        "candidateSHA256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a",
+        "bytes": 67299
+      },
+      {
+        "path": "components/app/SetupScreenshotPreview.tsx",
+        "kind": "modified",
+        "baselineSHA256": "4125ac02d3d9991741a5ae46c712a25136ce2854fb33d4b830c6a38cc39d9b06",
+        "candidateSHA256": "bc6c1ce7d2b835875aa4b667267a0703b179fabbf537a3896ed086e767469960",
+        "bytes": 4384
+      },
+      {
+        "path": "tests/trades-ux.test.ts",
+        "kind": "modified",
+        "baselineSHA256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+        "candidateSHA256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+        "bytes": 30755
+      },
+      {
+        "path": "app/app/trades/[tradeId]/page.tsx",
+        "kind": "modified",
+        "baselineSHA256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+        "candidateSHA256": "c12c5e44117f4c7a8f376bad1b8472424e02ab0f79dba4604d4760651d9f0fb9",
+        "bytes": 13424
+      },
+      {
+        "path": "app/app/trades/page.tsx",
+        "kind": "modified",
+        "baselineSHA256": "621988eed357cb3d6f8459429780712560412f84eac339ea54c57ba6aaff2ef3",
+        "candidateSHA256": "229761eb6278b7f722f7a8f7d7243743060a595b60ffb395980c768b6aa5bd5b",
+        "bytes": 5390
+      },
+      {
+        "path": "lib/firestore/setup-examples.ts",
+        "kind": "modified",
+        "baselineSHA256": "682a684a25eaf380cdda37b5cc0c262b3daae0602c4792cb794bccc1224dd234",
+        "candidateSHA256": "5447840b4cc6d5c20c9de94ad8741582c6bd096ad9ff4de573406fd439aba150",
+        "bytes": 10080
+      },
+      {
+        "path": "lib/firestore/trades.ts",
+        "kind": "modified",
+        "baselineSHA256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+        "candidateSHA256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f",
+        "bytes": 63779
+      },
+      {
+        "path": "tests/setup-examples.test.ts",
+        "kind": "modified",
+        "baselineSHA256": "25feb2c321b6e80d73daa15f4411ff25503ee3e55fccc76b85bebac9ec685687",
+        "candidateSHA256": "94557edb66535ce8a9514dc357e3c7ceef934d00247c35a484c608b1d343576b",
+        "bytes": 24381
+      },
+      {
+        "path": "firestore.indexes.json",
+        "kind": "modified",
+        "baselineSHA256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+        "candidateSHA256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356",
+        "bytes": 19394
+      },
+      {
+        "path": "app/app/trades/actions.ts",
+        "kind": "modified",
+        "baselineSHA256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+        "candidateSHA256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1",
+        "bytes": 30020
+      },
+      {
+        "path": "tests/trade-volume.test.ts",
+        "kind": "modified",
+        "baselineSHA256": "c66960408881f30599c04b57cfa7bfe1a9856f9905717c84d08c4b72b0f9aa10",
+        "candidateSHA256": "56e4b9b7ef5b691034daafcf8f67b013938a21ddbfa029f89f1c2e4f776762ab",
+        "bytes": 7449
+      },
+      {
+        "path": "lib/firestore/screenshots.ts",
+        "kind": "modified",
+        "baselineSHA256": "4ba6f54e7a7c89b2d901ed62ef210b39e816ba57b7d4c2c8fee9efff9cef1d90",
+        "candidateSHA256": "fa2923350864305d01b323644c4c428efa0a990d7be3d4311c6fb882689522e1",
+        "bytes": 36501
+      },
+      {
+        "path": "lib/trades-navigation.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "776b7c53450c13ece645b04bcd3928d403ada8db3803dae2eccb6e9ef90ecc30",
+        "bytes": 5506
+      },
+      {
+        "path": "lib/firestore/trades-view.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "f2c14b5e3c0f0de6950ded640b651a55349e1f0f9b3b2864c12acb9250f78212",
+        "bytes": 7221
+      },
+      {
+        "path": "lib/trading/fill-summary.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "a3c56f2c4e0d69713fcf57a82f7da46fb1a4bae2dd2190e4ccbde883595b530c",
+        "bytes": 2839
+      },
+      {
+        "path": "lib/trading/trades-presentation.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "6160875b51abb2eb7abde2dc20da03d26bcc2c39c948142d571aecf763167927",
+        "bytes": 7731
+      },
+      {
+        "path": "components/app/trades/TradesNavigation.tsx",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "2cc024fb59a031478d1ee204e3b2b4a385a2ed552753bd6852b421e59ceb1062",
+        "bytes": 11366
+      },
+      {
+        "path": "app/app/trades/[tradeId]/loading.tsx",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "85a7c5be1e7bc167f6e1c784a42bd7e57ab867713dff9994f85f887454cfb3ce",
+        "bytes": 221
+      },
+      {
+        "path": "app/app/trades/[tradeId]/edit/loading.tsx",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "dcdfb1093d390288818e4717d74651ec242966122c53071418b68d3796cfdff5",
+        "bytes": 221
+      },
+      {
+        "path": "tests/trades-navigation.test.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "2fbfab832b331bf5e9b3c85f86a1e20adab083ea4d403369a58e5e32b766d288",
+        "bytes": 6183
+      },
+      {
+        "path": "tests/trades-view.test.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "977e0025b6b0e394a3fefdda838dda546a4fbef26665edbe126c7948d4d7bcaa",
+        "bytes": 9038
+      },
+      {
+        "path": "tests/trade-fill-summary.test.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "f767abef10d7b90f257a9dcf56cdebeed2a4a22c6f09ddcb744e6a4481ff01de",
+        "bytes": 5729
+      },
+      {
+        "path": "components/app/media/ScreenshotViewer.tsx",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "eba7ff591e51be0387ae46b2d1f6b88363071899330db73bc723a314bf9e246c",
+        "bytes": 7508
+      },
+      {
+        "path": "components/app/trades/TradingViewChart.tsx",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "75f67d9cc3861c1bf737e1ff0dce9632b2fb104cd46f2b2ce6e8d88d52b32cde",
+        "bytes": 8614
+      },
+      {
+        "path": "lib/trading/tradingview-symbols.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "eb532e7ea3858d37d688270093d1e9f996ceae15fa2c8dd0e2610664519d3cb0",
+        "bytes": 2718
+      },
+      {
+        "path": "tests/screenshot-viewer.test.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "55a661ec40174af2a0a64f9643b304e085292cdd4b653d52ae1b568980adb297",
+        "bytes": 13011
+      },
+      {
+        "path": "tests/tradingview-symbols.test.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "7f989bced3f89551ad03d93ad03f81cb31c3a4cad25c02b4d9848eba14845f47",
+        "bytes": 9710
+      },
+      {
+        "path": "lib/trading/trade-journal.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "f76c0ab1be8e206af6a31a10a997450bda72106f3ee42aa38611856f717c291a",
+        "bytes": 3659
+      },
+      {
+        "path": "lib/firestore/trade-journals.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "284f64f0425a77ba04e248a17919730b84e4b5dabcaf70e41d553054d81070e7",
+        "bytes": 4856
+      },
+      {
+        "path": "app/app/trades/[tradeId]/journal-actions.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "e132e0722f4909e5d0ee7500da11f32f271105a33491c085a1ae0f46f813289d",
+        "bytes": 2117
+      },
+      {
+        "path": "components/app/trades/JournalController.tsx",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "fefa94584b9bcaace90002650bcc5e71ec1a255db55efe225282fde11aa21c0a",
+        "bytes": 10668
+      },
+      {
+        "path": "tests/trade-journal.test.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "a83bd5cf7553a98971bdee7076ee7953c313a834a67518cf65ba70d0020b018f",
+        "bytes": 9570
+      },
+      {
+        "path": "tests/trade-journal-repository.test.ts",
+        "kind": "new",
+        "baselineSHA256": null,
+        "candidateSHA256": "f199a137e4065f0be814ec1c4717997d292c35bd89e5acdf1f76e80b9ad06ba9",
+        "bytes": 14699
+      }
+    ],
+    "headPre": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "indexPreSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+    "sourcesPreMatch": true,
+    "log": "/private/tmp/vertsai-trades-post-full-types.log",
+    "completedAt": "2026-10-09T01:19:29.573843+00:00",
+    "exitCode": 0,
+    "logSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "headPost": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "indexPostSHA256": "38e760ad7d313b6410afe2f5106c72f487a3bd3eacec0f2b9137ea00a964f34a",
+    "sourcesPostMatch": true
+  },
+  "fullSuite": {
+    "command": "npm test",
+    "runRecord": "/private/tmp/vertsai-trades-final-full-run.json",
+    "runRecordSHA256": "0a2260e54b8e15e1613cd16ebb22699103dfde35b1c959b1839806c01879b426",
+    "log": "/private/tmp/vertsai-trades-final-full-test.log",
+    "logSHA256": "47acf51ca187af0a3fcea95eeddcb2ebc165d089557a0f0ad626f1af3ab406d9",
+    "exitCode": 1,
+    "totals": {
+      "tests": 3548,
+      "pass": 3526,
+      "fail": 22,
+      "suites": 554,
+      "durationMS": 663569.601417
+    },
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "sourceUnchanged": true,
+    "classificationCounts": {
+      "BASELINE_UNCHANGED_MIXED_CALENDAR_SOURCE_BOUNDARY": 3,
+      "NEW_TRADES_ACCEPTED_SOURCE_PIN_FAILURE_CLOSED_SIX_PATH_FOLLOW_ON": 4,
+      "NEW_CLOSED_HISTORICAL_EDIT_LOADER_REAL_CURRENT_SUCCESSOR_PASSES": 1,
+      "NEW_LEGACY_WRAPPER_SOURCE_ASSERTION_VIEWER_EXTRACTED_REAL_PRIMITIVE_VERIFIED": 4,
+      "NEW_LEGACY_SETUP_COMPOSITION_SOURCE_ASSERTION_LINKED_REVISION_DTO_REPLACES_FULL_SETUP_LIST": 4,
+      "NEW_LEGACY_REVIEW_COMPOSITION_SOURCE_ASSERTION_REAL_LAZY_LEGACY_REVIEW_PRESERVED": 5,
+      "BASELINE_UNCHANGED_ACCOUNT_IMPORT_SESSION_FIXTURE": 1
+    },
+    "all22LeafsIndependentlyMatchedExactTAP": true,
+    "leafs": [
+      {
+        "name": "all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections",
+        "location": "/Users/king/Documents/vertsai/tests/import-checkpoint-boundary.test.ts:40:1",
+        "classification": "BASELINE_UNCHANGED_MIXED_CALENDAR_SOURCE_BOUNDARY"
+      },
+      {
+        "name": "36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes",
+        "location": "/Users/king/Documents/vertsai/tests/import-checkpoint-boundary.test.ts:47:1",
+        "classification": "BASELINE_UNCHANGED_MIXED_CALENDAR_SOURCE_BOUNDARY"
+      },
+      {
+        "name": "negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports",
+        "location": "/Users/king/Documents/vertsai/tests/import-checkpoint-boundary.test.ts:84:1",
+        "classification": "BASELINE_UNCHANGED_MIXED_CALENDAR_SOURCE_BOUNDARY"
+      },
+      {
+        "name": "U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines",
+        "location": "/Users/king/Documents/vertsai/tests/import-phase-3-ui-state.test.ts:15:1",
+        "classification": "NEW_TRADES_ACCEPTED_SOURCE_PIN_FAILURE_CLOSED_SIX_PATH_FOLLOW_ON"
+      },
+      {
+        "name": "W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes",
+        "location": "/Users/king/Documents/vertsai/tests/import-phase-4-hashes.test.ts:9:1",
+        "classification": "NEW_TRADES_ACCEPTED_SOURCE_PIN_FAILURE_CLOSED_SIX_PATH_FOLLOW_ON"
+      },
+      {
+        "name": "F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change",
+        "location": "/Users/king/Documents/vertsai/tests/import-phase-5-edits.test.ts:29:1",
+        "classification": "NEW_CLOSED_HISTORICAL_EDIT_LOADER_REAL_CURRENT_SUCCESSOR_PASSES"
+      },
+      {
+        "name": "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards",
+        "location": "/Users/king/Documents/vertsai/tests/import-phase-5-hashes.test.ts:5:1",
+        "classification": "NEW_TRADES_ACCEPTED_SOURCE_PIN_FAILURE_CLOSED_SIX_PATH_FOLLOW_ON"
+      },
+      {
+        "name": "F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards",
+        "location": "/Users/king/Documents/vertsai/tests/import-phase-6-hashes.test.ts:7:1",
+        "classification": "NEW_TRADES_ACCEPTED_SOURCE_PIN_FAILURE_CLOSED_SIX_PATH_FOLLOW_ON"
+      },
+      {
+        "name": "opens a modal dialog from the screenshot and loads the original through the setup's own action",
+        "location": "/Users/king/Documents/vertsai/tests/playbook-presentation.test.ts:112:3",
+        "classification": "NEW_LEGACY_WRAPPER_SOURCE_ASSERTION_VIEWER_EXTRACTED_REAL_PRIMITIVE_VERIFIED"
+      },
+      {
+        "name": "closes from its Close button and the backdrop, and Escape through the native dialog",
+        "location": "/Users/king/Documents/vertsai/tests/playbook-presentation.test.ts:118:3",
+        "classification": "NEW_LEGACY_WRAPPER_SOURCE_ASSERTION_VIEWER_EXTRACTED_REAL_PRIMITIVE_VERIFIED"
+      },
+      {
+        "name": "returns focus to the screenshot that opened it",
+        "location": "/Users/king/Documents/vertsai/tests/playbook-presentation.test.ts:124:3",
+        "classification": "NEW_LEGACY_WRAPPER_SOURCE_ASSERTION_VIEWER_EXTRACTED_REAL_PRIMITIVE_VERIFIED"
+      },
+      {
+        "name": "shows the whole image, never cropped",
+        "location": "/Users/king/Documents/vertsai/tests/playbook-presentation.test.ts:129:3",
+        "classification": "NEW_LEGACY_WRAPPER_SOURCE_ASSERTION_VIEWER_EXTRACTED_REAL_PRIMITIVE_VERIFIED"
+      },
+      {
+        "name": "reads the setup beneath the session uid, beside the trade's own link",
+        "location": "/Users/king/Documents/vertsai/tests/trade-playbook-ux.test.ts:189:3",
+        "classification": "NEW_LEGACY_SETUP_COMPOSITION_SOURCE_ASSERTION_LINKED_REVISION_DTO_REPLACES_FULL_SETUP_LIST"
+      },
+      {
+        "name": "says all three things a trade can say about its setup",
+        "location": "/Users/king/Documents/vertsai/tests/trade-playbook-ux.test.ts:197:3",
+        "classification": "NEW_LEGACY_SETUP_COMPOSITION_SOURCE_ASSERTION_LINKED_REVISION_DTO_REPLACES_FULL_SETUP_LIST"
+      },
+      {
+        "name": "notices that the playbook has moved on without claiming to explain how",
+        "location": "/Users/king/Documents/vertsai/tests/trade-playbook-ux.test.ts:205:3",
+        "classification": "NEW_LEGACY_SETUP_COMPOSITION_SOURCE_ASSERTION_LINKED_REVISION_DTO_REPLACES_FULL_SETUP_LIST"
+      },
+      {
+        "name": "joins each historical name rather than silently using the setup's current name",
+        "location": "/Users/king/Documents/vertsai/tests/trade-playbook-ux.test.ts:223:3",
+        "classification": "NEW_LEGACY_SETUP_COMPOSITION_SOURCE_ASSERTION_LINKED_REVISION_DTO_REPLACES_FULL_SETUP_LIST"
+      },
+      {
+        "name": "is on the trade, never on the form that creates one",
+        "location": "/Users/king/Documents/vertsai/tests/trade-review-ux.test.ts:14:3",
+        "classification": "NEW_LEGACY_REVIEW_COMPOSITION_SOURCE_ASSERTION_REAL_LAZY_LEGACY_REVIEW_PRESERVED"
+      },
+      {
+        "name": "does not present a malformed stored review as a new unreviewed trade",
+        "location": "/Users/king/Documents/vertsai/tests/trade-review-ux.test.ts:41:3",
+        "classification": "NEW_LEGACY_REVIEW_COMPOSITION_SOURCE_ASSERTION_REAL_LAZY_LEGACY_REVIEW_PRESERVED"
+      },
+      {
+        "name": "is its own card at the top of the sidebar, above Setup",
+        "location": "/Users/king/Documents/vertsai/tests/trade-review-ux.test.ts:117:3",
+        "classification": "NEW_LEGACY_REVIEW_COMPOSITION_SOURCE_ASSERTION_REAL_LAZY_LEGACY_REVIEW_PRESERVED"
+      },
+      {
+        "name": "uses the same interaction primitive as the detail-page actions",
+        "location": "/Users/king/Documents/vertsai/tests/trade-review-ux.test.ts:180:3",
+        "classification": "NEW_LEGACY_REVIEW_COMPOSITION_SOURCE_ASSERTION_REAL_LAZY_LEGACY_REVIEW_PRESERVED"
+      },
+      {
+        "name": "derives none of the answers",
+        "location": "/Users/king/Documents/vertsai/tests/trade-review-ux.test.ts:251:3",
+        "classification": "NEW_LEGACY_REVIEW_COMPOSITION_SOURCE_ASSERTION_REAL_LAZY_LEGACY_REVIEW_PRESERVED"
+      },
+      {
+        "name": "prevents an Account deletion based on stale empty usage",
+        "location": "/Users/king/Documents/vertsai/tests/trade-validation.test.ts:777:3",
+        "classification": "BASELINE_UNCHANGED_ACCOUNT_IMPORT_SESSION_FIXTURE"
+      }
+    ],
+    "classificationProofs": {
+      "BASELINE_UNCHANGED_MIXED_CALENDAR_SOURCE_BOUNDARY": "All three exact TAP diagnostics identify Calendar current f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f versus boundary b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24. Current equals captured implementation baseline. No Trades edits or acceptance of broader mixed Calendar.",
+      "NEW_TRADES_ACCEPTED_SOURCE_PIN_FAILURE_CLOSED_SIX_PATH_FOLLOW_ON": "Three exact frozen gates stop at index old6e66c461/new7bfb44c9; Phase6 stops at detail old4aa34e45/newc12c5e44. All six accepted changes authenticated against immutable285 inventory, archived baseline and forward diff/inverse reconstruction; explicitly accepted by this independent verdict. Original pins remain unchanged and gates remain red.",
+      "NEW_CLOSED_HISTORICAL_EDIT_LOADER_REAL_CURRENT_SUCCESSOR_PASSES": "F5-07.06 rejects new lib/trades-navigation.ts before edit execution. Unchanged historical loader is preserved. Independently executed real current action/parser/origin validator and actual original financial repository with all original authentication, blank fee, forged authority and unacknowledged economic-write assertions retained; actual successor passes.",
+      "NEW_LEGACY_WRAPPER_SOURCE_ASSERTION_VIEWER_EXTRACTED_REAL_PRIMITIVE_VERIFIED": "Four Playbook presentation assertions search the old SetupScreenshotPreview for native-dialog/original/focus/image-fit implementation now extracted into the contract-required shared ScreenshotViewer. Reviewed wrapper owned signing adapter and wrapNavigation; independently ran real viewer lifecycle tests and reviewed source-bound native Chrome Escape/focus/fit/original-demand evidence. No behavior loss substantiated.",
+      "NEW_LEGACY_SETUP_COMPOSITION_SOURCE_ASSERTION_LINKED_REVISION_DTO_REPLACES_FULL_SETUP_LIST": "Four old source contracts require current setup card/navigation/archive/revision-change prose and all-setup list implementation. New contract B/J/O permits bounded owned linked frozen revision projection with name/revision and optional separate archive display. Current list deduplicates owned getSetupRevision per displayed reference; detail reads owned linked revision. Retained setup linkage/repository tests pass. Old composition changed intentionally; no unsupported whole Playbook parity claim.",
+      "NEW_LEGACY_REVIEW_COMPOSITION_SOURCE_ASSERTION_REAL_LAZY_LEGACY_REVIEW_PRESERVED": "Five old assertions require exact hasSetup expression/variable names/sidebar CTA/ButtonLink composition. Current contract J expressly allows explicit legacy disclosure: real getReview(uid,trade.id), malformed flag prevents editing, unchanged real TradeReview/save action, no inferred answers, and real contextual edit anchor. Independent review/repository tests pass. Old layout changed intentionally, legacy persistence remains.",
+      "BASELINE_UNCHANGED_ACCOUNT_IMPORT_SESSION_FIXTURE": "Frozen exact507-byte leaf SHA311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700 and account service remain baseline bytes. Leaf expects owns trades while unchanged fixture retains an import session discovered first. No Trades repair/waiver."
+    },
+    "unclassifiedFailures": [],
+    "newFailuresNotCalledPreexisting": true
+  },
+  "browserEvidence": {
+    "combinedCurrentBindingFile": "/private/tmp/vertsai-trades-browser-final-bindings.json",
+    "combinedBindingSHA256": "8f4a3ed50666dad32c3918b133c71c5e54ef58847a64310d7133e90db183c899",
+    "literalModulesVerified": 101,
+    "currentDrift": [],
+    "restorationFixReport": "/private/tmp/vertsai-trades-browser-fix-report.json",
+    "restorationFixReportSHA256": "481ba692fbdf633c156c4d7ccc45bd414cad27a508f4b13c633602336a1ad027",
+    "scope": "Root-owned synthetic loopback fixture uses literal real client/runtime modules; widget interactive candles/controls/light and shared viewer/journal/restoration observed in native Chrome. No authenticated real Firestore E2E. Owned previews/windows stopped."
+  },
+  "releaseValidationConditions": [
+    "Firestore staging/deployed index matrix remains unverified; exact local matrix tests pass and missing-index errors are retryable. Validate before release.",
+    "Authenticated production routes/data and final responsive CLAUDE design remain outside this technical-core acceptance.",
+    "Full repository lint remains exit1 with six preserved historic importer evidence errors/two warnings; final changed scope lint passes. Full npm test remains22 classified failures as enumerated, never presented as all green.",
+    "No commit/push/deploy, source staging/index alteration or production data writes authorized or performed."
+  ]
+}

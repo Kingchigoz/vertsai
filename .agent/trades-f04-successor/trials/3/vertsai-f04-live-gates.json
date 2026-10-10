@@ -1,0 +1,84 @@
+{
+  "startedAtUTC": "2026-10-09T22:15:24.643343+00:00",
+  "gates": {
+    "focused": {
+      "status": "PASS",
+      "exitCode": 0,
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-symbols-f04.test.ts",
+        "tests/trades-f04-successor.test.ts",
+        "tests/trades-r4-successor.test.ts",
+        "tests/trade-entry.test.ts",
+        "tests/trades.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/tradingview-symbols.test.ts"
+      ],
+      "durationSeconds": 215.487,
+      "log": "/private/tmp/vertsai-f04-live-focused.log",
+      "sha256": "ae88149f1d9974c764222028c593df9117adfc964df1dbc25c9b6d529f10bec6",
+      "bytes": 49934,
+      "summary": {
+        "tests": 201,
+        "suites": 22,
+        "pass": 201,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "typescript": {
+      "status": "PASS",
+      "exitCode": 0,
+      "argv": [
+        "npx",
+        "tsc",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "durationSeconds": 14.934,
+      "log": "/private/tmp/vertsai-f04-live-typescript.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "eslint": {
+      "status": "PASS",
+      "exitCode": 0,
+      "argv": [
+        "npx",
+        "eslint",
+        "--max-warnings",
+        "0"
+      ],
+      "durationSeconds": 23.562,
+      "log": "/private/tmp/vertsai-f04-live-eslint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "fullSuite": {
+      "status": "FAIL",
+      "exitCode": 1,
+      "argv": [
+        "npm",
+        "test"
+      ],
+      "durationSeconds": 505.442,
+      "log": "/private/tmp/vertsai-f04-live-fullSuite.log",
+      "sha256": "2ca54f3a443d02336a0f684a27c4201131bbe752cba819d6dab70f8f79de58ed",
+      "bytes": 1035715,
+      "summary": {
+        "tests": 3891,
+        "suites": 582,
+        "pass": 3890,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+--- a/components/app/trades/TradingViewChart.tsx
++++ b/components/app/trades/TradingViewChart.tsx
+@@ -5,6 +5,7 @@
+ import {
+   tradingViewWidgetConfig,
+   type TradingViewSymbolRequest,
++  canEmbedTradingViewSymbol,
+ } from "@/lib/trading/tradingview-symbols";
+ 
+ export type WidgetLoadState = "loading" | "embedded" | "failed";
+@@ -101,9 +102,21 @@
+     const value = document.documentElement.dataset.theme;
+     return value === "light" || value === "dark" ? value : theme;
+   }, () => theme);
++  if (!canEmbedTradingViewSymbol(resolution)) return <UnavailableChart />;
+   const config = tradingViewWidgetConfig(resolution, workspaceTheme);
+   const configKey = JSON.stringify(config);
+   return <WidgetChart key={configKey} configKey={configKey} />;
++}
++
++function UnavailableChart() {
++  return <section aria-label="TradingView chart">
++    <div className="border-line bg-bg flex h-[420px] flex-col items-center justify-center rounded-xl border px-6 text-center sm:h-[520px]" role="status">
++      <CloudOff className="text-faint size-5" strokeWidth={1.5} aria-hidden="true" />
++      <p className="mt-3 text-[0.9375rem] font-medium">Chart unavailable</p>
++      <p className="text-muted mt-1 max-w-[44ch] text-small">This continuous futures symbol needs an exchange. Open it in TradingView to choose the intended instrument.</p>
++    </div>
++    <p className="text-faint mt-3 text-small">Market data availability and delays are set by TradingView.</p>
++  </section>;
+ }
+ 
+ function subscribeTheme(onChange: () => void) {

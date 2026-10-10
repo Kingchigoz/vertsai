@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Loader2, Maximize2, Trash2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ImageOff, ImagePlus, Loader2, Maximize2, Trash2, TriangleAlert, X } from "lucide-react";
 
 import {
   MAX_SCREENSHOTS_PER_TRADE,
@@ -12,6 +12,8 @@ import {
 } from "@/lib/trading/screenshots";
 import { putSigned } from "@/lib/upload-put";
 import { cn } from "@/lib/cn";
+import { buttonClassName } from "@/components/ui/Button";
+import { ScreenshotViewer } from "@/components/app/media/ScreenshotViewer";
 
 /**
  * The screenshots attached to a trade.
@@ -84,30 +86,22 @@ export function TradeScreenshots({
   const inputRef = useRef<HTMLInputElement>(null);
   const [pending, setPending] = useState<Pending[]>([]);
   const [dragging, setDragging] = useState(false);
-  const [open, setOpen] = useState<{ index: number; url: string | null } | null>(null);
-  const [opening, setOpening] = useState(false);
-  const openingRequest = useRef(0);
-
+  const [open, setOpen] = useState<number | null>(null);
+  const opener = useRef<HTMLElement | null>(null);
+  const fallback = useRef<HTMLDivElement | null>(null);
   /*
-   * The original is signed here, in the handler that opens it — not in an effect inside
-   * the viewer. Fetching during an effect means rendering once with nothing, then again
-   * with the image; doing it on the click means the viewer only ever exists with
-   * something to show, and React never renders a state it has to throw away.
+   * The viewer returns focus to the thumbnail that opened it, but a deleted screenshot's
+   * thumbnail disappears only when the refreshed list arrives, which drops focus to the
+   * page. Once that list lands, focus moves to the gallery itself instead.
    */
-  const openAt = useCallback(
-    async (index: number) => {
-      const target = screenshots[index];
-      if (!target) return;
-      const request = openingRequest.current + 1;
-      openingRequest.current = request;
-      setOpening(true);
-      const url = await actions.signOriginal(tradeId, target.id).catch(() => null);
-      if (openingRequest.current !== request) return;
-      setOpening(false);
-      setOpen({ index, url });
-    },
-    [actions, screenshots, tradeId],
-  );
+  const refocusAfterDelete = useRef(false);
+  useEffect(() => {
+    if (!refocusAfterDelete.current) return;
+    refocusAfterDelete.current = false;
+    const active = document.activeElement;
+    if (!active || active === document.body || !active.isConnected) fallback.current?.focus({ preventScroll: true });
+  }, [screenshots]);
+  const loadOriginal = useCallback((id: string) => actions.signOriginal(tradeId, id), [actions, tradeId]);
 
   const readyIds = new Set(screenshots.map((screenshot) => screenshot.id));
   const visiblePending = pending.filter(
@@ -214,72 +208,11 @@ export function TradeScreenshots({
     return () => window.removeEventListener("paste", onPaste);
   }, [accept]);
 
+  const empty = screenshots.length === 0 && visiblePending.length === 0;
+  const pick = () => inputRef.current?.click();
   return (
-    <>
-      {screenshots.length > 0 ? (
-        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-          {screenshots.map((screenshot, index) => (
-            <li key={screenshot.id}>
-              <Thumbnail
-                screenshot={screenshot}
-                busy={opening}
-                onOpen={() => void openAt(index)}
-                onExpired={() => router.refresh()}
-              />
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {visiblePending.length > 0 ? (
-        <ul className="mt-3 space-y-2">
-          {visiblePending.map((item) => (
-            <li
-              key={item.key}
-              className="border-line bg-surface/60 flex items-center gap-3 rounded-xl border px-4 py-3"
-            >
-              {item.error ? (
-                <X className="text-error size-4 shrink-0" aria-hidden="true" />
-              ) : (
-                <Loader2 className="text-accent size-4 shrink-0 animate-spin" aria-hidden="true" />
-              )}
-
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-small">{item.name}</span>
-                {item.error ? (
-                  <span className="text-error mt-0.5 block text-small">{item.error}</span>
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="bg-surface-raised mt-2 block h-1 overflow-hidden rounded-full"
-                  >
-                    <span
-                      className="bg-accent block h-full transition-[width] duration-200"
-                      style={{ width: `${Math.round(item.progress * 100)}%` }}
-                    />
-                  </span>
-                )}
-              </span>
-
-              {item.error ? (
-                <button
-                  type="button"
-                  onClick={() => setPending((current) => current.filter((p) => p.key !== item.key))}
-                  className="text-faint hover:text-text shrink-0 text-small transition-colors duration-150"
-                >
-                  Dismiss
-                </button>
-              ) : (
-                <span className="text-faint shrink-0 text-small tabular-nums">
-                  {Math.round(item.progress * 100)}%
-                </span>
-              )}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
-      {/* ── the drop / paste / pick target ── */}
+    <div ref={fallback} tabIndex={-1}>
+      {/* ── the drop / paste / pick target is the whole gallery ── */}
       <div
         onDragOver={(event) => {
           event.preventDefault();
@@ -292,9 +225,8 @@ export function TradeScreenshots({
           accept(event.dataTransfer?.files ?? null);
         }}
         className={cn(
-          "mt-4 rounded-xl border border-dashed px-5 py-6 text-center transition-colors duration-150",
-          dragging ? "border-accent bg-accent/[0.06]" : "border-line-strong",
-          full && "opacity-55",
+          "rounded-xl transition-colors duration-150",
+          dragging && "bg-accent/[0.06] ring-accent/60 ring-1",
         )}
       >
         <input
@@ -303,72 +235,155 @@ export function TradeScreenshots({
           accept={SCREENSHOT_TYPES.join(",")}
           multiple
           disabled={full}
+          aria-label="Choose screenshots to add"
           onChange={(event) => {
             accept(event.target.files);
             event.target.value = "";
           }}
+          tabIndex={-1}
           className="sr-only"
         />
-
-        <button
-          type="button"
-          disabled={full}
-          onClick={() => inputRef.current?.click()}
-          className="border-line-strong text-text hover:bg-surface inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-small transition-colors duration-150 disabled:cursor-not-allowed"
-        >
-          <ImagePlus className="size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          Add screenshot
-        </button>
-
-        <p className="text-faint mt-3 text-small">
-          {full ? (
-            <>This trade has all {MAX_SCREENSHOTS_PER_TRADE} screenshots. Remove one to add another.</>
-          ) : (
-            <>
-              Drop images here, or paste one straight from your clipboard. PNG, JPEG or
-              WEBP, up to {formatBytes(MAX_SCREENSHOT_BYTES)} each.
-            </>
-          )}
+        <p role="status" className="sr-only">
+          {visiblePending.map((item) =>
+            item.error ? `${item.name}: ${item.error}` : item.progress >= 1 ? `Uploaded ${item.name}` : `Uploading ${item.name}, ${Math.min(100, Math.floor(item.progress * 4) * 25)}%`,
+          ).map((line) => line.replace(/[.!?]$/, "")).join(". ")}
         </p>
+
+        {empty ? (
+          <div
+            className={cn(
+              "flex flex-col items-center rounded-xl border border-dashed px-5 py-10 text-center transition-colors duration-150",
+              dragging ? "border-accent" : "border-line-strong",
+            )}
+          >
+            <span className="border-line bg-bg/40 text-faint flex size-10 items-center justify-center rounded-xl border">
+              <ImagePlus className="size-5" strokeWidth={1.5} aria-hidden="true" />
+            </span>
+            <button
+              type="button"
+              onClick={pick}
+              className={buttonClassName({ variant: "secondary", size: "md", className: "mt-4 min-h-11 sm:min-h-10" })}
+            >
+              Add screenshot
+            </button>
+            <p className="text-faint mt-3 max-w-[44ch] text-small">
+              Drop, paste or choose PNG, JPEG or WebP up to {formatBytes(MAX_SCREENSHOT_BYTES)}
+            </p>
+          </div>
+        ) : null}
+
+        {screenshots.length > 0 ? (
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {screenshots.map((screenshot, index) => (
+              <li key={screenshot.id}>
+                <Thumbnail
+                  screenshot={screenshot}
+                  onOpen={(source) => { opener.current = source; setOpen(index); }}
+                  onExpired={() => router.refresh()}
+                />
+              </li>
+            ))}
+            {!full ? (
+              <li>
+                <button
+                  type="button"
+                  onClick={pick}
+                  className="border-line-strong text-muted hover:border-accent/40 hover:text-text flex aspect-video min-h-11 w-full flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed text-small transition-colors duration-150"
+                >
+                  <ImagePlus className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                  Add screenshot
+                </button>
+              </li>
+            ) : null}
+          </ul>
+        ) : null}
+
+        {visiblePending.length > 0 ? (
+          <ul className={cn("space-y-2", screenshots.length > 0 && "mt-3")}>
+            {visiblePending.map((item) => (
+              <li
+                key={item.key}
+                className="border-line bg-bg/40 flex items-center gap-3 rounded-xl border px-4 py-3"
+              >
+                {item.error ? (
+                  <TriangleAlert className="text-error size-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Loader2 className="text-accent size-4 shrink-0 motion-safe:animate-spin" aria-hidden="true" />
+                )}
+
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-small">{item.name}</span>
+                  {item.error ? (
+                    <span role="alert" className="text-error mt-0.5 block text-small">{item.error}</span>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="bg-surface-raised mt-2 block h-1 overflow-hidden rounded-full"
+                    >
+                      <span
+                        className="bg-accent block h-full transition-[width] duration-200 motion-reduce:transition-none"
+                        style={{ width: `${Math.round(item.progress * 100)}%` }}
+                      />
+                    </span>
+                  )}
+                </span>
+
+                {item.error ? (
+                  <button
+                    type="button"
+                    onClick={() => setPending((current) => current.filter((p) => p.key !== item.key))}
+                    className="text-muted hover:text-text inline-flex min-h-11 shrink-0 items-center gap-1.5 px-2 text-small transition-colors duration-150 sm:min-h-8"
+                  >
+                    <X className="size-3.5" aria-hidden="true" />
+                    Dismiss
+                  </button>
+                ) : (
+                  <span className="text-faint shrink-0 text-small tabular-nums">
+                    {Math.round(item.progress * 100)}%
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+
+        {full ? (
+          <p className="text-faint mt-3 text-small">
+            This trade has all {MAX_SCREENSHOTS_PER_TRADE} screenshots. Remove one to add another.
+          </p>
+        ) : !empty ? (
+          <p className="text-faint mt-3 text-small">
+            Drop, paste or choose PNG, JPEG or WebP up to {formatBytes(MAX_SCREENSHOT_BYTES)}
+          </p>
+        ) : null}
       </div>
 
-      {open && screenshots[open.index] ? (
-        <Viewer
-          // Remounts per screenshot, which resets zoom and any confirmation without an
-          // effect reaching in to clear them.
-          key={screenshots[open.index].id}
-          screenshot={screenshots[open.index]}
-          originalUrl={open.url}
-          index={open.index}
-          total={screenshots.length}
-          onIndex={(next) => void openAt(next)}
-          onClose={() => setOpen(null)}
-          onDelete={async (id) => {
-            const result = await actions.remove(tradeId, id).catch(() => ({
-              ok: false as const,
-              message: "The screenshot could not be deleted. Check your connection and try again.",
-            }));
-            if (result.ok) {
-              setOpen(null);
-              router.refresh();
-            }
-            return result;
-          }}
-        />
-      ) : null}
-    </>
+      {open !== null && screenshots[open] ? <ScreenshotViewer
+        label="Trade screenshot"
+        shots={screenshots.map((shot) => ({ ...shot, label: shot.originalFilename ?? "Trade screenshot" }))}
+        index={open}
+        onIndex={setOpen}
+        onClose={() => setOpen(null)}
+        signOriginal={loadOriginal}
+        opener={opener}
+        fallback={fallback}
+        actions={(shot) => <ScreenshotDelete key={shot.id} onDelete={async () => {
+          const result = await actions.remove(tradeId, shot.id).catch(() => ({ ok: false as const, message: "The screenshot could not be deleted. Check your connection and try again." }));
+          if (result.ok) { refocusAfterDelete.current = true; setOpen(null); router.refresh(); }
+          return result;
+        }} />}
+      /> : null}
+    </div>
   );
 }
 
 function Thumbnail({
   screenshot,
-  busy,
   onOpen,
   onExpired,
 }: {
   screenshot: ScreenshotView;
-  busy: boolean;
-  onOpen: () => void;
+  onOpen: (source: HTMLButtonElement) => void;
   onExpired: () => void;
 }) {
   const expired = useRef(false);
@@ -380,9 +395,10 @@ function Thumbnail({
   return (
     <button
       type="button"
-      onClick={onOpen}
-      className="group border-line hover:border-accent/40 bg-surface relative block w-full overflow-hidden rounded-xl border transition-colors duration-150"
-      style={{ aspectRatio: `${screenshot.width} / ${screenshot.height}` }}
+      onClick={(event) => onOpen(event.currentTarget)}
+      aria-haspopup="dialog"
+      aria-label={`View ${screenshot.originalFilename ?? "trade screenshot"} larger`}
+      className="group border-line hover:border-accent/40 bg-bg relative block aspect-video w-full overflow-hidden rounded-xl border transition-colors duration-150"
     >
       {screenshot.previewUrl ? (
         /*
@@ -408,7 +424,8 @@ function Thumbnail({
           className="h-full w-full object-cover"
         />
       ) : (
-        <span className="text-faint flex h-full w-full items-center justify-center text-small">
+        <span className="text-faint flex h-full w-full flex-col items-center justify-center gap-1.5 text-small">
+          <ImageOff className="size-5" strokeWidth={1.5} aria-hidden="true" />
           Preview unavailable
         </span>
       )}
@@ -417,211 +434,36 @@ function Thumbnail({
         aria-hidden="true"
         className="from-hero-ground/80 pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t to-transparent p-3 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
       >
-        {busy ? (
-          <Loader2 className="text-text size-4 animate-spin" strokeWidth={1.75} />
-        ) : (
-          <Maximize2 className="text-text size-4" strokeWidth={1.75} />
-        )}
+        <Maximize2 className="text-text size-4" strokeWidth={1.75} />
       </span>
     </button>
   );
 }
 
-/**
- * Full-size inspection.
- *
- * Shows the untouched original, because the entire reason a trader kept the screenshot
- * is the detail in it. Fit-to-screen by default, one click to true scale, then scroll
- * and drag around a 5K capture.
- *
- * Escape closes, arrows move between screenshots, and the aspect ratio is never touched
- * — a chart squeezed into a square is a chart you cannot read.
- *
- * Purely presentational: the signed URL arrives as a prop, already fetched by the click
- * that opened this. The component is keyed on the screenshot id, so moving to the next
- * one remounts it and its zoom and confirmation reset without an effect clearing them.
- */
-function Viewer({
-  screenshot,
-  originalUrl,
-  index,
-  total,
-  onIndex,
-  onClose,
-  onDelete,
-}: {
-  screenshot: ScreenshotView;
-  originalUrl: string | null;
-  index: number;
-  total: number;
-  onIndex: (next: number) => void;
-  onClose: () => void;
-  onDelete: (id: string) => Promise<{ ok: true } | { ok: false; message: string }>;
-}) {
-  const [zoomed, setZoomed] = useState(false);
+/** Deletion stays with Trades; the shared viewer only supplies the action slot. */
+function ScreenshotDelete({ onDelete }: { onDelete: () => Promise<{ ok: true } | { ok: false; message: string }> }) {
   const [confirming, setConfirming] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
+  const [error, setError] = useState<string | null>(null);
+  // The button and the confirmation replace each other, so focus moves with them; otherwise a
+  // keyboard user is dropped onto <body> outside the viewer. "Keep it" is the safe landing.
+  const returnFocus = useRef(false);
+  const deleteButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-      if (event.key === "ArrowRight" && index < total - 1) onIndex(index + 1);
-      if (event.key === "ArrowLeft" && index > 0) onIndex(index - 1);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [index, onClose, onIndex, total]);
-
-  // The page behind must not scroll while a full-screen image is open.
-  useEffect(() => {
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = previous;
-    };
-  }, []);
-
-  return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Screenshot"
-      className="bg-hero-ground/95 fixed inset-0 z-50 flex flex-col backdrop-blur-sm"
-    >
-      <div className="border-line flex flex-wrap items-center gap-x-4 gap-y-2 border-b px-4 py-3 sm:px-6">
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-small">
-            {screenshot.originalFilename ?? "Screenshot"}
-          </span>
-          <span className="text-faint block text-small">
-            {screenshot.width} × {screenshot.height} · {formatBytes(screenshot.byteSize)} ·{" "}
-            {index + 1} of {total}
-          </span>
-        </span>
-
-        <button
-          type="button"
-          onClick={() => setZoomed((value) => !value)}
-          disabled={!originalUrl}
-          className="text-muted hover:text-text inline-flex items-center gap-2 text-small transition-colors duration-150 disabled:opacity-40"
-        >
-          {zoomed ? (
-            <ZoomOut className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <ZoomIn className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          )}
-          {zoomed ? "Fit" : "Actual size"}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          className="text-muted hover:text-error inline-flex items-center gap-2 text-small transition-colors duration-150"
-        >
-          <Trash2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
-          Delete
-        </button>
-
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="text-muted hover:text-text transition-colors duration-150"
-        >
-          <X className="size-5" strokeWidth={1.75} aria-hidden="true" />
-        </button>
-      </div>
-
-      {confirming ? (
-        <div className="border-line bg-surface border-b px-4 py-4 sm:px-6">
-          <p className="text-small">
-            Delete this screenshot permanently? The image and its preview are removed from
-            Vertsai for good — there is no undo and no recovery. The trade itself is not
-            changed.
-          </p>
-          {error ? <p className="text-error mt-2 text-small">{error}</p> : null}
-          <div className="mt-4 flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true);
-                setError(null);
-                const result = await onDelete(screenshot.id);
-                if (!result.ok) {
-                  setError(result.message);
-                  setBusy(false);
-                }
-              }}
-              className="border-error/50 text-text hover:bg-error/10 rounded-full border px-5 py-2 text-small transition-colors duration-150 disabled:opacity-50"
-            >
-              {busy ? "Deleting…" : "Delete permanently"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              className="text-muted hover:text-text text-small transition-colors duration-150"
-            >
-              Keep it
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      <div className={cn("min-h-0 flex-1", zoomed ? "overflow-auto" : "overflow-hidden")}>
-        {originalUrl ? (
-          <div
-            className={cn(
-              "flex min-h-full w-full",
-              zoomed ? "items-start justify-start" : "items-center justify-center p-4",
-            )}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={originalUrl}
-              alt={screenshot.originalFilename ?? "Trade screenshot"}
-              width={screenshot.width}
-              height={screenshot.height}
-              onClick={() => setZoomed((value) => !value)}
-              className={cn(
-                "select-none",
-                zoomed
-                  ? "max-w-none cursor-zoom-out"
-                  : "max-h-full max-w-full cursor-zoom-in object-contain",
-              )}
-            />
-          </div>
-        ) : (
-          <div className="flex h-full items-center justify-center px-6 text-center">
-            <p className="text-muted text-small">
-              That screenshot could not be opened. Close this and try again — the link
-              Vertsai uses to show it is short-lived by design.
-            </p>
-          </div>
-        )}
-      </div>
-
-      {total > 1 ? (
-        <div className="border-line flex items-center justify-between border-t px-4 py-3 sm:px-6">
-          <button
-            type="button"
-            onClick={() => onIndex(index - 1)}
-            disabled={index === 0}
-            className="text-muted hover:text-text text-small transition-colors duration-150 disabled:opacity-30"
-          >
-            ← Previous
-          </button>
-          <button
-            type="button"
-            onClick={() => onIndex(index + 1)}
-            disabled={index === total - 1}
-            className="text-muted hover:text-text text-small transition-colors duration-150 disabled:opacity-30"
-          >
-            Next →
-          </button>
-        </div>
-      ) : null}
+    if (!confirming && returnFocus.current) { returnFocus.current = false; deleteButton.current?.focus(); }
+  }, [confirming]);
+  if (!confirming) return <button ref={deleteButton} type="button" className={buttonClassName({ variant: "secondary", size: "sm", className: "min-h-11" })} onClick={() => setConfirming(true)}><Trash2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />Delete</button>;
+  return <div className="border-line-strong bg-surface w-full max-w-[60ch] rounded-xl border p-4">
+    <p className="text-small">Delete this screenshot permanently? The original and preview are removed for good. The trade itself is unchanged.</p>
+    {error ? <p role="alert" className="text-error mt-2 text-small">{error}</p> : null}
+    <div className="mt-3 flex flex-wrap items-center gap-2">
+      <button type="button" className={buttonClassName({ variant: "secondary", size: "sm", className: "min-h-11" })} disabled={busy} onClick={async () => {
+        setBusy(true);
+        setError(null);
+        const result = await onDelete();
+        if (!result.ok) { setError(result.message); setBusy(false); }
+      }}>{busy ? "Deleting…" : "Delete permanently"}</button>
+      <button type="button" className={buttonClassName({ variant: "ghost", size: "sm", className: "min-h-11" })} disabled={busy} autoFocus onClick={() => { returnFocus.current = true; setConfirming(false); }}>Keep it</button>
     </div>
-  );
+  </div>;
 }

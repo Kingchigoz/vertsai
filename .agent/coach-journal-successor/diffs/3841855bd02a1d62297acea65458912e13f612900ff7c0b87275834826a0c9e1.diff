@@ -1,0 +1,20 @@
+--- phase1/lib/trading/trades-presentation.ts
++++ journal-retirement/lib/trading/trades-presentation.ts
+@@ -24,7 +24,7 @@
+   if (current && (current.id !== link.setupId || current.revision < link.revision)) throw new Error("Setup revision navigation integrity mismatch.");
+   return {setupId:link.setupId,revision:link.revision,frozenName:frozen?.name??null,href:current?`/app/playbook/${encodeURIComponent(link.setupId)}`:null,state:current?.status??"missing",currentRevision:current?.revision??null,editedSince:current?current.revision>link.revision:null};
+ }
+-export interface TradeOverviewView extends Omit<TradeRowView,"detailHref"> { setupLink: TradeSetupNavigation; instrument: Instrument; openTradingDay: string; dayBoundaryMinutes: number; createdAt: string; updatedAt: string; importId: string | null; grouping: Trade["grouping"]; legacyHref: string; auditHref: string }
++export interface TradeOverviewView extends Omit<TradeRowView,"detailHref"> { setupLink: TradeSetupNavigation; instrument: Instrument; openTradingDay: string; dayBoundaryMinutes: number; createdAt: string; updatedAt: string; importId: string | null; grouping: Trade["grouping"]; auditHref: string }
+ export interface TradeFillsView { rows: { sequence: number; side: "buy" | "sell"; quantity: string; price: string; at: string; feeMinor: number | null; externalId: string | null }[]; summary: FillSummary; offset: number; total: number; previousHref: string | null; nextHref: string | null; editHref: string; timezone: string; currency: string; costs: Pick<TradeRowView,"net"|"gross"|"commission"|"otherCosts"|"totalCosts"> }
+ export interface TradeChartView { symbol: import("./tradingview-symbols").TradingViewSymbolRequest; openedAt: string; closedAt: string | null; timezone: string; screenshots: import("../firestore/screenshots").ScreenshotPreviewView[] }
+ function money(amount: number | null, currency: string, basis: string, fact?: FinancialAmount): TradeMoneyView {
+@@ -49,7 +49,7 @@
+ }
+ export function projectTradeOverview(trade: Trade, row: TradeRowView, account: TradingAccount, href: string, setupLink: TradeSetupNavigation = null): TradeOverviewView {
+   const {detailHref:_,...facts}=row;void _;
+-  return {...facts,setupLink,instrument:trade.instrument,openTradingDay:trade.openTradingDay,dayBoundaryMinutes:account.dayBoundaryMinutes,createdAt:trade.createdAt,updatedAt:trade.updatedAt,importId:trade.importId,grouping:trade.grouping,legacyHref:`${href}&legacy=1`,auditHref:`${href}&audit=1`};
++  return {...facts,setupLink,instrument:trade.instrument,openTradingDay:trade.openTradingDay,dayBoundaryMinutes:account.dayBoundaryMinutes,createdAt:trade.createdAt,updatedAt:trade.updatedAt,importId:trade.importId,grouping:trade.grouping,auditHref:`${href}&audit=1`};
+ }
+ export function projectTradeFills(trade: Trade, row: TradeRowView, base: TradeDetailBaseView, requestedOffset: unknown): TradeFillsView {
+   const ordered = orderedFills(trade.executions,trade.market);

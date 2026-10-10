@@ -1,0 +1,11 @@
+--- a/tests/trades-ux.test.ts
++++ b/tests/trades-ux.test.ts
+@@ -381,7 +381,7 @@
+ 
+   it("and the paged reader is what they use instead", () => {
+     for (const file of ["app/app/trades/page.tsx", "app/app/accounts/[accountId]/page.tsx", "app/app/(home)/page.tsx"]) {
+-      assert.equal(read(file).includes("listTradePage"), true, file);
++      assert.equal(read(file).includes(file === "app/app/trades/page.tsx" ? "listTradesView" : "listTradePage"), true, file);
+     }
+   });
+ 

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "profile": "TRADES_F04_SIXTH_ROW_IMPLEMENTER_HANDOFF_PENDING",
+  "sourceMutationClosed": true,
+  "freeze": {
+    "path": ".agent/trades-f04-successor/IMPLEMENTER_SIXTH_ROW_FINAL_FREEZE.json",
+    "sha256": "5b0e8f7fe6593c873ee15bba66d9160ce3da747bd3e75e21d25231f90e86cb09"
+  },
+  "sourceFiles": 14,
+  "continuedPaths": 6,
+  "addedSources": 4,
+  "rootIntegratedGates": "pending",
+  "priorFailurePreserved": ".agent/trades-f04-successor/trials/3",
+  "scope": "No production changes after prior final freeze. Exactly earlier checkpoint case3 continuation added, five callbacks byte-identical. Original R4 history/evidence untouched."
+}

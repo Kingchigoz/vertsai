@@ -1,0 +1,20 @@
+--- a/lib/trading/trade-entry.ts
++++ b/lib/trading/trade-entry.ts
+@@ -767,7 +767,7 @@
+         price: formatPrice(execution.price, trade.market, trade.instrument),
+         date: local.date,
+         time: local.time,
+-        fee: execution.feeMinor===null || execution.feeMinor===0&&!trade.financial ? "" : minorToString(execution.feeMinor, currency),
++        fee: execution.feeMinor===null ? "" : minorToString(execution.feeMinor, currency),
+       };
+     });
+ 
+@@ -801,7 +801,7 @@
+ 
+     fills,
+ 
+-    fees: trade.otherFeesMinor===null || trade.otherFeesMinor===0&&!trade.financial ? "" : minorToString(trade.otherFeesMinor, currency),
++    fees: trade.otherFeesMinor===null ? "" : minorToString(trade.otherFeesMinor, currency),
+     ...(trade.financial?{financialMode:"preserve-unavailable" as const}:{}),
+     instrument: instrumentToFields(trade.instrument),
+   };

@@ -1,0 +1,85 @@
+{
+  "status": "ALL_CODE_GATES_PASS_INTEGRATED_BROWSER_AUTH_BLOCKED",
+  "capturedAtUTC": "2026-10-09T08:31:12.300623+00:00",
+  "gates": {
+    "focused": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-journal-live-focused.log",
+      "sha256": "d596594fc439c07f228d92dcf150e690be546add47df357912cafa744814fc17",
+      "bytes": 102799,
+      "passing": 380
+    },
+    "typeScript": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-journal-live-tsc.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "eslint": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-journal-live-eslint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "productionBuild": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-journal-live-build.log",
+      "sha256": "d4f3e098cd8571cfbfcd934d402466d39f1dac2461b545070b482efab13c28f9",
+      "bytes": 2303
+    }
+  },
+  "build": {
+    "root": "/private/tmp/vertsai-journal-build-nciqifqq",
+    "inputFiles": 2162,
+    "inputManifestSha256": "04773167251c1003cff79b12ddd936fa7bcb24ee7ee5fcba4befc9b36693e67d",
+    "unchangedActualSourceAndBuildFiles": 2161,
+    "generatedDeclarationOnlyDifference": [
+      "next-env.d.ts"
+    ],
+    "expectedGeneratedRewrite": "Next production type imports replace dev type imports; no runtime source difference",
+    "devProjectExplicit": "vertsai-dev"
+  },
+  "fullSuite": {
+    "status": "PASS",
+    "exitCode": 0,
+    "log": "/private/tmp/vertsai-journal-live-full-tests.log",
+    "sha256": "db0e75f5010839de8c563097f82daa522c69716d46da41e3d709e074362c0f02",
+    "bytes": 958009,
+    "counts": {
+      "tests": 3621,
+      "suites": 565,
+      "pass": 3621,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "durationMs": 289472.73775,
+    "nestedHistoricalOriginals": 349,
+    "nestedEarlierRawProjectedOriginals": 15,
+    "historicalCountsNotAddedToOuterCount": true
+  },
+  "sourceFrozen": true,
+  "sourceAudit": "/private/tmp/vertsai-track-d-astra-journal-report.json",
+  "authCheck": "/private/tmp/vertsai-claude-journal-auth-check-result.json",
+  "indexVerification": "/private/tmp/vertsai-journal-dev-index-verification.json",
+  "initialEnvironmentOnlyFailures": {
+    "duplicateDeclarations": "/private/tmp/vertsai-journal-generated-cache-cleanup.json",
+    "sandboxFontDNS": "/private/tmp/vertsai-journal-live-build-sandbox-font-dns-failure.log"
+  },
+  "commitsPushesDeploys": false,
+  "preservation": {
+    "actualSourceFilesVerified": 2162,
+    "sourceDrift": [],
+    "frozenImporterArtifacts": 1140,
+    "priorCheckpointArtifactsUnchanged": 69,
+    "oldHistoricalHashFixturesUnchanged": true,
+    "oldAcceptanceStillFrozenPending": true,
+    "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "indexSha256": "e592d84aec12bc7c24bc2c590086145470a261b46f619e6e578952e1b24ff171"
+  }
+}

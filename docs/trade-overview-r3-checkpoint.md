@@ -1,0 +1,19 @@
+# R3 Overview presentation checkpoint
+
+King approved the existing Claude R3 display changes on October 9, 2026: the Overview no longer repeats Direction, Fills, Account and Market rows, and open gross is labeled “Realized gross to date.” An open position with no recorded exit basis says “No exits yet.” Partial exits still display the supplied gross amount, including known zero, or its unavailable reason. Closed trades retain “Gross P&L.” Costs, source-reported amounts, coverage, server projections and financial audit access retain their established semantics.
+
+Section J of the existing Trades rebuild contract already requires clearly labeled open realized results and the recorded facts. The shared detail header continues to show direction, status, account and market above every tab, and the Fills tab retains the fill count. Removing duplicate Overview rows satisfies that contract without changing it. This checkpoint adds no calculation, valuation, financial write or domain rule.
+
+## Actual boundary diagnosis
+
+The Journal and named-Journal successor tests passed because their former-current callbacks replay authenticated historical files. Their ten passing leaves did not establish current Overview bytes. The latest F1-a guard does protect Overview through the inherited Journal continuation union. Its initial Accounts failure masked the later Overview failure.
+
+AccountsWorkspace belongs to the original importer accepted inventory of 285 protected files. Its F1-a protection is legitimate; it is not an unrelated historical file accidentally frozen by F1-a. The root observed concurrent presentation bytes `8688ad864778e165965cbc9a6dec632bcf546a25e077d924ec19675194617898`, then an external restoration to the original `f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305`. This task did not edit or restore AccountsWorkspace, and does not approve or supersede the separate large-screen work. The current original Accounts bytes remain protected and receive an explicit tampering control. No Accounts continuation is registered.
+
+## Precise successor and preserved evidence
+
+The new R3 boundary continues exactly two existing paths: the approved Overview presentation bytes and the F1-a successor test file. Only the first three former-current F1-a callbacks delegate to the authenticated whole original six-test F1-a file; the last three callbacks remain byte-identical and live. A separate current R3 guard authenticates both actual continuation sources, exact old/new archives, diffs, modes and reversible reconstruction before supplying their predecessors to the unchanged F1-a validator. It tests every inherited protected file against tampering and preserves the original financial union, all F1-a source pins and all 1,386 prior immutable artifacts. Historical byte pins, old authorities, old helpers and existing evidence remain unchanged.
+
+The authentic accepted F1-a predecessor contains 2,284 files: 898 literal sources and 1,386 immutable external artifacts. The package, independently captured metadata, canonical tree, whole original six leaf names and per-file counts, source provenance, reporter and unfiltered runner arguments are authenticated. This historical snapshot does not freeze unrelated repository work. New rendered-component tests cover open/no exits, positive/negative/zero partial realized gross, unavailable partial gross and costs, closed results, input immutability and shared header facts across all tabs.
+
+The existing Claude R3 Chrome report supplies the responsive light/dark visual checks. Rendered component tests establish the presentation behavior and preserve server values; they do not substitute for browser layout or external TradingView verification. Fresh integrated gates and independent audit are reported separately after the candidate is checked. No commit, push, deployment or production change is authorized by this checkpoint.

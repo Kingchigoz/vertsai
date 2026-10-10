@@ -1,0 +1,1398 @@
+TAP version 13
+# (node:26476) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-create-action.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Add Trade Server Action
+    # Subtest: creates first and subsequent Trades for the verified owner and returns each detail page
+    ok 1 - creates first and subsequent Trades for the verified owner and returns each detail page
+      ---
+      duration_ms: 117.561083
+      type: 'test'
+      ...
+    # Subtest: finishes navigation for an already-committed retry without another create
+    ok 2 - finishes navigation for an already-committed retry without another create
+      ---
+      duration_ms: 34.057792
+      type: 'test'
+      ...
+    # Subtest: returns a clear failure and does not claim a destination
+    ok 3 - returns a clear failure and does not claim a destination
+      ---
+      duration_ms: 34.183167
+      type: 'test'
+      ...
+    # Subtest: rejects a malformed attempt before Account resolution or persistence
+    ok 4 - rejects a malformed attempt before Account resolution or persistence
+      ---
+      duration_ms: 37.15925
+      type: 'test'
+      ...
+    1..4
+ok 1 - Add Trade Server Action
+  ---
+  duration_ms: 223.847834
+  type: 'suite'
+  ...
+# Subtest: create parser drops forged retired prose before invoking the entry builder
+ok 2 - create parser drops forged retired prose before invoking the entry builder
+  ---
+  duration_ms: 34.313083
+  type: 'test'
+  ...
+# (node:26477) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-entry.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: simple entry
+    # Subtest: turns an entry and an exit into two fills and derives the rest
+    ok 1 - turns an entry and an exit into two fills and derives the rest
+      ---
+      duration_ms: 30.632458
+      type: 'test'
+      ...
+    # Subtest: sells first when the trader says short
+    ok 2 - sells first when the trader says short
+      ---
+      duration_ms: 1.029584
+      type: 'test'
+      ...
+    # Subtest: records an open position with no result
+    ok 3 - records an open position with no result
+      ---
+      duration_ms: 10.464833
+      type: 'test'
+      ...
+    # Subtest: inherits the entry date when no exit date is given
+    ok 4 - inherits the entry date when no exit date is given
+      ---
+      duration_ms: 0.682375
+      type: 'test'
+      ...
+    # Subtest: keeps a trade that closes on a later day, on the later day
+    ok 5 - keeps a trade that closes on a later day, on the later day
+      ---
+      duration_ms: 0.784292
+      type: 'test'
+      ...
+    # Subtest: computes the trading day in the account's timezone, not UTC
+    ok 6 - computes the trading day in the account's timezone, not UTC
+      ---
+      duration_ms: 0.453375
+      type: 'test'
+      ...
+    # Subtest: refuses an exit recorded before its entry rather than reordering it
+    ok 7 - refuses an exit recorded before its entry rather than reordering it
+      ---
+      duration_ms: 0.243417
+      type: 'test'
+      ...
+    # Subtest: accepts loosely typed numbers and stores them canonically
+    ok 8 - accepts loosely typed numbers and stores them canonically
+      ---
+      duration_ms: 0.445625
+      type: 'test'
+      ...
+    # Subtest: returns a specific field error for every missing required value
+    ok 9 - returns a specific field error for every missing required value
+      ---
+      duration_ms: 1.057167
+      type: 'test'
+      ...
+    1..9
+ok 3 - simple entry
+  ---
+  duration_ms: 47.206417
+  type: 'suite'
+  ...
+# Subtest: what a trader may not record
+    # Subtest: refuses an invalid entry mode instead of silently choosing simple
+    ok 1 - refuses an invalid entry mode instead of silently choosing simple
+      ---
+      duration_ms: 0.429916
+      type: 'test'
+      ...
+    # Subtest: still requires an explicit long or short direction in Simple mode
+    ok 2 - still requires an explicit long or short direction in Simple mode
+      ---
+      duration_ms: 0.19675
+      type: 'test'
+      ...
+    # Subtest: refuses invalid select values instead of applying an instrument default
+    ok 3 - refuses invalid select values instead of applying an instrument default
+      ---
+      duration_ms: 0.332333
+      type: 'test'
+      ...
+    # Subtest: refuses a market the account does not trade, and says to edit the account
+    ok 4 - refuses a market the account does not trade, and says to edit the account
+      ---
+      duration_ms: 0.132875
+      type: 'test'
+      ...
+    # Subtest: does not quietly add the market to the account
+    ok 5 - does not quietly add the market to the account
+      ---
+      duration_ms: 0.514791
+      type: 'test'
+      ...
+    # Subtest: refuses an archived account
+    ok 6 - refuses an archived account
+      ---
+      duration_ms: 0.082708
+      type: 'test'
+      ...
+    # Subtest: refuses a size finer than the market allows
+    ok 7 - refuses a size finer than the market allows
+      ---
+      duration_ms: 0.178375
+      type: 'test'
+      ...
+    # Subtest: accepts eighteen decimals of crypto, which is a real size
+    ok 8 - accepts eighteen decimals of crypto, which is a real size
+      ---
+      duration_ms: 0.409459
+      type: 'test'
+      ...
+    # Subtest: refuses a symbol that is not one
+    ok 9 - refuses a symbol that is not one
+      ---
+      duration_ms: 0.190875
+      type: 'test'
+      ...
+    # Subtest: refuses a required instrument field left blank
+    ok 10 - refuses a required instrument field left blank
+      ---
+      duration_ms: 0.156125
+      type: 'test'
+      ...
+    # Subtest: maps deeper instrument validation back to the rendered field
+    ok 11 - maps deeper instrument validation back to the rendered field
+      ---
+      duration_ms: 0.370916
+      type: 'test'
+      ...
+    # Subtest: refuses an instrument whose P&L would settle in another currency
+    ok 12 - refuses an instrument whose P&L would settle in another currency
+      ---
+      duration_ms: 0.204041
+      type: 'test'
+      ...
+    1..12
+ok 4 - what a trader may not record
+  ---
+  duration_ms: 3.582667
+  type: 'suite'
+  ...
+# Subtest: fees
+    # Subtest: counts fees in the account's minor units
+    ok 1 - counts fees in the account's minor units
+      ---
+      duration_ms: 0.305125
+      type: 'test'
+      ...
+    # Subtest: knows a currency without minor units
+    ok 2 - knows a currency without minor units
+      ---
+      duration_ms: 0.32075
+      type: 'test'
+      ...
+    # Subtest: refuses an amount finer than the currency
+    ok 3 - refuses an amount finer than the currency
+      ---
+      duration_ms: 0.143375
+      type: 'test'
+      ...
+    # Subtest: treats a blank fee as no fee, not as an error
+    ok 4 - treats a blank fee as no fee, not as an error
+      ---
+      duration_ms: 0.221875
+      type: 'test'
+      ...
+    1..4
+ok 5 - fees
+  ---
+  duration_ms: 1.065041
+  type: 'suite'
+  ...
+# Subtest: fills
+    # Subtest: records every fill and averages them by weight
+    ok 1 - records every fill and averages them by weight
+      ---
+      duration_ms: 0.64875
+      type: 'test'
+      ...
+    # Subtest: derives a Sell then Buy sequence as short without a manual direction
+    ok 2 - derives a Sell then Buy sequence as short without a manual direction
+      ---
+      duration_ms: 0.259542
+      type: 'test'
+      ...
+    # Subtest: derives a Buy then Sell sequence as long without a manual direction
+    ok 3 - derives a Buy then Sell sequence as long without a manual direction
+      ---
+      duration_ms: 0.352292
+      type: 'test'
+      ...
+    # Subtest: derives a scaled-in short from its opening sells
+    ok 4 - derives a scaled-in short from its opening sells
+      ---
+      duration_ms: 0.419125
+      type: 'test'
+      ...
+    # Subtest: derives a scaled-in long from its opening buys
+    ok 5 - derives a scaled-in long from its opening buys
+      ---
+      duration_ms: 2.620542
+      type: 'test'
+      ...
+    # Subtest: never asks Every Fill for a hidden long or short value
+    ok 6 - never asks Every Fill for a hidden long or short value
+      ---
+      duration_ms: 1.006958
+      type: 'test'
+      ...
+    # Subtest: reopens an existing detailed trade without needing its direction field
+    ok 7 - reopens an existing detailed trade without needing its direction field
+      ---
+      duration_ms: 1.356458
+      type: 'test'
+      ...
+    # Subtest: recomputes direction after fills change instead of retaining stale form state
+    ok 8 - recomputes direction after fills change instead of retaining stale form state
+      ---
+      duration_ms: 0.483875
+      type: 'test'
+      ...
+    # Subtest: orders fills by when they happened, not by row order
+    ok 9 - orders fills by when they happened, not by row order
+      ---
+      duration_ms: 0.44275
+      type: 'test'
+      ...
+    # Subtest: leaves a partially closed position open
+    ok 10 - leaves a partially closed position open
+      ---
+      duration_ms: 0.326417
+      type: 'test'
+      ...
+    # Subtest: refuses fills that cross through zero, and says where
+    ok 11 - refuses fills that cross through zero, and says where
+      ---
+      duration_ms: 0.316292
+      type: 'test'
+      ...
+    # Subtest: refuses an empty fills editor
+    ok 12 - refuses an empty fills editor
+      ---
+      duration_ms: 0.088958
+      type: 'test'
+      ...
+    # Subtest: reports the row a bad value is on
+    ok 13 - reports the row a bad value is on
+      ---
+      duration_ms: 0.2285
+      type: 'test'
+      ...
+    # Subtest: maps each missing value to its exact execution and field
+    ok 14 - maps each missing value to its exact execution and field
+      ---
+      duration_ms: 0.582375
+      type: 'test'
+      ...
+    # Subtest: identifies all required controls on the initial blank fill
+    ok 15 - identifies all required controls on the initial blank fill
+      ---
+      duration_ms: 0.181291
+      type: 'test'
+      ...
+    # Subtest: refuses an invalid fill side instead of coercing it to buy
+    ok 16 - refuses an invalid fill side instead of coercing it to buy
+      ---
+      duration_ms: 0.141583
+      type: 'test'
+      ...
+    # Subtest: reports an error against the row it was typed on, not its sorted position
+    ok 17 - reports an error against the row it was typed on, not its sorted position
+      ---
+      duration_ms: 0.239125
+      type: 'test'
+      ...
+    # Subtest: keeps that anchoring when a blank row sits in between
+    ok 18 - keeps that anchoring when a blank row sits in between
+      ---
+      duration_ms: 0.211792
+      type: 'test'
+      ...
+    # Subtest: ignores rows the trader added and left blank
+    ok 19 - ignores rows the trader added and left blank
+      ---
+      duration_ms: 0.439958
+      type: 'test'
+      ...
+    1..19
+ok 6 - fills
+  ---
+  duration_ms: 10.726542
+  type: 'suite'
+  ...
+# Subtest: daylight saving
+    # Subtest: tells the trader when a typed time did not exist
+    ok 1 - tells the trader when a typed time did not exist
+      ---
+      duration_ms: 0.318834
+      type: 'test'
+      ...
+    # Subtest: says nothing on an ordinary day
+    ok 2 - says nothing on an ordinary day
+      ---
+      duration_ms: 0.412625
+      type: 'test'
+      ...
+    1..2
+ok 7 - daylight saving
+  ---
+  duration_ms: 0.842584
+  type: 'suite'
+  ...
+# Subtest: the retired Notes and reflection input
+    # Subtest: never writes legacy journal data, even when obsolete fields are submitted
+    ok 1 - never writes legacy journal data, even when obsolete fields are submitted
+      ---
+      duration_ms: 7.881459
+      type: 'test'
+      ...
+    # Subtest: reopens only financial form fields while leaving the supplied legacy journal intact
+    ok 2 - reopens only financial form fields while leaving the supplied legacy journal intact
+      ---
+      duration_ms: 1.215166
+      type: 'test'
+      ...
+    1..2
+ok 8 - the retired Notes and reflection input
+  ---
+  duration_ms: 9.214334
+  type: 'suite'
+  ...
+# Subtest: back to the form
+    # Subtest: reopens a simple trade as a simple trade
+    ok 1 - reopens a simple trade as a simple trade
+      ---
+      duration_ms: 0.615458
+      type: 'test'
+      ...
+    # Subtest: reopens an open trade as still open
+    ok 2 - reopens an open trade as still open
+      ---
+      duration_ms: 0.289458
+      type: 'test'
+      ...
+    # Subtest: cleans noisy stored prices and quantities when reopening
+    ok 3 - cleans noisy stored prices and quantities when reopening
+      ---
+      duration_ms: 0.478958
+      type: 'test'
+      ...
+    # Subtest: reopens a scaled trade in the fills editor, with every fill
+    ok 4 - reopens a scaled trade in the fills editor, with every fill
+      ---
+      duration_ms: 0.577666
+      type: 'test'
+      ...
+    # Subtest: survives a second pass unchanged
+    ok 5 - survives a second pass unchanged
+      ---
+      duration_ms: 0.890542
+      type: 'test'
+      ...
+    # Subtest: brings market-specific fields back
+    ok 6 - brings market-specific fields back
+      ---
+      duration_ms: 0.580667
+      type: 'test'
+      ...
+    1..6
+ok 9 - back to the form
+  ---
+  duration_ms: 3.6015
+  type: 'suite'
+  ...
+# Subtest: field declarations
+    # Subtest: starts a quote currency at the account's own
+    ok 1 - starts a quote currency at the account's own
+      ---
+      duration_ms: 0.118125
+      type: 'test'
+      ...
+    # Subtest: asks a stock trader for nothing beyond the symbol
+    ok 2 - asks a stock trader for nothing beyond the symbol
+      ---
+      duration_ms: 0.073458
+      type: 'test'
+      ...
+    # Subtest: never asks for a settlement currency, which the account already decides
+    ok 3 - never asks for a settlement currency, which the account already decides
+      ---
+      duration_ms: 0.086209
+      type: 'test'
+      ...
+    # Subtest: reads back exactly the fields it renders
+    ok 4 - reads back exactly the fields it renders
+      ---
+      duration_ms: 0.076375
+      type: 'test'
+      ...
+    1..4
+ok 10 - field declarations
+  ---
+  duration_ms: 0.449
+  type: 'suite'
+  ...
+# (node:26478) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-symbols-f04.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F04 bounded manual display symbols
+    # Subtest: rejects nonstrings without coercing hostile values
+    ok 1 - rejects nonstrings without coercing hostile values
+      ---
+      duration_ms: 0.865416
+      type: 'test'
+      ...
+    # Subtest: keeps the total ASCII limit and legacy punctuation compatibility
+    ok 2 - keeps the total ASCII limit and legacy punctuation compatibility
+      ---
+      duration_ms: 0.25
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label ES1!
+    ok 3 - accepts and normalizes approved display label ES1!
+      ---
+      duration_ms: 25.899708
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label NQ1!
+    ok 4 - accepts and normalizes approved display label NQ1!
+      ---
+      duration_ms: 1.90825
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label CL1!
+    ok 5 - accepts and normalizes approved display label CL1!
+      ---
+      duration_ms: 3.008166
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label GC1!
+    ok 6 - accepts and normalizes approved display label GC1!
+      ---
+      duration_ms: 1.674125
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label CME_MINI:ES1!
+    ok 7 - accepts and normalizes approved display label CME_MINI:ES1!
+      ---
+      duration_ms: 1.156125
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label NYSE:AAPL
+    ok 8 - accepts and normalizes approved display label NYSE:AAPL
+      ---
+      duration_ms: 0.916041
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label cme_mini:es1!
+    ok 9 - accepts and normalizes approved display label cme_mini:es1!
+      ---
+      duration_ms: 0.784625
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label 1_X:1.A/B-C_D!
+    ok 10 - accepts and normalizes approved display label 1_X:1.A/B-C_D!
+      ---
+      duration_ms: 1.420125
+      type: 'test'
+      ...
+    # Subtest: accepts and normalizes approved display label A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBB!
+    ok 11 - accepts and normalizes approved display label A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBB!
+      ---
+      duration_ms: 1.260458
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label ""
+    ok 12 - refuses malformed ASCII or bounded display label ""
+      ---
+      duration_ms: 0.790667
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label " "
+    ok 13 - refuses malformed ASCII or bounded display label " "
+      ---
+      duration_ms: 0.46125
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES!!"
+    ok 14 - refuses malformed ASCII or bounded display label "ES!!"
+      ---
+      duration_ms: 0.349625
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "!ES"
+    ok 15 - refuses malformed ASCII or bounded display label "!ES"
+      ---
+      duration_ms: 0.316125
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "E!S"
+    ok 16 - refuses malformed ASCII or bounded display label "E!S"
+      ---
+      duration_ms: 0.308708
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES!:X"
+    ok 17 - refuses malformed ASCII or bounded display label "ES!:X"
+      ---
+      duration_ms: 0.298625
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME::ES1!"
+    ok 18 - refuses malformed ASCII or bounded display label "CME::ES1!"
+      ---
+      duration_ms: 1.096292
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label ":ES1!"
+    ok 19 - refuses malformed ASCII or bounded display label ":ES1!"
+      ---
+      duration_ms: 1.384917
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME:"
+    ok 20 - refuses malformed ASCII or bounded display label "CME:"
+      ---
+      duration_ms: 0.417334
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label ".CME:ES1!"
+    ok 21 - refuses malformed ASCII or bounded display label ".CME:ES1!"
+      ---
+      duration_ms: 1.303458
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME/XX:ES1!"
+    ok 22 - refuses malformed ASCII or bounded display label "CME/XX:ES1!"
+      ---
+      duration_ms: 0.599834
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "CME.X:ES1!"
+    ok 23 - refuses malformed ASCII or bounded display label "CME.X:ES1!"
+      ---
+      duration_ms: 0.494959
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "$ES1!"
+    ok 24 - refuses malformed ASCII or bounded display label "$ES1!"
+      ---
+      duration_ms: 0.462917
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES 1!"
+    ok 25 - refuses malformed ASCII or bounded display label "ES 1!"
+      ---
+      duration_ms: 0.43225
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES\\t1!"
+    ok 26 - refuses malformed ASCII or bounded display label "ES\\t1!"
+      ---
+      duration_ms: 0.502917
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES\\n1!"
+    ok 27 - refuses malformed ASCII or bounded display label "ES\\n1!"
+      ---
+      duration_ms: 0.320167
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES\\u00001!"
+    ok 28 - refuses malformed ASCII or bounded display label "ES\\u00001!"
+      ---
+      duration_ms: 0.288291
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ÉS1!"
+    ok 29 - refuses malformed ASCII or bounded display label "ÉS1!"
+      ---
+      duration_ms: 0.286875
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ſS1!"
+    ok 30 - refuses malformed ASCII or bounded display label "ſS1!"
+      ---
+      duration_ms: 0.494417
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ｅｓ1!"
+    ok 31 - refuses malformed ASCII or bounded display label "ｅｓ1!"
+      ---
+      duration_ms: 0.301542
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!​"
+    ok 32 - refuses malformed ASCII or bounded display label "ES1!​"
+      ---
+      duration_ms: 0.304458
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!<script>"
+    ok 33 - refuses malformed ASCII or bounded display label "ES1!<script>"
+      ---
+      duration_ms: 0.279583
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!?x=1"
+    ok 34 - refuses malformed ASCII or bounded display label "ES1!?x=1"
+      ---
+      duration_ms: 0.527917
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "ES1!\#fragment"
+    ok 35 - refuses malformed ASCII or bounded display label "ES1!\#fragment"
+      ---
+      duration_ms: 0.337958
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "https://host/ES1!"
+    ok 36 - refuses malformed ASCII or bounded display label "https://host/ES1!"
+      ---
+      duration_ms: 0.300333
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+    ok 37 - refuses malformed ASCII or bounded display label "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ---
+      duration_ms: 0.290708
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB!"
+    ok 38 - refuses malformed ASCII or bounded display label "A:BBBBBBBBBBBBBBBBBBBBBBBBBBBBBB!"
+      ---
+      duration_ms: 0.278416
+      type: 'test'
+      ...
+    # Subtest: refuses malformed ASCII or bounded display label "A:B\\r!"
+    ok 39 - refuses malformed ASCII or bounded display label "A:B\\r!"
+      ---
+      duration_ms: 1.788583
+      type: 'test'
+      ...
+    # Subtest: does not trim direct constructors or stored data and rejects lowercase stored data
+    ok 40 - does not trim direct constructors or stored data and rejects lowercase stored data
+      ---
+      duration_ms: 1161.35475
+      type: 'test'
+      ...
+    # Subtest: direct and stored labels reject terminal control "\\n" while form trims it
+    ok 41 - direct and stored labels reject terminal control "\\n" while form trims it
+      ---
+      duration_ms: 676.924458
+      type: 'test'
+      ...
+    # Subtest: direct and stored labels reject terminal control "\\r" while form trims it
+    ok 42 - direct and stored labels reject terminal control "\\r" while form trims it
+      ---
+      duration_ms: 588.393834
+      type: 'test'
+      ...
+    # Subtest: direct and stored labels reject terminal control "\\r\\n" while form trims it
+    ok 43 - direct and stored labels reject terminal control "\\r\\n" while form trims it
+      ---
+      duration_ms: 602.41675
+      type: 'test'
+      ...
+    # Subtest: direct and stored labels reject terminal control " " while form trims it
+    ok 44 - direct and stored labels reject terminal control " " while form trims it
+      ---
+      duration_ms: 671.748125
+      type: 'test'
+      ...
+    # Subtest: direct and stored labels reject terminal control " " while form trims it
+    ok 45 - direct and stored labels reject terminal control " " while form trims it
+      ---
+      duration_ms: 576.636125
+      type: 'test'
+      ...
+    # Subtest: actual form preserves display labels, error wiring and native limit in create/edit
+    ok 46 - actual form preserves display labels, error wiring and native limit in create/edit
+      ---
+      duration_ms: 587.813209
+      type: 'test'
+      ...
+    1..46
+ok 11 - F04 bounded manual display symbols
+  ---
+  duration_ms: 4921.814833
+  type: 'suite'
+  ...
+# Subtest: F04 futures economics come from recorded specifications
+    # Subtest: ES long closed aliases preserve exact P&L
+    ok 1 - ES long closed aliases preserve exact P&L
+      ---
+      duration_ms: 1.177625
+      type: 'test'
+      ...
+    # Subtest: ES long partial aliases preserve exact P&L
+    ok 2 - ES long partial aliases preserve exact P&L
+      ---
+      duration_ms: 1.188583
+      type: 'test'
+      ...
+    # Subtest: ES short closed aliases preserve exact P&L
+    ok 3 - ES short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.731667
+      type: 'test'
+      ...
+    # Subtest: ES short partial aliases preserve exact P&L
+    ok 4 - ES short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.900542
+      type: 'test'
+      ...
+    # Subtest: NQ long closed aliases preserve exact P&L
+    ok 5 - NQ long closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.587167
+      type: 'test'
+      ...
+    # Subtest: NQ long partial aliases preserve exact P&L
+    ok 6 - NQ long partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.743916
+      type: 'test'
+      ...
+    # Subtest: NQ short closed aliases preserve exact P&L
+    ok 7 - NQ short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.556833
+      type: 'test'
+      ...
+    # Subtest: NQ short partial aliases preserve exact P&L
+    ok 8 - NQ short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.717625
+      type: 'test'
+      ...
+    # Subtest: CL long closed aliases preserve exact P&L
+    ok 9 - CL long closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.563333
+      type: 'test'
+      ...
+    # Subtest: CL long partial aliases preserve exact P&L
+    ok 10 - CL long partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.698959
+      type: 'test'
+      ...
+    # Subtest: CL short closed aliases preserve exact P&L
+    ok 11 - CL short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.545042
+      type: 'test'
+      ...
+    # Subtest: CL short partial aliases preserve exact P&L
+    ok 12 - CL short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.746791
+      type: 'test'
+      ...
+    # Subtest: GC long closed aliases preserve exact P&L
+    ok 13 - GC long closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.546208
+      type: 'test'
+      ...
+    # Subtest: GC long partial aliases preserve exact P&L
+    ok 14 - GC long partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.683375
+      type: 'test'
+      ...
+    # Subtest: GC short closed aliases preserve exact P&L
+    ok 15 - GC short closed aliases preserve exact P&L
+      ---
+      duration_ms: 0.761666
+      type: 'test'
+      ...
+    # Subtest: GC short partial aliases preserve exact P&L
+    ok 16 - GC short partial aliases preserve exact P&L
+      ---
+      duration_ms: 0.713584
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded root=
+    ok 17 - refuses invalid recorded root=
+      ---
+      duration_ms: 0.157333
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded root=ES1!
+    ok 18 - refuses invalid recorded root=ES1!
+      ---
+      duration_ms: 0.263583
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded root=CME:ES
+    ok 19 - refuses invalid recorded root=CME:ES
+      ---
+      duration_ms: 0.140083
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded contractMonth=
+    ok 20 - refuses invalid recorded contractMonth=
+      ---
+      duration_ms: 0.124875
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded contractMonth=2026-13
+    ok 21 - refuses invalid recorded contractMonth=2026-13
+      ---
+      duration_ms: 0.130833
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickSize=
+    ok 22 - refuses invalid recorded tickSize=
+      ---
+      duration_ms: 0.121708
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickSize=0
+    ok 23 - refuses invalid recorded tickSize=0
+      ---
+      duration_ms: 0.141625
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickSize=-0.25
+    ok 24 - refuses invalid recorded tickSize=-0.25
+      ---
+      duration_ms: 0.149125
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickValue=
+    ok 25 - refuses invalid recorded tickValue=
+      ---
+      duration_ms: 0.123833
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickValue=0
+    ok 26 - refuses invalid recorded tickValue=0
+      ---
+      duration_ms: 0.12975
+      type: 'test'
+      ...
+    # Subtest: refuses invalid recorded tickValue=bad
+    ok 27 - refuses invalid recorded tickValue=bad
+      ---
+      duration_ms: 0.12625
+      type: 'test'
+      ...
+    # Subtest: retains currency mismatch and instrument-market mismatch refusals
+    ok 28 - retains currency mismatch and instrument-market mismatch refusals
+      ---
+      duration_ms: 0.224209
+      type: 'test'
+      ...
+    # Subtest: does not infer futures or autoenable markets from a symbol
+    ok 29 - does not infer futures or autoenable markets from a symbol
+      ---
+      duration_ms: 0.379542
+      type: 'test'
+      ...
+    1..29
+ok 12 - F04 futures economics come from recorded specifications
+  ---
+  duration_ms: 14.470208
+  type: 'suite'
+  ...
+# Subtest: F04 persistence, editing and charts
+    # Subtest: creates, reads, lists, edits and reopens ES1!
+    ok 1 - creates, reads, lists, edits and reopens ES1!
+      ---
+      duration_ms: 513.559375
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens NQ1!
+    ok 2 - creates, reads, lists, edits and reopens NQ1!
+      ---
+      duration_ms: 458.3305
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens CL1!
+    ok 3 - creates, reads, lists, edits and reopens CL1!
+      ---
+      duration_ms: 439.873583
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens GC1!
+    ok 4 - creates, reads, lists, edits and reopens GC1!
+      ---
+      duration_ms: 619.494917
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens CME_MINI:ES1!
+    ok 5 - creates, reads, lists, edits and reopens CME_MINI:ES1!
+      ---
+      duration_ms: 459.231083
+      type: 'test'
+      ...
+    # Subtest: creates, reads, lists, edits and reopens NYSE:AAPL
+    ok 6 - creates, reads, lists, edits and reopens NYSE:AAPL
+      ---
+      duration_ms: 447.403667
+      type: 'test'
+      ...
+    # Subtest: legacy imported labels can be manually edited while new importer admission stays strict
+    ok 7 - legacy imported labels can be manually edited while new importer admission stays strict
+      ---
+      duration_ms: 462.853625
+      type: 'test'
+      ...
+    # Subtest: actual add/edit actions preserve owned-account, market and revision checks
+    ok 8 - actual add/edit actions preserve owned-account, market and revision checks
+      ---
+      duration_ms: 696.511584
+      type: 'test'
+      ...
+    1..8
+ok 13 - F04 persistence, editing and charts
+  ---
+  duration_ms: 4097.597042
+  type: 'suite'
+  ...
+# Subtest: F04 importer and financial boundaries
+    # Subtest: canonical import identities and asset denominations retain their original domain
+    ok 1 - canonical import identities and asset denominations retain their original domain
+      ---
+      duration_ms: 2.957916
+      type: 'test'
+      ...
+    # Subtest: default financial import construction retains strict symbol admission
+    ok 2 - default financial import construction retains strict symbol admission
+      ---
+      duration_ms: 229.632292
+      type: 'test'
+      ...
+    # Subtest: owned desktop financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+    ok 3 - owned desktop financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+      ---
+      duration_ms: 1749.990541
+      type: 'test'
+      ...
+    # Subtest: owned reversal financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+    ok 4 - owned reversal financial import symbol edits retain acknowledgment, invalidation and original authority boundaries
+      ---
+      duration_ms: 3730.885291
+      type: 'test'
+      ...
+    # Subtest: owned enriched v3 desktop label edits retain receipt authority and exact subsequent metadata
+    ok 5 - owned enriched v3 desktop label edits retain receipt authority and exact subsequent metadata
+      ---
+      duration_ms: 4004.328958
+      type: 'test'
+      ...
+    # Subtest: owned enriched v3 reversal label edits retain receipt authority and exact subsequent metadata
+    ok 6 - owned enriched v3 reversal label edits retain receipt authority and exact subsequent metadata
+      ---
+      duration_ms: 17716.930625
+      type: 'test'
+      ...
+    1..6
+ok 14 - F04 importer and financial boundaries
+  ---
+  duration_ms: 27436.713416
+  type: 'suite'
+  ...
+# (node:26479) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trades-f04-successor.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F04 accepts only approved manual display symbols and preserves financial/import evidence
+    # Subtest: authenticates all five actual sources before inversion into unchanged R4 and earlier boundaries
+    ok 1 - authenticates all five actual sources before inversion into unchanged R4 and earlier boundaries
+      ---
+      duration_ms: 9615.568458
+      type: 'test'
+      ...
+    # Subtest: rejects self-authorized extra paths, altered actual sources, archives, diffs and forged inverses
+    ok 2 - rejects self-authorized extra paths, altered actual sources, archives, diffs and forged inverses
+      ---
+      duration_ms: 53544.614542
+      type: 'test'
+      ...
+    # Subtest: retains every inherited financial and evidence path while allowing unrelated work
+    ok 3 - retains every inherited financial and evidence path while allowing unrelated work
+      ---
+      duration_ms: 21314.272792
+      type: 'test'
+      ...
+    # Subtest: rejects actual changed modes, symlinks and missing files for every continuation, added source and inherited Accounts
+    ok 4 - rejects actual changed modes, symlinks and missing files for every continuation, added source and inherited Accounts
+      ---
+      duration_ms: 2269.357875
+      type: 'test'
+      ...
+    # Subtest: seals authentic2422 predecessors,912 literals and1510 immutable artifacts without private environment
+    ok 5 - seals authentic2422 predecessors,912 literals and1510 immutable artifacts without private environment
+      ---
+      duration_ms: 224.907625
+      type: 'test'
+      ...
+    # Subtest: replays the whole authentic ORIGINAL R4 six with exact names, provenance and unfiltered argv
+    ok 6 - replays the whole authentic ORIGINAL R4 six with exact names, provenance and unfiltered argv
+      ---
+      duration_ms: 127997.47525
+      type: 'test'
+      ...
+    1..6
+ok 15 - F04 accepts only approved manual display symbols and preserves financial/import evidence
+  ---
+  duration_ms: 214968.404167
+  type: 'suite'
+  ...
+# (node:26480) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trades-r4-successor.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 accepts only subject Journal references, local select width and known fee display
+    # Subtest: authenticates all four actual sources before inversion into unchanged R3 and earlier boundaries
+    ok 1 - authenticates all four actual sources before inversion into unchanged R3 and earlier boundaries
+      ---
+      duration_ms: 138988.732417
+      type: 'test'
+      ...
+    # Subtest: rejects self-authorized extra paths, altered actual sources, archives, diffs and forged inverses
+    ok 2 - rejects self-authorized extra paths, altered actual sources, archives, diffs and forged inverses
+      ---
+      duration_ms: 267.398875
+      type: 'test'
+      ...
+    # Subtest: retains every inherited financial and evidence path, Accounts and Overview while allowing unrelated work
+    ok 3 - retains every inherited financial and evidence path, Accounts and Overview while allowing unrelated work
+      ---
+      duration_ms: 76.90675
+      type: 'test'
+      ...
+    # Subtest: rejects actual changed modes, symlinks and missing files for all four continuations and inherited Accounts
+    ok 4 - rejects actual changed modes, symlinks and missing files for all four continuations and inherited Accounts
+      ---
+      duration_ms: 74.34325
+      type: 'test'
+      ...
+    # Subtest: seals authentic2301 predecessors,904 literals and1397 immutable artifacts without private environment
+    ok 5 - seals authentic2301 predecessors,904 literals and1397 immutable artifacts without private environment
+      ---
+      duration_ms: 789.129041
+      type: 'test'
+      ...
+    # Subtest: replays the whole authentic ORIGINAL R3 six with exact names, provenance and unfiltered argv
+    ok 6 - replays the whole authentic ORIGINAL R3 six with exact names, provenance and unfiltered argv
+      ---
+      duration_ms: 73484.323917
+      type: 'test'
+      ...
+    1..6
+ok 16 - R4 accepts only subject Journal references, local select width and known fee display
+  ---
+  duration_ms: 213682.105125
+  type: 'suite'
+  ...
+# (node:26481) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trades.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: building a trade from an account
+    # Subtest: derives the whole trade from its fills
+    ok 1 - derives the whole trade from its fills
+      ---
+      duration_ms: 26.685875
+      type: 'test'
+      ...
+    # Subtest: copies capitalKind from the account, never from the caller
+    ok 2 - copies capitalKind from the account, never from the caller
+      ---
+      duration_ms: 1.445833
+      type: 'test'
+      ...
+    # Subtest: copies currency from the account and prices the trade in it
+    ok 3 - copies currency from the account and prices the trade in it
+      ---
+      duration_ms: 0.934375
+      type: 'test'
+      ...
+    # Subtest: rejects quote-currency P&L that would need conversion
+    ok 4 - rejects quote-currency P&L that would need conversion
+      ---
+      duration_ms: 0.581959
+      type: 'test'
+      ...
+    # Subtest: keeps same-currency forex and crypto calculations
+    ok 5 - keeps same-currency forex and crypto calculations
+      ---
+      duration_ms: 0.650334
+      type: 'test'
+      ...
+    # Subtest: requires explicit matching settlement currencies for stocks, options, futures and CFDs
+    ok 6 - requires explicit matching settlement currencies for stocks, options, futures and CFDs
+      ---
+      duration_ms: 0.951792
+      type: 'test'
+      ...
+    # Subtest: rejects FIFO until FIFO arithmetic exists
+    ok 7 - rejects FIFO until FIFO arithmetic exists
+      ---
+      duration_ms: 0.10475
+      type: 'test'
+      ...
+    # Subtest: rejects unsafe money inputs and derived totals
+    ok 8 - rejects unsafe money inputs and derived totals
+      ---
+      duration_ms: 0.380958
+      type: 'test'
+      ...
+    # Subtest: takes the account id from the account, not from the input
+    ok 9 - takes the account id from the account, not from the input
+      ---
+      duration_ms: 0.302084
+      type: 'test'
+      ...
+    # Subtest: fingerprints every execution
+    ok 10 - fingerprints every execution
+      ---
+      duration_ms: 6.78225
+      type: 'test'
+      ...
+    # Subtest: defaults source, grouping and journal
+    ok 11 - defaults source, grouping and journal
+      ---
+      duration_ms: 0.84025
+      type: 'test'
+      ...
+    # Subtest: keeps a broker's reported figure beside ours rather than replacing it
+    ok 12 - keeps a broker's reported figure beside ours rather than replacing it
+      ---
+      duration_ms: 0.219375
+      type: 'test'
+      ...
+    1..12
+ok 17 - building a trade from an account
+  ---
+  duration_ms: 41.439458
+  type: 'suite'
+  ...
+# Subtest: account validation
+    # Subtest: refuses a market the account does not declare
+    ok 1 - refuses a market the account does not declare
+      ---
+      duration_ms: 0.169292
+      type: 'test'
+      ...
+    # Subtest: never silently adds the market to the account
+    ok 2 - never silently adds the market to the account
+      ---
+      duration_ms: 0.082167
+      type: 'test'
+      ...
+    # Subtest: refuses an instrument that disagrees with the market
+    ok 3 - refuses an instrument that disagrees with the market
+      ---
+      duration_ms: 0.078042
+      type: 'test'
+      ...
+    # Subtest: refuses a malformed symbol and malformed instrument details
+    ok 4 - refuses a malformed symbol and malformed instrument details
+      ---
+      duration_ms: 0.137
+      type: 'test'
+      ...
+    # Subtest: surfaces a flip as a build failure with a readable message
+    ok 5 - surfaces a flip as a build failure with a readable message
+      ---
+      duration_ms: 0.234792
+      type: 'test'
+      ...
+    1..5
+ok 18 - account validation
+  ---
+  duration_ms: 0.840458
+  type: 'suite'
+  ...
+# Subtest: trading day on a trade
+    # Subtest: records the closing day and the opening day separately
+    ok 1 - records the closing day and the opening day separately
+      ---
+      duration_ms: 0.241958
+      type: 'test'
+      ...
+    # Subtest: uses the opening day while a trade is still open
+    ok 2 - uses the opening day while a trade is still open
+      ---
+      duration_ms: 0.142333
+      type: 'test'
+      ...
+    # Subtest: follows the account's own timezone
+    ok 3 - follows the account's own timezone
+      ---
+      duration_ms: 0.393084
+      type: 'test'
+      ...
+    # Subtest: follows the account's trading-day boundary
+    ok 4 - follows the account's trading-day boundary
+      ---
+      duration_ms: 0.12225
+      type: 'test'
+      ...
+    1..4
+ok 19 - trading day on a trade
+  ---
+  duration_ms: 1.014209
+  type: 'suite'
+  ...
+# Subtest: account lifecycle once trades exist
+    # Subtest: blocks deletion once an account owns trades
+    ok 1 - blocks deletion once an account owns trades
+      ---
+      duration_ms: 0.180417
+      type: 'test'
+      ...
+    # Subtest: blocks removing a market that has trades
+    ok 2 - blocks removing a market that has trades
+      ---
+      duration_ms: 0.181417
+      type: 'test'
+      ...
+    # Subtest: freezes the identity fields once an account owns trades
+    ok 3 - freezes the identity fields once an account owns trades
+      ---
+      duration_ms: 0.09575
+      type: 'test'
+      ...
+    1..3
+ok 20 - account lifecycle once trades exist
+  ---
+  duration_ms: 0.544084
+  type: 'suite'
+  ...
+# (node:26482) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/tradingview-symbols.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: initial raw trade symbol and unrestricted TradingView search
+    # Subtest: requests the trade's exact raw symbol across every market and currency without prefixes or substitutions
+    ok 1 - requests the trade's exact raw symbol across every market and currency without prefixes or substitutions
+      ---
+      duration_ms: 2.067042
+      type: 'test'
+      ...
+    # Subtest: the actual Chart panel mounts for every market and noncatalog symbol and labels only the initial request
+    ok 2 - the actual Chart panel mounts for every market and noncatalog symbol and labels only the initial request
+      ---
+      duration_ms: 1912.92875
+      type: 'test'
+      ...
+    # Subtest: allows only symbol/settings across the widget boundary, with UTC,candles,theme and free toolbar searches
+    ok 3 - allows only symbol/settings across the widget boundary, with UTC,candles,theme and free toolbar searches
+      ---
+      duration_ms: 0.43625
+      type: 'test'
+      ...
+    # Subtest: encodes exact external-link requests and safely embeds symbols without script or URL parameter injection
+    ok 4 - encodes exact external-link requests and safely embeds symbols without script or URL parameter injection
+      ---
+      duration_ms: 33.361125
+      type: 'test'
+      ...
+    1..4
+ok 21 - initial raw trade symbol and unrestricted TradingView search
+  ---
+  duration_ms: 1949.810417
+  type: 'suite'
+  ...
+# Subtest: hosted widget lifecycle
+    # Subtest: creates assets only on mount and isolates URL override while keeping official attribution
+    ok 1 - creates assets only on mount and isolates URL override while keeping official attribution
+      ---
+      duration_ms: 4.877708
+      type: 'test'
+      ...
+    # Subtest: validates frame source/token, reports shell embedding, and cleans listeners/timers/windows
+    ok 2 - validates frame source/token, reports shell embedding, and cleans listeners/timers/windows
+      ---
+      duration_ms: 9.48725
+      type: 'test'
+      ...
+    # Subtest: rejects malformed URLs, private extras, wrong origin, symbol and current theme before renderer creation
+    ok 3 - rejects malformed URLs, private extras, wrong origin, symbol and current theme before renderer creation
+      ---
+      duration_ms: 17.124334
+      type: 'test'
+      ...
+    # Subtest: times out honestly, and supports Strict Mode cleanup then retry/theme remount
+    ok 4 - times out honestly, and supports Strict Mode cleanup then retry/theme remount
+      ---
+      duration_ms: 10.39175
+      type: 'test'
+      ...
+    1..4
+ok 22 - hosted widget lifecycle
+  ---
+  duration_ms: 42.349125
+  type: 'suite'
+  ...
+# Subtest: component effects retain an identical fresh configuration across refreshes, but replace symbol/theme and Retry
+ok 23 - component effects retain an identical fresh configuration across refreshes, but replace symbol/theme and Retry
+  ---
+  duration_ms: 33.879583
+  type: 'test'
+  ...
+# Subtest: King F1-a persistent under-chart TradingView action
+    # Subtest: has exactly one accessible under-chart action in loading, embedded and failed states with no failure duplicate
+    ok 1 - has exactly one accessible under-chart action in loading, embedded and failed states with no failure duplicate
+      ---
+      duration_ms: 157.35825
+      type: 'test'
+      ...
+    # Subtest: offers the same exact futures/unknown symbol despite provider unrenderability or a different display label
+    ok 2 - offers the same exact futures/unknown symbol despite provider unrenderability or a different display label
+      ---
+      duration_ms: 1215.289291
+      type: 'test'
+      ...
+    # Subtest: preserves literal punctuation and URL-looking input as one exact encoded symbol parameter
+    ok 3 - preserves literal punctuation and URL-looking input as one exact encoded symbol parameter
+      ---
+      duration_ms: 371.900291
+      type: 'test'
+      ...
+    # Subtest: hides only blank/whitespace requests even when a usable display symbol exists
+    ok 4 - hides only blank/whitespace requests even when a usable display symbol exists
+      ---
+      duration_ms: 586.418667
+      type: 'test'
+      ...
+    1..4
+ok 24 - King F1-a persistent under-chart TradingView action
+  ---
+  duration_ms: 2331.381917
+  type: 'suite'
+  ...
+1..24
+# tests 201
+# suites 22
+# pass 201
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 215390.103166

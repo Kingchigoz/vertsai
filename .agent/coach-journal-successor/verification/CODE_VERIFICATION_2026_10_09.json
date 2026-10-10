@@ -1,0 +1,393 @@
+{
+  "version": 1,
+  "decision": "PASS_GO_AHEAD_CODE_VERIFICATION_ONLY",
+  "integratedVerdict": "AUTH_BLOCKED_NOT_RELEASE_GO",
+  "capturedAtUTC": "2026-10-09T08:34:11.303243+00:00",
+  "finalIndependentAudit": {
+    "path": ".agent/coach-journal-successor/verification/c7c7332dc152e0371abef1cdbada827774d2175da63b56c03a9b225db81c0b47.json",
+    "sha256": "c7c7332dc152e0371abef1cdbada827774d2175da63b56c03a9b225db81c0b47",
+    "bytes": 12781
+  },
+  "gates": {
+    "status": "ALL_CODE_GATES_PASS_INTEGRATED_BROWSER_AUTH_BLOCKED",
+    "capturedAtUTC": "2026-10-09T08:31:12.300623+00:00",
+    "gates": {
+      "focused": {
+        "status": "PASS",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-journal-live-focused.log",
+        "sha256": "d596594fc439c07f228d92dcf150e690be546add47df357912cafa744814fc17",
+        "bytes": 102799,
+        "passing": 380
+      },
+      "typeScript": {
+        "status": "PASS",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-journal-live-tsc.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "eslint": {
+        "status": "PASS",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-journal-live-eslint.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "productionBuild": {
+        "status": "PASS",
+        "exitCode": 0,
+        "log": "/private/tmp/vertsai-journal-live-build.log",
+        "sha256": "d4f3e098cd8571cfbfcd934d402466d39f1dac2461b545070b482efab13c28f9",
+        "bytes": 2303
+      }
+    },
+    "build": {
+      "root": "/private/tmp/vertsai-journal-build-nciqifqq",
+      "inputFiles": 2162,
+      "inputManifestSha256": "04773167251c1003cff79b12ddd936fa7bcb24ee7ee5fcba4befc9b36693e67d",
+      "unchangedActualSourceAndBuildFiles": 2161,
+      "generatedDeclarationOnlyDifference": [
+        "next-env.d.ts"
+      ],
+      "expectedGeneratedRewrite": "Next production type imports replace dev type imports; no runtime source difference",
+      "devProjectExplicit": "vertsai-dev"
+    },
+    "fullSuite": {
+      "status": "PASS",
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-journal-live-full-tests.log",
+      "sha256": "db0e75f5010839de8c563097f82daa522c69716d46da41e3d709e074362c0f02",
+      "bytes": 958009,
+      "counts": {
+        "tests": 3621,
+        "suites": 565,
+        "pass": 3621,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "durationMs": 289472.73775,
+      "nestedHistoricalOriginals": 349,
+      "nestedEarlierRawProjectedOriginals": 15,
+      "historicalCountsNotAddedToOuterCount": true
+    },
+    "sourceFrozen": true,
+    "sourceAudit": "/private/tmp/vertsai-track-d-astra-journal-report.json",
+    "authCheck": "/private/tmp/vertsai-claude-journal-auth-check-result.json",
+    "indexVerification": "/private/tmp/vertsai-journal-dev-index-verification.json",
+    "initialEnvironmentOnlyFailures": {
+      "duplicateDeclarations": "/private/tmp/vertsai-journal-generated-cache-cleanup.json",
+      "sandboxFontDNS": "/private/tmp/vertsai-journal-live-build-sandbox-font-dns-failure.log"
+    },
+    "commitsPushesDeploys": false,
+    "preservation": {
+      "actualSourceFilesVerified": 2162,
+      "sourceDrift": [],
+      "frozenImporterArtifacts": 1140,
+      "priorCheckpointArtifactsUnchanged": 69,
+      "oldHistoricalHashFixturesUnchanged": true,
+      "oldAcceptanceStillFrozenPending": true,
+      "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+      "indexSha256": "e592d84aec12bc7c24bc2c590086145470a261b46f619e6e578952e1b24ff171"
+    }
+  },
+  "sourceAuthority": {
+    "path": ".agent/coach-journal-successor/AUTHORITY.json",
+    "sha256": "9cf6575557b6d09474bb61bb0bb8797fb2dec93fad15b6acc0d32f37113eb57a"
+  },
+  "historicalEvidence": {
+    "originalWholeFiles": 13,
+    "originalLeaves": 349,
+    "earlierRawProjectedLeaves": 15,
+    "countsNotAddedToOuter3621": true,
+    "oldHashFixturesUnchanged": true,
+    "importerArtifactsUnchanged": 1140,
+    "priorCheckpointArtifactsUnchanged": 69,
+    "priorAcceptanceRemainsUnchangedPending": true
+  },
+  "original22": [
+    {
+      "number": 1,
+      "testFile": "tests/import-checkpoint-boundary.test.ts",
+      "originalLine": 43,
+      "testName": "all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections",
+      "diagnosis": "Wrong historical Calendar snapshot selected",
+      "resolution": "Original projected whole-file tests run in the sealed checkpoint; current guard added."
+    },
+    {
+      "number": 2,
+      "testFile": "tests/import-checkpoint-boundary.test.ts",
+      "originalLine": 50,
+      "testName": "36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes",
+      "diagnosis": "Private index-only projections were applied to ordinary worktree",
+      "resolution": "All original prerequisite/projection assertions run unchanged in their authentic context."
+    },
+    {
+      "number": 3,
+      "testFile": "tests/import-checkpoint-boundary.test.ts",
+      "originalLine": 110,
+      "testName": "negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports",
+      "diagnosis": "Negative-control positive fixture copied ordinary Calendar bytes",
+      "resolution": "Correct sealed positive context now reaches every original tampering control."
+    },
+    {
+      "number": 4,
+      "testFile": "tests/import-phase-3-ui-state.test.ts",
+      "originalLine": 15,
+      "testName": "U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines",
+      "diagnosis": "Approved Trades indexes lacked executable successor registration",
+      "resolution": "Original raw tests retained; exact current archive/diff/inverse successor registered."
+    },
+    {
+      "number": 5,
+      "testFile": "tests/import-phase-4-hashes.test.ts",
+      "originalLine": 9,
+      "testName": "W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes",
+      "diagnosis": "Same index/history boundary conflict in Phase4",
+      "resolution": "Same legitimate successor; historical byte pins unchanged."
+    },
+    {
+      "number": 6,
+      "testFile": "tests/import-phase-5-edits.test.ts",
+      "originalLine": 29,
+      "testName": "F5-07.06",
+      "diagnosis": "Old action harness rejected approved navigation/ownership dependencies",
+      "resolution": "Actual current repository/action loader uses the exact reviewed dependency closure."
+    },
+    {
+      "number": 7,
+      "testFile": "tests/import-phase-5-hashes.test.ts",
+      "originalLine": 5,
+      "testName": "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards",
+      "diagnosis": "Phase5 hash guard lacked current index/UI successor",
+      "resolution": "Historical full file retained, with a separate precise live boundary guard."
+    },
+    {
+      "number": 8,
+      "testFile": "tests/import-phase-6-hashes.test.ts",
+      "originalLine": 7,
+      "testName": "F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards",
+      "diagnosis": "Phase6 detail-page hash lacked approved continuation",
+      "resolution": "All predecessor steps archived and reversible; current detail bytes independently guarded."
+    },
+    {
+      "number": 9,
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 112,
+      "testName": "opens a modal dialog from the screenshot and loads the original through the setup's own action",
+      "diagnosis": "Viewer moved into shared native dialog; old source regex obsolete",
+      "resolution": "Exact owned signing/dialog behavior tests replace wrapper-shape assumption."
+    },
+    {
+      "number": 10,
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 118,
+      "testName": "closes from its Close button and the backdrop, and Escape through the native dialog",
+      "diagnosis": "Close/backdrop/Escape behavior moved to shared viewer",
+      "resolution": "Real handlers and cleanup tested precisely."
+    },
+    {
+      "number": 11,
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 124,
+      "testName": "returns focus to the screenshot that opened it",
+      "diagnosis": "Focus-return implementation moved to shared viewer",
+      "resolution": "Opener capture/return and actual viewer effect tested."
+    },
+    {
+      "number": 12,
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 129,
+      "testName": "shows the whole image, never cropped",
+      "diagnosis": "Display containment moved to shared viewer",
+      "resolution": "Exact object-contain display-image requirement retained."
+    },
+    {
+      "number": 13,
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 189,
+      "testName": "reads the setup beneath the session uid, beside the trade's own link",
+      "diagnosis": "Owned frozen Playbook reads changed composition",
+      "resolution": "Actual route ownership and bounded frozen revision behavior tested."
+    },
+    {
+      "number": 14,
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 197,
+      "testName": "says all three things a trade can say about its setup",
+      "diagnosis": "Old setup-card/copy assumptions superseded",
+      "resolution": "Precise approved frozen/current/archive/missing states tested."
+    },
+    {
+      "number": 15,
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 205,
+      "testName": "notices that the playbook has moved on without claiming to explain how",
+      "diagnosis": "Blanket version ban contradicted approved version display",
+      "resolution": "Frozen version and edited-since semantics asserted precisely."
+    },
+    {
+      "number": 16,
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 223,
+      "testName": "joins each historical name rather than silently using the setup's current name",
+      "diagnosis": "Eager setup-list expectation contradicted bounded revision reads",
+      "resolution": "Deduplicated reads, errors and responsive projection verified."
+    },
+    {
+      "number": 17,
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 14,
+      "testName": "is on the trade, never on the form that creates one",
+      "diagnosis": "Equivalent setup predicate/lazy panel invalidated source regex",
+      "resolution": "Actual derivation/malformed-state behavior tested."
+    },
+    {
+      "number": 18,
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 41,
+      "testName": "does not present a malformed stored review as a new unreviewed trade",
+      "diagnosis": "Old malformed-catch source layout obsolete",
+      "resolution": "Exact errors/disclosure/read behavior verified."
+    },
+    {
+      "number": 19,
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 117,
+      "testName": "is its own card at the top of the sidebar, above Setup",
+      "diagnosis": "Old sidebar composition obsolete",
+      "resolution": "Approved detail-panel hierarchy tested."
+    },
+    {
+      "number": 20,
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 180,
+      "testName": "uses the same interaction primitive as the detail-page actions",
+      "diagnosis": "Bare edit href expectation omitted approved return context",
+      "resolution": "Exact owned context-preserving href verified."
+    },
+    {
+      "number": 21,
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 251,
+      "testName": "derives none of the answers",
+      "diagnosis": "Review derivation source-string expectation obsolete",
+      "resolution": "Actual structured-review derivation tested; new Journal retirement removes its old detail disclosure."
+    },
+    {
+      "number": 22,
+      "testFile": "tests/trade-validation.test.ts",
+      "originalLine": 777,
+      "testName": "Account stale empty usage",
+      "diagnosis": "Fake QuerySnapshot omitted empty/size",
+      "resolution": "Truthful fixture restores race/retry/no-write assertions; production ownership guard retained."
+    }
+  ],
+  "original22DetailedAudit": {
+    "path": "docs/trades-test-failure-audit.json",
+    "sha256": "aedf7925dfadbb22f35eda49ece4818c490a6db0f5284681a827c02ce925aa98"
+  },
+  "journalFollowOn": {
+    "decisionSource": "King 2026-10-09; contract section J",
+    "legacyStorage": "Preserved unchanged. No migration or data deletion.",
+    "coach": "New single-trade fact sheets read the independent four-field Journal through an owned batched caller lookup. Existing aggregate/cache/conversation snapshots retain their contracts.",
+    "F5Clarification": "Phase1 retains the complete original financial test. Current public Action note assertion alone is superseded by exact whole-journal equality under King\u2019s retirement decision; every other financial/auth/deletion assertion stays live.",
+    "temporaryAuditProvenance": "Earlier candidate /tmp audit evolved during broad verification; final receipt binds the new immutable post-copy independent report, not stale candidate report hashes."
+  },
+  "indexes": {
+    "project": "vertsai-dev",
+    "ready": 47,
+    "fieldOverrides": 22,
+    "exactLocalRemoteMatch": true,
+    "deployPerformed": false
+  },
+  "stillUnverified": [
+    "Authenticated Chrome: new Add/Edit trade, detail page and fresh Coach reply from Journal.",
+    "Latest 768/1280/1920 light/dark checks and remaining mobile return-context checks.",
+    "F04 pagination under auth-safe production conditions; not dismissed as an environment artifact.",
+    "F02 never-edited archive/stale-form/repeated-archive browser checks; revision bump is intentional contract, code tests pass.",
+    "Cleanup of Claude-owned QA trade manual-8528a48b-f30a-4510-8c0a-3f715e9c59d3 and setup fcNLtviiKDgCSiEiJYqZ after sign-in.",
+    "TradingView new-symbol bars after search and real load-failure Retry/theme rebuild; search/selection and refresh preservation passed.",
+    "Real OS reduced-motion preference and deleted/missing setup state were source/unit verified only."
+  ],
+  "evidence": {
+    "vertsai-journal-live-gates.json": {
+      "path": ".agent/coach-journal-successor/verification/84426e5c5dea302e9d3dd144fef1a27e38b069297dab05c9cf193dfe0b14bea2.json",
+      "sha256": "84426e5c5dea302e9d3dd144fef1a27e38b069297dab05c9cf193dfe0b14bea2",
+      "bytes": 3055
+    },
+    "vertsai-track-d-astra-journal-final-report.json": {
+      "path": ".agent/coach-journal-successor/verification/c7c7332dc152e0371abef1cdbada827774d2175da63b56c03a9b225db81c0b47.json",
+      "sha256": "c7c7332dc152e0371abef1cdbada827774d2175da63b56c03a9b225db81c0b47",
+      "bytes": 12781
+    },
+    "vertsai-journal-dev-index-verification.json": {
+      "path": ".agent/coach-journal-successor/verification/545b65db55376d6251bf69736fd3186446b3a38aa9aecca7a40d463b5e7d3ed9.json",
+      "sha256": "545b65db55376d6251bf69736fd3186446b3a38aa9aecca7a40d463b5e7d3ed9",
+      "bytes": 650
+    },
+    "vertsai-journal-generated-cache-cleanup.json": {
+      "path": ".agent/coach-journal-successor/verification/d8497debb56f01edee271fc8a4e6a74b998c21ecb9b6964aaad1d8f9c032da8e.json",
+      "sha256": "d8497debb56f01edee271fc8a4e6a74b998c21ecb9b6964aaad1d8f9c032da8e",
+      "bytes": 1615
+    },
+    "vertsai-journal-live-focused.log": {
+      "path": ".agent/coach-journal-successor/verification/d596594fc439c07f228d92dcf150e690be546add47df357912cafa744814fc17.log",
+      "sha256": "d596594fc439c07f228d92dcf150e690be546add47df357912cafa744814fc17",
+      "bytes": 102799
+    },
+    "vertsai-journal-live-tsc.log": {
+      "path": ".agent/coach-journal-successor/verification/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "vertsai-journal-live-eslint.log": {
+      "path": ".agent/coach-journal-successor/verification/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "vertsai-journal-live-build.log": {
+      "path": ".agent/coach-journal-successor/verification/d4f3e098cd8571cfbfcd934d402466d39f1dac2461b545070b482efab13c28f9.log",
+      "sha256": "d4f3e098cd8571cfbfcd934d402466d39f1dac2461b545070b482efab13c28f9",
+      "bytes": 2303
+    },
+    "vertsai-journal-live-full-tests.log": {
+      "path": ".agent/coach-journal-successor/verification/db0e75f5010839de8c563097f82daa522c69716d46da41e3d709e074362c0f02.log",
+      "sha256": "db0e75f5010839de8c563097f82daa522c69716d46da41e3d709e074362c0f02",
+      "bytes": 958009
+    },
+    "vertsai-journal-live-build-sandbox-font-dns-failure.log": {
+      "path": ".agent/coach-journal-successor/verification/d39c68b228d7f91ee7db1273a10162a1d11a6d92f9646c94d67bbfe9e3231656.log",
+      "sha256": "d39c68b228d7f91ee7db1273a10162a1d11a6d92f9646c94d67bbfe9e3231656",
+      "bytes": 1621
+    },
+    "vertsai-journal-build-source-manifest.json": {
+      "path": ".agent/coach-journal-successor/verification/04773167251c1003cff79b12ddd936fa7bcb24ee7ee5fcba4befc9b36693e67d.json",
+      "sha256": "04773167251c1003cff79b12ddd936fa7bcb24ee7ee5fcba4befc9b36693e67d",
+      "bytes": 463732
+    },
+    "vertsai-claude-journal-auth-check-result.json": {
+      "path": ".agent/coach-journal-successor/verification/6206924616faeb7474282c1440742212dc690ec816c05076d951c896d27871a9.json",
+      "sha256": "6206924616faeb7474282c1440742212dc690ec816c05076d951c896d27871a9",
+      "bytes": 2420
+    },
+    "vertsai-claude-final-chrome-report.json": {
+      "path": ".agent/coach-journal-successor/verification/67afef66936ba7d5bdc69dca58b9e11e31f5be6ca074d17dfd8b131b6e8a6fe1.json",
+      "sha256": "67afef66936ba7d5bdc69dca58b9e11e31f5be6ca074d17dfd8b131b6e8a6fe1",
+      "bytes": 13145
+    },
+    "vertsai-track-b-final-integrated-gates.json": {
+      "path": ".agent/coach-journal-successor/verification/b96481364e8dcd37c2d6663cb800eff5c2bc28e74f54b837924e9342c36fe62b.json",
+      "sha256": "b96481364e8dcd37c2d6663cb800eff5c2bc28e74f54b837924e9342c36fe62b",
+      "bytes": 1795
+    },
+    "vertsai-trades-ui-full-failure-comparison.json": {
+      "path": ".agent/coach-journal-successor/verification/79ee656bb427e481cef1ea30c201fd1e3ada77b2d0f1d35b82b035177644fdf8.json",
+      "sha256": "79ee656bb427e481cef1ea30c201fd1e3ada77b2d0f1d35b82b035177644fdf8",
+      "bytes": 20890
+    }
+  },
+  "commitsPushesDeploysPerformed": false
+}

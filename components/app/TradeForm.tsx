@@ -115,7 +115,7 @@ function Select({
       aria-describedby={describedBy}
       aria-invalid={ariaInvalid ?? (invalid ? true : undefined)}
       className={cn(
-        "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150",
+        "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 min-w-0 w-full max-w-full truncate rounded-xl border px-4 text-body transition-colors duration-150",
         invalid
           ? "border-error hover:border-error focus:border-error"
           : "border-line",
@@ -145,6 +145,8 @@ interface TradeFormProps {
   /** The revision this edit is based on. Absent when creating. */
   revision?: number;
   cancelHref: string;
+  returnTo?: string;
+  detailTab?: "overview" | "chart" | "fills" | "journal";
   existingAccountId?: string;
   existingCapitalKind?: CapitalKind;
   /**
@@ -309,6 +311,7 @@ function TradeFormBody({
   mode,
   revision,
   cancelHref,
+  returnTo, detailTab,
   existingAccountId,
   existingCapitalKind,
   createRequestId,
@@ -339,7 +342,6 @@ function TradeFormBody({
     initial.fills.length > 0 ? initial.fills : [{ ...EMPTY_FILL }],
   );
   const [fees, setFees] = useState(initial.fees);
-  const [notes, setNotes] = useState(initial.notes);
   const [dirty, setDirty] = useState(false);
 
   /*
@@ -537,7 +539,6 @@ function TradeFormBody({
       fills,
       fees,
       instrument,
-      notes,
     }),
     [
       initial.financialMode,
@@ -549,7 +550,6 @@ function TradeFormBody({
       fills,
       instrument,
       market,
-      notes,
       simple,
       stillOpen,
       symbol,
@@ -602,6 +602,8 @@ function TradeFormBody({
     <form
       ref={formRef}
       action={formAction}
+      // React resets action forms after validation returns; these values belong to state.
+      onReset={(event) => event.preventDefault()}
       onSubmit={preserveCreateAttempt}
       onChange={(event) => {
         setDirty(true);
@@ -622,6 +624,8 @@ function TradeFormBody({
       {createRequestId ? (
         <input type="hidden" name="createRequestId" value={createRequestId} />
       ) : null}
+      {returnTo ? <input type="hidden" name="returnTo" value={returnTo}/> : null}
+      {detailTab ? <input type="hidden" name="detailTab" value={detailTab}/> : null}
       {revision !== undefined ? (
         <input type="hidden" name="revision" value={revision} />
       ) : null}
@@ -656,7 +660,7 @@ function TradeFormBody({
         <legend className="label text-faint mb-4">Where it belongs</legend>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field id="accountId" label="Account" error={error("accountId")}>
+          <Field id="accountId" label="Account" error={error("accountId")} className="min-w-0 w-full">
             <Select
               id="accountId"
               name="accountId"
@@ -697,6 +701,7 @@ function TradeFormBody({
 
           <Field
             id="market"
+            className="min-w-0 w-full"
             label="Market"
             error={error("market")}
           >
@@ -778,11 +783,12 @@ function TradeFormBody({
             id="symbol"
             label="Symbol"
             error={error("symbol")}
-            hint="How you refer to it: NVDA, ESZ5, EURUSD."
+            hint="How you refer to it: NVDA, ESZ5, ES1!, CME_MINI:ES1!. Up to 32 characters; futures still need their recorded contract details."
           >
             <Input
               id="symbol"
               name="symbol"
+              maxLength={32}
               value={symbol}
               onChange={(event) => setSymbol(event.target.value)}
               placeholder="NVDA"
@@ -1020,7 +1026,7 @@ function TradeFormBody({
 
       {/* ── the rest ── */}
       <fieldset className="mt-10 min-w-0">
-        <legend className="label text-faint mb-4">Costs and notes</legend>
+        <legend className="label text-faint mb-4">Costs</legend>
 
         <div className="grid gap-6 sm:grid-cols-2">
           <Field
@@ -1045,22 +1051,6 @@ function TradeFormBody({
             />
           </Field>
         </div>
-
-        <Field
-          id="notes"
-          label="Notes (optional)"
-          className="mt-6"
-          hint="What you were thinking. The rest of the journal arrives with the Playbook."
-        >
-          <textarea
-            id="notes"
-            name="notes"
-            rows={4}
-            value={notes}
-            onChange={(event) => setNotes(event.target.value)}
-            className="bg-surface border-line text-text placeholder:text-faint hover:border-line-strong focus:border-line-strong rounded-xl border px-4 py-3 text-body transition-colors duration-150"
-          />
-        </Field>
 
         {/*
          * Says the feature exists, where a trader would otherwise go looking for it.

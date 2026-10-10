@@ -1,0 +1,9 @@
+{
+  "tests/coach-named-journal-successor.test.ts": [
+    "checks actual current bytes, exact9 continuations/3 added sources, inherited285 and all1310 prior immutable artifacts",
+    "rejects self-authorizing extra/wrong/stale paths and altered exact old/new/diff/inverse bytes after proving the positive baseline",
+    "allows unrelated baseline-only source edits rather than freezing all historical2181 files",
+    "seals exact2181 closure and refuses widened external roots, bad modes/content/tree and missing original files",
+    "binds genuine original170 event-derived leaves/per-file provenance and rejects missing/renamed/misattributed/skipped/filtered results"
+  ]
+}

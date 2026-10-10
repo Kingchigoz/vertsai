@@ -1,0 +1,2199 @@
+TAP version 13
+# (node:26268) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-5-edits.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F5-07.01 v2 blank costs and known zero survive edit parser/versioned drafts distinctly
+ok 1 - F5-07.01 v2 blank costs and known zero survive edit parser/versioned drafts distinctly
+  ---
+  duration_ms: 4908.38525
+  type: 'test'
+  ...
+# Subtest: F5-07.02 metadata-only save retains full source closure/execution fees/report authority exactly
+ok 2 - F5-07.02 metadata-only save retains full source closure/execution fees/report authority exactly
+  ---
+  duration_ms: 2673.764167
+  type: 'test'
+  ...
+# Subtest: F5-07.03 economic edit requires current acknowledgment and retains original evidence without authority
+ok 3 - F5-07.03 economic edit requires current acknowledgment and retains original evidence without authority
+  ---
+  duration_ms: 2010.033333
+  type: 'test'
+  ...
+# Subtest: F5-07.04 group member edit/delete invalidates once and preserves peer group-only state
+ok 4 - F5-07.04 group member edit/delete invalidates once and preserves peer group-only state
+  ---
+  duration_ms: 3769.623917
+  type: 'test'
+  ...
+# Subtest: F5-07.05 stale revisions and cross-currency moves refuse atomically; same-currency move preserves independent authority and invalidates group authority
+ok 5 - F5-07.05 stale revisions and cross-currency moves refuse atomically; same-currency move preserves independent authority and invalidates group authority
+  ---
+  duration_ms: 5247.025459
+  type: 'test'
+  ...
+# Subtest: F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change
+ok 6 - F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change
+  ---
+  duration_ms: 1634.564
+  type: 'test'
+  ...
+# Subtest: P5-F1 historical group requires consistent original owned account and never expands member reads
+ok 7 - P5-F1 historical group requires consistent original owned account and never expands member reads
+  ---
+  duration_ms: 23579.0015
+  type: 'test'
+  ...
+# (node:26269) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-6-end-to-end.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F6-10.01 actual provider-started current-confirmation source→durable engine→richer source→explicit enrichment→receipt→source removal→metadata/economic edit
+ok 8 - F6-10.01 actual provider-started current-confirmation source→durable engine→richer source→explicit enrichment→receipt→source removal→metadata/economic edit
+  ---
+  duration_ms: 9102.78575
+  type: 'test'
+  ...
+# Subtest: F6-10.01 actual generic current-confirmation source→durable engine→richer source→explicit enrichment→receipt→source removal→metadata/economic edit
+ok 9 - F6-10.01 actual generic current-confirmation source→durable engine→richer source→explicit enrichment→receipt→source removal→metadata/economic edit
+  ---
+  duration_ms: 4522.915125
+  type: 'test'
+  ...
+# (node:26270) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-entry.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: simple entry
+    # Subtest: turns an entry and an exit into two fills and derives the rest
+    ok 1 - turns an entry and an exit into two fills and derives the rest
+      ---
+      duration_ms: 58.458541
+      type: 'test'
+      ...
+    # Subtest: sells first when the trader says short
+    ok 2 - sells first when the trader says short
+      ---
+      duration_ms: 1.004958
+      type: 'test'
+      ...
+    # Subtest: records an open position with no result
+    ok 3 - records an open position with no result
+      ---
+      duration_ms: 0.815667
+      type: 'test'
+      ...
+    # Subtest: inherits the entry date when no exit date is given
+    ok 4 - inherits the entry date when no exit date is given
+      ---
+      duration_ms: 0.771917
+      type: 'test'
+      ...
+    # Subtest: keeps a trade that closes on a later day, on the later day
+    ok 5 - keeps a trade that closes on a later day, on the later day
+      ---
+      duration_ms: 0.931292
+      type: 'test'
+      ...
+    # Subtest: computes the trading day in the account's timezone, not UTC
+    ok 6 - computes the trading day in the account's timezone, not UTC
+      ---
+      duration_ms: 0.5795
+      type: 'test'
+      ...
+    # Subtest: refuses an exit recorded before its entry rather than reordering it
+    ok 7 - refuses an exit recorded before its entry rather than reordering it
+      ---
+      duration_ms: 0.310083
+      type: 'test'
+      ...
+    # Subtest: accepts loosely typed numbers and stores them canonically
+    ok 8 - accepts loosely typed numbers and stores them canonically
+      ---
+      duration_ms: 1.200625
+      type: 'test'
+      ...
+    # Subtest: returns a specific field error for every missing required value
+    ok 9 - returns a specific field error for every missing required value
+      ---
+      duration_ms: 4.047208
+      type: 'test'
+      ...
+    1..9
+ok 10 - simple entry
+  ---
+  duration_ms: 71.146958
+  type: 'suite'
+  ...
+# Subtest: what a trader may not record
+    # Subtest: refuses an invalid entry mode instead of silently choosing simple
+    ok 1 - refuses an invalid entry mode instead of silently choosing simple
+      ---
+      duration_ms: 0.5445
+      type: 'test'
+      ...
+    # Subtest: still requires an explicit long or short direction in Simple mode
+    ok 2 - still requires an explicit long or short direction in Simple mode
+      ---
+      duration_ms: 0.430709
+      type: 'test'
+      ...
+    # Subtest: refuses invalid select values instead of applying an instrument default
+    ok 3 - refuses invalid select values instead of applying an instrument default
+      ---
+      duration_ms: 0.922917
+      type: 'test'
+      ...
+    # Subtest: refuses a market the account does not trade, and says to edit the account
+    ok 4 - refuses a market the account does not trade, and says to edit the account
+      ---
+      duration_ms: 0.2095
+      type: 'test'
+      ...
+    # Subtest: does not quietly add the market to the account
+    ok 5 - does not quietly add the market to the account
+      ---
+      duration_ms: 1.430125
+      type: 'test'
+      ...
+    # Subtest: refuses an archived account
+    ok 6 - refuses an archived account
+      ---
+      duration_ms: 0.167417
+      type: 'test'
+      ...
+    # Subtest: refuses a size finer than the market allows
+    ok 7 - refuses a size finer than the market allows
+      ---
+      duration_ms: 0.2625
+      type: 'test'
+      ...
+    # Subtest: accepts eighteen decimals of crypto, which is a real size
+    ok 8 - accepts eighteen decimals of crypto, which is a real size
+      ---
+      duration_ms: 0.51325
+      type: 'test'
+      ...
+    # Subtest: refuses a symbol that is not one
+    ok 9 - refuses a symbol that is not one
+      ---
+      duration_ms: 0.316875
+      type: 'test'
+      ...
+    # Subtest: refuses a required instrument field left blank
+    ok 10 - refuses a required instrument field left blank
+      ---
+      duration_ms: 0.255084
+      type: 'test'
+      ...
+    # Subtest: maps deeper instrument validation back to the rendered field
+    ok 11 - maps deeper instrument validation back to the rendered field
+      ---
+      duration_ms: 0.592083
+      type: 'test'
+      ...
+    # Subtest: refuses an instrument whose P&L would settle in another currency
+    ok 12 - refuses an instrument whose P&L would settle in another currency
+      ---
+      duration_ms: 0.326375
+      type: 'test'
+      ...
+    1..12
+ok 11 - what a trader may not record
+  ---
+  duration_ms: 6.549041
+  type: 'suite'
+  ...
+# Subtest: fees
+    # Subtest: counts fees in the account's minor units
+    ok 1 - counts fees in the account's minor units
+      ---
+      duration_ms: 0.446375
+      type: 'test'
+      ...
+    # Subtest: knows a currency without minor units
+    ok 2 - knows a currency without minor units
+      ---
+      duration_ms: 0.426042
+      type: 'test'
+      ...
+    # Subtest: refuses an amount finer than the currency
+    ok 3 - refuses an amount finer than the currency
+      ---
+      duration_ms: 0.204709
+      type: 'test'
+      ...
+    # Subtest: treats a blank fee as no fee, not as an error
+    ok 4 - treats a blank fee as no fee, not as an error
+      ---
+      duration_ms: 0.339292
+      type: 'test'
+      ...
+    1..4
+ok 12 - fees
+  ---
+  duration_ms: 1.52625
+  type: 'suite'
+  ...
+# Subtest: fills
+    # Subtest: records every fill and averages them by weight
+    ok 1 - records every fill and averages them by weight
+      ---
+      duration_ms: 0.838417
+      type: 'test'
+      ...
+    # Subtest: derives a Sell then Buy sequence as short without a manual direction
+    ok 2 - derives a Sell then Buy sequence as short without a manual direction
+      ---
+      duration_ms: 0.63775
+      type: 'test'
+      ...
+    # Subtest: derives a Buy then Sell sequence as long without a manual direction
+    ok 3 - derives a Buy then Sell sequence as long without a manual direction
+      ---
+      duration_ms: 0.910875
+      type: 'test'
+      ...
+    # Subtest: derives a scaled-in short from its opening sells
+    ok 4 - derives a scaled-in short from its opening sells
+      ---
+      duration_ms: 1.457583
+      type: 'test'
+      ...
+    # Subtest: derives a scaled-in long from its opening buys
+    ok 5 - derives a scaled-in long from its opening buys
+      ---
+      duration_ms: 0.629875
+      type: 'test'
+      ...
+    # Subtest: never asks Every Fill for a hidden long or short value
+    ok 6 - never asks Every Fill for a hidden long or short value
+      ---
+      duration_ms: 1.109583
+      type: 'test'
+      ...
+    # Subtest: reopens an existing detailed trade without needing its direction field
+    ok 7 - reopens an existing detailed trade without needing its direction field
+      ---
+      duration_ms: 1.6385
+      type: 'test'
+      ...
+    # Subtest: recomputes direction after fills change instead of retaining stale form state
+    ok 8 - recomputes direction after fills change instead of retaining stale form state
+      ---
+      duration_ms: 0.487375
+      type: 'test'
+      ...
+    # Subtest: orders fills by when they happened, not by row order
+    ok 9 - orders fills by when they happened, not by row order
+      ---
+      duration_ms: 0.527292
+      type: 'test'
+      ...
+    # Subtest: leaves a partially closed position open
+    ok 10 - leaves a partially closed position open
+      ---
+      duration_ms: 0.352542
+      type: 'test'
+      ...
+    # Subtest: refuses fills that cross through zero, and says where
+    ok 11 - refuses fills that cross through zero, and says where
+      ---
+      duration_ms: 0.33725
+      type: 'test'
+      ...
+    # Subtest: refuses an empty fills editor
+    ok 12 - refuses an empty fills editor
+      ---
+      duration_ms: 0.104208
+      type: 'test'
+      ...
+    # Subtest: reports the row a bad value is on
+    ok 13 - reports the row a bad value is on
+      ---
+      duration_ms: 0.236875
+      type: 'test'
+      ...
+    # Subtest: maps each missing value to its exact execution and field
+    ok 14 - maps each missing value to its exact execution and field
+      ---
+      duration_ms: 0.591958
+      type: 'test'
+      ...
+    # Subtest: identifies all required controls on the initial blank fill
+    ok 15 - identifies all required controls on the initial blank fill
+      ---
+      duration_ms: 0.37875
+      type: 'test'
+      ...
+    # Subtest: refuses an invalid fill side instead of coercing it to buy
+    ok 16 - refuses an invalid fill side instead of coercing it to buy
+      ---
+      duration_ms: 0.237416
+      type: 'test'
+      ...
+    # Subtest: reports an error against the row it was typed on, not its sorted position
+    ok 17 - reports an error against the row it was typed on, not its sorted position
+      ---
+      duration_ms: 0.261875
+      type: 'test'
+      ...
+    # Subtest: keeps that anchoring when a blank row sits in between
+    ok 18 - keeps that anchoring when a blank row sits in between
+      ---
+      duration_ms: 0.22025
+      type: 'test'
+      ...
+    # Subtest: ignores rows the trader added and left blank
+    ok 19 - ignores rows the trader added and left blank
+      ---
+      duration_ms: 0.481292
+      type: 'test'
+      ...
+    1..19
+ok 13 - fills
+  ---
+  duration_ms: 12.116334
+  type: 'suite'
+  ...
+# Subtest: daylight saving
+    # Subtest: tells the trader when a typed time did not exist
+    ok 1 - tells the trader when a typed time did not exist
+      ---
+      duration_ms: 0.3825
+      type: 'test'
+      ...
+    # Subtest: says nothing on an ordinary day
+    ok 2 - says nothing on an ordinary day
+      ---
+      duration_ms: 1.526292
+      type: 'test'
+      ...
+    1..2
+ok 14 - daylight saving
+  ---
+  duration_ms: 2.098667
+  type: 'suite'
+  ...
+# Subtest: the retired Notes and reflection input
+    # Subtest: never writes legacy journal data, even when obsolete fields are submitted
+    ok 1 - never writes legacy journal data, even when obsolete fields are submitted
+      ---
+      duration_ms: 2.72325
+      type: 'test'
+      ...
+    # Subtest: reopens only financial form fields while leaving the supplied legacy journal intact
+    ok 2 - reopens only financial form fields while leaving the supplied legacy journal intact
+      ---
+      duration_ms: 1.176958
+      type: 'test'
+      ...
+    1..2
+ok 15 - the retired Notes and reflection input
+  ---
+  duration_ms: 4.001334
+  type: 'suite'
+  ...
+# Subtest: back to the form
+    # Subtest: reopens a simple trade as a simple trade
+    ok 1 - reopens a simple trade as a simple trade
+      ---
+      duration_ms: 0.623834
+      type: 'test'
+      ...
+    # Subtest: reopens an open trade as still open
+    ok 2 - reopens an open trade as still open
+      ---
+      duration_ms: 0.288792
+      type: 'test'
+      ...
+    # Subtest: cleans noisy stored prices and quantities when reopening
+    ok 3 - cleans noisy stored prices and quantities when reopening
+      ---
+      duration_ms: 0.516625
+      type: 'test'
+      ...
+    # Subtest: reopens a scaled trade in the fills editor, with every fill
+    ok 4 - reopens a scaled trade in the fills editor, with every fill
+      ---
+      duration_ms: 0.52375
+      type: 'test'
+      ...
+    # Subtest: survives a second pass unchanged
+    ok 5 - survives a second pass unchanged
+      ---
+      duration_ms: 1.145292
+      type: 'test'
+      ...
+    # Subtest: brings market-specific fields back
+    ok 6 - brings market-specific fields back
+      ---
+      duration_ms: 0.755458
+      type: 'test'
+      ...
+    1..6
+ok 16 - back to the form
+  ---
+  duration_ms: 4.025458
+  type: 'suite'
+  ...
+# Subtest: field declarations
+    # Subtest: starts a quote currency at the account's own
+    ok 1 - starts a quote currency at the account's own
+      ---
+      duration_ms: 0.138167
+      type: 'test'
+      ...
+    # Subtest: asks a stock trader for nothing beyond the symbol
+    ok 2 - asks a stock trader for nothing beyond the symbol
+      ---
+      duration_ms: 0.067375
+      type: 'test'
+      ...
+    # Subtest: never asks for a settlement currency, which the account already decides
+    ok 3 - never asks for a settlement currency, which the account already decides
+      ---
+      duration_ms: 0.098916
+      type: 'test'
+      ...
+    # Subtest: reads back exactly the fields it renders
+    ok 4 - reads back exactly the fields it renders
+      ---
+      duration_ms: 0.07775
+      type: 'test'
+      ...
+    1..4
+ok 17 - field declarations
+  ---
+  duration_ms: 0.490416
+  type: 'suite'
+  ...
+# (node:26271) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Account starting-balance persistence
+    # Subtest: persists a valid positive safe-integer balance
+    not ok 1 - persists a valid positive safe-integer balance
+      ---
+      duration_ms: 805.086375
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:257:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:258:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses every invalid runtime balance before create or update writes
+    not ok 2 - refuses every invalid runtime balance before create or update writes
+      ---
+      duration_ms: 388.455125
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:274:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:277:19)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: continues to deserialize a legacy Account whose balance is absent
+    not ok 3 - continues to deserialize a legacy Account whose balance is absent
+      ---
+      duration_ms: 299.150667
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:287:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:288:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: marks a legacy Account without rollup metadata as not yet rebuilt
+    not ok 4 - marks a legacy Account without rollup metadata as not yet rebuilt
+      ---
+      duration_ms: 271.415417
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:295:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:296:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: round-trips the shared rule schema on a Funded account
+    not ok 5 - round-trips the shared rule schema on a Funded account
+      ---
+      duration_ms: 215.55675
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:300:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:301:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: reads legacy drawdownType data without restoring it to the active rule model
+    not ok 6 - reads legacy drawdownType data without restoring it to the active rule model
+      ---
+      duration_ms: 185.863625
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:328:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:329:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    1..6
+not ok 18 - Account starting-balance persistence
+  ---
+  duration_ms: 2166.6845
+  type: 'suite'
+  location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:238:1'
+  failureType: 'subtestsFailed'
+  error: '6 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: authoritative account currency
+    # Subtest: rejects missing and malformed currencies at the builder without using supplied currency
+    ok 1 - rejects missing and malformed currencies at the builder without using supplied currency
+      ---
+      duration_ms: 0.858292
+      type: 'test'
+      ...
+    # Subtest: resolves the owned account before writing and ignores supplied classification
+    not ok 2 - resolves the owned account before writing and ignores supplied classification
+      ---
+      duration_ms: 146.939625
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:360:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:363:19)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: invalid persisted account currencies prevent every write
+    not ok 3 - invalid persisted account currencies prevent every write
+      ---
+      duration_ms: 218.041916
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:375:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:377:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses malformed persisted Account currencies on direct reads too
+    not ok 4 - refuses malformed persisted Account currencies on direct reads too
+      ---
+      duration_ms: 225.47025
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:383:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:385:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: a missing or foreign account prevents a write
+    not ok 5 - a missing or foreign account prevents a write
+      ---
+      duration_ms: 185.263583
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:390:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:391:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    1..5
+not ok 19 - authoritative account currency
+  ---
+  duration_ms: 777.054125
+  type: 'suite'
+  location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:349:1'
+  failureType: 'subtestsFailed'
+  error: '4 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: persisted trade fields must not be invented
+    # Subtest: rejects missing settlement currency on a persisted instrument
+    not ok 1 - rejects missing settlement currency on a persisted instrument
+      ---
+      duration_ms: 223.459042
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:399:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:401:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: invalid currency fails single and list reads explicitly
+    not ok 2 - invalid currency fails single and list reads explicitly
+      ---
+      duration_ms: 209.077583
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:405:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:407:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: valid currencies round-trip unchanged
+    not ok 3 - valid currencies round-trip unchanged
+      ---
+      duration_ms: 182.425
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:412:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:417:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: missing required financial fields fail rather than defaulting
+    not ok 4 - missing required financial fields fail rather than defaulting
+      ---
+      duration_ms: 165.269167
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:421:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:426:28)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: null extra fees cannot become zero
+    not ok 5 - null extra fees cannot become zero
+      ---
+      duration_ms: 121.732958
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:429:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:430:26)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: missing required execution fields fail
+    not ok 6 - missing required execution fields fail
+      ---
+      duration_ms: 114.984625
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:432:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:436:28)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: an open position without exits keeps optional fields optional
+    not ok 7 - an open position without exits keeps optional fields optional
+      ---
+      duration_ms: 139.853083
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:439:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:442:26)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: a partial exit requires its exit average even while open
+    not ok 8 - a partial exit requires its exit average even while open
+      ---
+      duration_ms: 138.357084
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:447:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:450:26)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: account usage issues an uncapped total and six market counts under the owner
+    not ok 9 - account usage issues an uncapped total and six market counts under the owner
+      ---
+      duration_ms: 159.290792
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:452:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:453:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects unsupported persisted FIFO instead of relabeling it
+    not ok 10 - rejects unsupported persisted FIFO instead of relabeling it
+      ---
+      duration_ms: 146.614958
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:470:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:472:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects a reported P&L source that carries none of its evidence
+    not ok 11 - rejects a reported P&L source that carries none of its evidence
+      ---
+      duration_ms: 134.099791
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:482:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:484:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects unsafe persisted money and fees
+    not ok 12 - rejects unsafe persisted money and fees
+      ---
+      duration_ms: 137.888208
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:489:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:499:9)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rederives persisted financial fields and rejects every disagreement
+    not ok 13 - rederives persisted financial fields and rejects every disagreement
+      ---
+      duration_ms: 146.506667
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:505:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:523:9)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects persisted timestamps and trading days that are not real
+    not ok 14 - rejects persisted timestamps and trading days that are not real
+      ---
+      duration_ms: 158.553167
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:530:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:538:9)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rebuilds updates from executions and the newly resolved owned account
+    not ok 15 - rebuilds updates from executions and the newly resolved owned account
+      ---
+      duration_ms: 129.267833
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:544:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:550:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses an update whose reassignment would require currency conversion
+    not ok 16 - refuses an update whose reassignment would require currency conversion
+      ---
+      duration_ms: 198.033958
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:569:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:573:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects valid-looking persisted classification that disagrees with the account
+    not ok 17 - rejects valid-looking persisted classification that disagrees with the account
+      ---
+      duration_ms: 141.63125
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:590:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:592:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects persisted trading days that disagree with the account boundary
+    not ok 18 - rejects persisted trading days that disagree with the account boundary
+      ---
+      duration_ms: 113.874917
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:605:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:607:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects account fields that can change financial interpretation
+    not ok 19 - rejects account fields that can change financial interpretation
+      ---
+      duration_ms: 144.918208
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:612:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:622:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    1..19
+not ok 20 - persisted trade fields must not be invented
+  ---
+  duration_ms: 2906.955458
+  type: 'suite'
+  location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:398:1'
+  failureType: 'subtestsFailed'
+  error: '19 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: transaction and revision safety
+    # Subtest: creates the trade and its Account coordination token atomically
+    not ok 1 - creates the trade and its Account coordination token atomically
+      ---
+      duration_ms: 130.50975
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:635:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:636:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: persists first and subsequent manual creates under separate stable request ids
+    not ok 2 - persists first and subsequent manual creates under separate stable request ids
+      ---
+      duration_ms: 90.375541
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:646:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:647:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: turns a sequential retry after a committed response loss into the same Trade
+    not ok 3 - turns a sequential retry after a committed response loss into the same Trade
+      ---
+      duration_ms: 127.306917
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:665:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:666:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: serializes simultaneous submissions for one save attempt into one Trade
+    not ok 4 - serializes simultaneous submissions for one save attempt into one Trade
+      ---
+      duration_ms: 123.768584
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:676:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:677:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects malformed save attempt ids before reading or writing Firestore
+    not ok 5 - rejects malformed save attempt ids before reading or writing Firestore
+      ---
+      duration_ms: 171.448166
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:688:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:690:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses archived Accounts without any writes
+    not ok 6 - refuses archived Accounts without any writes
+      ---
+      duration_ms: 113.032083
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:697:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:698:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: retries and rejects creation if the Account is deleted before commit
+    not ok 7 - retries and rejects creation if the Account is deleted before commit
+      ---
+      duration_ms: 155.198209
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:703:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:704:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: revalidates changed currency, markets and status after transaction conflicts
+    not ok 8 - revalidates changed currency, markets and status after transaction conflicts
+      ---
+      duration_ms: 167.488542
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:710:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:714:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rederives authoritative capitalKind from the retried Account snapshot
+    not ok 9 - rederives authoritative capitalKind from the retried Account snapshot
+      ---
+      duration_ms: 151.968667
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:721:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:722:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: allows exactly one of two competing edits based on the same revision
+    not ok 10 - allows exactly one of two competing edits based on the same revision
+      ---
+      duration_ms: 119.585959
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:730:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:731:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rejects absent, invalid and unsafe editing revisions
+    not ok 11 - rejects absent, invalid and unsafe editing revisions
+      ---
+      duration_ms: 96.931292
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:755:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:757:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: does not recreate a trade deleted while an edit is in flight
+    not ok 12 - does not recreate a trade deleted while an edit is in flight
+      ---
+      duration_ms: 91.924542
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:763:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:764:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: rechecks the target Account when reassignment races with its deletion
+    not ok 13 - rechecks the target Account when reassignment races with its deletion
+      ---
+      duration_ms: 94.4645
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:770:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:771:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: prevents an Account deletion based on stale empty usage
+    not ok 14 - prevents an Account deletion based on stale empty usage
+      ---
+      duration_ms: 123.453583
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:777:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:778:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses Account deletion while an owned import session exists without writing
+    not ok 15 - refuses Account deletion while an owned import session exists without writing
+      ---
+      duration_ms: 120.373833
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:789:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:790:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: deletes an unused Account with no matching import sessions while preserving other accounts and users
+    not ok 16 - deletes an unused Account with no matching import sessions while preserving other accounts and users
+      ---
+      duration_ms: 81.66
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:801:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:802:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: prevents currency, timezone, boundary and market edits based on stale empty usage
+    not ok 17 - prevents currency, timezone, boundary and market edits based on stale empty usage
+      ---
+      duration_ms: 85.832958
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:818:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:823:17)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: reconciles persisted ordering and rederives intentional sequence edits
+    not ok 18 - reconciles persisted ordering and rederives intentional sequence edits
+      ---
+      duration_ms: 95.415125
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:837:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:844:15)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    1..18
+not ok 21 - transaction and revision safety
+  ---
+  duration_ms: 2141.590042
+  type: 'suite'
+  location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:629:1'
+  failureType: 'subtestsFailed'
+  error: '18 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: P&L provenance and fingerprints on the way back out
+    # Subtest: reads back a trade holding two identical fills
+    not ok 1 - reads back a trade holding two identical fills
+      ---
+      duration_ms: 73.018125
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:879:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:884:24)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: still refuses a fingerprint that was tampered with
+    not ok 2 - still refuses a fingerprint that was tampered with
+      ---
+      duration_ms: 94.651042
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:890:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:894:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: reads a legacy trade with no provenance fields as derived and unadjusted
+    not ok 3 - reads a legacy trade with no provenance fields as derived and unadjusted
+      ---
+      duration_ms: 100.954833
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:918:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:923:24)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: round-trips a trade whose figure came from its source
+    not ok 4 - round-trips a trade whose figure came from its source
+      ---
+      duration_ms: 94.326958
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:932:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:940:24)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses an adjustment that no longer sits inside its own bound
+    not ok 5 - refuses an adjustment that no longer sits inside its own bound
+      ---
+      duration_ms: 83.111375
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:954:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:957:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses an adjustment on a trade claiming to be derived
+    not ok 6 - refuses an adjustment on a trade claiming to be derived
+      ---
+      duration_ms: 94.146125
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:962:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:964:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses a reported figure with nothing reported
+    not ok 7 - refuses a reported figure with nothing reported
+      ---
+      duration_ms: 83.968166
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:969:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:972:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    # Subtest: refuses a net that does not close the identity
+    not ok 8 - refuses a net that does not close the identity
+      ---
+      duration_ms: 87.814208
+      type: 'test'
+      location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:977:3'
+      failureType: 'testCodeFailure'
+      error: '@/lib/trading/trade-symbols'
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected: true
+      actual: false
+      operator: '=='
+      stack: |-
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:212:12)
+        evalmachine.<anonymous>:47:25
+        Script.runInContext (node:vm:149:12)
+        Script.runInNewContext (node:vm:154:17)
+        runInNewContext (node:vm:310:38)
+        load (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:226:5)
+        harness (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:230:11)
+        TestContext.<anonymous> (file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts:980:7)
+        Test.runInAsyncScope (node:async_hooks:214:14)
+        Test.run (node:internal/test_runner/test:1047:25)
+      ...
+    1..8
+not ok 22 - P&L provenance and fingerprints on the way back out
+  ---
+  duration_ms: 712.3675
+  type: 'suite'
+  location: '/Users/king/Documents/vertsai/tests/trade-validation.test.ts:864:1'
+  failureType: 'subtestsFailed'
+  error: '8 subtests failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# (node:26272) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trades.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: building a trade from an account
+    # Subtest: derives the whole trade from its fills
+    ok 1 - derives the whole trade from its fills
+      ---
+      duration_ms: 38.734792
+      type: 'test'
+      ...
+    # Subtest: copies capitalKind from the account, never from the caller
+    ok 2 - copies capitalKind from the account, never from the caller
+      ---
+      duration_ms: 1.169917
+      type: 'test'
+      ...
+    # Subtest: copies currency from the account and prices the trade in it
+    ok 3 - copies currency from the account and prices the trade in it
+      ---
+      duration_ms: 0.961333
+      type: 'test'
+      ...
+    # Subtest: rejects quote-currency P&L that would need conversion
+    ok 4 - rejects quote-currency P&L that would need conversion
+      ---
+      duration_ms: 0.57925
+      type: 'test'
+      ...
+    # Subtest: keeps same-currency forex and crypto calculations
+    ok 5 - keeps same-currency forex and crypto calculations
+      ---
+      duration_ms: 0.677375
+      type: 'test'
+      ...
+    # Subtest: requires explicit matching settlement currencies for stocks, options, futures and CFDs
+    ok 6 - requires explicit matching settlement currencies for stocks, options, futures and CFDs
+      ---
+      duration_ms: 1.366875
+      type: 'test'
+      ...
+    # Subtest: rejects FIFO until FIFO arithmetic exists
+    ok 7 - rejects FIFO until FIFO arithmetic exists
+      ---
+      duration_ms: 0.175542
+      type: 'test'
+      ...
+    # Subtest: rejects unsafe money inputs and derived totals
+    ok 8 - rejects unsafe money inputs and derived totals
+      ---
+      duration_ms: 0.514042
+      type: 'test'
+      ...
+    # Subtest: takes the account id from the account, not from the input
+    ok 9 - takes the account id from the account, not from the input
+      ---
+      duration_ms: 1.116084
+      type: 'test'
+      ...
+    # Subtest: fingerprints every execution
+    ok 10 - fingerprints every execution
+      ---
+      duration_ms: 0.981042
+      type: 'test'
+      ...
+    # Subtest: defaults source, grouping and journal
+    ok 11 - defaults source, grouping and journal
+      ---
+      duration_ms: 1.475458
+      type: 'test'
+      ...
+    # Subtest: keeps a broker's reported figure beside ours rather than replacing it
+    ok 12 - keeps a broker's reported figure beside ours rather than replacing it
+      ---
+      duration_ms: 0.26875
+      type: 'test'
+      ...
+    1..12
+ok 23 - building a trade from an account
+  ---
+  duration_ms: 49.542583
+  type: 'suite'
+  ...
+# Subtest: account validation
+    # Subtest: refuses a market the account does not declare
+    ok 1 - refuses a market the account does not declare
+      ---
+      duration_ms: 0.163875
+      type: 'test'
+      ...
+    # Subtest: never silently adds the market to the account
+    ok 2 - never silently adds the market to the account
+      ---
+      duration_ms: 0.086167
+      type: 'test'
+      ...
+    # Subtest: refuses an instrument that disagrees with the market
+    ok 3 - refuses an instrument that disagrees with the market
+      ---
+      duration_ms: 0.077125
+      type: 'test'
+      ...
+    # Subtest: refuses a malformed symbol and malformed instrument details
+    ok 4 - refuses a malformed symbol and malformed instrument details
+      ---
+      duration_ms: 0.14
+      type: 'test'
+      ...
+    # Subtest: surfaces a flip as a build failure with a readable message
+    ok 5 - surfaces a flip as a build failure with a readable message
+      ---
+      duration_ms: 0.240542
+      type: 'test'
+      ...
+    1..5
+ok 24 - account validation
+  ---
+  duration_ms: 0.852625
+  type: 'suite'
+  ...
+# Subtest: trading day on a trade
+    # Subtest: records the closing day and the opening day separately
+    ok 1 - records the closing day and the opening day separately
+      ---
+      duration_ms: 0.223916
+      type: 'test'
+      ...
+    # Subtest: uses the opening day while a trade is still open
+    ok 2 - uses the opening day while a trade is still open
+      ---
+      duration_ms: 0.128334
+      type: 'test'
+      ...
+    # Subtest: follows the account's own timezone
+    ok 3 - follows the account's own timezone
+      ---
+      duration_ms: 0.659666
+      type: 'test'
+      ...
+    # Subtest: follows the account's trading-day boundary
+    ok 4 - follows the account's trading-day boundary
+      ---
+      duration_ms: 0.151167
+      type: 'test'
+      ...
+    1..4
+ok 25 - trading day on a trade
+  ---
+  duration_ms: 1.271917
+  type: 'suite'
+  ...
+# Subtest: account lifecycle once trades exist
+    # Subtest: blocks deletion once an account owns trades
+    ok 1 - blocks deletion once an account owns trades
+      ---
+      duration_ms: 0.160792
+      type: 'test'
+      ...
+    # Subtest: blocks removing a market that has trades
+    ok 2 - blocks removing a market that has trades
+      ---
+      duration_ms: 0.154208
+      type: 'test'
+      ...
+    # Subtest: freezes the identity fields once an account owns trades
+    ok 3 - freezes the identity fields once an account owns trades
+      ---
+      duration_ms: 0.071625
+      type: 'test'
+      ...
+    1..3
+ok 26 - account lifecycle once trades exist
+  ---
+  duration_ms: 0.605166
+  type: 'suite'
+  ...
+# (node:26273) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/tradingview-symbols.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: initial raw trade symbol and unrestricted TradingView search
+    # Subtest: requests the trade's exact raw symbol across every market and currency without prefixes or substitutions
+    ok 1 - requests the trade's exact raw symbol across every market and currency without prefixes or substitutions
+      ---
+      duration_ms: 2.168041
+      type: 'test'
+      ...
+    # Subtest: the actual Chart panel mounts for every market and noncatalog symbol and labels only the initial request
+    ok 2 - the actual Chart panel mounts for every market and noncatalog symbol and labels only the initial request
+      ---
+      duration_ms: 3762.374791
+      type: 'test'
+      ...
+    # Subtest: allows only symbol/settings across the widget boundary, with UTC,candles,theme and free toolbar searches
+    ok 3 - allows only symbol/settings across the widget boundary, with UTC,candles,theme and free toolbar searches
+      ---
+      duration_ms: 0.252167
+      type: 'test'
+      ...
+    # Subtest: encodes exact external-link requests and safely embeds symbols without script or URL parameter injection
+    ok 4 - encodes exact external-link requests and safely embeds symbols without script or URL parameter injection
+      ---
+      duration_ms: 62.012125
+      type: 'test'
+      ...
+    1..4
+ok 27 - initial raw trade symbol and unrestricted TradingView search
+  ---
+  duration_ms: 3827.76175
+  type: 'suite'
+  ...
+# Subtest: hosted widget lifecycle
+    # Subtest: creates assets only on mount and isolates URL override while keeping official attribution
+    ok 1 - creates assets only on mount and isolates URL override while keeping official attribution
+      ---
+      duration_ms: 6.177958
+      type: 'test'
+      ...
+    # Subtest: validates frame source/token, reports shell embedding, and cleans listeners/timers/windows
+    ok 2 - validates frame source/token, reports shell embedding, and cleans listeners/timers/windows
+      ---
+      duration_ms: 7.421042
+      type: 'test'
+      ...
+    # Subtest: rejects malformed URLs, private extras, wrong origin, symbol and current theme before renderer creation
+    ok 3 - rejects malformed URLs, private extras, wrong origin, symbol and current theme before renderer creation
+      ---
+      duration_ms: 36.669333
+      type: 'test'
+      ...
+    # Subtest: times out honestly, and supports Strict Mode cleanup then retry/theme remount
+    ok 4 - times out honestly, and supports Strict Mode cleanup then retry/theme remount
+      ---
+      duration_ms: 25.613292
+      type: 'test'
+      ...
+    1..4
+ok 28 - hosted widget lifecycle
+  ---
+  duration_ms: 76.44375
+  type: 'suite'
+  ...
+# Subtest: component effects retain an identical fresh configuration across refreshes, but replace symbol/theme and Retry
+ok 29 - component effects retain an identical fresh configuration across refreshes, but replace symbol/theme and Retry
+  ---
+  duration_ms: 23.633541
+  type: 'test'
+  ...
+# Subtest: King F1-a persistent under-chart TradingView action
+    # Subtest: has exactly one accessible under-chart action in loading, embedded and failed states with no failure duplicate
+    ok 1 - has exactly one accessible under-chart action in loading, embedded and failed states with no failure duplicate
+      ---
+      duration_ms: 233.846667
+      type: 'test'
+      ...
+    # Subtest: offers the same exact futures/unknown symbol despite provider unrenderability or a different display label
+    ok 2 - offers the same exact futures/unknown symbol despite provider unrenderability or a different display label
+      ---
+      duration_ms: 1933.1795
+      type: 'test'
+      ...
+    # Subtest: preserves literal punctuation and URL-looking input as one exact encoded symbol parameter
+    ok 3 - preserves literal punctuation and URL-looking input as one exact encoded symbol parameter
+      ---
+      duration_ms: 456.190166
+      type: 'test'
+      ...
+    # Subtest: hides only blank/whitespace requests even when a usable display symbol exists
+    ok 4 - hides only blank/whitespace requests even when a usable display symbol exists
+      ---
+      duration_ms: 827.7305
+      type: 'test'
+      ...
+    1..4
+ok 30 - King F1-a persistent under-chart TradingView action
+  ---
+  duration_ms: 3451.193958
+  type: 'suite'
+  ...
+1..30
+# tests 160
+# suites 20
+# pass 105
+# fail 55
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 45211.790209

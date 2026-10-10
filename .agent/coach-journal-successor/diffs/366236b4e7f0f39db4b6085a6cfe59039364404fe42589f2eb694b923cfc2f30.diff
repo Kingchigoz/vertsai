@@ -1,0 +1,10 @@
+--- phase1/app/dev/insights-qa/seed-action.ts
++++ journal-retirement/app/dev/insights-qa/seed-action.ts
+@@ -187,7 +187,6 @@
+         fills: [],
+         fees: "0",
+         instrument: {},
+-        notes: "",
+       } as Parameters<typeof buildTradeEntry>[0],
+       account,
+     );

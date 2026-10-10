@@ -1,0 +1,385 @@
+TAP version 13
+# (node:26360) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Account starting-balance persistence
+    # Subtest: persists a valid positive safe-integer balance
+    ok 1 - persists a valid positive safe-integer balance
+      ---
+      duration_ms: 366.679833
+      type: 'test'
+      ...
+    # Subtest: refuses every invalid runtime balance before create or update writes
+    ok 2 - refuses every invalid runtime balance before create or update writes
+      ---
+      duration_ms: 1540.649542
+      type: 'test'
+      ...
+    # Subtest: continues to deserialize a legacy Account whose balance is absent
+    ok 3 - continues to deserialize a legacy Account whose balance is absent
+      ---
+      duration_ms: 74.238375
+      type: 'test'
+      ...
+    # Subtest: marks a legacy Account without rollup metadata as not yet rebuilt
+    ok 4 - marks a legacy Account without rollup metadata as not yet rebuilt
+      ---
+      duration_ms: 71.712667
+      type: 'test'
+      ...
+    # Subtest: round-trips the shared rule schema on a Funded account
+    ok 5 - round-trips the shared rule schema on a Funded account
+      ---
+      duration_ms: 64.013916
+      type: 'test'
+      ...
+    # Subtest: reads legacy drawdownType data without restoring it to the active rule model
+    ok 6 - reads legacy drawdownType data without restoring it to the active rule model
+      ---
+      duration_ms: 72.723709
+      type: 'test'
+      ...
+    1..6
+ok 1 - Account starting-balance persistence
+  ---
+  duration_ms: 2191.207375
+  type: 'suite'
+  ...
+# Subtest: authoritative account currency
+    # Subtest: rejects missing and malformed currencies at the builder without using supplied currency
+    ok 1 - rejects missing and malformed currencies at the builder without using supplied currency
+      ---
+      duration_ms: 0.649959
+      type: 'test'
+      ...
+    # Subtest: resolves the owned account before writing and ignores supplied classification
+    ok 2 - resolves the owned account before writing and ignores supplied classification
+      ---
+      duration_ms: 1089.7985
+      type: 'test'
+      ...
+    # Subtest: invalid persisted account currencies prevent every write
+    ok 3 - invalid persisted account currencies prevent every write
+      ---
+      duration_ms: 711.574958
+      type: 'test'
+      ...
+    # Subtest: refuses malformed persisted Account currencies on direct reads too
+    ok 4 - refuses malformed persisted Account currencies on direct reads too
+      ---
+      duration_ms: 702.930208
+      type: 'test'
+      ...
+    # Subtest: a missing or foreign account prevents a write
+    ok 5 - a missing or foreign account prevents a write
+      ---
+      duration_ms: 58.034459
+      type: 'test'
+      ...
+    1..5
+ok 2 - authoritative account currency
+  ---
+  duration_ms: 2563.415916
+  type: 'suite'
+  ...
+# Subtest: persisted trade fields must not be invented
+    # Subtest: rejects missing settlement currency on a persisted instrument
+    ok 1 - rejects missing settlement currency on a persisted instrument
+      ---
+      duration_ms: 56.838916
+      type: 'test'
+      ...
+    # Subtest: invalid currency fails single and list reads explicitly
+    ok 2 - invalid currency fails single and list reads explicitly
+      ---
+      duration_ms: 684.106958
+      type: 'test'
+      ...
+    # Subtest: valid currencies round-trip unchanged
+    ok 3 - valid currencies round-trip unchanged
+      ---
+      duration_ms: 276.318333
+      type: 'test'
+      ...
+    # Subtest: missing required financial fields fail rather than defaulting
+    ok 4 - missing required financial fields fail rather than defaulting
+      ---
+      duration_ms: 1415.419042
+      type: 'test'
+      ...
+    # Subtest: null extra fees cannot become zero
+    ok 5 - null extra fees cannot become zero
+      ---
+      duration_ms: 55.143125
+      type: 'test'
+      ...
+    # Subtest: missing required execution fields fail
+    ok 6 - missing required execution fields fail
+      ---
+      duration_ms: 371.669542
+      type: 'test'
+      ...
+    # Subtest: an open position without exits keeps optional fields optional
+    ok 7 - an open position without exits keeps optional fields optional
+      ---
+      duration_ms: 53.738375
+      type: 'test'
+      ...
+    # Subtest: a partial exit requires its exit average even while open
+    ok 8 - a partial exit requires its exit average even while open
+      ---
+      duration_ms: 54.642916
+      type: 'test'
+      ...
+    # Subtest: account usage issues an uncapped total and six market counts under the owner
+    ok 9 - account usage issues an uncapped total and six market counts under the owner
+      ---
+      duration_ms: 52.355459
+      type: 'test'
+      ...
+    # Subtest: rejects unsupported persisted FIFO instead of relabeling it
+    ok 10 - rejects unsupported persisted FIFO instead of relabeling it
+      ---
+      duration_ms: 54.692875
+      type: 'test'
+      ...
+    # Subtest: rejects a reported P&L source that carries none of its evidence
+    ok 11 - rejects a reported P&L source that carries none of its evidence
+      ---
+      duration_ms: 55.05225
+      type: 'test'
+      ...
+    # Subtest: rejects unsafe persisted money and fees
+    ok 12 - rejects unsafe persisted money and fees
+      ---
+      duration_ms: 327.737041
+      type: 'test'
+      ...
+    # Subtest: rederives persisted financial fields and rejects every disagreement
+    ok 13 - rederives persisted financial fields and rejects every disagreement
+      ---
+      duration_ms: 1213.084208
+      type: 'test'
+      ...
+    # Subtest: rejects persisted timestamps and trading days that are not real
+    ok 14 - rejects persisted timestamps and trading days that are not real
+      ---
+      duration_ms: 460.880083
+      type: 'test'
+      ...
+    # Subtest: rebuilds updates from executions and the newly resolved owned account
+    ok 15 - rebuilds updates from executions and the newly resolved owned account
+      ---
+      duration_ms: 102.892458
+      type: 'test'
+      ...
+    # Subtest: refuses an update whose reassignment would require currency conversion
+    ok 16 - refuses an update whose reassignment would require currency conversion
+      ---
+      duration_ms: 117.4185
+      type: 'test'
+      ...
+    # Subtest: rejects valid-looking persisted classification that disagrees with the account
+    ok 17 - rejects valid-looking persisted classification that disagrees with the account
+      ---
+      duration_ms: 339.937542
+      type: 'test'
+      ...
+    # Subtest: rejects persisted trading days that disagree with the account boundary
+    ok 18 - rejects persisted trading days that disagree with the account boundary
+      ---
+      duration_ms: 151.052709
+      type: 'test'
+      ...
+    # Subtest: rejects account fields that can change financial interpretation
+    ok 19 - rejects account fields that can change financial interpretation
+      ---
+      duration_ms: 765.338875
+      type: 'test'
+      ...
+    1..19
+ok 3 - persisted trade fields must not be invented
+  ---
+  duration_ms: 6609.3725
+  type: 'suite'
+  ...
+# Subtest: transaction and revision safety
+    # Subtest: creates the trade and its Account coordination token atomically
+    ok 1 - creates the trade and its Account coordination token atomically
+      ---
+      duration_ms: 101.462959
+      type: 'test'
+      ...
+    # Subtest: persists first and subsequent manual creates under separate stable request ids
+    ok 2 - persists first and subsequent manual creates under separate stable request ids
+      ---
+      duration_ms: 95.050416
+      type: 'test'
+      ...
+    # Subtest: turns a sequential retry after a committed response loss into the same Trade
+    ok 3 - turns a sequential retry after a committed response loss into the same Trade
+      ---
+      duration_ms: 90.57375
+      type: 'test'
+      ...
+    # Subtest: serializes simultaneous submissions for one save attempt into one Trade
+    ok 4 - serializes simultaneous submissions for one save attempt into one Trade
+      ---
+      duration_ms: 124.774375
+      type: 'test'
+      ...
+    # Subtest: rejects malformed save attempt ids before reading or writing Firestore
+    ok 5 - rejects malformed save attempt ids before reading or writing Firestore
+      ---
+      duration_ms: 414.701667
+      type: 'test'
+      ...
+    # Subtest: refuses archived Accounts without any writes
+    ok 6 - refuses archived Accounts without any writes
+      ---
+      duration_ms: 153.964417
+      type: 'test'
+      ...
+    # Subtest: retries and rejects creation if the Account is deleted before commit
+    ok 7 - retries and rejects creation if the Account is deleted before commit
+      ---
+      duration_ms: 112.952333
+      type: 'test'
+      ...
+    # Subtest: revalidates changed currency, markets and status after transaction conflicts
+    ok 8 - revalidates changed currency, markets and status after transaction conflicts
+      ---
+      duration_ms: 340.371917
+      type: 'test'
+      ...
+    # Subtest: rederives authoritative capitalKind from the retried Account snapshot
+    ok 9 - rederives authoritative capitalKind from the retried Account snapshot
+      ---
+      duration_ms: 134.356125
+      type: 'test'
+      ...
+    # Subtest: allows exactly one of two competing edits based on the same revision
+    ok 10 - allows exactly one of two competing edits based on the same revision
+      ---
+      duration_ms: 95.508917
+      type: 'test'
+      ...
+    # Subtest: rejects absent, invalid and unsafe editing revisions
+    ok 11 - rejects absent, invalid and unsafe editing revisions
+      ---
+      duration_ms: 698.388042
+      type: 'test'
+      ...
+    # Subtest: does not recreate a trade deleted while an edit is in flight
+    ok 12 - does not recreate a trade deleted while an edit is in flight
+      ---
+      duration_ms: 111.805834
+      type: 'test'
+      ...
+    # Subtest: rechecks the target Account when reassignment races with its deletion
+    ok 13 - rechecks the target Account when reassignment races with its deletion
+      ---
+      duration_ms: 153.023375
+      type: 'test'
+      ...
+    # Subtest: prevents an Account deletion based on stale empty usage
+    ok 14 - prevents an Account deletion based on stale empty usage
+      ---
+      duration_ms: 135.946541
+      type: 'test'
+      ...
+    # Subtest: refuses Account deletion while an owned import session exists without writing
+    ok 15 - refuses Account deletion while an owned import session exists without writing
+      ---
+      duration_ms: 124.101459
+      type: 'test'
+      ...
+    # Subtest: deletes an unused Account with no matching import sessions while preserving other accounts and users
+    ok 16 - deletes an unused Account with no matching import sessions while preserving other accounts and users
+      ---
+      duration_ms: 143.272542
+      type: 'test'
+      ...
+    # Subtest: prevents currency, timezone, boundary and market edits based on stale empty usage
+    ok 17 - prevents currency, timezone, boundary and market edits based on stale empty usage
+      ---
+      duration_ms: 353.332
+      type: 'test'
+      ...
+    # Subtest: reconciles persisted ordering and rederives intentional sequence edits
+    ok 18 - reconciles persisted ordering and rederives intentional sequence edits
+      ---
+      duration_ms: 208.162291
+      type: 'test'
+      ...
+    1..18
+ok 4 - transaction and revision safety
+  ---
+  duration_ms: 3592.80125
+  type: 'suite'
+  ...
+# Subtest: P&L provenance and fingerprints on the way back out
+    # Subtest: reads back a trade holding two identical fills
+    ok 1 - reads back a trade holding two identical fills
+      ---
+      duration_ms: 127.776
+      type: 'test'
+      ...
+    # Subtest: still refuses a fingerprint that was tampered with
+    ok 2 - still refuses a fingerprint that was tampered with
+      ---
+      duration_ms: 130.292125
+      type: 'test'
+      ...
+    # Subtest: reads a legacy trade with no provenance fields as derived and unadjusted
+    ok 3 - reads a legacy trade with no provenance fields as derived and unadjusted
+      ---
+      duration_ms: 74.780292
+      type: 'test'
+      ...
+    # Subtest: round-trips a trade whose figure came from its source
+    ok 4 - round-trips a trade whose figure came from its source
+      ---
+      duration_ms: 80.364959
+      type: 'test'
+      ...
+    # Subtest: refuses an adjustment that no longer sits inside its own bound
+    ok 5 - refuses an adjustment that no longer sits inside its own bound
+      ---
+      duration_ms: 75.862875
+      type: 'test'
+      ...
+    # Subtest: refuses an adjustment on a trade claiming to be derived
+    ok 6 - refuses an adjustment on a trade claiming to be derived
+      ---
+      duration_ms: 74.981
+      type: 'test'
+      ...
+    # Subtest: refuses a reported figure with nothing reported
+    ok 7 - refuses a reported figure with nothing reported
+      ---
+      duration_ms: 102.639042
+      type: 'test'
+      ...
+    # Subtest: refuses a net that does not close the identity
+    ok 8 - refuses a net that does not close the identity
+      ---
+      duration_ms: 90.256958
+      type: 'test'
+      ...
+    1..8
+ok 5 - P&L provenance and fingerprints on the way back out
+  ---
+  duration_ms: 757.453458
+  type: 'suite'
+  ...
+1..5
+# tests 56
+# suites 5
+# pass 56
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 16568.666583

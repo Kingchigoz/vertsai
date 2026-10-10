@@ -1,0 +1,331 @@
+TAP version 13
+# (node:17461) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/coach-subject-journal-r4.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 deictic Journal references reuse the validated owned subject
+    # Subtest: for this trade is a reference, not an explicit identity
+    ok 1 - for this trade is a reference, not an explicit identity
+      ---
+      duration_ms: 93.015542
+      type: 'test'
+      ...
+    # Subtest: for that trade is a reference, not an explicit identity
+    ok 2 - for that trade is a reference, not an explicit identity
+      ---
+      duration_ms: 37.440584
+      type: 'test'
+      ...
+    # Subtest: for same trade is a reference, not an explicit identity
+    ok 3 - for same trade is a reference, not an explicit identity
+      ---
+      duration_ms: 33.466292
+      type: 'test'
+      ...
+    # Subtest: for ThIs trade is a reference, not an explicit identity
+    ok 4 - for ThIs trade is a reference, not an explicit identity
+      ---
+      duration_ms: 19.504417
+      type: 'test'
+      ...
+    # Subtest: for THAT trade is a reference, not an explicit identity
+    ok 5 - for THAT trade is a reference, not an explicit identity
+      ---
+      duration_ms: 26.935667
+      type: 'test'
+      ...
+    # Subtest: for SAME trade is a reference, not an explicit identity
+    ok 6 - for SAME trade is a reference, not an explicit identity
+      ---
+      duration_ms: 20.723792
+      type: 'test'
+      ...
+    # Subtest: my this trade is a reference, not an explicit identity
+    ok 7 - my this trade is a reference, not an explicit identity
+      ---
+      duration_ms: 17.6075
+      type: 'test'
+      ...
+    # Subtest: my that trade is a reference, not an explicit identity
+    ok 8 - my that trade is a reference, not an explicit identity
+      ---
+      duration_ms: 21.149458
+      type: 'test'
+      ...
+    # Subtest: my same trade is a reference, not an explicit identity
+    ok 9 - my same trade is a reference, not an explicit identity
+      ---
+      duration_ms: 19.475875
+      type: 'test'
+      ...
+    # Subtest: my ThIs trade is a reference, not an explicit identity
+    ok 10 - my ThIs trade is a reference, not an explicit identity
+      ---
+      duration_ms: 12.912125
+      type: 'test'
+      ...
+    # Subtest: my THAT trade is a reference, not an explicit identity
+    ok 11 - my THAT trade is a reference, not an explicit identity
+      ---
+      duration_ms: 13.895458
+      type: 'test'
+      ...
+    # Subtest: my SAME trade is a reference, not an explicit identity
+    ok 12 - my SAME trade is a reference, not an explicit identity
+      ---
+      duration_ms: 11.3905
+      type: 'test'
+      ...
+    # Subtest: review this trade is a reference, not an explicit identity
+    ok 13 - review this trade is a reference, not an explicit identity
+      ---
+      duration_ms: 14.154375
+      type: 'test'
+      ...
+    # Subtest: review that trade is a reference, not an explicit identity
+    ok 14 - review that trade is a reference, not an explicit identity
+      ---
+      duration_ms: 17.594834
+      type: 'test'
+      ...
+    # Subtest: review same trade is a reference, not an explicit identity
+    ok 15 - review same trade is a reference, not an explicit identity
+      ---
+      duration_ms: 11.24975
+      type: 'test'
+      ...
+    # Subtest: review ThIs trade is a reference, not an explicit identity
+    ok 16 - review ThIs trade is a reference, not an explicit identity
+      ---
+      duration_ms: 13.780708
+      type: 'test'
+      ...
+    # Subtest: review THAT trade is a reference, not an explicit identity
+    ok 17 - review THAT trade is a reference, not an explicit identity
+      ---
+      duration_ms: 11.270083
+      type: 'test'
+      ...
+    # Subtest: review SAME trade is a reference, not an explicit identity
+    ok 18 - review SAME trade is a reference, not an explicit identity
+      ---
+      duration_ms: 13.328292
+      type: 'test'
+      ...
+    # Subtest: deictic subject reply uses full current Journal
+    ok 19 - deictic subject reply uses full current Journal
+      ---
+      duration_ms: 12.474084
+      type: 'test'
+      ...
+    # Subtest: deictic subject reply uses partial current Journal
+    ok 20 - deictic subject reply uses partial current Journal
+      ---
+      duration_ms: 10.627959
+      type: 'test'
+      ...
+    # Subtest: deictic subject reply uses loaded empty current Journal
+    ok 21 - deictic subject reply uses loaded empty current Journal
+      ---
+      duration_ms: 15.423125
+      type: 'test'
+      ...
+    # Subtest: send and retry reread subject Journal without mutating opening facts
+    ok 22 - send and retry reread subject Journal without mutating opening facts
+      ---
+      duration_ms: 11.201958
+      type: 'test'
+      ...
+    # Subtest: deictic references without a subject or complete prior identity remain unresolved
+    ok 23 - deictic references without a subject or complete prior identity remain unresolved
+      ---
+      duration_ms: 14.001958
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for MSFT trade
+    ok 24 - explicit clue prevents silent subject fallback: Based on my journal for MSFT trade
+      ---
+      duration_ms: 11.101041
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for NVDA! trade
+    ok 25 - explicit clue prevents silent subject fallback: Based on my journal for NVDA! trade
+      ---
+      duration_ms: 9.178542
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for this trade on Oct 8, 2026
+    ok 26 - explicit clue prevents silent subject fallback: Based on my journal for this trade on Oct 8, 2026
+      ---
+      duration_ms: 12.017542
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for this trade in Other Account
+    ok 27 - explicit clue prevents silent subject fallback: Based on my journal for this trade in Other Account
+      ---
+      duration_ms: 8.907833
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for this trade for the ghost account
+    ok 28 - explicit clue prevents silent subject fallback: Based on my journal for this trade for the ghost account
+      ---
+      duration_ms: 11.321875
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for $THIS trade
+    ok 29 - explicit clue prevents silent subject fallback: Based on my journal for $THIS trade
+      ---
+      duration_ms: 10.281792
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for NASDAQ:THIS trade
+    ok 30 - explicit clue prevents silent subject fallback: Based on my journal for NASDAQ:THIS trade
+      ---
+      duration_ms: 8.53725
+      type: 'test'
+      ...
+    # Subtest: complete explicit other trade still resolves by account, symbol and bounded day
+    ok 31 - complete explicit other trade still resolves by account, symbol and bounded day
+      ---
+      duration_ms: 18.806959
+      type: 'test'
+      ...
+    # Subtest: subject ownership, account membership and scope still gate Journal reads
+    ok 32 - subject ownership, account membership and scope still gate Journal reads
+      ---
+      duration_ms: 45.431875
+      type: 'test'
+      ...
+    # Subtest: refused reply reservations and failed Journal storage never dispatch a Journal claim
+    ok 33 - refused reply reservations and failed Journal storage never dispatch a Journal claim
+      ---
+      duration_ms: 26.538875
+      type: 'test'
+      ...
+    1..33
+ok 1 - R4 deictic Journal references reuse the validated owned subject
+  ---
+  duration_ms: 635.945666
+  type: 'suite'
+  ...
+# (node:17462) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-entry-fees-r4.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 edit fees display every known amount and reserve blank for unavailable
+    # Subtest: USD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 1 - USD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 16.101
+      type: 'test'
+      ...
+    # Subtest: USD financial zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 2 - USD financial zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.452875
+      type: 'test'
+      ...
+    # Subtest: JPY legacy zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 3 - JPY legacy zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.311542
+      type: 'test'
+      ...
+    # Subtest: JPY financial zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 4 - JPY financial zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.195916
+      type: 'test'
+      ...
+    # Subtest: KWD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 5 - KWD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.166375
+      type: 'test'
+      ...
+    # Subtest: KWD financial zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 6 - KWD financial zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.139125
+      type: 'test'
+      ...
+    # Subtest: mixed per-fill costs retain each null, zero, positive and signed rebate
+    ok 7 - mixed per-fill costs retain each null, zero, positive and signed rebate
+      ---
+      duration_ms: 0.50425
+      type: 'test'
+      ...
+    # Subtest: USD new forms keep intentional blank fee defaults
+    ok 8 - USD new forms keep intentional blank fee defaults
+      ---
+      duration_ms: 0.307167
+      type: 'test'
+      ...
+    # Subtest: JPY new forms keep intentional blank fee defaults
+    ok 9 - JPY new forms keep intentional blank fee defaults
+      ---
+      duration_ms: 0.222667
+      type: 'test'
+      ...
+    # Subtest: KWD new forms keep intentional blank fee defaults
+    ok 10 - KWD new forms keep intentional blank fee defaults
+      ---
+      duration_ms: 0.530209
+      type: 'test'
+      ...
+    # Subtest: legacy zero and rebate roundtrips keep executions and derived financial results
+    ok 11 - legacy zero and rebate roundtrips keep executions and derived financial results
+      ---
+      duration_ms: 2.829166
+      type: 'test'
+      ...
+    # Subtest: financial edit parsing keeps null unavailable and explicit known zero distinct
+    ok 12 - financial edit parsing keeps null unavailable and explicit known zero distinct
+      ---
+      duration_ms: 1.279333
+      type: 'test'
+      ...
+    # Subtest: authentic source financial state and metadata-only economics survive reopening unchanged
+    ok 13 - authentic source financial state and metadata-only economics survive reopening unchanged
+      ---
+      duration_ms: 151.640125
+      type: 'test'
+      ...
+    1..13
+ok 2 - R4 edit fees display every known amount and reserve blank for unavailable
+  ---
+  duration_ms: 175.740417
+  type: 'suite'
+  ...
+# (node:17463) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-form-width-r4.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 Account and Market native selects constrain intrinsic width locally
+    # Subtest: create controls and Field wrappers keep width constraints, native labels and state handlers
+    ok 1 - create controls and Field wrappers keep width constraints, native labels and state handlers
+      ---
+      duration_ms: 333.131458
+      type: 'test'
+      ...
+    # Subtest: edit controls and Field wrappers keep width constraints, native labels and state handlers
+    ok 2 - edit controls and Field wrappers keep width constraints, native labels and state handlers
+      ---
+      duration_ms: 134.575541
+      type: 'test'
+      ...
+    1..2
+ok 3 - R4 Account and Market native selects constrain intrinsic width locally
+  ---
+  duration_ms: 468.164416
+  type: 'suite'
+  ...
+1..3
+# tests 48
+# suites 3
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 991.580625

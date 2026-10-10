@@ -1,0 +1,20 @@
+{
+  "project": "vertsai-dev",
+  "readOnly": true,
+  "deployedByThisTask": false,
+  "definitionsCommand": "firebase firestore:indexes --project vertsai-dev --json",
+  "readinessCommand": "firebase firestore:indexes --project vertsai-dev --pretty",
+  "localCount": 47,
+  "remoteCount": 47,
+  "missing": [],
+  "extra": [],
+  "exactDefinitionMatch": true,
+  "fieldOverrideCounts": {
+    "local": 22,
+    "remote": 22
+  },
+  "fieldOverridesMatch": true,
+  "readyCount": 47,
+  "definitionsSha256": "803e73218df1ef03f1792ed7e2ac6b76494caaab214a4a71732b80b3825ea986",
+  "readinessSha256": "3273603b62c1052c73d5a1e5e65dc633b880d0797441779281d0b0904b2f9879"
+}

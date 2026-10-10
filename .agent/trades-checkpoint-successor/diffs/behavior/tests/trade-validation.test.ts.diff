@@ -1,0 +1,47 @@
+--- a/tests/trade-validation.test.ts
++++ b/tests/trade-validation.test.ts
+@@ -99,7 +99,7 @@
+           queries.push({ path, filters });
+           return { data: () => ({ count: matches.length }) };
+         }
+-        return { ...snapshot(path, store.get(path)), docs: matches.map(([key, data]) => snapshot(key, data)) };
++        return { ...snapshot(path, store.get(path)), docs: matches.map(([key, data]) => snapshot(key, data)), empty: matches.length === 0, size: matches.length };
+       },
+       set: async (data: Record<string, unknown>) => {
+         put(path, data);
+@@ -786,6 +786,35 @@
+     assert.equal(h.accountWrites.length, 0);
+   });
+ 
++  it("refuses Account deletion while an owned import session exists without writing", async () => {
++    const h = harness();
++    h.put(tradePath);
++    h.put("users/owner/importSessions/owned-session", { accountId: "account-1" });
++    const before = structuredClone([...h.store]);
++    await assert.rejects(h.accountsRepo.deleteAccount("owner", "account-1"), /Account owns import sessions/);
++    assert.deepEqual([...h.store], before);
++    assert.equal(h.attempts(), 1);
++    assert.equal(h.writes.length + h.accountWrites.length + h.dayWrites.length, 0);
++    assert.equal(h.reads.includes("users/owner/importSessions"), true);
++  });
++
++  it("deletes an unused Account with no matching import sessions while preserving other accounts and users", async () => {
++    const h = harness();
++    h.put(tradePath);
++    h.put("users/owner/importSessions/other-account-session", { accountId: "account-2" });
++    h.put("users/other/importSessions/foreign-session", { accountId: "account-1" });
++    h.put("users/other/accounts/account-1", { ...account });
++    const preserved = structuredClone([...h.store].filter(([path]) => path !== accountPath));
++    await h.accountsRepo.deleteAccount("owner", "account-1");
++    assert.equal(h.store.has(accountPath), false);
++    assert.deepEqual([...h.store], preserved);
++    assert.equal(h.attempts(), 1);
++    assert.equal(h.writes.length + h.dayWrites.length, 0);
++    assert.deepEqual(h.accountWrites, [{ path: accountPath, data: undefined }]);
++    assert.ok(h.reads.every((path) => path.startsWith("users/owner/")));
++    assert.equal(h.reads.includes("users/owner/importSessions"), true);
++  });
++
+   it("prevents currency, timezone, boundary and market edits based on stale empty usage", async () => {
+     for (const mutation of [
+       { currency: "USD" }, { timezone: "America/New_York" },

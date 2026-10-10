@@ -1,0 +1,84 @@
+{
+  "profile": "R4_UNACCEPTED_CANDIDATE_TRIAL_1",
+  "timing": "captured during first successor-focused execution before any subsequent candidate mutation",
+  "files": [
+    {
+      "path": "lib/coach-journal-intent.ts",
+      "sha256": "fa3760d3868efa32f61000f9698210205ac546fc17af23dade53442abcc79e06",
+      "bytes": 2796,
+      "archive": ".agent/trades-r4-successor/trials/1/fa3760d3868efa32f61000f9698210205ac546fc17af23dade53442abcc79e06.txt"
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "a0c4810c0a38571c938c810010a8cf6259fb26ff474b8287043683051f193123",
+      "bytes": 66844,
+      "archive": ".agent/trades-r4-successor/trials/1/a0c4810c0a38571c938c810010a8cf6259fb26ff474b8287043683051f193123.txt"
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "16e39a9420cb4a3a85ff0c36f6b57a390c0ac3b5da3c168adbdebca2035271f7",
+      "bytes": 30683,
+      "archive": ".agent/trades-r4-successor/trials/1/16e39a9420cb4a3a85ff0c36f6b57a390c0ac3b5da3c168adbdebca2035271f7.txt"
+    },
+    {
+      "path": "tests/trade-overview-presentation-successor.test.ts",
+      "sha256": "33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5",
+      "bytes": 6450,
+      "archive": ".agent/trades-r4-successor/trials/1/33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5.txt"
+    },
+    {
+      "path": "tests/trades-r4-successor.test.ts",
+      "sha256": "e60186b03bee637c4d5cbf369ad69359f0db4bef05ae964e5991ebcf456438db",
+      "bytes": 11651,
+      "archive": ".agent/trades-r4-successor/trials/1/e60186b03bee637c4d5cbf369ad69359f0db4bef05ae964e5991ebcf456438db.txt"
+    },
+    {
+      "path": "tests/coach-subject-journal-r4.test.ts",
+      "sha256": "1b3605ae8c416f1f1274059e70aa51948418d696cce5c9b363c37c2689566120",
+      "bytes": 14385,
+      "archive": ".agent/trades-r4-successor/trials/1/1b3605ae8c416f1f1274059e70aa51948418d696cce5c9b363c37c2689566120.txt"
+    },
+    {
+      "path": "tests/trade-form-width-r4.test.ts",
+      "sha256": "59c5cfd0b05ba83051c13fe87ab3624a02eb03dac7a5e4dad3c42e9c95f9a254",
+      "bytes": 8549,
+      "archive": ".agent/trades-r4-successor/trials/1/59c5cfd0b05ba83051c13fe87ab3624a02eb03dac7a5e4dad3c42e9c95f9a254.txt"
+    },
+    {
+      "path": "tests/trade-entry-fees-r4.test.ts",
+      "sha256": "50a1b9c32ae1d71dfe388309b55d3ff4788c14d7b0958f34e88cc0bf81b1ca12",
+      "bytes": 5828,
+      "archive": ".agent/trades-r4-successor/trials/1/50a1b9c32ae1d71dfe388309b55d3ff4788c14d7b0958f34e88cc0bf81b1ca12.txt"
+    },
+    {
+      "path": "docs/trades-r4-checkpoint.md",
+      "sha256": "1b2d2897ebda3e649f84d52d9bb26fc3a637c0ffb000a8a929b6d36b248c8169",
+      "bytes": 3458,
+      "archive": ".agent/trades-r4-successor/trials/1/1b2d2897ebda3e649f84d52d9bb26fc3a637c0ffb000a8a929b6d36b248c8169.txt"
+    },
+    {
+      "path": "tests/helpers/trades-r4-history.ts",
+      "sha256": "1e62a4c932692a1ee6aad844db1c92b69282025919cd16a08e5aa66842fe3912",
+      "bytes": 14433,
+      "archive": ".agent/trades-r4-successor/trials/1/1e62a4c932692a1ee6aad844db1c92b69282025919cd16a08e5aa66842fe3912.txt"
+    },
+    {
+      "path": "tests/helpers/trades-r4-successor.ts",
+      "sha256": "0ce71817d7559ccb638b31bfe22100f6a211974a9b76735416322a446b53bf5d",
+      "bytes": 8746,
+      "archive": ".agent/trades-r4-successor/trials/1/0ce71817d7559ccb638b31bfe22100f6a211974a9b76735416322a446b53bf5d.txt"
+    },
+    {
+      "path": "tests/fixtures/trades-r4-successor-hashes.json",
+      "sha256": "005385324baf7f7d6fb68424e4f1a7a3e69642adf1a68562ffea07e63c99e345",
+      "bytes": 82846,
+      "archive": ".agent/trades-r4-successor/trials/1/005385324baf7f7d6fb68424e4f1a7a3e69642adf1a68562ffea07e63c99e345.txt"
+    },
+    {
+      "path": ".agent/trades-r4-successor/AUTHORITY.json",
+      "sha256": "005385324baf7f7d6fb68424e4f1a7a3e69642adf1a68562ffea07e63c99e345",
+      "bytes": 82846,
+      "archive": ".agent/trades-r4-successor/trials/1/005385324baf7f7d6fb68424e4f1a7a3e69642adf1a68562ffea07e63c99e345.txt"
+    }
+  ]
+}

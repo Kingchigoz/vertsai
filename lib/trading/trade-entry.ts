@@ -1,4 +1,5 @@
 import type { TradingAccount } from "./accounts.ts";
+import { isTradeDisplaySymbol } from "./trade-symbols.ts";
 import { decimalToString, parseUserDecimal } from "./decimal.ts";
 import type { FinancialExecution, Execution, ExecutionSide } from "./executions.ts";
 import { validatePrice, validateQuantity, type Instrument } from "./instruments.ts";
@@ -50,6 +51,8 @@ export interface FillInput {
 }
 
 export interface TradeEntryInput {
+  /** @deprecated Recorded historical fixture compatibility only; ignored by every product entry/draft/action path. */
+  notes?: string;
   financialMode?:"preserve-unavailable";
   accountId: string;
   market: string;
@@ -78,7 +81,6 @@ export interface TradeEntryInput {
 
   fees: string;
   instrument: Record<string, string>;
-  notes: string;
 }
 
 export type TradeEntryErrors = Record<string, string>;
@@ -318,7 +320,6 @@ function buildInstrument(
 
 /* ──────────────────────────────────────────────────────────── the parser ───── */
 
-const SYMBOL = /^[A-Za-z0-9._/-]{1,32}$/;
 
 function canonicalQuantity(text: string, market: Market): string | null {
   const parsed = parseUserDecimal(text);
@@ -402,10 +403,11 @@ export function buildTradeEntry(
     return { ok: false, errors: { market: message }, message };
   }
 
-  const symbol = raw.symbol.trim();
-  if (!SYMBOL.test(symbol)) {
-    errors.symbol = "Up to 32 letters, digits, dot, dash, slash or underscore.";
+  const enteredSymbol = raw.symbol.trim();
+  if (!isTradeDisplaySymbol(enteredSymbol)) {
+    errors.symbol = "Use 1–32 ASCII letters, digits, dot, dash, slash or underscore; an exchange prefix and one final ! are also allowed.";
   }
+  const symbol = enteredSymbol.toUpperCase();
 
   for (const field of INSTRUMENT_FIELDS[market]) {
     const value = (raw.instrument[field.name] ?? "").trim();
@@ -436,8 +438,6 @@ export function buildTradeEntry(
     return { ok: false, errors, message: "Check the highlighted fields." };
   }
 
-  const notes = raw.notes.trim();
-
   const input: TradeInput = {
     accountId: account.id,
     /*
@@ -451,8 +451,6 @@ export function buildTradeEntry(
     instrument: buildInstrument(market, raw.instrument, account.currency),
     executions: executions ?? [],
     otherFeesMinor: feesMinor ?? 0,
-    // Always present, so clearing the box clears the note rather than keeping the old one.
-    journal: { notes: notes === "" ? null : notes },
     source: "manual",
     grouping: { strategy: "manual", version: 1 },
   };
@@ -755,7 +753,6 @@ export function tradeToEntryInput(
     executions: readonly FinancialExecution[];
     otherFeesMinor: number|null;
     financial?:unknown;
-    journal: { notes: string | null };
     setup?: { setupId: string } | null;
   },
   timezone: string,
@@ -771,7 +768,7 @@ export function tradeToEntryInput(
         price: formatPrice(execution.price, trade.market, trade.instrument),
         date: local.date,
         time: local.time,
-        fee: execution.feeMinor===null || execution.feeMinor===0&&!trade.financial ? "" : minorToString(execution.feeMinor, currency),
+        fee: execution.feeMinor===null ? "" : minorToString(execution.feeMinor, currency),
       };
     });
 
@@ -805,10 +802,9 @@ export function tradeToEntryInput(
 
     fills,
 
-    fees: trade.otherFeesMinor===null || trade.otherFeesMinor===0&&!trade.financial ? "" : minorToString(trade.otherFeesMinor, currency),
+    fees: trade.otherFeesMinor===null ? "" : minorToString(trade.otherFeesMinor, currency),
     ...(trade.financial?{financialMode:"preserve-unavailable" as const}:{}),
     instrument: instrumentToFields(trade.instrument),
-    notes: trade.journal.notes ?? "",
   };
 }
 
@@ -846,7 +842,6 @@ export function emptyTradeEntry(
     fills: [{ ...EMPTY_FILL }, { ...EMPTY_FILL, side: "sell" }],
     fees: "",
     instrument: initialInstrumentFields(market, currency),
-    notes: "",
   };
 }
 

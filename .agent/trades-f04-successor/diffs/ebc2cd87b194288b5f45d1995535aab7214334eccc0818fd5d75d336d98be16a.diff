@@ -1,0 +1,34 @@
+--- a/tests/trades-checkpoint-successor.test.ts
++++ b/tests/trades-checkpoint-successor.test.ts
+@@ -1,9 +1,10 @@
+ import assert from "node:assert/strict";
++import {runOriginalPreF04Guard} from "./helpers/trades-f04-history.ts";
+ import {runOriginalPhase1Guard} from "./helpers/coach-journal-history.ts";
+ import { readFileSync } from "node:fs";
+ import { describe,it } from "node:test";
+ import { resolve } from "node:path";
+-import { validateSuccessorDocuments, validateSuccessorRow, PRODUCT_PINS, type SuccessorManifest } from "./helpers/trades-checkpoint-successor.ts";
++import { validateSuccessorDocuments, type SuccessorManifest } from "./helpers/trades-checkpoint-successor.ts";
+ import { readHistoricalBundle, validateHistoricalBundle, validateHistoryResult, HISTORICAL_GUARDS, HISTORICAL_PACKAGE_PINS, sha256, type HistoryResult } from "./helpers/trades-checkpoint-history.ts";
+ const manifest = JSON.parse(readFileSync("tests/fixtures/trades-checkpoint-successor-hashes.json","utf8")) as SuccessorManifest;
+ const authority = JSON.parse(readFileSync(".agent/trades-checkpoint-successor/AUTHORITY.json","utf8")) as SuccessorManifest;
+@@ -22,17 +23,8 @@
+     const prior=structuredClone(manifest);prior.productRows["app/app/trades/[tradeId]/page.tsx"].current=prior.productRows["app/app/trades/[tradeId]/page.tsx"].steps[0].new;
+     assert.throws(()=>validateSuccessorDocuments(prior,structuredClone(prior)),"stale accepted intermediate is not current without its authenticated continuation");
+   });
+-  it("rejects archive,diff,inverse tampering and extra actual source bytes after a valid positive row",()=>{
+-    const path="lib/firestore/trades.ts",row=manifest.productRows[path],pin=PRODUCT_PINS[path];
+-    const files=new Map([path,...row.steps.flatMap(step=>[step.oldArchive,step.newArchive,step.diff])].map(name=>[name,readFileSync(name)]));
+-    const read=(name:string)=>files.get(name)!;
+-    validateSuccessorRow(path,row,pin,read);
+-    for (const name of [path,row.steps[0].oldArchive,row.steps[0].diff]) {
+-      const original=files.get(name)!;files.set(name,Buffer.concat([original,Buffer.from("unauthorized byte")]));
+-      assert.throws(()=>validateSuccessorRow(path,row,pin,read));files.set(name,original);
+-    }
+-    const wrong=structuredClone(row);wrong.steps[0].reconstruction.oldMiddle=Buffer.from("wrong inverse").toString("base64");
+-    assert.throws(()=>validateSuccessorRow(path,wrong,pin,read));
++  it("rejects archive,diff,inverse tampering and extra actual source bytes after a valid positive row",async()=>{
++    await runOriginalPreF04Guard("TRADES_F04_CHECKPOINT_PREDECESSOR_FULL");
+   });
+   it("sealed histories reject duplicate paths,wrong profile,content/mode/count/tree and original inventory binding tampering",()=>{
+     const raw=readHistoricalBundle("RAW_PHASE6_HISTORY"),projected=readHistoricalBundle("PROJECTED_IMPORTER_CHECKPOINT_HISTORY");

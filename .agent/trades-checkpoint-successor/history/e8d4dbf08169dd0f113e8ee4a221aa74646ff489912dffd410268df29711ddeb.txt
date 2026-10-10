@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {readFileSync} from "node:fs";
+import {phase5HashAuthority,currentPhase5Hash,currentPhase6Hash,preMechanicalTestWiringText,preFullMechanicalTestFollowonText,type Phase5HashManifest} from "./helpers/import-phase-5.ts";
+test("F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards",async () => {
+ const {runOriginalHistoricalHashGuard}=await import("./helpers/trades-checkpoint-history.ts");
+ await runOriginalHistoricalHashGuard({id:"F5-11.02"});
+});
+import {createHash} from "node:crypto";
+const hashText=(text:string)=>createHash("sha256").update(text).digest("hex");

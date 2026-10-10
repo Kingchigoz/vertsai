@@ -1,0 +1,28 @@
+--- a/components/app/TradeForm.tsx
++++ b/components/app/TradeForm.tsx
+@@ -145,6 +145,8 @@
+   /** The revision this edit is based on. Absent when creating. */
+   revision?: number;
+   cancelHref: string;
++  returnTo?: string;
++  detailTab?: "overview" | "chart" | "fills" | "journal";
+   existingAccountId?: string;
+   existingCapitalKind?: CapitalKind;
+   /**
+@@ -309,6 +311,7 @@
+   mode,
+   revision,
+   cancelHref,
++  returnTo, detailTab,
+   existingAccountId,
+   existingCapitalKind,
+   createRequestId,
+@@ -622,6 +625,8 @@
+       {createRequestId ? (
+         <input type="hidden" name="createRequestId" value={createRequestId} />
+       ) : null}
++      {returnTo ? <input type="hidden" name="returnTo" value={returnTo}/> : null}
++      {detailTab ? <input type="hidden" name="detailTab" value={detailTab}/> : null}
+       {revision !== undefined ? (
+         <input type="hidden" name="revision" value={revision} />
+       ) : null}

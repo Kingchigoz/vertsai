@@ -1,0 +1,70 @@
+{
+  "profile": "unaccepted same4row consolidated candidate with136passing leaves before independent naturalprose negativecontrols",
+  "files": [
+    {
+      "path": "lib/coach-journal-intent.ts",
+      "sha256": "6f7f09ef9c098d117f62d06fd653cf1182f8d46d6778980ab3ffe110abc959e1",
+      "bytes": 4766
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "a0c4810c0a38571c938c810010a8cf6259fb26ff474b8287043683051f193123",
+      "bytes": 66844
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "16e39a9420cb4a3a85ff0c36f6b57a390c0ac3b5da3c168adbdebca2035271f7",
+      "bytes": 30683
+    },
+    {
+      "path": "tests/trade-overview-presentation-successor.test.ts",
+      "sha256": "33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5",
+      "bytes": 6450
+    },
+    {
+      "path": "tests/trades-r4-successor.test.ts",
+      "sha256": "e60186b03bee637c4d5cbf369ad69359f0db4bef05ae964e5991ebcf456438db",
+      "bytes": 11651
+    },
+    {
+      "path": "tests/coach-subject-journal-r4.test.ts",
+      "sha256": "1b2271f2caa503b9eeaf6677924d9bf7731b33aa86dbf1d829e3fcca156e3741",
+      "bytes": 23806
+    },
+    {
+      "path": "tests/trade-form-width-r4.test.ts",
+      "sha256": "59c5cfd0b05ba83051c13fe87ab3624a02eb03dac7a5e4dad3c42e9c95f9a254",
+      "bytes": 8549
+    },
+    {
+      "path": "tests/trade-entry-fees-r4.test.ts",
+      "sha256": "50a1b9c32ae1d71dfe388309b55d3ff4788c14d7b0958f34e88cc0bf81b1ca12",
+      "bytes": 5828
+    },
+    {
+      "path": "docs/trades-r4-checkpoint.md",
+      "sha256": "9e7e6b39eca6e9a4401c2e4d5ea7b2877a6c9e54df832139a5f7ee0f896cccd0",
+      "bytes": 4234
+    },
+    {
+      "path": "tests/helpers/trades-r4-history.ts",
+      "sha256": "1e62a4c932692a1ee6aad844db1c92b69282025919cd16a08e5aa66842fe3912",
+      "bytes": 14433
+    },
+    {
+      "path": "tests/helpers/trades-r4-successor.ts",
+      "sha256": "846228c7a5fff22f5274aa13f097f683dc3e497e00ebc427f6f2fbc66110ace3",
+      "bytes": 8746
+    },
+    {
+      "path": "tests/fixtures/trades-r4-successor-hashes.json",
+      "sha256": "c9a548df1ef1f2c3b38144409136e9dfcf60daa0a374c9a38a66426b4b978149",
+      "bytes": 86402
+    },
+    {
+      "path": ".agent/trades-r4-successor/AUTHORITY.json",
+      "sha256": "c9a548df1ef1f2c3b38144409136e9dfcf60daa0a374c9a38a66426b4b978149",
+      "bytes": 86402
+    }
+  ]
+}

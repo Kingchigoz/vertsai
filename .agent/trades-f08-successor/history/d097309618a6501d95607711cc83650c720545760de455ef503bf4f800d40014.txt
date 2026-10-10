@@ -1,0 +1,22 @@
+import type { Instrument } from "./instruments.ts";
+
+/** Initial requested trade symbol. TradingView resolves it and owns subsequent searches. */
+export interface TradingViewSymbolRequest { symbol: string }
+
+/** Keep the trade's own recorded symbol; venue/market/currency never gate the chart. */
+export function resolveTradingViewSymbol({ symbol }: { symbol: string; instrument: Instrument }): TradingViewSymbolRequest {
+  return { symbol };
+}
+
+export function tradingViewHref(symbol: string): string {
+  return `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
+}
+
+/** Only documented settings; no private trade/account data crosses the widget boundary. */
+export function tradingViewWidgetConfig(request: TradingViewSymbolRequest, theme: "light" | "dark") {
+  return {
+    autosize: true, symbol: request.symbol, interval: "D", timezone: "Etc/UTC",
+    theme, style: "1", locale: "en", allow_symbol_change: true,
+    save_image: false, hide_side_toolbar: false, support_host: "https://www.tradingview.com",
+  };
+}

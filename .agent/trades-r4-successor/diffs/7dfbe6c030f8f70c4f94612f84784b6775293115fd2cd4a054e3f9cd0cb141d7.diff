@@ -1,0 +1,28 @@
+--- a/components/app/TradeForm.tsx
++++ b/components/app/TradeForm.tsx
+@@ -115,7 +115,7 @@
+       aria-describedby={describedBy}
+       aria-invalid={ariaInvalid ?? (invalid ? true : undefined)}
+       className={cn(
+-        "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 rounded-xl border px-4 text-body transition-colors duration-150",
++        "bg-surface text-text hover:border-line-strong focus:border-line-strong h-11 min-w-0 w-full max-w-full truncate rounded-xl border px-4 text-body transition-colors duration-150",
+         invalid
+           ? "border-error hover:border-error focus:border-error"
+           : "border-line",
+@@ -660,7 +660,7 @@
+         <legend className="label text-faint mb-4">Where it belongs</legend>
+ 
+         <div className="grid gap-6 sm:grid-cols-2">
+-          <Field id="accountId" label="Account" error={error("accountId")}>
++          <Field id="accountId" label="Account" error={error("accountId")} className="min-w-0 w-full">
+             <Select
+               id="accountId"
+               name="accountId"
+@@ -701,6 +701,7 @@
+ 
+           <Field
+             id="market"
++            className="min-w-0 w-full"
+             label="Market"
+             error={error("market")}
+           >

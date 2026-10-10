@@ -662,15 +662,24 @@ describe("daylight saving", () => {
   });
 });
 
-describe("notes", () => {
-  it("carries a note through", () => {
-    const trade = derived(form({ notes: "Waited for the retest." }));
-    assert.equal(trade.journal.notes, "Waited for the retest.");
+describe("the retired Notes and reflection input", () => {
+  it("never writes legacy journal data, even when obsolete fields are submitted", () => {
+    for (const notes of ["Waited for the retest.", "", " ", "x".repeat(5001)]) {
+      const raw={...form(),notes,reflection:"Forged reflection",journal:{notes:"Forged journal"}};
+      const entry=ok(buildTradeEntry(raw,account()));
+      assert.equal(Object.hasOwn(entry.input,"journal"),false);
+      assert.equal(Object.hasOwn(emptyTradeEntry("acc-1","stocks","USD"),"notes"),false);
+      const saved=derived(raw);assert.equal(saved.journal.notes,null);assert.equal(saved.journal.reflection,null);
+    }
   });
-
-  it("clears a note rather than keeping the old one", () => {
-    const entry = ok(buildTradeEntry(form({ notes: "   " }), account()));
-    assert.equal(entry.input.journal?.notes, null);
+  it("reopens only financial form fields while leaving the supplied legacy journal intact", () => {
+    const stored={...derived(form()),accountId:"acc-1",journal:{...derived(form()).journal,notes:"Saved note",reflection:"Saved reflection",plannedStop:"100",tags:["saved"]}};
+    const before=structuredClone(stored);
+    const back=tradeToEntryInput(stored,account().timezone,"USD");
+    assert.deepEqual(stored,before);
+    for(const field of ["notes","reflection","journal"])assert.equal(Object.hasOwn(back,field),false);
+    const withoutProse={...stored,journal:{...stored.journal,notes:null,reflection:null}};
+    assert.deepEqual(back,tradeToEntryInput(withoutProse,account().timezone,"USD"));
   });
 });
 
@@ -678,7 +687,7 @@ describe("back to the form", () => {
   const roundTrip = (input: TradeEntryInput, on = account()) => {
     const trade = derived(input, on);
     return tradeToEntryInput(
-      { ...trade, accountId: on.id, journal: { notes: trade.journal.notes } },
+      { ...trade, accountId: on.id },
       on.timezone,
       on.currency,
     );
@@ -737,7 +746,7 @@ describe("back to the form", () => {
   });
 
   it("survives a second pass unchanged", () => {
-    const once = roundTrip(form({ fees: "12.50", notes: "Held the runner." }));
+    const once = roundTrip(form({ fees: "12.50" }));
     const twice = roundTrip(once);
     assert.deepEqual(twice, once);
   });

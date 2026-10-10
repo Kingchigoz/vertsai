@@ -1,0 +1,24 @@
+--- a/tests/tradingview-symbols.test.ts
++++ b/tests/tradingview-symbols.test.ts
+@@ -273,16 +273,18 @@
+       assert.equal(elements(rendered).filter(node => node.type === "button" && chartText(node) === "Retry chart").length, state === "failed" ? 1 : 0);
+     }
+   });
+-  it("offers the same exact futures/unknown symbol despite provider unrenderability or a different display label", () => {
++  it("offers the resolved futures/unknown symbol with King F08 ES qualification despite provider unrenderability or a different display label", () => {
+     for (const symbol of ["UNKNOWN", "ES", "NQ", "CL", "GC", "ES1!", "CME_MINI:ES1!"]) for (const state of ["loading", "embedded", "failed"] as const) {
+       const request = symbols.resolveTradingViewSymbol({ symbol, instrument: instrumentFor("futures", "USD") });
+-      assert.equal(symbols.tradingViewWidgetConfig(request, "dark").symbol, symbol);
++      const expected = symbol === "ES1!" ? "CME_MINI:ES1!" : symbol;
++      assert.deepEqual(request, { symbol: expected });
++      assert.equal(symbols.tradingViewWidgetConfig(request, "dark").symbol, expected);
+       const { actions } = persistentActionPanel(request.symbol, state, "DIFFERENT-DISPLAY");
+       assert.equal(actions.length, 1);
+       const url = new URL(String(actions[0].props.href));
+       assert.equal(url.origin, "https://www.tradingview.com");
+       assert.equal(url.pathname, "/chart/");
+-      assert.deepEqual([...url.searchParams], [["symbol", symbol]]);
++      assert.deepEqual([...url.searchParams], [["symbol", expected]]);
+       assert.equal(url.hash, "");
+     }
+   });

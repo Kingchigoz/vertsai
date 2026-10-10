@@ -247,10 +247,11 @@ describe("Add Trade save completion", () => {
       "setInstrument",
       "setFills",
       "setFees",
-      "setNotes",
     ]) {
       assert.equal(form.includes(setter), true, setter);
     }
+    assert.equal(form.includes("setNotes"),false);
+    assert.equal(form.includes('name="notes"'),false);
   });
 
   it("autosaves edits and resumes the active browser-session draft", () => {
@@ -381,7 +382,7 @@ describe("history is only ever read through the paged reader", () => {
 
   it("and the paged reader is what they use instead", () => {
     for (const file of ["app/app/trades/page.tsx", "app/app/accounts/[accountId]/page.tsx", "app/app/(home)/page.tsx"]) {
-      assert.equal(read(file).includes("listTradePage"), true, file);
+      assert.equal(read(file).includes(file === "app/app/trades/page.tsx" ? "listTradesView" : "listTradePage"), true, file);
     }
   });
 

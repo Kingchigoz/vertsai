@@ -1,0 +1,47 @@
+--- a/lib/firestore/trades.ts
++++ b/lib/firestore/trades.ts
+@@ -766,6 +766,17 @@
+ 
+ export class TradeConflictError extends Error {}
+ 
++/** Verified parent read for independent child transactions, preserving all financial proofs. */
++export async function verifyTradeParentInTransaction(uid: string, tradeId: string, transaction: FirebaseFirestore.Transaction): Promise<Trade | null> {
++  if (!/^[A-Za-z0-9_-]{1,64}$/.test(tradeId)) return null;
++  const doc = await transaction.get(tradesCollection(uid).doc(tradeId));
++  if (!doc.exists) return null;
++  const trade = decodeStoredTrade(doc.id, doc.data() ?? {});
++  await validateAgainstOwnedAccount(uid, trade, undefined, transaction);
++  await verifyEnrichedTrades(uid, [trade], transaction);
++  return trade;
++}
++
+ export async function getTrade(uid: string, tradeId: string): Promise<Trade | null> {
+   const doc = await tradesCollection(uid).doc(tradeId).get();
+   if (!doc.exists) return null;
+@@ -890,7 +901,7 @@
+ }
+ 
+ /** The filters, without an ordering or a bound. Shared by both list functions. */
+-function filteredQuery(uid: string, query: TradeQuery): FirebaseFirestore.Query {
++export function filteredQuery(uid: string, query: TradeQuery): FirebaseFirestore.Query {
+   let ref: FirebaseFirestore.Query = tradesCollection(uid);
+ 
+   if (query.accountId) ref = ref.where("accountId", "==", query.accountId);
+@@ -924,7 +935,7 @@
+  * The account cache is what stops this being N reads: a page of fifty trades spread
+  * across three accounts reads three accounts, not fifty.
+  */
+-async function hydrate(
++export async function hydrate(
+   uid: string,
+   docs: readonly FirebaseFirestore.DocumentSnapshot[],
+ ): Promise<Trade[]> {
+@@ -1131,6 +1142,8 @@
+      */
+ 
+     transaction.delete(ref);
++    // Shares the parent transaction with journal CAS saves; deleted parents cannot resurrect a journal.
++    transaction.delete(ref.collection("journal").doc("content"));
+     commitDays(transaction, uid, days, deltas);
+     commitFinancialGroupInvalidation(transaction,groupInvalidation);
+     /*

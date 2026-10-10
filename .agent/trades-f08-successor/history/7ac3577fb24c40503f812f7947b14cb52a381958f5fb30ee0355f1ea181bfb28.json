@@ -1,0 +1,514 @@
+{
+  "status": "PASS",
+  "profile": "PRE_TRADES_F08_SUCCESSOR_HISTORY",
+  "root": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc",
+  "treeSha256": "730982cdca001b95773c052ca3165335d8f9a9069bf83e35e80c3baf3a20747a",
+  "files": [
+    "tests/trades-f04-successor.test.ts",
+    "tests/tradingview-symbols.test.ts"
+  ],
+  "fileResultPins": {
+    "tests/trades-f04-successor.test.ts": {
+      "sourceSha256": "fbbaa486ed5bcd0e61c7874d5b8c6a8a427761ede5aca05e6d15a3767605bc9b",
+      "leaves": 7,
+      "leafNamesSha256": "fa644ea1850e25fdf0c4ee087687fd748784e0ac39df8aa827e2f91d3aed16ac"
+    },
+    "tests/tradingview-symbols.test.ts": {
+      "sourceSha256": "627237731bd4a7b1e80cacc4dca7cbc0a87e72e1528fe4d3a2a1460ce07272de",
+      "leaves": 13,
+      "leafNamesSha256": "3797c9df976b9e24aa1f6d94a40ae4cfa0a037b9fa960effa2dd4845127e9f40"
+    }
+  },
+  "reporterSha256": "268662782b7422281a1584792ce1bf8a4e694d7d4efdedd5016aa8bf9650861f",
+  "argv": [
+    "node",
+    "--experimental-strip-types",
+    "--test",
+    "--test-reporter=/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/.agent/trades-checkpoint-successor/reporter.mjs",
+    "tests/trades-f04-successor.test.ts",
+    "tests/tradingview-symbols.test.ts"
+  ],
+  "exitCode": 0,
+  "events": [
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "authenticates all six actual sources before inversion into unchanged R4 and earlier boundaries",
+        "nesting": 1,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 8282.328541,
+          "type": "test"
+        },
+        "line": 13,
+        "column": 2,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects self-authorized extra paths, altered actual sources, archives, diffs and forged inverses",
+        "nesting": 1,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 48386.527834,
+          "type": "test"
+        },
+        "line": 19,
+        "column": 2,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "retains every inherited financial and evidence path while allowing unrelated work",
+        "nesting": 1,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 18328.93925,
+          "type": "test"
+        },
+        "line": 27,
+        "column": 2,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects actual changed modes, symlinks and missing files for every continuation, added source and inherited Accounts",
+        "nesting": 1,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 2625.40225,
+          "type": "test"
+        },
+        "line": 34,
+        "column": 2,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "seals authentic2422 predecessors,912 literals and1510 immutable artifacts without private environment",
+        "nesting": 1,
+        "testNumber": 5,
+        "details": {
+          "duration_ms": 231.758583,
+          "type": "test"
+        },
+        "line": 38,
+        "column": 2,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "replays the whole authentic ORIGINAL R4 six with exact names, provenance and unfiltered argv",
+        "nesting": 1,
+        "testNumber": 6,
+        "details": {
+          "duration_ms": 125113.65825,
+          "type": "test"
+        },
+        "line": 43,
+        "column": 2,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "replays the whole authentic ORIGINAL checkpoint six with exact names, provenance and unfiltered argv",
+        "nesting": 1,
+        "testNumber": 7,
+        "details": {
+          "duration_ms": 56214.946375,
+          "type": "test"
+        },
+        "line": 48,
+        "column": 2,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "F04 accepts only approved manual display symbols and preserves financial/import evidence",
+        "nesting": 0,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 259186.93425,
+          "type": "suite"
+        },
+        "line": 12,
+        "column": 1,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 7,
+          "failed": 0,
+          "passed": 7,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 1,
+          "suites": 1
+        },
+        "duration_ms": 259191.752791,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/trades-f04-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "requests the trade's exact raw symbol across every market and currency without prefixes or substitutions",
+        "nesting": 1,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 1.492834,
+          "type": "test"
+        },
+        "line": 24,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "the actual Chart panel mounts for every market and noncatalog symbol and labels only the initial request",
+        "nesting": 1,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 1131.294375,
+          "type": "test"
+        },
+        "line": 31,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "allows only symbol/settings across the widget boundary, with UTC,candles,theme and free toolbar searches",
+        "nesting": 1,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 0.245375,
+          "type": "test"
+        },
+        "line": 45,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "encodes exact external-link requests and safely embeds symbols without script or URL parameter injection",
+        "nesting": 1,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 27.32575,
+          "type": "test"
+        },
+        "line": 52,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "initial raw trade symbol and unrestricted TradingView search",
+        "nesting": 0,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 1161.084542,
+          "type": "suite"
+        },
+        "line": 23,
+        "column": 1,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "creates assets only on mount and isolates URL override while keeping official attribution",
+        "nesting": 1,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 4.819375,
+          "type": "test"
+        },
+        "line": 96,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "validates frame source/token, reports shell embedding, and cleans listeners/timers/windows",
+        "nesting": 1,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 5.061833,
+          "type": "test"
+        },
+        "line": 108,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects malformed URLs, private extras, wrong origin, symbol and current theme before renderer creation",
+        "nesting": 1,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 4.819708,
+          "type": "test"
+        },
+        "line": 133,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "times out honestly, and supports Strict Mode cleanup then retry/theme remount",
+        "nesting": 1,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 4.612625,
+          "type": "test"
+        },
+        "line": 151,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "hosted widget lifecycle",
+        "nesting": 0,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 19.686167,
+          "type": "suite"
+        },
+        "line": 95,
+        "column": 1,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "component effects retain an identical fresh configuration across refreshes, but replace symbol/theme and Retry",
+        "nesting": 0,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 5.612916,
+          "type": "test"
+        },
+        "line": 169,
+        "column": 1,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "has exactly one accessible under-chart action in loading, embedded and failed states with no failure duplicate",
+        "nesting": 1,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 108.411792,
+          "type": "test"
+        },
+        "line": 255,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "offers the same exact futures/unknown symbol despite provider unrenderability or a different display label",
+        "nesting": 1,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 728.904792,
+          "type": "test"
+        },
+        "line": 276,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "preserves literal punctuation and URL-looking input as one exact encoded symbol parameter",
+        "nesting": 1,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 263.971083,
+          "type": "test"
+        },
+        "line": 289,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "hides only blank/whitespace requests even when a usable display symbol exists",
+        "nesting": 1,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 316.567958,
+          "type": "test"
+        },
+        "line": 299,
+        "column": 3,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "King F1-a persistent under-chart TradingView action",
+        "nesting": 0,
+        "testNumber": 5,
+        "details": {
+          "duration_ms": 1418.069,
+          "type": "suite"
+        },
+        "line": 254,
+        "column": 1,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 13,
+          "failed": 0,
+          "passed": 13,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 4,
+          "suites": 3
+        },
+        "duration_ms": 2617.066584,
+        "file": "/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-f08-authentic-before-azdiasvc/tests/tradingview-symbols.test.ts"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "tests 20",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "suites 4",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "pass 20",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "fail 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "cancelled 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "skipped 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "todo 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "duration_ms 259497.443167",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 20,
+          "failed": 0,
+          "passed": 20,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 5,
+          "suites": 4
+        },
+        "duration_ms": 259497.443167
+      }
+    }
+  ],
+  "eventsSha256": "41f4c21724aeb557f4ac9c7fd122bd8232b31bafc08f530dcbb4523fb1130f87",
+  "beforeAfterExactSourceVerification": true,
+  "originalWholeFilesNoOverlayOrFilter": true
+}

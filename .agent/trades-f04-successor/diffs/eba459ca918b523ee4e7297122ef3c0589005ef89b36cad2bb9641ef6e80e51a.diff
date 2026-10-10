@@ -1,0 +1,32 @@
+--- a/lib/trading/trade-entry.ts
++++ b/lib/trading/trade-entry.ts
+@@ -1,4 +1,5 @@
+ import type { TradingAccount } from "./accounts.ts";
++import { isTradeDisplaySymbol } from "./trade-symbols.ts";
+ import { decimalToString, parseUserDecimal } from "./decimal.ts";
+ import type { FinancialExecution, Execution, ExecutionSide } from "./executions.ts";
+ import { validatePrice, validateQuantity, type Instrument } from "./instruments.ts";
+@@ -319,7 +320,6 @@
+ 
+ /* ──────────────────────────────────────────────────────────── the parser ───── */
+ 
+-const SYMBOL = /^[A-Za-z0-9._/-]{1,32}$/;
+ 
+ function canonicalQuantity(text: string, market: Market): string | null {
+   const parsed = parseUserDecimal(text);
+@@ -403,10 +403,11 @@
+     return { ok: false, errors: { market: message }, message };
+   }
+ 
+-  const symbol = raw.symbol.trim();
+-  if (!SYMBOL.test(symbol)) {
+-    errors.symbol = "Up to 32 letters, digits, dot, dash, slash or underscore.";
+-  }
++  const enteredSymbol = raw.symbol.trim();
++  if (!isTradeDisplaySymbol(enteredSymbol)) {
++    errors.symbol = "Use 1–32 ASCII letters, digits, dot, dash, slash or underscore; an exchange prefix and one final ! are also allowed.";
++  }
++  const symbol = enteredSymbol.toUpperCase();
+ 
+   for (const field of INSTRUMENT_FIELDS[market]) {
+     const value = (raw.instrument[field.name] ?? "").trim();

@@ -1,0 +1,210 @@
+{
+  "status": "PASS_GO_AHEAD_SOURCE_CHECKPOINT",
+  "scope": "Independent Astra R2 source/checkpoint approval for applying the exact reviewed candidate. Integrated live type/lint/build/full-suite gates and post-fix Chrome acceptance are separate; Chrome retest pending. No commit/push/deploy authorization is asserted.",
+  "capturedAtUTC": "2026-10-09T17:05:04.584274+00:00",
+  "candidate": "/private/tmp/vertsai-r2-candidate-rgthg_vb",
+  "baselineSha256": "ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf",
+  "candidateFreeze": "/private/tmp/vertsai-r2-candidate-freeze.json",
+  "candidateFreezeSha256": "6fdd4bd5a20294621a57cfd7e7ce441d7f06fa6ce015c430194e445e7d2de00d",
+  "candidateTreeSha256": "78692f42c284e7410aab1013fa12d2e9f1cbaaa747482675ca81cf99982eb58a",
+  "reviewedFiles": [
+    {
+      "path": ".agent/trade-form-reset-successor/AUTHORITY.json",
+      "sha256": "fee58e0a7ea932d2b84e91d12b62a321ac9985cf85d0e05fabd19d8e37eed581",
+      "mode": "644",
+      "bytes": 9131
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/README.md",
+      "sha256": "7127a912c7f7dcab5a8b7e02b7e5f4c897979daec398048a35ebfbd2004e1166",
+      "mode": "644",
+      "bytes": 3920
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/diffs/280ce95af955cf4096d317618dd56e46271f71668795dd1dd740e141c9670a31.diff",
+      "sha256": "280ce95af955cf4096d317618dd56e46271f71668795dd1dd740e141c9670a31",
+      "mode": "644",
+      "bytes": 387
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/diffs/e84f467b4b45a345466559f17365705f31f7e23f912be48bc693c547957902d3.diff",
+      "sha256": "e84f467b4b45a345466559f17365705f31f7e23f912be48bc693c547957902d3",
+      "mode": "644",
+      "bytes": 5162
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/07aa4b282187192b204cfa82dd376998035104830da4339fca9448b267d29032.json",
+      "sha256": "07aa4b282187192b204cfa82dd376998035104830da4339fca9448b267d29032",
+      "mode": "644",
+      "bytes": 6189
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/10c5058b9a23c6557d91d47845870948cec2cabc47ca2f5407a6a61f9ea45587.json",
+      "sha256": "10c5058b9a23c6557d91d47845870948cec2cabc47ca2f5407a6a61f9ea45587",
+      "mode": "644",
+      "bytes": 675
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/2fafa8bf8941400ddc9cfc6b79496395bb234f9118e351e228b2a2e70bfc1562.txt",
+      "sha256": "2fafa8bf8941400ddc9cfc6b79496395bb234f9118e351e228b2a2e70bfc1562",
+      "mode": "644",
+      "bytes": 4463
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9.txt",
+      "sha256": "3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9",
+      "mode": "644",
+      "bytes": 66743
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/65743e1d69235cfa729c622f8f9189f75373c8e13e9f922c57ddabc95457270a.txt",
+      "sha256": "65743e1d69235cfa729c622f8f9189f75373c8e13e9f922c57ddabc95457270a",
+      "mode": "644",
+      "bytes": 7407
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/7e5c4e8b4697ebb91d87279ec3920c3eeb6ccb4dc812318040129a14bf4ed140.txt",
+      "sha256": "7e5c4e8b4697ebb91d87279ec3920c3eeb6ccb4dc812318040129a14bf4ed140",
+      "mode": "644",
+      "bytes": 66602
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/83713c347e6e12a463f0f4ff99ad8014ebab7f823c62f6a58c07099fd15bc0f2.log",
+      "sha256": "83713c347e6e12a463f0f4ff99ad8014ebab7f823c62f6a58c07099fd15bc0f2",
+      "mode": "644",
+      "bytes": 3279
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf.json",
+      "sha256": "ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf",
+      "mode": "644",
+      "bytes": 474788
+    },
+    {
+      "path": ".agent/trade-form-reset-successor/history/pre-reset-sources.json.gz",
+      "sha256": "554fbad52e620c790581ecb7de7307edf8116476729624248755c0609e5d9399",
+      "mode": "644",
+      "bytes": 56399875
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9",
+      "mode": "644",
+      "bytes": 66743
+    },
+    {
+      "path": "tests/coach-named-journal-successor.test.ts",
+      "sha256": "2fafa8bf8941400ddc9cfc6b79496395bb234f9118e351e228b2a2e70bfc1562",
+      "mode": "644",
+      "bytes": 4463
+    },
+    {
+      "path": "tests/fixtures/trade-form-reset-successor-hashes.json",
+      "sha256": "fee58e0a7ea932d2b84e91d12b62a321ac9985cf85d0e05fabd19d8e37eed581",
+      "mode": "644",
+      "bytes": 9131
+    },
+    {
+      "path": "tests/helpers/trade-form-reset-history.ts",
+      "sha256": "c17a21dfe3ce0a25e0fc9f020b196d345f72ef2b3b8c95b3fd47b71ed35d8095",
+      "mode": "644",
+      "bytes": 12625
+    },
+    {
+      "path": "tests/helpers/trade-form-reset-successor.ts",
+      "sha256": "ea6917f33781da07e3340d77401f0484bc2c7e0370cd441a0f0d3399898aee86",
+      "mode": "644",
+      "bytes": 7496
+    },
+    {
+      "path": "tests/trade-form-reset-successor.test.ts",
+      "sha256": "c72ba9f7716f44dc0daee9d268092941782a9ee14214ae838bb2621b10ed2d2f",
+      "mode": "644",
+      "bytes": 9937
+    },
+    {
+      "path": "tests/trade-form-reset.test.ts",
+      "sha256": "3ea707cb238cbf6336caebd7a83be656c799577fd22a167478a88f025a63549c",
+      "mode": "644",
+      "bytes": 7559
+    }
+  ],
+  "independentChecks": {
+    "liveBaselineExactFiles": 2221,
+    "unchangedCandidateOriginalFiles": 2219,
+    "changedOriginalFiles": [
+      "components/app/TradeForm.tsx",
+      "tests/coach-named-journal-successor.test.ts"
+    ],
+    "newFiles": 18,
+    "sealedHistoricalClosure": {
+      "files": 2221,
+      "literalFiles": 878,
+      "externalImmutableFiles": 1343,
+      "packageSha256": "554fbad52e620c790581ecb7de7307edf8116476729624248755c0609e5d9399",
+      "canonicalTreeSha256": "c065f79c9bffa9e85a18e53d5a608040c5bebfde736b5366b54aec302e2499bd"
+    },
+    "exactDiffsIndependentlyRecomputed": 2,
+    "forwardAndInverseReconstructed": 2,
+    "lastTwoOriginalCallbacksByteIdentical": true,
+    "allPreviousHelpersFixturesAuthorityArchivesUnchanged": true,
+    "authenticSavedResultAndEventsVerified": true,
+    "newContentAddressedArtifactsVerified": true,
+    "currentGuard": {
+      "inherited": {
+        "inherited": {
+          "originalInventory": 285,
+          "continuedInventory": 11,
+          "unchangedProtectedPaths": 1486,
+          "protectedPredecessorFiles": 1512,
+          "frozenArtifacts": 1140,
+          "changedPaths": 26,
+          "historicalFiles": 2075
+        },
+        "originalInventory": 285,
+        "frozenExternalArtifacts": 1310,
+        "continuedPaths": 9,
+        "addedSources": 3,
+        "protectedPredecessorPaths": 1620,
+        "historicalFiles": 2181
+      },
+      "originalInventory": 285,
+      "frozenExternalArtifacts": 1343,
+      "continuedPaths": 2,
+      "addedSources": 1,
+      "protectedPredecessorPaths": 1654,
+      "historicalFiles": 2221
+    },
+    "focusedTests": {
+      "tests": 15,
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "/private/tmp/vertsai-r2-astra-focused-tests.log"
+    },
+    "independentWholeOriginalGuardReplay": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0,
+      "log": "/private/tmp/vertsai-r2-astra-original-five.log"
+    },
+    "testedSourcesUnchangedAtFreeze": true,
+    "generatedOutputsExcluded": [
+      ".next/",
+      "node_modules/",
+      ".git/",
+      "*.tsbuildinfo"
+    ]
+  },
+  "productionReview": "Only a local form onReset preventDefault handler and explanatory comment are added. Actual installed React schedules native form reset in its action transition. Server action/useActionState, submission/draft callback, create UUID, revision, idempotency, auth, financial contracts and acknowledgment controls remain byte-identical outside this insertion. No intentional reset UI exists.",
+  "testBoundaryReview": "Only first three obsolete current-context callback bodies are transitioned to a cached authentic unfiltered whole original five-test execution. Last two original callbacks remain live and byte-identical. Current guard first validates the two actual exact successor rows, protects inherited financial/importer/authority/helper and N1a additions, then projects just those rows to the unchanged prior validator. Every protected-file shared check has tamper negatives; selected full-guard negatives and unrelated baseline-only positive demonstrate scoped protection without a whole2221 current freeze.",
+  "findings": [],
+  "limitations": [
+    "Four component tests exercise actual handlers/props with stubbed hooks and a cancelable native Event; they do not establish mounted DOM reset or FormData behavior. Post-fix Chrome retest remains pending.",
+    "Exact bytes/modes for all20 reviewed files were checkpoint-audited. Ongoing guard checks inherited protected-file exact modes and added-test regular/nonexecutable status; new archive/diff modes are checkpoint-audited, not independently enforced by row byte hashing.",
+    "Source-checkpoint approval precedes root-owned integrated live gates."
+  ]
+}

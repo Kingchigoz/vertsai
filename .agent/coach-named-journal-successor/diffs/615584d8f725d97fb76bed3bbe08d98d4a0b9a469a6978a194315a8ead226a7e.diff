@@ -1,0 +1,20 @@
+--- a/tests/coach-account-scope.test.ts
++++ b/tests/coach-account-scope.test.ts
+@@ -6,6 +6,8 @@
+ import ts from "typescript";
+ 
+ import * as coach from "../lib/coach.ts";
++import * as journalIntent from "../lib/coach-journal-intent.ts";
++import * as memoryIntent from "../lib/coach-memory-intent.ts";
+ import { coachById, type CoachProfile } from "../lib/coach.ts";
+ import { CONTEXT_BUDGET, accountContextText, boundedFactsText, buildCoachPrompt, systemInstruction } from "../lib/coach-ai.ts";
+ import * as facts from "../lib/coach-facts.ts";
+@@ -214,6 +216,8 @@
+   const reads: string[] = [];
+   const modules: Record<string, unknown> = {
+     "server-only": {},
++    "@/lib/coach-journal-intent": journalIntent,
++    "@/lib/coach-memory-intent": memoryIntent,
+     "@/lib/firestore/admin": { getAdminDb: () => assert.fail("no direct database access") },
+     "@/lib/firestore/accounts": { listAccounts: async (uid: string) => (reads.push(`accounts:${uid}`), uid === "owner" ? accounts : []) },
+     "@/lib/firestore/reviews": { getReview: async () => null },

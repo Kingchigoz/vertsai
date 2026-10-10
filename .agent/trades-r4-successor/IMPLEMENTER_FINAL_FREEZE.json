@@ -1,0 +1,90 @@
+{
+  "profile": "R4_IMPLEMENTER_FINAL_NATURAL_PROSE_SOURCE_FREEZE",
+  "sourceMutationClosed": true,
+  "continuedPathCount": 4,
+  "priorCandidateReceipts": [
+    ".agent/trades-r4-successor/trials/2-before-audit-corrections/RECEIPT.json",
+    ".agent/trades-r4-successor/trials/3-before-about-no-suffix/RECEIPT.json",
+    ".agent/trades-r4-successor/trials/5-before-natural-prose-corrections/RECEIPT.json"
+  ],
+  "files": [
+    {
+      "path": ".agent/trades-r4-successor/AUTHORITY.json",
+      "mode": "644",
+      "bytes": 86802,
+      "sha256": "0d73d04f50488a990b17a4fb60564a6ca4ee292950e28e1f9631b41d3fb7efee"
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "mode": "644",
+      "bytes": 66844,
+      "sha256": "a0c4810c0a38571c938c810010a8cf6259fb26ff474b8287043683051f193123"
+    },
+    {
+      "path": "docs/trades-r4-checkpoint.md",
+      "mode": "644",
+      "bytes": 4366,
+      "sha256": "7bc49d2db344cfdfad92a5b8cf6e516bed7aca9cd103fbb0fa0e8b785f91ec1a"
+    },
+    {
+      "path": "lib/coach-journal-intent.ts",
+      "mode": "644",
+      "bytes": 5067,
+      "sha256": "ed02cc0a85ea14b503601a1fd36f89b61951d66429566b5980fc23ed546575e6"
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "mode": "644",
+      "bytes": 30683,
+      "sha256": "16e39a9420cb4a3a85ff0c36f6b57a390c0ac3b5da3c168adbdebca2035271f7"
+    },
+    {
+      "path": "tests/coach-subject-journal-r4.test.ts",
+      "mode": "644",
+      "bytes": 26023,
+      "sha256": "5db7d569bad9cc04181a3c59c5e2fe0b8d9cf3c34f17209bafceac1cf508304b"
+    },
+    {
+      "path": "tests/fixtures/trades-r4-successor-hashes.json",
+      "mode": "644",
+      "bytes": 86802,
+      "sha256": "0d73d04f50488a990b17a4fb60564a6ca4ee292950e28e1f9631b41d3fb7efee"
+    },
+    {
+      "path": "tests/helpers/trades-r4-history.ts",
+      "mode": "644",
+      "bytes": 14433,
+      "sha256": "1e62a4c932692a1ee6aad844db1c92b69282025919cd16a08e5aa66842fe3912"
+    },
+    {
+      "path": "tests/helpers/trades-r4-successor.ts",
+      "mode": "644",
+      "bytes": 8746,
+      "sha256": "eacd7c74805f9d2df81542fbbe196fad5ffcd13226f651be99f6dff6e8acbb25"
+    },
+    {
+      "path": "tests/trade-entry-fees-r4.test.ts",
+      "mode": "644",
+      "bytes": 5828,
+      "sha256": "50a1b9c32ae1d71dfe388309b55d3ff4788c14d7b0958f34e88cc0bf81b1ca12"
+    },
+    {
+      "path": "tests/trade-form-width-r4.test.ts",
+      "mode": "644",
+      "bytes": 8549,
+      "sha256": "59c5cfd0b05ba83051c13fe87ab3624a02eb03dac7a5e4dad3c42e9c95f9a254"
+    },
+    {
+      "path": "tests/trade-overview-presentation-successor.test.ts",
+      "mode": "644",
+      "bytes": 6450,
+      "sha256": "33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5"
+    },
+    {
+      "path": "tests/trades-r4-successor.test.ts",
+      "mode": "644",
+      "bytes": 11651,
+      "sha256": "e60186b03bee637c4d5cbf369ad69359f0db4bef05ae964e5991ebcf456438db"
+    }
+  ]
+}

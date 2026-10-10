@@ -1,0 +1,216 @@
+{
+  "status": "AUTHENTIC_CACHE_RESTORED_PENDING_BUILD",
+  "createdAtUTC": "2026-10-09T17:09:42.435000+00:00",
+  "priorCache": "/private/tmp/vertsai-n1a-build-_nlgdh2e/.next/cache",
+  "targetRoot": "/private/tmp/vertsai-r2-build-wmroji4r",
+  "preservedFailedCache": "/private/tmp/vertsai-r2-failed-cache-etyn15u2/cache",
+  "cachedBuildOutputNotCopied": true,
+  "sourceFreezeSha256": "6fdd4bd5a20294621a57cfd7e7ce441d7f06fa6ce015c430194e445e7d2de00d",
+  "sourceDifferencesBeforeRetry": [],
+  "verifiedNewTradeFormSha256": "3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9",
+  "cacheRecords": [
+    {
+      "path": ".previewinfo",
+      "mode": "644",
+      "bytes": 262,
+      "sha256": "b601dd51ec79dcc6527e2df48c9e991f571ff656fd4a6091eb03cb5914e87f97"
+    },
+    {
+      "path": ".rscinfo",
+      "mode": "644",
+      "bytes": 102,
+      "sha256": "752807a5a3bab51481e019847ea9616f7a1f1bf5923be62a5f8cd0ed37a7a5b1"
+    },
+    {
+      "path": ".tsbuildinfo",
+      "mode": "644",
+      "bytes": 296706,
+      "sha256": "310b422abc84b6f50371941c68ad04fd18df49fb961a73b11a55f208f599afb2"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000001.sst",
+      "mode": "644",
+      "bytes": 7339,
+      "sha256": "2752ec0b07329d0a04167c7b38e33df030f7e09a76dd695d1554704ddd1276b7"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000002.sst",
+      "mode": "644",
+      "bytes": 3393,
+      "sha256": "971a617c5f0f652de2e8d94fea252e9b752793e95dc2d961ff050d9892b48a99"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000003.sst",
+      "mode": "644",
+      "bytes": 49593,
+      "sha256": "ea47e7d06e5c1072ecc8357ba153288e3263671f4fa625bdd5b9259b1d37d6c8"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000004.sst",
+      "mode": "644",
+      "bytes": 52,
+      "sha256": "edaf63df77ab79ab838a01af3ea976293b0c972a7cdca1614cf96d589fd7420d"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000005.meta",
+      "mode": "644",
+      "bytes": 640,
+      "sha256": "4128824947d86d5794e981e9c79260ead578ddb44df398e32c221745fb406460"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000006.meta",
+      "mode": "644",
+      "bytes": 1153,
+      "sha256": "4d5b3e14b6c9ed31008ab1eb2ee78c334a2781168b89aa79251ebb0e50f374e7"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000007.meta",
+      "mode": "644",
+      "bytes": 1153,
+      "sha256": "38cb1c16e28d6cfc0208726f84165014f80c417d82d82a3b1d4dae0d832c0db7"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000008.meta",
+      "mode": "644",
+      "bytes": 1153,
+      "sha256": "f27292df67aee427bcdd17bf81bfa7a7fdeb7ee22ce36aa4ccb7ebf84ec4be74"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000009.sst",
+      "mode": "644",
+      "bytes": 34451799,
+      "sha256": "ea3b5fbed0de97b4f4ffcc2f7b160e14080e6285c749b3e5bf5dcd21e63f5dfa"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000010.sst",
+      "mode": "644",
+      "bytes": 36109445,
+      "sha256": "0a1cee958f3c13a448214bc29ef86a1af84a9a703cb7250883f2470c99b62844"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000011.sst",
+      "mode": "644",
+      "bytes": 38364496,
+      "sha256": "04d90acfc3a1d7680a258691d62caa6b395787e6bfbe6a135c1f99032ada92b7"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000012.sst",
+      "mode": "644",
+      "bytes": 1207182,
+      "sha256": "3b61a55a16f645a736e74dbac6e2e0e32083319685fff92c6fb41c5947df1c90"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000013.sst",
+      "mode": "644",
+      "bytes": 5116948,
+      "sha256": "fbb71790e585efe6bf5f75dc96e27287e63d50bd78e69ca99faf91957eb69e01"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000014.sst",
+      "mode": "644",
+      "bytes": 1297513,
+      "sha256": "38e559884b43791d6ac0b1abac6ed14d77194efc0420a9b1919d061143c32529"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000015.sst",
+      "mode": "644",
+      "bytes": 6368153,
+      "sha256": "7733d661247412ce0be6c9c94f48b8860d4ed5e8dd08e1ed344be23a037387b4"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000016.sst",
+      "mode": "644",
+      "bytes": 32805780,
+      "sha256": "0d6638c8bf6be5d7e7da705ff5b0a581396aed1642d8e140bda057cdc582963f"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000017.sst",
+      "mode": "644",
+      "bytes": 10871832,
+      "sha256": "25da9aba39f4ecb86fec53598145d2e888a32e12be5d147f56d714d1d3562206"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000018.sst",
+      "mode": "644",
+      "bytes": 6417761,
+      "sha256": "306ed3605384920757ed7384951e56aa5cc11346e2d5580647ac94d3a365580d"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000019.sst",
+      "mode": "644",
+      "bytes": 1299001,
+      "sha256": "4a4f132b127acb4a45901e11a64083f17436b767a49e92b3770667d7a1b58a56"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000020.sst",
+      "mode": "644",
+      "bytes": 6418472,
+      "sha256": "045eb4c21bb570977cbf55b5eb732fa92548f76bb20ba6b8ec9943ee0c9c1c03"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000021.sst",
+      "mode": "644",
+      "bytes": 6183190,
+      "sha256": "e039c3d6504d29eb7c7dce275f970a8bbf328a641bee066235a03fdd157347f2"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000022.sst",
+      "mode": "644",
+      "bytes": 1301149,
+      "sha256": "7f782a7d5a7ddc658a6d394ef3d4b00c1cfa4a1b32110a66198222802b68b38e"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000023.sst",
+      "mode": "644",
+      "bytes": 1299409,
+      "sha256": "a1982f14644e52b9c2a156cc870f147cc0c96d34cb2d787f98577c4492ae0172"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000024.sst",
+      "mode": "644",
+      "bytes": 52,
+      "sha256": "d7cc2777f0604ae7b21557e1565a72d279b9d3d425f216567eb8dcaca7b9c6c6"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000025.meta",
+      "mode": "644",
+      "bytes": 640,
+      "sha256": "20c38e3f5e20ef861dd5969fc32610578f460b4c6566a6cd5e13c8509b781a7f"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000026.meta",
+      "mode": "644",
+      "bytes": 601928,
+      "sha256": "d6da7c1161317f116aac1c062dfde5ef75026f5a2b65c5a77bfcb7556cc3eee7"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000027.meta",
+      "mode": "644",
+      "bytes": 704874,
+      "sha256": "180d88c3602b44bd4190257c2583eb738c66dcae10285e58310afd85b15d4f5d"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/00000028.meta",
+      "mode": "644",
+      "bytes": 599217,
+      "sha256": "909c996d95bd67ce51bab127f356ca549fb6d1e5cffdf30386cf92a6bb513ba3"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/CURRENT",
+      "mode": "644",
+      "bytes": 70,
+      "sha256": "71cfc194b0671355aa953c58db923fe6d854f1ff8daeee7997ea1c8310fba1c9"
+    },
+    {
+      "path": "turbopack/v16.3.4-299180d3/LOG",
+      "mode": "644",
+      "bytes": 3977,
+      "sha256": "861bc81c53234ca150605d113e9aa39b9456a4bfd0b46caafa1359c4ab24b26c"
+    }
+  ],
+  "cacheBytes": 191784434,
+  "cacheFileCount": 33,
+  "cacheTreeSha256": "18d5d8fa087541231b7178b2b1093443add1fa3c4e01a09afa3c14bce8038698",
+  "log": "/private/tmp/vertsai-r2-cache-retry-build.log",
+  "command": "npm run build"
+}

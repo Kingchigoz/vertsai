@@ -1,0 +1,187 @@
+{
+  "status": "PASS_GO_AHEAD_CODE",
+  "capturedAtUTC": "2026-10-09T17:19:56.399015+00:00",
+  "verdict": "Independent Astra review finds no remaining source or test blocker in the exact applied N1a/R2 code. Code GO is approved. Successful production-build verification is environment-blocked, separate post-fix Claude Chrome acceptance is pending and nonblocking for this code verdict, and release/deployment approval is not claimed.",
+  "findings": [],
+  "source": {
+    "root": "/Users/king/Documents/vertsai",
+    "sourceRecordsReverifiedAfterCompletedGates": 2239,
+    "candidateTreeSha256": "78692f42c284e7410aab1013fa12d2e9f1cbaaa747482675ca81cf99982eb58a",
+    "liveCandidateAndBuildSourceAllExact": true,
+    "reviewedChangedOrNewFiles": 20,
+    "unchangedOriginalFiles": 2219,
+    "productionContinuation": "TradeForm reset preventDefault only; all existing action, auth, idempotency, draft, revision and financial acknowledgment code remains unchanged.",
+    "historicalBoundary": "Two precise continuations with actual bytes authenticated before projection, exact old/new/diffs/inverse; unchanged final two original callbacks; whole original five tests replayed unfiltered; all prior helpers/fixtures/authority/archive hashes preserved;1654 scoped protected paths, no whole2221 current-source freeze.",
+    "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "indexSha256": "e592d84aec12bc7c24bc2c590086145470a261b46f619e6e578952e1b24ff171"
+  },
+  "completedCodeGates": {
+    "focused": {
+      "status": "PASS",
+      "exitCode": 0,
+      "summary": {
+        "tests": 242,
+        "suites": 39,
+        "pass": 242,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 20845.790458
+      },
+      "evidence": {
+        "path": "/private/tmp/vertsai-r2-live-focused.log",
+        "sha256": "a181640b6f376c636d75ec31a8fca32e0049e6b79c2e8018e35984754ce1f7cc",
+        "bytes": 65929
+      }
+    },
+    "typescript": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "npx tsc --noEmit --incremental false",
+      "evidence": {
+        "path": "/private/tmp/vertsai-r2-live-tsc.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "eslint": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "npx eslint --max-warnings 0",
+      "evidence": {
+        "path": "/private/tmp/vertsai-r2-live-eslint.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    },
+    "fullSuite": {
+      "status": "PASS",
+      "exitCode": 0,
+      "command": "npm test",
+      "summary": {
+        "tests": 3660,
+        "suites": 569,
+        "pass": 3660,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "durationMs": 544178.166333
+      },
+      "evidence": {
+        "path": "/private/tmp/vertsai-r2-live-full-tests.log",
+        "sha256": "f64a8586fbb6c43baa8fe8d184530d7256178187b74367961fb2cadc828fc14a",
+        "bytes": 971561
+      }
+    }
+  },
+  "independentReviewerTests": {
+    "candidateFocused": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    },
+    "originalWholePredecessor": {
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "cancelled": 0
+    }
+  },
+  "testCountPreservation": {
+    "acceptedN1aBaseline": 3650,
+    "newResetComponentTests": 4,
+    "newSuccessorTests": 6,
+    "expected": 3660,
+    "observed": 3660
+  },
+  "productionBuild": {
+    "status": "ENVIRONMENT_BLOCKED",
+    "successfulCurrentR2BuildVerified": false,
+    "initialAttempt": {
+      "status": "FAIL_EXTERNAL_GOOGLE_FONTS_FETCH",
+      "exitCode": 1,
+      "command": "FIREBASE_PROJECT_ID=vertsai-dev NEXT_PUBLIC_FIREBASE_PROJECT_ID=vertsai-dev npm run build",
+      "cwd": "/private/tmp/vertsai-r2-build-wmroji4r",
+      "failedDownloads": [
+        "Caveat",
+        "Geist",
+        "Geist Mono"
+      ],
+      "evidence": {
+        "path": "/private/tmp/vertsai-r2-live-build-network-failure.log",
+        "sha256": "dc57a64e52656db1e2a1757c2e5a0ea2fb5ff828f0293b152a262c4d3cade921",
+        "bytes": 1915
+      }
+    },
+    "authenticCacheRetry": {
+      "status": "ENVIRONMENT_BLOCKED_WORKER_PORT_BIND",
+      "exitCode": 1,
+      "command": "FIREBASE_PROJECT_ID=vertsai-dev NEXT_PUBLIC_FIREBASE_PROJECT_ID=vertsai-dev npm run build",
+      "cwd": "/private/tmp/vertsai-r2-build-wmroji4r",
+      "reason": "Turbopack PostCSS worker port bind denied: Operation not permitted (os error 1). Authentic prior cache resolves the font downloads; no mocks, source/config/package changes or production server/static build output copied. Cache includes compiled intermediate artifacts.",
+      "evidence": {
+        "path": "/private/tmp/vertsai-r2-cache-retry-build.log",
+        "sha256": "ed0d7f7e028d04a42a3cc42a5192b19ec87623b305ccf63f6c0d2d65b3b5ef57",
+        "bytes": 4020
+      },
+      "cacheProvenance": {
+        "path": "/private/tmp/vertsai-r2-cache-retry-provenance.json",
+        "sha256": "3ee416c663ce5d733565de14dd613fdfad18fa543d5d5119d466aef60c5d94cf",
+        "bytes": 7234
+      },
+      "result": {
+        "path": "/private/tmp/vertsai-r2-cache-retry-result.json",
+        "sha256": "583b0dc83a194d72bc5f70f878f0431bec00ce3b6bf14ff95be4305d280ce5a1",
+        "bytes": 1866
+      }
+    },
+    "independentlyVerifiedAuthenticPriorCacheFiles": 33,
+    "newBuildIdPresent": false,
+    "limitations": "Both default production builds actually exited1: first remote Google font retrieval, then sandbox denial of the Turbopack PostCSS worker port. Authentic prior cache includes compiled intermediates; production server/static output was not copied. Prior successful N1a build does not prove a successful R2 build."
+  },
+  "separateChromeRetest": {
+    "status": "PENDING_EXTERNAL_CLAUDE",
+    "blocksThisCodeVerdict": false,
+    "actualPostFixDOMFormDataResetBehaviorVerifiedByThisReview": false,
+    "reviewerOperatedChrome": false,
+    "expectedResult": "/private/tmp/vertsai-r2-chrome-retest.json"
+  },
+  "reviewedBehavior": "N1a retains unique owned account/symbol/day resolution, bounded candidate sentinel, refusal of ambiguous/incomplete/stale references, and fresh reply/retry Journal evidence after reservation in a separate bounded prompt block. Missing lookup differs from successfully loaded empty Journal; frozen opening facts and financial cache remain separate. R2 cancels the installed React action-form native reset mechanism while preserving the existing server and financial boundaries.",
+  "reportingScope": "The final user-facing report template and append-only publisher were reviewed before execution. Final reporting files/evidence archives may be appended after these gates; their bytes require the planned truthfulness check. The source/checkpoint records above remain the reviewed2239 source set.",
+  "evidenceReferencesIndependentlyVerified": 20,
+  "evidence": {
+    "/private/tmp/vertsai-r2-astra-candidate-report.json": {
+      "sha256": "0a41ca096abf5b9de3f83991855f441d6d668e11fc6e69373f5f8798d8505562",
+      "bytes": 9302
+    },
+    "/private/tmp/vertsai-r2-astra-live-preservation-report.json": {
+      "sha256": "8c51c10e6112b8ef84c27f0b24d14b2b0458797c3d4b087ed82e3e6a8543e87a",
+      "bytes": 2663
+    },
+    "/private/tmp/vertsai-r2-live-gates.json": {
+      "sha256": "103aa68f3f479a5bcee79c993141e900cf9461f2d638d5df0697b0995c488383",
+      "bytes": 8398
+    },
+    "/private/tmp/vertsai-r2-cache-retry-provenance.json": {
+      "sha256": "3ee416c663ce5d733565de14dd613fdfad18fa543d5d5119d466aef60c5d94cf",
+      "bytes": 7234
+    },
+    "/private/tmp/vertsai-r2-cache-retry-result.json": {
+      "sha256": "583b0dc83a194d72bc5f70f878f0431bec00ce3b6bf14ff95be4305d280ce5a1",
+      "bytes": 1866
+    },
+    "/private/tmp/vertsai-r2-astra-focused-tests.log": {
+      "sha256": "b3dae1d43aa079a26d4e5d756036f9964d0b0c6c7d658c5c8652963c0c3300a2",
+      "bytes": 7078
+    },
+    "/private/tmp/vertsai-r2-astra-original-five.log": {
+      "sha256": "a811be64d528a97824b5fee12bbf235e5b6aa4ab7fc23f0921eb9a3e6776a7b0",
+      "bytes": 2508
+    }
+  },
+  "releaseOrDeploymentApproval": false,
+  "commitsPushesDeploysByReviewer": false
+}

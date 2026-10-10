@@ -1,0 +1,20 @@
+--- a/components/app/trades/TradeChartPanel.tsx
++++ b/components/app/trades/TradeChartPanel.tsx
+@@ -4,7 +4,7 @@
+ import { buttonClassName } from "@/components/ui/Button";
+ import { TradingViewChart } from "@/components/app/trades/TradingViewChart";
+ import { TradePanel, instantText, zoneText } from "@/components/app/trades/trades-ui";
+-import { tradingViewHref, type TradingViewSymbolRequest } from "@/lib/trading/tradingview-symbols";
++import { canEmbedTradingViewSymbol, tradingViewHref, type TradingViewSymbolRequest } from "@/lib/trading/tradingview-symbols";
+ 
+ /**
+  * The Chart tab: live TradingView market data, then (as its own panel) the trader's own
+@@ -37,7 +37,7 @@
+       <TradePanel
+         icon={ChartCandlestick}
+         title="Live chart"
+-        description={`Opens on ${symbol}. You can search any symbol or market in the widget. Its market data is separate from your trade record.`}
++        description={canEmbedTradingViewSymbol(resolution) ? `Opens on ${symbol}. You can search any symbol or market in the widget. Its market data is separate from your trade record.` : `${symbol} needs an exchange before it can be embedded. Open in TradingView to choose the intended instrument. Market data is separate from your trade record.`}
+       >
+         <TradingViewChart resolution={resolution} theme={theme} />
+         {resolution.symbol.trim() ? (

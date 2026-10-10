@@ -1,0 +1,12 @@
+--- phase1/components/app/trades/TradeOverview.tsx
++++ journal-retirement/components/app/trades/TradeOverview.tsx
+@@ -136,9 +136,6 @@
+         <Link href={view.auditHref} prefetch={false} scroll={false} className="text-muted hover:text-text inline-flex min-h-11 items-center text-small underline underline-offset-4 transition-colors duration-150">
+           Financial audit evidence
+         </Link>
+-        <Link href={view.legacyHref} prefetch={false} scroll={false} className="text-muted hover:text-text inline-flex min-h-11 items-center text-small underline underline-offset-4 transition-colors duration-150">
+-          Earlier notes and review
+-        </Link>
+       </div>
+     </div>
+   );

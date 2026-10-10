@@ -1,0 +1,101 @@
+--- phase1/tests/trade-review-ux.test.ts
++++ journal-retirement/tests/trade-review-ux.test.ts
+@@ -12,18 +12,14 @@
+ const trades = read("lib/firestore/trades.ts");
+ 
+ describe("where a review is offered", () => {
+-  it("is on the trade, never on the form that creates one", async () => {
+-    for (const hasSetup of [false, true]) {
+-      const result = await detailRoute({ hasSetup });
+-      assert.equal(result.reviewProps?.hasSetup, hasSetup);
+-      assert.equal(result.reviewProps?.review, null);
+-      assert.equal(result.reviewProps?.unavailable, false);
+-    }
+-
+-    // A trade has to exist before it can be reviewed.
+-    const form = read("components/app/TradeForm.tsx");
+-    assert.equal(form.includes("TradeReview"), false, "Add Trade must not ask for a review");
+-    assert.equal(form.includes("adherence"), false);
++  it("has no product detail panel or legacy disclosure under any tab or query", async () => {
++    for (const hasSetup of [false,true]) for(const tab of ["overview","chart","fills","journal"] as const) for(const show of [false,true]) {
++      const result=await detailRoute({hasSetup,tab,show});
++      assert.equal(result.reviewProps,null);assert.deepEqual(result.reads.filter(r=>r.kind==="review"),[]);
++    }
++    const form=read("components/app/TradeForm.tsx");
++    for(const retired of ["TradeReview","adherence","name=\"notes\"","name=\"reflection\""])assert.equal(form.includes(retired),false);
++    for(const retired of ["TradeNoteCard","TradeReview","Earlier notes and review","legacyHref"])assert.equal(detail.includes(retired),false);
+   });
+ 
+   it("waits to be asked rather than opening a questionnaire", () => {
+@@ -41,16 +37,15 @@
+     assert.match(panel, /Keep reviewing honestly\. Patterns become useful when they repeat\./);
+   });
+ 
+-  it("does not present a malformed stored review as a new unreviewed trade", async () => {
+-    for (const hasSetup of [false, true]) {
+-      const result = await detailRoute({ malformed: true, hasSetup });
+-      const html = renderComponent("components/app/TradeReview.tsx", "TradeReview", result.reviewProps!);
+-      assert.match(html, /role="alert"/);
+-      assert.match(html, /stored record is inconsistent/);
+-      assert.doesNotMatch(html, /Review this trade|<form|<textarea/);
+-    }
+-    for (const error of [Error("unexpected"), Object.assign(Error("permission denied"), { code: 7 }), Error("storage unavailable")]) {
+-      await assert.rejects(detailRoute({ failure: error }), thrown => thrown === error);
++  it("does not read malformed or unavailable retired reviews even with the old disclosure query", async () => {
++    for(const hasSetup of [false,true]) for(const failure of [Error("unexpected"),Object.assign(Error("permission denied"),{code:7}),Error("storage unavailable")]) {
++      const result=await detailRoute({malformed:true,hasSetup,failure});
++      assert.equal(result.reviewProps,null);assert.deepEqual(result.reads.filter(r=>r.kind==="review"),[]);
++    }
++    // The retained reusable renderer still refuses to turn corrupt saved review data into a new form.
++    for(const hasSetup of [false,true]) {
++      const html=renderComponent("components/app/TradeReview.tsx","TradeReview",{tradeId:trade.id,hasSetup,review:null,unavailable:true,saveReview:()=>{throw Error("Unexpected save");}});
++      assert.match(html,/role="alert"/);assert.match(html,/stored record is inconsistent/);assert.doesNotMatch(html,/Review this trade|<form|<textarea/);
+     }
+   });
+ 
+@@ -122,14 +117,11 @@
+   const cta = read("components/app/TradeReviewCta.tsx");
+   const button = read("components/ui/Button.tsx");
+ 
+-  it("is reached through the active Overview disclosure and reads only when requested", async () => {
+-    const hidden = await detailRoute({ show: false });
+-    assert.equal(hidden.reads.filter(r => r.kind === "review").length, 0);
+-    const saved = { revision: 2, adherence: "yes", execution: "yes", factors: [], wentWell: "Trader words", differently: null, mindset: null };
+-    const shown = await detailRoute({ review: saved, user: "second-session" });
+-    assert.equal(shown.reviewProps?.review, saved);
+-    assert.deepEqual(shown.reads.filter(r => r.kind === "review"), [{ kind: "review", uid: "second-session", id: trade.id }]);
+-    assert.match(read("components/app/trades/TradeOverview.tsx"), /href=\{view\.legacyHref\}/);
++  it("leaves saved review data intact while removing its product shortcut", async () => {
++    const saved={revision:2,adherence:"yes",execution:"yes",factors:[],wentWell:"Trader words",differently:null,mindset:null};
++    const before=structuredClone(saved),result=await detailRoute({review:saved,user:"second-session"});
++    assert.equal(result.reviewProps,null);assert.deepEqual(result.reads.filter(r=>r.kind==="review"),[]);assert.deepEqual(saved,before);
++    assert.doesNotMatch(read("components/app/trades/TradeOverview.tsx"),/legacyHref|Earlier notes and review/);
+   });
+ 
+   it("is accented while the review is outstanding, and only then", () => {
+@@ -217,8 +209,8 @@
+     assert.match(panel, /window\.removeEventListener\(OPEN_TRADE_REVIEW_EVENT, onOpen\)/);
+     assert.match(panel, /if \(!editing\) open\(\);/);
+ 
+-    // Exactly one review form exists in the product.
+-    assert.equal(detail.match(/<TradeReview\b/g)?.length, 1);
++    // The reusable panel remains testable, but the product detail route no longer mounts it.
++    assert.equal(detail.match(/<TradeReview\b/g)?.length ?? 0, 0);
+     assert.equal(cta.includes("ReviewForm"), false);
+   });
+ });
+@@ -255,11 +247,10 @@
+   it("derives none of the answers", async () => {
+     assert.equal(panel.includes("walkFills"), false);
+     assert.equal(panel.includes("trade.netPnlMinor"), false);
+-    const review = { revision: 2, adherence: "partly", execution: "yes", factors: ["Trader selected"], wentWell: "My words", differently: null, mindset: "Calm" };
++    const review = { revision: 2, adherence: "partly", execution: "clean", factors: ["hesitation"], wentWell: "My words", differently: null, mindset: "Calm" };
+     for (const hasSetup of [false, true]) {
+-      const result = await detailRoute({ hasSetup, review });
+-      assert.equal(result.reviewProps?.review, review);
+-      assert.equal(result.reviewProps?.hasSetup, hasSetup);
++      const html=renderComponent("components/app/TradeReview.tsx","TradeReview",{tradeId:trade.id,hasSetup,review,unavailable:false,saveReview:()=>{throw Error("Unexpected save");}});
++      assert.match(html,/My words/);assert.match(html,/Calm/);assert.match(html,/Hesitation/);assert.match(html,/Clean/);assert.doesNotMatch(html,/<form|<textarea/);
+     }
+   });
+ });

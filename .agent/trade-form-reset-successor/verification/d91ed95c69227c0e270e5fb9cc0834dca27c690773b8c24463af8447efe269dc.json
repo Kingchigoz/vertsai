@@ -1,0 +1,46 @@
+{
+  "capturedAtUTC": "2026-10-09T16:59:01.925342+00:00",
+  "purpose": "recovered earlier actual evidence, not new browser or index executions",
+  "artifacts": [
+    {
+      "path": "/private/tmp/vertsai-n1a-r1-diagnostic.json",
+      "sha256": "eb0e836673bab1ada4ead0dd2182fbdd125b632ea30f37ec596440bb58b96461",
+      "bytes": 5830
+    },
+    {
+      "path": "/private/tmp/vertsai-n1a-r2-native-before-full.ax.txt",
+      "sha256": "6b5e0076c44970c6e6ad18091233afd7ace795c870c8d1c7db456da9758c7025",
+      "bytes": 9546
+    },
+    {
+      "path": "/private/tmp/vertsai-n1a-r2-native-after-full.ax.txt",
+      "sha256": "34b56b1e74a8bc04c48174bca49df2596d509d2a1ff796bb10975331038aaab2",
+      "bytes": 9775
+    },
+    {
+      "path": "/private/tmp/vertsai-n1a-native-provider-verification.json",
+      "sha256": "8127f1f36ae5be7addb87c3218992c76409b0cb7725c5d1ba58a42978de4a1bf",
+      "bytes": 2691
+    },
+    {
+      "path": "/private/tmp/vertsai-n1a-dev-index-verification.json",
+      "sha256": "05d833b0916bc443df51168ec66903c645bce8233e43d21b798b725e8ed59082",
+      "bytes": 1238
+    },
+    {
+      "path": "/private/tmp/vertsai-n1a-chrome-preflight.json",
+      "sha256": "c3abba577026b459edf323f03c84f5826d13b978cfc980b9e6de70c6f0255bc2",
+      "bytes": 13081
+    },
+    {
+      "path": "/private/tmp/vertsai-n1a-chrome-retest.json",
+      "sha256": "ef9a3eee317090bccfe5b81d8203426f58b01f828a6a5283872972076f387121",
+      "bytes": 7485
+    }
+  ],
+  "R1": "INVALID_AUTOMATION_SETUP_HIDDEN_UNHYDRATED_DOM_NO_SUBMIT_NO_POST",
+  "R2": "VALIDATED_PRODUCT_BUG_NATIVE_REACT_FORM_RESET_DEFAULT_ACCOUNT_DIVERGES_FROM_STATE",
+  "N1a": "typed bounded Journal source and five real replies passed before R2",
+  "ChromeAfterR2": "PENDING_SEPARATE_CLAUDE_RETEST",
+  "noBrowserOperatedThisResume": true
+}

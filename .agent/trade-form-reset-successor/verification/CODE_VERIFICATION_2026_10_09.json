@@ -1,0 +1,339 @@
+{
+  "status": "PASS_GO_AHEAD_CODE",
+  "capturedAtUTC": "2026-10-09T17:20:04.241995+00:00",
+  "scope": "Append-only final source/test verification for N-1a and R2. Production build remains environment-blocked and separate native Chrome retest is pending; no release/deployment approval.",
+  "gates": {
+    "capturedAtUTC": "2026-10-09T17:18:55.582552+00:00",
+    "status": "SOURCE_FOCUSED_TYPES_LINT_FULL_SUITE_PASS_BUILD_RESULT_SEPARATE",
+    "sourceRoot": "/Users/king/Documents/vertsai",
+    "sourceFilesReverified": 2239,
+    "candidateTreeSha256": "78692f42c284e7410aab1013fa12d2e9f1cbaaa747482675ca81cf99982eb58a",
+    "unchangedOriginalFiles": 2219,
+    "changedExisting": [
+      "components/app/TradeForm.tsx",
+      "tests/coach-named-journal-successor.test.ts"
+    ],
+    "newCodeCheckpointFiles": [
+      ".agent/trade-form-reset-successor/AUTHORITY.json",
+      ".agent/trade-form-reset-successor/README.md",
+      ".agent/trade-form-reset-successor/diffs/280ce95af955cf4096d317618dd56e46271f71668795dd1dd740e141c9670a31.diff",
+      ".agent/trade-form-reset-successor/diffs/e84f467b4b45a345466559f17365705f31f7e23f912be48bc693c547957902d3.diff",
+      ".agent/trade-form-reset-successor/history/07aa4b282187192b204cfa82dd376998035104830da4339fca9448b267d29032.json",
+      ".agent/trade-form-reset-successor/history/10c5058b9a23c6557d91d47845870948cec2cabc47ca2f5407a6a61f9ea45587.json",
+      ".agent/trade-form-reset-successor/history/2fafa8bf8941400ddc9cfc6b79496395bb234f9118e351e228b2a2e70bfc1562.txt",
+      ".agent/trade-form-reset-successor/history/3603a7b61cd39638b2b9511a89c9d4e94f19d29ef5509757890c4999885746e9.txt",
+      ".agent/trade-form-reset-successor/history/65743e1d69235cfa729c622f8f9189f75373c8e13e9f922c57ddabc95457270a.txt",
+      ".agent/trade-form-reset-successor/history/7e5c4e8b4697ebb91d87279ec3920c3eeb6ccb4dc812318040129a14bf4ed140.txt",
+      ".agent/trade-form-reset-successor/history/83713c347e6e12a463f0f4ff99ad8014ebab7f823c62f6a58c07099fd15bc0f2.log",
+      ".agent/trade-form-reset-successor/history/ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf.json",
+      ".agent/trade-form-reset-successor/history/pre-reset-sources.json.gz",
+      "tests/fixtures/trade-form-reset-successor-hashes.json",
+      "tests/helpers/trade-form-reset-history.ts",
+      "tests/helpers/trade-form-reset-successor.ts",
+      "tests/trade-form-reset-successor.test.ts",
+      "tests/trade-form-reset.test.ts"
+    ],
+    "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "indexSha256": "e592d84aec12bc7c24bc2c590086145470a261b46f619e6e578952e1b24ff171",
+    "gates": {
+      "focused": {
+        "status": "PASS",
+        "exitCode": 0,
+        "summary": {
+          "tests": 242,
+          "suites": 39,
+          "pass": 242,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "durationMs": 20845.790458
+        },
+        "evidence": {
+          "path": "/private/tmp/vertsai-r2-live-focused.log",
+          "sha256": "a181640b6f376c636d75ec31a8fca32e0049e6b79c2e8018e35984754ce1f7cc",
+          "bytes": 65929
+        }
+      },
+      "typescript": {
+        "status": "PASS",
+        "exitCode": 0,
+        "command": "npx tsc --noEmit --incremental false",
+        "evidence": {
+          "path": "/private/tmp/vertsai-r2-live-tsc.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      "eslint": {
+        "status": "PASS",
+        "exitCode": 0,
+        "command": "npx eslint --max-warnings 0",
+        "evidence": {
+          "path": "/private/tmp/vertsai-r2-live-eslint.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        }
+      },
+      "fullSuite": {
+        "status": "PASS",
+        "exitCode": 0,
+        "command": "npm test",
+        "summary": {
+          "tests": 3660,
+          "suites": 569,
+          "pass": 3660,
+          "fail": 0,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "durationMs": 544178.166333
+        },
+        "evidence": {
+          "path": "/private/tmp/vertsai-r2-live-full-tests.log",
+          "sha256": "f64a8586fbb6c43baa8fe8d184530d7256178187b74367961fb2cadc828fc14a",
+          "bytes": 971561
+        }
+      },
+      "initialDefaultProductionBuild": {
+        "status": "FAIL_EXTERNAL_GOOGLE_FONTS_FETCH",
+        "exitCode": 1,
+        "command": "FIREBASE_PROJECT_ID=vertsai-dev NEXT_PUBLIC_FIREBASE_PROJECT_ID=vertsai-dev npm run build",
+        "cwd": "/private/tmp/vertsai-r2-build-wmroji4r",
+        "failedDownloads": [
+          "Caveat",
+          "Geist",
+          "Geist Mono"
+        ],
+        "evidence": {
+          "path": "/private/tmp/vertsai-r2-live-build-network-failure.log",
+          "sha256": "dc57a64e52656db1e2a1757c2e5a0ea2fb5ff828f0293b152a262c4d3cade921",
+          "bytes": 1915
+        }
+      },
+      "authenticCacheDefaultProductionBuildRetry": {
+        "status": "ENVIRONMENT_BLOCKED_WORKER_PORT_BIND",
+        "exitCode": 1,
+        "command": "FIREBASE_PROJECT_ID=vertsai-dev NEXT_PUBLIC_FIREBASE_PROJECT_ID=vertsai-dev npm run build",
+        "cwd": "/private/tmp/vertsai-r2-build-wmroji4r",
+        "reason": "Turbopack PostCSS worker port bind denied: Operation not permitted (os error 1). Authentic prior cache resolves the font downloads; no mocks, source/config/package changes or production server/static build output copied. Cache includes compiled intermediate artifacts.",
+        "evidence": {
+          "path": "/private/tmp/vertsai-r2-cache-retry-build.log",
+          "sha256": "ed0d7f7e028d04a42a3cc42a5192b19ec87623b305ccf63f6c0d2d65b3b5ef57",
+          "bytes": 4020
+        },
+        "cacheProvenance": {
+          "path": "/private/tmp/vertsai-r2-cache-retry-provenance.json",
+          "sha256": "3ee416c663ce5d733565de14dd613fdfad18fa543d5d5119d466aef60c5d94cf",
+          "bytes": 7234
+        },
+        "result": {
+          "path": "/private/tmp/vertsai-r2-cache-retry-result.json",
+          "sha256": "583b0dc83a194d72bc5f70f878f0431bec00ce3b6bf14ff95be4305d280ce5a1",
+          "bytes": 1866
+        }
+      }
+    },
+    "preservedPriorEvidence": [
+      {
+        "path": "/private/tmp/vertsai-r2-baseline.json",
+        "sha256": "ba0b669efde44dc217588874aa247267705bdeedf4b28597408ce0fc4aad5bcf",
+        "bytes": 474788
+      },
+      {
+        "path": "/private/tmp/vertsai-r2-candidate-freeze.json",
+        "sha256": "6fdd4bd5a20294621a57cfd7e7ce441d7f06fa6ce015c430194e445e7d2de00d",
+        "bytes": 480735
+      },
+      {
+        "path": "/private/tmp/vertsai-r2-astra-candidate-report.json",
+        "sha256": "0a41ca096abf5b9de3f83991855f441d6d668e11fc6e69373f5f8798d8505562",
+        "bytes": 9302
+      },
+      {
+        "path": "/private/tmp/vertsai-r2-live-apply.json",
+        "sha256": "2e29f89fd91f2de44e1f45e517a2888a2eb313ed536fdc3ad5c47e5994b63335",
+        "bytes": 5538
+      },
+      {
+        "path": "/private/tmp/vertsai-r2-astra-live-preservation-report.json",
+        "sha256": "8c51c10e6112b8ef84c27f0b24d14b2b0458797c3d4b087ed82e3e6a8543e87a",
+        "bytes": 2663
+      },
+      {
+        "path": "/private/tmp/vertsai-r2-build-source-manifest.json",
+        "sha256": "c5d5ea6a2cbd24b0b13ecbe1beb022e55e737815ef6ff0561e8cfe199041be79",
+        "bytes": 479084
+      },
+      {
+        "path": "/private/tmp/vertsai-r2-build-dependency-verification.json",
+        "sha256": "60d724242235af8b913261804bcfaf70cc7d901661d15853495567115571ead2",
+        "bytes": 847
+      },
+      {
+        "path": "/private/tmp/vertsai-r2-root-evidence-recovery.json",
+        "sha256": "d91ed95c69227c0e270e5fb9cc0834dca27c690773b8c24463af8447efe269dc",
+        "bytes": 1800
+      },
+      {
+        "path": "/private/tmp/vertsai-n1a-dev-index-verification.json",
+        "sha256": "05d833b0916bc443df51168ec66903c645bce8233e43d21b798b725e8ed59082",
+        "bytes": 1238
+      },
+      {
+        "path": "/private/tmp/vertsai-n1a-chrome-retest.json",
+        "sha256": "ef9a3eee317090bccfe5b81d8203426f58b01f828a6a5283872972076f387121",
+        "bytes": 7485
+      },
+      {
+        "path": "/private/tmp/vertsai-n1a-chrome-preflight.json",
+        "sha256": "c3abba577026b459edf323f03c84f5826d13b978cfc980b9e6de70c6f0255bc2",
+        "bytes": 13081
+      }
+    ],
+    "separateChromeRetest": {
+      "status": "PENDING_EXTERNAL_CLAUDE",
+      "prompt": {
+        "path": "/private/tmp/vertsai-r2-claude-retest-prompt.txt",
+        "sha256": "2d4d569b4938fb94702463d4d95926f36b5419ec9f12493a29eb05ae3b5b5f7e",
+        "bytes": 3897
+      },
+      "expectedResult": "/private/tmp/vertsai-r2-chrome-retest.json",
+      "codexDroveChromeThisResume": false
+    },
+    "commitsPushesDeploys": false,
+    "scope": "Root-owned actual completed live code gates on the applied reviewed R2 source. Both default production-build attempts fail under environmental restrictions; production-build and release acceptance are unclaimed. Earlier receipts remain unchanged."
+  },
+  "independentAstra": {
+    "status": "PASS_GO_AHEAD_CODE",
+    "path": "/private/tmp/vertsai-r2-astra-final-report.json",
+    "sha256": "300f02335dd9ec96068a4790e7d53b92940519a0183876063f26c6256680d317"
+  },
+  "review": {
+    "path": "docs/trades-n1a-r2-review.md",
+    "sha256": "8206d020805bb05df17b6b96a7487b380fd5800a2da502f2b2e79a7d17e89a00",
+    "bytes": 13472
+  },
+  "archivedEvidence": [
+    {
+      "originalPath": "/private/tmp/vertsai-r2-live-gates.json",
+      "path": ".agent/trade-form-reset-successor/verification/103aa68f3f479a5bcee79c993141e900cf9461f2d638d5df0697b0995c488383.json",
+      "sha256": "103aa68f3f479a5bcee79c993141e900cf9461f2d638d5df0697b0995c488383",
+      "bytes": 8398
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-astra-final-report.json",
+      "path": ".agent/trade-form-reset-successor/verification/300f02335dd9ec96068a4790e7d53b92940519a0183876063f26c6256680d317.json",
+      "sha256": "300f02335dd9ec96068a4790e7d53b92940519a0183876063f26c6256680d317",
+      "bytes": 8286
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-astra-candidate-report.json",
+      "path": ".agent/trade-form-reset-successor/verification/0a41ca096abf5b9de3f83991855f441d6d668e11fc6e69373f5f8798d8505562.json",
+      "sha256": "0a41ca096abf5b9de3f83991855f441d6d668e11fc6e69373f5f8798d8505562",
+      "bytes": 9302
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-astra-live-preservation-report.json",
+      "path": ".agent/trade-form-reset-successor/verification/8c51c10e6112b8ef84c27f0b24d14b2b0458797c3d4b087ed82e3e6a8543e87a.json",
+      "sha256": "8c51c10e6112b8ef84c27f0b24d14b2b0458797c3d4b087ed82e3e6a8543e87a",
+      "bytes": 2663
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-candidate-freeze.json",
+      "path": ".agent/trade-form-reset-successor/verification/6fdd4bd5a20294621a57cfd7e7ce441d7f06fa6ce015c430194e445e7d2de00d.json",
+      "sha256": "6fdd4bd5a20294621a57cfd7e7ce441d7f06fa6ce015c430194e445e7d2de00d",
+      "bytes": 480735
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-live-apply.json",
+      "path": ".agent/trade-form-reset-successor/verification/2e29f89fd91f2de44e1f45e517a2888a2eb313ed536fdc3ad5c47e5994b63335.json",
+      "sha256": "2e29f89fd91f2de44e1f45e517a2888a2eb313ed536fdc3ad5c47e5994b63335",
+      "bytes": 5538
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-live-focused.log",
+      "path": ".agent/trade-form-reset-successor/verification/a181640b6f376c636d75ec31a8fca32e0049e6b79c2e8018e35984754ce1f7cc.log",
+      "sha256": "a181640b6f376c636d75ec31a8fca32e0049e6b79c2e8018e35984754ce1f7cc",
+      "bytes": 65929
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-live-full-tests.log",
+      "path": ".agent/trade-form-reset-successor/verification/f64a8586fbb6c43baa8fe8d184530d7256178187b74367961fb2cadc828fc14a.log",
+      "sha256": "f64a8586fbb6c43baa8fe8d184530d7256178187b74367961fb2cadc828fc14a",
+      "bytes": 971561
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-live-tsc.log",
+      "path": ".agent/trade-form-reset-successor/verification/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-live-eslint.log",
+      "path": ".agent/trade-form-reset-successor/verification/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-live-build-network-failure.log",
+      "path": ".agent/trade-form-reset-successor/verification/dc57a64e52656db1e2a1757c2e5a0ea2fb5ff828f0293b152a262c4d3cade921.log",
+      "sha256": "dc57a64e52656db1e2a1757c2e5a0ea2fb5ff828f0293b152a262c4d3cade921",
+      "bytes": 1915
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-cache-retry-build.log",
+      "path": ".agent/trade-form-reset-successor/verification/ed0d7f7e028d04a42a3cc42a5192b19ec87623b305ccf63f6c0d2d65b3b5ef57.log",
+      "sha256": "ed0d7f7e028d04a42a3cc42a5192b19ec87623b305ccf63f6c0d2d65b3b5ef57",
+      "bytes": 4020
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-cache-retry-provenance.json",
+      "path": ".agent/trade-form-reset-successor/verification/3ee416c663ce5d733565de14dd613fdfad18fa543d5d5119d466aef60c5d94cf.json",
+      "sha256": "3ee416c663ce5d733565de14dd613fdfad18fa543d5d5119d466aef60c5d94cf",
+      "bytes": 7234
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-cache-retry-result.json",
+      "path": ".agent/trade-form-reset-successor/verification/583b0dc83a194d72bc5f70f878f0431bec00ce3b6bf14ff95be4305d280ce5a1.json",
+      "sha256": "583b0dc83a194d72bc5f70f878f0431bec00ce3b6bf14ff95be4305d280ce5a1",
+      "bytes": 1866
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-build-source-manifest.json",
+      "path": ".agent/trade-form-reset-successor/verification/c5d5ea6a2cbd24b0b13ecbe1beb022e55e737815ef6ff0561e8cfe199041be79.json",
+      "sha256": "c5d5ea6a2cbd24b0b13ecbe1beb022e55e737815ef6ff0561e8cfe199041be79",
+      "bytes": 479084
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-build-dependency-verification.json",
+      "path": ".agent/trade-form-reset-successor/verification/60d724242235af8b913261804bcfaf70cc7d901661d15853495567115571ead2.json",
+      "sha256": "60d724242235af8b913261804bcfaf70cc7d901661d15853495567115571ead2",
+      "bytes": 847
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-root-evidence-recovery.json",
+      "path": ".agent/trade-form-reset-successor/verification/d91ed95c69227c0e270e5fb9cc0834dca27c690773b8c24463af8447efe269dc.json",
+      "sha256": "d91ed95c69227c0e270e5fb9cc0834dca27c690773b8c24463af8447efe269dc",
+      "bytes": 1800
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-n1a-dev-index-verification.json",
+      "path": ".agent/trade-form-reset-successor/verification/05d833b0916bc443df51168ec66903c645bce8233e43d21b798b725e8ed59082.json",
+      "sha256": "05d833b0916bc443df51168ec66903c645bce8233e43d21b798b725e8ed59082",
+      "bytes": 1238
+    },
+    {
+      "originalPath": "/private/tmp/vertsai-r2-claude-retest-prompt.txt",
+      "path": ".agent/trade-form-reset-successor/verification/2d4d569b4938fb94702463d4d95926f36b5419ec9f12493a29eb05ae3b5b5f7e.txt",
+      "sha256": "2d4d569b4938fb94702463d4d95926f36b5419ec9f12493a29eb05ae3b5b5f7e",
+      "bytes": 3897
+    }
+  ],
+  "priorAuthoritiesFixturesHistoricalArtifactsModified": false,
+  "reportingAddedAfterGates": true,
+  "sourceAndTestsModifiedAfterGates": false,
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "indexSha256": "e592d84aec12bc7c24bc2c590086145470a261b46f619e6e578952e1b24ff171",
+  "commitsPushesDeploys": false
+}

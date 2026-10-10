@@ -1,5 +1,7 @@
 import { isTradeFinancialKnowledge, financialNumber, FINANCIAL_METRICS, digest, knownFinancial, unavailableFinancial, tradeFinancialSignature, type TradeFinancialKnowledge, type SourceTradeFinancialKnowledge, type FinancialGroupDescriptor } from "./financial-knowledge.ts";
 import type { CapitalKind, TradingAccount } from "./accounts.ts";
+import { isTradeDisplaySymbol } from "./trade-symbols.ts";
+export { isTradeDisplaySymbol } from "./trade-symbols.ts";
 import { deriveFinancialTrade, deriveTrade, type DerivationFailure, type Direction, type PnlMethod, type TradeStatus } from "./trade-derivation.ts";
 import { executionFingerprints, type FinancialExecution, type Execution } from "./executions.ts";
 import { isSourcePrecision, reconcilePnl, type SourcePrecision } from "./pnl-reconciliation.ts";
@@ -284,12 +286,21 @@ export function buildTrade(
   account: TradingAccount,
   now: Date = new Date(),
 ): TradeBuildResult {
+  return buildTradeCore(input, account, now, input.source === "import" ? symbol => SYMBOL.test(symbol) : isTradeDisplaySymbol);
+}
+
+/** An owned existing trade may receive a manual display-label edit without changing its provenance. */
+export function buildTradeForEdit(input: TradeInput, account: TradingAccount, now: Date = new Date()): TradeBuildResult {
+  return buildTradeCore(input, account, now, isTradeDisplaySymbol);
+}
+
+function buildTradeCore(input: TradeInput, account: TradingAccount, now: Date, validSymbol: (symbol: string) => boolean): TradeBuildResult {
   if (!isCurrency(account.currency) || account.currency !== account.currency.toUpperCase()) {
     return { ok: false, reason: "invalid-account-currency" };
   }
   if (!isMarket(input.market)) return { ok: false, reason: "invalid-market" };
 
-  if (!SYMBOL.test(input.symbol)) return { ok: false, reason: "invalid-symbol" };
+  if (!validSymbol(input.symbol)) return { ok: false, reason: "invalid-symbol" };
 
   if (!account.markets.includes(input.market)) {
     return {
@@ -499,10 +510,14 @@ export function describeTradeFailure(failure: TradeBuildFailure): string {
 
 /** Internal importer constructor. Public manual requests never accept its authority snapshot. */
 export function buildFinancialTrade(input: Omit<FinancialTradeInput,"financial"> & {financial:TradeFinancialKnowledge}, account: TradingAccount, now = new Date(), group?:FinancialGroupDescriptor): {ok:true;trade:Omit<FinancialTrade,"id"|"setup">}|({ok:false}&TradeBuildFailure) {
+  return buildFinancialTradeCore(input, account, now, group, symbol => SYMBOL.test(symbol));
+}
+
+function buildFinancialTradeCore(input: Omit<FinancialTradeInput,"financial"> & {financial:TradeFinancialKnowledge}, account: TradingAccount, now: Date, group: FinancialGroupDescriptor | undefined, validSymbol: (symbol: string) => boolean): {ok:true;trade:Omit<FinancialTrade,"id"|"setup">}|({ok:false}&TradeBuildFailure) {
   if (!isTradeFinancialKnowledge(input.financial,group) || input.financial.currency!==account.currency || input.otherFeesMinor!==financialNumber(input.financial.otherFees)) return {ok:false,reason:"invalid-money"};
   if (!isCurrency(account.currency) || account.currency!==account.currency.toUpperCase()) return {ok:false,reason:"invalid-account-currency"};
   if (!isMarket(input.market)) return {ok:false,reason:"invalid-market"};
-  if (!SYMBOL.test(input.symbol)) return {ok:false,reason:"invalid-symbol"};
+  if (!validSymbol(input.symbol)) return {ok:false,reason:"invalid-symbol"};
   if (!account.markets.includes(input.market)) return {ok:false,reason:"market-not-on-account",market:input.market,accountMarkets:[...account.markets]};
   if (!isInstrument(input.instrument) || input.instrument.market!==input.market) return {ok:false,reason:"invalid-instrument",issues:[{field:"instrument",message:"Invalid instrument."}]};
   const issues=validateInstrument(input.instrument);if(issues.length) return {ok:false,reason:"invalid-instrument",issues};
@@ -556,7 +571,7 @@ export function rebuildFinancialTradeForEdit(existing:FinancialTrade,input:Trade
   f=f.version===3?{...f,...changed,sourceEvidence:null,originalSourceEvidence:null}:{...f,...changed,sourceEvidence:null,originalSourceEvidence:historical};
   f.signature=tradeFinancialSignature(f);
  }
- const built=buildFinancialTrade({...input,executions:economicsChanged?input.executions:structuredClone(existing.executions),financial:f,otherFeesMinor:financialNumber(f.otherFees),reportedNetPnlMinor:financialNumber(f.reportedNet),source:existing.source,importId:existing.importId,grouping:existing.grouping},account,now);if(!built.ok)throw new Error(describeTradeFailure(built));
+ const built=buildFinancialTradeCore({...input,executions:economicsChanged?input.executions:structuredClone(existing.executions),financial:f,otherFeesMinor:financialNumber(f.otherFees),reportedNetPnlMinor:financialNumber(f.reportedNet),source:existing.source,importId:existing.importId,grouping:existing.grouping},account,now,undefined,isTradeDisplaySymbol);if(!built.ok)throw new Error(describeTradeFailure(built));
  // Reclassification and metadata saves preserve the exact economic/source payload.
  if(!economicsChanged&&!invalidateGroup&&account.id===existing.accountId)built.trade.executions=structuredClone(existing.executions);
  return {trade:built.trade,invalidateGroup,economicsChanged};

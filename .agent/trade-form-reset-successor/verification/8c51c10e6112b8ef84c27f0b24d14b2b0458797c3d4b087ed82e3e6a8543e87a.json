@@ -1,0 +1,45 @@
+{
+  "status": "PASS_LIVE_SOURCE_PRESERVATION",
+  "capturedAtUTC": "2026-10-09T17:07:35.185040+00:00",
+  "root": "/Users/king/Documents/vertsai",
+  "sourceFileCount": 2239,
+  "candidateTreeSha256": "78692f42c284e7410aab1013fa12d2e9f1cbaaa747482675ca81cf99982eb58a",
+  "liveCandidateFreezeAndBuildManifestRecordsAgree": true,
+  "applyRecordsEqualReviewed20": true,
+  "reviewedAppliedPaths": 20,
+  "changedOriginalPaths": [
+    "components/app/TradeForm.tsx",
+    "tests/coach-named-journal-successor.test.ts"
+  ],
+  "unchangedOriginalFiles": 2219,
+  "allPriorAuthorityHelpersFixturesArchivesUnchanged": true,
+  "previousN1aReportHashesReverified": [
+    "app/app/ai-coach/conversation-actions.ts",
+    "docs/trades-rebuild-contract.md",
+    "lib/coach-ai.ts",
+    "lib/coach-facts.ts",
+    "lib/coach-reply.ts",
+    "lib/firestore/coach-context.ts",
+    "tests/coach-account-scope.test.ts",
+    "tests/coach-facts.test.ts",
+    "tests/coach-journal-successor.test.ts",
+    "lib/coach-journal-intent.ts",
+    "tests/coach-named-journal.test.ts",
+    "docs/coach-named-journal-checkpoint.md",
+    "tests/helpers/coach-named-journal-history.ts",
+    "tests/helpers/coach-named-journal-successor.ts",
+    ".agent/coach-named-journal-successor/AUTHORITY.json",
+    "tests/fixtures/coach-named-journal-successor-hashes.json"
+  ],
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "indexSha256": "e592d84aec12bc7c24bc2c590086145470a261b46f619e6e578952e1b24ff171",
+  "commitsPushesDeploysByReviewer": false,
+  "sourceReview": "N1a resolver remains owner/account/day/symbol scoped with unique match and21candidate sentinel; partial/ambiguous references do not fall back to stale trade. Fresh Journal reads remain after reply reservation and in a separate6000-character prompt block, without financial-cache or frozen-facts writes. Journal absent lookup is distinct from loaded-empty. Financial group coverage/invalidation and trading persistence actions are unchanged by R2.",
+  "evidence": {
+    "/private/tmp/vertsai-r2-astra-candidate-report.json": "0a41ca096abf5b9de3f83991855f441d6d668e11fc6e69373f5f8798d8505562",
+    "/private/tmp/vertsai-r2-candidate-freeze.json": "6fdd4bd5a20294621a57cfd7e7ce441d7f06fa6ce015c430194e445e7d2de00d",
+    "/private/tmp/vertsai-r2-live-apply.json": "2e29f89fd91f2de44e1f45e517a2888a2eb313ed536fdc3ad5c47e5994b63335",
+    "/private/tmp/vertsai-r2-build-source-manifest.json": "c5d5ea6a2cbd24b0b13ecbe1beb022e55e737815ef6ff0561e8cfe199041be79"
+  },
+  "scope": "Exact applied source preservation and targeted code review. Final code verdict awaits integrated broad gates; separate Chrome acceptance is not a code-review blocker."
+}

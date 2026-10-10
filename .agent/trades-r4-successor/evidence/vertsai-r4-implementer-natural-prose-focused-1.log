@@ -1,0 +1,852 @@
+TAP version 13
+# (node:23088) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/coach-named-journal.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: typed named-trade Journal evidence through real actions and prompt
+    # Subtest: typed start provides full actual selected trade and Journal
+    ok 1 - typed start provides full actual selected trade and Journal
+      ---
+      duration_ms: 202.872
+      type: 'test'
+      ...
+    # Subtest: typed start provides partial actual selected trade and Journal
+    ok 2 - typed start provides partial actual selected trade and Journal
+      ---
+      duration_ms: 64.069084
+      type: 'test'
+      ...
+    # Subtest: typed start provides loaded empty actual selected trade and Journal
+    ok 3 - typed start provides loaded empty actual selected trade and Journal
+      ---
+      duration_ms: 24.965708
+      type: 'test'
+      ...
+    # Subtest: send and retry use changed Journal without changing opening snapshots or financial tokens
+    ok 4 - send and retry use changed Journal without changing opening snapshots or financial tokens
+      ---
+      duration_ms: 43.958375
+      type: 'test'
+      ...
+    # Subtest: Journal evidence never resurrects finance-invalidated facts
+    ok 5 - Journal evidence never resurrects finance-invalidated facts
+      ---
+      duration_ms: 49.651125
+      type: 'test'
+      ...
+    # Subtest: lowercase and qualified own symbols resolve by stored identity
+    ok 6 - lowercase and qualified own symbols resolve by stored identity
+      ---
+      duration_ms: 59.106083
+      type: 'test'
+      ...
+    # Subtest: duplicate tuple never loads or claims empty Journal
+    ok 7 - duplicate tuple never loads or claims empty Journal
+      ---
+      duration_ms: 34.166125
+      type: 'test'
+      ...
+    # Subtest: no matching own tuple never loads or claims empty Journal
+    ok 8 - no matching own tuple never loads or claims empty Journal
+      ---
+      duration_ms: 25.133583
+      type: 'test'
+      ...
+    # Subtest: bounded day truncation never loads or claims empty Journal
+    ok 9 - bounded day truncation never loads or claims empty Journal
+      ---
+      duration_ms: 33.707625
+      type: 'test'
+      ...
+    # Subtest: ambiguous and foreign account references never read Journal
+    ok 10 - ambiguous and foreign account references never read Journal
+      ---
+      duration_ms: 52.19525
+      type: 'test'
+      ...
+    # Subtest: incomplete latest identity cannot silently reuse the previous trade
+    ok 11 - incomplete latest identity cannot silently reuse the previous trade
+      ---
+      duration_ms: 15.818708
+      type: 'test'
+      ...
+    # Subtest: a newer incomplete referenced identity blocks fallback to an older complete trade
+    ok 12 - a newer incomplete referenced identity blocks fallback to an older complete trade
+      ---
+      duration_ms: 29.235833
+      type: 'test'
+      ...
+    # Subtest: an explicitly different account cannot attach evidence contradicting conversation scope
+    ok 13 - an explicitly different account cannot attach evidence contradicting conversation scope
+      ---
+      duration_ms: 22.341208
+      type: 'test'
+      ...
+    # Subtest: structured trade scope refuses a moved owned parent and explicit other account
+    ok 14 - structured trade scope refuses a moved owned parent and explicit other account
+      ---
+      duration_ms: 39.09325
+      type: 'test'
+      ...
+    # Subtest: unknown for/from account references cannot fall back to a structured subject
+    ok 15 - unknown for/from account references cannot fall back to a structured subject
+      ---
+      duration_ms: 48.418709
+      type: 'test'
+      ...
+    # Subtest: a named trade without an exact day is explicitly not resolved, never guessed as latest
+    ok 16 - a named trade without an exact day is explicitly not resolved, never guessed as latest
+      ---
+      duration_ms: 44.399709
+      type: 'test'
+      ...
+    # Subtest: aggregate questions cause zero added Journal or named-trade searches
+    ok 17 - aggregate questions cause zero added Journal or named-trade searches
+      ---
+      duration_ms: 22.759792
+      type: 'test'
+      ...
+    # Subtest: foreign session cannot resolve another trader's trade
+    ok 18 - foreign session cannot resolve another trader's trade
+      ---
+      duration_ms: 19.541208
+      type: 'test'
+      ...
+    # Subtest: reserved reply read failures fail before dispatch and do not become missing Journal
+    ok 19 - reserved reply read failures fail before dispatch and do not become missing Journal
+      ---
+      duration_ms: 24.208792
+      type: 'test'
+      ...
+    # Subtest: refused reservations perform no reply Journal reads
+    ok 20 - refused reservations perform no reply Journal reads
+      ---
+      duration_ms: 13.167042
+      type: 'test'
+      ...
+    # Subtest: absent lookup is explicitly not loaded, successful empty alone means empty
+    ok 21 - absent lookup is explicitly not loaded, successful empty alone means empty
+      ---
+      duration_ms: 0.262417
+      type: 'test'
+      ...
+    # Subtest: bounded prompt omission never claims Journal empty
+    ok 22 - bounded prompt omission never claims Journal empty
+      ---
+      duration_ms: 0.167792
+      type: 'test'
+      ...
+    # Subtest: Journal-only questions use date/symbol parsing without requiring memoryRelevant
+    ok 23 - Journal-only questions use date/symbol parsing without requiring memoryRelevant
+      ---
+      duration_ms: 16.963208
+      type: 'test'
+      ...
+    # Subtest: verified-parent batch lookup deduplicates and dispatches reads together
+    ok 24 - verified-parent batch lookup deduplicates and dispatches reads together
+      ---
+      duration_ms: 13.066125
+      type: 'test'
+      ...
+    1..24
+ok 1 - typed named-trade Journal evidence through real actions and prompt
+  ---
+  duration_ms: 900.392958
+  type: 'suite'
+  ...
+# (node:23089) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/coach-subject-journal-r4.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 deictic Journal references reuse the validated owned subject
+    # Subtest: for this trade is a reference, not an explicit identity
+    ok 1 - for this trade is a reference, not an explicit identity
+      ---
+      duration_ms: 127.078083
+      type: 'test'
+      ...
+    # Subtest: for that trade is a reference, not an explicit identity
+    ok 2 - for that trade is a reference, not an explicit identity
+      ---
+      duration_ms: 43.088
+      type: 'test'
+      ...
+    # Subtest: for same trade is a reference, not an explicit identity
+    ok 3 - for same trade is a reference, not an explicit identity
+      ---
+      duration_ms: 59.998208
+      type: 'test'
+      ...
+    # Subtest: for ThIs trade is a reference, not an explicit identity
+    ok 4 - for ThIs trade is a reference, not an explicit identity
+      ---
+      duration_ms: 37.6915
+      type: 'test'
+      ...
+    # Subtest: for THAT trade is a reference, not an explicit identity
+    ok 5 - for THAT trade is a reference, not an explicit identity
+      ---
+      duration_ms: 46.994417
+      type: 'test'
+      ...
+    # Subtest: for SAME trade is a reference, not an explicit identity
+    ok 6 - for SAME trade is a reference, not an explicit identity
+      ---
+      duration_ms: 32.132709
+      type: 'test'
+      ...
+    # Subtest: my this trade is a reference, not an explicit identity
+    ok 7 - my this trade is a reference, not an explicit identity
+      ---
+      duration_ms: 37.760458
+      type: 'test'
+      ...
+    # Subtest: my that trade is a reference, not an explicit identity
+    ok 8 - my that trade is a reference, not an explicit identity
+      ---
+      duration_ms: 27.739792
+      type: 'test'
+      ...
+    # Subtest: my same trade is a reference, not an explicit identity
+    ok 9 - my same trade is a reference, not an explicit identity
+      ---
+      duration_ms: 36.331833
+      type: 'test'
+      ...
+    # Subtest: my ThIs trade is a reference, not an explicit identity
+    ok 10 - my ThIs trade is a reference, not an explicit identity
+      ---
+      duration_ms: 15.396958
+      type: 'test'
+      ...
+    # Subtest: my THAT trade is a reference, not an explicit identity
+    ok 11 - my THAT trade is a reference, not an explicit identity
+      ---
+      duration_ms: 31.362
+      type: 'test'
+      ...
+    # Subtest: my SAME trade is a reference, not an explicit identity
+    ok 12 - my SAME trade is a reference, not an explicit identity
+      ---
+      duration_ms: 19.08075
+      type: 'test'
+      ...
+    # Subtest: review this trade is a reference, not an explicit identity
+    ok 13 - review this trade is a reference, not an explicit identity
+      ---
+      duration_ms: 19.331916
+      type: 'test'
+      ...
+    # Subtest: review that trade is a reference, not an explicit identity
+    ok 14 - review that trade is a reference, not an explicit identity
+      ---
+      duration_ms: 24.264459
+      type: 'test'
+      ...
+    # Subtest: review same trade is a reference, not an explicit identity
+    ok 15 - review same trade is a reference, not an explicit identity
+      ---
+      duration_ms: 16.338792
+      type: 'test'
+      ...
+    # Subtest: review ThIs trade is a reference, not an explicit identity
+    ok 16 - review ThIs trade is a reference, not an explicit identity
+      ---
+      duration_ms: 31.447833
+      type: 'test'
+      ...
+    # Subtest: review THAT trade is a reference, not an explicit identity
+    ok 17 - review THAT trade is a reference, not an explicit identity
+      ---
+      duration_ms: 15.445708
+      type: 'test'
+      ...
+    # Subtest: review SAME trade is a reference, not an explicit identity
+    ok 18 - review SAME trade is a reference, not an explicit identity
+      ---
+      duration_ms: 14.640875
+      type: 'test'
+      ...
+    # Subtest: deictic subject reply uses full current Journal
+    ok 19 - deictic subject reply uses full current Journal
+      ---
+      duration_ms: 25.144958
+      type: 'test'
+      ...
+    # Subtest: deictic subject reply uses partial current Journal
+    ok 20 - deictic subject reply uses partial current Journal
+      ---
+      duration_ms: 27.736667
+      type: 'test'
+      ...
+    # Subtest: deictic subject reply uses loaded empty current Journal
+    ok 21 - deictic subject reply uses loaded empty current Journal
+      ---
+      duration_ms: 40.39675
+      type: 'test'
+      ...
+    # Subtest: send and retry reread subject Journal without mutating opening facts
+    ok 22 - send and retry reread subject Journal without mutating opening facts
+      ---
+      duration_ms: 13.452417
+      type: 'test'
+      ...
+    # Subtest: deictic references without a subject or complete prior identity remain unresolved
+    ok 23 - deictic references without a subject or complete prior identity remain unresolved
+      ---
+      duration_ms: 42.215041
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for MSFT trade
+    ok 24 - explicit clue prevents silent subject fallback: Based on my journal for MSFT trade
+      ---
+      duration_ms: 24.290709
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for NVDA! trade
+    ok 25 - explicit clue prevents silent subject fallback: Based on my journal for NVDA! trade
+      ---
+      duration_ms: 18.708708
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for this trade on Oct 8, 2026
+    ok 26 - explicit clue prevents silent subject fallback: Based on my journal for this trade on Oct 8, 2026
+      ---
+      duration_ms: 20.334042
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for this trade in Other Account
+    ok 27 - explicit clue prevents silent subject fallback: Based on my journal for this trade in Other Account
+      ---
+      duration_ms: 11.161583
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for this trade for the ghost account
+    ok 28 - explicit clue prevents silent subject fallback: Based on my journal for this trade for the ghost account
+      ---
+      duration_ms: 14.87025
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for $THIS trade
+    ok 29 - explicit clue prevents silent subject fallback: Based on my journal for $THIS trade
+      ---
+      duration_ms: 20.665875
+      type: 'test'
+      ...
+    # Subtest: explicit clue prevents silent subject fallback: Based on my journal for NASDAQ:THIS trade
+    ok 30 - explicit clue prevents silent subject fallback: Based on my journal for NASDAQ:THIS trade
+      ---
+      duration_ms: 11.374042
+      type: 'test'
+      ...
+    # Subtest: complete explicit other trade still resolves by account, symbol and bounded day
+    ok 31 - complete explicit other trade still resolves by account, symbol and bounded day
+      ---
+      duration_ms: 22.338292
+      type: 'test'
+      ...
+    # Subtest: subject ownership, account membership and scope still gate Journal reads
+    ok 32 - subject ownership, account membership and scope still gate Journal reads
+      ---
+      duration_ms: 46.725333
+      type: 'test'
+      ...
+    # Subtest: refused reply reservations and failed Journal storage never dispatch a Journal claim
+    ok 33 - refused reply reservations and failed Journal storage never dispatch a Journal claim
+      ---
+      duration_ms: 26.073959
+      type: 'test'
+      ...
+    # Subtest: owned subject on a listed account cannot cross the conversation's different listed account scope
+    ok 34 - owned subject on a listed account cannot cross the conversation's different listed account scope
+      ---
+      duration_ms: 18.327459
+      type: 'test'
+      ...
+    # Subtest: complete explicit $THIS resolves the other matching owned trade rather than the deictic subject
+    ok 35 - complete explicit $THIS resolves the other matching owned trade rather than the deictic subject
+      ---
+      duration_ms: 19.726625
+      type: 'test'
+      ...
+    # Subtest: complete explicit $ThIs resolves the other matching owned trade rather than the deictic subject
+    ok 36 - complete explicit $ThIs resolves the other matching owned trade rather than the deictic subject
+      ---
+      duration_ms: 19.778709
+      type: 'test'
+      ...
+    # Subtest: complete explicit NASDAQ:THIS resolves the other matching owned trade rather than the deictic subject
+    ok 37 - complete explicit NASDAQ:THIS resolves the other matching owned trade rather than the deictic subject
+      ---
+      duration_ms: 20.152208
+      type: 'test'
+      ...
+    # Subtest: complete explicit NASDAQ:ThIs resolves the other matching owned trade rather than the deictic subject
+    ok 38 - complete explicit NASDAQ:ThIs resolves the other matching owned trade rather than the deictic subject
+      ---
+      duration_ms: 12.964959
+      type: 'test'
+      ...
+    # Subtest: a deictic follow-up without a subject can resolve a complete earlier trader identity within the existing bound
+    ok 39 - a deictic follow-up without a subject can resolve a complete earlier trader identity within the existing bound
+      ---
+      duration_ms: 13.629708
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date 2026-02-30 blocks subject Journal fallback
+    ok 40 - rejected explicit date 2026-02-30 blocks subject Journal fallback
+      ---
+      duration_ms: 16.036334
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date Oct 32, 2026 blocks subject Journal fallback
+    ok 41 - rejected explicit date Oct 32, 2026 blocks subject Journal fallback
+      ---
+      duration_ms: 12.716375
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date 2026-13-08 blocks subject Journal fallback
+    ok 42 - rejected explicit date 2026-13-08 blocks subject Journal fallback
+      ---
+      duration_ms: 13.238
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date oCt 32, 2026 blocks subject Journal fallback
+    ok 43 - rejected explicit date oCt 32, 2026 blocks subject Journal fallback
+      ---
+      duration_ms: 10.750708
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date 32 OCTober 2026 blocks subject Journal fallback
+    ok 44 - rejected explicit date 32 OCTober 2026 blocks subject Journal fallback
+      ---
+      duration_ms: 21.26675
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date 30 february blocks subject Journal fallback
+    ok 45 - rejected explicit date 30 february blocks subject Journal fallback
+      ---
+      duration_ms: 15.479916
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date Feb 29, 2026 blocks subject Journal fallback
+    ok 46 - rejected explicit date Feb 29, 2026 blocks subject Journal fallback
+      ---
+      duration_ms: 10.61275
+      type: 'test'
+      ...
+    # Subtest: rejected explicit date 31st of April 2026 blocks subject Journal fallback
+    ok 47 - rejected explicit date 31st of April 2026 blocks subject Journal fallback
+      ---
+      duration_ms: 15.257833
+      type: 'test'
+      ...
+    # Subtest: valid day plus rejected 2026-02-30 remains ambiguous and never reads
+    ok 48 - valid day plus rejected 2026-02-30 remains ambiguous and never reads
+      ---
+      duration_ms: 22.872041
+      type: 'test'
+      ...
+    # Subtest: valid day plus rejected Oct 32, 2026 remains ambiguous and never reads
+    ok 49 - valid day plus rejected Oct 32, 2026 remains ambiguous and never reads
+      ---
+      duration_ms: 13.921458
+      type: 'test'
+      ...
+    # Subtest: valid day plus rejected 2026-13-08 remains ambiguous and never reads
+    ok 50 - valid day plus rejected 2026-13-08 remains ambiguous and never reads
+      ---
+      duration_ms: 16.443417
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified NASDAQ:THIS never becomes a prefix, suffix or subject trade
+    ok 51 - prefixless qualified NASDAQ:THIS never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 155.457375
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified nasdaq:THIS never becomes a prefix, suffix or subject trade
+    ok 52 - prefixless qualified nasdaq:THIS never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 152.4665
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified foo.THIS never becomes a prefix, suffix or subject trade
+    ok 53 - prefixless qualified foo.THIS never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 27.899875
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified nasdaq:this never becomes a prefix, suffix or subject trade
+    ok 54 - prefixless qualified nasdaq:this never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 109.28375
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified NaSdAq:ThIs never becomes a prefix, suffix or subject trade
+    ok 55 - prefixless qualified NaSdAq:ThIs never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 160.685
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified foo.this never becomes a prefix, suffix or subject trade
+    ok 56 - prefixless qualified foo.this never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 33.222791
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified foo/THIS never becomes a prefix, suffix or subject trade
+    ok 57 - prefixless qualified foo/THIS never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 36.162792
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified foo_THIS never becomes a prefix, suffix or subject trade
+    ok 58 - prefixless qualified foo_THIS never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 30.821292
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified foo-THIS never becomes a prefix, suffix or subject trade
+    ok 59 - prefixless qualified foo-THIS never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 26.943917
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified $NASDAQ:THIS never becomes a prefix, suffix or subject trade
+    ok 60 - prefixless qualified $NASDAQ:THIS never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 120.642875
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified $nasdaq:this never becomes a prefix, suffix or subject trade
+    ok 61 - prefixless qualified $nasdaq:this never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 109.251833
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified $NaSdAq:ThIs never becomes a prefix, suffix or subject trade
+    ok 62 - prefixless qualified $NaSdAq:ThIs never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 98.755833
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified foo.ThAt never becomes a prefix, suffix or subject trade
+    ok 63 - prefixless qualified foo.ThAt never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 19.930333
+      type: 'test'
+      ...
+    # Subtest: prefixless qualified nasdaq:same never becomes a prefix, suffix or subject trade
+    ok 64 - prefixless qualified nasdaq:same never becomes a prefix, suffix or subject trade
+      ---
+      duration_ms: 104.791
+      type: 'test'
+      ...
+    # Subtest: prefixless explicit $THIS preserves its complete dollar symbol identity
+    ok 65 - prefixless explicit $THIS preserves its complete dollar symbol identity
+      ---
+      duration_ms: 11.114417
+      type: 'test'
+      ...
+    # Subtest: prefixless explicit $this preserves its complete dollar symbol identity
+    ok 66 - prefixless explicit $this preserves its complete dollar symbol identity
+      ---
+      duration_ms: 8.897958
+      type: 'test'
+      ...
+    # Subtest: prefixless explicit $ThIs preserves its complete dollar symbol identity
+    ok 67 - prefixless explicit $ThIs preserves its complete dollar symbol identity
+      ---
+      duration_ms: 11.335541
+      type: 'test'
+      ...
+    # Subtest: valid explicit date oct 8, 2026 keeps existing bounded named resolution
+    ok 68 - valid explicit date oct 8, 2026 keeps existing bounded named resolution
+      ---
+      duration_ms: 11.051167
+      type: 'test'
+      ...
+    # Subtest: valid explicit date 8 oCtober 2026 keeps existing bounded named resolution
+    ok 69 - valid explicit date 8 oCtober 2026 keeps existing bounded named resolution
+      ---
+      duration_ms: 10.437625
+      type: 'test'
+      ...
+    # Subtest: valid explicit date 2026-10-08 keeps existing bounded named resolution
+    ok 70 - valid explicit date 2026-10-08 keeps existing bounded named resolution
+      ---
+      duration_ms: 11.465792
+      type: 'test'
+      ...
+    # Subtest: a rejected latest date without a subject blocks an older complete trader identity
+    ok 71 - a rejected latest date without a subject blocks an older complete trader identity
+      ---
+      duration_ms: 9.01625
+      type: 'test'
+      ...
+    # Subtest: about a clock time retains a bare deictic subject reference rather than inventing a qualified symbol
+    ok 72 - about a clock time retains a bare deictic subject reference rather than inventing a qualified symbol
+      ---
+      duration_ms: 15.614958
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause on 2026-2-30 refuses identity without interpreting a date
+    ok 73 - unsupported numeric date clause on 2026-2-30 refuses identity without interpreting a date
+      ---
+      duration_ms: 9.545958
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause on 10/08/2026 refuses identity without interpreting a date
+    ok 74 - unsupported numeric date clause on 10/08/2026 refuses identity without interpreting a date
+      ---
+      duration_ms: 10.546292
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause on 32/10/2026 refuses identity without interpreting a date
+    ok 75 - unsupported numeric date clause on 32/10/2026 refuses identity without interpreting a date
+      ---
+      duration_ms: 10.112541
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause on 2026-10 refuses identity without interpreting a date
+    ok 76 - unsupported numeric date clause on 2026-10 refuses identity without interpreting a date
+      ---
+      duration_ms: 11.4935
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause on10/08/2026 refuses identity without interpreting a date
+    ok 77 - unsupported numeric date clause on10/08/2026 refuses identity without interpreting a date
+      ---
+      duration_ms: 12.051667
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause from 10/08/2026 refuses identity without interpreting a date
+    ok 78 - unsupported numeric date clause from 10/08/2026 refuses identity without interpreting a date
+      ---
+      duration_ms: 13.24175
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause since 10/08/2026 refuses identity without interpreting a date
+    ok 79 - unsupported numeric date clause since 10/08/2026 refuses identity without interpreting a date
+      ---
+      duration_ms: 13.140417
+      type: 'test'
+      ...
+    # Subtest: unsupported numeric date clause between 10/08/2026 and 11/08/2026 refuses identity without interpreting a date
+    ok 80 - unsupported numeric date clause between 10/08/2026 and 11/08/2026 refuses identity without interpreting a date
+      ---
+      duration_ms: 10.613167
+      type: 'test'
+      ...
+    # Subtest: valid named day with unsupported numeric clause on 2026-2-30 remains unresolved
+    ok 81 - valid named day with unsupported numeric clause on 2026-2-30 remains unresolved
+      ---
+      duration_ms: 11.75775
+      type: 'test'
+      ...
+    # Subtest: valid named day with unsupported numeric clause from 10/08/2026 remains unresolved
+    ok 82 - valid named day with unsupported numeric clause from 10/08/2026 remains unresolved
+      ---
+      duration_ms: 9.281916
+      type: 'test'
+      ...
+    # Subtest: valid named day with unsupported numeric clause to 2026-10 remains unresolved
+    ok 83 - valid named day with unsupported numeric clause to 2026-10 remains unresolved
+      ---
+      duration_ms: 11.02475
+      type: 'test'
+      ...
+    # Subtest: valid named day with unsupported numeric clause until 32/10/2026 remains unresolved
+    ok 84 - valid named day with unsupported numeric clause until 32/10/2026 remains unresolved
+      ---
+      duration_ms: 10.356667
+      type: 'test'
+      ...
+    # Subtest: ordinary stop-price prose without date separators still uses the owned deictic subject
+    ok 85 - ordinary stop-price prose without date separators still uses the owned deictic subject
+      ---
+      duration_ms: 10.114083
+      type: 'test'
+      ...
+    # Subtest: ordinary Journal prose keeps the owned subject: what should I change about risk-reward?
+    ok 86 - ordinary Journal prose keeps the owned subject: what should I change about risk-reward?
+      ---
+      duration_ms: 11.704625
+      type: 'test'
+      ...
+    # Subtest: ordinary Journal prose keeps the owned subject: what should I change about pre-trade planning?
+    ok 87 - ordinary Journal prose keeps the owned subject: what should I change about pre-trade planning?
+      ---
+      duration_ms: 9.142791
+      type: 'test'
+      ...
+    # Subtest: ordinary Journal prose keeps the owned subject: what should I change about stop-loss?
+    ok 88 - ordinary Journal prose keeps the owned subject: what should I change about stop-loss?
+      ---
+      duration_ms: 11.344167
+      type: 'test'
+      ...
+    # Subtest: ordinary Journal prose keeps the owned subject: I scaled from 1/2 size to 3/4 size.
+    ok 89 - ordinary Journal prose keeps the owned subject: I scaled from 1/2 size to 3/4 size.
+      ---
+      duration_ms: 10.026792
+      type: 'test'
+      ...
+    # Subtest: ordinary Journal prose keeps the owned subject: the price moved from 10-11.
+    ok 90 - ordinary Journal prose keeps the owned subject: the price moved from 10-11.
+      ---
+      duration_ms: 10.73675
+      type: 'test'
+      ...
+    # Subtest: ordinary Journal prose keeps the owned subject: the price moved from 1000-2000.
+    ok 91 - ordinary Journal prose keeps the owned subject: the price moved from 1000-2000.
+      ---
+      duration_ms: 10.329208
+      type: 'test'
+      ...
+    # Subtest: a pre-trade Journal field reference remains ordinary prose
+    ok 92 - a pre-trade Journal field reference remains ordinary prose
+      ---
+      duration_ms: 9.139417
+      type: 'test'
+      ...
+    # Subtest: overlapping about my lead-ins retain an explicit qualified identity without trade suffix
+    ok 93 - overlapping about my lead-ins retain an explicit qualified identity without trade suffix
+      ---
+      duration_ms: 19.543125
+      type: 'test'
+      ...
+    # Subtest: overlapping for my lead-ins retain an explicit qualified identity without trade suffix
+    ok 94 - overlapping for my lead-ins retain an explicit qualified identity without trade suffix
+      ---
+      duration_ms: 21.9735
+      type: 'test'
+      ...
+    1..94
+ok 2 - R4 deictic Journal references reuse the validated owned subject
+  ---
+  duration_ms: 2810.130584
+  type: 'suite'
+  ...
+# (node:23090) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-entry-fees-r4.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 edit fees display every known amount and reserve blank for unavailable
+    # Subtest: USD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 1 - USD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 27.741334
+      type: 'test'
+      ...
+    # Subtest: USD financial zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 2 - USD financial zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.440375
+      type: 'test'
+      ...
+    # Subtest: JPY legacy zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 3 - JPY legacy zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.29
+      type: 'test'
+      ...
+    # Subtest: JPY financial zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 4 - JPY financial zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.195583
+      type: 'test'
+      ...
+    # Subtest: KWD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 5 - KWD legacy zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.165
+      type: 'test'
+      ...
+    # Subtest: KWD financial zero, positive, rebate and unavailable fees preserve exact currency units
+    ok 6 - KWD financial zero, positive, rebate and unavailable fees preserve exact currency units
+      ---
+      duration_ms: 0.15275
+      type: 'test'
+      ...
+    # Subtest: mixed per-fill costs retain each null, zero, positive and signed rebate
+    ok 7 - mixed per-fill costs retain each null, zero, positive and signed rebate
+      ---
+      duration_ms: 12.316709
+      type: 'test'
+      ...
+    # Subtest: USD new forms keep intentional blank fee defaults
+    ok 8 - USD new forms keep intentional blank fee defaults
+      ---
+      duration_ms: 0.223542
+      type: 'test'
+      ...
+    # Subtest: JPY new forms keep intentional blank fee defaults
+    ok 9 - JPY new forms keep intentional blank fee defaults
+      ---
+      duration_ms: 0.123833
+      type: 'test'
+      ...
+    # Subtest: KWD new forms keep intentional blank fee defaults
+    ok 10 - KWD new forms keep intentional blank fee defaults
+      ---
+      duration_ms: 0.456791
+      type: 'test'
+      ...
+    # Subtest: legacy zero and rebate roundtrips keep executions and derived financial results
+    ok 11 - legacy zero and rebate roundtrips keep executions and derived financial results
+      ---
+      duration_ms: 4.690125
+      type: 'test'
+      ...
+    # Subtest: financial edit parsing keeps null unavailable and explicit known zero distinct
+    ok 12 - financial edit parsing keeps null unavailable and explicit known zero distinct
+      ---
+      duration_ms: 1.335792
+      type: 'test'
+      ...
+    # Subtest: authentic source financial state and metadata-only economics survive reopening unchanged
+    ok 13 - authentic source financial state and metadata-only economics survive reopening unchanged
+      ---
+      duration_ms: 240.545083
+      type: 'test'
+      ...
+    1..13
+ok 3 - R4 edit fees display every known amount and reserve blank for unavailable
+  ---
+  duration_ms: 289.501542
+  type: 'suite'
+  ...
+# (node:23091) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-form-width-r4.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R4 Account and Market native selects constrain intrinsic width locally
+    # Subtest: create controls and Field wrappers keep width constraints, native labels and state handlers
+    ok 1 - create controls and Field wrappers keep width constraints, native labels and state handlers
+      ---
+      duration_ms: 559.546459
+      type: 'test'
+      ...
+    # Subtest: edit controls and Field wrappers keep width constraints, native labels and state handlers
+    ok 2 - edit controls and Field wrappers keep width constraints, native labels and state handlers
+      ---
+      duration_ms: 263.024042
+      type: 'test'
+      ...
+    1..2
+ok 4 - R4 Account and Market native selects constrain intrinsic width locally
+  ---
+  duration_ms: 823.120833
+  type: 'suite'
+  ...
+1..4
+# tests 133
+# suites 4
+# pass 133
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3252.16

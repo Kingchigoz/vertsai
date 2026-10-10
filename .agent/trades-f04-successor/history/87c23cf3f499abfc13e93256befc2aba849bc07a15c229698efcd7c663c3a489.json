@@ -1,0 +1,10 @@
+{
+  "tests/trades-checkpoint-successor.test.ts": [
+    "cannot authorize seventh product,eighth mechanical,third behavior or wrong original hash even when both documents agree",
+    "checks exact6 product,7 mechanics,2 behavioral paths plus actual272 unchanged inventory paths and1140 frozen artifacts",
+    "lint excludes only immutable importer evidence while keeping current sources and tests eligible",
+    "rejects archive,diff,inverse tampering and extra actual source bytes after a valid positive row",
+    "reporter result validation rejects wrong context,missing original assertions,skips,failures and forged counts",
+    "sealed histories reject duplicate paths,wrong profile,content/mode/count/tree and original inventory binding tampering"
+  ]
+}

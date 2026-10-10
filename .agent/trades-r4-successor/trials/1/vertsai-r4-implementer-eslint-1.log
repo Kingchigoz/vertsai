@@ -1,0 +1,6 @@
+
+/Users/king/Documents/vertsai/tests/coach-subject-journal-r4.test.ts
+  14:9  warning  'buildCoachPrompt' is defined but never used  @typescript-eslint/no-unused-vars
+
+✖ 1 problem (0 errors, 1 warning)
+

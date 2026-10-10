@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import {chmodSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {dirname,resolve} from "node:path";
+import {describe,it} from "node:test";
+import {sha256} from "./helpers/trades-checkpoint-history.ts";
+import {validateCurrentF1Successor,validateF1Documents,validateF1Row,protectedF1Metadata,validateProtectedF1File,F1_ROW_PINS,F1_CURRENT_PINS,F1_ADDED_PINS,type F1Manifest} from "./helpers/tradingview-external-link-successor.ts";
+import {readPreF1Bundle,validatePreF1Bundle,verifyPreF1Tree,runOriginalPreF1Guard,validatePreF1Result,readPreF1CaptureResult,PRE_F1_PIN,PRE_F1_LEAF_EVIDENCE_SHA256,type PreF1Bundle,type PreF1Result} from "./helpers/tradingview-external-link-history.ts";
+const manifest=JSON.parse(readFileSync("tests/fixtures/tradingview-external-link-successor-hashes.json","utf8")) as F1Manifest;
+const authority=JSON.parse(readFileSync(".agent/tradingview-external-link-successor/AUTHORITY.json","utf8")) as F1Manifest;
+const read=(path:string)=>readFileSync(path);
+
+describe("F1-a appends the persistent TradingView action without rewriting inherited evidence",()=>{
+ it("validates exact current F1-a bytes before projecting only two continuations into the unchanged Reset guard",()=>{
+  validateF1Documents(manifest,authority);const result=validateCurrentF1Successor();assert.equal(result.continuedPaths,2);assert.equal(result.currentSources,3);assert.equal(result.addedSources,1);assert.equal(result.historicalFiles,2269);assert.equal(result.frozenExternalArtifacts,1375);assert.equal(Object.keys(F1_ROW_PINS).length,2);assert.equal(Object.keys(F1_CURRENT_PINS).length,3);assert.equal(Object.keys(F1_ADDED_PINS).length,1);
+  assert.equal(result.inherited.originalInventory,285);assert.equal(result.inherited.frozenExternalArtifacts,1343);assert.equal(result.inherited.continuedPaths,2);assert.equal(result.inherited.addedSources,1);assert.equal(result.inherited.historicalFiles,2221);assert.equal(result.inherited.inherited.continuedPaths,9);assert.equal(result.inherited.inherited.addedSources,3);assert.equal(result.inherited.inherited.frozenExternalArtifacts,1310);
+  const old=read(manifest.rows["tests/trade-form-reset-successor.test.ts"].oldArchive).toString(),current=read("tests/trade-form-reset-successor.test.ts").toString(),lastTwo=' it("seals authentic2221';assert.equal(current.slice(current.indexOf(lastTwo)),old.slice(old.indexOf(lastTwo)),"last two original callbacks remain byte-identical and live");assert.equal((current.match(/await runOriginalPreF1Guard\(\)/g)??[]).length,4);
+ });
+ it("rejects self-authorized paths, stale pins, altered actual sources/archives/diffs and forged inverse reconstruction",()=>{
+  validateCurrentF1Successor();
+  for(const path of Object.keys(manifest.rows))for(const key of ["old","current","diffSha256"] as const){const bad=structuredClone(manifest);bad.rows[path][key]="0".repeat(64);assert.throws(()=>validateF1Documents(bad,structuredClone(bad)));}
+  for(const key of ["rows","currentSources","addedSources"] as const){const bad=structuredClone(manifest);if(key==="rows")bad.rows["lib/trading/trades.ts"]=structuredClone(Object.values(bad.rows)[0]);else bad[key]["lib/trading/trades.ts"]="0".repeat(64);assert.throws(()=>validateF1Documents(bad,structuredClone(bad)),/closed/);}
+  for(const key of ["priorHistory","priorAuthority"] as const){const bad=structuredClone(manifest);bad[key].sha256="0".repeat(64);assert.throws(()=>validateF1Documents(bad,structuredClone(bad)));}
+  for(const [path,row]of Object.entries(manifest.rows)){
+   validateF1Row(path,row,read);
+   for(const altered of [path,row.oldArchive,row.newArchive,row.diff]){const tampered=(name:string)=>name===altered?Buffer.concat([read(name),Buffer.from("tamper")]):read(name);assert.throws(()=>validateF1Row(path,row,tampered));if(altered===path)assert.throws(()=>validateCurrentF1Successor(process.cwd(),manifest,tampered),/actual current source/);}
+   const inverse=structuredClone(row);inverse.reconstruction.oldMiddle=Buffer.from("forged predecessor").toString("base64");assert.throws(()=>validateF1Row(path,inverse,read));
+  }
+  for(const path of [...Object.keys(F1_CURRENT_PINS),...Object.keys(F1_ADDED_PINS)])assert.throws(()=>validateCurrentF1Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)),/actual current source/);
+  for(const path of ["tests/fixtures/tradingview-external-link-successor-hashes.json",".agent/tradingview-external-link-successor/AUTHORITY.json"])assert.throws(()=>validateCurrentF1Successor(process.cwd(),undefined,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
+ });
+ it("checks the inherited financial union, all1375 prior artifacts and Reset additions while allowing unrelated source edits",()=>{
+  const bundle=readPreF1Bundle(),files=protectedF1Metadata(bundle,read),continued=new Map(Object.entries(manifest.rows).map(([path,row])=>[path,validateF1Row(path,row,read)])),prior=(path:string)=>continued.get(path)??read(path);
+  assert.equal(files.length,validateCurrentF1Successor().protectedPredecessorPaths);assert.equal(files.filter(file=>bundle.externalImmutableFiles.some(artifact=>artifact.path===file.path)).length,1375);
+  for(const path of ["lib/trading/trade-derivation.ts","app/app/trades/actions.ts","lib/coach-journal-intent.ts","tests/coach-named-journal.test.ts","docs/coach-named-journal-checkpoint.md","tests/helpers/coach-named-journal-history.ts","tests/helpers/coach-named-journal-successor.ts","tests/helpers/trade-form-reset-history.ts","tests/helpers/trade-form-reset-successor.ts","tests/fixtures/trade-form-reset-successor-hashes.json","tests/trade-form-reset.test.ts","docs/trades-rebuild-contract.md","tests/trade-form-reset-successor.test.ts"])assert.equal(files.some(file=>file.path===path),true,path);
+  for(const file of files){validateProtectedF1File(process.cwd(),file,prior);assert.throws(()=>validateProtectedF1File(process.cwd(),file,path=>Buffer.concat([prior(path),Buffer.from("tamper")])));}
+  for(const path of ["lib/trading/trade-derivation.ts",".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json",".agent/trades-checkpoint-successor/AUTHORITY.json",".agent/coach-journal-successor/AUTHORITY.json",".agent/coach-named-journal-successor/AUTHORITY.json",".agent/trade-form-reset-successor/AUTHORITY.json","tests/helpers/coach-journal-successor.ts","tests/helpers/coach-named-journal-history.ts","tests/helpers/trade-form-reset-history.ts","tests/helpers/trade-form-reset-successor.ts","tests/trade-form-reset.test.ts"])assert.throws(()=>validateCurrentF1Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
+  const unrelated="components/app/trades/TradeDetail.tsx";assert.equal(bundle.files.some(file=>file.path===unrelated),true);assert.equal(files.some(file=>file.path===unrelated),false);assert.deepEqual(validateCurrentF1Successor(process.cwd(),manifest,path=>path===unrelated?Buffer.concat([read(path),Buffer.from("independent future edit")]):read(path)),validateCurrentF1Successor());
+ });
+ it("rejects modified actual modes, symlinks and missing files with the same current protected-file checks",()=>{
+  const bundle=readPreF1Bundle(),file=protectedF1Metadata(bundle,read).find(file=>file.path==="lib/trading/trade-derivation.ts")!;assert.ok(file);const directory=mkdtempSync(resolve(tmpdir(),"vertsai-f1-mode-control-")),path=resolve(directory,file.path);try{
+   mkdirSync(dirname(path),{recursive:true});writeFileSync(path,read(file.path));chmodSync(path,Number.parseInt(file.mode,8));validateProtectedF1File(directory,file,read);chmodSync(path,0o755);assert.throws(()=>validateProtectedF1File(directory,file,read),/mode/);rmSync(path);assert.throws(()=>validateProtectedF1File(directory,file,read));symlinkSync(resolve(file.path),path);assert.throws(()=>validateProtectedF1File(directory,file,read));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+ });
+ it("seals authentic2269 closure,894 literals and1375 external artifacts with exact modes, metadata, content and tree",()=>{
+  const bundle=readPreF1Bundle();validatePreF1Bundle(bundle);assert.equal(bundle.fileCount,2269);assert.equal(bundle.files.length,894);assert.equal(bundle.externalImmutableFiles.length,1375);
+  for(const mutate of [(b:PreF1Bundle)=>{b.files=b.files.slice(1);},(b:PreF1Bundle)=>{b.files=[{...b.files[0],mode:"755"},...b.files.slice(1)];},(b:PreF1Bundle)=>{b.files=[{...b.files[0],contentBase64:Buffer.from("wrong").toString("base64")},...b.files.slice(1)];},(b:PreF1Bundle)=>{b.externalImmutableFiles=[{...b.externalImmutableFiles[0],path:"lib/trading/trades.ts"},...b.externalImmutableFiles.slice(1)];},(b:PreF1Bundle)=>{b.canonicalTreeSha256="0".repeat(64);}]){const bad={...bundle};mutate(bad);assert.throws(()=>validatePreF1Bundle(bad));}
+  const directory=mkdtempSync(resolve(tmpdir(),"vertsai-f1-closure-control-"));try{writeFileSync(resolve(directory,"unauthorized.txt"),"extra");assert.throws(()=>verifyPreF1Tree(directory,bundle));}finally{rmSync(directory,{recursive:true,force:true});}
+ });
+ it("replays the whole authentic ORIGINAL six tests and rejects leaf loss, wrong provenance, skips, failures and filtered argv",async()=>{
+  const result=await runOriginalPreF1Guard(),bundle=readPreF1Bundle(),group="TRADINGVIEW_EXTERNAL_LINK_PREDECESSOR_FULL";
+  validatePreF1Result(result,group,bundle);assert.equal(result.leaves.length,6);assert.equal(result.treeSha256,PRE_F1_PIN.treeSha256);assert.equal(result.sourceHashes["tests/trade-form-reset-successor.test.ts"],"c72ba9f7716f44dc0daee9d268092941782a9ee14214ae838bb2621b10ed2d2f");
+  const captured=readPreF1CaptureResult();validatePreF1Result(captured,group,bundle);assert.deepEqual([...captured.leaves].sort(),[...result.leaves].sort());assert.equal(captured.treeSha256,result.treeSha256);assert.deepEqual(captured.sourceHashes,result.sourceHashes);assert.equal(captured.reporterSha256,result.reporterSha256);
+  const bytes=read(`.agent/tradingview-external-link-successor/history/${PRE_F1_LEAF_EVIDENCE_SHA256}.json`);assert.equal(sha256(bytes),PRE_F1_LEAF_EVIDENCE_SHA256);assert.deepEqual([...result.leaves].sort(),(JSON.parse(bytes.toString()) as Record<string,string[]>)["tests/trade-form-reset-successor.test.ts"].sort());
+  for(const mutate of [(r:PreF1Result)=>{r.events=r.events.slice(1);},(r:PreF1Result)=>{r.events[0].data.name="Forged pass";},(r:PreF1Result)=>{r.events[0].data.file=resolve(r.restoredRoot,"tests/foreign.test.ts");},(r:PreF1Result)=>{r.events[0].data.skip=true;},(r:PreF1Result)=>{r.events[0].type="test:fail";},(r:PreF1Result)=>{r.argv.push("--test-name-pattern=f1");},(r:PreF1Result)=>{r.sourceHashes["tests/trade-form-reset-successor.test.ts"]="0".repeat(64);},(r:PreF1Result)=>{r.events.at(-1)!.data.counts!.passed=5;},(r:PreF1Result)=>{r.reporterSha256="0".repeat(64);},(r:PreF1Result)=>{r.leaves=r.leaves.slice(1);}]){const bad=structuredClone(result);mutate(bad);assert.throws(()=>validatePreF1Result(bad,group,bundle));}
+ });
+});

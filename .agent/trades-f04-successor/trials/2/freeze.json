@@ -1,0 +1,84 @@
+{
+  "trial": 2,
+  "reason": "Before existing closed repository dependency correction; behavior89pass, TSC0, lint0, inherited loader rejects new alias55 failures",
+  "records": [
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "345f05a2bd818b2b0a56cdddc2217d0b3a79b8721e735075ecab7d9ed5eddd2c",
+      "bytes": 66959,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "ada0d2fd24aab9978528be7d760b7f4c0ae415419477b5e416bbe9a6f7a830bc",
+      "bytes": 30830,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "ff6141ae364bd0048f30961259bbbe93e018c65e6b47e36f0e709688439bc527",
+      "bytes": 33055,
+      "mode": "644"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "sha256": "500ef881981a3f039a961a00cc50da62dde7da581502ec14e9d9b0b01c787749",
+      "bytes": 63978,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trade-symbols.ts",
+      "sha256": "3d098d647d9ce48db32c91d39700083db6fe10b8c2517ac7b8eb89f0fdfc7c92",
+      "bytes": 651,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trades-r4-successor.test.ts",
+      "sha256": "9a3068d506d384ce59d83d53d40caec74cdd0c35e4041c1e6dc25853059a99e0",
+      "bytes": 4461,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trade-symbols-f04.test.ts",
+      "sha256": "2e3df632769c3f584d8a1f35a41d05d6f1139659c3c86c22b6b532bfc4802701",
+      "bytes": 27530,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trades-f04-successor.test.ts",
+      "sha256": "ca19fe81d252d14b46b340b2feb5291d3a7f120a818f66cb81568b2889bd6ea7",
+      "bytes": 11680,
+      "mode": "644"
+    },
+    {
+      "path": "tests/helpers/trades-f04-history.ts",
+      "sha256": "ba6d6dcfc938d9b12a71acce07f6a113c488777f9f2a2c5132708824b73aa878",
+      "bytes": 14567,
+      "mode": "644"
+    },
+    {
+      "path": "tests/helpers/trades-f04-successor.ts",
+      "sha256": "fad37ef54b28702a11cbd51de06ad02e03d63c089ba342efc6c61a33533bf22d",
+      "bytes": 8913,
+      "mode": "644"
+    },
+    {
+      "path": "tests/fixtures/trades-f04-successor-hashes.json",
+      "sha256": "4b6de29e2e3609bed162166f4b6921e780e7fdb905ee329f9c68b59be420cc8e",
+      "bytes": 253519,
+      "mode": "644"
+    },
+    {
+      "path": ".agent/trades-f04-successor/AUTHORITY.json",
+      "sha256": "4b6de29e2e3609bed162166f4b6921e780e7fdb905ee329f9c68b59be420cc8e",
+      "bytes": 253519,
+      "mode": "644"
+    },
+    {
+      "path": "docs/trades-f04-checkpoint.md",
+      "sha256": "ad1ed1e000426f84726c1f6463b4d1d6740f14637a8339c68d4bd58bfbbc8642",
+      "bytes": 4040,
+      "mode": "644"
+    }
+  ]
+}

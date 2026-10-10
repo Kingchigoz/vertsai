@@ -1,0 +1,61 @@
+--- phase1/lib/trading/trade-entry.ts
++++ journal-retirement/lib/trading/trade-entry.ts
+@@ -50,6 +50,8 @@
+ }
+ 
+ export interface TradeEntryInput {
++  /** @deprecated Recorded historical fixture compatibility only; ignored by every product entry/draft/action path. */
++  notes?: string;
+   financialMode?:"preserve-unavailable";
+   accountId: string;
+   market: string;
+@@ -78,7 +80,6 @@
+ 
+   fees: string;
+   instrument: Record<string, string>;
+-  notes: string;
+ }
+ 
+ export type TradeEntryErrors = Record<string, string>;
+@@ -436,8 +437,6 @@
+     return { ok: false, errors, message: "Check the highlighted fields." };
+   }
+ 
+-  const notes = raw.notes.trim();
+-
+   const input: TradeInput = {
+     accountId: account.id,
+     /*
+@@ -451,8 +450,6 @@
+     instrument: buildInstrument(market, raw.instrument, account.currency),
+     executions: executions ?? [],
+     otherFeesMinor: feesMinor ?? 0,
+-    // Always present, so clearing the box clears the note rather than keeping the old one.
+-    journal: { notes: notes === "" ? null : notes },
+     source: "manual",
+     grouping: { strategy: "manual", version: 1 },
+   };
+@@ -755,7 +752,6 @@
+     executions: readonly FinancialExecution[];
+     otherFeesMinor: number|null;
+     financial?:unknown;
+-    journal: { notes: string | null };
+     setup?: { setupId: string } | null;
+   },
+   timezone: string,
+@@ -808,7 +804,6 @@
+     fees: trade.otherFeesMinor===null || trade.otherFeesMinor===0&&!trade.financial ? "" : minorToString(trade.otherFeesMinor, currency),
+     ...(trade.financial?{financialMode:"preserve-unavailable" as const}:{}),
+     instrument: instrumentToFields(trade.instrument),
+-    notes: trade.journal.notes ?? "",
+   };
+ }
+ 
+@@ -846,7 +841,6 @@
+     fills: [{ ...EMPTY_FILL }, { ...EMPTY_FILL, side: "sell" }],
+     fees: "",
+     instrument: initialInstrumentFields(market, currency),
+-    notes: "",
+   };
+ }
+ 

@@ -1,0 +1,15 @@
+--- phase1/tests/trades-ux.test.ts
++++ journal-retirement/tests/trades-ux.test.ts
+@@ -247,10 +247,11 @@
+       "setInstrument",
+       "setFills",
+       "setFees",
+-      "setNotes",
+     ]) {
+       assert.equal(form.includes(setter), true, setter);
+     }
++    assert.equal(form.includes("setNotes"),false);
++    assert.equal(form.includes('name="notes"'),false);
+   });
+ 
+   it("autosaves edits and resumes the active browser-session draft", () => {

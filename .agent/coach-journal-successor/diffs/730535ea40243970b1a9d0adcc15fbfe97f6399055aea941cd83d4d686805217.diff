@@ -1,0 +1,24 @@
+--- phase1/tests/coach-evidence-contract.test.ts
++++ journal-retirement/tests/coach-evidence-contract.test.ts
+@@ -126,14 +126,19 @@
+     assert.match(unknown[0].value, /setup: a playbook setup/, "an unknown name is not guessed");
+   });
+ 
+-  it("the trader's review answers and notes are their words, not Vertsai's measurements", () => {
+-    const sheet = tradeSheet(t3, account, { ...review(t3.id, "no"), mindset: "I wanted it back." } as TradeReview, null);
++  it("the trader's review answers and Journal are their words, not Vertsai's measurements", () => {
++    const sheet = tradeSheet(t3, account, { ...review(t3.id, "no"), mindset: "I wanted it back." } as TradeReview, null, new Map([[t3.id,{preTrade:"Journal plan",duringTrade:"Journal execution",postTrade:"Journal outcome",keyTakeaway:"Journal lesson"}]]));
+     const system = prompt(sheet).prompt.system;
+     const words = block(system, EVIDENCE_BLOCKS.trader);
+     assert.match(words, /- Followed the plan: No/);
+     assert.match(words, /- Mindset: I wanted it back\./);
+     assert.match(block(system, EVIDENCE_BLOCKS.computed), /- Net result: -\$137\.50/);
+     assert.doesNotMatch(block(system, EVIDENCE_BLOCKS.computed), /Mindset|Followed the plan: No/);
++    for(const text of ["Journal plan","Journal execution","Journal outcome","Journal lesson"]) {
++      assert.match(words,new RegExp(text));
++      assert.doesNotMatch(block(system,EVIDENCE_BLOCKS.computed),new RegExp(text));
++      assert.doesNotMatch(block(system,EVIDENCE_BLOCKS.record),new RegExp(text));
++    }
+   });
+ 
+   it("a stored row without a source is treated as a record, never as a computed figure", () => {

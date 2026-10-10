@@ -1,0 +1,121 @@
+{
+  "reporter": "Claude (Claude in Chrome, localhost:3000 -> vertsai-dev only)",
+  "run": { "start": "2026-10-09T07:21:00Z", "blockedAt": "2026-10-09T07:44:08Z" },
+  "overallVerdict": "PARTIAL - BLOCKED BY SIGN-OUT. Checks 1, 2, 3, 6 and 7 ran on current source. Checks 4 and 5 could not be finished because the shared dev session was signed out at about 07:43:50Z and Claude may not enter credentials.",
+  "blocker": {
+    "what": "The authenticated vertsai-dev session in Chrome ended mid-run. Every /app route now redirects to /login. Confirmed by fetch('/app/trades', {redirect:'manual'}) returning opaqueredirect at 07:44:25Z.",
+    "evidence": [
+      "devserver2.log:132 POST /login?next=/app/playbook/fcNLtviiKDgCSiEiJYqZ (the setup-archive server action was redirected to login, so the archive did NOT apply)",
+      "devserver2.log:133 [browser] 'An unexpected response was received from the server' from the setSetupStatusAction form",
+      "devserver2.log:128 and 143: GET /app/trades/joXfDvAzU0pZQ2CvSAB4..., a trade Claude never opened. Another client is using the same dev server and session at the same time.",
+      "/private/tmp/vertsai-claude-final/09-session-signed-out.jpg"
+    ],
+    "needed": "King (or the coordinator) must sign back in on localhost:3000 in this Chrome profile. Claude must not enter credentials. Then Claude can finish checks 4 and 5 and clean up its QA data."
+  },
+  "environmentNotes": [
+    "07:21Z: Claude's own dev server (PID 20110, started 06:38Z) had stopped responding (curl hung 120s, Chrome showed the New Tab page). Claude killed and restarted it as 'next dev --webpack -p 3000' (log /Users/king/.claude-qa/devserver2.log). The first compile after the restart showed one dev-only 'Recoverable Error: Cannot read properties of undefined (reading call)' (stale webpack chunk). It did not recur after a reload, and the console was clean.",
+    "Machine memory pressure was high (swap 5.0/6.1 GB used). A background Chrome tab is throttled, and TradingView paints no bars there. All chart verdicts below were taken in a visible, focused tab.",
+    "TradingView's market-data delivery was intermittent during the run. The same AAPL widget showed full Apple Inc. 1D Cboe One bars at 07:33Z, then empty OHLC on a reload at 07:35Z. This is TradingView or network side, not app code."
+  ],
+  "checks": [
+    {
+      "id": 1,
+      "name": "Non-catalog trade (SYNA) loads the real TradingView widget from its own raw symbol",
+      "route": "/app/trades/nY0T44fLFRX4XesXudX8?tab=chart (existing record, read only)",
+      "at": "2026-10-09T07:26-07:28Z",
+      "expected": "Real TradingView widget, initial symbol exactly SYNA, allow_symbol_change true, no local 'unsupported' state.",
+      "actual": "iframe title 'TradingView chart: SYNA', host www.tradingview-widget.com, widget config {symbol:'SYNA', allow_symbol_change:true, theme:'dark', interval:'D'}. Toolbar search box reads SYNA, legend 'SYNA · 1D'. Panel copy: 'Opens on SYNA. You can search any symbol or market in the widget.' TradingView returned no OHLC for bare SYNA at this time (O∅ H∅). At 07:07Z it had resolved to Synaptics Incorporated with bars. That is TradingView's data result.",
+      "reproducibility": "2/2 loads",
+      "screenshots": ["/private/tmp/vertsai-claude-final/01-syna-chart-initial.jpg", "/private/tmp/vertsai-claude-final/02-syna-widget-raw-symbol.jpg"],
+      "verdict": "PASS"
+    },
+    {
+      "id": 2,
+      "name": "Widget symbol search is usable across markets",
+      "route": "/app/trades/manual-8528a48b-f30a-4510-8c0a-3f715e9c59d3?tab=chart (Claude-owned QA trade, AAPL)",
+      "at": "2026-10-09T07:33-07:36Z",
+      "actions": "Real clicks inside the cross-origin iframe: clicked the toolbar symbol box, which opened TradingView's 'Symbol search' dialog with category filters (All, Stocks, Funds, Futures, Forex, CFD, Crypto, Indices, Bonds, Economy, Options). Typed EURUSD, chose the Forex filter, clicked 'EURUSD · EURO / U.S. DOLLAR · ICE'.",
+      "expected": "The chart switches to the selected other-market symbol.",
+      "actual": "The selected ticker is EURUSD (TradingView toolbar shows 'EURUSD' and the legend icon changed to the EUR/USD flag). Reproduced twice. TradingView's data feed did not deliver new bars after the switch: the canvas kept the previous AAPL series both times, and the 1h interval change did not redraw either. In the same window a fresh AAPL load also came back empty at 07:35Z, so this is the intermittent TradingView data delivery noted above, not a Vertsai defect. Search and selection are fully usable. Bar rendering after the switch was not observable in this environment.",
+      "reproducibility": "selection 2/2; bars after switch 0/2 (environment)",
+      "screenshots": ["/private/tmp/vertsai-claude-final/03-aapl-widget-loaded.jpg", "/private/tmp/vertsai-claude-final/04-symbol-search-eurusd-forex.jpg", "/private/tmp/vertsai-claude-final/05-eurusd-selected-before-upload.png"],
+      "verdict": "PASS (search/selection) / NOT VERIFIABLE HERE (new-symbol bars)"
+    },
+    {
+      "id": 3,
+      "name": "User-chosen chart survives router.refresh from screenshot upload and delete",
+      "route": "/app/trades/manual-8528a48b-f30a-4510-8c0a-3f715e9c59d3?tab=chart",
+      "at": "2026-10-09T07:36:24-07:37:12Z",
+      "actions": "With EURUSD selected in the widget, tagged the iframe (dataset.qaTag='before-upload'). Uploaded a Claude-generated PNG 'qa-final-1.png', waited for it in the gallery and 4s more. Then opened it in the viewer and deleted it with the real keyboard (see check 7).",
+      "expected": "Same iframe element and the user's EURUSD selection persist across both refreshes.",
+      "actual": "After upload: document.querySelector('iframe') === tagged iframe, isConnected true, tag 'before-upload', toolbar still EURUSD. After delete: identical (same element, tag present, EURUSD). Gallery count went 1 -> 0. Body/html overflow restored to visible.",
+      "reproducibility": "1/1 upload + 1/1 delete (plus the 01:15 MDT pre-contract retest on AAPL)",
+      "screenshots": ["/private/tmp/vertsai-claude-final/06-eurusd-retained-after-upload.png", "/private/tmp/vertsai-claude-final/07-eurusd-retained-after-delete.png"],
+      "loadFailureRetry": "Not tested. Forcing a real TradingView script or timeout failure needs request blocking that Claude in Chrome does not offer, and altering host or network config is out of bounds. Theme-change rebuild was not exercised either (the workspace theme is a persisted user preference).",
+      "verdict": "PASS"
+    },
+    {
+      "id": 4,
+      "name": "Responsive/theming at 768/1280/1920, dark and light",
+      "status": "NOT RE-RUN (blocked by sign-out). Prior Track A evidence (2026-10-09 06:50-07:15Z) on Log/Open/Closed and detail Overview/Chart/Fills/Journal: 390/768/1280/1440/1920, dark and light, 0px horizontal overflow on every combination (82 checks). Since then the changes are Sol's TradesNavigation.tsx focus change (01:20 MDT, behavior only) and the TradingView chart contract (chart copy and config). Visible chart-panel geometry was checked at 1512px in this run with no overflow. 768/1280/1920 re-measurement of the new chart copy and panel is still owed.",
+      "verdict": "PARTIAL - prior evidence; re-run after sign-in"
+    },
+    {
+      "id": 5,
+      "name": "F-02: archive increments revision; Overview keeps frozen version/name",
+      "route": "QA setup fcNLtviiKDgCSiEiJYqZ ('QA Final F02 setup (delete me)', never content-edited) filed on QA trade manual-8528a48b...",
+      "at": "2026-10-09T07:41:50-07:43:49Z",
+      "doneBeforeBlock": "Baseline Overview: 'QA Final F02 setup (delete me) · Version 1 used for this trade · Current Playbook version', with a link to /app/playbook/fcNLtviiKDgCSiEiJYqZ. Stale edit form (tab) and stale setup page with 'Mark inactive' (tab) were opened before archiving.",
+      "blocked": "Clicking 'Mark inactive' at 07:43:4xZ hit the expired session (POST redirected to /login). The archive did NOT apply. The archive bump, stale-form conflict and repeated-inactive no-op checks are not done. Prior Track A evidence (06:56Z) already showed that renaming then archiving a QA setup leaves the trade on 'Version 1 used for this trade' with 'Archived in your Playbook · edited since, now version 3'. Frozen name/version is preserved, and current status and revision are shown separately, consistent with the root/Astra diagnosis.",
+      "verdict": "PARTIAL - frozen-revision display PASS (prior evidence); never-edited archive + fencing NOT RUN"
+    },
+    {
+      "id": 6,
+      "name": "F-03 Back to Trades focuses origin link; Enter reopens with context",
+      "route": "/app/trades?after=HnKAD07W7KwWDCYVh6MZ -> /app/trades/nY0T44fLFRX4XesXudX8 -> Back to Trades",
+      "at": "2026-10-09T07:40:24-07:41:15Z",
+      "sourceChecked": "components/app/trades/TradesNavigation.tsx modified 01:20:20 MDT. The restore now focuses the row link (line 42: link ?? [data-trades-heading]).",
+      "actual": "Back to Trades by mouse: URL equals page-2 href exactly, document.activeElement is the <A> 'SYNA' whose href is the origin trade (no ring by browser :focus-visible heuristic). Back to Trades by keyboard (Enter): same link focused, :focus-visible true, outline solid, ring visible in the screenshot. Enter on the restored link reopened the same trade with returnTo equal to the page-2 context.",
+      "reproducibility": "2/2",
+      "screenshots": ["/private/tmp/vertsai-claude-final/08-f03-origin-link-focus-ring.jpg"],
+      "verdict": "PASS"
+    },
+    {
+      "id": 7,
+      "name": "Screenshot and whole-trade Delete/Keep it focus fixes on current source",
+      "screenshot": {
+        "at": "2026-10-09T07:36:50-07:37:12Z",
+        "actual": "Real keys in the native viewer dialog. Tab, Tab reaches Delete. Enter moves focus to 'Keep it' (inside the dialog). Shift+Tab goes to 'Delete permanently' (inside the dialog). Tab then Enter on Keep it returns focus to 'Delete' (inside the dialog). Real delete (Enter on Delete permanently) closes the dialog, removes the shot, and puts focus on the gallery fallback (tabindex -1 element in the Screenshots section, not BODY). Scroll lock released.",
+        "verdict": "PASS"
+      },
+      "wholeTrade": {
+        "currentSource": "components/app/DeleteTradeForm.tsx still contains the trigger ref, autoFocus on 'Keep it' and returnFocus effect (unchanged since Track A 07:1xZ).",
+        "browserEvidence": "Track A run: keyboard Enter on 'Delete this trade' focused 'Keep it'; Enter on Keep it returned focus to 'Delete this trade'; real delete removed the trade and returned to the returnTo list. Not re-run here (blocked).",
+        "verdict": "PASS (prior browser evidence; source unchanged)"
+      },
+      "notFound": "Rendered state: an unknown trade id shows the in-shell 'This trade isn't here' page with Back to Trades (Track A). HTTP: the streamed response for /app/trades/doesNotExist123 returned 200 in the dev server (status already committed when notFound() fires inside the streamed route), with robots noindex injected by Next. Reported separately as instructed, not a failure."
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-04",
+      "severity": "Medium (if reproducible outside dev)",
+      "title": "Trade Log 'Next page' navigation sometimes never commits",
+      "route": "/app/trades -> Next page (?after=HnKAD07W7KwWDCYVh6MZ)",
+      "action": "Click 'Next page' on page 1.",
+      "expected": "Page 2 commits within a couple of seconds.",
+      "actual": "List dims (aria-busy=true). URL never changes. After about 2 minutes the dev server logs 'GET /app/trades?after=... 200 in 1336ms' and the client goes idle but stays on page 1, with the navigation dropped. A retry click a few seconds later committed in under 5s.",
+      "reproducibility": "2 of 4 attempts across two runs (01:0x MDT and 07:37:5xZ). The first coincided with an HMR rebuild. The second had no edit of Claude's in flight, but two other clients were hitting the same dev server.",
+      "evidence": "devserver2.log shows the after= request completing about 2 min after the click with only 1.3s of server time, which suggests the request was queued behind other dev-server work. No console errors.",
+      "status": "Needs a production-build repro before treating as an app defect. Routed root -> Sol -> Astra."
+    }
+  ],
+  "cleanup": {
+    "createdThisRun": [
+      "QA trade manual-8528a48b-f30a-4510-8c0a-3f715e9c59d3 (AAPL, QA Insights (synthetic), 2026-10-08, filed under the setup below). Its one screenshot was already deleted.",
+      "QA setup fcNLtviiKDgCSiEiJYqZ 'QA Final F02 setup (delete me)' (active, never edited, archive did not apply)"
+    ],
+    "status": "NOT YET CLEANED. Blocked by sign-out. After sign-in: delete the trade (Overview > Delete this trade), then delete the setup (Playbook > Delete setup permanently, type the name). Existing records were only read.",
+    "processChanges": "Claude restarted its own hung dev server on :3000 (it was Claude's process). No source, test, commit, push or deploy changes in this run."
+  }
+}

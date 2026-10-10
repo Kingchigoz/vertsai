@@ -38,7 +38,6 @@ const draft = () => ({
   entryTime: "09:35",
   entryPrice: "118.20",
   quantity: "500",
-  notes: "Waited for the retest.",
 });
 
 describe("carrying a draft across an account detour", () => {
@@ -235,5 +234,21 @@ describe("what it refuses to trust", () => {
     assert.equal(takeTradeDraft(null), null);
     assert.doesNotThrow(() => saveTradeDraft(draft(), null));
     assert.doesNotThrow(() => clearTradeDraft(null));
+  });
+});
+
+
+describe("retired trade prose is absent from draft recovery and serialization", () => {
+  it("projects every supported simple and financial fill field without restoring notes or reflection", () => {
+    for (const input of [draft(), { ...draft(), mode: "fills" as const, financialMode: "preserve-unavailable" as const, fees: "", instrument: { root: "ES", contractMonth: "2026-09", tickSize: "0.25", tickValue: "12.50" }, fills: [{ side: "buy" as const, quantity: "2", price: "5000", date: "2026-07-15", time: "09:35", fee: "" }] }]) {
+      const old = { ...input, notes: "Old note", reflection: "Old reflection", journal: { notes: "Injected" } };
+      const encoded = "financialMode" in input ? JSON.stringify({ version: 2, entry: old }) : JSON.stringify(old);
+      assert.deepEqual(parseTradeDraft(encoded), input);
+      const storage=fakeStorage();saveTradeDraft(old,storage);
+      assert.deepEqual(takeTradeDraft(storage),input);
+      const attempt="11111111-1111-4111-8111-111111111111";saveTradeSubmissionDraft(attempt,old,storage);
+      assert.deepEqual(parseTradeDraft(readTradeSubmissionDraftRaw(attempt,storage)),input);
+      assert.doesNotMatch(readTradeSubmissionDraftRaw(attempt,storage)!, /Old note|Old reflection|Injected|"notes"|"reflection"|"journal"/);
+    }
   });
 });

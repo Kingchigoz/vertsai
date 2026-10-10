@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
+import { parseTradeReturnTo, parseTradeTab, parseTradesContext, safeTradeId, tradeDetailHref, tradesContextHref } from "@/lib/trades-navigation";
+import { validateTradeOrigin } from "@/lib/firestore/trades-view";
 import { TradeForm } from "@/components/app/TradeForm";
 import { updateTradeAction } from "@/app/app/trades/actions";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -35,11 +37,14 @@ export const metadata = { title: "Edit trade" };
  * save winning silently is how a trader loses an edit without ever being told.
  */
 export default async function EditTradePage({
-  params,
+  params, searchParams,
 }: {
   params: Promise<{ tradeId: string }>;
+  searchParams: Promise<Record<string,string|string[]|undefined>>;
 }) {
   const { tradeId } = await params;
+  const query = await searchParams;
+  if (!safeTradeId(tradeId)) notFound();
 
   const user = await getSessionUser();
   if (!user) redirect(`/login?next=%2Fapp%2Ftrades%2F${tradeId}%2Fedit`);
@@ -55,6 +60,12 @@ export default async function EditTradePage({
   }
 
   if (!trade) notFound();
+
+  const origin = parseTradeReturnTo(query.returnTo);
+  const context = origin ? await validateTradeOrigin(user.uid, origin) : null;
+  const returnTo = tradesContextHref(context ?? parseTradesContext({account: trade.accountId}).context);
+  const tab = parseTradeTab(query.tab);
+  const detailHref = tradeDetailHref(trade.id,tab,returnTo);
 
   const accounts = await listAccounts(user.uid);
   // Every active setup, plus this trade's own even if it has since been archived.
@@ -82,12 +93,12 @@ export default async function EditTradePage({
     <div className="mx-auto w-full max-w-3xl pb-4">
       <header className="pt-12 pb-10 lg:pt-14">
         <SectionLabel as="p">
-          <Link href="/app/trades" className="hover:text-text transition-colors duration-150">
+          <Link href={returnTo} className="hover:text-text transition-colors duration-150">
             Trades
           </Link>
           <span className="text-faint mx-2" aria-hidden="true">›</span>
           <Link
-            href={`/app/trades/${trade.id}`}
+            href={detailHref}
             className="hover:text-text transition-colors duration-150"
           >
             {trade.symbol}
@@ -115,7 +126,9 @@ export default async function EditTradePage({
         submitLabel="Save changes"
         mode="edit"
         revision={trade.revision}
-        cancelHref={`/app/trades/${trade.id}`}
+        cancelHref={detailHref}
+        returnTo={returnTo}
+        detailTab={tab}
         existingAccountId={trade.accountId}
         existingCapitalKind={trade.capitalKind}
       />

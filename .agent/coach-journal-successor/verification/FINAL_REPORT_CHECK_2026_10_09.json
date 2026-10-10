@@ -1,0 +1,27 @@
+{
+  "decision": "FINAL_CODE_PASS_BROWSER_AUTH_BLOCKED",
+  "capturedAtUTC": "2026-10-09T08:37:34.521241+00:00",
+  "report": {
+    "path": "docs/trades-journal-follow-on-review.md",
+    "sha256": "b714232404eb10bce6bc7000056448e62c24b8d9afe79a8a3506c6335433d2ea"
+  },
+  "receipt": {
+    "path": ".agent/coach-journal-successor/verification/CODE_VERIFICATION_2026_10_09.json",
+    "sha256": "92c255652a76664caab429d042733388b7d7b52f1a5db907a73673d74f908b88"
+  },
+  "actualSourceInputsStillExact": 2162,
+  "duplicateGeneratedDeclarationsAbsent": true,
+  "latestAuthAndReceiptSpotcheck": [
+    {
+      "path": ".agent/coach-journal-successor/verification/fb7ded6566534730c40d47b3212f349dbd32a17ae72fd440826b9be482d911f2.json",
+      "sha256": "fb7ded6566534730c40d47b3212f349dbd32a17ae72fd440826b9be482d911f2",
+      "bytes": 2414
+    },
+    {
+      "path": ".agent/coach-journal-successor/verification/f0a0dc237438723b6cc74fdb2762a3d8054235313873f6eaba667fa1d2f155cb.json",
+      "sha256": "f0a0dc237438723b6cc74fdb2762a3d8054235313873f6eaba667fa1d2f155cb",
+      "bytes": 1033
+    }
+  ],
+  "commitsPushesDeploys": false
+}

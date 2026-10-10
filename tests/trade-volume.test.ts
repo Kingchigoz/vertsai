@@ -102,14 +102,15 @@ describe("where the counts appear", () => {
 
   it("summarises the trades list by what is actually on the page", () => {
     const list = read("app/app/trades/page.tsx");
-    assert.match(list, /describeTradeVolume\(\n\s+page\.trades\.length,/);
-    assert.match(list, /page\.trades\.reduce\(\(total, trade\) => total \+ trade\.executions\.length, 0\)/);
+    assert.match(list, /describeTradeVolume\(shown,fills\)/);
+    assert.match(list, /rows\.reduce\(\(total,row\)=>total\+row\.fillCount,0\)/);
 
     /*
      * Firestore has no free total and the reader is a page, so the summary says which
      * it is — the same reason the pager says "Page 2" rather than "26-50 of 120".
      */
-    assert.match(list, /on this page\./);
+    assert.match(list, /shown/);
+    assert.match(list, /countTradesView/, "matching total comes from a separate server aggregation");
     assert.equal(list.includes("of your trades"), false, "no total was ever computed");
   });
 
@@ -163,9 +164,9 @@ describe("where the counts appear", () => {
 
   it("states both units on the trade, where all the fills are one trade", () => {
     const detail = read("app/app/trades/[tradeId]/page.tsx");
-    assert.match(detail, /describeTradeVolume\(1, trade\.executions\.length\)/);
-    assert.match(detail, /scaling in or out does not make a second trade/);
+    assert.match(detail, /describeTradeVolume\(1,row\.fillCount\)/);
+    assert.match(detail, /Scaling in or out does not make a second trade/);
     // Only worth saying when there is more than one fill to be confused about.
-    assert.match(detail, /trade\.executions\.length > 1/);
+    assert.match(detail, /row\.fillCount>1/);
   });
 });

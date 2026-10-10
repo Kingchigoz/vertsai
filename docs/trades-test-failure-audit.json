@@ -1,0 +1,1587 @@
+{
+  "status": "Implementation and independent focused audit completed; final integrated gates pending",
+  "originalSuite": {
+    "path": "/private/tmp/vertsai-trades-ui-final-tests-complete.log",
+    "sha256": "912f80e5a8d8f0504955dd839b465b68cffeb26d80c386136d09e42c20c54e7d",
+    "tests": 3601,
+    "pass": 3579,
+    "fail": 22
+  },
+  "comparison": {
+    "path": "/private/tmp/vertsai-trades-ui-full-failure-comparison.json",
+    "sha256": "79ee656bb427e481cef1ea30c201fd1e3ada77b2d0f1d35b82b035177644fdf8"
+  },
+  "scope": "All 22 failures, individually diagnosed. Original line numbers refer to pre-fix source; current lines differ. Same first failures before final Claude UI proves chronology only, not correctness.",
+  "provenanceCorrection": {
+    "reason": "Two diagnostic pins accidentally captured after SOL harness extraction; authoritative baseline predates all TrackC changes. Successor must use baseline predecessor and authentic archive, never post-edit current source as old.",
+    "baseline": "/private/tmp/vertsai-track-b-active-baseline.txt",
+    "originalPreEditHashes": {
+      "tests/import-phase-5-edits.test.ts": "371484c9e4369544a45c460b2afc5a3f9e9d86d9ce27e467be23f2f50efce110",
+      "tests/trade-list-actions.test.ts": "3199625e0a88022fa30e158bb1403cf2a22ab1d73f90b3d55d1bb6c93bb95fc8"
+    }
+  },
+  "historicalPolicy": "All 1140 .agent/importer evidence artifacts frozen. Original full guard files run against exact sealed historical source trees; a separate live 285-path successor guard verifies 272 unchanged paths, six authorized production successors, five inventory mechanics and two behavior-test successors. No historical pins repointed.",
+  "perFailure": [
+    {
+      "testFile": "tests/import-checkpoint-boundary.test.ts",
+      "originalLine": 43,
+      "testName": "all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections",
+      "failingAssertion": "tests/helpers/import-checkpoint-boundary.ts:64 requires bytesHash(current) === row.new, called by tests/import-checkpoint-boundary.test.ts:48 for each accepted inventory path.",
+      "productionFiles": [
+        "app/app/calendar/page.tsx"
+      ],
+      "cause": "Normal Calendar equals authentic historical original and baseline source byte-for-byte. The test is running with ordinary worktree cwd rather than its accepted private checkpoint.",
+      "classification": "HISTORICAL_CHECKPOINT_SNAPSHOT_SELECTION_MISMATCH",
+      "wrongSide": "Test assertion is right for its specified checkpoint; applying it to normal worktree is wrong context. It must not be repinned to accept all current worktree as old checkpoint.",
+      "introduction": "Present before Trades core edits: original implementation baseline captured 2026-10-09T00:37:34Z has exact same Calendar bytes. Source cause is index-only frozen boundary design, not current Trades/UI.",
+      "resolution": "Execute the entire unchanged projected historical test file in the exact sealed projected tree, including every prerequisite, closure, inverse and negative control. Add the separate exact current successor guard.",
+      "fullDiagnosis": {
+        "name": "all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections",
+        "reportedFailure": {
+          "errorLead": "app/app/calendar/page.tsx: current running source",
+          "location": "tests/import-checkpoint-boundary.test.ts:43:1",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'strictEqual'",
+          "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+          "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+        },
+        "sameFailureAndAssertionAsPreFinalClaudeSummaryRun": true,
+        "currentProductBehaviorVerdict": "No runtime accounting/security bug is established by this byte assertion. Exact preservation/snapshot expectations are being enforced.",
+        "testsShouldRemainStrong": true,
+        "category": "HISTORICAL_CHECKPOINT_SNAPSHOT_SELECTION_MISMATCH",
+        "exactAssertion": "tests/helpers/import-checkpoint-boundary.ts:64 requires bytesHash(current) === row.new, called by tests/import-checkpoint-boundary.test.ts:48 for each accepted inventory path.",
+        "productionFiles": [
+          "app/app/calendar/page.tsx"
+        ],
+        "expectedBehavior": "In the private checkpoint tree Calendar has projected b479a354..., inverse reproduces archived f9e88611...; normal user worktree must retain f9e88611....",
+        "observedBehavior": "Normal Calendar equals authentic historical original and baseline source byte-for-byte. The test is running with ordinary worktree cwd rather than its accepted private checkpoint.",
+        "introducedWhereProvable": "Present before Trades core edits: original implementation baseline captured 2026-10-09T00:37:34Z has exact same Calendar bytes. Source cause is index-only frozen boundary design, not current Trades/UI.",
+        "testWrongOrBehaviorWrong": "Test assertion is right for its specified checkpoint; applying it to normal worktree is wrong context. It must not be repinned to accept all current worktree as old checkpoint.",
+        "maskedFailures": {
+          "otherHistoricalProjectionRows": [
+            {
+              "path": "components/app/CalendarMonthGrid.tsx",
+              "oldSha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+              "projectedCheckpointSha256": "ddef055155db6097fb668eca74a3924bc228d90fe39d19de8bff4c44364c86d1",
+              "currentSha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+              "currentEqualsAuthenticHistoricalSource": true,
+              "archive": ".agent/importer/dependency-boundary-history/2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a.txt",
+              "archiveSha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+              "projectionReason": "Frozen importer checkpoint uses a private projected snapshot; original main-worktree bytes were explicitly required to remain unchanged."
+            },
+            {
+              "path": "lib/coach-facts.ts",
+              "oldSha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+              "projectedCheckpointSha256": "4354b4ddd4a764a42f8f05fd5360ed6ebdcda2e897a0b6ec4cafd841c1eb8695",
+              "currentSha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+              "currentEqualsAuthenticHistoricalSource": true,
+              "archive": ".agent/importer/dependency-boundary-history/97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b.txt",
+              "archiveSha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+              "projectionReason": "Frozen importer checkpoint uses a private projected snapshot; original main-worktree bytes were explicitly required to remain unchanged."
+            },
+            {
+              "path": "lib/firestore/coach-context.ts",
+              "oldSha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+              "projectedCheckpointSha256": "bebcdf8f2cec503a4db70dedb8dafc36d77740dcee7f3c8d1b6fc3608247e2c8",
+              "currentSha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+              "currentEqualsAuthenticHistoricalSource": true,
+              "archive": ".agent/importer/dependency-boundary-history/d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e.txt",
+              "archiveSha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+              "projectionReason": "Frozen importer checkpoint uses a private projected snapshot; original main-worktree bytes were explicitly required to remain unchanged."
+            },
+            {
+              "path": "app/app/insights/page.tsx",
+              "oldSha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+              "projectedCheckpointSha256": "349b16c3ff4155142bb4a7db6f0121c5fc53900c0c6581bfcf55351fafdfd16f",
+              "currentSha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+              "currentEqualsAuthenticHistoricalSource": true,
+              "archive": ".agent/importer/dependency-boundary-history/abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474.txt",
+              "archiveSha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+              "projectionReason": "Frozen importer checkpoint uses a private projected snapshot; original main-worktree bytes were explicitly required to remain unchanged."
+            },
+            {
+              "path": "tests/helpers/import-phase-5.ts",
+              "oldSha256": "a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466",
+              "projectedCheckpointSha256": "d233fe0c8a1d8943de0dea27adf53ba6f35cbe4cdad1d3eb78ca1c4cf079b33b",
+              "currentSha256": "a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466",
+              "currentEqualsAuthenticHistoricalSource": true,
+              "archive": ".agent/importer/dependency-boundary-history/a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466.txt",
+              "archiveSha256": "a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466",
+              "projectionReason": "Frozen importer checkpoint uses a private projected snapshot; original main-worktree bytes were explicitly required to remain unchanged."
+            },
+            {
+              "path": "tests/import-phase-6-hashes.test.ts",
+              "oldSha256": "27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808",
+              "projectedCheckpointSha256": "eff12e7474298f7cdaaf02e846e00476081cde482aae1dfa855bee309299f7ff",
+              "currentSha256": "27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808",
+              "currentEqualsAuthenticHistoricalSource": true,
+              "archive": ".agent/importer/dependency-boundary-history/27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808.txt",
+              "archiveSha256": "27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808",
+              "projectionReason": "Frozen importer checkpoint uses a private projected snapshot; original main-worktree bytes were explicitly required to remain unchanged."
+            }
+          ],
+          "currentTradesInventoryDifferences": [
+            "app/app/trades/[tradeId]/page.tsx",
+            "app/app/trades/actions.ts",
+            "components/app/TradeForm.tsx",
+            "firestore.indexes.json",
+            "lib/firestore/trades.ts",
+            "tests/trades-ux.test.ts"
+          ]
+        },
+        "requiredRepair": "Preserve and re-execute this assertion on independently bound private historical checkpoint. Separate successor guard checks exact current accepted Trades changes."
+      },
+      "number": 1
+    },
+    {
+      "testFile": "tests/import-checkpoint-boundary.test.ts",
+      "originalLine": 50,
+      "testName": "36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes",
+      "failingAssertion": "tests/import-checkpoint-boundary.test.ts:62 rawCheckpointHash(path) === row.newSha256 in authority.projections.",
+      "productionFiles": [
+        "app/app/calendar/page.tsx",
+        "components/app/CalendarMonthGrid.tsx",
+        "lib/coach-facts.ts",
+        "lib/firestore/coach-context.ts",
+        "app/app/insights/page.tsx",
+        "components/app/insights/InsightsScreen.tsx",
+        "lib/firestore/coach-handoff.ts",
+        "lib/coach-room.ts",
+        "lib/coach-ai.ts",
+        "lib/firestore/coach-conversations.ts",
+        "components/app/coach/room/parts.tsx"
+      ],
+      "cause": "All36 full prerequisites match; all11 projected sources instead match their original proposal bytes. This exactly accords with preserving normal worktree while staging private projection blobs.",
+      "classification": "HISTORICAL_CHECKPOINT_SNAPSHOT_SELECTION_MISMATCH",
+      "wrongSide": "Historical assertion correct; wrong snapshot invocation. No authority here to remove current Development/FirstRun or alter unrelated product source.",
+      "introduction": "Calendar proposal bytes already present unchanged at pre-Trades capture. Later workspace-mountain source changes postdate that capture, so they are an additional masked context conflict, not proof of a Calendar regression.",
+      "resolution": "Execute the entire unchanged projected historical test file in the exact sealed projected tree, including every prerequisite, closure, inverse and negative control. Add the separate exact current successor guard.",
+      "fullDiagnosis": {
+        "name": "36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes",
+        "reportedFailure": {
+          "errorLead": "app/app/calendar/page.tsx",
+          "location": "tests/import-checkpoint-boundary.test.ts:50:1",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'strictEqual'",
+          "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+          "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+        },
+        "sameFailureAndAssertionAsPreFinalClaudeSummaryRun": true,
+        "currentProductBehaviorVerdict": "No runtime accounting/security bug is established by this byte assertion. Exact preservation/snapshot expectations are being enforced.",
+        "testsShouldRemainStrong": true,
+        "category": "HISTORICAL_CHECKPOINT_SNAPSHOT_SELECTION_MISMATCH",
+        "exactAssertion": "tests/import-checkpoint-boundary.test.ts:62 rawCheckpointHash(path) === row.newSha256 in authority.projections.",
+        "productionFiles": [
+          "app/app/calendar/page.tsx",
+          "components/app/CalendarMonthGrid.tsx",
+          "lib/coach-facts.ts",
+          "lib/firestore/coach-context.ts",
+          "app/app/insights/page.tsx",
+          "components/app/insights/InsightsScreen.tsx",
+          "lib/firestore/coach-handoff.ts",
+          "lib/coach-room.ts",
+          "lib/coach-ai.ts",
+          "lib/firestore/coach-conversations.ts",
+          "components/app/coach/room/parts.tsx"
+        ],
+        "observedBehavior": "All36 full prerequisites match; all11 projected sources instead match their original proposal bytes. This exactly accords with preserving normal worktree while staging private projection blobs.",
+        "introducedWhereProvable": "Calendar proposal bytes already present unchanged at pre-Trades capture. Later workspace-mountain source changes postdate that capture, so they are an additional masked context conflict, not proof of a Calendar regression.",
+        "testWrongOrBehaviorWrong": "Historical assertion correct; wrong snapshot invocation. No authority here to remove current Development/FirstRun or alter unrelated product source.",
+        "maskedFailures": {
+          "elevenProjections": [
+            {
+              "path": "app/app/calendar/page.tsx",
+              "projectedCheckpointSha256": "b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24",
+              "currentSha256": "f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f",
+              "proposalSha256": "f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "components/app/CalendarMonthGrid.tsx",
+              "projectedCheckpointSha256": "ddef055155db6097fb668eca74a3924bc228d90fe39d19de8bff4c44364c86d1",
+              "currentSha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+              "proposalSha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "lib/coach-facts.ts",
+              "projectedCheckpointSha256": "4354b4ddd4a764a42f8f05fd5360ed6ebdcda2e897a0b6ec4cafd841c1eb8695",
+              "currentSha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+              "proposalSha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "lib/firestore/coach-context.ts",
+              "projectedCheckpointSha256": "bebcdf8f2cec503a4db70dedb8dafc36d77740dcee7f3c8d1b6fc3608247e2c8",
+              "currentSha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+              "proposalSha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "app/app/insights/page.tsx",
+              "projectedCheckpointSha256": "349b16c3ff4155142bb4a7db6f0121c5fc53900c0c6581bfcf55351fafdfd16f",
+              "currentSha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+              "proposalSha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "components/app/insights/InsightsScreen.tsx",
+              "projectedCheckpointSha256": "f0a20a9336dfbc1b4eeec431ad74d4e96489cbf1be532a0cd03c2511d5927419",
+              "currentSha256": "83fceefca33f860db66d9f7ef1009c133c4ec97d86f8d3506b66c8de57d8b419",
+              "proposalSha256": "83fceefca33f860db66d9f7ef1009c133c4ec97d86f8d3506b66c8de57d8b419",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "lib/firestore/coach-handoff.ts",
+              "projectedCheckpointSha256": "a72197977ace1e2bac7f1d96e60f9c2101e25814d28db63931af6c1d6b816374",
+              "currentSha256": "9d37390c5db58bd3c5b39191b2f570c31f3c7039b75ef5ce43ad2a60b3d3ee0f",
+              "proposalSha256": "9d37390c5db58bd3c5b39191b2f570c31f3c7039b75ef5ce43ad2a60b3d3ee0f",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "lib/coach-room.ts",
+              "projectedCheckpointSha256": "e02a894daeebeab6339a9a3cddbeb0fe99accf0a62d9749db3fe5ecd1a5bc271",
+              "currentSha256": "9be3191baf323ac856fd9a4c00b592c58bb5f2229174fad4e39e3f2449618773",
+              "proposalSha256": "9be3191baf323ac856fd9a4c00b592c58bb5f2229174fad4e39e3f2449618773",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "lib/coach-ai.ts",
+              "projectedCheckpointSha256": "9f8f006577a4589c0316b8b5591c8c3a6211dbb46a5f3327f51c7fadd7eaf5b5",
+              "currentSha256": "d7d98a7a61f172e2d70fff7ea8ca14ebcea26535702e242fecb2d1154266c8cf",
+              "proposalSha256": "d7d98a7a61f172e2d70fff7ea8ca14ebcea26535702e242fecb2d1154266c8cf",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "lib/firestore/coach-conversations.ts",
+              "projectedCheckpointSha256": "045dd4fe6f51c50d0a1039abd2530ee9b776fa5b75cb4960e06738e979f57d1f",
+              "currentSha256": "debe22b5c035a9a29f1454f418e0aa6f1e5a6cd29a6acd5ead94e9475d7dc895",
+              "proposalSha256": "debe22b5c035a9a29f1454f418e0aa6f1e5a6cd29a6acd5ead94e9475d7dc895",
+              "currentMatchesOriginalProposal": true
+            },
+            {
+              "path": "components/app/coach/room/parts.tsx",
+              "projectedCheckpointSha256": "9f4ea93ffaebaa2ec66567637734077321943973e15c3192cc6b1f7cdf6325c4",
+              "currentSha256": "753393cdcf6af2f934242ec7bd11fa75bd397f3bd83720669fd0370446169f62",
+              "proposalSha256": "753393cdcf6af2f934242ec7bd11fa75bd397f3bd83720669fd0370446169f62",
+              "currentMatchesOriginalProposal": true
+            }
+          ],
+          "sixCompatibilityProjections": [
+            {
+              "type": "gateCompatibility",
+              "path": "tests/screen-loading-state.test.ts",
+              "projectedCheckpointSha256": "c5e5242d986b53ab7879488e9986f678fbb2424633293b3d0ebc80d1a342a713",
+              "currentSha256": "dd4be1f674a5f38037a9878b26ae815693c9eefce9faff41a1be261e0e23c006",
+              "normalWorktreeMustRemainSha256": "dd4be1f674a5f38037a9878b26ae815693c9eefce9faff41a1be261e0e23c006",
+              "currentMatchesRequiredNormalWorktree": true
+            },
+            {
+              "type": "dbC2Compatibility",
+              "path": "tests/coach-account-scope.test.ts",
+              "projectedCheckpointSha256": "9fdf270b05b256dcdb50d500ab66dc1b4ac219dbfc8488070fd638cfd928a4df",
+              "currentSha256": "710a3c776ab9ffec2a32d37aa77a0631f1b5b029dfa350f81509fbe6ff99456d",
+              "normalWorktreeMustRemainSha256": "710a3c776ab9ffec2a32d37aa77a0631f1b5b029dfa350f81509fbe6ff99456d",
+              "currentMatchesRequiredNormalWorktree": true
+            },
+            {
+              "type": "dbC2Compatibility",
+              "path": "tests/coach-room.test.ts",
+              "projectedCheckpointSha256": "5018516c5118e5440259ae160b93a56f906c4affb04a9ea2aee177eb3d34f65f",
+              "currentSha256": "50cf32b5f3cac0564f4f713a2b35e426e58dd42edf1f9b75e53c473db64380b8",
+              "normalWorktreeMustRemainSha256": "50cf32b5f3cac0564f4f713a2b35e426e58dd42edf1f9b75e53c473db64380b8",
+              "currentMatchesRequiredNormalWorktree": true
+            },
+            {
+              "type": "dbC2Compatibility",
+              "path": "tests/coach-reply-pipeline.test.ts",
+              "projectedCheckpointSha256": "d1073345f9e1cfb28da77d82e4eba32a69ef407359bd87d1ee6bbb3df6d64aa6",
+              "currentSha256": "35124cb099a0c59bceda499964c261ec1761977b04c1fb2483448e6e40288043",
+              "normalWorktreeMustRemainSha256": "35124cb099a0c59bceda499964c261ec1761977b04c1fb2483448e6e40288043",
+              "currentMatchesRequiredNormalWorktree": true
+            },
+            {
+              "type": "dbC2Compatibility",
+              "path": "app/app/insights/loading.tsx",
+              "projectedCheckpointSha256": "2672b70fb0e706b6fa1ebea5cdd0ec2065a45cdc47112805b8c917d065ee6aea",
+              "currentSha256": "53e2cc7777cd098577babc1c73eb6cbe297d6ba8dabb117354f067b793b3183a",
+              "normalWorktreeMustRemainSha256": "53e2cc7777cd098577babc1c73eb6cbe297d6ba8dabb117354f067b793b3183a",
+              "currentMatchesRequiredNormalWorktree": true
+            },
+            {
+              "type": "dbC2Compatibility",
+              "path": "components/app/InsightsEntryLoading.tsx",
+              "projectedCheckpointSha256": "94d549fd60ce78781e7d9e76746dfd8d3c0649367a84725144722713e478bd7f",
+              "currentSha256": "2dc584a66ae8f1ecd0706c0edff689c7fd2869709dc58598dd20bf20e064547b",
+              "normalWorktreeMustRemainSha256": "2dc584a66ae8f1ecd0706c0edff689c7fd2869709dc58598dd20bf20e064547b",
+              "currentMatchesRequiredNormalWorktree": true
+            }
+          ],
+          "workspaceMountainExpected": "9b184043a5e457277c9127ca6c6f37c88d47bb5bab57c9e39a12e122c55038bb",
+          "workspaceMountainCurrent": "ecab731c2b65354c05a9082c2b3738b293ad0611c9ad782ebf819f928abdb1bd",
+          "excludedPresent": [
+            "lib/development/coach-handoff.ts",
+            "lib/development/directive.ts",
+            "lib/development/eligibility.ts",
+            "lib/development/evaluators/index.ts",
+            "lib/development/evaluators/post-loss-reset.ts",
+            "lib/development/evaluators/sessions.ts",
+            "lib/development/evaluators/shared.ts",
+            "lib/development/insight-source.ts",
+            "lib/development/orchestrator.ts",
+            "lib/development/scope.ts",
+            "lib/development/stats.ts",
+            "lib/development/store.ts",
+            "lib/development/stored.ts",
+            "lib/development/trades.ts",
+            "lib/development/types.ts",
+            "lib/development/version.ts",
+            "lib/development/view.ts",
+            "components/app/InsightsFirstRun.tsx"
+          ],
+          "firstRunExpectedHead": "2ecd9867d4d20965594188a5be5114d2591cbb6ec8f9e70fedaa138562334e05",
+          "firstRunCurrent": "40226104b7e1d7cc859dbace99a9900af4f6b9d6ab648c30d065ff28144c1e10",
+          "sourceClauseRejectsDevelopmentActions": "current InsightsScreen still has original proposal Development props/buttons; full current closure reaches Development modules",
+          "credentialClause": "sources() scans current ordinary worktree rather than credential-free exported checkpoint; do not inspect or copy env contents"
+        },
+        "requiredRepair": "Run all exact closure/exclusion/HEAD FirstRun/compatibility/source-mode assertions only on the pinned exported historical checkpoint, and keep a separate current successor test; never broaden importer projection scope to normalize mixed worktree."
+      },
+      "number": 2
+    },
+    {
+      "testFile": "tests/import-checkpoint-boundary.test.ts",
+      "originalLine": 110,
+      "testName": "negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports",
+      "failingAssertion": "tests/import-checkpoint-boundary.test.ts:119 calls currentCheckpointHash for a positive temp copy before archive/projection tampering controls. Current Calendar copy is old f9e..., helper requires projected b479....",
+      "productionFiles": [
+        "app/app/calendar/page.tsx"
+      ],
+      "cause": "Initial eighth override and wrong-old assertions execute; positive temp projection check fails before archive tampering, changed core, corrupt inverse and forbidden dependency checks complete.",
+      "classification": "NEGATIVE_CONTROL_POSITIVE_PRECONDITION_USES_WRONG_CHECKPOINT_BYTES",
+      "wrongSide": "Historical expected new byte is correct. The fixture copied normal-source bytes into a checkpoint that expects projected-source bytes.",
+      "introduction": "Same baseline Calendar context as other two boundary failures. Not evidence the negative controls reject tampering in this run.",
+      "resolution": "Execute the entire unchanged projected historical test file in the exact sealed projected tree, including every prerequisite, closure, inverse and negative control. Add the separate exact current successor guard.",
+      "fullDiagnosis": {
+        "name": "negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports",
+        "reportedFailure": {
+          "errorLead": "app/app/calendar/page.tsx: current running source",
+          "location": "tests/import-checkpoint-boundary.test.ts:110:1",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'strictEqual'",
+          "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+          "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+        },
+        "sameFailureAndAssertionAsPreFinalClaudeSummaryRun": true,
+        "currentProductBehaviorVerdict": "No runtime accounting/security bug is established by this byte assertion. Exact preservation/snapshot expectations are being enforced.",
+        "testsShouldRemainStrong": true,
+        "category": "NEGATIVE_CONTROL_POSITIVE_PRECONDITION_USES_WRONG_CHECKPOINT_BYTES",
+        "exactAssertion": "tests/import-checkpoint-boundary.test.ts:119 calls currentCheckpointHash for a positive temp copy before archive/projection tampering controls. Current Calendar copy is old f9e..., helper requires projected b479....",
+        "productionFiles": [
+          "app/app/calendar/page.tsx"
+        ],
+        "observedBehavior": "Initial eighth override and wrong-old assertions execute; positive temp projection check fails before archive tampering, changed core, corrupt inverse and forbidden dependency checks complete.",
+        "introducedWhereProvable": "Same baseline Calendar context as other two boundary failures. Not evidence the negative controls reject tampering in this run.",
+        "testWrongOrBehaviorWrong": "Historical expected new byte is correct. The fixture copied normal-source bytes into a checkpoint that expects projected-source bytes.",
+        "maskedFailures": [
+          "positive fixture must be created from exact projected tree before negative assertions can execute",
+          "do not substitute arbitrary Calendar data or waive original allowed-seven set"
+        ],
+        "requiredRepair": "Initialize test control from immutable valid projected source, validate it, then run all original negative controls unchanged; add new successor-specific controls separately."
+      },
+      "number": 3
+    },
+    {
+      "testFile": "tests/import-phase-3-ui-state.test.ts",
+      "originalLine": 15,
+      "testName": "U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines",
+      "failingAssertion": "tests/import-phase-3-ui-state.test.ts:15 -> currentPhase5Hash checks phase5 expected terminal bytes; helper source at tests/helpers/import-phase-5.ts:134 requires authority.hash(path) === currentPhase6Hash(path,record.new).",
+      "productionFiles": [
+        "firestore.indexes.json"
+      ],
+      "cause": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+      "classification": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+      "wrongSide": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+      "introduction": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+      "resolution": "Execute the entire unchanged original hash test file in the sealed raw historical tree. Register the approved six-path successor and exact current guard with predecessor archives, diffs, inverses and narrow mechanical/test changes. Preserve every historical hash and allowlist.",
+      "fullDiagnosis": {
+        "name": "U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines",
+        "reportedFailure": {
+          "errorLead": "firestore.indexes.json",
+          "location": "tests/import-phase-3-ui-state.test.ts:15:1",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'strictEqual'",
+          "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+          "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+        },
+        "sameFailureAndAssertionAsPreFinalClaudeSummaryRun": true,
+        "currentProductBehaviorVerdict": "No runtime accounting/security bug is established by this byte assertion. Exact preservation/snapshot expectations are being enforced.",
+        "testsShouldRemainStrong": true,
+        "category": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+        "exactAssertion": "tests/import-phase-3-ui-state.test.ts:15 -> currentPhase5Hash checks phase5 expected terminal bytes; helper source at tests/helpers/import-phase-5.ts:134 requires authority.hash(path) === currentPhase6Hash(path,record.new).",
+        "productionFiles": [
+          "firestore.indexes.json"
+        ],
+        "expectedBehavior": "Old phase manifests truthfully bind accepted historical bytes; new Trades sources require an explicit subsequent exact path/old/new/patch authority before current source assertions can accept them.",
+        "observedBehavior": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+        "introducedWhereProvable": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+        "testWrongOrBehaviorWrong": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+        "latentSuccessorPaths": [
+          "firestore.indexes.json"
+        ],
+        "requiredRepair": "Persist authenticated six-path old/new authority outside immutable importer history, preserve prior independent acceptance, append separately approved detail continuation, then authorize exact mechanical live-comparison wrappers plus historical reconstructions."
+      },
+      "number": 4
+    },
+    {
+      "testFile": "tests/import-phase-4-hashes.test.ts",
+      "originalLine": 9,
+      "testName": "W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes",
+      "failingAssertion": "tests/import-phase-4-hashes.test.ts:9 explicit supersession loop -> currentPhase5Hash, tests/helpers/import-phase-5.ts:134.",
+      "productionFiles": [
+        "firestore.indexes.json"
+      ],
+      "cause": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+      "classification": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+      "wrongSide": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+      "introduction": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+      "resolution": "Execute the entire unchanged original hash test file in the sealed raw historical tree. Register the approved six-path successor and exact current guard with predecessor archives, diffs, inverses and narrow mechanical/test changes. Preserve every historical hash and allowlist.",
+      "fullDiagnosis": {
+        "name": "W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes",
+        "reportedFailure": {
+          "errorLead": "firestore.indexes.json",
+          "location": "tests/import-phase-4-hashes.test.ts:9:1",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'strictEqual'",
+          "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+          "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+        },
+        "sameFailureAndAssertionAsPreFinalClaudeSummaryRun": true,
+        "currentProductBehaviorVerdict": "No runtime accounting/security bug is established by this byte assertion. Exact preservation/snapshot expectations are being enforced.",
+        "testsShouldRemainStrong": true,
+        "category": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+        "exactAssertion": "tests/import-phase-4-hashes.test.ts:9 explicit supersession loop -> currentPhase5Hash, tests/helpers/import-phase-5.ts:134.",
+        "productionFiles": [
+          "firestore.indexes.json"
+        ],
+        "expectedBehavior": "Old phase manifests truthfully bind accepted historical bytes; new Trades sources require an explicit subsequent exact path/old/new/patch authority before current source assertions can accept them.",
+        "observedBehavior": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+        "introducedWhereProvable": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+        "testWrongOrBehaviorWrong": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+        "latentSuccessorPaths": [
+          "firestore.indexes.json"
+        ],
+        "requiredRepair": "Persist authenticated six-path old/new authority outside immutable importer history, preserve prior independent acceptance, append separately approved detail continuation, then authorize exact mechanical live-comparison wrappers plus historical reconstructions."
+      },
+      "number": 5
+    },
+    {
+      "testFile": "tests/import-phase-5-edits.test.ts",
+      "originalLine": 29,
+      "testName": "F5-07.06",
+      "failingAssertion": "loadFinancialEditAction closed historical dependency allowlist rejects lib/trades-navigation.ts before financial assertions",
+      "productionFiles": [
+        "app/app/trades/actions.ts",
+        "lib/trades-navigation.ts",
+        "lib/firestore/trades-view.ts",
+        "lib/firestore/trades.ts"
+      ],
+      "cause": "Approved Trades architecture introduced safe return-context parsing and actual owned origin validation. Frozen historical financial test loader permits only action + lib/trading and thus does not represent current approved dependency closure.",
+      "classification": "invalid test setup after intentional approved change; requires legitimate successor harness",
+      "wrongSide": "test infrastructure",
+      "introduction": "Approved Trades rebuild uncommitted; earlier accepted Trades follow-on explicitly records F5 loader blockage and 39 passing actual successor tests. Exact commit unavailable because changes uncommitted.",
+      "resolution": "New exact dependency successor helper sharing actual currentFinancialAction loader; original F5 assertions unchanged. Actual repository financial writes and ownership validator execute; only infrastructure replaced. Keep archived original loader source and predecessor test evidence.",
+      "fullDiagnosis": {
+        "id": "F5-07.06",
+        "testFile": "tests/import-phase-5-edits.test.ts",
+        "line": 29,
+        "failingAssertion": "loadFinancialEditAction closed historical dependency allowlist rejects lib/trades-navigation.ts before financial assertions",
+        "productionFiles": [
+          "app/app/trades/actions.ts",
+          "lib/trades-navigation.ts",
+          "lib/firestore/trades-view.ts",
+          "lib/firestore/trades.ts"
+        ],
+        "cause": "Approved Trades architecture introduced safe return-context parsing and actual owned origin validation. Frozen historical financial test loader permits only action + lib/trading and thus does not represent current approved dependency closure.",
+        "classification": "invalid test setup after intentional approved change; requires legitimate successor harness",
+        "wrongSide": "test infrastructure",
+        "introduction": "Approved Trades rebuild uncommitted; earlier accepted Trades follow-on explicitly records F5 loader blockage and 39 passing actual successor tests. Exact commit unavailable because changes uncommitted.",
+        "fixRequirements": "New exact dependency successor helper sharing actual currentFinancialAction loader; original F5 assertions unchanged. Actual repository financial writes and ownership validator execute; only infrastructure replaced. Keep archived original loader source and predecessor test evidence."
+      },
+      "number": 6
+    },
+    {
+      "testFile": "tests/import-phase-5-hashes.test.ts",
+      "originalLine": 5,
+      "testName": "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards",
+      "failingAssertion": "tests/import-phase-5-hashes.test.ts:12 accepted union loop -> currentPhase5Hash, tests/helpers/import-phase-5.ts:134.",
+      "productionFiles": [
+        "firestore.indexes.json"
+      ],
+      "cause": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+      "classification": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+      "wrongSide": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+      "introduction": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+      "resolution": "Execute the entire unchanged original hash test file in the sealed raw historical tree. Register the approved six-path successor and exact current guard with predecessor archives, diffs, inverses and narrow mechanical/test changes. Preserve every historical hash and allowlist.",
+      "fullDiagnosis": {
+        "name": "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards",
+        "reportedFailure": {
+          "errorLead": "firestore.indexes.json",
+          "location": "tests/import-phase-5-hashes.test.ts:5:1",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'strictEqual'",
+          "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+          "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+        },
+        "sameFailureAndAssertionAsPreFinalClaudeSummaryRun": true,
+        "currentProductBehaviorVerdict": "No runtime accounting/security bug is established by this byte assertion. Exact preservation/snapshot expectations are being enforced.",
+        "testsShouldRemainStrong": true,
+        "category": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+        "exactAssertion": "tests/import-phase-5-hashes.test.ts:12 accepted union loop -> currentPhase5Hash, tests/helpers/import-phase-5.ts:134.",
+        "productionFiles": [
+          "firestore.indexes.json"
+        ],
+        "expectedBehavior": "Old phase manifests truthfully bind accepted historical bytes; new Trades sources require an explicit subsequent exact path/old/new/patch authority before current source assertions can accept them.",
+        "observedBehavior": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+        "introducedWhereProvable": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+        "testWrongOrBehaviorWrong": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+        "latentSuccessorPaths": [
+          "app/app/trades/[tradeId]/page.tsx",
+          "app/app/trades/actions.ts",
+          "components/app/TradeForm.tsx",
+          "firestore.indexes.json",
+          "lib/firestore/trades.ts",
+          "tests/trades-ux.test.ts"
+        ],
+        "requiredRepair": "Persist authenticated six-path old/new authority outside immutable importer history, preserve prior independent acceptance, append separately approved detail continuation, then authorize exact mechanical live-comparison wrappers plus historical reconstructions.",
+        "additionalMaskedAssertion": {
+          "path": "tests/trades-ux.test.ts",
+          "location": "tests/import-phase-5-hashes.test.ts:22",
+          "rawLiteralComparison": "hash(record.path) === record.proposed_post_sha256",
+          "expected": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+          "current": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652",
+          "inverseHelper": "preFullMechanicalTestFollowonText also requires text hash equal same frozen proposed_post_sha256 before reversing historical follow-on hunks",
+          "correction": "An explicitly named successor expected-target wrapper for the actual raw comparison, and exact current->accepted predecessor proof before original historical mechanical inversion. Do not redefine hash to return archived bytes."
+        }
+      },
+      "number": 7
+    },
+    {
+      "testFile": "tests/import-phase-6-hashes.test.ts",
+      "originalLine": 7,
+      "testName": "F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards",
+      "failingAssertion": "tests/import-phase-6-hashes.test.ts:12 accepted union loop -> currentPhase6Hash explicit supersession raw-source check at tests/helpers/import-phase-5.ts:155.",
+      "productionFiles": [
+        "app/app/trades/[tradeId]/page.tsx"
+      ],
+      "cause": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+      "classification": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+      "wrongSide": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+      "introduction": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+      "resolution": "Execute the entire unchanged original hash test file in the sealed raw historical tree. Register the approved six-path successor and exact current guard with predecessor archives, diffs, inverses and narrow mechanical/test changes. Preserve every historical hash and allowlist.",
+      "fullDiagnosis": {
+        "name": "F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards",
+        "reportedFailure": {
+          "errorLead": "app/app/trades/[tradeId]/page.tsx",
+          "location": "tests/import-phase-6-hashes.test.ts:7:1",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'strictEqual'",
+          "expected": "'4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b'",
+          "actual": "'8055d4e5505e6b80e73023731e37522253884d39ea497b999095ac4c5aa325e3'"
+        },
+        "sameFailureAndAssertionAsPreFinalClaudeSummaryRun": true,
+        "currentProductBehaviorVerdict": "No runtime accounting/security bug is established by this byte assertion. Exact preservation/snapshot expectations are being enforced.",
+        "testsShouldRemainStrong": true,
+        "category": "NECESSARY_APPROVED_TRADES_SUCCESSOR_NOT_REGISTERED_IN_EXECUTABLE_LIVE_HASH_CHAIN",
+        "exactAssertion": "tests/import-phase-6-hashes.test.ts:12 accepted union loop -> currentPhase6Hash explicit supersession raw-source check at tests/helpers/import-phase-5.ts:155.",
+        "productionFiles": [
+          "app/app/trades/[tradeId]/page.tsx"
+        ],
+        "expectedBehavior": "Old phase manifests truthfully bind accepted historical bytes; new Trades sources require an explicit subsequent exact path/old/new/patch authority before current source assertions can accept them.",
+        "observedBehavior": "Trades source uses approved bounded query indexes and route contract; its bytes differ old immutable importer terminal. Existing accepted six-path authority lives only in temp evidence and current frozen helpers do not delegate to it.",
+        "introducedWhereProvable": "Original implementation capture has old inventory hash. Initial Trades candidate first differs. Three index failures introduced in initial Trades core, not final UI. Phase6 detail changed from accepted original4aa34e... to corec12c5e..., later471472... before summary, current8055d4... after summary; exact chronology authenticated by separate snapshots.",
+        "testWrongOrBehaviorWrong": "Old pins and preservation assertions are correct. Live current successor integration is incomplete; replacing historical pins would destroy evidence.",
+        "latentSuccessorPaths": [
+          "app/app/trades/[tradeId]/page.tsx",
+          "app/app/trades/actions.ts",
+          "components/app/TradeForm.tsx",
+          "firestore.indexes.json",
+          "lib/firestore/trades.ts",
+          "tests/trades-ux.test.ts"
+        ],
+        "requiredRepair": "Persist authenticated six-path old/new authority outside immutable importer history, preserve prior independent acceptance, append separately approved detail continuation, then authorize exact mechanical live-comparison wrappers plus historical reconstructions.",
+        "additionalMaskedAssertions": {
+          "locations": [
+            "tests/import-phase-6-hashes.test.ts:14",
+            "tests/import-phase-6-hashes.test.ts:15"
+          ],
+          "paths": [
+            "lib/firestore/trades.ts",
+            "app/app/trades/[tradeId]/page.tsx"
+          ],
+          "correction": "Wrap only current-source expected hashes after validating entire accepted phase5->phase6 old/new chain; keep raw authority/frozen/old-new/retired/Account assertions untouched."
+        }
+      },
+      "number": 8
+    },
+    {
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 112,
+      "testName": "opens a modal dialog from the screenshot and loads the original through the setup's own action",
+      "failingAssertion": "The input did not match the regular expression /dialog\\.current\\?\\.showModal\\(\\)/. Input:",
+      "productionFiles": [
+        "app/app/playbook/[setupId]/page.tsx",
+        "components/app/SetupScreenshotPreview.tsx",
+        "components/app/media/ScreenshotViewer.tsx",
+        "app/app/playbook/actions.ts"
+      ],
+      "cause": "Playbook detail still passes signExampleAction; adapter captures opener and sets index; non-null index mounts shared ScreenshotViewer. Shared effect calls node.showModal; OriginalImage invokes signOriginal(selected shot.id) on mount; adapter calls signOriginal(setupId,id). No original fetched at thumbnail render.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:199-209"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Retain detail -> adapter -> setup action check; exercise actual adapter activation and assert correct setupId/selected shot ID, no signing before activation, wrapNavigation=true. Exercise actual shared viewer mount effect/native showModal and labeled dialog. Do not merely change target string to viewer: call is node.showModal(), not old spelling. Retain server-owned action/repository foreign-parent and unsafe ID tests; no client UID added.",
+      "fullDiagnosis": {
+        "id": "tests/playbook-presentation.test.ts:112",
+        "name": "opens a modal dialog from the screenshot and loads the original through the setup's own action",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /dialog\\.current\\?\\.showModal\\(\\)/. Input:",
+          "location": "tests/playbook-presentation.test.ts:112:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Setup screenshot activation must open a native labeled modal and request the selected original through setup-owned signing action.",
+        "actualBehavior": "Playbook detail still passes signExampleAction; adapter captures opener and sets index; non-null index mounts shared ScreenshotViewer. Shared effect calls node.showModal; OriginalImage invokes signOriginal(selected shot.id) on mount; adapter calls signOriginal(setupId,id). No original fetched at thumbnail render.",
+        "productionEvidence": [
+          "app/app/playbook/[setupId]/page.tsx:SetupScreenshotPreview signOriginal=signExampleAction",
+          "components/app/SetupScreenshotPreview.tsx:32-43,96-108",
+          "components/app/media/ScreenshotViewer.tsx:40-48,99-111",
+          "app/app/playbook/actions.ts:466-475"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:199-209"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/dialog\\.current\\?\\.showModal\\(\\)/",
+            "message": "The input did not match the regular expression /dialog\\.current\\?\\.showModal\\(\\)/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Retain detail -> adapter -> setup action check; exercise actual adapter activation and assert correct setupId/selected shot ID, no signing before activation, wrapNavigation=true.",
+          "Exercise actual shared viewer mount effect/native showModal and labeled dialog. Do not merely change target string to viewer: call is node.showModal(), not old spelling.",
+          "Retain server-owned action/repository foreign-parent and unsafe ID tests; no client UID added."
+        ],
+        "notes": []
+      },
+      "number": 9
+    },
+    {
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 118,
+      "testName": "closes from its Close button and the backdrop, and Escape through the native dialog",
+      "failingAssertion": "The input did not match the regular expression /onClick=\\{\\(\\) => dialog\\.current\\?\\.close\\(\\)\\}/. Input:",
+      "productionFiles": [
+        "components/app/media/ScreenshotViewer.tsx",
+        "components/app/SetupScreenshotPreview.tsx"
+      ],
+      "cause": "Shared viewer has Close -> dialog.close; dialog backdrop guard closes only target===currentTarget; image-area whitespace also calls parent close. Native dialog cancel is not prevented; onClose calls adapter setIndex(null).",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:199-201"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Replace all three obsolete wrapper regex assertions, not only first. Invoke actual Close/backdrop event handlers; assert inside-child target does not close; assert parent onClose unmounts adapter viewer. Keep native dialog (and no cancel prevention) check. Real Escape/focus containment requires native-browser Track A evidence; seam alone cannot prove browser behavior.",
+      "fullDiagnosis": {
+        "id": "tests/playbook-presentation.test.ts:118",
+        "name": "closes from its Close button and the backdrop, and Escape through the native dialog",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /onClick=\\{\\(\\) => dialog\\.current\\?\\.close\\(\\)\\}/. Input:",
+          "location": "tests/playbook-presentation.test.ts:118:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Close, backdrop and native Escape close the viewer without clicking inside the image closing it.",
+        "actualBehavior": "Shared viewer has Close -> dialog.close; dialog backdrop guard closes only target===currentTarget; image-area whitespace also calls parent close. Native dialog cancel is not prevented; onClose calls adapter setIndex(null).",
+        "productionEvidence": [
+          "components/app/media/ScreenshotViewer.tsx:66-82,118",
+          "components/app/SetupScreenshotPreview.tsx:101"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:199-201"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/onClick=\\{\\(\\) => dialog\\.current\\?\\.close\\(\\)\\}/",
+            "message": "The input did not match the regular expression /onClick=\\{\\(\\) => dialog\\.current\\?\\.close\\(\\)\\}/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/event\\.target === event\\.currentTarget\\) event\\.currentTarget\\.close\\(\\)/",
+            "message": "The input did not match the regular expression /event\\.target === event\\.currentTarget\\) event\\.currentTarget\\.close\\(\\)/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/<dialog/",
+            "message": "The input did not match the regular expression /<dialog/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Replace all three obsolete wrapper regex assertions, not only first. Invoke actual Close/backdrop event handlers; assert inside-child target does not close; assert parent onClose unmounts adapter viewer.",
+          "Keep native dialog (and no cancel prevention) check. Real Escape/focus containment requires native-browser Track A evidence; seam alone cannot prove browser behavior."
+        ],
+        "notes": []
+      },
+      "number": 10
+    },
+    {
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 124,
+      "testName": "returns focus to the screenshot that opened it",
+      "failingAssertion": "The input did not match the regular expression /onClose=\\{\\(\\) => \\{[\\s\\S]*opener\\.current\\?\\.focus/. Input:",
+      "productionFiles": [
+        "components/app/SetupScreenshotPreview.tsx",
+        "components/app/media/ScreenshotViewer.tsx"
+      ],
+      "cause": "Adapter still records opener.current=source. Shared viewer effect snapshots opener/fallback; cleanup closes/reinstates scrolling and focuses connected opener or fallback. Focus is intentionally in unmount cleanup instead of wrapper onClose; strict cleanup close events are suppressed.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:199-201"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Keep opener capture behavior test in adapter. Call shared effect cleanup and assert connected opener receives focus({preventScroll:true}); removed opener uses connected fallback. Retain Strict Mode queued-close suppression and scroll restore tests. Use existing tests/screenshot-viewer.test.ts actual handler seam, extend adapter/close composition coverage as needed.",
+      "fullDiagnosis": {
+        "id": "tests/playbook-presentation.test.ts:124",
+        "name": "returns focus to the screenshot that opened it",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /onClose=\\{\\(\\) => \\{[\\s\\S]*opener\\.current\\?\\.focus/. Input:",
+          "location": "tests/playbook-presentation.test.ts:124:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Focus must return to screenshot opener on close, with safe fallback if opener was removed.",
+        "actualBehavior": "Adapter still records opener.current=source. Shared viewer effect snapshots opener/fallback; cleanup closes/reinstates scrolling and focuses connected opener or fallback. Focus is intentionally in unmount cleanup instead of wrapper onClose; strict cleanup close events are suppressed.",
+        "productionEvidence": [
+          "components/app/SetupScreenshotPreview.tsx:32-42",
+          "components/app/media/ScreenshotViewer.tsx:49-68"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:199-201"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/onClose=\\{\\(\\) => \\{[\\s\\S]*opener\\.current\\?\\.focus/",
+            "message": "The input did not match the regular expression /onClose=\\{\\(\\) => \\{[\\s\\S]*opener\\.current\\?\\.focus/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Keep opener capture behavior test in adapter. Call shared effect cleanup and assert connected opener receives focus({preventScroll:true}); removed opener uses connected fallback.",
+          "Retain Strict Mode queued-close suppression and scroll restore tests. Use existing tests/screenshot-viewer.test.ts actual handler seam, extend adapter/close composition coverage as needed."
+        ],
+        "notes": []
+      },
+      "number": 11
+    },
+    {
+      "testFile": "tests/playbook-presentation.test.ts",
+      "originalLine": 129,
+      "testName": "shows the whole image, never cropped",
+      "failingAssertion": "The input did not match the regular expression /object-contain/. Input:",
+      "productionFiles": [
+        "components/app/SetupScreenshotPreview.tsx",
+        "components/app/media/ScreenshotViewer.tsx"
+      ],
+      "cause": "Wrapper has no raw img (it renders SetupCover). Shared visible image uses width/height of shot and inline objectFit contain/maxWidth100%/maxHeight100%/aspectRatio. A separate aria-hidden 1px img pre-decodes original; selecting first img would inspect the wrong element.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:199-201"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Render actual OriginalImage through shared viewer and select non-aria-hidden display img; assert stored width/height, objectFit contain, aspect ratio, bounded max width/height default. Retain immediate preview, failed-original retry, selected-original-only and decoded-original transition coverage. Do not ban object-cover across entire adapter; permitted small thumbnails use it.",
+      "fullDiagnosis": {
+        "id": "tests/playbook-presentation.test.ts:129",
+        "name": "shows the whole image, never cropped",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /object-contain/. Input:",
+          "location": "tests/playbook-presentation.test.ts:129:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "''"
+        },
+        "requirement": "Default enlarged image must be fitted whole with its stored dimensions and aspect ratio, never cropped.",
+        "actualBehavior": "Wrapper has no raw img (it renders SetupCover). Shared visible image uses width/height of shot and inline objectFit contain/maxWidth100%/maxHeight100%/aspectRatio. A separate aria-hidden 1px img pre-decodes original; selecting first img would inspect the wrong element.",
+        "productionEvidence": [
+          "components/app/SetupScreenshotPreview.tsx:59,84",
+          "components/app/media/ScreenshotViewer.tsx:118-131"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:199-201"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/object-contain/",
+            "message": "The input did not match the regular expression /object-contain/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/width=\\{current\\.width\\}/",
+            "message": "The input did not match the regular expression /width=\\{current\\.width\\}/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Render actual OriginalImage through shared viewer and select non-aria-hidden display img; assert stored width/height, objectFit contain, aspect ratio, bounded max width/height default.",
+          "Retain immediate preview, failed-original retry, selected-original-only and decoded-original transition coverage. Do not ban object-cover across entire adapter; permitted small thumbnails use it."
+        ],
+        "notes": []
+      },
+      "number": 12
+    },
+    {
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 189,
+      "testName": "reads the setup beneath the session uid, beside the trade's own link",
+      "failingAssertion": "The input did not match the regular expression /getSetup\\(user\\.uid, trade\\.setup\\.setupId\\)/. Input:",
+      "productionFiles": [
+        "app/app/trades/[tradeId]/page.tsx",
+        "lib/firestore/setups.ts"
+      ],
+      "cause": "Authenticated detail route passes user.uid with trade.setup.setupId/revision; current getSetup read is Overview-only. The old getSetup regex fails solely because minified source has no spaces. Frozen getSetupRevision has the same spelling issue. No catch-to-null around these readers.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:169,278",
+        "docs/trades-summary-contract.md:279-294"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Replace both formatting regexes with actual route harness and record reads: session UID, setup ID, frozen revision exact; one current setup read on Overview, zero on Chart/Fills/Journal. Cover null link=no setup reads, missing current and missing frozen distinctly; malformed/permission/storage setup errors propagate unchanged. Keep repository owner-isolation/unsafe identity tests; seam proves route forwarding, not Firestore authorization by itself.",
+      "fullDiagnosis": {
+        "id": "tests/trade-playbook-ux.test.ts:189",
+        "name": "reads the setup beneath the session uid, beside the trade's own link",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /getSetup\\(user\\.uid, trade\\.setup\\.setupId\\)/. Input:",
+          "location": "tests/trade-playbook-ux.test.ts:189:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Current setup and frozen revision reads must use session UID and exact verified trade link.",
+        "actualBehavior": "Authenticated detail route passes user.uid with trade.setup.setupId/revision; current getSetup read is Overview-only. The old getSetup regex fails solely because minified source has no spaces. Frozen getSetupRevision has the same spelling issue. No catch-to-null around these readers.",
+        "productionEvidence": [
+          "app/app/trades/[tradeId]/page.tsx:79,82,86,103-104",
+          "lib/firestore/setups.ts:getSetup/getSetupRevision"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:169,278",
+          "docs/trades-summary-contract.md:279-294"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/getSetup\\(user\\.uid, trade\\.setup\\.setupId\\)/",
+            "message": "The input did not match the regular expression /getSetup\\(user\\.uid, trade\\.setup\\.setupId\\)/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/getSetupRevision\\(user\\.uid, trade\\.setup\\.setupId, trade\\.setup\\.revision\\)/",
+            "message": "The input did not match the regular expression /getSetupRevision\\(user\\.uid, trade\\.setup\\.setupId, trade\\.setup\\.revision\\)/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Replace both formatting regexes with actual route harness and record reads: session UID, setup ID, frozen revision exact; one current setup read on Overview, zero on Chart/Fills/Journal.",
+          "Cover null link=no setup reads, missing current and missing frozen distinctly; malformed/permission/storage setup errors propagate unchanged.",
+          "Keep repository owner-isolation/unsafe identity tests; seam proves route forwarding, not Firestore authorization by itself."
+        ],
+        "notes": []
+      },
+      "number": 13
+    },
+    {
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 197,
+      "testName": "says all three things a trade can say about its setup",
+      "failingAssertion": "The input did not match the regular expression /No setup assigned/. Input:",
+      "productionFiles": [
+        "lib/trading/trades-presentation.ts",
+        "components/app/trades/TradeOverview.tsx",
+        "app/app/trades/[tradeId]/page.tsx"
+      ],
+      "cause": "Actual Overview SetupFact renders None linked, frozen name, explicit Setup name not recorded when frozen name unavailable, archived/current/edited/missing notes, and working active or archived Playbook href. Frozen description is omitted under new small facts DTO contract; current name never substitutes for frozen.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:64,73,167-169",
+        "docs/trades-summary-contract.md:279-294"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Replace all five obsolete source assertions with actual Overview SSR plus projectTradeSetupLink cases, not only No setup copy. Assert absent link, active/current same revision, archived same revision, edited active, edited archived, current missing with frozen retained, frozen missing with current present, both missing. Archived+edited must communicate both. Assert active/archived href resolves to correct setup; current missing has no link; missing frozen never renders current name; name/revision stays frozen. No requirement to reintroduce frozen description or old describeSetup JSX: approved DTO intentionally contains label/revision/navigation states.",
+      "fullDiagnosis": {
+        "id": "tests/trade-playbook-ux.test.ts:197",
+        "name": "says all three things a trade can say about its setup",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /No setup assigned/. Input:",
+          "location": "tests/trade-playbook-ux.test.ts:197:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "No setup, linked frozen setup and archived/missing current setup must render honestly, with working owned Playbook link where current record exists.",
+        "actualBehavior": "Actual Overview SetupFact renders None linked, frozen name, explicit Setup name not recorded when frozen name unavailable, archived/current/edited/missing notes, and working active or archived Playbook href. Frozen description is omitted under new small facts DTO contract; current name never substitutes for frozen.",
+        "productionEvidence": [
+          "lib/trading/trades-presentation.ts:21-27",
+          "components/app/trades/TradeOverview.tsx:95,152-184",
+          "app/app/trades/[tradeId]/page.tsx:103-104"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:64,73,167-169",
+          "docs/trades-summary-contract.md:279-294"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/No setup assigned/",
+            "message": "The input did not match the regular expression /No setup assigned/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/href=\\{`\\/app\\/playbook\\/\\$\\{setup\\.id\\}`\\}/",
+            "message": "The input did not match the regular expression /href=\\{`\\/app\\/playbook\\/\\$\\{setup\\.id\\}`\\}/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/\\{setupRevision\\.name\\}/",
+            "message": "The input did not match the regular expression /\\{setupRevision\\.name\\}/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/\\{describeSetup\\(setupRevision\\)\\}/",
+            "message": "The input did not match the regular expression /\\{describeSetup\\(setupRevision\\)\\}/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/setup\\?\\.status === \"archived\"/",
+            "message": "The input did not match the regular expression /setup\\?\\.status === \"archived\"/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Replace all five obsolete source assertions with actual Overview SSR plus projectTradeSetupLink cases, not only No setup copy.",
+          "Assert absent link, active/current same revision, archived same revision, edited active, edited archived, current missing with frozen retained, frozen missing with current present, both missing. Archived+edited must communicate both.",
+          "Assert active/archived href resolves to correct setup; current missing has no link; missing frozen never renders current name; name/revision stays frozen.",
+          "No requirement to reintroduce frozen description or old describeSetup JSX: approved DTO intentionally contains label/revision/navigation states."
+        ],
+        "notes": []
+      },
+      "number": 14
+    },
+    {
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 205,
+      "testName": "notices that the playbook has moved on without claiming to explain how",
+      "failingAssertion": "The input did not match the regular expression /setup\\.revision !== trade\\.setup\\.revision/. Input:",
+      "productionFiles": [
+        "lib/trading/trades-presentation.ts",
+        "components/app/trades/TradeOverview.tsx"
+      ],
+      "cause": "projectTradeSetupLink computes current.revision>frozen link revision, rejects backward current revision and mismatched setup ID. SetupFact shows Edited since/currentVersion plus frozen Version used. Summary amendment explicitly authorizes those revision facts; old Phase3C no-number comment is superseded.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-summary-contract.md:279-294"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Use real projection/SSR instead of !== in page and old sentence regex. Assert equal false, higher true, missing current editedSince=null and missing-frozen snapshot still compares linked revision. Retain throws on currentRevision<linked revision and current.id mismatch; malformed setup should propagate. Do not weaken into blanket non-null/current=true check. Replace obsolete no-Revision-source assertion with no-invented-diff/current-name substitution tests; explicit linked/current revision display is approved.",
+      "fullDiagnosis": {
+        "id": "tests/trade-playbook-ux.test.ts:205",
+        "name": "notices that the playbook has moved on without claiming to explain how",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /setup\\.revision !== trade\\.setup\\.revision/. Input:",
+          "location": "tests/trade-playbook-ux.test.ts:205:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Detect that current Playbook revision has advanced without inventing a diff or substituting today\u2019s name.",
+        "actualBehavior": "projectTradeSetupLink computes current.revision>frozen link revision, rejects backward current revision and mismatched setup ID. SetupFact shows Edited since/currentVersion plus frozen Version used. Summary amendment explicitly authorizes those revision facts; old Phase3C no-number comment is superseded.",
+        "productionEvidence": [
+          "lib/trading/trades-presentation.ts:22-25",
+          "components/app/trades/TradeOverview.tsx:156-184"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-summary-contract.md:279-294"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/setup\\.revision !== trade\\.setup\\.revision/",
+            "message": "The input did not match the regular expression /setup\\.revision !== trade\\.setup\\.revision/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/has been edited since this trade was filed under it/",
+            "message": "The input did not match the regular expression /has been edited since this trade was filed under it/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Use real projection/SSR instead of !== in page and old sentence regex. Assert equal false, higher true, missing current editedSince=null and missing-frozen snapshot still compares linked revision.",
+          "Retain throws on currentRevision<linked revision and current.id mismatch; malformed setup should propagate. Do not weaken into blanket non-null/current=true check.",
+          "Replace obsolete no-Revision-source assertion with no-invented-diff/current-name substitution tests; explicit linked/current revision display is approved."
+        ],
+        "notes": []
+      },
+      "number": 15
+    },
+    {
+      "testFile": "tests/trade-playbook-ux.test.ts",
+      "originalLine": 223,
+      "testName": "joins each historical name rather than silently using the setup's current name",
+      "failingAssertion": "The input did not match the regular expression /await listSetups\\(user\\.uid\\)/. Input:",
+      "productionFiles": [
+        "app/app/trades/page.tsx",
+        "lib/trading/trades-presentation.ts",
+        "components/app/trades/TradesList.tsx"
+      ],
+      "cause": "Active list Results reads only displayed frozen setup revisions under UID, deduplicated by setup ID:revision, then passes revision name into projectTradeRow/TradeListController; active rendered table is TradesList. Full listSetups/current archive join and TradeTable setupsByTrade prop were replaced by bounded historical DTO reads.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:64,73,259"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Replace obsolete listSetups/name:revision.name/setupsByTrade assertions with actual Results route harness + actual projectTradeRow/active TradesList SSR. Assert same setup two frozen revisions render two distinct historical names, duplicate pair one read, exact UID/link forwarding, archived current state cannot change historical label, no full current setup list. Retain malformed frozen revision error propagation; missing frozen label must never use current name. Record existing missing-label/no-setup ambiguity separately instead of inventing a default name. Retarget mobile/non-write assertions from dead TradeTable/empty slices to active UI only within approved redesign contract.",
+      "fullDiagnosis": {
+        "id": "tests/trade-playbook-ux.test.ts:223",
+        "name": "joins each historical name rather than silently using the setup's current name",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /await listSetups\\(user\\.uid\\)/. Input:",
+          "location": "tests/trade-playbook-ux.test.ts:223:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Each list row must use its linked frozen revision name, including archived setup histories; never today\u2019s mutable setup name.",
+        "actualBehavior": "Active list Results reads only displayed frozen setup revisions under UID, deduplicated by setup ID:revision, then passes revision name into projectTradeRow/TradeListController; active rendered table is TradesList. Full listSetups/current archive join and TradeTable setupsByTrade prop were replaced by bounded historical DTO reads.",
+        "productionEvidence": [
+          "app/app/trades/page.tsx:38-53",
+          "lib/trading/trades-presentation.ts:34-40",
+          "components/app/trades/TradesList.tsx:88-92,127-133"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:64,73,259"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/await listSetups\\(user\\.uid\\)/",
+            "message": "The input did not match the regular expression /await listSetups\\(user\\.uid\\)/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/name: revision\\.name/",
+            "message": "The input did not match the regular expression /name: revision\\.name/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/setups=\\{setupsByTrade\\}/",
+            "message": "The input did not match the regular expression /setups=\\{setupsByTrade\\}/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Replace obsolete listSetups/name:revision.name/setupsByTrade assertions with actual Results route harness + actual projectTradeRow/active TradesList SSR.",
+          "Assert same setup two frozen revisions render two distinct historical names, duplicate pair one read, exact UID/link forwarding, archived current state cannot change historical label, no full current setup list.",
+          "Retain malformed frozen revision error propagation; missing frozen label must never use current name. Record existing missing-label/no-setup ambiguity separately instead of inventing a default name.",
+          "Retarget mobile/non-write assertions from dead TradeTable/empty slices to active UI only within approved redesign contract."
+        ],
+        "notes": []
+      },
+      "number": 16
+    },
+    {
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 14,
+      "testName": "is on the trade, never on the form that creates one",
+      "failingAssertion": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+      "productionFiles": [
+        "components/app/trades/TradeOverview.tsx",
+        "app/app/trades/[tradeId]/page.tsx",
+        "components/app/TradeReview.tsx",
+        "components/app/TradeForm.tsx"
+      ],
+      "cause": "Overview has Earlier notes and review href. query legacy=1 mounts lazy Legacy with uid from session and verified trade; Legacy reads existing review and passes trade.id/review/hasSetup=!!trade.setup/unavailable to unchanged TradeReview. Verified Trade.setup is object|null, so !! is exactly equivalent to !==null.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:183,252,278"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Replace both hasSetup/unavailable exact local-variable regexes with actual lazy Legacy route test; assert review receives same existing trade ID, stored review, boolean from verified object|null, and unavailable flag. Assert initial Overview does not read review; disclosure uses session UID. Retain no TradeReview/adherence in create form. Keep one review form and existing real saveTradeReviewAction/repository stale revision/ownership/missing-parent tests.",
+      "fullDiagnosis": {
+        "id": "tests/trade-review-ux.test.ts:14",
+        "name": "is on the trade, never on the form that creates one",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+          "location": "tests/trade-review-ux.test.ts:14:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "A verified existing trade can be reviewed; Add Trade must never ask review questions. Setup wording and unavailable state must be derived from verified trade/read, not client fields.",
+        "actualBehavior": "Overview has Earlier notes and review href. query legacy=1 mounts lazy Legacy with uid from session and verified trade; Legacy reads existing review and passes trade.id/review/hasSetup=!!trade.setup/unavailable to unchanged TradeReview. Verified Trade.setup is object|null, so !! is exactly equivalent to !==null.",
+        "productionEvidence": [
+          "components/app/trades/TradeOverview.tsx:139-140",
+          "app/app/trades/[tradeId]/page.tsx:63-67,79-82,111",
+          "components/app/TradeReview.tsx:154-195",
+          "components/app/TradeForm.tsx"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:183,252,278"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/hasSetup=\\{trade\\.setup !== null\\}/",
+            "message": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/unavailable=\\{reviewUnavailable\\}/",
+            "message": "The input did not match the regular expression /unavailable=\\{reviewUnavailable\\}/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Replace both hasSetup/unavailable exact local-variable regexes with actual lazy Legacy route test; assert review receives same existing trade ID, stored review, boolean from verified object|null, and unavailable flag.",
+          "Assert initial Overview does not read review; disclosure uses session UID. Retain no TradeReview/adherence in create form.",
+          "Keep one review form and existing real saveTradeReviewAction/repository stale revision/ownership/missing-parent tests."
+        ],
+        "notes": []
+      },
+      "number": 17
+    },
+    {
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 41,
+      "testName": "does not present a malformed stored review as a new unreviewed trade",
+      "failingAssertion": "The input did not match the regular expression /if \\(!\\(error instanceof MalformedReviewError\\)\\) throw error;/. Input:",
+      "productionFiles": [
+        "app/app/trades/[tradeId]/page.tsx",
+        "components/app/TradeReview.tsx",
+        "lib/firestore/reviews.ts"
+      ],
+      "cause": "Legacy catches only instance of MalformedReviewError then sets unavailable=true; component unavailable branch precedes editing and empty-state. SSR yields alert and no Review this trade/form. Route has no sidebar CTA at all; old malformed-specific suppression regex is obsolete composition.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:183,252,278"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Replace all three old detail spellings with actual Legacy read harness: malformed error => review null, unavailable true; null review => unavailable false; valid review preserved. SSR actual TradeReview with unavailable true both setup booleans: alert exists, no create/review CTA/form/edit control; input draft does not make unavailable branch disappear. Assert permissions, generic/storage, ownership and corruption outside MalformedReviewError rethrow same error. Keep repository refusal to overwrite malformed record/stale revision.",
+      "fullDiagnosis": {
+        "id": "tests/trade-review-ux.test.ts:41",
+        "name": "does not present a malformed stored review as a new unreviewed trade",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /if \\(!\\(error instanceof MalformedReviewError\\)\\) throw error;/. Input:",
+          "location": "tests/trade-review-ux.test.ts:41:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Malformed stored review must be explicit unavailable and unwritable, never appear as an unreviewed trade; all unexpected errors propagate.",
+        "actualBehavior": "Legacy catches only instance of MalformedReviewError then sets unavailable=true; component unavailable branch precedes editing and empty-state. SSR yields alert and no Review this trade/form. Route has no sidebar CTA at all; old malformed-specific suppression regex is obsolete composition.",
+        "productionEvidence": [
+          "app/app/trades/[tradeId]/page.tsx:63-67",
+          "components/app/TradeReview.tsx:154-159",
+          "lib/firestore/reviews.ts:getReview/saveReview"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:183,252,278"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/if \\(!\\(error instanceof MalformedReviewError\\)\\) throw error;/",
+            "message": "The input did not match the regular expression /if \\(!\\(error instanceof MalformedReviewError\\)\\) throw error;/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/reviewUnavailable = true;/",
+            "message": "The input did not match the regular expression /reviewUnavailable = true;/. "
+          },
+          {
+            "kind": "match",
+            "expected": "/\\{reviewUnavailable \\? null : <TradeReviewCta reviewed=\\{review !== null\\} \\/>\\}/",
+            "message": "The input did not match the regular expression /\\{reviewUnavailable \\? null : <TradeReviewCta reviewed=\\{review !== null\\} \\/>\\}/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Replace all three old detail spellings with actual Legacy read harness: malformed error => review null, unavailable true; null review => unavailable false; valid review preserved.",
+          "SSR actual TradeReview with unavailable true both setup booleans: alert exists, no create/review CTA/form/edit control; input draft does not make unavailable branch disappear.",
+          "Assert permissions, generic/storage, ownership and corruption outside MalformedReviewError rethrow same error. Keep repository refusal to overwrite malformed record/stale revision."
+        ],
+        "notes": []
+      },
+      "number": 18
+    },
+    {
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 117,
+      "testName": "is its own card at the top of the sidebar, above Setup",
+      "failingAssertion": "The input did not match the regular expression /<TradeReviewCta reviewed=\\{review !== null\\} \\/>/. Input:",
+      "productionFiles": [
+        "components/app/trades/TradeOverview.tsx",
+        "app/app/trades/[tradeId]/page.tsx"
+      ],
+      "cause": "Approved four-tab rebuild removed old lg:col-span-4/sidebar Setup card and TradeReviewCta from route. Explicit Earlier notes and review link in Overview reveals one unchanged TradeReview in Legacy, outside four-field Journal.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:167-183,252"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Replace old sidebar-order test with SSR accessible disclosure link matching actual overview.legacyHref, actual lazy disclosure branch, one TradeReview instance and no second form/new Journal field. Retain malformed state/error behavior separately. Do not re-add old sidebar CTA to satisfy obsolete layout; no exact-layout contract authorizes it. Remaining CTA tests inspect unmounted module; treat reusable component contracts separately from active route coverage and test the actual disclosure path for end-to-end access.",
+      "fullDiagnosis": {
+        "id": "tests/trade-review-ux.test.ts:117",
+        "name": "is its own card at the top of the sidebar, above Setup",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /<TradeReviewCta reviewed=\\{review !== null\\} \\/>/. Input:",
+          "location": "tests/trade-review-ux.test.ts:117:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "''"
+        },
+        "requirement": "Review access must remain discoverable and must open existing stored review/form without creating a second review implementation.",
+        "actualBehavior": "Approved four-tab rebuild removed old lg:col-span-4/sidebar Setup card and TradeReviewCta from route. Explicit Earlier notes and review link in Overview reveals one unchanged TradeReview in Legacy, outside four-field Journal.",
+        "productionEvidence": [
+          "components/app/trades/TradeOverview.tsx:139-140",
+          "app/app/trades/[tradeId]/page.tsx:63-67,111"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:167-183,252"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/<TradeReviewCta reviewed=\\{review !== null\\} \\/>/",
+            "message": "The input did not match the regular expression /<TradeReviewCta reviewed=\\{review !== null\\} \\/>/. "
+          },
+          {
+            "kind": "ok",
+            "expected": "true",
+            "message": "the shortcut sits above the Setup card"
+          }
+        ],
+        "preciseSolRequirements": [
+          "Replace old sidebar-order test with SSR accessible disclosure link matching actual overview.legacyHref, actual lazy disclosure branch, one TradeReview instance and no second form/new Journal field.",
+          "Retain malformed state/error behavior separately. Do not re-add old sidebar CTA to satisfy obsolete layout; no exact-layout contract authorizes it.",
+          "Remaining CTA tests inspect unmounted module; treat reusable component contracts separately from active route coverage and test the actual disclosure path for end-to-end access."
+        ],
+        "notes": []
+      },
+      "number": 19
+    },
+    {
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 180,
+      "testName": "uses the same interaction primitive as the detail-page actions",
+      "failingAssertion": "The input did not match the regular expression /<ButtonLink href=\\{`\\/app\\/trades\\/\\$\\{trade\\.id\\}\\/edit`\\}/. Input:",
+      "productionFiles": [
+        "components/app/trades/TradeDetail.tsx",
+        "lib/trading/trades-presentation.ts",
+        "components/app/trades/TradesNavigation.tsx",
+        "components/ui/Button.tsx"
+      ],
+      "cause": "Actual detail header Edit trade is Next Link at base.editHref with buttonClassName secondary/sm and onNavigate guard. Old ButtonLink page JSX moved to TradeDetail and href now includes tab/list return context. Review panel Button remains shared primitive; old standalone CTA component is unused.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:150-183,322"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Retain any reusable TradeReviewCta Button primitive assertion if testing component in isolation, but replace page ButtonLink spelling with SSR actual TradeDetail header edit link to server-built base.editHref. Exercise onNavigate guard/href context for tab plus canonical returnTo; verify actual shared button class helper styles. Do not force old bare /app/trades/id/edit URL and lose context.",
+      "fullDiagnosis": {
+        "id": "tests/trade-review-ux.test.ts:180",
+        "name": "uses the same interaction primitive as the detail-page actions",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /<ButtonLink href=\\{`\\/app\\/trades\\/\\$\\{trade\\.id\\}\\/edit`\\}/. Input:",
+          "location": "tests/trade-review-ux.test.ts:180:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Detail edit action and review controls should use established button treatment, preserve real navigation and avoid duplicating action handling.",
+        "actualBehavior": "Actual detail header Edit trade is Next Link at base.editHref with buttonClassName secondary/sm and onNavigate guard. Old ButtonLink page JSX moved to TradeDetail and href now includes tab/list return context. Review panel Button remains shared primitive; old standalone CTA component is unused.",
+        "productionEvidence": [
+          "components/app/trades/TradeDetail.tsx:162-170",
+          "lib/trading/trades-presentation.ts:45-47",
+          "components/app/trades/TradesNavigation.tsx:TradeDetailNavigation",
+          "components/ui/Button.tsx"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:150-183,322"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/<ButtonLink href=\\{`\\/app\\/trades\\/\\$\\{trade\\.id\\}\\/edit`\\}/",
+            "message": "The input did not match the regular expression /<ButtonLink href=\\{`\\/app\\/trades\\/\\$\\{trade\\.id\\}\\/edit`\\}/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Retain any reusable TradeReviewCta Button primitive assertion if testing component in isolation, but replace page ButtonLink spelling with SSR actual TradeDetail header edit link to server-built base.editHref.",
+          "Exercise onNavigate guard/href context for tab plus canonical returnTo; verify actual shared button class helper styles. Do not force old bare /app/trades/id/edit URL and lose context."
+        ],
+        "notes": []
+      },
+      "number": 20
+    },
+    {
+      "testFile": "tests/trade-review-ux.test.ts",
+      "originalLine": 251,
+      "testName": "derives none of the answers",
+      "failingAssertion": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+      "productionFiles": [
+        "components/app/TradeReview.tsx",
+        "app/app/trades/[tradeId]/page.tsx"
+      ],
+      "cause": "Unchanged TradeReview takes stored answers or empty draft, no walkFills/trade.netPnlMinor. Legacy passes hasSetup=!!verified trade.setup; exact old !==null spelling is only first failure.",
+      "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+      "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+      "introduction": {
+        "tests": "All three source test files are byte-identical to captured pre-implementation, pre-summary and pre-final-UI sources.",
+        "compositionChanges": "Playbook shared viewer and lazy Legacy/sidebar removal already existed at 03:03:53 UTC summary baseline; not caused by final Claude UI. Rebuild happened between 00:37:34 UTC implementation and 03:03:53 summary capture; exact editor/time attribution not inferred.",
+        "setupRestoration": "Pre-summary detail had getSetupRevision but no current getSetup. Approved summary amendment RESTORE added getSetup/projectTradeSetupLink; current final-UI capture matches current route. Current first regex failures can persist even when the prior real missing-link behavior is repaired.",
+        "failureComparability": "Parent full comparison proves exact same 22 leaf failure names/first metadata before final UI and current full3601, not that every hidden assertion or behavior was unchanged."
+      },
+      "approvedContract": [
+        "docs/trades-rebuild-contract.md:183,252"
+      ],
+      "resolution": "Precisely replace obsolete source-composition/spelling assertions with the actual adapter/viewer, owned route, projection or mounted presentation behavior. Keep current no-financial-derivation assertions and strengthen with actual panel initialization: absent review empty defaults, saved review answers preserved. Replace hasSetup exact spelling with actual Legacy object/null cases; assert financial result changes do not alter review values or pre-answer choices. Preserve provenance/current-vs-frozen setup review context repository tests unchanged.",
+      "fullDiagnosis": {
+        "id": "tests/trade-review-ux.test.ts:251",
+        "name": "derives none of the answers",
+        "exactFailure": {
+          "errorLead": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+          "location": "tests/trade-review-ux.test.ts:251:3",
+          "code": "'ERR_ASSERTION'",
+          "name": "'AssertionError'",
+          "operator": "'match'",
+          "expected": null,
+          "actual": "|-"
+        },
+        "requirement": "Review answers must be trader-authored, independent of outcomes/fill calculations; only setup association changes question wording.",
+        "actualBehavior": "Unchanged TradeReview takes stored answers or empty draft, no walkFills/trade.netPnlMinor. Legacy passes hasSetup=!!verified trade.setup; exact old !==null spelling is only first failure.",
+        "productionEvidence": [
+          "components/app/TradeReview.tsx:71-117,154-195",
+          "app/app/trades/[tradeId]/page.tsx:67"
+        ],
+        "approvedChangeEvidence": [
+          "docs/trades-rebuild-contract.md:183,252"
+        ],
+        "classification": "obsolete-source-composition-or-spelling-expectation; behavioral requirement retained",
+        "wrongSide": "test expectation; no current production correction proven necessary by this first failure",
+        "allCurrentlyFailingAssertionsInThisTest": [
+          {
+            "kind": "match",
+            "expected": "/hasSetup=\\{trade\\.setup !== null\\}/",
+            "message": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. "
+          }
+        ],
+        "preciseSolRequirements": [
+          "Keep current no-financial-derivation assertions and strengthen with actual panel initialization: absent review empty defaults, saved review answers preserved.",
+          "Replace hasSetup exact spelling with actual Legacy object/null cases; assert financial result changes do not alter review values or pre-answer choices.",
+          "Preserve provenance/current-vs-frozen setup review context repository tests unchanged."
+        ],
+        "notes": []
+      },
+      "number": 21
+    },
+    {
+      "testFile": "tests/trade-validation.test.ts",
+      "originalLine": 777,
+      "testName": "Account stale empty usage",
+      "failingAssertion": "assert.rejects(deleteAccount,/owns trades/) instead gets Account owns import sessions",
+      "productionFiles": [
+        "lib/firestore/accounts.ts"
+      ],
+      "cause": "Fake query snapshots omit empty/size. !undefined evaluates true in correct import-session descendant guard, blocking before stale transaction retry/trade ownership assertion.",
+      "classification": "invalid fixture",
+      "wrongSide": "test fixture",
+      "introduction": "Import Phase3 session descendant guard appears in existing uncommitted staged implementation/checkpoint artifacts. Exact commit not determinable.",
+      "resolution": "Add truthful QuerySnapshot empty/size; retain original race/retry/account-retention/no-write assertions exactly. Add owned-session refusal and zero-matching session account deletion/foreign isolation tests; no production guard edit.",
+      "fullDiagnosis": {
+        "id": "Account stale empty usage",
+        "testFile": "tests/trade-validation.test.ts",
+        "line": 777,
+        "failingAssertion": "assert.rejects(deleteAccount,/owns trades/) instead gets Account owns import sessions",
+        "productionFiles": [
+          "lib/firestore/accounts.ts"
+        ],
+        "cause": "Fake query snapshots omit empty/size. !undefined evaluates true in correct import-session descendant guard, blocking before stale transaction retry/trade ownership assertion.",
+        "classification": "invalid fixture",
+        "wrongSide": "test fixture",
+        "introduction": "Import Phase3 session descendant guard appears in existing uncommitted staged implementation/checkpoint artifacts. Exact commit not determinable.",
+        "proof": "Original test fails; temporary copied fixture adds truthful empty/size and all original race assertions pass, log /private/tmp/vertsai-track-b-account-fixed-probe.log.",
+        "fixRequirements": "Add truthful QuerySnapshot empty/size; retain original race/retry/account-retention/no-write assertions exactly. Add owned-session refusal and zero-matching session account deletion/foreign isolation tests; no production guard edit."
+      },
+      "number": 22
+    }
+  ],
+  "additionalProductFixes": [
+    {
+      "file": "lib/trading/trades-presentation.ts",
+      "cause": "Known setup link with missing frozen label was misrepresented as no setup",
+      "resolution": "Keep known link/revision and explicit unavailable frozen label; no current-name fallback."
+    },
+    {
+      "file": "app/app/trades/page.tsx",
+      "cause": "Sequential await of multiple eagerly started frozen-revision promises left later rejection unhandled",
+      "resolution": "Promise.all over exact deduplicated reads; retain failure propagation."
+    },
+    {
+      "file": "components/app/trades/TradingViewChart.tsx",
+      "cause": "Fresh equal config object destroyed iframe on unrelated refresh",
+      "resolution": "Semantic stable config retains existing iframe and selected symbol; meaningful mutation test proves regression detection."
+    },
+    {
+      "file": "components/app/trades/TradesNavigation.tsx",
+      "cause": "Origin restoration focused noninteractive table row",
+      "resolution": "Sol fix and Astra/Claude retest in progress."
+    }
+  ],
+  "approvedChartContract": "User explicitly superseded three-stock allowlist: every raw trade symbol, all markets, TradingView resolution and free symbol change. docs/trades-rebuild-contract.md section K and exact tests updated.",
+  "F02": "Archive increments optimistic-concurrency revision intentionally (a4544609c5e54d815730611c6dd777279bd74f48, 2026-09-12). Preserve stale-edit fencing and frozen snapshots; no Playbook revision production change.",
+  "indexState": {
+    "project": "vertsai-dev",
+    "definitions": 47,
+    "ready": 47,
+    "localRemoteMatch": true,
+    "fieldOverrides": 22,
+    "deploymentPerformed": false
+  },
+  "finalVerification": {
+    "status": "PENDING"
+  }
+}

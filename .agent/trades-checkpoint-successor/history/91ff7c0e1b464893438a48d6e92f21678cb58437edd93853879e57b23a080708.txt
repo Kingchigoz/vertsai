@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {readFileSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {currentPhase6Hash} from "./helpers/import-phase-5.ts";
+const hash=(path:string)=>createHash("sha256").update(readFileSync(path)).digest("hex");
+test("F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards",async () => {
+ const {runOriginalHistoricalHashGuard}=await import("./helpers/trades-checkpoint-history.ts");
+ await runOriginalHistoricalHashGuard({id:"F6-10.01"});
+});

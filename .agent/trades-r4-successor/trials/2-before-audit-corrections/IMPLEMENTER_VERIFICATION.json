@@ -1,0 +1,89 @@
+{
+  "status": "PASS",
+  "scope": "R4 F05 deictic subject Journal, F06 native select width classes, known-zero fee display",
+  "continuedPaths": [
+    "lib/coach-journal-intent.ts",
+    "components/app/TradeForm.tsx",
+    "lib/trading/trade-entry.ts",
+    "tests/trade-overview-presentation-successor.test.ts"
+  ],
+  "currentProtectedPredecessorPaths": 1726,
+  "addedSources": [
+    "tests/trades-r4-successor.test.ts",
+    "tests/coach-subject-journal-r4.test.ts",
+    "tests/trade-form-width-r4.test.ts",
+    "tests/trade-entry-fees-r4.test.ts",
+    "docs/trades-r4-checkpoint.md"
+  ],
+  "historicalFiles": 2301,
+  "literalSources": 904,
+  "immutableExternalArtifacts": 1397,
+  "predecessorCapture": "a4368a659f0c6f5b7c5526eb0abace50e44f0d02c4ef2e3ac6e46b8ca68f12bd",
+  "checks": {
+    "currentBehaviorFocused": {
+      "tests": 54,
+      "pass": 54,
+      "fail": 0,
+      "exitCode": 0
+    },
+    "successorAndBehaviorFocused": {
+      "tests": 66,
+      "pass": 66,
+      "fail": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    },
+    "fullTsconfig": {
+      "command": "./node_modules/.bin/tsc --noEmit --incremental false",
+      "exitCode": 0,
+      "diagnosticCount": 0,
+      "diagnosticsCompleteUnfiltered": true
+    },
+    "scopedEslint": {
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "logs": {
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-focused-4.log": {
+      "sha256": "f236ab86aa5955607d1907f19dbf99caac8df8b2a4c74d41b1e2518837c3f8c2",
+      "bytes": 15219
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-focused-5.log": {
+      "sha256": "06b1de16c1aaf56f25d3edd0f8828a42b26c5b48f205777912aca5c81c0a82af",
+      "bytes": 20309
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-tsc-2.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-implementer-eslint-2.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    ".agent/trades-r4-successor/evidence/vertsai-r4-sealed-account-description-2.log": {
+      "sha256": "846ca5d831347f36323988c791e2c0b5344948117111edab85dacedc1d037e59",
+      "bytes": 626
+    }
+  },
+  "failedNewTestTrial": {
+    "tests": 48,
+    "pass": 46,
+    "fail": 2,
+    "reason": "New width test incorrectly assumed Account Field multiple children received description cloning. Corrected new assertion only after rendering authentic acceptedR3 Account/Market controls proved preexisting Account describedBy absent, Market market-error retained. No accepted test or globalField edit.",
+    "preservedDirectory": ".agent/trades-r4-successor/trials/1"
+  },
+  "browserLayoutProved": false,
+  "layoutLimitation": "Class and rendered-control assertions do not establish native browser layout at390px; fresh browser retest remains to root.",
+  "accountDescriptionContinuity": "Preexisting Account+AddAccount children array leaves Account describedBy undefined; real label/id/name/invalid/error paragraph and Market description retained. No new accessibility association claimed.",
+  "independentConcurrentBaselineChanges": [
+    "app/app/settings/settings-screen.tsx",
+    "components/layout/AppPage.tsx"
+  ],
+  "excluded": "F04 symbol/futures/account permission; AccountsWorkspace; parser/engine/write boundaries; other agents work; commits/pushes/deployments/migrations/production/data writes",
+  "freezeSha256": "2368e7e44661df63a40eb6b7440f87caf579b23fdcfac1763f84878c0bad7abe",
+  "requiredRootGatesPending": true,
+  "independentAuditPending": true
+}

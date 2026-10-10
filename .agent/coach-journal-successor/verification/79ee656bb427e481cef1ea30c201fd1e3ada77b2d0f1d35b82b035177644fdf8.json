@@ -1,0 +1,439 @@
+{
+  "completedAtUTC": "2026-10-09T06:09:32.026469+00:00",
+  "complete": true,
+  "candidateLog": "/private/tmp/vertsai-trades-ui-final-tests-complete.log",
+  "historicalLog": "/private/tmp/vertsai-summary-full-tests.log",
+  "priorIndependentComparison": "/private/tmp/vertsai-summary-independent-failure-comparison.json",
+  "candidateTotals": {
+    "tests": 3601,
+    "suites": 560,
+    "pass": 3579,
+    "fail": 22,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "historicalTotals": {
+    "tests": 3592,
+    "suites": 560,
+    "pass": 3570,
+    "fail": 22,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "candidateLeafFailures": 22,
+  "historicalLeafFailures": 22,
+  "sameLeafFailures": true,
+  "sameAssertionMetadata": true,
+  "assertionMetadataChanges": [],
+  "scalarActualChanges": [],
+  "addedFailures": [],
+  "removedFailures": [],
+  "historicalPreClaudeFailureNamesAgreeWithPriorBaseline": true,
+  "candidate": {
+    "all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections": {
+      "errorLead": "app/app/calendar/page.tsx: current running source",
+      "location": "tests/import-checkpoint-boundary.test.ts:43:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+      "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+    },
+    "36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes": {
+      "errorLead": "app/app/calendar/page.tsx",
+      "location": "tests/import-checkpoint-boundary.test.ts:50:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+      "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+    },
+    "negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports": {
+      "errorLead": "app/app/calendar/page.tsx: current running source",
+      "location": "tests/import-checkpoint-boundary.test.ts:110:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+      "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+    },
+    "U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines": {
+      "errorLead": "firestore.indexes.json",
+      "location": "tests/import-phase-3-ui-state.test.ts:15:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+      "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+    },
+    "W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes": {
+      "errorLead": "firestore.indexes.json",
+      "location": "tests/import-phase-4-hashes.test.ts:9:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+      "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+    },
+    "F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change": {
+      "errorLead": "'Unsafe financial edit dependency lib/trades-navigation.ts'",
+      "location": "tests/import-phase-5-edits.test.ts:29:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'=='",
+      "expected": "true",
+      "actual": "false"
+    },
+    "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards": {
+      "errorLead": "firestore.indexes.json",
+      "location": "tests/import-phase-5-hashes.test.ts:5:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+      "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+    },
+    "F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards": {
+      "errorLead": "app/app/trades/[tradeId]/page.tsx",
+      "location": "tests/import-phase-6-hashes.test.ts:7:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b'",
+      "actual": "'8055d4e5505e6b80e73023731e37522253884d39ea497b999095ac4c5aa325e3'"
+    },
+    "opens a modal dialog from the screenshot and loads the original through the setup's own action": {
+      "errorLead": "The input did not match the regular expression /dialog\\.current\\?\\.showModal\\(\\)/. Input:",
+      "location": "tests/playbook-presentation.test.ts:112:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "closes from its Close button and the backdrop, and Escape through the native dialog": {
+      "errorLead": "The input did not match the regular expression /onClick=\\{\\(\\) => dialog\\.current\\?\\.close\\(\\)\\}/. Input:",
+      "location": "tests/playbook-presentation.test.ts:118:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "returns focus to the screenshot that opened it": {
+      "errorLead": "The input did not match the regular expression /onClose=\\{\\(\\) => \\{[\\s\\S]*opener\\.current\\?\\.focus/. Input:",
+      "location": "tests/playbook-presentation.test.ts:124:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "shows the whole image, never cropped": {
+      "errorLead": "The input did not match the regular expression /object-contain/. Input:",
+      "location": "tests/playbook-presentation.test.ts:129:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "''"
+    },
+    "reads the setup beneath the session uid, beside the trade's own link": {
+      "errorLead": "The input did not match the regular expression /getSetup\\(user\\.uid, trade\\.setup\\.setupId\\)/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:189:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "says all three things a trade can say about its setup": {
+      "errorLead": "The input did not match the regular expression /No setup assigned/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:197:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "notices that the playbook has moved on without claiming to explain how": {
+      "errorLead": "The input did not match the regular expression /setup\\.revision !== trade\\.setup\\.revision/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:205:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "joins each historical name rather than silently using the setup's current name": {
+      "errorLead": "The input did not match the regular expression /await listSetups\\(user\\.uid\\)/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:223:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "is on the trade, never on the form that creates one": {
+      "errorLead": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+      "location": "tests/trade-review-ux.test.ts:14:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "does not present a malformed stored review as a new unreviewed trade": {
+      "errorLead": "The input did not match the regular expression /if \\(!\\(error instanceof MalformedReviewError\\)\\) throw error;/. Input:",
+      "location": "tests/trade-review-ux.test.ts:41:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "is its own card at the top of the sidebar, above Setup": {
+      "errorLead": "The input did not match the regular expression /<TradeReviewCta reviewed=\\{review !== null\\} \\/>/. Input:",
+      "location": "tests/trade-review-ux.test.ts:117:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "''"
+    },
+    "uses the same interaction primitive as the detail-page actions": {
+      "errorLead": "The input did not match the regular expression /<ButtonLink href=\\{`\\/app\\/trades\\/\\$\\{trade\\.id\\}\\/edit`\\}/. Input:",
+      "location": "tests/trade-review-ux.test.ts:180:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "derives none of the answers": {
+      "errorLead": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+      "location": "tests/trade-review-ux.test.ts:251:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "prevents an Account deletion based on stale empty usage": {
+      "errorLead": "The input did not match the regular expression /owns trades/. Input:",
+      "location": "tests/trade-validation.test.ts:777:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'rejects'",
+      "expected": null,
+      "actual": null
+    }
+  },
+  "historical": {
+    "all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections": {
+      "errorLead": "app/app/calendar/page.tsx: current running source",
+      "location": "tests/import-checkpoint-boundary.test.ts:43:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+      "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+    },
+    "36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes": {
+      "errorLead": "app/app/calendar/page.tsx",
+      "location": "tests/import-checkpoint-boundary.test.ts:50:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+      "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+    },
+    "negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports": {
+      "errorLead": "app/app/calendar/page.tsx: current running source",
+      "location": "tests/import-checkpoint-boundary.test.ts:110:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24'",
+      "actual": "'f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f'"
+    },
+    "U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines": {
+      "errorLead": "firestore.indexes.json",
+      "location": "tests/import-phase-3-ui-state.test.ts:15:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+      "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+    },
+    "W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes": {
+      "errorLead": "firestore.indexes.json",
+      "location": "tests/import-phase-4-hashes.test.ts:9:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+      "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+    },
+    "F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change": {
+      "errorLead": "'Unsafe financial edit dependency lib/trades-navigation.ts'",
+      "location": "tests/import-phase-5-edits.test.ts:29:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'=='",
+      "expected": "true",
+      "actual": "false"
+    },
+    "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards": {
+      "errorLead": "firestore.indexes.json",
+      "location": "tests/import-phase-5-hashes.test.ts:5:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6'",
+      "actual": "'7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356'"
+    },
+    "F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards": {
+      "errorLead": "app/app/trades/[tradeId]/page.tsx",
+      "location": "tests/import-phase-6-hashes.test.ts:7:1",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'strictEqual'",
+      "expected": "'4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b'",
+      "actual": "'8055d4e5505e6b80e73023731e37522253884d39ea497b999095ac4c5aa325e3'"
+    },
+    "opens a modal dialog from the screenshot and loads the original through the setup's own action": {
+      "errorLead": "The input did not match the regular expression /dialog\\.current\\?\\.showModal\\(\\)/. Input:",
+      "location": "tests/playbook-presentation.test.ts:112:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "closes from its Close button and the backdrop, and Escape through the native dialog": {
+      "errorLead": "The input did not match the regular expression /onClick=\\{\\(\\) => dialog\\.current\\?\\.close\\(\\)\\}/. Input:",
+      "location": "tests/playbook-presentation.test.ts:118:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "returns focus to the screenshot that opened it": {
+      "errorLead": "The input did not match the regular expression /onClose=\\{\\(\\) => \\{[\\s\\S]*opener\\.current\\?\\.focus/. Input:",
+      "location": "tests/playbook-presentation.test.ts:124:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "shows the whole image, never cropped": {
+      "errorLead": "The input did not match the regular expression /object-contain/. Input:",
+      "location": "tests/playbook-presentation.test.ts:129:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "''"
+    },
+    "reads the setup beneath the session uid, beside the trade's own link": {
+      "errorLead": "The input did not match the regular expression /getSetup\\(user\\.uid, trade\\.setup\\.setupId\\)/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:189:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "says all three things a trade can say about its setup": {
+      "errorLead": "The input did not match the regular expression /No setup assigned/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:197:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "notices that the playbook has moved on without claiming to explain how": {
+      "errorLead": "The input did not match the regular expression /setup\\.revision !== trade\\.setup\\.revision/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:205:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "joins each historical name rather than silently using the setup's current name": {
+      "errorLead": "The input did not match the regular expression /await listSetups\\(user\\.uid\\)/. Input:",
+      "location": "tests/trade-playbook-ux.test.ts:223:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "is on the trade, never on the form that creates one": {
+      "errorLead": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+      "location": "tests/trade-review-ux.test.ts:14:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "does not present a malformed stored review as a new unreviewed trade": {
+      "errorLead": "The input did not match the regular expression /if \\(!\\(error instanceof MalformedReviewError\\)\\) throw error;/. Input:",
+      "location": "tests/trade-review-ux.test.ts:41:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "is its own card at the top of the sidebar, above Setup": {
+      "errorLead": "The input did not match the regular expression /<TradeReviewCta reviewed=\\{review !== null\\} \\/>/. Input:",
+      "location": "tests/trade-review-ux.test.ts:117:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "''"
+    },
+    "uses the same interaction primitive as the detail-page actions": {
+      "errorLead": "The input did not match the regular expression /<ButtonLink href=\\{`\\/app\\/trades\\/\\$\\{trade\\.id\\}\\/edit`\\}/. Input:",
+      "location": "tests/trade-review-ux.test.ts:180:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "derives none of the answers": {
+      "errorLead": "The input did not match the regular expression /hasSetup=\\{trade\\.setup !== null\\}/. Input:",
+      "location": "tests/trade-review-ux.test.ts:251:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'match'",
+      "expected": null,
+      "actual": "|-"
+    },
+    "prevents an Account deletion based on stale empty usage": {
+      "errorLead": "The input did not match the regular expression /owns trades/. Input:",
+      "location": "tests/trade-validation.test.ts:777:3",
+      "code": "'ERR_ASSERTION'",
+      "name": "'AssertionError'",
+      "operator": "'rejects'",
+      "expected": null,
+      "actual": null
+    }
+  },
+  "logSHA256": {
+    "/private/tmp/vertsai-trades-ui-final-tests-complete.log": "912f80e5a8d8f0504955dd839b465b68cffeb26d80c386136d09e42c20c54e7d",
+    "/private/tmp/vertsai-summary-full-tests.log": "027dc62c92d0792b14e823127146f7cddc61f3c8587170e186a385719332811a"
+  },
+  "scope": "Compare leaf failures, test locations, first error/assertion, expected values, operators and scalar actual values. Multiline source dumps are not claimed byte-identical; independent frozen source/test provenance supplies causal evidence."
+}

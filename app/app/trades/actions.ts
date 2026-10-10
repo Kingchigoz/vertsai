@@ -36,7 +36,6 @@ import {
   signScreenshot,
 } from "@/lib/firestore/screenshots";
 import { describeRefusal } from "@/lib/trading/screenshots";
-import { checkNote } from "@/lib/trading/trade-notes";
 import {
   CAPITAL_KIND_LABELS,
   accountDisplayName,
@@ -148,7 +147,6 @@ function readTradeForm(formData: FormData): TradeEntryInput {
 
     fees: text(formData, "fees"),
     instrument,
-    notes: text(formData, "notes"),
   };
 }
 
@@ -254,6 +252,8 @@ export async function updateTradeAction(
 ): Promise<TradeFormState> {
   const uid = await requireUid();
 
+  if (!isSafeTradeId(tradeId)) return { errors: {}, message: "That trade is unavailable." };
+
   // Beneath this uid, so a trade id belonging to somebody else is simply not found.
   const existing = await getTrade(uid, tradeId).catch((error) => {
     if (error instanceof MalformedTradeError) return null;
@@ -262,6 +262,13 @@ export async function updateTradeAction(
   if (!existing) {
     return { errors: {}, message: "That trade no longer exists, or its record is unreadable." };
   }
+
+  const { parseTradeReturnTo, parseTradeTab, parseTradesContext, tradesContextHref, tradeDetailHref } = await import("@/lib/trades-navigation");
+  const { validateTradeOrigin } = await import("@/lib/firestore/trades-view");
+  const requestedOrigin = parseTradeReturnTo(text(formData, "returnTo"));
+  const origin = requestedOrigin ? await validateTradeOrigin(uid, requestedOrigin) : null;
+  const returnTo = tradesContextHref(origin ?? parseTradesContext({account: existing.accountId}).context);
+  const detailTab = parseTradeTab(text(formData, "detailTab"));
 
   const revision = Number(text(formData, "revision"));
   if (!Number.isSafeInteger(revision) || revision < 1) {
@@ -308,7 +315,8 @@ export async function updateTradeAction(
    */
   const input: TradeUpdateInput = {
     ...result.input,
-    journal: { ...existing.journal, ...result.input.journal },
+    // Retired legacy prose remains storage-only; the form cannot alter it.
+    journal: existing.journal,
     source: existing.source,
     importId: existing.importId,
     grouping: existing.grouping,
@@ -335,7 +343,7 @@ export async function updateTradeAction(
     revalidatePath(`/app/playbook/${setupId}`);
   }
 
-  redirect(`/app/trades/${tradeId}?saved=1${result.notices.length > 0 ? "&dst=1" : ""}`);
+  redirect(`${tradeDetailHref(tradeId,detailTab,returnTo)}&saved=1${result.notices.length > 0 ? "&dst=1" : ""}`);
 }
 
 /**
@@ -372,7 +380,7 @@ async function removeOwnedTrade(
   uid: string,
   tradeId: string,
 ): Promise<
-  | { ok: true; accountId: string; symbol: string; setupId: string | null }
+  | { ok: true; accountId: string; symbol: string; setupId: string | null; cleanupWarning: string | null }
   | { ok: false; message: string }
 > {
   if (!isSafeTradeId(tradeId)) return { ok: false, message: "That trade no longer exists." };
@@ -389,14 +397,17 @@ async function removeOwnedTrade(
     return { ok: false, message: describeSaveFailure(error) };
   }
 
+  let cleanupWarning: string | null = null;
   try {
     const cleanup = await purgeTradeScreenshots(uid, tradeId);
     if (cleanup.orphanedPrefix) {
+      cleanupWarning = "The trade was deleted, but some private screenshot files could not be removed. Cleanup remains incomplete.";
       console.error(
         `[trades] trade ${tradeId} deleted but its screenshot files remain at ${cleanup.orphanedPrefix}`,
       );
     }
   } catch (error) {
+    cleanupWarning = "The trade was deleted, but screenshot cleanup failed. Cleanup remains incomplete.";
     console.error(
       `[trades] screenshot cleanup failed for deleted trade ${tradeId}: ${
         error instanceof Error ? error.message : "unknown error"
@@ -409,6 +420,7 @@ async function removeOwnedTrade(
     accountId: existing.accountId,
     symbol: existing.symbol,
     setupId: existing.setup?.setupId ?? null,
+    cleanupWarning,
   };
 }
 
@@ -420,6 +432,7 @@ function isSafeTradeId(value: unknown): value is string {
 export async function deleteTradeAction(
   _previous: { message: string | null },
   formData: FormData,
+  requestedReturnTo?: string,
 ): Promise<{ message: string | null }> {
   const uid = await requireUid();
   const tradeId = text(formData, "tradeId");
@@ -429,6 +442,11 @@ export async function deleteTradeAction(
     return { message: "Confirm the deletion to remove this trade." };
   }
 
+  const { parseTradeReturnTo, tradesContextHref } = await import("@/lib/trades-navigation");
+  const { validateTradeOrigin } = await import("@/lib/firestore/trades-view");
+  const parsedOrigin = parseTradeReturnTo(requestedReturnTo);
+  const validOrigin = parsedOrigin ? await validateTradeOrigin(uid, parsedOrigin) : null;
+  const returnHref = validOrigin ? tradesContextHref(validOrigin) : "/app/trades";
   const result = await removeOwnedTrade(uid, tradeId);
   if (!result.ok) return { message: result.message };
 
@@ -436,7 +454,8 @@ export async function deleteTradeAction(
   revalidatePath(`/app/accounts/${result.accountId}`);
   if (result.setupId) revalidatePath(`/app/playbook/${result.setupId}`);
 
-  redirect("/app/trades?deleted=1");
+  if (result.cleanupWarning) return { message: result.cleanupWarning };
+  redirect(`${returnHref}${returnHref.includes("?") ? "&" : "?"}deleted=1`);
 }
 
 /**
@@ -446,9 +465,10 @@ export async function deleteTradeAction(
  * cap exists so a hand-written request cannot ask the server to walk a whole history in
  * one call, not to constrain anything a person can actually do on screen.
  */
-const MAX_BULK_DELETE = 50;
+const MAX_BULK_DELETE = 25;
 
 export interface BulkDeleteResult {
+  warnings?: string[];
   deleted: string[];
   failed: { id: string; message: string }[];
 }
@@ -470,11 +490,14 @@ export interface BulkDeleteResult {
 export async function deleteTradesAction(tradeIds: string[]): Promise<BulkDeleteResult> {
   const uid = await requireUid();
 
-  const ids = Array.from(new Set(Array.isArray(tradeIds) ? tradeIds : []))
-    .filter(isSafeTradeId)
-    .slice(0, MAX_BULK_DELETE);
+  const requested = Array.isArray(tradeIds) ? tradeIds : [];
+  const ids = Array.from(new Set(requested.filter(isSafeTradeId)));
+  if (requested.length > MAX_BULK_DELETE || requested.some(id => !isSafeTradeId(id))) {
+    return { deleted: [], failed: ids.map(id => ({id, message: "Select at most 25 valid trades for one deletion. Nothing was deleted."})) };
+  }
 
   const deleted: string[] = [];
+  const warnings: string[] = [];
   const failed: { id: string; message: string }[] = [];
   const accounts = new Set<string>();
   const setups = new Set<string>();
@@ -483,6 +506,7 @@ export async function deleteTradesAction(tradeIds: string[]): Promise<BulkDelete
     const result = await removeOwnedTrade(uid, id);
     if (result.ok) {
       deleted.push(id);
+      if (result.cleanupWarning) warnings.push(result.cleanupWarning);
       accounts.add(result.accountId);
       if (result.setupId) setups.add(result.setupId);
     } else {
@@ -496,83 +520,7 @@ export async function deleteTradesAction(tradeIds: string[]): Promise<BulkDelete
     for (const setupId of setups) revalidatePath(`/app/playbook/${setupId}`);
   }
 
-  return { deleted, failed };
-}
-
-/* ─────────────────────────────────────────────────────────────── notes ───── */
-
-/**
- * Writes the note on a trade, and nothing else.
- *
- * A note edit is an ordinary trade edit, so it goes through the same updateTrade the
- * full form uses: the same transaction, the same re-derivation from the same fills, the
- * same revision bump, the same updatedAt. Nothing about how this trade is interpreted
- * changes — the executions are the ones already stored, so every derived figure
- * recomputes to exactly what it was.
- *
- * What the caller supplies is the note. Everything else in the rebuilt input is read
- * from the stored trade beneath this uid, so a hand-written request cannot smuggle a
- * price, an account or a fee in through the notes field.
- *
- * Emptying the box is a deliberate instruction, not a mistake: a blank note is stored
- * as no note, which is how a trader removes one.
- */
-export async function updateTradeNoteAction(
-  tradeId: string,
-  note: string,
-): Promise<{ ok: true } | { ok: false; message: string; conflict?: boolean }> {
-  const uid = await requireUid();
-
-  if (!isSafeTradeId(tradeId)) return { ok: false, message: "That trade no longer exists." };
-
-  // The same rule the textarea applies, applied again where it cannot be bypassed.
-  const checked = checkNote(note);
-  if (!checked.ok) return { ok: false, message: checked.message };
-
-  // Read beneath this uid, so a trade belonging to somebody else is simply not found.
-  const existing = await getTrade(uid, tradeId).catch((error) => {
-    if (error instanceof MalformedTradeError) return null;
-    throw error;
-  });
-  if (!existing) {
-    return { ok: false, message: "That trade no longer exists, or its record is unreadable." };
-  }
-
-  /*
-   * Rebuilt from the stored trade, not from the request. The only field this action is
-   * allowed to move is the note.
-   */
-  const input: TradeUpdateInput = {
-    ...(existing.financial?{financialMode:"preserve-unavailable" as const}:{}),
-    accountId: existing.accountId,
-    // Carried, not re-chosen. updateTrade rebuilds the whole document from this input,
-    // so omitting it would unfile the trade from its setup for the sake of a note — and
-    // naming the same setup again resolves to "unchanged", which keeps the revision the
-    // trade was actually taken against.
-    setupId: existing.setup?.setupId ?? null,
-    market: existing.market,
-    symbol: existing.symbol,
-    instrument: existing.instrument,
-    ...(existing.financial?{executions:existing.executions,otherFeesMinor:existing.otherFeesMinor,financialMode:"preserve-unavailable" as const}:{executions:existing.executions,otherFeesMinor:existing.otherFeesMinor}),
-    reportedNetPnlMinor: existing.reportedNetPnlMinor,
-    journal: { ...existing.journal, notes: checked.note },
-    source: existing.source,
-    importId: existing.importId,
-    grouping: existing.grouping,
-    pnlMethod: existing.pnlMethod,
-  };
-
-  try {
-    await updateTrade(uid, tradeId, input, existing.revision);
-  } catch (error) {
-    if (error instanceof TradeConflictError) {
-      return { ok: false, message: error.message, conflict: true };
-    }
-    return { ok: false, message: describeSaveFailure(error) };
-  }
-
-  revalidatePath(`/app/trades/${tradeId}`);
-  return { ok: true };
+  return { deleted, failed, ...(warnings.length ? {warnings} : {}) };
 }
 
 /* ──────────────────────────────────────────────────────── screenshots ───── */

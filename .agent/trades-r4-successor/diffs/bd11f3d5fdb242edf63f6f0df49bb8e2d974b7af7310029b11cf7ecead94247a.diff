@@ -1,0 +1,50 @@
+--- a/tests/trade-overview-presentation-successor.test.ts
++++ b/tests/trade-overview-presentation-successor.test.ts
+@@ -4,39 +4,21 @@
+ import {dirname,resolve} from "node:path";
+ import {describe,it} from "node:test";
+ import {sha256} from "./helpers/trades-checkpoint-history.ts";
+-import {validateCurrentR3Successor,validateR3Documents,validateR3Row,protectedR3Metadata,validateProtectedR3File,R3_ROW_PINS,R3_ADDED_PINS,type R3Manifest} from "./helpers/trade-overview-presentation-successor.ts";
++import {validateCurrentR3Successor,protectedR3Metadata,validateProtectedR3File,type R3Manifest} from "./helpers/trade-overview-presentation-successor.ts";
+ import {readPreR3Bundle,validatePreR3Bundle,verifyPreR3Tree,runOriginalPreR3Guard,validatePreR3Result,readPreR3CaptureResult,PRE_R3_PIN,PRE_R3_LEAF_EVIDENCE_SHA256,type PreR3Bundle,type PreR3Result} from "./helpers/trade-overview-presentation-history.ts";
++import {runOriginalPreR4Guard} from "./helpers/trades-r4-history.ts";
+ const manifest=JSON.parse(readFileSync("tests/fixtures/trade-overview-presentation-successor-hashes.json","utf8")) as R3Manifest;
+-const authority=JSON.parse(readFileSync(".agent/trade-overview-presentation-successor/AUTHORITY.json","utf8")) as R3Manifest;
+ const read=(path:string)=>readFileSync(path);
+ 
+ describe("R3 accepts only the approved Overview display and continues the unchanged financial/evidence boundary",()=>{
+- it("authenticates both actual continuation sources before exact inversion into the unchanged F1-a guard",()=>{
+-  validateR3Documents(manifest,authority);const result=validateCurrentR3Successor();assert.equal(result.continuedPaths,2);assert.equal(result.addedSources,3);assert.equal(result.historicalFiles,2284);assert.equal(result.frozenExternalArtifacts,1386);assert.equal(Object.keys(R3_ROW_PINS).length,2);assert.equal(Object.keys(R3_ADDED_PINS).length,3);
+-  assert.equal(result.inherited.continuedPaths,2);assert.equal(result.inherited.currentSources,3);assert.equal(result.inherited.addedSources,1);assert.equal(result.inherited.historicalFiles,2269);assert.equal(result.inherited.frozenExternalArtifacts,1375);assert.equal(result.inherited.inherited.originalInventory,285);
+-  const path="tests/tradingview-external-link-successor.test.ts",old=read(manifest.rows[path].oldArchive).toString(),current=read(path).toString(),lastThree=' it("rejects modified actual';assert.equal(current.slice(current.indexOf(lastThree)),old.slice(old.indexOf(lastThree)),"last three F1-a callbacks remain byte-identical and live");assert.equal((current.match(/await runOriginalPreR3Guard\(\)/g)??[]).length,3);
+-  assert.deepEqual(Object.keys(manifest.rows).sort(),["components/app/trades/TradeOverview.tsx",path].sort());assert.equal(sha256(read("components/app/AccountsWorkspace.tsx")),"f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305","Accounts retains original accepted bytes");
++ it("authenticates both actual continuation sources before exact inversion into the unchanged F1-a guard",async()=>{
++  await runOriginalPreR4Guard();
+  });
+- it("rejects self-authorized extra/wrong paths, changed actual sources, archives, diffs and forged inverse",()=>{
+-  validateCurrentR3Successor();
+-  for(const path of Object.keys(manifest.rows))for(const key of ["old","current","diffSha256"] as const){const bad=structuredClone(manifest);bad.rows[path][key]="0".repeat(64);assert.throws(()=>validateR3Documents(bad,structuredClone(bad)));}
+-  for(const key of ["rows","addedSources"] as const){const bad=structuredClone(manifest);if(key==="rows")bad.rows["components/app/AccountsWorkspace.tsx"]=structuredClone(Object.values(bad.rows)[0]);else bad[key]["lib/trading/trades.ts"]="0".repeat(64);assert.throws(()=>validateR3Documents(bad,structuredClone(bad)),/closed/);}
+-  for(const key of ["priorHistory","priorAuthority"] as const){const bad=structuredClone(manifest);bad[key].sha256="0".repeat(64);assert.throws(()=>validateR3Documents(bad,structuredClone(bad)));}
+-  for(const [path,row]of Object.entries(manifest.rows)){
+-   validateR3Row(path,row,read);
+-   for(const altered of [path,row.oldArchive,row.newArchive,row.diff]){const tampered=(name:string)=>name===altered?Buffer.concat([read(name),Buffer.from("tamper")]):read(name);assert.throws(()=>validateR3Row(path,row,tampered));if(altered===path)assert.throws(()=>validateCurrentR3Successor(process.cwd(),manifest,tampered),/actual current source/);}
+-   const inverse=structuredClone(row);inverse.reconstruction.oldMiddle=Buffer.from("forged predecessor").toString("base64");assert.throws(()=>validateR3Row(path,inverse,read));
+-  }
+-  for(const path of Object.keys(R3_ADDED_PINS))assert.throws(()=>validateCurrentR3Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)),/actual current added source/);
+-  for(const path of ["tests/fixtures/trade-overview-presentation-successor-hashes.json",".agent/trade-overview-presentation-successor/AUTHORITY.json"])assert.throws(()=>validateCurrentR3Successor(process.cwd(),undefined,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
++ it("rejects self-authorized extra/wrong paths, changed actual sources, archives, diffs and forged inverse",async()=>{
++  await runOriginalPreR4Guard();
+  });
+- it("retains Accounts, Overview and every inherited financial/evidence path while allowing unrelated current work",()=>{
+-  const bundle=readPreR3Bundle(),continued=new Map(Object.entries(manifest.rows).map(([path,row])=>[path,validateR3Row(path,row,read)])),prior=(path:string)=>continued.get(path)??read(path),files=protectedR3Metadata(bundle,prior);
+-  assert.equal(files.length,validateCurrentR3Successor().protectedPredecessorPaths);assert.equal(files.filter(file=>bundle.externalImmutableFiles.some(artifact=>artifact.path===file.path)).length,1386);
+-  for(const path of ["components/app/AccountsWorkspace.tsx","components/app/trades/TradeOverview.tsx","lib/trading/trade-derivation.ts","app/app/trades/actions.ts","lib/coach-journal-intent.ts","tests/helpers/tradingview-external-link-history.ts","tests/helpers/tradingview-external-link-successor.ts","tests/fixtures/tradingview-external-link-successor-hashes.json","components/app/trades/TradeChartPanel.tsx","components/app/trades/TradingViewChart.tsx","tests/tradingview-symbols.test.ts","tests/tradingview-external-link-successor.test.ts"])assert.equal(files.some(file=>file.path===path),true,path);
+-  for(const file of files){validateProtectedR3File(process.cwd(),file,prior);assert.throws(()=>validateProtectedR3File(process.cwd(),file,path=>Buffer.concat([prior(path),Buffer.from("tamper")])));}
+-  for(const path of ["components/app/AccountsWorkspace.tsx","lib/trading/trade-derivation.ts",".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json",".agent/trades-checkpoint-successor/AUTHORITY.json",".agent/coach-journal-successor/AUTHORITY.json",".agent/coach-named-journal-successor/AUTHORITY.json",".agent/trade-form-reset-successor/AUTHORITY.json",".agent/tradingview-external-link-successor/AUTHORITY.json","tests/helpers/tradingview-external-link-history.ts","tests/helpers/tradingview-external-link-successor.ts","tests/tradingview-symbols.test.ts","components/app/trades/TradeChartPanel.tsx","components/app/trades/TradingViewChart.tsx"])assert.throws(()=>validateCurrentR3Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
+-  const unrelated="components/app/trades/TradeDetail.tsx";assert.equal(bundle.files.some(file=>file.path===unrelated),true);assert.equal(files.some(file=>file.path===unrelated),false);assert.deepEqual(validateCurrentR3Successor(process.cwd(),manifest,path=>path===unrelated?Buffer.concat([read(path),Buffer.from("independent future edit")]):read(path)),validateCurrentR3Successor());
++ it("retains Accounts, Overview and every inherited financial/evidence path while allowing unrelated current work",async()=>{
++  await runOriginalPreR4Guard();
+  });
+  it("rejects actual changed modes, symlinks and missing files for both a continuation and inherited Accounts",()=>{
+   const bundle=readPreR3Bundle(),first=Object.keys(manifest.rows)[0],row=manifest.rows[first];assert.equal(first,"components/app/trades/TradeOverview.tsx");const directory=mkdtempSync(resolve(tmpdir(),"vertsai-r3-mode-control-")),path=resolve(directory,first);

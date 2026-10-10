@@ -1,0 +1,30 @@
+--- a/tests/coach-facts.test.ts
++++ b/tests/coach-facts.test.ts
+@@ -59,9 +59,9 @@
+   });
+ 
+   it("says plainly when the trade has no review, and shows the review when it has one", () => {
+-    assert.deepEqual(tradeSheet(t, evaluation, null, null, new Map()).gaps, ["This trade hasn't been reviewed in Vertsai yet.", "No journal entry for this trade yet"]);
++    assert.deepEqual(tradeSheet(t, evaluation, null, null, new Map()).gaps, ["This trade hasn't been reviewed in Vertsai yet.", "Journal was not loaded for this trade"]);
+     const reviewed = tradeSheet(t, evaluation, review(t.id, { wentWell: "Waited for the retest" }), "Opening drive", new Map());
+-    assert.deepEqual(reviewed.gaps, ["No journal entry for this trade yet"]);
++    assert.deepEqual(reviewed.gaps, ["Journal was not loaded for this trade"]);
+     assert.equal(rows(reviewed)["What got in the way"], "Early exit");
+     assert.equal(rows(reviewed)["What went well"], "Waited for the retest");
+     assert.equal(rows(reviewed)["Playbook setup"], "Opening drive");
+@@ -167,12 +167,13 @@
+     assert.deepEqual(sheet.sections.find(s=>s.title==="Their journal")!.rows,[{label:"Post-Trade",value:"x".repeat(1000),source:"trader"},{label:"Key Takeaway",value:"One lesson",source:"trader"}]);
+     assert.equal(sheet.gaps.includes("No journal entry for this trade yet"),false);
+   });
+-  it("missing, empty and other-trade-only lookups explicitly report absence without legacy fallback",()=>{
++  it("distinguishes successful empty reads from missing and other-trade-only lookups without legacy fallback",()=>{
+     const empty={preTrade:null,duringTrade:null,postTrade:null,keyTakeaway:null};
+     for(const journals of [new Map(),new Map([[t.id,empty]]),new Map([["other",{...empty,postTrade:"Not this trade"}]])]){
+       const sheet=tradeSheet(t,evaluation,null,null,journals);
+       assert.equal(sheet.sections.some(s=>s.title==="Their journal"),false);
+-      assert.equal(sheet.gaps.includes("No journal entry for this trade yet"),true);
++      assert.equal(sheet.gaps.includes("No journal entry for this trade yet"),journals.has(t.id));
++      assert.equal(sheet.gaps.includes("Journal was not loaded for this trade"),!journals.has(t.id));
+       assert.doesNotMatch(JSON.stringify(sheet),/Legacy private note|Legacy reflection|Not this trade/);
+     }
+   });

@@ -1,0 +1,47 @@
+--- phase1/tests/helpers/trades-ux-behavior.ts
++++ journal-retirement/tests/helpers/trades-ux-behavior.ts
+@@ -7,6 +7,7 @@
+ import { buildTrade, type Trade } from "../../lib/trading/trades.ts";
+ import { projectTradeRow, projectTradeBase, projectTradeOverview, projectTradeSetupLink } from "../../lib/trading/trades-presentation.ts";
+ import { parseTradesContext } from "../../lib/trades-navigation.ts";
++import { emptyTradeEntry } from "../../lib/trading/trade-entry.ts";
+ import { testAccount } from "./import-firestore.ts";
+ import type { TradingAccount } from "../../lib/trading/accounts.ts";
+ 
+@@ -168,18 +169,10 @@
+   const tree = await call(load("app/app/trades/[tradeId]/page.tsx", mocks).default, { params: Promise.resolve({ tradeId: trade.id }), searchParams: Promise.resolve({ tab: options.tab ?? "overview", ...(options.show === false ? {} : { legacy: "1" }) }) });
+   assert.equal(reads.filter(r => r.kind === "review").length, 0, "base render never reads legacy review eagerly");
+   const legacy = elements(tree).find(e => typeof e.type === "function" && (e.type as { name: string }).name === "Legacy");
+-  if (options.show === false || options.tab && options.tab !== "overview") { assert.equal(legacy, undefined); return { tree, reads, reviewProps: null }; }
+-  assert.ok(legacy);
+-  const disclosure = await call(legacy.type, legacy.props);
+-  const reviewNode = elements(disclosure).find(e => Object.hasOwn(e.props, "hasSetup"));
+-  assert.ok(reviewNode);
+-  assert.equal(reviewNode.props.tradeId, trade.id);
+-  assert.equal(reviewNode.props.hasSetup, ownedTrade.setup !== null);
+-  assert.equal(reviewNode.props.unavailable, options.malformed === true);
+-  assert.equal(reviewNode.props.review, options.malformed ? null : options.review ?? null);
+-  assert.ok(reads.every(r => r.uid === uid));
+-  assert.deepEqual(reads.filter(r => r.kind === "review"), [{ kind: "review", uid, id: trade.id }]);
+-  return { tree, reads, reviewProps: reviewNode.props, disclosure };
++  assert.equal(legacy,undefined,"legacy=1 cannot mount retired note/review UI");
++  assert.equal(elements(tree).some(e=>["TradeNoteCard","TradeReview"].includes(typeof e.type==="function"?(e.type as {name:string}).name:"")),false);
++  assert.ok(reads.every(r=>r.uid===uid));
++  return {tree,reads,reviewProps:null};
+ }
+ export async function assertSetupRouteReads() {
+   for (const uid of ["owner", "other-session"]) for (const tab of ["overview", "chart", "fills", "journal"]) {
+@@ -272,3 +265,13 @@
+   const url = new URL(base.editHref, "https://example.test");
+   assert.equal(url.searchParams.get("tab"), "overview"); assert.equal(url.searchParams.get("returnTo"), base.returnHref);
+ }
++
++export function assertRetiredTradeFormProse() {
++  for(const mode of ["create","edit"] as const) {
++    const initial={...emptyTradeEntry(account.id,"stocks","USD"),symbol:"ABC",notes:"Old note",reflection:"Old reflection"};
++    const html=renderComponent("components/app/TradeForm.tsx","TradeForm",{mode,initial,accounts:[account],setups:[],action:async()=>{throw Error("Unexpected action");},cancelHref:"/app/trades",submitLabel:"Save trade",...(mode==="create"?{createRequestId:"11111111-1111-4111-8111-111111111111"}:{revision:trade.revision})});
++    assert.match(html,/<form/);assert.match(html,/name="symbol"/);assert.match(html,/name="fees"/);
++    assert.doesNotMatch(html,/name="(?:notes|reflection)"|<textarea|Old note|Old reflection|Costs and notes/);
++    assert.match(html,/name="(?:createRequestId|revision)"/);
++  }
++}

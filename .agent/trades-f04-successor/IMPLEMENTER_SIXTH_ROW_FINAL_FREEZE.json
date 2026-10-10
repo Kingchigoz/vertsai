@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "profile": "TRADES_F04_IMPLEMENTER_SIXTH_ROW_FINAL_SOURCE_FREEZE",
+  "sourceMutationClosed": true,
+  "priorFailedFinalFreeze": {
+    "path": ".agent/trades-f04-successor/IMPLEMENTER_FINAL_FREEZE.json",
+    "sha256": "f3acf9913639b7eceb0923f64b9316d602547f0bcda045983d02731a17f01712"
+  },
+  "files": [
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "345f05a2bd818b2b0a56cdddc2217d0b3a79b8721e735075ecab7d9ed5eddd2c",
+      "bytes": 66959,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "ada0d2fd24aab9978528be7d760b7f4c0ae415419477b5e416bbe9a6f7a830bc",
+      "bytes": 30830,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "1723a8d1c3f3ada384e9bfba6667aad68229beff23628a314d0696c168aa36a4",
+      "bytes": 33114,
+      "mode": "644"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "sha256": "03826088a5e2c8257a3462db2f5237a7a1559e298acad87bced8f0e82d53ff19",
+      "bytes": 63934,
+      "mode": "644"
+    },
+    {
+      "path": "lib/trading/trade-symbols.ts",
+      "sha256": "3d098d647d9ce48db32c91d39700083db6fe10b8c2517ac7b8eb89f0fdfc7c92",
+      "bytes": 651,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trades-r4-successor.test.ts",
+      "sha256": "9a3068d506d384ce59d83d53d40caec74cdd0c35e4041c1e6dc25853059a99e0",
+      "bytes": 4461,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trade-symbols-f04.test.ts",
+      "sha256": "2e3df632769c3f584d8a1f35a41d05d6f1139659c3c86c22b6b532bfc4802701",
+      "bytes": 27530,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trades-f04-successor.test.ts",
+      "sha256": "fbbaa486ed5bcd0e61c7874d5b8c6a8a427761ede5aca05e6d15a3767605bc9b",
+      "bytes": 14795,
+      "mode": "644"
+    },
+    {
+      "path": "tests/helpers/trades-f04-history.ts",
+      "sha256": "4fa69c7030080930ccc7a900f7ab221285d865ca7f5a613d3c54c0b9816a6cc3",
+      "bytes": 15471,
+      "mode": "644"
+    },
+    {
+      "path": "tests/helpers/trades-f04-successor.ts",
+      "sha256": "241c56c6df1aecacae123dc856792d63464b186015904ab008de20fe51eea50a",
+      "bytes": 9213,
+      "mode": "644"
+    },
+    {
+      "path": "tests/fixtures/trades-f04-successor-hashes.json",
+      "sha256": "049861e0d6967daddb40d286d5e741e82ba9453c3fbcc5bace116dafa6cf32cc",
+      "bytes": 261454,
+      "mode": "644"
+    },
+    {
+      "path": ".agent/trades-f04-successor/AUTHORITY.json",
+      "sha256": "049861e0d6967daddb40d286d5e741e82ba9453c3fbcc5bace116dafa6cf32cc",
+      "bytes": 261454,
+      "mode": "644"
+    },
+    {
+      "path": "docs/trades-f04-checkpoint.md",
+      "sha256": "81dd422cd4eadf0e97a9edb923153dae0c95b88b471aef606ddcd9ad3f21cb29",
+      "bytes": 4644,
+      "mode": "644"
+    },
+    {
+      "path": "tests/trades-checkpoint-successor.test.ts",
+      "sha256": "495352c57afa65d56035b46c671e743343a5e46b92fd9f5a3de78c088ba646bc",
+      "bytes": 5999,
+      "mode": "644"
+    }
+  ],
+  "continuedPaths": [
+    "components/app/TradeForm.tsx",
+    "lib/trading/trade-entry.ts",
+    "lib/trading/trades.ts",
+    "lib/firestore/trades.ts",
+    "tests/trades-r4-successor.test.ts",
+    "tests/trades-checkpoint-successor.test.ts"
+  ],
+  "addedSources": [
+    "lib/trading/trade-symbols.ts",
+    "tests/trade-symbols-f04.test.ts",
+    "tests/trades-f04-successor.test.ts",
+    "docs/trades-f04-checkpoint.md"
+  ],
+  "unchangedDomainExclusions": [
+    "lib/trading/instruments.ts",
+    "lib/trading/import/canonical-validation.ts",
+    "lib/trading/import/financial-observations.ts"
+  ],
+  "requiredRootGates": "pending independent sequential eight-file focused -> actual full TypeScript -> whole ESLint -> full suite",
+  "implementerChecks": {
+    "actualFullTsconfigTsc": {
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-f04-sixth-tsc.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "scopedESLint": {
+      "exitCode": 0,
+      "log": "/private/tmp/vertsai-f04-sixth-eslint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "sixActualRowsAndBothCaptureValidation": {
+      "exitCode": 0
+    },
+    "unchangedCurrentBehavior89": "running; final evidence appended separately"
+  }
+}

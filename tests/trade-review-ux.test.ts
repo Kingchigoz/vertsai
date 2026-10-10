@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import { detailRoute, renderComponent, assertHeaderEdit, trade } from "./helpers/trades-ux-behavior.ts";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -11,16 +12,14 @@ const repository = read("lib/firestore/reviews.ts");
 const trades = read("lib/firestore/trades.ts");
 
 describe("where a review is offered", () => {
-  it("is on the trade, never on the form that creates one", () => {
-    assert.match(detail, /<TradeReview/);
-    assert.match(detail, /review=\{review\}/);
-    assert.match(detail, /hasSetup=\{trade\.setup !== null\}/);
-    assert.match(detail, /unavailable=\{reviewUnavailable\}/);
-
-    // A trade has to exist before it can be reviewed.
-    const form = read("components/app/TradeForm.tsx");
-    assert.equal(form.includes("TradeReview"), false, "Add Trade must not ask for a review");
-    assert.equal(form.includes("adherence"), false);
+  it("has no product detail panel or legacy disclosure under any tab or query", async () => {
+    for (const hasSetup of [false,true]) for(const tab of ["overview","chart","fills","journal"] as const) for(const show of [false,true]) {
+      const result=await detailRoute({hasSetup,tab,show});
+      assert.equal(result.reviewProps,null);assert.deepEqual(result.reads.filter(r=>r.kind==="review"),[]);
+    }
+    const form=read("components/app/TradeForm.tsx");
+    for(const retired of ["TradeReview","adherence","name=\"notes\"","name=\"reflection\""])assert.equal(form.includes(retired),false);
+    for(const retired of ["TradeNoteCard","TradeReview","Earlier notes and review","legacyHref"])assert.equal(detail.includes(retired),false);
   });
 
   it("waits to be asked rather than opening a questionnaire", () => {
@@ -38,12 +37,16 @@ describe("where a review is offered", () => {
     assert.match(panel, /Keep reviewing honestly\. Patterns become useful when they repeat\./);
   });
 
-  it("does not present a malformed stored review as a new unreviewed trade", () => {
-    assert.match(detail, /if \(!\(error instanceof MalformedReviewError\)\) throw error;/);
-    assert.match(detail, /reviewUnavailable = true;/);
-    assert.match(detail, /\{reviewUnavailable \? null : <TradeReviewCta reviewed=\{review !== null\} \/>\}/);
-    assert.match(panel, /This review&apos;s stored record is inconsistent, so it cannot be shown or changed\./);
-    assert.ok(panel.indexOf("unavailable ? (") < panel.indexOf("editing ? ("));
+  it("does not read malformed or unavailable retired reviews even with the old disclosure query", async () => {
+    for(const hasSetup of [false,true]) for(const failure of [Error("unexpected"),Object.assign(Error("permission denied"),{code:7}),Error("storage unavailable")]) {
+      const result=await detailRoute({malformed:true,hasSetup,failure});
+      assert.equal(result.reviewProps,null);assert.deepEqual(result.reads.filter(r=>r.kind==="review"),[]);
+    }
+    // The retained reusable renderer still refuses to turn corrupt saved review data into a new form.
+    for(const hasSetup of [false,true]) {
+      const html=renderComponent("components/app/TradeReview.tsx","TradeReview",{tradeId:trade.id,hasSetup,review:null,unavailable:true,saveReview:()=>{throw Error("Unexpected save");}});
+      assert.match(html,/role="alert"/);assert.match(html,/stored record is inconsistent/);assert.doesNotMatch(html,/Review this trade|<form|<textarea/);
+    }
   });
 
   it("prints only the reflections that were written", () => {
@@ -114,18 +117,11 @@ describe("the shortcut to the review", () => {
   const cta = read("components/app/TradeReviewCta.tsx");
   const button = read("components/ui/Button.tsx");
 
-  it("is its own card at the top of the sidebar, above Setup", () => {
-    const column = detail.slice(detail.indexOf('lg:col-span-4'), detail.indexOf('title="Position"'));
-    assert.match(column, /<TradeReviewCta reviewed=\{review !== null\} \/>/);
-    assert.ok(
-      column.indexOf("<TradeReviewCta") < column.indexOf('title="Setup"'),
-      "the shortcut sits above the Setup card",
-    );
-
-    // And the Setup card is untouched by it.
-    const setup = detail.slice(detail.indexOf('title="Setup"'), detail.indexOf('title="Position"'));
-    assert.equal(setup.includes("Review"), false, "no review control inside the Setup card");
-    assert.equal(setup.includes("TradeReviewCta"), false);
+  it("leaves saved review data intact while removing its product shortcut", async () => {
+    const saved={revision:2,adherence:"yes",execution:"yes",factors:[],wentWell:"Trader words",differently:null,mindset:null};
+    const before=structuredClone(saved),result=await detailRoute({review:saved,user:"second-session"});
+    assert.equal(result.reviewProps,null);assert.deepEqual(result.reads.filter(r=>r.kind==="review"),[]);assert.deepEqual(saved,before);
+    assert.doesNotMatch(read("components/app/trades/TradeOverview.tsx"),/legacyHref|Earlier notes and review/);
   });
 
   it("is accented while the review is outstanding, and only then", () => {
@@ -181,7 +177,7 @@ describe("the shortcut to the review", () => {
     assert.match(cta, /import \{ Button \} from "@\/components\/ui\/Button"/);
     assert.match(cta, /<Button\n\s+type="button"/);
     assert.match(button, /inline-flex cursor-pointer/);
-    assert.match(detail, /<ButtonLink href=\{`\/app\/trades\/\$\{trade\.id\}\/edit`\}/);
+    assertHeaderEdit();
   });
 
   it("opens the panel before measuring where to scroll", () => {
@@ -213,8 +209,8 @@ describe("the shortcut to the review", () => {
     assert.match(panel, /window\.removeEventListener\(OPEN_TRADE_REVIEW_EVENT, onOpen\)/);
     assert.match(panel, /if \(!editing\) open\(\);/);
 
-    // Exactly one review form exists in the product.
-    assert.equal(detail.match(/<TradeReview\b/g)?.length, 1);
+    // The reusable panel remains testable, but the product detail route no longer mounts it.
+    assert.equal(detail.match(/<TradeReview\b/g)?.length ?? 0, 0);
     assert.equal(cta.includes("ReviewForm"), false);
   });
 });
@@ -248,10 +244,14 @@ describe("the questions themselves", () => {
     assert.equal(panel.match(/border-accent\/45 bg-accent\/\[0\.08\] text-text/g)?.length, 2);
   });
 
-  it("derives none of the answers", () => {
+  it("derives none of the answers", async () => {
     assert.equal(panel.includes("walkFills"), false);
     assert.equal(panel.includes("trade.netPnlMinor"), false);
-    assert.match(detail, /hasSetup=\{trade\.setup !== null\}/);
+    const review = { revision: 2, adherence: "partly", execution: "clean", factors: ["hesitation"], wentWell: "My words", differently: null, mindset: "Calm" };
+    for (const hasSetup of [false, true]) {
+      const html=renderComponent("components/app/TradeReview.tsx","TradeReview",{tradeId:trade.id,hasSetup,review,unavailable:false,saveReview:()=>{throw Error("Unexpected save");}});
+      assert.match(html,/My words/);assert.match(html,/Calm/);assert.match(html,/Hesitation/);assert.match(html,/Clean/);assert.doesNotMatch(html,/<form|<textarea/);
+    }
   });
 });
 

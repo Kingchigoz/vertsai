@@ -1,0 +1,34 @@
+[
+  {
+    "path": ".next/types/cache-life.d 3.ts",
+    "sha256": "4f984436b10cfb43ccf7fc3114dcb851cbefa4d58b7d8ae741aaae0f6e330129",
+    "bytes": 5905,
+    "canonicalPath": ".next/types/cache-life.d.ts",
+    "canonicalExists": true,
+    "sameAsCanonical": true
+  },
+  {
+    "path": ".next/types/root-params.d 3.ts",
+    "sha256": "f3387dd7800eec3c34273f7a8efad13e864598c7e8f788d321e407390989bb59",
+    "bytes": 101,
+    "canonicalPath": ".next/types/root-params.d.ts",
+    "canonicalExists": true,
+    "sameAsCanonical": true
+  },
+  {
+    "path": ".next/types/routes.d 3.ts",
+    "sha256": "5e2385687ff85a11dbeb1104ee84df704cc4150ec0a2f9efe97d7391d6d9bd78",
+    "bytes": 4912,
+    "canonicalPath": ".next/types/routes.d.ts",
+    "canonicalExists": true,
+    "sameAsCanonical": true
+  },
+  {
+    "path": ".next/types/validator 3.ts",
+    "sha256": "dc1ffb4ba6dd2be29f4e95554a83dd524841182a7a2eba7af13e2e5d57d6bdae",
+    "bytes": 22243,
+    "canonicalPath": ".next/types/validator.ts",
+    "canonicalExists": true,
+    "sameAsCanonical": true
+  }
+]

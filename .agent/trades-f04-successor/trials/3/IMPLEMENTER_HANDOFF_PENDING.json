@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "sourceFreezeSha256": "f3acf9913639b7eceb0923f64b9316d602547f0bcda045983d02731a17f01712",
+  "status": "FINAL_CURRENT_HISTORICAL_FOCUSED_RUNNING",
+  "completed": [
+    {
+      "name": "v3/terminal current behavior",
+      "tests": 89,
+      "passed": 89,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "unchanged closed loader regression",
+      "tests": 56,
+      "passed": 56,
+      "failed": 0,
+      "skipped": 0,
+      "todo": 0,
+      "exitCode": 0
+    },
+    {
+      "name": "actual full tsconfig tsc --noEmit --incremental false",
+      "exitCode": 0,
+      "diagnostics": 0
+    },
+    {
+      "name": "scoped ESLint on all owned production/tests/helpers",
+      "exitCode": 0,
+      "diagnostics": 0
+    }
+  ],
+  "failedTrialsRetained": [
+    "trials/1",
+    "trials/2"
+  ],
+  "browserLayoutProof": "not claimed by implementer"
+}

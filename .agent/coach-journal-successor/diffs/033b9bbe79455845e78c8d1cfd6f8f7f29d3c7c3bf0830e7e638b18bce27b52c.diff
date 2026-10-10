@@ -1,0 +1,46 @@
+--- phase1/lib/coach-facts.ts
++++ journal-retirement/lib/coach-facts.ts
+@@ -37,6 +37,9 @@
+ import { civilTimeAt } from "./trading/trading-day.ts";
+ import type { Trade } from "./trading/trades.ts";
+ 
++import { JOURNAL_FIELDS, JOURNAL_FIELD_LABELS, MAX_JOURNAL_TEXT, type TradeJournalContent } from "./trading/trade-journal.ts";
++
++export type JournalLookup = ReadonlyMap<string, TradeJournalContent>;
+ export type ReviewLookup = ReadonlyMap<string, TradeReview>;
+ 
+ export type FactAccount = Pick<TradingAccount, "id" | "name" | "capitalKind" | "currency" | "timezone">;
+@@ -58,7 +61,6 @@
+   | "currency"
+   | "market"
+   | "instrument"
+-  | "journal"
+   | "setup"
+   | "financial"
+ >;
+@@ -224,7 +226,7 @@
+ 
+ /* ─────────────────────────────────────────────────────────────── a trade ───── */
+ 
+-export function tradeSheet(trade: FactTrade, account: FactAccount, review: TradeReview | null, setupName: string | null): FactSheet {
++export function tradeSheet(trade: FactTrade, account: FactAccount, review: TradeReview | null, setupName: string | null, journals: JournalLookup): FactSheet {
+   const rows: FactRow[] = [
+     record("Instrument", trade.symbol),
+     record("Direction", trade.direction === "long" ? "Long" : "Short"),
+@@ -264,9 +266,13 @@
+   }
+ 
+   const journal: FactRow[] = [];
+-  if (trade.journal.reflection) journal.push(said("Reflection", trade.journal.reflection));
+-  if (trade.journal.notes) journal.push(said("Notes", trade.journal.notes));
+-  if (journal.length) sections.push({ title: "Their notes", rows: journal });
++  const entry = journals.get(trade.id);
++  for (const field of JOURNAL_FIELDS) {
++    const text = entry?.[field]?.trim();
++    if (text) journal.push(said(JOURNAL_FIELD_LABELS[field], text.slice(0, MAX_JOURNAL_TEXT)));
++  }
++  if (journal.length) sections.push({ title: "Their journal", rows: journal });
++  else gaps.push("No journal entry for this trade yet");
+ 
+   return { headline: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}, ${account.name}`, sections, gaps };
+ }

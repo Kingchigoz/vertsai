@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import {chmodSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {dirname,resolve} from "node:path";
+import {describe,it} from "node:test";
+import {sha256} from "./helpers/trades-checkpoint-history.ts";
+import {validateCurrentResetSuccessor,validateResetDocuments,validateResetRow,protectedResetMetadata,validateProtectedResetFile,RESET_ROW_PINS,RESET_ADDED_PINS,type ResetManifest} from "./helpers/trade-form-reset-successor.ts";
+import {readPreResetBundle,validatePreResetBundle,verifyPreResetTree,runOriginalPreResetGuard,validatePreResetResult,PRE_RESET_PIN,PRE_RESET_LEAF_EVIDENCE_SHA256,type PreResetBundle,type PreResetResult} from "./helpers/trade-form-reset-history.ts";
+const manifest=JSON.parse(readFileSync("tests/fixtures/trade-form-reset-successor-hashes.json","utf8")) as ResetManifest;
+const authority=JSON.parse(readFileSync(".agent/trade-form-reset-successor/AUTHORITY.json","utf8")) as ResetManifest;
+const read=(name:string)=>readFileSync(name);
+
+describe("R2 cancels TradeForm resets without rewriting inherited evidence",()=>{
+ it("validates actual current bytes before precisely projecting two continuations into the unchanged N1a guard",()=>{
+  validateResetDocuments(manifest,authority);const result=validateCurrentResetSuccessor();assert.equal(result.originalInventory,285);assert.equal(result.frozenExternalArtifacts,1343);assert.equal(result.continuedPaths,2);assert.equal(result.addedSources,1);assert.equal(result.historicalFiles,2221);assert.equal(Object.keys(RESET_ROW_PINS).length,2);assert.equal(Object.keys(RESET_ADDED_PINS).length,1);
+  assert.equal(result.inherited.continuedPaths,9);assert.equal(result.inherited.addedSources,3);assert.equal(result.inherited.frozenExternalArtifacts,1310);
+  const old=read(manifest.rows["tests/coach-named-journal-successor.test.ts"].oldArchive).toString(),current=read("tests/coach-named-journal-successor.test.ts").toString();
+  const lastTwo=' it("seals exact2181';assert.equal(current.slice(current.indexOf(lastTwo)),old.slice(old.indexOf(lastTwo)),"final two original callbacks remain byte-identical and live");assert.equal((current.match(/await runOriginalPreResetGuard\(\)/g)??[]).length,3);
+ });
+ it("rejects self-authorized paths, stale pins, altered actual sources, old/new archives, exact diffs and inverse reconstruction",()=>{
+  validateCurrentResetSuccessor();
+  for(const path of Object.keys(manifest.rows))for(const property of ["old","current","diffSha256"] as const){const bad=structuredClone(manifest);bad.rows[path][property]="0".repeat(64);assert.throws(()=>validateResetDocuments(bad,structuredClone(bad)));}
+  const extra=structuredClone(manifest);extra.rows["lib/trading/trades.ts"]=structuredClone(Object.values(extra.rows)[0]);assert.throws(()=>validateResetDocuments(extra,structuredClone(extra)),/closed/);
+  const added=structuredClone(manifest);added.addedSources["lib/trading/trades.ts"]="0".repeat(64);assert.throws(()=>validateResetDocuments(added,structuredClone(added)),/closed/);
+  for(const key of ["priorHistory","priorAuthority"] as const){const bad=structuredClone(manifest);bad[key].sha256="0".repeat(64);assert.throws(()=>validateResetDocuments(bad,structuredClone(bad)));}
+  for(const [path,row]of Object.entries(manifest.rows)){
+   validateResetRow(path,row,read);
+   for(const altered of [path,row.oldArchive,row.newArchive,row.diff]){const tampered=(name:string)=>name===altered?Buffer.concat([read(name),Buffer.from("tamper")]):read(name);assert.throws(()=>validateResetRow(path,row,tampered));if(altered===path)assert.throws(()=>validateCurrentResetSuccessor(process.cwd(),manifest,tampered),/actual current source/);}
+   const inverse=structuredClone(row);inverse.reconstruction.oldMiddle=Buffer.from("forged predecessor").toString("base64");assert.throws(()=>validateResetRow(path,inverse,read));
+  }
+  assert.throws(()=>validateCurrentResetSuccessor(process.cwd(),manifest,name=>name==="tests/trade-form-reset.test.ts"?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
+ });
+ it("checks every file in the exact inherited protected union, including all1343 prior immutable artifacts and all N1a additions",()=>{
+  const bundle=readPreResetBundle(),files=protectedResetMetadata(bundle,read),continued=new Map(Object.entries(manifest.rows).map(([path,row])=>[path,validateResetRow(path,row,read)]));const prior=(name:string)=>continued.get(name)??read(name);
+  assert.equal(files.length,validateCurrentResetSuccessor().protectedPredecessorPaths);assert.equal(files.filter(file=>bundle.externalImmutableFiles.some(prior=>prior.path===file.path)).length,1343);
+  for(const name of ["lib/trading/trade-derivation.ts","app/app/trades/actions.ts","lib/coach-journal-intent.ts","tests/coach-named-journal.test.ts","docs/coach-named-journal-checkpoint.md","tests/helpers/coach-named-journal-history.ts","tests/helpers/coach-named-journal-successor.ts"])assert.ok(files.some(file=>file.path===name),name);
+  for(const file of files){validateProtectedResetFile(process.cwd(),file,prior);assert.throws(()=>validateProtectedResetFile(process.cwd(),file,name=>Buffer.concat([prior(name),Buffer.from("tamper")])));}
+  for(const name of ["lib/trading/trade-derivation.ts",".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json",".agent/trades-checkpoint-successor/AUTHORITY.json",".agent/coach-journal-successor/AUTHORITY.json",".agent/coach-named-journal-successor/AUTHORITY.json","tests/helpers/coach-journal-successor.ts","tests/helpers/coach-named-journal-history.ts","lib/coach-journal-intent.ts","tests/coach-named-journal.test.ts","docs/coach-named-journal-checkpoint.md"])assert.throws(()=>validateCurrentResetSuccessor(process.cwd(),manifest,path=>path===name?Buffer.concat([read(path),Buffer.from("tamper")]):read(path)));
+  const unrelated="components/app/trades/TradingViewChart.tsx";assert.ok(bundle.files.some(file=>file.path===unrelated));assert.ok(!files.some(file=>file.path===unrelated));assert.deepEqual(validateCurrentResetSuccessor(process.cwd(),manifest,name=>name===unrelated?Buffer.concat([read(name),Buffer.from("independent future edit")]):read(name)),validateCurrentResetSuccessor());
+ });
+ it("rejects modified live modes, symlinks and missing paths using the actual shared protected-file check",()=>{
+  const bundle=readPreResetBundle(),file=protectedResetMetadata(bundle,read).find(file=>file.path==="lib/trading/trade-derivation.ts")!;const directory=mkdtempSync(resolve(tmpdir(),"vertsai-reset-mode-control-")),path=resolve(directory,file.path);try{
+   mkdirSync(dirname(path),{recursive:true});writeFileSync(path,read(file.path));chmodSync(path,Number.parseInt(file.mode,8));validateProtectedResetFile(directory,file,read);chmodSync(path,0o755);assert.throws(()=>validateProtectedResetFile(directory,file,read),/mode/);rmSync(path);assert.throws(()=>validateProtectedResetFile(directory,file,read));symlinkSync(resolve(file.path),path);assert.throws(()=>validateProtectedResetFile(directory,file,read));
+  }finally{rmSync(directory,{recursive:true,force:true});}
+ });
+ it("seals authentic2221 closure,878 literal files and1343 external artifacts with exact modes, metadata, content and tree",()=>{
+  const bundle=readPreResetBundle();validatePreResetBundle(bundle);assert.equal(bundle.fileCount,2221);assert.equal(bundle.files.length,878);assert.equal(bundle.externalImmutableFiles.length,1343);
+  for(const mutate of [(b:PreResetBundle)=>{b.files=b.files.slice(1);},(b:PreResetBundle)=>{b.files=[{...b.files[0],mode:"755"},...b.files.slice(1)];},(b:PreResetBundle)=>{b.files=[{...b.files[0],contentBase64:Buffer.from("wrong").toString("base64")},...b.files.slice(1)];},(b:PreResetBundle)=>{b.externalImmutableFiles=[{...b.externalImmutableFiles[0],path:"lib/trading/trades.ts"},...b.externalImmutableFiles.slice(1)];},(b:PreResetBundle)=>{b.canonicalTreeSha256="0".repeat(64);}]){const bad={...bundle};mutate(bad);assert.throws(()=>validatePreResetBundle(bad));}
+  const directory=mkdtempSync(resolve(tmpdir(),"vertsai-reset-closure-control-"));try{writeFileSync(resolve(directory,"unauthorized.txt"),"extra");assert.throws(()=>verifyPreResetTree(directory,bundle));}finally{rmSync(directory,{recursive:true,force:true});}
+ });
+ it("replays the whole authentic original five tests and rejects leaf loss, wrong provenance, skips, failures and filtered argv",async()=>{
+  const result=await runOriginalPreResetGuard(),bundle=readPreResetBundle(),group="TRADE_FORM_RESET_PREDECESSOR_FULL";
+  validatePreResetResult(result,group,bundle);assert.equal(result.leaves.length,5);assert.equal(result.treeSha256,PRE_RESET_PIN.treeSha256);assert.equal(result.sourceHashes["tests/coach-named-journal-successor.test.ts"],"65743e1d69235cfa729c622f8f9189f75373c8e13e9f922c57ddabc95457270a");
+  const bytes=read(`.agent/trade-form-reset-successor/history/${PRE_RESET_LEAF_EVIDENCE_SHA256}.json`);assert.equal(sha256(bytes),PRE_RESET_LEAF_EVIDENCE_SHA256);assert.deepEqual([...result.leaves].sort(),(JSON.parse(bytes.toString()) as Record<string,string[]>)["tests/coach-named-journal-successor.test.ts"].sort());
+  for(const mutate of [(r:PreResetResult)=>{r.events=r.events.slice(1);},(r:PreResetResult)=>{r.events[0].data.name="Forged pass";},(r:PreResetResult)=>{r.events[0].data.file=resolve(r.restoredRoot,"tests/foreign.test.ts");},(r:PreResetResult)=>{r.events[0].data.skip=true;},(r:PreResetResult)=>{r.events[0].type="test:fail";},(r:PreResetResult)=>{r.argv.push("--test-name-pattern=reset");},(r:PreResetResult)=>{r.sourceHashes["tests/coach-named-journal-successor.test.ts"]="0".repeat(64);},(r:PreResetResult)=>{r.events.at(-1)!.data.counts!.passed=4;},(r:PreResetResult)=>{r.reporterSha256="0".repeat(64);},(r:PreResetResult)=>{r.leaves=r.leaves.slice(1);}]){const bad=structuredClone(result);mutate(bad);assert.throws(()=>validatePreResetResult(bad,group,bundle));}
+ });
+});

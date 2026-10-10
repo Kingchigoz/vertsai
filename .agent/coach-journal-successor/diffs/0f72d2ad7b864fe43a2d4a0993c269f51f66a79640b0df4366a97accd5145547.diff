@@ -1,0 +1,49 @@
+--- phase1/docs/trades-rebuild-contract.md
++++ journal-retirement/docs/trades-rebuild-contract.md
+@@ -180,7 +180,9 @@
+ 
+ All tab reads authenticate and validate the parent; selecting a tab cannot bypass base ownership. Screenshot object paths stay on the server. SOL passes these projections into CLAUDE's components, not the whole `Trade` plus permission to derive arbitrary tab facts.
+ 
+-Legacy notes and structured reviews remain accessible through an explicit legacy-record disclosure/action in Overview or the existing editor, outside the new four-field Journal form. Do not erase or semantically migrate them, remove review data relied on by Coach/Insights, or add a fifth journal field. Existing edit/delete/review actions remain real actions with their current checks.
++King’s 2026-10-09 decision supersedes legacy prose access in the product: remove the TradeForm Notes field, separate save-note action, and Overview’s Earlier notes and review disclosure/CTA. The four-field Trade Journal is the only active trade prose editor. AI Coach’s single-trade fact sheet reads that independent Journal through an owned, bounded caller-supplied lookup; it never falls back to embedded notes/reflection. Existing aggregate/review evidence and stored conversation snapshots retain their established semantics.
++
++Persisted `Trade.journal.notes`, `reflection`, planning fields, tags and other legacy journal values remain storage-only and are carried unchanged through public trade edits. The retired fields are neither read from form submissions nor recovered/resaved from old session drafts. There is no deletion, backfill or migration. Retain legacy server decoding/internal repository contracts and existing structured review data used by Coach/Insights; add no fifth Journal field.
+ 
+ ## K. CHART CONTRACT
+ 
+@@ -249,7 +251,7 @@
+ 
+ Journal save does not rebuild the trade, change its revision, or bump account performance/cache mutation tokens. Journal ownership follows the parent trade's session owner. Include journal deletion in the existing trade deletion transaction so a concurrent save cannot recreate a journal for a deleted parent. Storage-object cleanup remains a separate existing screenshot concern.
+ 
+-Legacy `Trade.journal.notes` and `reviews/{tradeId}` are preserved. No automatic mapping from reflection/review prose into the four phases is reliable enough to authorize a migration. Their existing consumers and access remain intact as specified in J.
++Legacy `Trade.journal.notes` and `reviews/{tradeId}` are preserved. No automatic mapping from reflection/review prose into the four phases is reliable enough to authorize a migration. Their storage remains intact; the product access and single-trade Coach prose source follow King’s decision in J.
+ 
+ ## O. PERFORMANCE LIMITS
+ 
+@@ -262,7 +264,7 @@
+ | Previous/Next | Two one-result queries; reuse current anchor; no full sequence fetch |
+ | Fills | Reuse the embedded executions already read server-side; serialize only current 100-row window and complete summary |
+ | Screenshots | Bounded ready metadata up to 20 plus overflow sentinel; previews only; one original on enlargement |
+-| Journal | One small journal document only when Journal is requested; one parent check on writes |
++| Journal | One small journal document only when Journal is requested, or for the already-owned single-trade Coach subject; caller batches/deduplicates subject lookups, with no reads inside fact builders and no aggregate/memory fanout; one parent check on writes |
+ | Import evidence | Lazy disclosure through existing bounded receipt/group readers |
+ 
+ Targets for normal client serialization are at most 128 KiB for a 50-row list and 64 KiB for the base detail projection, excluding explicitly lazy tab payloads and embedded image bytes. These are projection budgets, not permission to truncate financial facts or reject otherwise valid stored trades. Fail or paginate an oversized presentation payload honestly. Server verification must preserve existing enrichment limits and checks, including 256 joined receipts, 2,000,000 join bytes, ancestry depth 8, join batches of 16 and join concurrency 2 from `ENRICHMENT_LIMITS`; do not bypass expensive validation or fan out 50 unconstrained joins to meet a cosmetic latency target.
+@@ -294,7 +296,7 @@
+ 5. Implement independent journal schema, validation, repository/action, revision conflicts, draft protection and deletion coordination.
+ 6. Extract and migrate the shared screenshot viewer; add narrowly scoped bounded metadata and preview-only signing; preserve Playbook actions and upload pipeline.
+ 7. Implement raw own-symbol requests and official TradingView lazy adapter with unrestricted toolbar symbol search, cleanup, theme, loading/failure states and attribution. No quote provider or trading terminal.
+-8. Preserve legacy notes/reviews and lazy financial audit access; verify that economics edits still invalidate/group/cache data correctly.
++8. Preserve stored legacy notes/reflection/reviews, remove retired product prose controls, and retain lazy financial audit access; verify that economics edits still invalidate/group/cache data correctly.
+ 9. Publish finalized prop/action/DTO contracts, example fixtures and check results. Hand the stabilized files to CLAUDE only after correctness verification.
+ 
+ Suggested new public interfaces are `TradesListContext`, `TradeRowView`, `TradeDetailBaseView`, `TradeOverviewView`, `TradeChartView`, `TradeFillsView`, `TradeJournalView`, `TradePageView`, `TradeNeighbours`, and `JournalSaveResult`. The server page receives only the selected tab payload. The UI receives server-built detail, return and neighbour hrefs plus explicit known/unavailable values and mutation errors. Names can be adjusted during SOL's implementation, but behavior and ownership cannot change implicitly.
+@@ -341,7 +343,7 @@
+ 3. Row, checkbox/menu/link, modified click and keyboard behavior work. Detail and edit preserve canonical return URL; explicit return and browser Back/Forward restore context and practical scroll. Neighbours cross page boundaries in the same sequence, disable at ends, and remain bounded queries.
+ 4. Long, short, partial, flat/re-entry, crossing-fill, same-instant sequence and multiplier cases match existing builders. Known/unavailable/group-only/source-reported amounts preserve basis; no client financial calculation or fabricated live valuation exists. Mixed currency/capital money is never blended.
+ 5. Fills show authoritative order, nullable fees and precise server summaries; side averages remain distinct from position basis. Existing metadata/economic edit protections, revision conflict, group invalidation and mutation generations pass relevant financial/import regression checks.
+-6. Overview contains facts and lazy audit access, with no chart, R invention or unrelated Insights cards. Chart/Fills/Journal payloads and widget assets do not all load on initial Overview. Legacy notes/reviews remain accessible and unchanged.
++6. Overview contains facts and lazy audit access, with no chart, R invention or unrelated Insights cards. Chart/Fills/Journal payloads and widget assets do not all load on initial Overview. Persisted legacy notes/reflection/reviews remain unchanged; retired prose access is absent and Coach uses the independent Journal.
+ 7. Every trade Chart initially requests its own raw symbol across all markets and currencies, and the official widget permits unrestricted symbol/market search, interval controls, theme and responsive height. Branding remains visible. Vertsai has no local listing gate or symbol fallback; widget resolution messages and actual load failures remain honest. Equivalent refreshes preserve the iframe; actual configuration changes and Retry recreate it. No broker action, extracted quote API, unsupported historic centering or screenshot/chart conflation exists.
+ 8. Trades and Playbook use one viewer primitive. Upload/finalize/refusal/delete, preview-only thumbnails, expired links, Escape, focus containment/return, fit/aspect ratio, mobile controls and failed-original retry pass. No original image is fetched just because a thumbnail is visible.
+ 9. Journal has exactly four 1,000-character fields and independent timestamps/revision. Save, blank clearing, validation, conflict/draft preservation, unsaved-leave behavior and save-versus-parent-delete races pass. No global/daily journal feature appears and journal writes do not change trade/account accounting generations.

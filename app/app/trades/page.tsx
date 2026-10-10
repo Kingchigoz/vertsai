@@ -1,306 +1,91 @@
-import Link from "next/link";
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { ArrowRight, LineChart } from "lucide-react";
-
 import { PresenceStamp } from "@/components/app/PresenceStamp";
-import { TradeFilters } from "@/components/app/TradeFilters";
-import { TradeListSelection } from "@/components/app/TradeListSelection";
+import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
+import { AppPage } from "@/components/layout/AppPage";
+import { workspaceTheme } from "@/components/app/workspace-theme";
+import { TradeListController, TradesNavigation } from "@/components/app/trades/TradesNavigation";
+import { TradesSummaryData } from "@/components/app/trades/TradesSummaryData";
+import { TradesSummaryBand } from "@/components/app/trades/TradesSummaryBand";
 import { deleteTradesAction } from "@/app/app/trades/actions";
-import { newTradeHref } from "@/app/app/trades/trades-loading";
 import { requestedTradesAccount } from "@/lib/trades-account";
-import { ButtonLink } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { newTradeHref } from "@/app/app/trades/trades-loading";
+import { TradesListError, TradesListSkeleton } from "@/components/app/trades/TradesStates";
 import { TRADES_COLUMN, TradesHeader, TradesNoAccount } from "@/components/app/TradesChrome";
 import { getSessionUser } from "@/lib/auth/session";
+import { describeTradeVolume } from "@/lib/trading/formatting";
 import { presenceTag } from "@/lib/presence-server";
 import { listAccounts } from "@/lib/firestore/accounts";
-import { getSetupRevision, listSetups } from "@/lib/firestore/setups";
-import { TRADES_PAGE_SIZE, listTradePage } from "@/lib/firestore/trades";
-import { CAPITAL_KINDS, accountDisplayName, type CapitalKind } from "@/lib/trading/accounts";
-import { describeTradeVolume } from "@/lib/trading/formatting";
-import { isMarket, type Market } from "@/lib/trading/markets";
-
+import { getSetupRevision } from "@/lib/firestore/setups";
+import { listTradesView, countTradesView, validateTradesContext, TradesQueryUnavailable, type TradeCount } from "@/lib/firestore/trades-view";
+import { accountDisplayName, type TradingAccount } from "@/lib/trading/accounts";
+import { projectTradeRow, assertPresentationBudget, type TradePageView } from "@/lib/trading/trades-presentation";
+import { parseTradesContext, tradesContextHref, type TradesListContext } from "@/lib/trades-navigation";
 export const metadata = { title: "Trades" };
-
-/**
- * The trades workspace.
- *
- * A journal, not an execution platform. There is no ticket, no order book, no live
- * price and no blinking anything — this is where a trader goes to write down what they
- * did and to look at what they have done, and the screen is quiet on purpose.
- *
- * ─── Paging ────────────────────────────────────────────────────────────────────────
- *
- * History is read a page at a time through a cursor, never as "the most recent N".
- * A trader with four thousand trades has four thousand trades, and a list that silently
- * stopped at some cap would be a lie told by omission — the worst kind here, because
- * nothing on screen would look wrong.
- *
- * The trail of cursors lives in the URL, so Back works, a page can be linked, and the
- * server holds no session state. It is bounded: past the cap the trail stops growing
- * and Previous is no longer offered, rather than the URL growing without limit.
- *
- * ─── Money ─────────────────────────────────────────────────────────────────────────
- *
- * Every figure is per trade, in that trade's own account currency, and nothing on this
- * page adds any of them up. A column of net P&L spanning an evaluation, a funded
- * account and a cash account has no total that means anything, so none is shown.
- */
-const MAX_TRAIL = 200;
-const TRADE_ID = /^[A-Za-z0-9_-]{1,64}$/;
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-function one(value: string | string[] | undefined): string {
-  return typeof value === "string" ? value : "";
+/* Trades and fills are different units, so the pager names both: scaling in or out is fills, not trades. */
+async function Count({ result, shown, fills }: { result: Promise<TradeCount>; shown: number; fills: number }) {
+  const count = await result;
+  return <span role="status">{describeTradeVolume(shown,fills)} shown{count.state === "known" ? ` · ${count.total.toLocaleString("en-US")} matching` : ""}</span>;
 }
-
-/** The cursor trail, as validated ids. Anything malformed is dropped, not trusted. */
-function readTrail(value: string): string[] {
-  return value
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter((entry) => TRADE_ID.test(entry))
-    .slice(0, MAX_TRAIL);
+async function Results({uid,context,accounts,cursorReset}:{uid:string;context:TradesListContext;accounts:TradingAccount[];cursorReset:boolean}) {
+  const count = countTradesView(uid, context);
+  let result;
+  try { result = await listTradesView(uid, context); } catch(error) {
+    if(!(error instanceof TradesQueryUnavailable))throw error;
+    return <TradesListError message={error.message} retryHref={tradesContextHref(context)} />;
+  }
+  const byId = new Map(accounts.map(a=>[a.id,a]));
+  const revisions = new Map<string,Promise<string|null>>();
+  for(const trade of result.trades) if(trade.setup) {
+    const key=`${trade.setup.setupId}:${trade.setup.revision}`;
+    if(!revisions.has(key)) revisions.set(key,getSetupRevision(uid,trade.setup.setupId,trade.setup.revision).then(revision=>revision?.name??null));
+  }
+  await Promise.all(revisions.values());
+  const rows=[];
+  for(const trade of result.trades) {
+    const account=byId.get(trade.accountId);
+    if(!account)throw new Error("Verified trade account unavailable.");
+    const setup=trade.setup?await revisions.get(`${trade.setup.setupId}:${trade.setup.revision}`)??null:null;
+    rows.push(projectTradeRow(trade,account,result.context,setup));
+  }
+  const page:TradePageView={rows,context:result.context,canonicalHref:tradesContextHref(result.context),previousHref:result.previousHref,nextHref:result.nextHref,cursorReset:cursorReset||result.cursorReset};
+  assertPresentationBudget(page,128*1024);
+  const fills=rows.reduce((total,row)=>total+row.fillCount,0);
+  return <TradesNavigation canonicalHref={page.canonicalHref}><TradeListController key={page.canonicalHref} page={page} accounts={accounts.map(a=>({id:a.id,name:accountDisplayName(a)}))} deleteTrades={deleteTradesAction} summary={context.view === "log" ? undefined : <Suspense key={tradesContextHref(context)} fallback={<TradesSummaryBand view={context.view}/>}><TradesSummaryData uid={uid} context={context}/></Suspense>}><Suspense fallback={<span role="status">{describeTradeVolume(rows.length,fills)} shown</span>}><Count result={count} shown={rows.length} fills={fills}/></Suspense></TradeListController></TradesNavigation>;
 }
-
-function withParams(base: Record<string, string>, trail: string[]): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(base)) if (value) params.set(key, value);
-  if (trail.length > 0) params.set("after", trail.join(","));
-  const query = params.toString();
-  return query ? `/app/trades?${query}` : "/app/trades";
-}
-
-export default async function TradesPage({
-  searchParams,
-}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function TradesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Ftrades");
-
   const params = await searchParams;
-  const accounts = await listAccounts(user.uid);
-
-  /*
-   * Every filter is checked against what exists rather than passed through. An account
-   * id that is not this trader's own is simply not a filter — the query is rooted at
-   * their uid regardless, so this is about honesty on screen, not about access.
-   */
   const requestedAccount = requestedTradesAccount(params.account);
-  const accountFilter = requestedAccount !== null && accounts.some((account) => account.id === requestedAccount)
-    ? requestedAccount
-    : "";
-  const capitalFilter = (CAPITAL_KINDS as readonly string[]).includes(one(params.capital))
-    ? (one(params.capital) as CapitalKind)
-    : "";
-  const marketFilter = isMarket(one(params.market)) ? (one(params.market) as Market) : "";
-  const statusFilter =
-    one(params.status) === "open" || one(params.status) === "closed" ? one(params.status) : "";
-  const from = ISO_DAY.test(one(params.from)) ? one(params.from) : "";
-  const to = ISO_DAY.test(one(params.to)) ? one(params.to) : "";
-
-  const filters = {
-    account: accountFilter,
-    capital: capitalFilter,
-    market: marketFilter,
-    status: statusFilter,
-    from,
-    to,
-  };
-
-  const trail = readTrail(one(params.after));
-  const cursor = trail.length > 0 ? trail[trail.length - 1] : null;
-
-  const page = await listTradePage(user.uid, {
-    accountId: accountFilter || undefined,
-    capitalKind: capitalFilter || undefined,
-    market: marketFilter || undefined,
-    status: (statusFilter || undefined) as "open" | "closed" | undefined,
-    fromTradingDay: from || undefined,
-    toTradingDay: to || undefined,
-    limit: TRADES_PAGE_SIZE,
-    cursor,
-  });
-
-  const byId = new Map(accounts.map((account) => [account.id, account]));
-
-  /*
-   * The historical revision supplies each row's name, so renaming a setup today does
-   * not silently relabel an older Trade. The current setup contributes only its archive
-   * status. Both sides are still rooted beneath this uid.
-   */
-  const currentSetups = new Map(
-    (await listSetups(user.uid)).map((setup) => [setup.id, setup]),
-  );
-  const setupRevisions = await Promise.all(
-    page.trades.map(async (trade) => {
-      if (!trade.setup) return null;
-      const revision = await getSetupRevision(
-        user.uid,
-        trade.setup.setupId,
-        trade.setup.revision,
-      ).catch(() => null);
-      if (!revision) return null;
-      return [
-        trade.id,
-        {
-          name: revision.name,
-          status: currentSetups.get(trade.setup.setupId)?.status ?? null,
-        },
-      ] as const;
-    }),
-  );
-  const setupsByTrade = new Map(setupRevisions.filter((entry) => entry !== null));
-  const filtered = Object.values(filters).some(Boolean);
-  const scopedAccount = accountFilter ? byId.get(accountFilter) : undefined;
-
+  const parsed = parseTradesContext({ ...params, account: requestedAccount ?? undefined });
+  const [accounts, theme] = await Promise.all([listAccounts(user.uid), workspaceTheme(user.uid)]);
+  const invalidRange = Object.keys(parsed.errors).length > 0;
+  const context = invalidRange ? parsed.context : await validateTradesContext(user.uid, parsed.context);
+  const accountFilter = context.account ?? "";
+  const href = tradesContextHref(context);
+  const empty: TradePageView = { rows: [], context, canonicalHref: href, previousHref: null, nextHref: null, cursorReset: parsed.cursorReset };
   return (
+    <WorkspaceBackdrop theme={theme}>
+    <AppPage>
     <div className={TRADES_COLUMN}>
-      {/* What the next loading screen may assume (lib/presence): whether there is an account. */}
       <PresenceStamp tag={presenceTag(user.uid)} accounts={accounts.length > 0} />
-      <TradesHeader addTradeHref={accounts.length === 0 ? null : newTradeHref(accountFilter)} />
-
-      {one(params.deleted) === "1" ? (
-        <p role="status" className="border-line bg-surface text-muted mb-8 rounded-xl border px-4 py-3 text-small">
-          The trade was deleted. Nothing else was changed.
-        </p>
-      ) : null}
-
+      <div data-trades-heading tabIndex={-1}>
+        <TradesHeader addTradeHref={accounts.length === 0 ? null : newTradeHref(accountFilter)} />
+      </div>
+      {params.deleted === "1" ? <p role="status" className="border-line bg-surface/40 text-muted mb-5 rounded-xl border px-4 py-3 text-small">The trade was deleted.</p> : null}
       {accounts.length === 0 ? (
         <TradesNoAccount />
+      ) : invalidRange ? (
+        /* The inverted range is shown as the date field's own error by the filters. */
+        <TradeListController page={empty} accounts={accounts.map(a => ({ id: a.id, name: accountDisplayName(a) }))} deleteTrades={deleteTradesAction} />
       ) : (
-        <>
-          <TradeFilters accounts={accounts} value={filters} />
-
-          {scopedAccount ? (
-            <p className="text-faint mt-4 text-small">
-              Showing {accountDisplayName(scopedAccount)} only — {scopedAccount.currency},{" "}
-              {scopedAccount.timezone}.{" "}
-              <Link
-                href={`/app/accounts/${scopedAccount.id}`}
-                className="text-muted hover:text-accent underline transition-colors duration-150"
-              >
-                Account overview
-              </Link>
-            </p>
-          ) : null}
-
-          {page.cursorMissing ? (
-            <p role="status" className="border-line bg-surface text-muted mt-6 rounded-xl border px-4 py-3 text-small">
-              That page position is no longer valid for these filters, so this is the
-              newest page again.
-            </p>
-          ) : null}
-
-          {/*
-           * What is on this page, in both units.
-           *
-           * Every row below is one trade, whatever number of fills it took — which is
-           * exactly the distinction a trader loses when a broker statement shows them
-           * forty executions and they read it as forty trades.
-           *
-           * "on this page" is not padding. Firestore has no free total and the reader
-           * above is a page rather than a history, so this counts what is rendered and
-           * says so — the same reason the pager below says "Page 2" and not "26–50 of".
-           */}
-          {page.trades.length > 0 ? (
-            <p className="text-faint mt-6 text-small">
-              {describeTradeVolume(
-                page.trades.length,
-                page.trades.reduce((total, trade) => total + trade.executions.length, 0),
-              )}{" "}
-              on this page.
-            </p>
-          ) : null}
-
-          {/* The empty state keeps its own spacing; the summary supplies it otherwise. */}
-          <div className={page.trades.length > 0 ? "mt-4" : "mt-8"}>
-            {page.trades.length === 0 ? (
-              <div className="border-line rounded-2xl border p-8">
-                <EmptyState
-                  icon={LineChart}
-                  label={filtered ? "Nothing matches" : "No trades yet"}
-                  title={
-                    filtered
-                      ? "No trades match these filters."
-                      : "Your history starts with one trade."
-                  }
-                  description={
-                    filtered
-                      ? "Widen the dates, or clear the filters to see everything you have recorded."
-                      : "Record what you did and Vertsai works out the rest — direction, average entry and exit, fees, realised P&L and which trading day it belongs to, all from the fills themselves."
-                  }
-                  action={
-                    filtered ? (
-                      <Link href="/app/trades" className="text-accent text-small underline">
-                        Clear the filters
-                      </Link>
-                    ) : (
-                      <ButtonLink href="/app/trades/new" variant="primary" size="sm">
-                        Add your first trade
-                      </ButtonLink>
-                    )
-                  }
-                />
-              </div>
-            ) : (
-              <TradeListSelection
-                trades={page.trades}
-                accounts={byId}
-                setups={setupsByTrade}
-                deleteTrades={deleteTradesAction}
-              />
-            )}
-          </div>
-
-          {/*
-           * Positions in the list, not a count of everything. Firestore has no free
-           * total, and printing "1–25 of 25" from the length of one page would state a
-           * total that was never computed.
-           */}
-          {page.trades.length > 0 ? (
-            <nav
-              aria-label="Pagination"
-              className="border-line mt-8 flex flex-wrap items-center justify-between gap-4 border-t pt-6"
-            >
-              <p className="text-faint text-small">
-                Page {trail.length + 1}
-                {page.nextCursor === null ? " — the end of your history." : "."}
-              </p>
-
-              <div className="flex items-center gap-2">
-                {trail.length > 0 ? (
-                  <>
-                    <Link
-                      href={withParams(filters, [])}
-                      className="border-line text-muted hover:border-line-strong hover:text-text rounded-full border px-4 py-2 text-small transition-colors duration-150"
-                    >
-                      Newest
-                    </Link>
-                    <Link
-                      href={withParams(filters, trail.slice(0, -1))}
-                      className="border-line text-muted hover:border-line-strong hover:text-text rounded-full border px-4 py-2 text-small transition-colors duration-150"
-                    >
-                      Previous
-                    </Link>
-                  </>
-                ) : null}
-
-                {page.nextCursor && trail.length < MAX_TRAIL ? (
-                  <Link
-                    href={withParams(filters, [...trail, page.nextCursor])}
-                    className="border-line-strong text-text hover:bg-surface inline-flex items-center gap-2 rounded-full border px-4 py-2 text-small transition-colors duration-150"
-                  >
-                    Older
-                    <ArrowRight className="size-3.5" aria-hidden="true" />
-                  </Link>
-                ) : null}
-              </div>
-            </nav>
-          ) : null}
-        </>
+        <Suspense key={href} fallback={<TradesListSkeleton context={context} />}>
+          <Results uid={user.uid} context={context} accounts={accounts} cursorReset={parsed.cursorReset || context.account !== parsed.context.account} />
+        </Suspense>
       )}
     </div>
+    </AppPage>
+    </WorkspaceBackdrop>
   );
 }

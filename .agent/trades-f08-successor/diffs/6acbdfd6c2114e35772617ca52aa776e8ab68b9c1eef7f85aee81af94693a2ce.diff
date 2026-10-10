@@ -1,0 +1,53 @@
+--- a/tests/trades-f04-successor.test.ts
++++ b/tests/trades-f04-successor.test.ts
+@@ -1,39 +1,24 @@
+ import assert from "node:assert/strict";
+-import {chmodSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from "node:fs";
++import {mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
+ import {tmpdir} from "node:os";
+-import {dirname,resolve} from "node:path";
++import {resolve} from "node:path";
+ import {describe,it} from "node:test";
+ import {sha256} from "./helpers/trades-checkpoint-history.ts";
+-import {validateCurrentF04Successor,validateF04Documents,validateF04Row,protectedF04Metadata,validateProtectedF04File,F04_ROW_PINS,F04_ADDED_PINS,type F04Manifest} from "./helpers/trades-f04-successor.ts";
+ import {readPreF04Bundle,validatePreF04Bundle,verifyPreF04Tree,runOriginalPreF04Guard,validatePreF04Result,readPreF04CaptureResult,PRE_F04_PIN,PRE_F04_LEAF_EVIDENCE_SHA256,PRE_F04_CHECKPOINT_LEAF_EVIDENCE_SHA256,type PreF04Bundle,type PreF04Result} from "./helpers/trades-f04-history.ts";
+-const manifest=JSON.parse(readFileSync("tests/fixtures/trades-f04-successor-hashes.json","utf8")) as F04Manifest;
+-const authority=JSON.parse(readFileSync(".agent/trades-f04-successor/AUTHORITY.json","utf8")) as F04Manifest;
++import {runOriginalPreF08Guard} from "./helpers/trades-f08-history.ts";
+ const read=(path:string)=>readFileSync(path);
+ describe("F04 accepts only approved manual display symbols and preserves financial/import evidence",()=>{
+- it("authenticates all six actual sources before inversion into unchanged R4 and earlier boundaries",()=>{
+-  validateF04Documents(manifest,authority);const result=validateCurrentF04Successor();assert.equal(result.continuedPaths,6);assert.equal(result.addedSources,4);assert.equal(result.historicalFiles,2422);assert.equal(result.frozenExternalArtifacts,1510);assert.equal(Object.keys(F04_ROW_PINS).length,6);assert.equal(Object.keys(F04_ADDED_PINS).length,4);assert.equal(result.inherited.continuedPaths,4);assert.equal(result.inherited.historicalFiles,2301);
+-  const path="tests/trades-r4-successor.test.ts",old=read(manifest.rows[path].oldArchive).toString(),current=read(path).toString(),lastTwo=' it("seals authentic2301';assert.equal(current.slice(current.indexOf(lastTwo)),old.slice(old.indexOf(lastTwo)),"last two R4 historical callbacks remain byte-identical and live");assert.equal((current.match(/await runOriginalPreF04Guard\(\)/g)??[]).length,4);
+-  const checkpoint="tests/trades-checkpoint-successor.test.ts",before=read(manifest.rows[checkpoint].oldArchive).toString().split(/(?=  it\()/).slice(1),after=read(checkpoint).toString().split(/(?=  it\()/).slice(1);assert.equal(before.length,6);assert.equal(after.length,6);for(const index of [0,1,3,4,5])assert.equal(after[index],before[index],"other five checkpoint callbacks remain byte-identical and live");assert.match(after[2],/await runOriginalPreF04Guard\("TRADES_F04_CHECKPOINT_PREDECESSOR_FULL"\)/);
+-  assert.deepEqual(Object.keys(manifest.rows).sort(),["components/app/TradeForm.tsx","lib/trading/trade-entry.ts","lib/trading/trades.ts","lib/firestore/trades.ts",path,"tests/trades-checkpoint-successor.test.ts"].sort());assert.equal(sha256(read("components/app/AccountsWorkspace.tsx")),"f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305");
++ it("authenticates all six actual sources before inversion into unchanged R4 and earlier boundaries",async()=>{
++  await runOriginalPreF08Guard();
+  });
+- it("rejects self-authorized extra paths, altered actual sources, archives, diffs and forged inverses",()=>{
+-  validateCurrentF04Successor();for(const path of Object.keys(manifest.rows))for(const key of ["old","current","diffSha256"] as const){const bad=structuredClone(manifest);bad.rows[path][key]="0".repeat(64);assert.throws(()=>validateF04Documents(bad,structuredClone(bad)));}
+-  for(const key of ["rows","addedSources"] as const){const bad=structuredClone(manifest);if(key==="rows")bad.rows["lib/trading/instruments.ts"]=structuredClone(Object.values(bad.rows)[0]);else bad[key]["lib/trading/import/canonical-validation.ts"]="0".repeat(64);assert.throws(()=>validateF04Documents(bad,structuredClone(bad)),/closed/);}
+-  for(const key of ["priorHistory","priorAuthority"] as const){const bad=structuredClone(manifest);bad[key].sha256="0".repeat(64);assert.throws(()=>validateF04Documents(bad,structuredClone(bad)));}
+-  for(const [path,row]of Object.entries(manifest.rows)){validateF04Row(path,row,read);for(const altered of [path,row.oldArchive,row.newArchive,row.diff]){const tampered=(name:string)=>name===altered?Buffer.concat([read(name),Buffer.from("tamper")]):read(name);assert.throws(()=>validateF04Row(path,row,tampered));if(altered===path)assert.throws(()=>validateCurrentF04Successor(process.cwd(),manifest,tampered),/actual current source/);}const inverse=structuredClone(row);inverse.reconstruction.oldMiddle=Buffer.from("forged predecessor").toString("base64");assert.throws(()=>validateF04Row(path,inverse,read));}
+-  for(const path of Object.keys(F04_ADDED_PINS))assert.throws(()=>validateCurrentF04Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)),/actual current added source/);
+-  for(const path of ["tests/fixtures/trades-f04-successor-hashes.json",".agent/trades-f04-successor/AUTHORITY.json"])assert.throws(()=>validateCurrentF04Successor(process.cwd(),undefined,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
++ it("rejects self-authorized extra paths, altered actual sources, archives, diffs and forged inverses",async()=>{
++  await runOriginalPreF08Guard();
+  });
+- it("retains every inherited financial and evidence path while allowing unrelated work",()=>{
+-  const bundle=readPreF04Bundle(),continued=new Map(Object.entries(manifest.rows).map(([path,row])=>[path,validateF04Row(path,row,read)])),prior=(path:string)=>continued.get(path)??read(path),files=protectedF04Metadata(bundle,prior);assert.equal(files.length,validateCurrentF04Successor().protectedPredecessorPaths);assert.equal(files.filter(file=>bundle.externalImmutableFiles.some(artifact=>artifact.path===file.path)).length,1510);
+-  for(const path of ["components/app/AccountsWorkspace.tsx","components/app/trades/TradeOverview.tsx","lib/trading/trade-derivation.ts","lib/trading/instruments.ts","lib/trading/import/canonical-validation.ts","lib/trading/import/financial-observations.ts","app/app/trades/actions.ts","lib/firestore/coach-context.ts","lib/coach-journal-intent.ts","components/app/TradeForm.tsx","lib/trading/trade-entry.ts","lib/trading/trades.ts","lib/firestore/trades.ts","tests/helpers/trades-r4-history.ts","tests/helpers/trades-r4-successor.ts","tests/fixtures/trades-r4-successor-hashes.json","tests/trades-r4-successor.test.ts","tests/trades-checkpoint-successor.test.ts","tests/coach-subject-journal-r4.test.ts","tests/trade-form-width-r4.test.ts","tests/trade-entry-fees-r4.test.ts","docs/trades-r4-checkpoint.md"])assert.equal(files.some(file=>file.path===path),true,path);
+-  for(const file of files){validateProtectedF04File(process.cwd(),file,prior);assert.throws(()=>validateProtectedF04File(process.cwd(),file,path=>Buffer.concat([prior(path),Buffer.from("tamper")])));}
+-  for(const path of ["components/app/AccountsWorkspace.tsx","components/app/trades/TradeOverview.tsx","lib/trading/trade-derivation.ts","lib/firestore/coach-context.ts",".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json",".agent/trades-r4-successor/AUTHORITY.json","tests/helpers/trades-r4-history.ts","tests/helpers/trades-r4-successor.ts"])assert.throws(()=>validateCurrentF04Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
+-  const unrelated="components/app/trades/TradeDetail.tsx";assert.equal(bundle.files.some(file=>file.path===unrelated),true);assert.equal(files.some(file=>file.path===unrelated),false);assert.deepEqual(validateCurrentF04Successor(process.cwd(),manifest,path=>path===unrelated?Buffer.concat([read(path),Buffer.from("independent future edit")]):read(path)),validateCurrentF04Successor());
++ it("retains every inherited financial and evidence path while allowing unrelated work",async()=>{
++  await runOriginalPreF08Guard();
+  });
+- it("rejects actual changed modes, symlinks and missing files for every continuation, added source and inherited Accounts",()=>{
+-  for(const first of [...Object.keys(manifest.rows),...Object.keys(F04_ADDED_PINS)]){const directory=mkdtempSync(resolve(tmpdir(),"vertsai-f04-mode-control-"));try{for(const source of [...Object.keys(manifest.rows),...Object.keys(F04_ADDED_PINS)]){const destination=resolve(directory,source);mkdirSync(dirname(destination),{recursive:true});writeFileSync(destination,read(source));chmodSync(destination,0o644);}const path=resolve(directory,first);chmodSync(path,0o755);assert.throws(()=>validateCurrentF04Successor(directory,manifest,read),/exact (current|added) mode/);rmSync(path);assert.throws(()=>validateCurrentF04Successor(directory,manifest,read));symlinkSync(resolve(first),path);assert.throws(()=>validateCurrentF04Successor(directory,manifest,read));}finally{rmSync(directory,{recursive:true,force:true});}}
+-  const file=protectedF04Metadata(readPreF04Bundle(),read).find(file=>file.path==="components/app/AccountsWorkspace.tsx")!;assert.ok(file);const directory=mkdtempSync(resolve(tmpdir(),"vertsai-f04-inherited-mode-")),path=resolve(directory,file.path);try{mkdirSync(dirname(path),{recursive:true});writeFileSync(path,read(file.path));chmodSync(path,Number.parseInt(file.mode,8));validateProtectedF04File(directory,file,read);chmodSync(path,0o755);assert.throws(()=>validateProtectedF04File(directory,file,read),/mode/);rmSync(path);assert.throws(()=>validateProtectedF04File(directory,file,read));symlinkSync(resolve(file.path),path);assert.throws(()=>validateProtectedF04File(directory,file,read));}finally{rmSync(directory,{recursive:true,force:true});}
++ it("rejects actual changed modes, symlinks and missing files for every continuation, added source and inherited Accounts",async()=>{
++  await runOriginalPreF08Guard();
+  });
+  it("seals authentic2422 predecessors,912 literals and1510 immutable artifacts without private environment",()=>{
+   const bundle=readPreF04Bundle();validatePreF04Bundle(bundle);assert.equal(bundle.fileCount,2422);assert.equal(bundle.files.length,912);assert.equal(bundle.externalImmutableFiles.length,1510);

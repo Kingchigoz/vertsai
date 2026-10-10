@@ -1,0 +1,1785 @@
+TAP version 13
+# (node:86691) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/coach-facts.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: a trade's fact sheet
+    # Subtest: states the trade as Vertsai records it, in the account's own time
+    ok 1 - states the trade as Vertsai records it, in the account's own time
+      ---
+      duration_ms: 25.527167
+      type: 'test'
+      ...
+    # Subtest: says plainly when the trade has no review, and shows the review when it has one
+    ok 2 - says plainly when the trade has no review, and shows the review when it has one
+      ---
+      duration_ms: 1.32275
+      type: 'test'
+      ...
+    # Subtest: tells the coach an evaluation's profit is not money earned
+    ok 3 - tells the coach an evaluation's profit is not money earned
+      ---
+      duration_ms: 0.688542
+      type: 'test'
+      ...
+    1..3
+ok 1 - a trade's fact sheet
+  ---
+  duration_ms: 28.538584
+  type: 'suite'
+  ...
+# Subtest: a day's fact sheet
+    # Subtest: lists the trades in the order they were opened, whatever the instants look like
+    ok 1 - lists the trades in the order they were opened, whatever the instants look like
+      ---
+      duration_ms: 1.1685
+      type: 'test'
+      ...
+    # Subtest: adds up the day within the one account
+    ok 2 - adds up the day within the one account
+      ---
+      duration_ms: 1.345375
+      type: 'test'
+      ...
+    # Subtest: marks which trades lack a review only when some have one
+    ok 3 - marks which trades lack a review only when some have one
+      ---
+      duration_ms: 1.862666
+      type: 'test'
+      ...
+    # Subtest: says so when nothing was traded
+    ok 4 - says so when nothing was traded
+      ---
+      duration_ms: 0.305083
+      type: 'test'
+      ...
+    1..4
+ok 2 - a day's fact sheet
+  ---
+  duration_ms: 5.235209
+  type: 'suite'
+  ...
+# Subtest: a week, a focus area, the session ahead and an open conversation
+    # Subtest: keeps a week to its Monday to Sunday
+    ok 1 - keeps a week to its Monday to Sunday
+      ---
+      duration_ms: 0.823334
+      type: 'test'
+      ...
+    # Subtest: counts review answers for a focus area and never totals money
+    ok 2 - counts review answers for a focus area and never totals money
+      ---
+      duration_ms: 0.3735
+      type: 'test'
+      ...
+    # Subtest: does not count 'None' as something that got in the way
+    ok 3 - does not count 'None' as something that got in the way
+      ---
+      duration_ms: 0.35525
+      type: 'test'
+      ...
+    # Subtest: prepares from the brief, the playbook and the last day
+    ok 4 - prepares from the brief, the playbook and the last day
+      ---
+      duration_ms: 0.259625
+      type: 'test'
+      ...
+    # Subtest: keeps each account's money apart in an open conversation's background
+    ok 5 - keeps each account's money apart in an open conversation's background
+      ---
+      duration_ms: 0.402167
+      type: 'test'
+      ...
+    1..5
+ok 3 - a week, a focus area, the session ahead and an open conversation
+  ---
+  duration_ms: 2.387
+  type: 'suite'
+  ...
+# Subtest: single-trade Journal evidence
+    # Subtest: uses all four exact labels and trader provenance, never stored legacy prose
+    ok 1 - uses all four exact labels and trader provenance, never stored legacy prose
+      ---
+      duration_ms: 0.406916
+      type: 'test'
+      ...
+    # Subtest: skips blanks, retains partial Journal words, and caps each field at exactly1000 characters
+    ok 2 - skips blanks, retains partial Journal words, and caps each field at exactly1000 characters
+      ---
+      duration_ms: 0.163666
+      type: 'test'
+      ...
+    # Subtest: distinguishes successful empty reads from missing and other-trade-only lookups without legacy fallback
+    ok 3 - distinguishes successful empty reads from missing and other-trade-only lookups without legacy fallback
+      ---
+      duration_ms: 0.48875
+      type: 'test'
+      ...
+    1..3
+ok 4 - single-trade Journal evidence
+  ---
+  duration_ms: 1.125459
+  type: 'suite'
+  ...
+# (node:86692) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/coach-named-journal-successor.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: N1a appends named-trade Journal evidence without repinning prior contracts
+    # Subtest: checks actual current bytes, exact9 continuations/3 added sources, inherited285 and all1310 prior immutable artifacts
+    ok 1 - checks actual current bytes, exact9 continuations/3 added sources, inherited285 and all1310 prior immutable artifacts
+      ---
+      duration_ms: 9360.819875
+      type: 'test'
+      ...
+    # Subtest: rejects self-authorizing extra/wrong/stale paths and altered exact old/new/diff/inverse bytes after proving the positive baseline
+    ok 2 - rejects self-authorizing extra/wrong/stale paths and altered exact old/new/diff/inverse bytes after proving the positive baseline
+      ---
+      duration_ms: 84.961125
+      type: 'test'
+      ...
+    # Subtest: allows unrelated baseline-only source edits rather than freezing all historical2181 files
+    ok 3 - allows unrelated baseline-only source edits rather than freezing all historical2181 files
+      ---
+      duration_ms: 65.828708
+      type: 'test'
+      ...
+    # Subtest: seals exact2181 closure and refuses widened external roots, bad modes/content/tree and missing original files
+    ok 4 - seals exact2181 closure and refuses widened external roots, bad modes/content/tree and missing original files
+      ---
+      duration_ms: 770.267084
+      type: 'test'
+      ...
+    # Subtest: binds genuine original170 event-derived leaves/per-file provenance and rejects missing/renamed/misattributed/skipped/filtered results
+    ok 5 - binds genuine original170 event-derived leaves/per-file provenance and rejects missing/renamed/misattributed/skipped/filtered results
+      ---
+      duration_ms: 78.796917
+      type: 'test'
+      ...
+    1..5
+ok 5 - N1a appends named-trade Journal evidence without repinning prior contracts
+  ---
+  duration_ms: 10361.794958
+  type: 'suite'
+  ...
+# (node:86693) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/coach-named-journal.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: typed named-trade Journal evidence through real actions and prompt
+    # Subtest: typed start provides full actual selected trade and Journal
+    ok 1 - typed start provides full actual selected trade and Journal
+      ---
+      duration_ms: 277.933416
+      type: 'test'
+      ...
+    # Subtest: typed start provides partial actual selected trade and Journal
+    ok 2 - typed start provides partial actual selected trade and Journal
+      ---
+      duration_ms: 118.365958
+      type: 'test'
+      ...
+    # Subtest: typed start provides loaded empty actual selected trade and Journal
+    ok 3 - typed start provides loaded empty actual selected trade and Journal
+      ---
+      duration_ms: 63.61525
+      type: 'test'
+      ...
+    # Subtest: send and retry use changed Journal without changing opening snapshots or financial tokens
+    ok 4 - send and retry use changed Journal without changing opening snapshots or financial tokens
+      ---
+      duration_ms: 89.89825
+      type: 'test'
+      ...
+    # Subtest: Journal evidence never resurrects finance-invalidated facts
+    ok 5 - Journal evidence never resurrects finance-invalidated facts
+      ---
+      duration_ms: 92.899084
+      type: 'test'
+      ...
+    # Subtest: lowercase and qualified own symbols resolve by stored identity
+    ok 6 - lowercase and qualified own symbols resolve by stored identity
+      ---
+      duration_ms: 127.566917
+      type: 'test'
+      ...
+    # Subtest: duplicate tuple never loads or claims empty Journal
+    ok 7 - duplicate tuple never loads or claims empty Journal
+      ---
+      duration_ms: 53.12325
+      type: 'test'
+      ...
+    # Subtest: no matching own tuple never loads or claims empty Journal
+    ok 8 - no matching own tuple never loads or claims empty Journal
+      ---
+      duration_ms: 44.390833
+      type: 'test'
+      ...
+    # Subtest: bounded day truncation never loads or claims empty Journal
+    ok 9 - bounded day truncation never loads or claims empty Journal
+      ---
+      duration_ms: 57.743041
+      type: 'test'
+      ...
+    # Subtest: ambiguous and foreign account references never read Journal
+    ok 10 - ambiguous and foreign account references never read Journal
+      ---
+      duration_ms: 152.637333
+      type: 'test'
+      ...
+    # Subtest: incomplete latest identity cannot silently reuse the previous trade
+    ok 11 - incomplete latest identity cannot silently reuse the previous trade
+      ---
+      duration_ms: 68.8905
+      type: 'test'
+      ...
+    # Subtest: a newer incomplete referenced identity blocks fallback to an older complete trade
+    ok 12 - a newer incomplete referenced identity blocks fallback to an older complete trade
+      ---
+      duration_ms: 46.332417
+      type: 'test'
+      ...
+    # Subtest: an explicitly different account cannot attach evidence contradicting conversation scope
+    ok 13 - an explicitly different account cannot attach evidence contradicting conversation scope
+      ---
+      duration_ms: 37.120875
+      type: 'test'
+      ...
+    # Subtest: structured trade scope refuses a moved owned parent and explicit other account
+    ok 14 - structured trade scope refuses a moved owned parent and explicit other account
+      ---
+      duration_ms: 136.265291
+      type: 'test'
+      ...
+    # Subtest: unknown for/from account references cannot fall back to a structured subject
+    ok 15 - unknown for/from account references cannot fall back to a structured subject
+      ---
+      duration_ms: 110.827458
+      type: 'test'
+      ...
+    # Subtest: a named trade without an exact day is explicitly not resolved, never guessed as latest
+    ok 16 - a named trade without an exact day is explicitly not resolved, never guessed as latest
+      ---
+      duration_ms: 37.70925
+      type: 'test'
+      ...
+    # Subtest: aggregate questions cause zero added Journal or named-trade searches
+    ok 17 - aggregate questions cause zero added Journal or named-trade searches
+      ---
+      duration_ms: 43.756833
+      type: 'test'
+      ...
+    # Subtest: foreign session cannot resolve another trader's trade
+    ok 18 - foreign session cannot resolve another trader's trade
+      ---
+      duration_ms: 26.48525
+      type: 'test'
+      ...
+    # Subtest: reserved reply read failures fail before dispatch and do not become missing Journal
+    ok 19 - reserved reply read failures fail before dispatch and do not become missing Journal
+      ---
+      duration_ms: 51.908292
+      type: 'test'
+      ...
+    # Subtest: refused reservations perform no reply Journal reads
+    ok 20 - refused reservations perform no reply Journal reads
+      ---
+      duration_ms: 21.255375
+      type: 'test'
+      ...
+    # Subtest: absent lookup is explicitly not loaded, successful empty alone means empty
+    ok 21 - absent lookup is explicitly not loaded, successful empty alone means empty
+      ---
+      duration_ms: 0.459459
+      type: 'test'
+      ...
+    # Subtest: bounded prompt omission never claims Journal empty
+    ok 22 - bounded prompt omission never claims Journal empty
+      ---
+      duration_ms: 0.286583
+      type: 'test'
+      ...
+    # Subtest: Journal-only questions use date/symbol parsing without requiring memoryRelevant
+    ok 23 - Journal-only questions use date/symbol parsing without requiring memoryRelevant
+      ---
+      duration_ms: 36.508583
+      type: 'test'
+      ...
+    # Subtest: verified-parent batch lookup deduplicates and dispatches reads together
+    ok 24 - verified-parent batch lookup deduplicates and dispatches reads together
+      ---
+      duration_ms: 35.881416
+      type: 'test'
+      ...
+    1..24
+ok 6 - typed named-trade Journal evidence through real actions and prompt
+  ---
+  duration_ms: 1734.585333
+  type: 'suite'
+  ...
+# (node:86694) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-create-action.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Add Trade Server Action
+    # Subtest: creates first and subsequent Trades for the verified owner and returns each detail page
+    ok 1 - creates first and subsequent Trades for the verified owner and returns each detail page
+      ---
+      duration_ms: 169.990084
+      type: 'test'
+      ...
+    # Subtest: finishes navigation for an already-committed retry without another create
+    ok 2 - finishes navigation for an already-committed retry without another create
+      ---
+      duration_ms: 47.134292
+      type: 'test'
+      ...
+    # Subtest: returns a clear failure and does not claim a destination
+    ok 3 - returns a clear failure and does not claim a destination
+      ---
+      duration_ms: 48.189708
+      type: 'test'
+      ...
+    # Subtest: rejects a malformed attempt before Account resolution or persistence
+    ok 4 - rejects a malformed attempt before Account resolution or persistence
+      ---
+      duration_ms: 29.723
+      type: 'test'
+      ...
+    1..4
+ok 7 - Add Trade Server Action
+  ---
+  duration_ms: 295.944125
+  type: 'suite'
+  ...
+# Subtest: create parser drops forged retired prose before invoking the entry builder
+ok 8 - create parser drops forged retired prose before invoking the entry builder
+  ---
+  duration_ms: 41.999458
+  type: 'test'
+  ...
+# (node:86695) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-draft.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: carrying a draft across an account detour
+    # Subtest: comes back exactly as it went
+    ok 1 - comes back exactly as it went
+      ---
+      duration_ms: 1.735833
+      type: 'test'
+      ...
+    # Subtest: keeps the fill rows, which is the part a form cannot rebuild
+    ok 2 - keeps the fill rows, which is the part a form cannot rebuild
+      ---
+      duration_ms: 0.298625
+      type: 'test'
+      ...
+    # Subtest: is destroyed by the read that used it
+    ok 3 - is destroyed by the read that used it
+      ---
+      duration_ms: 0.175541
+      type: 'test'
+      ...
+    # Subtest: can be discarded without being read
+    ok 4 - can be discarded without being read
+      ---
+      duration_ms: 0.193708
+      type: 'test'
+      ...
+    # Subtest: reads as a stable value, so a render can subscribe to it
+    ok 5 - reads as a stable value, so a render can subscribe to it
+      ---
+      duration_ms: 0.098708
+      type: 'test'
+      ...
+    1..5
+ok 9 - carrying a draft across an account detour
+  ---
+  duration_ms: 3.201959
+  type: 'suite'
+  ...
+# Subtest: recovering an interrupted Add Trade submission
+    # Subtest: keeps every entered value under that save attempt until success
+    ok 1 - keeps every entered value under that save attempt until success
+      ---
+      duration_ms: 0.433417
+      type: 'test'
+      ...
+    # Subtest: lets a fresh Add Trade visit resume the same interrupted request
+    ok 2 - lets a fresh Add Trade visit resume the same interrupted request
+      ---
+      duration_ms: 0.261166
+      type: 'test'
+      ...
+    # Subtest: does not collide with the account-creation detour draft
+    ok 3 - does not collide with the account-creation detour draft
+      ---
+      duration_ms: 0.383
+      type: 'test'
+      ...
+    1..3
+ok 10 - recovering an interrupted Add Trade submission
+  ---
+  duration_ms: 1.298583
+  type: 'suite'
+  ...
+# Subtest: the setup a half-written trade had chosen
+    # Subtest: comes back with the rest of the draft
+    ok 1 - comes back with the rest of the draft
+      ---
+      duration_ms: 0.266291
+      type: 'test'
+      ...
+    # Subtest: survives an interrupted submission the same way
+    ok 2 - survives an interrupted submission the same way
+      ---
+      duration_ms: 0.298
+      type: 'test'
+      ...
+    # Subtest: reads a draft written before setups existed as having chosen none
+    ok 3 - reads a draft written before setups existed as having chosen none
+      ---
+      duration_ms: 0.12025
+      type: 'test'
+      ...
+    # Subtest: still refuses a setupId that is not a string
+    ok 4 - still refuses a setupId that is not a string
+      ---
+      duration_ms: 0.066166
+      type: 'test'
+      ...
+    1..4
+ok 11 - the setup a half-written trade had chosen
+  ---
+  duration_ms: 0.947667
+  type: 'suite'
+  ...
+# Subtest: what it refuses to trust
+    # Subtest: returns nothing when there is nothing
+    ok 1 - returns nothing when there is nothing
+      ---
+      duration_ms: 0.07975
+      type: 'test'
+      ...
+    # Subtest: discards anything that is not a draft rather than repairing it
+    ok 2 - discards anything that is not a draft rather than repairing it
+      ---
+      duration_ms: 0.130417
+      type: 'test'
+      ...
+    # Subtest: still clears a rejected draft, so it cannot be retried forever
+    ok 3 - still clears a rejected draft, so it cannot be retried forever
+      ---
+      duration_ms: 0.067042
+      type: 'test'
+      ...
+    # Subtest: survives a store that refuses to cooperate
+    ok 4 - survives a store that refuses to cooperate
+      ---
+      duration_ms: 0.193791
+      type: 'test'
+      ...
+    # Subtest: does nothing at all without a store, as on the server
+    ok 5 - does nothing at all without a store, as on the server
+      ---
+      duration_ms: 0.057
+      type: 'test'
+      ...
+    1..5
+ok 12 - what it refuses to trust
+  ---
+  duration_ms: 0.617334
+  type: 'suite'
+  ...
+# Subtest: retired trade prose is absent from draft recovery and serialization
+    # Subtest: projects every supported simple and financial fill field without restoring notes or reflection
+    ok 1 - projects every supported simple and financial fill field without restoring notes or reflection
+      ---
+      duration_ms: 0.633292
+      type: 'test'
+      ...
+    1..1
+ok 13 - retired trade prose is absent from draft recovery and serialization
+  ---
+  duration_ms: 0.733625
+  type: 'suite'
+  ...
+# (node:86696) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-form-reset-successor.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R2 cancels TradeForm resets without rewriting inherited evidence
+    # Subtest: validates actual current bytes before precisely projecting two continuations into the unchanged N1a guard
+    ok 1 - validates actual current bytes before precisely projecting two continuations into the unchanged N1a guard
+      ---
+      duration_ms: 3919.074958
+      type: 'test'
+      ...
+    # Subtest: rejects self-authorized paths, stale pins, altered actual sources, old/new archives, exact diffs and inverse reconstruction
+    ok 2 - rejects self-authorized paths, stale pins, altered actual sources, old/new archives, exact diffs and inverse reconstruction
+      ---
+      duration_ms: 1884.966875
+      type: 'test'
+      ...
+    # Subtest: checks every file in the exact inherited protected union, including all1343 prior immutable artifacts and all N1a additions
+    ok 3 - checks every file in the exact inherited protected union, including all1343 prior immutable artifacts and all N1a additions
+      ---
+      duration_ms: 6821.065417
+      type: 'test'
+      ...
+    # Subtest: rejects modified live modes, symlinks and missing paths using the actual shared protected-file check
+    ok 4 - rejects modified live modes, symlinks and missing paths using the actual shared protected-file check
+      ---
+      duration_ms: 70.536166
+      type: 'test'
+      ...
+    # Subtest: seals authentic2221 closure,878 literal files and1343 external artifacts with exact modes, metadata, content and tree
+    ok 5 - seals authentic2221 closure,878 literal files and1343 external artifacts with exact modes, metadata, content and tree
+      ---
+      duration_ms: 205.832375
+      type: 'test'
+      ...
+    # Subtest: replays the whole authentic original five tests and rejects leaf loss, wrong provenance, skips, failures and filtered argv
+    ok 6 - replays the whole authentic original five tests and rejects leaf loss, wrong provenance, skips, failures and filtered argv
+      ---
+      duration_ms: 7634.623791
+      type: 'test'
+      ...
+    1..6
+ok 14 - R2 cancels TradeForm resets without rewriting inherited evidence
+  ---
+  duration_ms: 20537.918167
+  type: 'suite'
+  ...
+# (node:86697) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-form-reset.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: TradeForm retains state-owned values when React requests an action reset
+    # Subtest: create simple cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+    ok 1 - create simple cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+      ---
+      duration_ms: 926.715042
+      type: 'test'
+      ...
+    # Subtest: create fills cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+    ok 2 - create fills cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+      ---
+      duration_ms: 600.226125
+      type: 'test'
+      ...
+    # Subtest: edit simple cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+    ok 3 - edit simple cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+      ---
+      duration_ms: 346.61225
+      type: 'test'
+      ...
+    # Subtest: edit fills cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+    ok 4 - edit fills cancels a cancelable reset event and keeps action/attempt/control bindings after validation
+      ---
+      duration_ms: 308.656167
+      type: 'test'
+      ...
+    1..4
+ok 15 - TradeForm retains state-owned values when React requests an action reset
+  ---
+  duration_ms: 2183.382958
+  type: 'suite'
+  ...
+# (node:86698) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-list-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the retired product save-note endpoint
+    # Subtest: exports no dedicated legacy prose writer and performs no writes or invalidations
+    ok 1 - exports no dedicated legacy prose writer and performs no writes or invalidations
+      ---
+      duration_ms: 129.337084
+      type: 'test'
+      ...
+    1..1
+ok 16 - the retired product save-note endpoint
+  ---
+  duration_ms: 130.114708
+  type: 'suite'
+  ...
+# Subtest: deleting a selection from the list
+    # Subtest: deletes one selected trade
+    ok 1 - deletes one selected trade
+      ---
+      duration_ms: 96.420959
+      type: 'test'
+      ...
+    # Subtest: deletes several
+    ok 2 - deletes several
+      ---
+      duration_ms: 47.853917
+      type: 'test'
+      ...
+    # Subtest: removes each trade's screenshots and storage objects
+    ok 3 - removes each trade's screenshots and storage objects
+      ---
+      duration_ms: 33.666958
+      type: 'test'
+      ...
+    # Subtest: cascades after the trade is gone, never before
+    ok 4 - cascades after the trade is gone, never before
+      ---
+      duration_ms: 64.720417
+      type: 'test'
+      ...
+    # Subtest: leaves the trades that were not selected alone
+    ok 5 - leaves the trades that were not selected alone
+      ---
+      duration_ms: 36.974917
+      type: 'test'
+      ...
+    # Subtest: refuses an id that is not the caller's, without touching the others
+    ok 6 - refuses an id that is not the caller's, without touching the others
+      ---
+      duration_ms: 42.225958
+      type: 'test'
+      ...
+    # Subtest: rejects a malformed selection without looking it up or partially deleting
+    ok 7 - rejects a malformed selection without looking it up or partially deleting
+      ---
+      duration_ms: 26.323083
+      type: 'test'
+      ...
+    # Subtest: deletes a trade once even if it is listed twice
+    ok 8 - deletes a trade once even if it is listed twice
+      ---
+      duration_ms: 53.681583
+      type: 'test'
+      ...
+    # Subtest: does nothing at all for an empty selection
+    ok 9 - does nothing at all for an empty selection
+      ---
+      duration_ms: 36.849167
+      type: 'test'
+      ...
+    # Subtest: rejects more than 25 without silently truncating the selected rows
+    ok 10 - rejects more than 25 without silently truncating the selected rows
+      ---
+      duration_ms: 45.162042
+      type: 'test'
+      ...
+    # Subtest: keeps going when one fails, and says which
+    ok 11 - keeps going when one fails, and says which
+      ---
+      duration_ms: 29.822833
+      type: 'test'
+      ...
+    # Subtest: never reports a trade as deleted when its deletion threw
+    ok 12 - never reports a trade as deleted when its deletion threw
+      ---
+      duration_ms: 21.3085
+      type: 'test'
+      ...
+    # Subtest: still deletes the trade when only the storage cleanup fails
+    ok 13 - still deletes the trade when only the storage cleanup fails
+      ---
+      duration_ms: 28.267667
+      type: 'test'
+      ...
+    # Subtest: refreshes the list only when something actually went
+    ok 14 - refreshes the list only when something actually went
+      ---
+      duration_ms: 43.457125
+      type: 'test'
+      ...
+    # Subtest: refreshes the accounts the deleted trades belonged to
+    ok 15 - refreshes the accounts the deleted trades belonged to
+      ---
+      duration_ms: 37.1035
+      type: 'test'
+      ...
+    1..15
+ok 17 - deleting a selection from the list
+  ---
+  duration_ms: 644.83575
+  type: 'suite'
+  ...
+# Subtest: Trades successor actual financial edit preserves every F5-07.06 assertion with real origin ownership and revision checks
+ok 18 - Trades successor actual financial edit preserves every F5-07.06 assertion with real origin ownership and revision checks
+  ---
+  duration_ms: 2874.505291
+  type: 'test'
+  ...
+# Subtest: actual Add Trade action ignores retired prose and persists the verified financial entry only
+ok 19 - actual Add Trade action ignores retired prose and persists the verified financial entry only
+  ---
+  duration_ms: 1484.530667
+  type: 'test'
+  ...
+# Subtest: actual normal economic edit preserves every saved legacy journal value while ignoring removed form fields
+ok 20 - actual normal economic edit preserves every saved legacy journal value while ignoring removed form fields
+  ---
+  duration_ms: 1230.456166
+  type: 'test'
+  ...
+# Received `false` for a non-boolean attribute `prefetch`.
+# If you want to write it to the DOM, pass a string instead: prefetch="false" or prefetch={value.toString()}.
+# If you used to conditionally omit it with prefetch={condition && value}, pass prefetch={condition ? value : undefined} instead.
+# Received `false` for a non-boolean attribute `scroll`.
+# If you want to write it to the DOM, pass a string instead: scroll="false" or scroll={value.toString()}.
+# If you used to conditionally omit it with scroll={condition && value}, pass scroll={condition ? value : undefined} instead.
+# (node:86699) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-playbook-ux.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: choosing a setup on the Add Trade form
+    # Subtest: is one optional field, never a required one
+    ok 1 - is one optional field, never a required one
+      ---
+      duration_ms: 2.791708
+      type: 'test'
+      ...
+    # Subtest: offers only compatible active setups and derives advanced direction from fills
+    ok 2 - offers only compatible active setups and derives advanced direction from fills
+      ---
+      duration_ms: 0.270792
+      type: 'test'
+      ...
+    # Subtest: never assigns or unassigns a setup by itself
+    ok 3 - never assigns or unassigns a setup by itself
+      ---
+      duration_ms: 0.297833
+      type: 'test'
+      ...
+    # Subtest: keeps an archived or newly incompatible selection visible
+    ok 4 - keeps an archived or newly incompatible selection visible
+      ---
+      duration_ms: 0.130542
+      type: 'test'
+      ...
+    # Subtest: shows a stale or deleted selection rather than dropping it silently
+    ok 5 - shows a stale or deleted selection rather than dropping it silently
+      ---
+      duration_ms: 0.115833
+      type: 'test'
+      ...
+    # Subtest: says why the list is short, including when it is empty
+    ok 6 - says why the list is short, including when it is empty
+      ---
+      duration_ms: 0.110208
+      type: 'test'
+      ...
+    # Subtest: offers a way to write a setup without losing the trade
+    ok 7 - offers a way to write a setup without losing the trade
+      ---
+      duration_ms: 0.333458
+      type: 'test'
+      ...
+    # Subtest: keeps Add setup out of the values the field can hold
+    ok 8 - keeps Add setup out of the values the field can hold
+      ---
+      duration_ms: 0.313708
+      type: 'test'
+      ...
+    # Subtest: sends the rules nowhere near the browser
+    ok 9 - sends the rules nowhere near the browser
+      ---
+      duration_ms: 0.893125
+      type: 'test'
+      ...
+    # Subtest: prepares setup options in a server-safe module for both Trade routes
+    ok 10 - prepares setup options in a server-safe module for both Trade routes
+      ---
+      duration_ms: 0.647833
+      type: 'test'
+      ...
+    # Subtest: carries the selection in the draft, and nowhere else
+    ok 11 - carries the selection in the draft, and nowhere else
+      ---
+      duration_ms: 0.255917
+      type: 'test'
+      ...
+    1..11
+ok 21 - choosing a setup on the Add Trade form
+  ---
+  duration_ms: 7.421583
+  type: 'suite'
+  ...
+# Subtest: what the server does with the id it was sent
+    # Subtest: takes it as untrusted text and resolves it in the transaction
+    ok 1 - takes it as untrusted text and resolves it in the transaction
+      ---
+      duration_ms: 0.137375
+      type: 'test'
+      ...
+    # Subtest: reports a refused setup on the field rather than as a broken trade
+    ok 2 - reports a refused setup on the field rather than as a broken trade
+      ---
+      duration_ms: 0.094209
+      type: 'test'
+      ...
+    # Subtest: retains setup ownership while the public legacy note writer is retired
+    ok 3 - retains setup ownership while the public legacy note writer is retired
+      ---
+      duration_ms: 0.068959
+      type: 'test'
+      ...
+    1..3
+ok 22 - what the server does with the id it was sent
+  ---
+  duration_ms: 0.396459
+  type: 'suite'
+  ...
+# Subtest: the setup on a trade
+    # Subtest: reads the setup beneath the session uid, beside the trade's own link
+    ok 1 - reads the setup beneath the session uid, beside the trade's own link
+      ---
+      duration_ms: 2274.143709
+      type: 'test'
+      ...
+    # Subtest: says all three things a trade can say about its setup
+    ok 2 - says all three things a trade can say about its setup
+      ---
+      duration_ms: 426.403083
+      type: 'test'
+      ...
+    # Subtest: notices that the playbook has moved on without claiming to explain how
+    ok 3 - notices that the playbook has moved on without claiming to explain how
+      ---
+      duration_ms: 286.741333
+      type: 'test'
+      ...
+    # Subtest: does not grow a second way to write the trade
+    ok 4 - does not grow a second way to write the trade
+      ---
+      duration_ms: 76.721875
+      type: 'test'
+      ...
+    1..4
+ok 23 - the setup on a trade
+  ---
+  duration_ms: 3064.216375
+  type: 'suite'
+  ...
+# Subtest: the setup in the trades table
+    # Subtest: joins each historical name rather than silently using the setup's current name
+    ok 1 - joins each historical name rather than silently using the setup's current name
+      ---
+      duration_ms: 821.764375
+      type: 'test'
+      ...
+    # Subtest: costs the mobile table no width
+    ok 2 - costs the mobile table no width
+      ---
+      duration_ms: 354.606416
+      type: 'test'
+      ...
+    # Subtest: leaves row navigation, selection and bulk deletion exactly as they were
+    ok 3 - leaves row navigation, selection and bulk deletion exactly as they were
+      ---
+      duration_ms: 120.727834
+      type: 'test'
+      ...
+    # Subtest: is absent where it was not asked for
+    ok 4 - is absent where it was not asked for
+      ---
+      duration_ms: 0.407791
+      type: 'test'
+      ...
+    1..4
+ok 24 - the setup in the trades table
+  ---
+  duration_ms: 1297.745583
+  type: 'suite'
+  ...
+# Subtest: the trades a setup was used for
+    # Subtest: reads this setup's own trades, under this uid, through the Trades reader
+    ok 1 - reads this setup's own trades, under this uid, through the Trades reader
+      ---
+      duration_ms: 0.227416
+      type: 'test'
+      ...
+    # Subtest: settles the read through the one bounded rule, at the same cap it queried with
+    ok 2 - settles the read through the one bounded rule, at the same cap it queried with
+      ---
+      duration_ms: 0.059792
+      type: 'test'
+      ...
+    # Subtest: lists real trades, each linked to itself, and says when it is showing only the latest
+    ok 3 - lists real trades, each linked to itself, and says when it is showing only the latest
+      ---
+      duration_ms: 0.217792
+      type: 'test'
+      ...
+    # Subtest: shows no R-based figure, because a trade's planned risk is not recorded
+    ok 4 - shows no R-based figure, because a trade's planned risk is not recorded
+      ---
+      duration_ms: 0.578708
+      type: 'test'
+      ...
+    # Subtest: never adds money across currencies
+    ok 5 - never adds money across currencies
+      ---
+      duration_ms: 0.201459
+      type: 'test'
+      ...
+    1..5
+ok 25 - the trades a setup was used for
+  ---
+  duration_ms: 1.47175
+  type: 'suite'
+  ...
+# Subtest: deleting a setup that trades depend on
+    # Subtest: refuses rather than leaving trades pointing at nothing
+    ok 1 - refuses rather than leaving trades pointing at nothing
+      ---
+      duration_ms: 0.143625
+      type: 'test'
+      ...
+    # Subtest: still deletes nothing but the setup and its own files
+    ok 2 - still deletes nothing but the setup and its own files
+      ---
+      duration_ms: 0.083334
+      type: 'test'
+      ...
+    # Subtest: refuses cleanly when it cannot tell how many trades there are
+    ok 3 - refuses cleanly when it cannot tell how many trades there are
+      ---
+      duration_ms: 0.16875
+      type: 'test'
+      ...
+    1..3
+ok 26 - deleting a setup that trades depend on
+  ---
+  duration_ms: 0.470917
+  type: 'suite'
+  ...
+# Subtest: the playbook is trader-wide
+    # Subtest: shows no account chooser on the Playbook page
+    ok 1 - shows no account chooser on the Playbook page
+      ---
+      duration_ms: 0.204666
+      type: 'test'
+      ...
+    # Subtest: reads no accounts and honours no account query to render it
+    ok 2 - reads no accounts and honours no account query to render it
+      ---
+      duration_ms: 0.152375
+      type: 'test'
+      ...
+    # Subtest: stores and lists setups under the trader, with no account on them
+    ok 3 - stores and lists setups under the trader, with no account on them
+      ---
+      duration_ms: 0.086583
+      type: 'test'
+      ...
+    # Subtest: lets a trader with no accounts reach the first run and the create flow
+    ok 4 - lets a trader with no accounts reach the first run and the create flow
+      ---
+      duration_ms: 0.440208
+      type: 'test'
+      ...
+    1..4
+ok 27 - the playbook is trader-wide
+  ---
+  duration_ms: 0.949666
+  type: 'suite'
+  ...
+# Subtest: Add and Edit mount the actual financial form without retired prose controls
+ok 28 - Add and Edit mount the actual financial form without retired prose controls
+  ---
+  duration_ms: 620.982291
+  type: 'test'
+  ...
+# (node:86700) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-validation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Account starting-balance persistence
+    # Subtest: persists a valid positive safe-integer balance
+    ok 1 - persists a valid positive safe-integer balance
+      ---
+      duration_ms: 517.827125
+      type: 'test'
+      ...
+    # Subtest: refuses every invalid runtime balance before create or update writes
+    ok 2 - refuses every invalid runtime balance before create or update writes
+      ---
+      duration_ms: 1753.007333
+      type: 'test'
+      ...
+    # Subtest: continues to deserialize a legacy Account whose balance is absent
+    ok 3 - continues to deserialize a legacy Account whose balance is absent
+      ---
+      duration_ms: 64.70925
+      type: 'test'
+      ...
+    # Subtest: marks a legacy Account without rollup metadata as not yet rebuilt
+    ok 4 - marks a legacy Account without rollup metadata as not yet rebuilt
+      ---
+      duration_ms: 79.256792
+      type: 'test'
+      ...
+    # Subtest: round-trips the shared rule schema on a Funded account
+    ok 5 - round-trips the shared rule schema on a Funded account
+      ---
+      duration_ms: 89.602208
+      type: 'test'
+      ...
+    # Subtest: reads legacy drawdownType data without restoring it to the active rule model
+    ok 6 - reads legacy drawdownType data without restoring it to the active rule model
+      ---
+      duration_ms: 70.165375
+      type: 'test'
+      ...
+    1..6
+ok 29 - Account starting-balance persistence
+  ---
+  duration_ms: 2575.838166
+  type: 'suite'
+  ...
+# Subtest: authoritative account currency
+    # Subtest: rejects missing and malformed currencies at the builder without using supplied currency
+    ok 1 - rejects missing and malformed currencies at the builder without using supplied currency
+      ---
+      duration_ms: 0.716084
+      type: 'test'
+      ...
+    # Subtest: resolves the owned account before writing and ignores supplied classification
+    ok 2 - resolves the owned account before writing and ignores supplied classification
+      ---
+      duration_ms: 1245.381208
+      type: 'test'
+      ...
+    # Subtest: invalid persisted account currencies prevent every write
+    ok 3 - invalid persisted account currencies prevent every write
+      ---
+      duration_ms: 939.646209
+      type: 'test'
+      ...
+    # Subtest: refuses malformed persisted Account currencies on direct reads too
+    ok 4 - refuses malformed persisted Account currencies on direct reads too
+      ---
+      duration_ms: 820.413458
+      type: 'test'
+      ...
+    # Subtest: a missing or foreign account prevents a write
+    ok 5 - a missing or foreign account prevents a write
+      ---
+      duration_ms: 65.129417
+      type: 'test'
+      ...
+    1..5
+ok 30 - authoritative account currency
+  ---
+  duration_ms: 3071.784292
+  type: 'suite'
+  ...
+# Subtest: persisted trade fields must not be invented
+    # Subtest: rejects missing settlement currency on a persisted instrument
+    ok 1 - rejects missing settlement currency on a persisted instrument
+      ---
+      duration_ms: 60.055584
+      type: 'test'
+      ...
+    # Subtest: invalid currency fails single and list reads explicitly
+    ok 2 - invalid currency fails single and list reads explicitly
+      ---
+      duration_ms: 749.261
+      type: 'test'
+      ...
+    # Subtest: valid currencies round-trip unchanged
+    ok 3 - valid currencies round-trip unchanged
+      ---
+      duration_ms: 293.490833
+      type: 'test'
+      ...
+    # Subtest: missing required financial fields fail rather than defaulting
+    ok 4 - missing required financial fields fail rather than defaulting
+      ---
+      duration_ms: 1533.837459
+      type: 'test'
+      ...
+    # Subtest: null extra fees cannot become zero
+    ok 5 - null extra fees cannot become zero
+      ---
+      duration_ms: 60.289375
+      type: 'test'
+      ...
+    # Subtest: missing required execution fields fail
+    ok 6 - missing required execution fields fail
+      ---
+      duration_ms: 400.389666
+      type: 'test'
+      ...
+    # Subtest: an open position without exits keeps optional fields optional
+    ok 7 - an open position without exits keeps optional fields optional
+      ---
+      duration_ms: 54.428875
+      type: 'test'
+      ...
+    # Subtest: a partial exit requires its exit average even while open
+    ok 8 - a partial exit requires its exit average even while open
+      ---
+      duration_ms: 60.001834
+      type: 'test'
+      ...
+    # Subtest: account usage issues an uncapped total and six market counts under the owner
+    ok 9 - account usage issues an uncapped total and six market counts under the owner
+      ---
+      duration_ms: 56.929542
+      type: 'test'
+      ...
+    # Subtest: rejects unsupported persisted FIFO instead of relabeling it
+    ok 10 - rejects unsupported persisted FIFO instead of relabeling it
+      ---
+      duration_ms: 53.004375
+      type: 'test'
+      ...
+    # Subtest: rejects a reported P&L source that carries none of its evidence
+    ok 11 - rejects a reported P&L source that carries none of its evidence
+      ---
+      duration_ms: 56.724666
+      type: 'test'
+      ...
+    # Subtest: rejects unsafe persisted money and fees
+    ok 12 - rejects unsafe persisted money and fees
+      ---
+      duration_ms: 325.179167
+      type: 'test'
+      ...
+    # Subtest: rederives persisted financial fields and rejects every disagreement
+    ok 13 - rederives persisted financial fields and rejects every disagreement
+      ---
+      duration_ms: 688.484958
+      type: 'test'
+      ...
+    # Subtest: rejects persisted timestamps and trading days that are not real
+    ok 14 - rejects persisted timestamps and trading days that are not real
+      ---
+      duration_ms: 208.888584
+      type: 'test'
+      ...
+    # Subtest: rebuilds updates from executions and the newly resolved owned account
+    ok 15 - rebuilds updates from executions and the newly resolved owned account
+      ---
+      duration_ms: 55.156542
+      type: 'test'
+      ...
+    # Subtest: refuses an update whose reassignment would require currency conversion
+    ok 16 - refuses an update whose reassignment would require currency conversion
+      ---
+      duration_ms: 54.113291
+      type: 'test'
+      ...
+    # Subtest: rejects valid-looking persisted classification that disagrees with the account
+    ok 17 - rejects valid-looking persisted classification that disagrees with the account
+      ---
+      duration_ms: 157.903917
+      type: 'test'
+      ...
+    # Subtest: rejects persisted trading days that disagree with the account boundary
+    ok 18 - rejects persisted trading days that disagree with the account boundary
+      ---
+      duration_ms: 52.353958
+      type: 'test'
+      ...
+    # Subtest: rejects account fields that can change financial interpretation
+    ok 19 - rejects account fields that can change financial interpretation
+      ---
+      duration_ms: 371.766458
+      type: 'test'
+      ...
+    1..19
+ok 31 - persisted trade fields must not be invented
+  ---
+  duration_ms: 5293.05825
+  type: 'suite'
+  ...
+# Subtest: transaction and revision safety
+    # Subtest: creates the trade and its Account coordination token atomically
+    ok 1 - creates the trade and its Account coordination token atomically
+      ---
+      duration_ms: 52.839208
+      type: 'test'
+      ...
+    # Subtest: persists first and subsequent manual creates under separate stable request ids
+    ok 2 - persists first and subsequent manual creates under separate stable request ids
+      ---
+      duration_ms: 55.599917
+      type: 'test'
+      ...
+    # Subtest: turns a sequential retry after a committed response loss into the same Trade
+    ok 3 - turns a sequential retry after a committed response loss into the same Trade
+      ---
+      duration_ms: 53.748708
+      type: 'test'
+      ...
+    # Subtest: serializes simultaneous submissions for one save attempt into one Trade
+    ok 4 - serializes simultaneous submissions for one save attempt into one Trade
+      ---
+      duration_ms: 53.205125
+      type: 'test'
+      ...
+    # Subtest: rejects malformed save attempt ids before reading or writing Firestore
+    ok 5 - rejects malformed save attempt ids before reading or writing Firestore
+      ---
+      duration_ms: 209.29025
+      type: 'test'
+      ...
+    # Subtest: refuses archived Accounts without any writes
+    ok 6 - refuses archived Accounts without any writes
+      ---
+      duration_ms: 52.39575
+      type: 'test'
+      ...
+    # Subtest: retries and rejects creation if the Account is deleted before commit
+    ok 7 - retries and rejects creation if the Account is deleted before commit
+      ---
+      duration_ms: 53.1525
+      type: 'test'
+      ...
+    # Subtest: revalidates changed currency, markets and status after transaction conflicts
+    ok 8 - revalidates changed currency, markets and status after transaction conflicts
+      ---
+      duration_ms: 162.323291
+      type: 'test'
+      ...
+    # Subtest: rederives authoritative capitalKind from the retried Account snapshot
+    ok 9 - rederives authoritative capitalKind from the retried Account snapshot
+      ---
+      duration_ms: 52.7305
+      type: 'test'
+      ...
+    # Subtest: allows exactly one of two competing edits based on the same revision
+    ok 10 - allows exactly one of two competing edits based on the same revision
+      ---
+      duration_ms: 56.376625
+      type: 'test'
+      ...
+    # Subtest: rejects absent, invalid and unsafe editing revisions
+    ok 11 - rejects absent, invalid and unsafe editing revisions
+      ---
+      duration_ms: 267.206167
+      type: 'test'
+      ...
+    # Subtest: does not recreate a trade deleted while an edit is in flight
+    ok 12 - does not recreate a trade deleted while an edit is in flight
+      ---
+      duration_ms: 58.157792
+      type: 'test'
+      ...
+    # Subtest: rechecks the target Account when reassignment races with its deletion
+    ok 13 - rechecks the target Account when reassignment races with its deletion
+      ---
+      duration_ms: 52.755292
+      type: 'test'
+      ...
+    # Subtest: prevents an Account deletion based on stale empty usage
+    ok 14 - prevents an Account deletion based on stale empty usage
+      ---
+      duration_ms: 51.221458
+      type: 'test'
+      ...
+    # Subtest: refuses Account deletion while an owned import session exists without writing
+    ok 15 - refuses Account deletion while an owned import session exists without writing
+      ---
+      duration_ms: 53.531333
+      type: 'test'
+      ...
+    # Subtest: deletes an unused Account with no matching import sessions while preserving other accounts and users
+    ok 16 - deletes an unused Account with no matching import sessions while preserving other accounts and users
+      ---
+      duration_ms: 53.157917
+      type: 'test'
+      ...
+    # Subtest: prevents currency, timezone, boundary and market edits based on stale empty usage
+    ok 17 - prevents currency, timezone, boundary and market edits based on stale empty usage
+      ---
+      duration_ms: 211.887583
+      type: 'test'
+      ...
+    # Subtest: reconciles persisted ordering and rederives intentional sequence edits
+    ok 18 - reconciles persisted ordering and rederives intentional sequence edits
+      ---
+      duration_ms: 102.328917
+      type: 'test'
+      ...
+    1..18
+ok 32 - transaction and revision safety
+  ---
+  duration_ms: 1652.594583
+  type: 'suite'
+  ...
+# Subtest: P&L provenance and fingerprints on the way back out
+    # Subtest: reads back a trade holding two identical fills
+    ok 1 - reads back a trade holding two identical fills
+      ---
+      duration_ms: 55.20775
+      type: 'test'
+      ...
+    # Subtest: still refuses a fingerprint that was tampered with
+    ok 2 - still refuses a fingerprint that was tampered with
+      ---
+      duration_ms: 50.50675
+      type: 'test'
+      ...
+    # Subtest: reads a legacy trade with no provenance fields as derived and unadjusted
+    ok 3 - reads a legacy trade with no provenance fields as derived and unadjusted
+      ---
+      duration_ms: 51.021084
+      type: 'test'
+      ...
+    # Subtest: round-trips a trade whose figure came from its source
+    ok 4 - round-trips a trade whose figure came from its source
+      ---
+      duration_ms: 51.101833
+      type: 'test'
+      ...
+    # Subtest: refuses an adjustment that no longer sits inside its own bound
+    ok 5 - refuses an adjustment that no longer sits inside its own bound
+      ---
+      duration_ms: 53.138333
+      type: 'test'
+      ...
+    # Subtest: refuses an adjustment on a trade claiming to be derived
+    ok 6 - refuses an adjustment on a trade claiming to be derived
+      ---
+      duration_ms: 55.78825
+      type: 'test'
+      ...
+    # Subtest: refuses a reported figure with nothing reported
+    ok 7 - refuses a reported figure with nothing reported
+      ---
+      duration_ms: 53.186958
+      type: 'test'
+      ...
+    # Subtest: refuses a net that does not close the identity
+    ok 8 - refuses a net that does not close the identity
+      ---
+      duration_ms: 52.042959
+      type: 'test'
+      ...
+    1..8
+ok 33 - P&L provenance and fingerprints on the way back out
+  ---
+  duration_ms: 422.425417
+  type: 'suite'
+  ...
+# (node:86701) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trades-ux.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the Trades account control is a filter
+    # Subtest: offers all accounts and the trader's own, and nothing else
+    ok 1 - offers all accounts and the trader's own, and nothing else
+      ---
+      duration_ms: 0.552375
+      type: 'test'
+      ...
+    # Subtest: never offers creating one
+    ok 2 - never offers creating one
+      ---
+      duration_ms: 0.142083
+      type: 'test'
+      ...
+    # Subtest: submits as a GET form, so a filtered view stays a URL
+    ok 3 - submits as a GET form, so a filtered view stays a URL
+      ---
+      duration_ms: 0.0775
+      type: 'test'
+      ...
+    # Subtest: does not carry a page cursor, so changing a filter starts again
+    ok 4 - does not carry a page cursor, so changing a filter starts again
+      ---
+      duration_ms: 0.340708
+      type: 'test'
+      ...
+    1..4
+ok 34 - the Trades account control is a filter
+  ---
+  duration_ms: 1.827625
+  type: 'suite'
+  ...
+# Subtest: adding an account from the trade form
+    # Subtest: is a button, not an option in the account select
+    ok 1 - is a button, not an option in the account select
+      ---
+      duration_ms: 0.246792
+      type: 'test'
+      ...
+    # Subtest: carries the intent as the one recognised literal
+    ok 2 - carries the intent as the one recognised literal
+      ---
+      duration_ms: 0.083625
+      type: 'test'
+      ...
+    # Subtest: saves the draft before leaving, and never writes a trade
+    ok 3 - saves the draft before leaving, and never writes a trade
+      ---
+      duration_ms: 0.277708
+      type: 'test'
+      ...
+    # Subtest: keeps the account selector showing owned accounts only
+    ok 4 - keeps the account selector showing owned accounts only
+      ---
+      duration_ms: 0.423833
+      type: 'test'
+      ...
+    1..4
+ok 35 - adding an account from the trade form
+  ---
+  duration_ms: 1.452959
+  type: 'suite'
+  ...
+# Subtest: the checkbox is drawn in Vertsai's own materials
+    # Subtest: draws itself rather than using the operating system's control
+    ok 1 - draws itself rather than using the operating system's control
+      ---
+      duration_ms: 0.278625
+      type: 'test'
+      ...
+    # Subtest: uses existing tokens and introduces no new colour
+    ok 2 - uses existing tokens and introduces no new colour
+      ---
+      duration_ms: 0.489583
+      type: 'test'
+      ...
+    # Subtest: keeps a partial state, for a select-all over a page
+    ok 3 - keeps a partial state, for a select-all over a page
+      ---
+      duration_ms: 0.1045
+      type: 'test'
+      ...
+    # Subtest: keeps the mark visible when checked
+    ok 4 - keeps the mark visible when checked
+      ---
+      duration_ms: 0.067083
+      type: 'test'
+      ...
+    # Subtest: cannot be turned into something that is not a checkbox
+    ok 5 - cannot be turned into something that is not a checkbox
+      ---
+      duration_ms: 0.178458
+      type: 'test'
+      ...
+    # Subtest: is the only checkbox styling in the product
+    ok 6 - is the only checkbox styling in the product
+      ---
+      duration_ms: 0.78775
+      type: 'test'
+      ...
+    1..6
+ok 36 - the checkbox is drawn in Vertsai's own materials
+  ---
+  duration_ms: 2.356833
+  type: 'suite'
+  ...
+# Subtest: the selection checkbox sits in its row correctly
+    # Subtest: wraps the box in a label, so its hit area cannot open the trade
+    ok 1 - wraps the box in a label, so its hit area cannot open the trade
+      ---
+      duration_ms: 0.128708
+      type: 'test'
+      ...
+    # Subtest: centres the box against the row rather than pinning it to the top
+    ok 2 - centres the box against the row rather than pinning it to the top
+      ---
+      duration_ms: 0.106917
+      type: 'test'
+      ...
+    # Subtest: does not set vertical padding twice on the same element
+    ok 3 - does not set vertical padding twice on the same element
+      ---
+      duration_ms: 0.106959
+      type: 'test'
+      ...
+    # Subtest: still renders one checkbox per row and one in the header
+    ok 4 - still renders one checkbox per row and one in the header
+      ---
+      duration_ms: 0.071083
+      type: 'test'
+      ...
+    # Subtest: keeps the accessible name on each box
+    ok 5 - keeps the accessible name on each box
+      ---
+      duration_ms: 0.073542
+      type: 'test'
+      ...
+    1..5
+ok 37 - the selection checkbox sits in its row correctly
+  ---
+  duration_ms: 0.615375
+  type: 'suite'
+  ...
+# Subtest: the account overview keeps its Phase 3 links
+    # Subtest: adds a trade with the account already chosen
+    ok 1 - adds a trade with the account already chosen
+      ---
+      duration_ms: 0.095667
+      type: 'test'
+      ...
+    # Subtest: views all trades filtered to the account
+    ok 2 - views all trades filtered to the account
+      ---
+      duration_ms: 0.241417
+      type: 'test'
+      ...
+    # Subtest: does not list trades with its own query
+    ok 3 - does not list trades with its own query
+      ---
+      duration_ms: 0.101875
+      type: 'test'
+      ...
+    1..3
+ok 38 - the account overview keeps its Phase 3 links
+  ---
+  duration_ms: 0.608542
+  type: 'suite'
+  ...
+# Subtest: add trade still accepts a preselected account
+    # Subtest: reads the account from the query string
+    ok 1 - reads the account from the query string
+      ---
+      duration_ms: 0.104375
+      type: 'test'
+      ...
+    # Subtest: re-resolves it against the caller's own accounts
+    ok 2 - re-resolves it against the caller's own accounts
+      ---
+      duration_ms: 0.062083
+      type: 'test'
+      ...
+    # Subtest: sends a trader with no account to create one, not into the form
+    ok 3 - sends a trader with no account to create one, not into the form
+      ---
+      duration_ms: 0.053542
+      type: 'test'
+      ...
+    # Subtest: keeps one stable create attempt across reloads
+    ok 4 - keeps one stable create attempt across reloads
+      ---
+      duration_ms: 0.061083
+      type: 'test'
+      ...
+    # Subtest: renders in one navigation and records that attempt in the current history entry
+    ok 5 - renders in one navigation and records that attempt in the current history entry
+      ---
+      duration_ms: 0.463583
+      type: 'test'
+      ...
+    1..5
+ok 39 - add trade still accepts a preselected account
+  ---
+  duration_ms: 0.878
+  type: 'suite'
+  ...
+# Subtest: Add Trade save completion
+    # Subtest: shows and locks the one submission until the Server Action redirects
+    ok 1 - shows and locks the one submission until the Server Action redirects
+      ---
+      duration_ms: 0.2395
+      type: 'test'
+      ...
+    # Subtest: keeps entered values controlled when React resets a Server Action form
+    ok 2 - keeps entered values controlled when React resets a Server Action form
+      ---
+      duration_ms: 0.253209
+      type: 'test'
+      ...
+    # Subtest: autosaves edits and resumes the active browser-session draft
+    ok 3 - autosaves edits and resumes the active browser-session draft
+      ---
+      duration_ms: 0.194708
+      type: 'test'
+      ...
+    # Subtest: redirects from the successful Server Action itself after repository success
+    ok 4 - redirects from the successful Server Action itself after repository success
+      ---
+      duration_ms: 1.13075
+      type: 'test'
+      ...
+    # Subtest: clears only the confirmed attempt after its Trade detail page arrives
+    ok 5 - clears only the confirmed attempt after its Trade detail page arrives
+      ---
+      duration_ms: 0.144708
+      type: 'test'
+      ...
+    # Subtest: recognises a committed retry before creating and never trusts a caller uid
+    ok 6 - recognises a committed retry before creating and never trusts a caller uid
+      ---
+      duration_ms: 0.203959
+      type: 'test'
+      ...
+    # Subtest: keeps failures on the form as a visible actionable alert
+    ok 7 - keeps failures on the form as a visible actionable alert
+      ---
+      duration_ms: 0.097375
+      type: 'test'
+      ...
+    # Subtest: renders validation failures through the shared field error treatment
+    ok 8 - renders validation failures through the shared field error treatment
+      ---
+      duration_ms: 0.148208
+      type: 'test'
+      ...
+    1..8
+ok 40 - Add Trade save completion
+  ---
+  duration_ms: 2.622083
+  type: 'suite'
+  ...
+# Subtest: Trade field-validation presentation
+    # Subtest: uses the same server error map and form for Add and Edit
+    ok 1 - uses the same server error map and form for Add and Edit
+      ---
+      duration_ms: 0.162458
+      type: 'test'
+      ...
+    # Subtest: submits missing values to the shared validation path and preserves controlled values
+    ok 2 - submits missing values to the shared validation path and preserves controlled values
+      ---
+      duration_ms: 0.532625
+      type: 'test'
+      ...
+    # Subtest: maps each dynamic fill error to the exact row control and inline message
+    ok 3 - maps each dynamic fill error to the exact row control and inline message
+      ---
+      duration_ms: 0.224542
+      type: 'test'
+      ...
+    # Subtest: uses an unambiguous error border instead of competing plain border colours
+    ok 4 - uses an unambiguous error border instead of competing plain border colours
+      ---
+      duration_ms: 0.228792
+      type: 'test'
+      ...
+    # Subtest: focuses the first invalid control and clears only stale errors as values change
+    ok 5 - focuses the first invalid control and clears only stale errors as values change
+      ---
+      duration_ms: 0.170292
+      type: 'test'
+      ...
+    1..5
+ok 41 - Trade field-validation presentation
+  ---
+  duration_ms: 1.434709
+  type: 'suite'
+  ...
+# Subtest: history is only ever read through the paged reader
+    # Subtest: is not called by any page or component
+    ok 1 - is not called by any page or component
+      ---
+      duration_ms: 35.983041
+      type: 'test'
+      ...
+    # Subtest: and the paged reader is what they use instead
+    ok 2 - and the paged reader is what they use instead
+      ---
+      duration_ms: 0.374541
+      type: 'test'
+      ...
+    # Subtest: keeps the query filters and the cursor check in step
+    ok 3 - keeps the query filters and the cursor check in step
+      ---
+      duration_ms: 0.366417
+      type: 'test'
+      ...
+    1..3
+ok 42 - history is only ever read through the paged reader
+  ---
+  duration_ms: 36.945416
+  type: 'suite'
+  ...
+# Subtest: recording every fill
+    # Subtest: asks which shape the record should take, rather than naming two
+    ok 1 - asks which shape the record should take, rather than naming two
+      ---
+      duration_ms: 0.248709
+      type: 'test'
+      ...
+    # Subtest: presents the executions as one section, not a numbered pile
+    ok 2 - presents the executions as one section, not a numbered pile
+      ---
+      duration_ms: 0.280541
+      type: 'test'
+      ...
+    # Subtest: names the action in the market's language and derives what it did
+    ok 3 - names the action in the market's language and derives what it did
+      ---
+      duration_ms: 0.314625
+      type: 'test'
+      ...
+    # Subtest: is one execution per row at every width, not above a breakpoint
+    ok 4 - is one execution per row at every width, not above a breakpoint
+      ---
+      duration_ms: 0.272875
+      type: 'test'
+      ...
+    # Subtest: states the column names once
+    ok 5 - states the column names once
+      ---
+      duration_ms: 0.195958
+      type: 'test'
+      ...
+    # Subtest: keeps the row a row: no cards, no tall inputs, no disclosure
+    ok 6 - keeps the row a row: no cards, no tall inputs, no disclosure
+      ---
+      duration_ms: 0.329833
+      type: 'test'
+      ...
+    # Subtest: sizes the columns by what they hold, with room for a whole date and time
+    ok 7 - sizes the columns by what they hold, with room for a whole date and time
+      ---
+      duration_ms: 0.637333
+      type: 'test'
+      ...
+    # Subtest: keeps Safari's native closed-select chrome out of the visible action face
+    ok 8 - keeps Safari's native closed-select chrome out of the visible action face
+      ---
+      duration_ms: 0.359
+      type: 'test'
+      ...
+    # Subtest: changes nothing about how a date is stored or read
+    ok 9 - changes nothing about how a date is stored or read
+      ---
+      duration_ms: 0.111667
+      type: 'test'
+      ...
+    1..9
+ok 43 - recording every fill
+  ---
+  duration_ms: 2.964625
+  type: 'suite'
+  ...
+# Subtest: controls look like controls
+    # Subtest: gives every enabled button a pointer, in one place
+    ok 1 - gives every enabled button a pointer, in one place
+      ---
+      duration_ms: 0.156708
+      type: 'test'
+      ...
+    # Subtest: keeps the keyboard's focus ring global rather than per-control
+    ok 2 - keeps the keyboard's focus ring global rather than per-control
+      ---
+      duration_ms: 0.123333
+      type: 'test'
+      ...
+    # Subtest: gives the secondary button a hover that is visible on a panel
+    ok 3 - gives the secondary button a hover that is visible on a panel
+      ---
+      duration_ms: 0.062667
+      type: 'test'
+      ...
+    1..3
+ok 44 - controls look like controls
+  ---
+  duration_ms: 0.4195
+  type: 'suite'
+  ...
+1..44
+# tests 242
+# suites 39
+# pass 242
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 20845.790458

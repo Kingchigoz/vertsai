@@ -1,0 +1,16 @@
+--- a/components/app/TradeForm.tsx
++++ b/components/app/TradeForm.tsx
+@@ -783,11 +783,12 @@
+             id="symbol"
+             label="Symbol"
+             error={error("symbol")}
+-            hint="How you refer to it: NVDA, ESZ5, EURUSD."
++            hint="How you refer to it: NVDA, ESZ5, ES1!, CME_MINI:ES1!. Up to 32 characters; futures still need their recorded contract details."
+           >
+             <Input
+               id="symbol"
+               name="symbol"
++              maxLength={32}
+               value={symbol}
+               onChange={(event) => setSymbol(event.target.value)}
+               placeholder="NVDA"

@@ -1,0 +1,146 @@
+--- a/app/app/trades/actions.ts
++++ b/app/app/trades/actions.ts
+@@ -254,6 +254,8 @@
+ ): Promise<TradeFormState> {
+   const uid = await requireUid();
+ 
++  if (!isSafeTradeId(tradeId)) return { errors: {}, message: "That trade is unavailable." };
++
+   // Beneath this uid, so a trade id belonging to somebody else is simply not found.
+   const existing = await getTrade(uid, tradeId).catch((error) => {
+     if (error instanceof MalformedTradeError) return null;
+@@ -262,6 +264,13 @@
+   if (!existing) {
+     return { errors: {}, message: "That trade no longer exists, or its record is unreadable." };
+   }
++
++  const { parseTradeReturnTo, parseTradeTab, parseTradesContext, tradesContextHref, tradeDetailHref } = await import("@/lib/trades-navigation");
++  const { validateTradeOrigin } = await import("@/lib/firestore/trades-view");
++  const requestedOrigin = parseTradeReturnTo(text(formData, "returnTo"));
++  const origin = requestedOrigin ? await validateTradeOrigin(uid, requestedOrigin) : null;
++  const returnTo = tradesContextHref(origin ?? parseTradesContext({account: existing.accountId}).context);
++  const detailTab = parseTradeTab(text(formData, "detailTab"));
+ 
+   const revision = Number(text(formData, "revision"));
+   if (!Number.isSafeInteger(revision) || revision < 1) {
+@@ -335,7 +344,7 @@
+     revalidatePath(`/app/playbook/${setupId}`);
+   }
+ 
+-  redirect(`/app/trades/${tradeId}?saved=1${result.notices.length > 0 ? "&dst=1" : ""}`);
++  redirect(`${tradeDetailHref(tradeId,detailTab,returnTo)}&saved=1${result.notices.length > 0 ? "&dst=1" : ""}`);
+ }
+ 
+ /**
+@@ -372,7 +381,7 @@
+   uid: string,
+   tradeId: string,
+ ): Promise<
+-  | { ok: true; accountId: string; symbol: string; setupId: string | null }
++  | { ok: true; accountId: string; symbol: string; setupId: string | null; cleanupWarning: string | null }
+   | { ok: false; message: string }
+ > {
+   if (!isSafeTradeId(tradeId)) return { ok: false, message: "That trade no longer exists." };
+@@ -389,14 +398,17 @@
+     return { ok: false, message: describeSaveFailure(error) };
+   }
+ 
++  let cleanupWarning: string | null = null;
+   try {
+     const cleanup = await purgeTradeScreenshots(uid, tradeId);
+     if (cleanup.orphanedPrefix) {
++      cleanupWarning = "The trade was deleted, but some private screenshot files could not be removed. Cleanup remains incomplete.";
+       console.error(
+         `[trades] trade ${tradeId} deleted but its screenshot files remain at ${cleanup.orphanedPrefix}`,
+       );
+     }
+   } catch (error) {
++    cleanupWarning = "The trade was deleted, but screenshot cleanup failed. Cleanup remains incomplete.";
+     console.error(
+       `[trades] screenshot cleanup failed for deleted trade ${tradeId}: ${
+         error instanceof Error ? error.message : "unknown error"
+@@ -409,6 +421,7 @@
+     accountId: existing.accountId,
+     symbol: existing.symbol,
+     setupId: existing.setup?.setupId ?? null,
++    cleanupWarning,
+   };
+ }
+ 
+@@ -420,6 +433,7 @@
+ export async function deleteTradeAction(
+   _previous: { message: string | null },
+   formData: FormData,
++  requestedReturnTo?: string,
+ ): Promise<{ message: string | null }> {
+   const uid = await requireUid();
+   const tradeId = text(formData, "tradeId");
+@@ -429,6 +443,11 @@
+     return { message: "Confirm the deletion to remove this trade." };
+   }
+ 
++  const { parseTradeReturnTo, tradesContextHref } = await import("@/lib/trades-navigation");
++  const { validateTradeOrigin } = await import("@/lib/firestore/trades-view");
++  const parsedOrigin = parseTradeReturnTo(requestedReturnTo);
++  const validOrigin = parsedOrigin ? await validateTradeOrigin(uid, parsedOrigin) : null;
++  const returnHref = validOrigin ? tradesContextHref(validOrigin) : "/app/trades";
+   const result = await removeOwnedTrade(uid, tradeId);
+   if (!result.ok) return { message: result.message };
+ 
+@@ -436,7 +455,8 @@
+   revalidatePath(`/app/accounts/${result.accountId}`);
+   if (result.setupId) revalidatePath(`/app/playbook/${result.setupId}`);
+ 
+-  redirect("/app/trades?deleted=1");
++  if (result.cleanupWarning) return { message: result.cleanupWarning };
++  redirect(`${returnHref}${returnHref.includes("?") ? "&" : "?"}deleted=1`);
+ }
+ 
+ /**
+@@ -446,9 +466,10 @@
+  * cap exists so a hand-written request cannot ask the server to walk a whole history in
+  * one call, not to constrain anything a person can actually do on screen.
+  */
+-const MAX_BULK_DELETE = 50;
++const MAX_BULK_DELETE = 25;
+ 
+ export interface BulkDeleteResult {
++  warnings?: string[];
+   deleted: string[];
+   failed: { id: string; message: string }[];
+ }
+@@ -470,11 +491,14 @@
+ export async function deleteTradesAction(tradeIds: string[]): Promise<BulkDeleteResult> {
+   const uid = await requireUid();
+ 
+-  const ids = Array.from(new Set(Array.isArray(tradeIds) ? tradeIds : []))
+-    .filter(isSafeTradeId)
+-    .slice(0, MAX_BULK_DELETE);
++  const requested = Array.isArray(tradeIds) ? tradeIds : [];
++  const ids = Array.from(new Set(requested.filter(isSafeTradeId)));
++  if (requested.length > MAX_BULK_DELETE || requested.some(id => !isSafeTradeId(id))) {
++    return { deleted: [], failed: ids.map(id => ({id, message: "Select at most 25 valid trades for one deletion. Nothing was deleted."})) };
++  }
+ 
+   const deleted: string[] = [];
++  const warnings: string[] = [];
+   const failed: { id: string; message: string }[] = [];
+   const accounts = new Set<string>();
+   const setups = new Set<string>();
+@@ -483,6 +507,7 @@
+     const result = await removeOwnedTrade(uid, id);
+     if (result.ok) {
+       deleted.push(id);
++      if (result.cleanupWarning) warnings.push(result.cleanupWarning);
+       accounts.add(result.accountId);
+       if (result.setupId) setups.add(result.setupId);
+     } else {
+@@ -496,7 +521,7 @@
+     for (const setupId of setups) revalidatePath(`/app/playbook/${setupId}`);
+   }
+ 
+-  return { deleted, failed };
++  return { deleted, failed, ...(warnings.length ? {warnings} : {}) };
+ }
+ 
+ /* ─────────────────────────────────────────────────────────────── notes ───── */

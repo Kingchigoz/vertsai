@@ -1,0 +1,31 @@
+--- a/tests/import-phase-5-hashes.test.ts
++++ b/tests/import-phase-5-hashes.test.ts
+@@ -1,25 +1,5 @@
+-import assert from "node:assert/strict";
+ import {test} from "node:test";
+-import {readFileSync} from "node:fs";
+-import {phase5HashAuthority,currentPhase5Hash,currentPhase6Hash,preMechanicalTestWiringText,preFullMechanicalTestFollowonText,type Phase5HashManifest} from "./helpers/import-phase-5.ts";
+-test("F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards",()=>{
+- const {hash,existing,fresh,scope_addenda,administrative_scope_exceptions}=phase5HashAuthority(),manifest=JSON.parse(readFileSync("tests/fixtures/import-phase-5-hashes.json","utf8")) as Phase5HashManifest;
+- const p4path="tests/fixtures/import-phase-4-hashes.json",p4=JSON.parse(readFileSync(p4path,"utf8")) as {accepted_phase3_union:Record<string,string>;candidate_files:Record<string,string>;retired_historical:Phase5HashManifest["retired_historical"]};
+- assert.equal(hash(p4path),"91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28");
+- const accepted:Record<string,string>={...p4.accepted_phase3_union,...p4.candidate_files,[p4path]:hash(p4path)};
+- assert.equal(manifest.source_baseline.sha256,"7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74");assert.equal(hash(manifest.source_baseline.path),manifest.source_baseline.sha256);const source=JSON.parse(readFileSync(manifest.source_baseline.path,"utf8")) as {files:{path:string;sha256:string}[]},sourceHashes=new Map(source.files.map(r=>[r.path,r.sha256]));for(const [path,r]of Object.entries(manifest.existing_changes)){assert.ok(existing.has(path));assert.equal(r.old,r.current_implementation_base_sha256);assert.equal(r.pre_definition_sha256,sourceHashes.get(path));assert.equal(r.accepted_sha256,accepted[path]??null);assert.equal(r.new,manifest.candidate_files[path]);assert.notEqual(r.old,r.new);assert.ok(r.reason.includes(path)||r.reason.length>40);}assert.equal(Object.keys(manifest.frozen_manifests).length,4);for(const [path,sha]of Object.entries(manifest.frozen_manifests))assert.equal(hash(path),sha);
+- assert.equal(Object.keys(accepted).length,159);assert.deepEqual(manifest.accepted_phase4_union,accepted);assert.deepEqual(manifest.scope_addenda,scope_addenda);assert.deepEqual(manifest.administrative_scope_exceptions,administrative_scope_exceptions);
+- for(const [path,old] of Object.entries(accepted)){const current=currentPhase5Hash(path,old);assert.equal(hash(path),current,path);if((manifest.explicit_supersessions[path]?.new??old)===old)assert.equal(manifest.unchanged[path],old,path);else assert.ok(manifest.explicit_supersessions[path]);}
+- for(const [path,record] of Object.entries(manifest.explicit_supersessions)){assert.ok(existing.has(path),path);assert.equal(record.old,accepted[path],path);assert.notEqual(record.old,record.new,path);assert.equal(record.new,manifest.candidate_files[path],path);assert.ok(record.reason.length>0);}
+- for(const [path,sha] of Object.entries(manifest.candidate_files)){assert.ok(existing.has(path)||fresh.has(path),path);assert.match(sha,/^[a-f0-9]{64}$/);assert.equal(hash(path),currentPhase6Hash(path,sha),path);}
+- for(const path of fresh)if(path!=="tests/fixtures/import-phase-5-hashes.json")assert.ok(Object.hasOwn(manifest.candidate_files,path),path);
+- assert.deepEqual(manifest.retired_historical,p4.retired_historical);assert.equal(Object.keys(manifest.retired_historical).length,10);for(const [path,record]of Object.entries(manifest.retired_historical)){assert.match(record.sha256,/^[a-f0-9]{64}$/);assert.notEqual(hash(path),record.sha256,path);}
+- assert.equal(manifest.self_hash_excluded,true);assert.equal(Object.hasOwn(manifest.candidate_files,"tests/fixtures/import-phase-5-hashes.json"),false);
+- assert.equal(hash("lib/firestore/accounts.ts"),"fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256");
+- const auth=JSON.parse(readFileSync(".agent/importer/PHASE_5_TEST_NARROWING_AUTHORIZATION.json","utf8")) as {path:string;expected_post_edit_sha256:string;pre_edit_sha256:string;edits:{insert:string;anchor:string}[];frozen_account_case:{exact_text:string;sha256:string;utf8_bytes:number}};
+- let original=preMechanicalTestWiringText(auth.path,readFileSync(auth.path,"utf8"));assert.equal(hashText(original),auth.expected_post_edit_sha256);for(const edit of auth.edits){assert.equal(original.split(edit.insert+edit.anchor).length,2);original=original.replace(edit.insert+edit.anchor,edit.anchor);}assert.equal(hashText(original),auth.pre_edit_sha256);const current=readFileSync(auth.path,"utf8"),text=auth.frozen_account_case.exact_text;assert.equal(current.split(text).length,2);assert.equal(Buffer.byteLength(text),507);assert.equal(hashText(text),"311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700");
+- const wiring=JSON.parse(readFileSync(administrative_scope_exceptions[0].authorization.path,"utf8")) as {paths:{path:string;current_sha256:string;proposed_post_sha256:string}[]};for(const record of wiring.paths){assert.equal(hash(record.path),record.proposed_post_sha256);assert.equal(hashText(preMechanicalTestWiringText(record.path,readFileSync(record.path,"utf8"))),record.current_sha256);}
+- const followon=JSON.parse(readFileSync(administrative_scope_exceptions[1].authorization.path,"utf8")) as {paths:{path:string;pre_edit_sha256:string;source_baseline_sha256:string;proposed_post_sha256:string}[]};for(const record of followon.paths){assert.equal(hash(record.path),record.proposed_post_sha256);assert.equal(hashText(preFullMechanicalTestFollowonText(record.path,readFileSync(record.path,"utf8"))),record.pre_edit_sha256);assert.equal(record.pre_edit_sha256,record.source_baseline_sha256);assert.equal(record.pre_edit_sha256,sourceHashes.get(record.path));}
++test("F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards",async () => {
++ const {runOriginalHistoricalHashGuard}=await import("./helpers/trades-checkpoint-history.ts");
++ await runOriginalHistoricalHashGuard({id:"F5-11.02"});
+ });
+-import {createHash} from "node:crypto";
+-const hashText=(text:string)=>createHash("sha256").update(text).digest("hex");

@@ -1,0 +1,45 @@
+--- phase1/lib/firestore/coach-context.ts
++++ journal-retirement/lib/firestore/coach-context.ts
+@@ -2,12 +2,13 @@
+ 
+ import { getAdminDb } from "@/lib/firestore/admin";
+ import { listAccounts } from "@/lib/firestore/accounts";
++import { getTradeJournal } from "@/lib/firestore/trade-journals";
+ import { getReview } from "@/lib/firestore/reviews";
+ import { getSetup, listSetups } from "@/lib/firestore/setups";
+ import { getTrade, listTrades } from "@/lib/firestore/trades";
+ import { FOCUS_AREAS, type CoachProfile } from "@/lib/coach";
+ import { handoffSheet, resolveHandoff } from "@/lib/firestore/coach-handoff";
+-import { accountScopeFor, daySheet, focusSheet, prepareSheet, recentSheet, tradeName, tradeSheet, weekSheet, type ReviewLookup } from "@/lib/coach-facts";
++import { accountScopeFor, daySheet, focusSheet, prepareSheet, recentSheet, tradeName, tradeSheet, weekSheet, type ReviewLookup, type JournalLookup } from "@/lib/coach-facts";
+ import { addDays, dayMonth, isSafeRecordId, longDay, shortDay, weekStartOf, type AccountScope, type FactSheet, type Subject } from "@/lib/coach-room";
+ import type { TradingAccount } from "@/lib/trading/accounts";
+ import { formatPnl, money } from "@/lib/trading/money";
+@@ -30,6 +31,12 @@
+  * Vertsai uses, so an id from a form that is not theirs simply does not resolve.
+  */
+ 
++/** Only same-request owned, verified Trades may supply the trusted parent. */
++export async function journalLookupFor(uid: string, trades: readonly Trade[]): Promise<JournalLookup> {
++  const scoped = new Map(trades.map(trade=>[trade.id,trade]));
++  return new Map(await Promise.all([...scoped].map(async ([id,trade])=>[id,await getTradeJournal(uid,id,trade)] as const)));
++}
++
+ async function reviewsFor(uid: string, trades: readonly Trade[]): Promise<ReviewLookup> {
+   const found = await Promise.all(
+     trades.map(async (trade) => {
+@@ -96,11 +103,12 @@
+       const trade = await getTrade(uid, subject.tradeId).catch(() => null);
+       const account = trade ? byId.get(trade.accountId) : undefined;
+       if (!trade || !account) throw new SubjectNotFoundError("That trade isn't available.");
+-      const [review, setup] = await Promise.all([
++      const [review, setup, journals] = await Promise.all([
+         getReview(uid, trade.id).catch(() => null),
+         trade.setup ? getSetup(uid, trade.setup.setupId).catch(() => null) : Promise.resolve(null),
++        journalLookupFor(uid,[trade]),
+       ]);
+-      return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null), account };
++      return { title: `${tradeName(trade)}, ${shortDay(trade.tradingDay)}`, facts: tradeSheet(trade, account, review, setup?.name ?? null, journals), account };
+     }
+     case "day": {
+       const account = byId.get(subject.accountId);

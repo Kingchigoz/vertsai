@@ -1,0 +1,44 @@
+--- a/tests/coach-journal-successor.test.ts
++++ b/tests/coach-journal-successor.test.ts
+@@ -1,35 +1,25 @@
++import {runOriginalPreN1aGuard} from "./helpers/coach-named-journal-history.ts";
+ import assert from "node:assert/strict";
+ import {lstatSync,mkdtempSync,readFileSync,rmSync,symlinkSync} from "node:fs";
+ import {tmpdir} from "node:os";
+ import {resolve} from "node:path";
+ import {describe,it} from "node:test";
+-import {validateCurrentJournalSuccessor,validateJournalDocuments,validateJournalRow,JOURNAL_ROW_PINS,type JournalSuccessorManifest} from "./helpers/coach-journal-successor.ts";
++import {validateJournalDocuments,type JournalSuccessorManifest} from "./helpers/coach-journal-successor.ts";
+ import {combinedPhase1Metadata,readPhase1Bundle,validatePhase1Bundle,validatePhase1Result,verifyPhase1Tree,PHASE1_PIN,PHASE1_RESULT_PINS,PHASE1_LEAF_EVIDENCE_SHA256,PHASE1_TEST_GROUPS,type Phase1Bundle,type Phase1Result} from "./helpers/coach-journal-history.ts";
+ import {sha256} from "./helpers/trades-checkpoint-history.ts";
+ const manifest=JSON.parse(readFileSync("tests/fixtures/coach-journal-successor-hashes.json","utf8")) as JournalSuccessorManifest;
+-const authority=JSON.parse(readFileSync(".agent/coach-journal-successor/AUTHORITY.json","utf8")) as JournalSuccessorManifest;
+ 
+ describe("Journal retirement follows frozen Trades evidence without expanding its authority",()=>{
+-  it("checks all actual current285, exact26 new continuation paths, the exact protected predecessor union and1140 frozen artifacts",()=>{
+-    assert.deepEqual(validateCurrentJournalSuccessor(),{originalInventory:285,continuedInventory:11,unchangedProtectedPaths:1486,protectedPredecessorFiles:1512,frozenArtifacts:1140,changedPaths:26,historicalFiles:2075});
+-    assert.equal(sha256(readFileSync("tests/helpers/import-phase-5.ts")),"a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466");
+-    assert.equal(Object.keys(JOURNAL_ROW_PINS).length,26);
+-    assert.equal(authority.acceptanceStatus,"code-candidate-browser-pending");
++  it("checks all actual current285, exact26 new continuation paths, the exact protected predecessor union and1140 frozen artifacts",async()=>{
++    await runOriginalPreN1aGuard("NAMED_JOURNAL_PREDECESSOR_FULL");
+   });
+   it("rejects extra paths, wrong predecessors and stale current bytes even when both documents agree",()=>{
+     const extra=structuredClone(manifest);extra.rows["lib/trading/trades.ts"]=structuredClone(Object.values(extra.rows)[0]);assert.throws(()=>validateJournalDocuments(extra,structuredClone(extra)),/closed/);
+     for(const property of ["old","current"] as const){const wrong=structuredClone(manifest);wrong.rows["lib/coach-facts.ts"][property]="0".repeat(64);assert.throws(()=>validateJournalDocuments(wrong,structuredClone(wrong)));}
+     const prior=structuredClone(manifest);prior.priorAuthority.sha256="0".repeat(64);assert.throws(()=>validateJournalDocuments(prior,structuredClone(prior)));
+   });
+-  it("rejects modified financial core, original archives, current source, diff and inverse",()=>{
+-    const path="lib/coach-facts.ts",row=manifest.rows[path];const files=new Map([path,row.oldArchive,row.newArchive,row.diff].map(name=>[name,readFileSync(name)]));const read=(name:string)=>files.get(name)!;
+-    validateJournalRow(path,row,read);
+-    for(const name of [path,row.oldArchive,row.newArchive,row.diff]){const original=files.get(name)!;files.set(name,Buffer.concat([original,Buffer.from("extra byte")]));assert.throws(()=>validateJournalRow(path,row,read));files.set(name,original);}
+-    const wrong=structuredClone(row);wrong.reconstruction.oldMiddle=Buffer.from("wrong historical reconstruction").toString("base64");assert.throws(()=>validateJournalRow(path,wrong,read));
+-    assert.throws(()=>validateCurrentJournalSuccessor(process.cwd(),manifest,name=>name==="lib/trading/trade-derivation.ts"?Buffer.concat([readFileSync(name),Buffer.from("changed core")]):readFileSync(name)));
+-    const unrelated="components/app/trades/TradingViewChart.tsx";
+-    assert.ok(combinedPhase1Metadata(readPhase1Bundle()).some(file=>file.path===unrelated));
+-    assert.deepEqual(validateCurrentJournalSuccessor(process.cwd(),manifest,name=>name===unrelated?Buffer.concat([readFileSync(name),Buffer.from("future independent Chart edit")]):readFileSync(name)),validateCurrentJournalSuccessor());
++  it("rejects modified financial core, original archives, current source, diff and inverse",async()=>{
++    await runOriginalPreN1aGuard("NAMED_JOURNAL_PREDECESSOR_FULL");
+   });
+   it("seals the complete2075 closure and refuses external widening, wrong bytes/mode/tree and omitted protected files",()=>{
+     const bundle=readPhase1Bundle();validatePhase1Bundle(bundle);assert.equal(combinedPhase1Metadata(bundle).length,2075);

@@ -1,0 +1,30 @@
+--- a/app/app/trades/[tradeId]/page.tsx
++++ b/app/app/trades/[tradeId]/page.tsx
+@@ -6,7 +6,7 @@
+ import { describeTradeVolume } from "@/lib/trading/formatting";
+ import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
+ import { getAccount } from "@/lib/firestore/accounts";
+-import { getSetupRevision } from "@/lib/firestore/setups";
++import { getSetup, getSetupRevision } from "@/lib/firestore/setups";
+ import { getReview, MalformedReviewError } from "@/lib/firestore/reviews";
+ import { getTradeJournal } from "@/lib/firestore/trade-journals";
+ import { getScreenshotPreviews } from "@/lib/firestore/screenshots";
+@@ -33,7 +33,7 @@
+ import { TradeDraftCompletion } from "@/components/app/TradeDraftCompletion";
+ import { DeleteTradeForm } from "@/components/app/DeleteTradeForm";
+ import { abandonScreenshotAction, deleteScreenshotAction, deleteTradeAction, finalizeScreenshotAction, reserveScreenshotAction, signScreenshotOriginalAction, saveTradeReviewAction, updateTradeNoteAction } from "@/app/app/trades/actions";
+-import { projectTradeBase, projectTradeRow, projectTradeOverview, projectTradeFills, assertPresentationBudget, type TradeDetailBaseView, type TradeRowView } from "@/lib/trading/trades-presentation";
++import { projectTradeBase, projectTradeRow, projectTradeOverview, projectTradeSetupLink, projectTradeFills, assertPresentationBudget, type TradeDetailBaseView, type TradeRowView } from "@/lib/trading/trades-presentation";
+ import { resolveTradingViewSymbol } from "@/lib/trading/tradingview-symbols";
+ import { parseTradeReturnTo, parseTradeTab, parseTradesContext, safeTradeId, tradesContextHref } from "@/lib/trades-navigation";
+ import { isTradeCreateRequestId, tradeIdForCreateRequest } from "@/lib/trading/trade-request";
+@@ -100,7 +100,8 @@
+   }
+   const completedAttempt = query.saved === "1" && isTradeCreateRequestId(query.attempt) ? query.attempt : null;
+   const completedRequest = completedAttempt && trade.id === tradeIdForCreateRequest(completedAttempt) ? completedAttempt : null;
+-  const overview=tab==="overview"?projectTradeOverview(trade,row,account,base.tabHrefs.overview):null;
++  const currentSetup=tab==="overview"&&trade.setup?await getSetup(user.uid,trade.setup.setupId):null;
++  const overview=tab==="overview"?projectTradeOverview(trade,row,account,base.tabHrefs.overview,projectTradeSetupLink(trade.setup,revision,currentSetup)):null;
+   if(overview)assertPresentationBudget(overview,64*1024);
+   const identity:TradeIdentityView={symbol:row.symbol,market:row.market,direction:row.direction,status:row.status,tradingDay:row.tradingDay,openedAt:row.openedAt,closedAt:row.closedAt,timezone:row.account.timezone,accountName:row.account.name,capitalKind:row.account.capitalKind,currency:row.account.currency,setupName:row.setup?.name??null,result:row.net,resultLabel:row.resultLabel,fillCount:row.fillCount,volume:describeTradeVolume(1,row.fillCount),volumeNote:row.fillCount>1?"Scaling in or out does not make a second trade.":null,openSize:row.status==="open"?`${quantityText(row.remainingQuantity)} of ${quantityText(row.openedQuantity)} ${row.quantityUnit} open`:null,neighboursUnavailable};
+   const notices=[query.saved==="1"?"Trade saved.":null,query.dst==="1"?"A timestamp was adjusted for the account's daylight saving transition.":null].filter((n):n is string=>n!==null);

@@ -1,0 +1,88 @@
+
+> vertsai@0.1.0 build
+> next build --webpack
+
+▲ Next.js 16.3.4 (webpack)
+- Environments: .env.local
+✓ Running next.config.ts took 12ms
+- Experiments (use with caution):
+  · serverActions
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 6.2s
+  Running TypeScript ...
+  Finished TypeScript in 7.5s ...
+  Collecting page data using 9 workers ...
+  Generating static pages using 9 workers (0/52) ...
+  Generating static pages using 9 workers (13/52) 
+  Generating static pages using 9 workers (26/52) 
+  Generating static pages using 9 workers (39/52) 
+✓ Generating static pages using 9 workers (52/52) in 197ms
+  Finalizing page optimization ...
+  Collecting build traces ...
+
+Route (app)
+┌ ƒ /
+├ ƒ /_not-found
+├ ƒ /about
+├ ƒ /api/auth/session
+├ ƒ /api/internal/import-worker
+├ ƒ /app
+├ ƒ /app/accounts
+├ ƒ /app/accounts/[accountId]
+├ ƒ /app/accounts/[accountId]/edit
+├ ƒ /app/accounts/new
+├ ƒ /app/ai-coach
+├ ƒ /app/ai-coach/brief
+├ ƒ /app/ai-coach/choose
+├ ƒ /app/ai-coach/coach
+├ ƒ /app/ai-coach/conversations/[id]
+├ ƒ /app/ai-coach/setup
+├ ƒ /app/calendar
+├ ƒ /app/development
+├ ƒ /app/development/new
+├ ƒ /app/finance
+├ ƒ /app/finance/allocation
+├ ƒ /app/finance/evaluations
+├ ƒ /app/finance/new
+├ ƒ /app/finance/payouts
+├ ƒ /app/finance/transactions
+├ ƒ /app/finance/withdrawals
+├ ƒ /app/insights
+├ ƒ /app/playbook
+├ ƒ /app/playbook/[setupId]
+├ ƒ /app/playbook/[setupId]/edit
+├ ƒ /app/playbook/new
+├ ƒ /app/settings
+├ ƒ /app/trades
+├ ƒ /app/trades/[tradeId]
+├ ƒ /app/trades/[tradeId]/edit
+├ ƒ /app/trades/import
+├ ƒ /app/trades/new
+├ ƒ /contact
+├ ƒ /dev/app-check
+├ ƒ /dev/coach-qa
+├ ƒ /dev/insights-qa
+├ ○ /icon.svg
+├ ƒ /login
+├ ƒ /pricing
+├ ƒ /principles
+├ ƒ /privacy
+├ ƒ /product
+├ ƒ /product/growth
+├ ƒ /product/growth/development
+├ ƒ /product/growth/trading-memory
+├ ƒ /product/intelligence
+├ ƒ /product/intelligence/coach
+├ ƒ /product/intelligence/insights
+├ ƒ /product/trading
+├ ƒ /product/trading/accounts
+├ ƒ /product/trading/playbook
+├ ƒ /product/trading/trades
+├ ƒ /signup
+└ ƒ /terms
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+

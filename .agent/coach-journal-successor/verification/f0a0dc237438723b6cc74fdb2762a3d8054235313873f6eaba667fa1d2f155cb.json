@@ -1,0 +1,20 @@
+{
+  "status": "PASS_RECEIPT_BINDINGS_AND_SCOPE",
+  "verifiedAtUTC": "2026-10-09T08:36:11.529270+00:00",
+  "receipt": "/Users/king/Documents/vertsai/.agent/coach-journal-successor/verification/CODE_VERIFICATION_2026_10_09.json",
+  "receiptSha256": "92c255652a76664caab429d042733388b7d7b52f1a5db907a73673d74f908b88",
+  "evidenceReferences": 15,
+  "uniqueContentAddressedFiles": 14,
+  "deduplication": "Empty TypeScript and ESLint logs share the same content hash/file",
+  "allEvidenceHashesSizesNamesMatch": true,
+  "oldImmutableArtifactsUnchanged": 1209,
+  "original22AuditDocumentsUnchanged": 2,
+  "finalCodeDecision": "PASS_GO_AHEAD_CODE_VERIFICATION_ONLY",
+  "integratedDecision": "AUTH_BLOCKED_NOT_RELEASE_GO",
+  "materialMisstatements": [],
+  "nonBlockingDocumentationPrecision": [
+    "349/15 counts describe original passing test leaves rather than individual assert calls",
+    "Qualify second-port session-cookie deletion as inferred/attributed because request method was not captured"
+  ],
+  "runtimeOrTestChanges": false
+}

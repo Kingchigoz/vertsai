@@ -48,7 +48,7 @@ describe("a trade's fact sheet", () => {
   const t = trade({ openedAt: "2026-09-29T13:43:00.000Z", closedAt: "2026-09-29T14:10:00.000Z", netPnlMinor: 65460, feesTotalMinor: 990 });
 
   it("states the trade as Vertsai records it, in the account's own time", () => {
-    const sheet = tradeSheet(t, evaluation, null, null);
+    const sheet = tradeSheet(t, evaluation, null, null, new Map());
     const r = rows(sheet);
     assert.equal(sheet.headline, "GRML short, Tue 29 Sep, MAX50");
     assert.equal(r["Opened"], "09:43", "New York time, not UTC");
@@ -59,17 +59,17 @@ describe("a trade's fact sheet", () => {
   });
 
   it("says plainly when the trade has no review, and shows the review when it has one", () => {
-    assert.deepEqual(tradeSheet(t, evaluation, null, null).gaps, ["This trade hasn't been reviewed in Vertsai yet."]);
-    const reviewed = tradeSheet(t, evaluation, review(t.id, { wentWell: "Waited for the retest" }), "Opening drive");
-    assert.deepEqual(reviewed.gaps, []);
+    assert.deepEqual(tradeSheet(t, evaluation, null, null, new Map()).gaps, ["This trade hasn't been reviewed in Vertsai yet.", "Journal was not loaded for this trade"]);
+    const reviewed = tradeSheet(t, evaluation, review(t.id, { wentWell: "Waited for the retest" }), "Opening drive", new Map());
+    assert.deepEqual(reviewed.gaps, ["Journal was not loaded for this trade"]);
     assert.equal(rows(reviewed)["What got in the way"], "Early exit");
     assert.equal(rows(reviewed)["What went well"], "Waited for the retest");
     assert.equal(rows(reviewed)["Playbook setup"], "Opening drive");
   });
 
   it("tells the coach an evaluation's profit is not money earned", () => {
-    assert.match(rows(tradeSheet(t, evaluation, null, null))["Capital"], /qualification progress, not earnings/);
-    assert.match(rows(tradeSheet({ ...t, accountId: "cash" }, cash, null, null))["Account"], /Schwab \(Cash\)/);
+    assert.match(rows(tradeSheet(t, evaluation, null, null, new Map()))["Capital"], /qualification progress, not earnings/);
+    assert.match(rows(tradeSheet({ ...t, accountId: "cash" }, cash, null, null, new Map()))["Account"], /Schwab \(Cash\)/);
   });
 });
 
@@ -149,5 +149,32 @@ describe("a week, a focus area, the session ahead and an open conversation", () 
     assert.equal(sheet.sections.find((s) => s.title === "MAX50 (Evaluation)")!.rows.find((r) => r.label === "Net result")!.value, "+$6.00");
     assert.equal(sheet.sections.find((s) => s.title === "Schwab (Cash)")!.rows.find((r) => r.label === "Net result")!.value, "+$500.00");
     assert.doesNotMatch(factSheetText(sheet), /\+\$506/);
+  });
+});
+
+
+describe("single-trade Journal evidence",()=>{
+  const t=trade({openedAt:"2026-10-08T12:00:00Z",netPnlMinor:100,journal:{setupId:null,plannedEntry:null,plannedStop:null,plannedTarget:null,executionGrade:null,rulesFollowed:[],rulesBroken:[],tags:[],screenshots:[],notes:"Legacy private note",reflection:"Legacy reflection"}});
+  it("uses all four exact labels and trader provenance, never stored legacy prose",()=>{
+    const entry={preTrade:"Plan first",duringTrade:"Waited",postTrade:"Checked outcome",keyTakeaway:"Keep size small"};
+    const sheet=tradeSheet(t,evaluation,null,null,new Map([[t.id,entry],["foreign",{...entry,postTrade:"Foreign journal"}]]));
+    assert.deepEqual(sheet.sections.find(s=>s.title==="Their journal")!.rows,[{label:"Pre-Trade",value:"Plan first",source:"trader"},{label:"During Trade",value:"Waited",source:"trader"},{label:"Post-Trade",value:"Checked outcome",source:"trader"},{label:"Key Takeaway",value:"Keep size small",source:"trader"}]);
+    assert.doesNotMatch(JSON.stringify(sheet),/Legacy private note|Legacy reflection|Foreign journal|Their notes/);
+    assert.equal(sheet.gaps.includes("No journal entry for this trade yet"),false);
+  });
+  it("skips blanks, retains partial Journal words, and caps each field at exactly1000 characters",()=>{
+    const sheet=tradeSheet(t,evaluation,null,null,new Map([[t.id,{preTrade:"  ",duringTrade:null,postTrade:"x".repeat(1001),keyTakeaway:"One lesson"}]]));
+    assert.deepEqual(sheet.sections.find(s=>s.title==="Their journal")!.rows,[{label:"Post-Trade",value:"x".repeat(1000),source:"trader"},{label:"Key Takeaway",value:"One lesson",source:"trader"}]);
+    assert.equal(sheet.gaps.includes("No journal entry for this trade yet"),false);
+  });
+  it("distinguishes successful empty reads from missing and other-trade-only lookups without legacy fallback",()=>{
+    const empty={preTrade:null,duringTrade:null,postTrade:null,keyTakeaway:null};
+    for(const journals of [new Map(),new Map([[t.id,empty]]),new Map([["other",{...empty,postTrade:"Not this trade"}]])]){
+      const sheet=tradeSheet(t,evaluation,null,null,journals);
+      assert.equal(sheet.sections.some(s=>s.title==="Their journal"),false);
+      assert.equal(sheet.gaps.includes("No journal entry for this trade yet"),journals.has(t.id));
+      assert.equal(sheet.gaps.includes("Journal was not loaded for this trade"),!journals.has(t.id));
+      assert.doesNotMatch(JSON.stringify(sheet),/Legacy private note|Legacy reflection|Not this trade/);
+    }
   });
 });

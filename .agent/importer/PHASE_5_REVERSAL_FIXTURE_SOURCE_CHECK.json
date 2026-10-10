@@ -1,0 +1,12 @@
+{
+  "at_utc": "2026-10-08T06:14:27.441464+00:00",
+  "source": "tests/trade-import.test.ts crossing752\u2013759, csv helper reverses oldest-first literal rows",
+  "source_sha256": "5f54210e6e2c58e21ff26fb6b502007b9accc1831447edabae5c19f989dd0193",
+  "expected_transformation": "Only remove Execution fee header/cell; preserve original helper newest-first export order and CRLF/lexemes/interior spaces",
+  "expected_bytes": 305,
+  "expected_sha256": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+  "current_bytes": 305,
+  "current_sha256": "493d755b6cae4ba94767c5128f63778a96430c0cda7554eaa4422cf8c4e239de",
+  "matches": false,
+  "current_status": "Mechanical source-fixture ordering correction sent to Sol; no parser/financial architecture change"
+}

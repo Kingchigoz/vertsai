@@ -1,0 +1,526 @@
+{
+  "version": 1,
+  "status": "complete-candidate-ready-for-whole-phase-3-audit",
+  "independent_acceptance": "pending; root owns PHASE_AUDIT transition",
+  "completed_at_utc": "2026-10-08T01:14:05.595618+00:00",
+  "observed_head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": [],
+  "contract": {
+    "path": ".agent/importer/SLICE_12_CONTRACT.md",
+    "sha256": "0bd1dd1560abc94a2acdbea8baafd197a5a62d2df8f95fde01b655c5fd0dbcca"
+  },
+  "recovery_addendum": {
+    "path": ".agent/importer/SLICE_12_RECOVERY_ADDENDUM.md",
+    "sha256": "9fa4dcb5c17dcd57ef2352e1bede802a4c223d02abb5acf7adbc59130f36be45"
+  },
+  "candidate_manifest": {
+    "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+    "sha256": "92543b2cb6fbed106c1809fcc046303ec37a350e6d06d79d056180e14580c80f",
+    "self_hash_excluded": true
+  },
+  "frozen_accepted_manifests": {
+    "slice10": {
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "sha256": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "frozen": true
+    },
+    "slice11": {
+      "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+      "sha256": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "frozen": true
+    }
+  },
+  "hash_verification": {
+    "exact_accepted_union_count": 97,
+    "unchanged_count": 95,
+    "unchanged_mismatches": [],
+    "explicit_supersessions": {
+      "app/app/trades/import/page.tsx": {
+        "accepted_sha256": "13acc330addcf0cd5679bdd19f0f90e170a786cb7c9af1e839a854ba41c283a7",
+        "candidate_sha256": "978bf041b52907c1e13aea854845a4c8a37df8f4478f0b43e6b924a65c380886",
+        "reason": "Generic-default owned-account/query composition preserving exact legacy props"
+      },
+      "tests/helpers/import-firestore.ts": {
+        "accepted_sha256": "81fa7627607cbca13eca08af0ed55b42ab5222aa5d882ef2514d723fc3154528",
+        "candidate_sha256": "4e60461de1e8b62a6928f8fba97b10b2bc355c3a6d812e43ef368febf267b81e",
+        "reason": "Only two new inspection/recovery module-wiring getters; existing mock behavior unchanged"
+      }
+    },
+    "candidate_count": 33,
+    "candidate_mismatches": [],
+    "retired_count": 10,
+    "retired_records_match_frozen_slice10": true,
+    "retired_unexpected_matches": [],
+    "embedded_slice11_baseline_matches_frozen_manifest": true,
+    "contract_references_exact": true
+  },
+  "candidate_files": {
+    "app/app/trades/import/inspection-actions.ts": "76ecb1c84c38f590b759197da5a279b342ae47fd22914ca823678e177bb38718",
+    "app/app/trades/import/page.tsx": "978bf041b52907c1e13aea854845a4c8a37df8f4478f0b43e6b924a65c380886",
+    "app/app/trades/import/recovery-actions.ts": "e44676daaf1c47b3b31b28d1e1db83ce9a9a870d45f580358f7f8362fbfce783",
+    "components/app/import/GenericTradeImport.tsx": "834c0a35d3f7ff1d4dc50a630d12d1fafc61ea3ffa48dec7886595131d456443",
+    "components/app/import/ImportConfirmationReview.tsx": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+    "components/app/import/ImportContextEditor.tsx": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+    "components/app/import/ImportFields.tsx": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+    "components/app/import/ImportMappingEditor.tsx": "ac76f188d643a7d0dc89973bcd9ece258e30aeefeca6b12cae780420e7821440",
+    "components/app/import/ImportPreview.tsx": "c33ea3ba5cefe82625c700a157de0602275645833d58e1bd32b53301753e8f55",
+    "components/app/import/ImportSavedMappings.tsx": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+    "components/app/import/ImportSessionRecovery.tsx": "922dbd41f45f4a3c1a86662ef112e9a14783079afdf0a36d8176c327183b8fea",
+    "components/app/import/ImportSourceInspection.tsx": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+    "components/app/import/TradeImportEntry.tsx": "29bf87075dd9b40071ec67c54bdd92417b57eae42737b0753c0bfa7c7f27c6d1",
+    "components/app/import/import-client-port.ts": "36495ec1c46d5552d89e8665191e94ac4dc7b5112f7a160f28f512db19d1c409",
+    "docs/import-phase-3-slice-12.md": "8e1452907e0cee4bce4bc4c2496a85f37d6310308423269db6a20ad8f6d41aaf",
+    "lib/firestore/import-preview-recovery.ts": "e0e2990d48045ae98b6aada665ed5face881c25a6e5c3ea3251a6c9bd9eefe17",
+    "lib/server/import-inspection.ts": "fdf7e8535f13c8ba1d3f8eac192d8babc68f59e0b404515ea3c85cc956872013",
+    "lib/server/import-preview-recovery.ts": "4ad7924e8f0b73dc2adcd19b5331d6de195e5dfb15f3f83bbd56903ffe3ba707",
+    "lib/trading/import/import-ui-labels.ts": "d5d38cab93d6c73a8b2a5e58dde5cdb31e8cc5e874ca43c9d49fd26f7756aab8",
+    "lib/trading/import/import-ui-state.ts": "a69df20fb6e79f419106936552d37aa618b3a6317306bf5e0d4513eb451532b7",
+    "lib/trading/import/session-inspection-contract.ts": "a532d4d80c2ff81412b3c1c3b5210cd482f29fcd83ef138bf7c273e2cde5f1ff",
+    "lib/trading/import/session-preview-recovery-contract.ts": "0fb13b5586c200787a96447f5f63595979b8ef5875d2a54920537f58487dd65e",
+    "scripts/import-ui-preview.mjs": "5f032d1482ea1f321c3c7376b9af74c0698cb49add178dae99cf1fafd0d2b611",
+    "tests/fixtures/import-ui-preview.tsx": "9a98e888db518f72ac55566ef96dd7b5351edb0ffb676e21d07645ad27514814",
+    "tests/helpers/import-firestore.ts": "4e60461de1e8b62a6928f8fba97b10b2bc355c3a6d812e43ef368febf267b81e",
+    "tests/helpers/import-phase-3-slice-12.ts": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+    "tests/import-phase-3-inspection-actions.test.ts": "707422441420fea0c468cf5df5e374e29c015edbe398fc9f1f4a2529349454e6",
+    "tests/import-phase-3-inspection-contract.test.ts": "9e49f1cf4d39484f42b4d4a9e65586cd1e065b5c3e4b503e5d54aa9f0d458797",
+    "tests/import-phase-3-inspection-service.test.ts": "bc8549b0bba81779b05e9892efbefd6bd5e062fc51c81562a482bdda0c96313a",
+    "tests/import-phase-3-preview-recovery.test.ts": "85b166e907f34e494b1cdb6c7a79fe251113ac247f4c753537a0b80c8fbcded0",
+    "tests/import-phase-3-ui-end-to-end.test.ts": "4dd2e1ed4d07786d26cf4510ae9b9312fcc98af5ec20032bb4390f208d32844d",
+    "tests/import-phase-3-ui-render.test.ts": "5315bb26492e0ce08277a69116f25401c02fb4f9f306df6e664aae4c21ac1191",
+    "tests/import-phase-3-ui-state.test.ts": "0ab79873ec2e5e2d2a8ea1b6ea044a09fb592b14d0a85465ea7d0ea293e8445d"
+  },
+  "candidate_listing": ".agent/importer/SLICE_12_CANDIDATE_FILES.json",
+  "candidate_diff": {
+    "path": ".agent/importer/SLICE_12_CANDIDATE.diff",
+    "sha256": "edc12b420e39832e2b56e114e5428eb8fd3821e59257d738684edf8f801b17e3",
+    "basis": "Page HEAD equals accepted hash; helper removing precisely the two inspection/recovery getter lines equals accepted hash; other31 candidate files new."
+  },
+  "gates": {
+    "focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 52.508,
+      "summary": {
+        "tests": "39",
+        "suites": "0",
+        "pass": "39",
+        "fail": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "52471.817917"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-gate-focused.log"
+    },
+    "slice11": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-saved-mapping-contract.test.ts",
+        "tests/import-phase-3-saved-mapping-repository.test.ts",
+        "tests/import-phase-3-saved-mapping-actions.test.ts",
+        "tests/import-phase-3-handoff-contract.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-handoff-actions.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 21.939,
+      "summary": {
+        "tests": "65",
+        "suites": "0",
+        "pass": "65",
+        "fail": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "21908.233209"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-gate-slice11.log"
+    },
+    "slice10": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-generic-provenance.test.ts",
+        "tests/import-phase-3-generic-evaluation.test.ts",
+        "tests/import-phase-3-financial-addendum.test.ts",
+        "tests/import-phase-3-session-preview-contract.test.ts",
+        "tests/import-phase-3-session-preview-repository.test.ts",
+        "tests/import-phase-3-session-preview-actions.test.ts",
+        "tests/import-phase-3-legacy-bridge.test.ts",
+        "tests/import-phase-3-preview-approval.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 39.688,
+      "summary": {
+        "tests": "120",
+        "suites": "0",
+        "pass": "120",
+        "fail": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "39660.210334"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-gate-slice10.log"
+    },
+    "accepted": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-review-actions.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-review-state.test.ts",
+        "tests/import-phase-3-mapping-confirmations.test.ts",
+        "tests/import-phase-3-mapping-workflow.test.ts",
+        "tests/import-phase-3-suggestions.test.ts",
+        "tests/import-phase-3-session-actions.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 26.496,
+      "summary": {
+        "tests": "196",
+        "suites": "1",
+        "pass": "196",
+        "fail": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "26456.05625"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-gate-accepted.log"
+    },
+    "foundations": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-repository.test.ts",
+        "tests/import-parser-foundation.test.ts",
+        "tests/import-phase-2.test.ts",
+        "tests/import-phase-2-corrections.test.ts",
+        "tests/import-phase-3-contract.test.ts",
+        "tests/import-phase-3-source.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 19.946,
+      "summary": {
+        "tests": "211",
+        "suites": "26",
+        "pass": "211",
+        "fail": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "19914.366541"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-gate-foundations.log"
+    },
+    "legacy": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import-ux.test.ts",
+        "tests/pnl-reconciliation.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 2.855,
+      "summary": {
+        "tests": "179",
+        "suites": "33",
+        "pass": "179",
+        "fail": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "2821.984584"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-gate-legacy.log"
+    },
+    "ui-calendar": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "exit": 1,
+      "seconds": 1.186,
+      "summary": {
+        "tests": "270",
+        "suites": "37",
+        "pass": "269",
+        "fail": "1",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "1159.424584"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-gate-ui-calendar.log"
+    },
+    "focused_final": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": "41",
+        "suites": "0",
+        "pass": "41",
+        "fail": "0",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "49188.951875"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-focused-final.log",
+      "note": "Complete focused41 after target-binding fix and direct record.sha256 retired assertion. Exact frozen retired-record equality added subsequently; affected retest and full final follow."
+    },
+    "affected_final": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-state.test.ts"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": "13",
+        "suites": "0",
+        "pass": "13",
+        "fail": "0",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "6708.1865"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-target-fix-final.log"
+    },
+    "types_final": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "/private/tmp/vertsai-sol-slice12-types-final.log",
+      "output_bytes": 0,
+      "config": "unchanged working-tree tsconfig; no generated-file or command override"
+    },
+    "lint_final": {
+      "command": "npx eslint app/app/trades/import/page.tsx app/app/trades/import/inspection-actions.ts app/app/trades/import/recovery-actions.ts lib/server/import-inspection.ts lib/server/import-preview-recovery.ts lib/firestore/import-preview-recovery.ts lib/trading/import/session-inspection-contract.ts lib/trading/import/session-preview-recovery-contract.ts lib/trading/import/import-ui-state.ts lib/trading/import/import-ui-labels.ts components/app/import/*.ts components/app/import/*.tsx tests/import-phase-3-inspection-*.test.ts tests/import-phase-3-preview-recovery.test.ts tests/import-phase-3-ui-*.test.ts tests/helpers/import-phase-3-slice-12.ts tests/helpers/import-firestore.ts tests/fixtures/import-ui-preview.tsx scripts/import-ui-preview.mjs --max-warnings=0",
+      "exit": 0,
+      "log": "/private/tmp/vertsai-sol-slice12-lint-final.log",
+      "output_bytes": 0
+    },
+    "full_initial": {
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit": 1,
+      "summary": {
+        "tests": "3205",
+        "suites": "514",
+        "pass": "3202",
+        "fail": "3",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "108790.583625"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-full.log",
+      "classified_leaf_artifacts": [
+        "KNOWN_UNRELATED_FAILURES.md",
+        "SLICE_12_CONCURRENT_CALENDAR_FAILURE.json",
+        "SLICE_12_CONCURRENT_INSIGHTS_FAILURE.json"
+      ]
+    },
+    "whitespace": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "all_candidate_files_and_manifest_trailing_whitespace": []
+    },
+    "full_final": {
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit": 1,
+      "summary": {
+        "tests": "3206",
+        "suites": "514",
+        "pass": "3205",
+        "fail": "1",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "129048.866625"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-full-final.log",
+      "classified_leaf": "tests/trade-validation.test.ts:768 prevents an Account deletion based on stale empty usage (known missing QuerySnapshot.empty harness)",
+      "unrelated_resolution": "Previously classified Calendar and Insights assertions pass after external changes; root verified current hashes in both classification artifacts."
+    },
+    "types_final_postfull": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "/private/tmp/vertsai-sol-slice12-types-final-postfull.log",
+      "output_bytes": 0,
+      "reason": "Rechecked actual unchanged working-tree configuration/command after unrelated Calendar/Insights resolution; no source/config edited by this check."
+    },
+    "ui_calendar_final": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": "270",
+        "suites": "37",
+        "pass": "270",
+        "fail": "0",
+        "cancelled": "0",
+        "skipped": "0",
+        "todo": "0",
+        "duration_ms": "1421.857167"
+      },
+      "log": "/private/tmp/vertsai-sol-slice12-ui-calendar-final.log"
+    }
+  },
+  "named_new_focused_tests": [
+    "I05 exact authenticated inspection action delegates through actual service and refuses unauthenticated hostile input",
+    "I01 exact scalar page request is detached and rejects all hostile request families",
+    "I02 first/last projection is eight columns, five rows and Unicode codepoint bounded",
+    "I03 actual owned inspection is read only, exact-window advisory evidence and detached",
+    "I04 cross owner/account, missing/awaiting/linked and corrupt dependencies refuse without writes",
+    "PR01 exact request hostile/authentication/service surface and complete wrapper bound",
+    "PR02 actual snapshot returns exact token/context, detached owner-free read with bounded children",
+    "PR03 mixed global classification counts span two pages and differ from first-page and reconstructed totals",
+    "PR04 blocked/no-work/overlap/empty-page snapshots preserve exact statuses and counts",
+    "PR05 current account or claims drift never blocks intact snapshot; current validation refuses and explicit return retains source",
+    "PR06 wrong owner/account/missing/reviewing/awaiting/linked refuse with no partial token or writes",
+    "PR07 source/draft/raw receipt context/confirmation/page/root binding corruption refuses without writes",
+    "PR08 pure count projection rejects partial/malformed pages and resource errors remain bounded",
+    "U5.01 full actual controller\u2192services\u2192atomic repositories\u2192existing action resume completes exact money/provenance without reupload or implicit execution",
+    "U2.01 lost reservation retries same UUID; accepted lost upload recovers same session without sending twice",
+    "U2.02 failed parse retains file and reservation for retry; reload awaiting acceptance needs file",
+    "U3.01 explicit mapping suggestions serialize latest revisions, stop overwrite without intent, and never confirm",
+    "U3.02 actual manual compose/unavailable/transforms/ignored and full context edits preserve unknown vs zero and fresh bindings",
+    "U4.01 actual immutable save/list/read/apply/delete copies draft with no confirmations; copied deleted snapshot recovers",
+    "U5.02 blocked component/equality/advisory costs including zero never approve or execute",
+    "U5.03 lost approval or resume responses read same durable job; reload and refresh never execute",
+    "U5.04 stale context snapshot remains readable with unchecked approval and explicit file-free return; lost return resolves durable reviewing",
+    "U5.05 two tabs same token produce one job/trade, no-work next session refuses, missing plan cannot rebuild",
+    "U6.01 archived recovered preview cannot edit/start/approve/resume, but unlinked remove remains available",
+    "U5.06 actual no-work preview after execution preserves global duplicates and blocks new approval",
+    "U4.02 exact incompatible saved schema and retained session quota are actionable and leave existing draft intact",
+    "U3.03 mixed currency and legitimate unsupported source context remain backend diagnostics",
+    "U6.05 global preview counts, bounded on-demand pages and suppressed diagnostics are preserved",
+    "U7.01 runtime upload controls labeled, semantic pending state and file/header explicit",
+    "U7.02 actual review runtime exposes all mapping input/context/financial/confirmation controls and safe inert source text",
+    "U7.03 runtime current/blocked/saved preview contexts counts unavailable amounts unchecked disabled authority",
+    "U7.04 runtime linked progress is authoritative and completed links remain keyboard navigable",
+    "U7.05 actual mapping/context event handlers reset two unset targets, preserve same-target error input and bind constant refs",
+    "U1.01 bounded owned scalar query hints generic default and invalid mode/account/session safely ignored",
+    "U1.02 deferred account/session/mode reads cannot contaminate changed selection and URL hints publish only selectors",
+    "U1.03 conflicting mutation is rejected while deferred server write can finish without entering new selection",
+    "U6.02 checkbox/freshness reset on new snapshot/refusal/mismatch and stale token remains available only for explicit return",
+    "U6.03 display page current-read refusal clears approval freshness and checkbox",
+    "U1.04 route reads accounts once and preserves unchanged legacy wiring, async hints and popstate",
+    "U6.04 production port runtime binds exact actions and resume has precisely three fields and no file",
+    "U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines"
+  ],
+  "final_inventory_regression": "Affected13/13 confirms exact embedded frozen baseline and ten retired record values after full focused41; final full includes final strengthened U1.05 and U7.05.",
+  "browser": {
+    "local_fixture_only": true,
+    "first_pass": ".agent/importer/SLICE_12_BROWSER_FIRST_PASS.json",
+    "final_pass": ".agent/importer/SLICE_12_BROWSER_FINAL_PASS.json",
+    "screenshots": 14,
+    "module_graph": "16 exact safe UI/pure runtime modules; denies dynamic/unknown/action/auth/Firebase/layout/real route modules",
+    "sanitized_child_environment": "PATH/TMPDIR/NODE_ENV/NEXT_TELEMETRY_DISABLED/CI only; no HOME override/credentials",
+    "fixture_processes": "launchers26012 and27816 intentionally terminated after final evidence; child termination forwarded",
+    "root_browser_cleanup": "tab closed, viewport reset",
+    "detector_passes": 1,
+    "detector_findings": [],
+    "findings": "UI12-V1/V2 resolved; final literal-date punctuation preserved; nonvisual target-state regression after final browser round leaves initial render unchanged; root explicitly required no extra visual/detector pass."
+  },
+  "self_review": {
+    "source_freshness_and_races": "Guarded typed controller/port; serialized newest-revision edits, generation/sequence selection guards, reserve/upload-once recovery, fresh-current preview join and unchecked acknowledgment; no auto execution.",
+    "mapping_context_inputs": "All accepted targets/contexts; explicit suggestions/templates/current server confirmations; target switches reset unset controls and bind constant refs correctly while same-target refusal preserves input.",
+    "execution": "Actual in-memory CSV-to-durable-completion tests invoke unchanged atomic handoff and unchanged resume engine; lost responses/two tabs/no-work/missing plan/archive/corruption refuse safely.",
+    "read_only_exposures": "Inspection and stored-snapshot recovery bounded DTOs; integrity/auth/ownership/state/page/global count tests; recovered snapshot alone cannot approve.",
+    "scope": "95 other accepted paths exact; frozen manifests intact; only page and two helper getters superseded; no architecture invention/unresolved blocker."
+  },
+  "current_known_failure": "Account stale-empty test harness only; classified in KNOWN_UNRELATED_FAILURES.md, never marked pass.",
+  "historical_unrelated_failures": "Initial Calendar and Insights leaves are preserved as evidence and now pass after external resolution verified by root.",
+  "evidence_files": {
+    ".agent/importer/SLICE_12_BROWSER_FIRST_PASS.json": "4cdd39b500ca787a612b29bf4782186c23f209c212f54ca932e66e3cf76ed3db",
+    ".agent/importer/SLICE_12_BROWSER_FINAL_PASS.json": "1a2840ea2d61460dbe7e42bc2f3e1d3e5f6c89d82e21cc59e942a96a6719ea86",
+    ".agent/importer/SLICE_12_BROWSER_ISOLATION.json": "839eb7fd69662d9bbecaa924aa4484b5535e902e4fa2ac233773787fa4d1d11a",
+    ".agent/importer/SLICE_12_DETECTOR.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+    ".agent/importer/SLICE_12_CANDIDATE_FILES.json": "9367e01c1fa3d6157f8d3b9f4ba0489f229061cd11e370be6dd6803c6769bdb9",
+    ".agent/importer/SLICE_12_CANDIDATE.diff": "edc12b420e39832e2b56e114e5428eb8fd3821e59257d738684edf8f801b17e3",
+    ".agent/importer/SLICE_12_GATE_RESULTS.json": "074862f8656b9cd09efdb28ce474f97c7840169f1b68f0f030bb687be6a0f9b5",
+    ".agent/importer/SLICE_12_CONCURRENT_CALENDAR_FAILURE.json": "6942b9454fc573c1562cfa5fa1c9832ceb2139c12bda08675687d58b20ac210f",
+    ".agent/importer/SLICE_12_CONCURRENT_INSIGHTS_FAILURE.json": "762413561bccd43d528d3601e2e5bb38279b369a8944268eb6638266c70d2ac6"
+  },
+  "constraints": {
+    "git_writes": false,
+    "deployment": false,
+    "production_or_network_data_writes": false,
+    "dependency_or_config_changes": false,
+    "unrelated_files_edited_by_sol": false,
+    "accepted_engines_modified": false,
+    "slice12_acceptance_claimed": false,
+    "phase4_started": false
+  }
+}

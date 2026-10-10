@@ -1,0 +1,17 @@
+{
+  "at_utc": "2026-10-08T18:25:46.345932+00:00",
+  "clarification": ".agent/importer/PHASE_6_F3_AGGREGATE_CLARIFICATION.md",
+  "sha256": "fb1f3feb55da66cb067a4492e8e2758ba2745b4fe006d1fda7eea4858e69555b",
+  "evidence": ".agent/importer/PHASE_6_F3_AGGREGATE_CLARIFICATION_EVIDENCE.json",
+  "evidence_sha256": "92f5ce015a09043f5e6d71938cc4aef7b6ebba5d9d4aa5b71bf4f0aef26cb051",
+  "immutable_inputs_verified": {
+    "PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    "PHASE_6_CORRECTION_PACKET.md": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1",
+    "PHASE_6_CORRECTION_AUTHORIZATION.json": "a92e02d9ba628cad03c0037f7c19ccedcbe1efc812ec2a5e05507346fad51e79",
+    "PHASE_6_AUDIT_EVIDENCE.json": "141121ca6e19825213a6d1a14e96c57addb3a3aaf140180a34f3d49f23a379c6",
+    "PHASE_6_CACHE_CLARIFICATION.md": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5"
+  },
+  "current_consulted_drift": [],
+  "status": "AUTHORITY_AND_EVIDENCE_VERIFIED_NOT_ACCEPTANCE",
+  "decision": "No aggregate per-record admission required. Preserve trusted index aliases; corrected decoded-record and existing rebuild/cache paths must fail closed. No additional scope."
+}

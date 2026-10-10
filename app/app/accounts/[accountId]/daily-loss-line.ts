@@ -22,7 +22,7 @@ export function dailyLossLine({
   currency,
 }: {
   /** The account's counted trading days, or null where the history could not be read. */
-  days: readonly { tradingDay: string; netPnlMinor: number }[] | null;
+  days: readonly { tradingDay: string; netPnlMinor: number|null }[] | null;
   today: string | null;
   dailyLossLimitMinor: number | null;
   currency: string;
@@ -32,6 +32,7 @@ export function dailyLossLine({
   }
 
   const current = days.find((day) => day.tradingDay === today) ?? null;
+  if(current?.netPnlMinor===null)return null;
   const lossMinor = current && current.netPnlMinor < 0 ? -current.netPnlMinor : 0;
   const share = Math.min(Math.max(lossMinor / dailyLossLimitMinor, 0), 1);
 

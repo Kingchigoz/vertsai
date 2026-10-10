@@ -400,13 +400,15 @@ describe("the desktop export, which carries no fees", () => {
   });
 
   /* Zero would mean "free", not "unknown", and every net P&L would be better than it was. */
-  it("is refused rather than imported with its fees as zero", () => {
+  it("routes the recognized fee-less desktop to explicit generic review without creating executions", () => {
     const result = tradeThePool.parse(file(desktop), { timezone: TZ, currency: "USD" });
     assert.equal(result.ok, false);
     if (result.ok || result.reason !== "unreadable") throw new Error("expected a refusal");
     assert.match(result.message, /no Execution fee column/);
-    assert.match(result.message, /won't import trades with unknown fees/);
-    assert.match(result.message, /web platform/);
+    assert.equal(result.code,"generic-review-required");
+    assert.deepEqual(result.genericRouting,{version:1,mode:"generic",provider:"trade-the-pool",variant:"desktop-without-fees"});
+    assert.match(result.message,/Generic CSV/);
+    assert.match(result.message,/never treated as zero/);
   });
 
   /*

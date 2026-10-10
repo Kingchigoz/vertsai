@@ -1,0 +1,8 @@
+import {withEnrichment,phase6RepositoryFixture} from "../../tests/helpers/import-phase-6.ts";
+import {evaluateGenericImport} from "../../lib/trading/import/generic-evaluation.ts";
+import {reconstructFinancialImport} from "../../lib/trading/import/financial-reconstruction.ts";
+import {validateCanonicalImportContract} from "../../lib/trading/import/canonical-validation.ts";
+import {projectEnrichmentMember} from "../../lib/trading/import/enrichment-proof.ts";
+import {reconstructEnrichmentUnit} from "../../lib/trading/import/enrichment.ts";
+import {digest} from "../../lib/trading/import/event-identity.ts";
+await withEnrichment(async()=>{const f=await phase6RepositoryFixture(),input=f.fixture.input,e=evaluateGenericImport(input,2).evidence!;const canonical=validateCanonicalImportContract({candidates:e.candidates,observations:e.observations,financialGroups:[],provenanceRefs:new Set(e.provenance.map(p=>p.provenanceRef)),accountScope:"account"});const result=reconstructFinancialImport({events:canonical.events,evidence:e,source:input.source,account:input.account,precision:input.workflowContext.sourcePrecision,specification:input.mapping.specification!,confirmations:input.confirmations,workflowContext:input.workflowContext});const before=f.before.map(projectEnrichmentMember),after=reconstructEnrichmentUnit(before,result.work[0]!.input.financial!.sourceEvidence!,null,null)!;for(const key of Object.keys(before[0]!.projection)){const old=Reflect.get(before[0]!.projection,key),next=Reflect.get(after.after[0]!.projection,key);if(digest(old)!==digest(next))console.log(key,JSON.stringify(old),JSON.stringify(next));}});

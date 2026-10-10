@@ -1,0 +1,1876 @@
+TAP version 13
+# (node:55731) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/account-days.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: what one trade write does to the days
+    # Subtest: adds a trade to its day
+    ok 1 - adds a trade to its day
+      ---
+      duration_ms: 1.642292
+      type: 'test'
+      ...
+    # Subtest: takes a deleted trade back off it
+    ok 2 - takes a deleted trade back off it
+      ---
+      duration_ms: 0.150458
+      type: 'test'
+      ...
+    # Subtest: writes nothing when an edit changed neither the day nor the money
+    ok 3 - writes nothing when an edit changed neither the day nor the money
+      ---
+      duration_ms: 71.237792
+      type: 'test'
+      ...
+    # Subtest: nets an edit that changed only the result into one delta
+    ok 4 - nets an edit that changed only the result into one delta
+      ---
+      duration_ms: 0.4025
+      type: 'test'
+      ...
+    # Subtest: moves a trade from one day to another
+    ok 5 - moves a trade from one day to another
+      ---
+      duration_ms: 0.348625
+      type: 'test'
+      ...
+    # Subtest: moves a trade refiled to another account
+    ok 6 - moves a trade refiled to another account
+      ---
+      duration_ms: 0.134875
+      type: 'test'
+      ...
+    # Subtest: handles a trade that moved account and day and result at once
+    ok 7 - handles a trade that moved account and day and result at once
+      ---
+      duration_ms: 0.189541
+      type: 'test'
+      ...
+    # Subtest: keys a day by its account and its date
+    ok 8 - keys a day by its account and its date
+      ---
+      duration_ms: 0.274792
+      type: 'test'
+      ...
+    1..8
+ok 1 - what one trade write does to the days
+  ---
+  duration_ms: 76.519125
+  type: 'suite'
+  ...
+# Subtest: what a day becomes
+    # Subtest: accumulates trades and their results
+    ok 1 - accumulates trades and their results
+      ---
+      duration_ms: 0.663792
+      type: 'test'
+      ...
+    # Subtest: stops existing when its last trade goes
+    ok 2 - stops existing when its last trade goes
+      ---
+      duration_ms: 2.363083
+      type: 'test'
+      ...
+    # Subtest: refuses an underflow instead of corrupting an allegedly complete generation
+    ok 3 - refuses an underflow instead of corrupting an allegedly complete generation
+      ---
+      duration_ms: 1.414709
+      type: 'test'
+      ...
+    # Subtest: refuses a total that would leave the safe integer range
+    ok 4 - refuses a total that would leave the safe integer range
+      ---
+      duration_ms: 0.205625
+      type: 'test'
+      ...
+    1..4
+ok 2 - what a day becomes
+  ---
+  duration_ms: 8.817584
+  type: 'suite'
+  ...
+# Subtest: progress toward a minimum number of trading days
+    # Subtest: counts days traded against days required
+    ok 1 - counts days traded against days required
+      ---
+      duration_ms: 0.413875
+      type: 'test'
+      ...
+    # Subtest: is met once the days are there, and does not go past done
+    ok 2 - is met once the days are there, and does not go past done
+      ---
+      duration_ms: 0.194334
+      type: 'test'
+      ...
+    # Subtest: is never negative and never divides by nothing
+    ok 3 - is never negative and never divides by nothing
+      ---
+      duration_ms: 0.10175
+      type: 'test'
+      ...
+    # Subtest: distinguishes real zero, legacy rebuilds, and unavailable reads
+    ok 4 - distinguishes real zero, legacy rebuilds, and unavailable reads
+      ---
+      duration_ms: 0.483166
+      type: 'test'
+      ...
+    # Subtest: refuses an impossible published count and asks for a rebuild
+    ok 5 - refuses an impossible published count and asks for a rebuild
+      ---
+      duration_ms: 0.140875
+      type: 'test'
+      ...
+    1..5
+ok 3 - progress toward a minimum number of trading days
+  ---
+  duration_ms: 1.502583
+  type: 'suite'
+  ...
+# (node:55732) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/account-lifecycle.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: phase transitions
+    # Subtest: allows movement within a capital kind
+    ok 1 - allows movement within a capital kind
+      ---
+      duration_ms: 0.832083
+      type: 'test'
+      ...
+    # Subtest: never allows an evaluation to become funded
+    ok 2 - never allows an evaluation to become funded
+      ---
+      duration_ms: 0.195542
+      type: 'test'
+      ...
+    # Subtest: only ever offers phases of the same kind
+    ok 3 - only ever offers phases of the same kind
+      ---
+      duration_ms: 0.914459
+      type: 'test'
+      ...
+    # Subtest: agrees with the capital kind each phase implies
+    ok 4 - agrees with the capital kind each phase implies
+      ---
+      duration_ms: 0.112125
+      type: 'test'
+      ...
+    # Subtest: refuses the crossing edit whether or not trades exist
+    ok 5 - refuses the crossing edit whether or not trades exist
+      ---
+      duration_ms: 0.35375
+      type: 'test'
+      ...
+    1..5
+ok 4 - phase transitions
+  ---
+  duration_ms: 3.453375
+  type: 'suite'
+  ...
+# Subtest: immutability after the first trade
+    # Subtest: freezes exactly the fields that reinterpret history
+    ok 1 - freezes exactly the fields that reinterpret history
+      ---
+      duration_ms: 0.248833
+      type: 'test'
+      ...
+    # Subtest: allows every one of them to change before the first trade
+    ok 2 - allows every one of them to change before the first trade
+      ---
+      duration_ms: 0.3065
+      type: 'test'
+      ...
+    # Subtest: refuses each of them once a trade exists
+    ok 3 - refuses each of them once a trade exists
+      ---
+      duration_ms: 0.543083
+      type: 'test'
+      ...
+    # Subtest: reports every refusal at once rather than the first
+    ok 4 - reports every refusal at once rather than the first
+      ---
+      duration_ms: 0.321458
+      type: 'test'
+      ...
+    # Subtest: explains each refusal in words a trader can act on
+    ok 5 - explains each refusal in words a trader can act on
+      ---
+      duration_ms: 0.604208
+      type: 'test'
+      ...
+    1..5
+ok 5 - immutability after the first trade
+  ---
+  duration_ms: 2.378834
+  type: 'suite'
+  ...
+# Subtest: market removal
+    # Subtest: allows adding a market at any time
+    ok 1 - allows adding a market at any time
+      ---
+      duration_ms: 0.164916
+      type: 'test'
+      ...
+    # Subtest: allows removing a market nothing has traded
+    ok 2 - allows removing a market nothing has traded
+      ---
+      duration_ms: 0.081041
+      type: 'test'
+      ...
+    # Subtest: refuses to remove a market that has trades
+    ok 3 - refuses to remove a market that has trades
+      ---
+      duration_ms: 0.112875
+      type: 'test'
+      ...
+    # Subtest: reports which markets are safe to remove
+    ok 4 - reports which markets are safe to remove
+      ---
+      duration_ms: 0.170083
+      type: 'test'
+      ...
+    1..4
+ok 6 - market removal
+  ---
+  duration_ms: 0.65375
+  type: 'suite'
+  ...
+# Subtest: prop account rules
+    # Subtest: belong to every prop account, and to no cash account
+    ok 1 - belong to every prop account, and to no cash account
+      ---
+      duration_ms: 0.159958
+      type: 'test'
+      ...
+    # Subtest: are named for the account they are on
+    ok 2 - are named for the account they are on
+      ---
+      duration_ms: 0.074959
+      type: 'test'
+      ...
+    # Subtest: parses amounts in the account's currency
+    ok 3 - parses amounts in the account's currency
+      ---
+      duration_ms: 30.295708
+      type: 'test'
+      ...
+    # Subtest: treats limits as magnitudes, not signed figures
+    ok 4 - treats limits as magnitudes, not signed figures
+      ---
+      duration_ms: 0.115042
+      type: 'test'
+      ...
+    # Subtest: catches a daily limit that could never bind
+    ok 5 - catches a daily limit that could never bind
+      ---
+      duration_ms: 0.103708
+      type: 'test'
+      ...
+    # Subtest: accepts an empty rule set and a partial one
+    ok 6 - accepts an empty rule set and a partial one
+      ---
+      duration_ms: 0.0695
+      type: 'test'
+      ...
+    # Subtest: keeps all four supported rules optional independently
+    ok 7 - keeps all four supported rules optional independently
+      ---
+      duration_ms: 0.22025
+      type: 'test'
+      ...
+    # Subtest: rejects a nonsense day count
+    ok 8 - rejects a nonsense day count
+      ---
+      duration_ms: 0.07975
+      type: 'test'
+      ...
+    1..8
+ok 7 - prop account rules
+  ---
+  duration_ms: 31.292042
+  type: 'suite'
+  ...
+# Subtest: external identifiers
+    # Subtest: validates shape
+    ok 1 - validates shape
+      ---
+      duration_ms: 0.232792
+      type: 'test'
+      ...
+    # Subtest: slugifies a firm name into a provider
+    ok 2 - slugifies a firm name into a provider
+      ---
+      duration_ms: 0.140833
+      type: 'test'
+      ...
+    # Subtest: accepts distinct identifiers
+    ok 3 - accepts distinct identifiers
+      ---
+      duration_ms: 0.150708
+      type: 'test'
+      ...
+    # Subtest: refuses the same identifier twice on one account
+    ok 4 - refuses the same identifier twice on one account
+      ---
+      duration_ms: 0.063875
+      type: 'test'
+      ...
+    # Subtest: refuses an identifier already claimed by another account, because routing would be ambiguous
+    ok 5 - refuses an identifier already claimed by another account, because routing would be ambiguous
+      ---
+      duration_ms: 0.059292
+      type: 'test'
+      ...
+    # Subtest: matches identifiers case-insensitively on the value
+    ok 6 - matches identifiers case-insensitively on the value
+      ---
+      duration_ms: 0.04525
+      type: 'test'
+      ...
+    1..6
+ok 8 - external identifiers
+  ---
+  duration_ms: 0.794875
+  type: 'suite'
+  ...
+# Subtest: timezone and trading-day boundary
+    # Subtest: accepts IANA zones and rejects abbreviations
+    ok 1 - accepts IANA zones and rejects abbreviations
+      ---
+      duration_ms: 3.673625
+      type: 'test'
+      ...
+    # Subtest: parses a boundary time into minutes after midnight
+    ok 2 - parses a boundary time into minutes after midnight
+      ---
+      duration_ms: 0.38975
+      type: 'test'
+      ...
+    # Subtest: rejects an impossible boundary
+    ok 3 - rejects an impossible boundary
+      ---
+      duration_ms: 0.102834
+      type: 'test'
+      ...
+    # Subtest: validates the stored value
+    ok 4 - validates the stored value
+      ---
+      duration_ms: 0.07975
+      type: 'test'
+      ...
+    # Subtest: formats a boundary for display
+    ok 5 - formats a boundary for display
+      ---
+      duration_ms: 0.08575
+      type: 'test'
+      ...
+    1..5
+ok 9 - timezone and trading-day boundary
+  ---
+  duration_ms: 4.464083
+  type: 'suite'
+  ...
+# Subtest: Finance records freeze account type and currency
+    # Subtest: refuses a currency change once Finance records exist, with no trades
+    ok 1 - refuses a currency change once Finance records exist, with no trades
+      ---
+      duration_ms: 0.300834
+      type: 'test'
+      ...
+    # Subtest: refuses an account type change once Finance records exist, with no trades
+    ok 2 - refuses an account type change once Finance records exist, with no trades
+      ---
+      duration_ms: 0.127584
+      type: 'test'
+      ...
+    # Subtest: leaves the trading day, name and markets editable when only Finance records exist
+    ok 3 - leaves the trading day, name and markets editable when only Finance records exist
+      ---
+      duration_ms: 0.170167
+      type: 'test'
+      ...
+    # Subtest: still allows type and currency to be corrected with no trades and no Finance records
+    ok 4 - still allows type and currency to be corrected with no trades and no Finance records
+      ---
+      duration_ms: 0.082334
+      type: 'test'
+      ...
+    # Subtest: reports one refusal per field when both trades and Finance records exist
+    ok 5 - reports one refusal per field when both trades and Finance records exist
+      ---
+      duration_ms: 0.080583
+      type: 'test'
+      ...
+    1..5
+ok 10 - Finance records freeze account type and currency
+  ---
+  duration_ms: 0.877208
+  type: 'suite'
+  ...
+# (node:55733) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/auth.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: session mint policy
+    # Subtest: allows an initial mint from a sign-in seconds ago
+    ok 1 - allows an initial mint from a sign-in seconds ago
+      ---
+      duration_ms: 3.608833
+      type: 'test'
+      ...
+    # Subtest: allows an initial mint right at the freshness boundary
+    ok 2 - allows an initial mint right at the freshness boundary
+      ---
+      duration_ms: 1.419334
+      type: 'test'
+      ...
+    # Subtest: rejects an initial mint one second past the boundary
+    ok 3 - rejects an initial mint one second past the boundary
+      ---
+      duration_ms: 0.184167
+      type: 'test'
+      ...
+    # Subtest: rejects an initial mint from a sign-in hours ago
+    ok 4 - rejects an initial mint from a sign-in hours ago
+      ---
+      duration_ms: 0.128125
+      type: 'test'
+      ...
+    # Subtest: allows renewal with a valid same-uid cookie, however old the sign-in
+    ok 5 - allows renewal with a valid same-uid cookie, however old the sign-in
+      ---
+      duration_ms: 0.283834
+      type: 'test'
+      ...
+    # Subtest: rejects renewal when the cookie belongs to a different user
+    ok 6 - rejects renewal when the cookie belongs to a different user
+      ---
+      duration_ms: 0.181583
+      type: 'test'
+      ...
+    # Subtest: treats a different-uid cookie as no cookie when the sign-in is fresh
+    ok 7 - treats a different-uid cookie as no cookie when the sign-in is fresh
+      ---
+      duration_ms: 0.08775
+      type: 'test'
+      ...
+    # Subtest: rejects renewal when no cookie is presented
+    ok 8 - rejects renewal when no cookie is presented
+      ---
+      duration_ms: 0.236083
+      type: 'test'
+      ...
+    # Subtest: does not let an empty-string uid masquerade as a session
+    ok 9 - does not let an empty-string uid masquerade as a session
+      ---
+      duration_ms: 0.365
+      type: 'test'
+      ...
+    1..9
+ok 11 - session mint policy
+  ---
+  duration_ms: 12.642375
+  type: 'suite'
+  ...
+# Subtest: safeNext
+    # Subtest: rejects "//evil.com"
+    ok 1 - rejects "//evil.com"
+      ---
+      duration_ms: 0.443375
+      type: 'test'
+      ...
+    # Subtest: rejects "https://evil.com"
+    ok 2 - rejects "https://evil.com"
+      ---
+      duration_ms: 0.264917
+      type: 'test'
+      ...
+    # Subtest: rejects "http://evil.com"
+    ok 3 - rejects "http://evil.com"
+      ---
+      duration_ms: 0.123458
+      type: 'test'
+      ...
+    # Subtest: rejects "\\\\\\\\evil.com"
+    ok 4 - rejects "\\\\\\\\evil.com"
+      ---
+      duration_ms: 0.050459
+      type: 'test'
+      ...
+    # Subtest: rejects "/\\\\evil.com"
+    ok 5 - rejects "/\\\\evil.com"
+      ---
+      duration_ms: 0.07175
+      type: 'test'
+      ...
+    # Subtest: rejects "javascript:alert(1)"
+    ok 6 - rejects "javascript:alert(1)"
+      ---
+      duration_ms: 0.03875
+      type: 'test'
+      ...
+    # Subtest: rejects "/app/../../etc/passwd"
+    ok 7 - rejects "/app/../../etc/passwd"
+      ---
+      duration_ms: 0.037208
+      type: 'test'
+      ...
+    # Subtest: rejects "%2f%2fevil.com"
+    ok 8 - rejects "%2f%2fevil.com"
+      ---
+      duration_ms: 0.034333
+      type: 'test'
+      ...
+    # Subtest: rejects "%2F%2Fevil.com"
+    ok 9 - rejects "%2F%2Fevil.com"
+      ---
+      duration_ms: 0.046833
+      type: 'test'
+      ...
+    # Subtest: rejects "/app@evil.com"
+    ok 10 - rejects "/app@evil.com"
+      ---
+      duration_ms: 0.11675
+      type: 'test'
+      ...
+    # Subtest: rejects "//evil.com/app"
+    ok 11 - rejects "//evil.com/app"
+      ---
+      duration_ms: 0.061375
+      type: 'test'
+      ...
+    # Subtest: rejects "/marketing"
+    ok 12 - rejects "/marketing"
+      ---
+      duration_ms: 0.04975
+      type: 'test'
+      ...
+    # Subtest: rejects "/login"
+    ok 13 - rejects "/login"
+      ---
+      duration_ms: 0.061459
+      type: 'test'
+      ...
+    # Subtest: rejects "/APP/trades"
+    ok 14 - rejects "/APP/trades"
+      ---
+      duration_ms: 0.255708
+      type: 'test'
+      ...
+    # Subtest: rejects "app/trades"
+    ok 15 - rejects "app/trades"
+      ---
+      duration_ms: 0.052417
+      type: 'test'
+      ...
+    # Subtest: rejects ""
+    ok 16 - rejects ""
+      ---
+      duration_ms: 0.05425
+      type: 'test'
+      ...
+    # Subtest: rejects null
+    ok 17 - rejects null
+      ---
+      duration_ms: 0.040083
+      type: 'test'
+      ...
+    # Subtest: rejects undefined
+    ok 18 - rejects undefined
+      ---
+      duration_ms: 0.043959
+      type: 'test'
+      ...
+    # Subtest: rejects "/app\\u0000/trades"
+    ok 19 - rejects "/app\\u0000/trades"
+      ---
+      duration_ms: 0.042
+      type: 'test'
+      ...
+    # Subtest: rejects "/app\\n/trades"
+    ok 20 - rejects "/app\\n/trades"
+      ---
+      duration_ms: 0.039334
+      type: 'test'
+      ...
+    # Subtest: preserves /app
+    ok 21 - preserves /app
+      ---
+      duration_ms: 0.078667
+      type: 'test'
+      ...
+    # Subtest: preserves /app/trades
+    ok 22 - preserves /app/trades
+      ---
+      duration_ms: 0.064541
+      type: 'test'
+      ...
+    # Subtest: preserves /app/playbook
+    ok 23 - preserves /app/playbook
+      ---
+      duration_ms: 0.04125
+      type: 'test'
+      ...
+    # Subtest: preserves /app/settings
+    ok 24 - preserves /app/settings
+      ---
+      duration_ms: 0.040042
+      type: 'test'
+      ...
+    # Subtest: preserves /app?tab=one
+    ok 25 - preserves /app?tab=one
+      ---
+      duration_ms: 0.071625
+      type: 'test'
+      ...
+    # Subtest: preserves /app/trades?symbol=NVDA
+    ok 26 - preserves /app/trades?symbol=NVDA
+      ---
+      duration_ms: 0.034541
+      type: 'test'
+      ...
+    1..26
+ok 12 - safeNext
+  ---
+  duration_ms: 5.543125
+  type: 'suite'
+  ...
+# (node:55734) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/finance-domain.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: ledger categories
+    # Subtest: allows payouts only on funded accounts
+    ok 1 - allows payouts only on funded accounts
+      ---
+      duration_ms: 0.748125
+      type: 'test'
+      ...
+    # Subtest: never offers an evaluation fee as a free-standing transaction
+    ok 2 - never offers an evaluation fee as a free-standing transaction
+      ---
+      duration_ms: 0.148125
+      type: 'test'
+      ...
+    # Subtest: refuses a payout on an evaluation account however the request is shaped
+    ok 3 - refuses a payout on an evaluation account however the request is shaped
+      ---
+      duration_ms: 27.369708
+      type: 'test'
+      ...
+    1..3
+ok 13 - ledger categories
+  ---
+  duration_ms: 29.129542
+  type: 'suite'
+  ...
+# Subtest: entry validation
+    # Subtest: computes the share exactly from gross and split when the share is left blank
+    ok 1 - computes the share exactly from gross and split when the share is left blank
+      ---
+      duration_ms: 1.718042
+      type: 'test'
+      ...
+    # Subtest: rounds a split share half-even to the cent, never by float
+    ok 2 - rounds a split share half-even to the cent, never by float
+      ---
+      duration_ms: 0.121583
+      type: 'test'
+      ...
+    # Subtest: refuses a share larger than the gross
+    ok 3 - refuses a share larger than the gross
+      ---
+      duration_ms: 0.133917
+      type: 'test'
+      ...
+    # Subtest: refuses more decimals than the currency has instead of rounding
+    ok 4 - refuses more decimals than the currency has instead of rounding
+      ---
+      duration_ms: 0.538959
+      type: 'test'
+      ...
+    # Subtest: refuses zero, negative and non-numeric amounts
+    ok 5 - refuses zero, negative and non-numeric amounts
+      ---
+      duration_ms: 0.738375
+      type: 'test'
+      ...
+    # Subtest: requires an evaluation's fee (0 is an honest free evaluation) and a coherent end
+    ok 6 - requires an evaluation's fee (0 is an honest free evaluation) and a coherent end
+      ---
+      duration_ms: 0.614167
+      type: 'test'
+      ...
+    # Subtest: protects an allocated payout's money but not its words
+    ok 7 - protects an allocated payout's money but not its words
+      ---
+      duration_ms: 0.48425
+      type: 'test'
+      ...
+    1..7
+ok 14 - entry validation
+  ---
+  duration_ms: 4.984709
+  type: 'suite'
+  ...
+# Subtest: allocation arithmetic
+    # Subtest: splits exactly, handing leftover cents to the largest remainders
+    ok 1 - splits exactly, handing leftover cents to the largest remainders
+      ---
+      duration_ms: 0.344208
+      type: 'test'
+      ...
+    # Subtest: reconciles a percentage allocation to the payout to the cent
+    ok 2 - reconciles a percentage allocation to the payout to the cent
+      ---
+      duration_ms: 0.538875
+      type: 'test'
+      ...
+    # Subtest: refuses totals that are not exactly 100%, over 100%, negative, NaN or too precise
+    ok 3 - refuses totals that are not exactly 100%, over 100%, negative, NaN or too precise
+      ---
+      duration_ms: 0.429958
+      type: 'test'
+      ...
+    # Subtest: refuses amounts that do not add up to the payout, or exceed it
+    ok 4 - refuses amounts that do not add up to the payout, or exceed it
+      ---
+      duration_ms: 0.286167
+      type: 'test'
+      ...
+    # Subtest: refuses duplicate categories, including a custom name that repeats a preset
+    ok 5 - refuses duplicate categories, including a custom name that repeats a preset
+      ---
+      duration_ms: 0.374792
+      type: 'test'
+      ...
+    # Subtest: accepts a named custom category and keys it stably
+    ok 6 - accepts a named custom category and keys it stably
+      ---
+      duration_ms: 0.264458
+      type: 'test'
+      ...
+    # Subtest: holds a default plan to exactly 100%
+    ok 7 - holds a default plan to exactly 100%
+      ---
+      duration_ms: 0.191458
+      type: 'test'
+      ...
+    1..7
+ok 15 - allocation arithmetic
+  ---
+  duration_ms: 2.635
+  type: 'suite'
+  ...
+# Subtest: canonical metrics
+    # Subtest: counts only received payouts as payouts, and refunds as money in but not payouts
+    ok 1 - counts only received payouts as payouts, and refunds as money in but not payouts
+      ---
+      duration_ms: 0.301416
+      type: 'test'
+      ...
+    # Subtest: reports ROI as unavailable when nothing was spent
+    ok 2 - reports ROI as unavailable when nothing was spent
+      ---
+      duration_ms: 0.14175
+      type: 'test'
+      ...
+    # Subtest: keeps another currency out of every total
+    ok 3 - keeps another currency out of every total
+      ---
+      duration_ms: 0.201791
+      type: 'test'
+      ...
+    # Subtest: draws empty months as real zeros and excludes pending money from cash flow
+    ok 4 - draws empty months as real zeros and excludes pending money from cash flow
+      ---
+      duration_ms: 0.380916
+      type: 'test'
+      ...
+    # Subtest: summarises payouts from received ones only
+    ok 5 - summarises payouts from received ones only
+      ---
+      duration_ms: 0.267125
+      type: 'test'
+      ...
+    # Subtest: derives evaluation cost from the ledger, so a fee is never counted twice
+    ok 6 - derives evaluation cost from the ledger, so a fee is never counted twice
+      ---
+      duration_ms: 0.374167
+      type: 'test'
+      ...
+    # Subtest: resolves periods in the account's own calendar
+    ok 7 - resolves periods in the account's own calendar
+      ---
+      duration_ms: 0.245417
+      type: 'test'
+      ...
+    1..7
+ok 16 - canonical metrics
+  ---
+  duration_ms: 2.149917
+  type: 'suite'
+  ...
+# Subtest: break-even attribution
+    # Subtest: attributes the full source cost to each linked funded account without creating an expense
+    ok 1 - attributes the full source cost to each linked funded account without creating an expense
+      ---
+      duration_ms: 4.677542
+      type: 'test'
+      ...
+    # Subtest: uses only the explicit link, never names or firms
+    ok 2 - uses only the explicit link, never names or firms
+      ---
+      duration_ms: 0.708375
+      type: 'test'
+      ...
+    # Subtest: excludes a source in another currency or that is not an evaluation, and says why
+    ok 3 - excludes a source in another currency or that is not an evaluation, and says why
+      ---
+      duration_ms: 0.199916
+      type: 'test'
+      ...
+    # Subtest: does not apply to anything but a funded account
+    ok 4 - does not apply to anything but a funded account
+      ---
+      duration_ms: 0.058917
+      type: 'test'
+      ...
+    1..4
+ok 17 - break-even attribution
+  ---
+  duration_ms: 5.843208
+  type: 'suite'
+  ...
+# Subtest: allocation state
+    # Subtest: makes every received payout unallocated until an allocation references it
+    ok 1 - makes every received payout unallocated until an allocation references it
+      ---
+      duration_ms: 0.212875
+      type: 'test'
+      ...
+    # Subtest: moves it to allocated once one does, and back when it is removed
+    ok 2 - moves it to allocated once one does, and back when it is removed
+      ---
+      duration_ms: 0.164083
+      type: 'test'
+      ...
+    # Subtest: never sums an allocation that no longer reconciles
+    ok 3 - never sums an allocation that no longer reconciles
+      ---
+      duration_ms: 0.201375
+      type: 'test'
+      ...
+    # Subtest: reports an allocation whose payout is gone as orphaned rather than showing it
+    ok 4 - reports an allocation whose payout is gone as orphaned rather than showing it
+      ---
+      duration_ms: 0.056708
+      type: 'test'
+      ...
+    1..4
+ok 18 - allocation state
+  ---
+  duration_ms: 0.719083
+  type: 'suite'
+  ...
+# Subtest: personal withdrawals
+    # Subtest: are offered on personal accounts only
+    ok 1 - are offered on personal accounts only
+      ---
+      duration_ms: 1.925375
+      type: 'test'
+      ...
+    # Subtest: validate to one transfer entry with their status, never a payout
+    ok 2 - validate to one transfer entry with their status, never a payout
+      ---
+      duration_ms: 0.182666
+      type: 'test'
+      ...
+    # Subtest: require a known status
+    ok 3 - require a known status
+      ---
+      duration_ms: 0.214917
+      type: 'test'
+      ...
+    # Subtest: are never counted as money in, money out, net, ROI or cash flow
+    ok 4 - are never counted as money in, money out, net, ROI or cash flow
+      ---
+      duration_ms: 0.352625
+      type: 'test'
+      ...
+    # Subtest: are summarised from completed ones only
+    ok 5 - are summarised from completed ones only
+      ---
+      duration_ms: 1.645334
+      type: 'test'
+      ...
+    # Subtest: become unallocated once completed, allocated once an allocation references them, and never double-count
+    ok 6 - become unallocated once completed, allocated once an allocation references them, and never double-count
+      ---
+      duration_ms: 0.28125
+      type: 'test'
+      ...
+    # Subtest: protect an allocated withdrawal's money and status but not its words
+    ok 7 - protect an allocated withdrawal's money and status but not its words
+      ---
+      duration_ms: 0.249459
+      type: 'test'
+      ...
+    # Subtest: leave payouts and evaluations exactly as they were
+    ok 8 - leave payouts and evaluations exactly as they were
+      ---
+      duration_ms: 0.29275
+      type: 'test'
+      ...
+    1..8
+ok 19 - personal withdrawals
+  ---
+  duration_ms: 5.439959
+  type: 'suite'
+  ...
+# Subtest: a deposit
+    # Subtest: is personal-only, a transfer, and never allocatable
+    ok 1 - is personal-only, a transfer, and never allocatable
+      ---
+      duration_ms: 0.122041
+      type: 'test'
+      ...
+    # Subtest: validates on a personal account, with no status and no payout or withdrawal details
+    ok 2 - validates on a personal account, with no status and no payout or withdrawal details
+      ---
+      duration_ms: 0.086709
+      type: 'test'
+      ...
+    # Subtest: is refused on a funded or an evaluation account
+    ok 3 - is refused on a funded or an evaluation account
+      ---
+      duration_ms: 0.082833
+      type: 'test'
+      ...
+    # Subtest: keeps refunds and other income on a personal account, and neither is allocatable
+    ok 4 - keeps refunds and other income on a personal account, and neither is allocatable
+      ---
+      duration_ms: 0.062083
+      type: 'test'
+      ...
+    1..4
+ok 20 - a deposit
+  ---
+  duration_ms: 0.429709
+  type: 'suite'
+  ...
+# Subtest: a personal account's cash flow
+    # Subtest: is 1,250 withdrawn less 25,000 deposited less 49 of expenses: -23,799, with the pending 300 left out
+    ok 1 - is 1,250 withdrawn less 25,000 deposited less 49 of expenses: -23,799, with the pending 300 left out
+      ---
+      duration_ms: 0.226167
+      type: 'test'
+      ...
+    # Subtest: counts deposits only as Deposited, completed withdrawals only as Withdrawn, and costs only as Expenses
+    ok 2 - counts deposits only as Deposited, completed withdrawals only as Withdrawn, and costs only as Expenses
+      ---
+      duration_ms: 0.295709
+      type: 'test'
+      ...
+    # Subtest: adds refunds and other income to net cash flow, as money back to the trader, and says so separately
+    ok 3 - adds refunds and other income to net cash flow, as money back to the trader, and says so separately
+      ---
+      duration_ms: 0.166125
+      type: 'test'
+      ...
+    # Subtest: sums month by month to the same net, and draws a deposit below zero, never as income
+    ok 4 - sums month by month to the same net, and draws a deposit below zero, never as income
+      ---
+      duration_ms: 0.371791
+      type: 'test'
+      ...
+    # Subtest: is counted only in the account's currency: a mismatched record is set aside before it is summed
+    ok 5 - is counted only in the account's currency: a mismatched record is set aside before it is summed
+      ---
+      duration_ms: 0.068541
+      type: 'test'
+      ...
+    # Subtest: refuses a total outside the safe integer range rather than returning a wrong number
+    ok 6 - refuses a total outside the safe integer range rather than returning a wrong number
+      ---
+      duration_ms: 0.521667
+      type: 'test'
+      ...
+    1..6
+ok 21 - a personal account's cash flow
+  ---
+  duration_ms: 1.777542
+  type: 'suite'
+  ...
+# Subtest: adding deposits changes nothing for funded and evaluation accounts
+    # Subtest: keeps a funded account's summary, cash flow and break-even exactly as they were
+    ok 1 - keeps a funded account's summary, cash flow and break-even exactly as they were
+      ---
+      duration_ms: 1.183541
+      type: 'test'
+      ...
+    # Subtest: keeps an evaluation account's summary, cash flow and break-even exactly as they were
+    ok 2 - keeps an evaluation account's summary, cash flow and break-even exactly as they were
+      ---
+      duration_ms: 0.380708
+      type: 'test'
+      ...
+    # Subtest: never lets a deposit become something to allocate
+    ok 3 - never lets a deposit become something to allocate
+      ---
+      duration_ms: 0.122667
+      type: 'test'
+      ...
+    1..3
+ok 22 - adding deposits changes nothing for funded and evaluation accounts
+  ---
+  duration_ms: 1.829042
+  type: 'suite'
+  ...
+# Subtest: an allocation with blank rows
+    # Subtest: saves 50 / 50 with two blank percentage rows, storing only the two real lines
+    ok 1 - saves 50 / 50 with two blank percentage rows, storing only the two real lines
+      ---
+      duration_ms: 0.5565
+      type: 'test'
+      ...
+    # Subtest: treats blank amount rows the same way
+    ok 2 - treats blank amount rows the same way
+      ---
+      duration_ms: 0.535458
+      type: 'test'
+      ...
+    # Subtest: still refuses what is actually wrong: malformed text, over 100%, or blanks that leave it short
+    ok 3 - still refuses what is actually wrong: malformed text, over 100%, or blanks that leave it short
+      ---
+      duration_ms: 0.335625
+      type: 'test'
+      ...
+    # Subtest: saves a default plan with blank rows the same way
+    ok 4 - saves a default plan with blank rows the same way
+      ---
+      duration_ms: 0.128708
+      type: 'test'
+      ...
+    1..4
+ok 23 - an allocation with blank rows
+  ---
+  duration_ms: 1.689333
+  type: 'suite'
+  ...
+# (node:55735) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/finance-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: payouts are recorded exactly once
+    # Subtest: writes nothing for a repeated request id
+    ok 1 - writes nothing for a repeated request id
+      ---
+      duration_ms: 161.444458
+      type: 'test'
+      ...
+    # Subtest: refuses a payout on an account that is not funded
+    ok 2 - refuses a payout on an account that is not funded
+      ---
+      duration_ms: 91.209584
+      type: 'test'
+      ...
+    1..2
+ok 24 - payouts are recorded exactly once
+  ---
+  duration_ms: 254.056958
+  type: 'suite'
+  ...
+# Subtest: payout → allocation lifecycle
+    # Subtest: allocates a received payout once and refuses a second first-time allocation
+    ok 1 - allocates a received payout once and refuses a second first-time allocation
+      ---
+      duration_ms: 69.709166
+      type: 'test'
+      ...
+    # Subtest: edits the same allocation in place and refuses a stale revision
+    ok 2 - edits the same allocation in place and refuses a stale revision
+      ---
+      duration_ms: 78.494458
+      type: 'test'
+      ...
+    # Subtest: refuses lines that do not add up to the payout as stored now
+    ok 3 - refuses lines that do not add up to the payout as stored now
+      ---
+      duration_ms: 28.532292
+      type: 'test'
+      ...
+    # Subtest: refuses to allocate a pending payout
+    ok 4 - refuses to allocate a pending payout
+      ---
+      duration_ms: 48.951666
+      type: 'test'
+      ...
+    # Subtest: deletes the allocation only, leaving the payout to be allocated again
+    ok 5 - deletes the allocation only, leaving the payout to be allocated again
+      ---
+      duration_ms: 52.291959
+      type: 'test'
+      ...
+    # Subtest: deleting a payout removes its allocation in the same transaction
+    ok 6 - deleting a payout removes its allocation in the same transaction
+      ---
+      duration_ms: 47.056917
+      type: 'test'
+      ...
+    # Subtest: refuses to change an allocated payout's amount or status, but allows its words
+    ok 7 - refuses to change an allocated payout's amount or status, but allows its words
+      ---
+      duration_ms: 36.204375
+      type: 'test'
+      ...
+    1..7
+ok 25 - payout → allocation lifecycle
+  ---
+  duration_ms: 362.371417
+  type: 'suite'
+  ...
+# Subtest: personal withdrawal → allocation lifecycle
+    # Subtest: records a withdrawal once, as one transfer entry, however often it is submitted
+    ok 1 - records a withdrawal once, as one transfer entry, however often it is submitted
+      ---
+      duration_ms: 23.303
+      type: 'test'
+      ...
+    # Subtest: refuses a withdrawal on a funded or evaluation account
+    ok 2 - refuses a withdrawal on a funded or evaluation account
+      ---
+      duration_ms: 43.0065
+      type: 'test'
+      ...
+    # Subtest: allocates a completed withdrawal once, edits it in place, and never writes another entry
+    ok 3 - allocates a completed withdrawal once, edits it in place, and never writes another entry
+      ---
+      duration_ms: 23.05775
+      type: 'test'
+      ...
+    # Subtest: refuses to allocate a pending or cancelled withdrawal
+    ok 4 - refuses to allocate a pending or cancelled withdrawal
+      ---
+      duration_ms: 46.639583
+      type: 'test'
+      ...
+    # Subtest: deleting the allocation returns the withdrawal untouched, ready to allocate again
+    ok 5 - deleting the allocation returns the withdrawal untouched, ready to allocate again
+      ---
+      duration_ms: 18.342458
+      type: 'test'
+      ...
+    # Subtest: deleting a withdrawal removes its allocation in the same transaction, leaving no orphan
+    ok 6 - deleting a withdrawal removes its allocation in the same transaction, leaving no orphan
+      ---
+      duration_ms: 14.741833
+      type: 'test'
+      ...
+    # Subtest: refuses to change an allocated withdrawal's amount or status, but allows its words
+    ok 7 - refuses to change an allocated withdrawal's amount or status, but allows its words
+      ---
+      duration_ms: 23.5125
+      type: 'test'
+      ...
+    1..7
+ok 26 - personal withdrawal → allocation lifecycle
+  ---
+  duration_ms: 193.214
+  type: 'suite'
+  ...
+# Subtest: personal deposits
+    # Subtest: records a deposit once, as one transfer entry with no payout or withdrawal details
+    ok 1 - records a deposit once, as one transfer entry with no payout or withdrawal details
+      ---
+      duration_ms: 15.741459
+      type: 'test'
+      ...
+    # Subtest: round-trips through toEntry as a deposit
+    ok 2 - round-trips through toEntry as a deposit
+      ---
+      duration_ms: 16.7045
+      type: 'test'
+      ...
+    # Subtest: refuses a deposit on a funded or evaluation account
+    ok 3 - refuses a deposit on a funded or evaluation account
+      ---
+      duration_ms: 30.855583
+      type: 'test'
+      ...
+    # Subtest: refuses to turn a funded or evaluation entry into a deposit
+    ok 4 - refuses to turn a funded or evaluation entry into a deposit
+      ---
+      duration_ms: 34.386084
+      type: 'test'
+      ...
+    # Subtest: lets a personal cost recorded by mistake be corrected into a deposit, in place
+    ok 5 - lets a personal cost recorded by mistake be corrected into a deposit, in place
+      ---
+      duration_ms: 12.497959
+      type: 'test'
+      ...
+    # Subtest: never allocates a deposit, a refund, other income or an expense
+    ok 6 - never allocates a deposit, a refund, other income or an expense
+      ---
+      duration_ms: 18.980666
+      type: 'test'
+      ...
+    1..6
+ok 27 - personal deposits
+  ---
+  duration_ms: 129.436625
+  type: 'suite'
+  ...
+# Subtest: evaluations and their fees
+    # Subtest: writes the evaluation and exactly one fee entry, once
+    ok 1 - writes the evaluation and exactly one fee entry, once
+      ---
+      duration_ms: 13.392834
+      type: 'test'
+      ...
+    # Subtest: changes the fee in place, and removes it when the evaluation becomes free
+    ok 2 - changes the fee in place, and removes it when the evaluation becomes free
+      ---
+      duration_ms: 13.757042
+      type: 'test'
+      ...
+    # Subtest: refuses to delete an evaluation that other charges still reference, then deletes it with its fee
+    ok 3 - refuses to delete an evaluation that other charges still reference, then deletes it with its fee
+      ---
+      duration_ms: 16.60275
+      type: 'test'
+      ...
+    # Subtest: never lets an evaluation fee be edited or deleted as a loose transaction
+    ok 4 - never lets an evaluation fee be edited or deleted as a loose transaction
+      ---
+      duration_ms: 12.054167
+      type: 'test'
+      ...
+    # Subtest: refuses an evaluation on a funded account
+    ok 5 - refuses an evaluation on a funded account
+      ---
+      duration_ms: 13.034
+      type: 'test'
+      ...
+    1..5
+ok 28 - evaluations and their fees
+  ---
+  duration_ms: 69.061625
+  type: 'suite'
+  ...
+# Subtest: the one cross-account read
+    # Subtest: is imported by nothing in Finance except the Overview's break-even
+    ok 1 - is imported by nothing in Finance except the Overview's break-even
+      ---
+      duration_ms: 98.986583
+      type: 'test'
+      ...
+    1..1
+ok 29 - the one cross-account read
+  ---
+  duration_ms: 99.129542
+  type: 'suite'
+  ...
+# (node:55736) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-create-action.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Add Trade Server Action
+    # Subtest: creates first and subsequent Trades for the verified owner and returns each detail page
+    ok 1 - creates first and subsequent Trades for the verified owner and returns each detail page
+      ---
+      duration_ms: 200.978625
+      type: 'test'
+      ...
+    # Subtest: finishes navigation for an already-committed retry without another create
+    ok 2 - finishes navigation for an already-committed retry without another create
+      ---
+      duration_ms: 100.593417
+      type: 'test'
+      ...
+    # Subtest: returns a clear failure and does not claim a destination
+    ok 3 - returns a clear failure and does not claim a destination
+      ---
+      duration_ms: 63.398417
+      type: 'test'
+      ...
+    # Subtest: rejects a malformed attempt before Account resolution or persistence
+    ok 4 - rejects a malformed attempt before Account resolution or persistence
+      ---
+      duration_ms: 55.730375
+      type: 'test'
+      ...
+    1..4
+ok 30 - Add Trade Server Action
+  ---
+  duration_ms: 421.962708
+  type: 'suite'
+  ...
+# (node:55737) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-list-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: editing a note from the trade page
+    # Subtest: adds a note to a trade that had none
+    ok 1 - adds a note to a trade that had none
+      ---
+      duration_ms: 187.436958
+      type: 'test'
+      ...
+    # Subtest: replaces an existing note
+    ok 2 - replaces an existing note
+      ---
+      duration_ms: 113.936416
+      type: 'test'
+      ...
+    # Subtest: updates the existing trade and never creates another
+    ok 3 - updates the existing trade and never creates another
+      ---
+      duration_ms: 47.557625
+      type: 'test'
+      ...
+    # Subtest: saves against the revision it read, so a concurrent edit is caught
+    ok 4 - saves against the revision it read, so a concurrent edit is caught
+      ---
+      duration_ms: 35.123166
+      type: 'test'
+      ...
+    # Subtest: reports a conflict instead of overwriting somebody's newer edit
+    ok 5 - reports a conflict instead of overwriting somebody's newer edit
+      ---
+      duration_ms: 55.711458
+      type: 'test'
+      ...
+    # Subtest: clears the note when the box is emptied
+    ok 6 - clears the note when the box is emptied
+      ---
+      duration_ms: 46.010792
+      type: 'test'
+      ...
+    # Subtest: keeps the rest of the journal when only the note changes
+    ok 7 - keeps the rest of the journal when only the note changes
+      ---
+      duration_ms: 36.590458
+      type: 'test'
+      ...
+    # Subtest: rebuilds every other field from what is stored
+    ok 8 - rebuilds every other field from what is stored
+      ---
+      duration_ms: 40.92975
+      type: 'test'
+      ...
+    # Subtest: refuses a trade that is not the caller's
+    ok 9 - refuses a trade that is not the caller's
+      ---
+      duration_ms: 56.384625
+      type: 'test'
+      ...
+    # Subtest: refuses a malformed id before looking anything up
+    ok 10 - refuses a malformed id before looking anything up
+      ---
+      duration_ms: 21.558625
+      type: 'test'
+      ...
+    # Subtest: refuses a note past the limit rather than truncating it
+    ok 11 - refuses a note past the limit rather than truncating it
+      ---
+      duration_ms: 19.464417
+      type: 'test'
+      ...
+    # Subtest: refreshes the trade page after a successful save
+    ok 12 - refreshes the trade page after a successful save
+      ---
+      duration_ms: 21.306875
+      type: 'test'
+      ...
+    1..12
+ok 31 - editing a note from the trade page
+  ---
+  duration_ms: 683.779875
+  type: 'suite'
+  ...
+# Subtest: deleting a selection from the list
+    # Subtest: deletes one selected trade
+    ok 1 - deletes one selected trade
+      ---
+      duration_ms: 16.999792
+      type: 'test'
+      ...
+    # Subtest: deletes several
+    ok 2 - deletes several
+      ---
+      duration_ms: 22.687334
+      type: 'test'
+      ...
+    # Subtest: removes each trade's screenshots and storage objects
+    ok 3 - removes each trade's screenshots and storage objects
+      ---
+      duration_ms: 17.128708
+      type: 'test'
+      ...
+    # Subtest: cascades after the trade is gone, never before
+    ok 4 - cascades after the trade is gone, never before
+      ---
+      duration_ms: 18.702416
+      type: 'test'
+      ...
+    # Subtest: leaves the trades that were not selected alone
+    ok 5 - leaves the trades that were not selected alone
+      ---
+      duration_ms: 13.41375
+      type: 'test'
+      ...
+    # Subtest: refuses an id that is not the caller's, without touching the others
+    ok 6 - refuses an id that is not the caller's, without touching the others
+      ---
+      duration_ms: 13.571667
+      type: 'test'
+      ...
+    # Subtest: drops malformed ids rather than looking them up
+    ok 7 - drops malformed ids rather than looking them up
+      ---
+      duration_ms: 23.131542
+      type: 'test'
+      ...
+    # Subtest: deletes a trade once even if it is listed twice
+    ok 8 - deletes a trade once even if it is listed twice
+      ---
+      duration_ms: 19.409167
+      type: 'test'
+      ...
+    # Subtest: does nothing at all for an empty selection
+    ok 9 - does nothing at all for an empty selection
+      ---
+      duration_ms: 16.491
+      type: 'test'
+      ...
+    # Subtest: caps how many one call may destroy
+    ok 10 - caps how many one call may destroy
+      ---
+      duration_ms: 19.906083
+      type: 'test'
+      ...
+    # Subtest: keeps going when one fails, and says which
+    ok 11 - keeps going when one fails, and says which
+      ---
+      duration_ms: 13.611375
+      type: 'test'
+      ...
+    # Subtest: never reports a trade as deleted when its deletion threw
+    ok 12 - never reports a trade as deleted when its deletion threw
+      ---
+      duration_ms: 11.951625
+      type: 'test'
+      ...
+    # Subtest: still deletes the trade when only the storage cleanup fails
+    ok 13 - still deletes the trade when only the storage cleanup fails
+      ---
+      duration_ms: 21.50875
+      type: 'test'
+      ...
+    # Subtest: refreshes the list only when something actually went
+    ok 14 - refreshes the list only when something actually went
+      ---
+      duration_ms: 28.510834
+      type: 'test'
+      ...
+    # Subtest: refreshes the accounts the deleted trades belonged to
+    ok 15 - refreshes the accounts the deleted trades belonged to
+      ---
+      duration_ms: 16.174625
+      type: 'test'
+      ...
+    1..15
+ok 32 - deleting a selection from the list
+  ---
+  duration_ms: 273.91675
+  type: 'suite'
+  ...
+# (node:55738) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-paging.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: cursor paging
+    # Subtest: returns the newest page first, newest trading day first
+    ok 1 - returns the newest page first, newest trading day first
+      ---
+      duration_ms: 516.058083
+      type: 'test'
+      ...
+    # Subtest: resumes after the cursor without repeating it
+    ok 2 - resumes after the cursor without repeating it
+      ---
+      duration_ms: 133.3015
+      type: 'test'
+      ...
+    # Subtest: visits every trade exactly once across the whole history
+    ok 3 - visits every trade exactly once across the whole history
+      ---
+      duration_ms: 95.269291
+      type: 'test'
+      ...
+    # Subtest: does it at every page size, so no boundary is special
+    ok 4 - does it at every page size, so no boundary is special
+      ---
+      duration_ms: 405.227834
+      type: 'test'
+      ...
+    # Subtest: ends with no cursor rather than an empty extra page
+    ok 5 - ends with no cursor rather than an empty extra page
+      ---
+      duration_ms: 49.964333
+      type: 'test'
+      ...
+    # Subtest: pages a filtered history the same way
+    ok 6 - pages a filtered history the same way
+      ---
+      duration_ms: 51.056125
+      type: 'test'
+      ...
+    # Subtest: respects a trading-day range across pages
+    ok 7 - respects a trading-day range across pages
+      ---
+      duration_ms: 48.306167
+      type: 'test'
+      ...
+    # Subtest: restarts from the newest page, and says so, when the cursor is gone
+    ok 8 - restarts from the newest page, and says so, when the cursor is gone
+      ---
+      duration_ms: 49.940416
+      type: 'test'
+      ...
+    # Subtest: treats another trader's trade id as a cursor that does not exist
+    ok 9 - treats another trader's trade id as a cursor that does not exist
+      ---
+      duration_ms: 49.202459
+      type: 'test'
+      ...
+    # Subtest: does not accept a same-owner cursor from a different filtered result
+    ok 10 - does not accept a same-owner cursor from a different filtered result
+      ---
+      duration_ms: 49.603875
+      type: 'test'
+      ...
+    # Subtest: treats malformed cursor ids and malformed cursor documents as unusable
+    ok 11 - treats malformed cursor ids and malformed cursor documents as unusable
+      ---
+      duration_ms: 45.588292
+      type: 'test'
+      ...
+    # Subtest: never reads outside the uid it was given
+    ok 12 - never reads outside the uid it was given
+      ---
+      duration_ms: 46.266667
+      type: 'test'
+      ...
+    # Subtest: clamps an absurd page size instead of honouring it
+    ok 13 - clamps an absurd page size instead of honouring it
+      ---
+      duration_ms: 46.21675
+      type: 'test'
+      ...
+    # Subtest: reads each account once per page, not once per trade
+    ok 14 - reads each account once per page, not once per trade
+      ---
+      duration_ms: 45.192292
+      type: 'test'
+      ...
+    1..14
+ok 33 - cursor paging
+  ---
+  duration_ms: 1632.802833
+  type: 'suite'
+  ...
+# Subtest: Calendar Trade reference reads
+    # Subtest: finds the real first and last account trading days in both index directions
+    ok 1 - finds the real first and last account trading days in both index directions
+      ---
+      duration_ms: 47.090916
+      type: 'test'
+      ...
+    # Subtest: bulk-resolves only canonical Trades beneath the supplied uid
+    ok 2 - bulk-resolves only canonical Trades beneath the supplied uid
+      ---
+      duration_ms: 46.201166
+      type: 'test'
+      ...
+    1..2
+ok 34 - Calendar Trade reference reads
+  ---
+  duration_ms: 93.414583
+  type: 'suite'
+  ...
+#       worst weighted-average drift: 0 minor unit(s) — large repeating average
+#          0  large repeating average
+#          0  long 40 in / 30 out
+#          0  short 40 in / 30 out
+#          0  large interleaved long
+# (node:55739) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-precision.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: weighted-average precision under stress
+    # Subtest: keeps an exact repeating weighted cost through a very large close
+    ok 1 - keeps an exact repeating weighted cost through a very large close
+      ---
+      duration_ms: 26.295167
+      type: 'test'
+      ...
+    # Subtest: many scale-ins then many partial exits — long
+    ok 2 - many scale-ins then many partial exits — long
+      ---
+      duration_ms: 1.934583
+      type: 'test'
+      ...
+    # Subtest: many scale-ins then many partial exits — short
+    ok 3 - many scale-ins then many partial exits — short
+      ---
+      duration_ms: 2.960917
+      type: 'test'
+      ...
+    # Subtest: is symmetric between long and short
+    ok 4 - is symmetric between long and short
+      ---
+      duration_ms: 1.052625
+      type: 'test'
+      ...
+    # Subtest: keeps exact cost when scaling again after partial exits at large quantities
+    ok 5 - keeps exact cost when scaling again after partial exits at large quantities
+      ---
+      duration_ms: 1.143459
+      type: 'test'
+      ...
+    # Subtest: very small crypto quantities across many fills
+    ok 6 - very small crypto quantities across many fills
+      ---
+      duration_ms: 14.076791
+      type: 'test'
+      ...
+    # Subtest: high-precision forex prices with a large notional
+    ok 7 - high-precision forex prices with a large notional
+      ---
+      duration_ms: 5.315875
+      type: 'test'
+      ...
+    # Subtest: holds a notional far beyond Number.MAX_SAFE_INTEGER
+    ok 8 - holds a notional far beyond Number.MAX_SAFE_INTEGER
+      ---
+      duration_ms: 0.5795
+      type: 'test'
+      ...
+    # Subtest: sits exactly on half-cent boundaries
+    ok 9 - sits exactly on half-cent boundaries
+      ---
+      duration_ms: 1.561166
+      type: 'test'
+      ...
+    # Subtest: combines high quantity precision with high price precision
+    ok 10 - combines high quantity precision with high price precision
+      ---
+      duration_ms: 5.224083
+      type: 'test'
+      ...
+    # Subtest: rounds only at the money boundary, not per close
+    ok 11 - rounds only at the money boundary, not per close
+      ---
+      duration_ms: 0.391208
+      type: 'test'
+      ...
+    # Subtest: reports the worst drift observed across every scenario
+    ok 12 - reports the worst drift observed across every scenario
+      ---
+      duration_ms: 1.055375
+      type: 'test'
+      ...
+    1..12
+ok 35 - weighted-average precision under stress
+  ---
+  duration_ms: 63.480917
+  type: 'suite'
+  ...
+# (node:55740) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trades.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: building a trade from an account
+    # Subtest: derives the whole trade from its fills
+    ok 1 - derives the whole trade from its fills
+      ---
+      duration_ms: 44.439708
+      type: 'test'
+      ...
+    # Subtest: copies capitalKind from the account, never from the caller
+    ok 2 - copies capitalKind from the account, never from the caller
+      ---
+      duration_ms: 1.234417
+      type: 'test'
+      ...
+    # Subtest: copies currency from the account and prices the trade in it
+    ok 3 - copies currency from the account and prices the trade in it
+      ---
+      duration_ms: 0.933417
+      type: 'test'
+      ...
+    # Subtest: rejects quote-currency P&L that would need conversion
+    ok 4 - rejects quote-currency P&L that would need conversion
+      ---
+      duration_ms: 0.791709
+      type: 'test'
+      ...
+    # Subtest: keeps same-currency forex and crypto calculations
+    ok 5 - keeps same-currency forex and crypto calculations
+      ---
+      duration_ms: 0.841875
+      type: 'test'
+      ...
+    # Subtest: requires explicit matching settlement currencies for stocks, options, futures and CFDs
+    ok 6 - requires explicit matching settlement currencies for stocks, options, futures and CFDs
+      ---
+      duration_ms: 1.139166
+      type: 'test'
+      ...
+    # Subtest: rejects FIFO until FIFO arithmetic exists
+    ok 7 - rejects FIFO until FIFO arithmetic exists
+      ---
+      duration_ms: 0.140333
+      type: 'test'
+      ...
+    # Subtest: rejects unsafe money inputs and derived totals
+    ok 8 - rejects unsafe money inputs and derived totals
+      ---
+      duration_ms: 0.467125
+      type: 'test'
+      ...
+    # Subtest: takes the account id from the account, not from the input
+    ok 9 - takes the account id from the account, not from the input
+      ---
+      duration_ms: 0.416125
+      type: 'test'
+      ...
+    # Subtest: fingerprints every execution
+    ok 10 - fingerprints every execution
+      ---
+      duration_ms: 0.783083
+      type: 'test'
+      ...
+    # Subtest: defaults source, grouping and journal
+    ok 11 - defaults source, grouping and journal
+      ---
+      duration_ms: 1.325584
+      type: 'test'
+      ...
+    # Subtest: keeps a broker's reported figure beside ours rather than replacing it
+    ok 12 - keeps a broker's reported figure beside ours rather than replacing it
+      ---
+      duration_ms: 0.296583
+      type: 'test'
+      ...
+    1..12
+ok 36 - building a trade from an account
+  ---
+  duration_ms: 54.539417
+  type: 'suite'
+  ...
+# Subtest: account validation
+    # Subtest: refuses a market the account does not declare
+    ok 1 - refuses a market the account does not declare
+      ---
+      duration_ms: 0.203458
+      type: 'test'
+      ...
+    # Subtest: never silently adds the market to the account
+    ok 2 - never silently adds the market to the account
+      ---
+      duration_ms: 0.109791
+      type: 'test'
+      ...
+    # Subtest: refuses an instrument that disagrees with the market
+    ok 3 - refuses an instrument that disagrees with the market
+      ---
+      duration_ms: 0.095042
+      type: 'test'
+      ...
+    # Subtest: refuses a malformed symbol and malformed instrument details
+    ok 4 - refuses a malformed symbol and malformed instrument details
+      ---
+      duration_ms: 0.124083
+      type: 'test'
+      ...
+    # Subtest: surfaces a flip as a build failure with a readable message
+    ok 5 - surfaces a flip as a build failure with a readable message
+      ---
+      duration_ms: 0.4155
+      type: 'test'
+      ...
+    1..5
+ok 37 - account validation
+  ---
+  duration_ms: 1.136958
+  type: 'suite'
+  ...
+# Subtest: trading day on a trade
+    # Subtest: records the closing day and the opening day separately
+    ok 1 - records the closing day and the opening day separately
+      ---
+      duration_ms: 0.408625
+      type: 'test'
+      ...
+    # Subtest: uses the opening day while a trade is still open
+    ok 2 - uses the opening day while a trade is still open
+      ---
+      duration_ms: 0.278292
+      type: 'test'
+      ...
+    # Subtest: follows the account's own timezone
+    ok 3 - follows the account's own timezone
+      ---
+      duration_ms: 0.428833
+      type: 'test'
+      ...
+    # Subtest: follows the account's trading-day boundary
+    ok 4 - follows the account's trading-day boundary
+      ---
+      duration_ms: 0.132333
+      type: 'test'
+      ...
+    1..4
+ok 38 - trading day on a trade
+  ---
+  duration_ms: 1.399292
+  type: 'suite'
+  ...
+# Subtest: account lifecycle once trades exist
+    # Subtest: blocks deletion once an account owns trades
+    ok 1 - blocks deletion once an account owns trades
+      ---
+      duration_ms: 0.297583
+      type: 'test'
+      ...
+    # Subtest: blocks removing a market that has trades
+    ok 2 - blocks removing a market that has trades
+      ---
+      duration_ms: 0.268667
+      type: 'test'
+      ...
+    # Subtest: freezes the identity fields once an account owns trades
+    ok 3 - freezes the identity fields once an account owns trades
+      ---
+      duration_ms: 0.094959
+      type: 'test'
+      ...
+    1..3
+ok 39 - account lifecycle once trades exist
+  ---
+  duration_ms: 1.40725
+  type: 'suite'
+  ...
+1..39
+# tests 258
+# suites 39
+# pass 258
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2841.821167

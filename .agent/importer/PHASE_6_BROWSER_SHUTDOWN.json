@@ -1,0 +1,25 @@
+{
+  "status": "STOPPED",
+  "owned_session": 59556,
+  "actual_session_exit_code": 0,
+  "method": "Ctrl-C through owned exec session returned exit0",
+  "port": 4319,
+  "workspace": "/private/tmp/vertsai-import-phase6-ui-VpcvBU",
+  "isolation": {
+    "path": ".agent/importer/PHASE_6_BROWSER_ISOLATION.json",
+    "sha256": "699b0627ff29df9bc3cf65a1f053cab76e9de3ce1d4468b3d1ee9088fef85fac"
+  },
+  "model": {
+    "path": "/private/tmp/vertsai-phase6-ui-model-corrected-1.json",
+    "sha256": "597e01c43139c7ce6fa19b57883795e542052c19f16edeba55976b479cd424f0"
+  },
+  "launcher_log": {
+    "path": "/private/tmp/vertsai-phase6-ui-launch-corrected-1.log",
+    "sha256": "166dc5181ee7207536d5280f9c7486822b1d801cc520af8950d6ca91b2f5275a"
+  },
+  "first_shutdown": {
+    "path": ".agent/importer/PHASE_6_BROWSER_FIRST_SHUTDOWN.json",
+    "sha256": "9005cf01040c940d631d22126613a3efc42c68cd8329bd72f7e08a9ec8d91ab9"
+  },
+  "at": "2026-10-08T17:02:38.597847+00:00"
+}

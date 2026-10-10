@@ -1,0 +1,647 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T14:25:52.724848+00:00",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "status": "Exact current preedit allowed bases preserved; only accepted Astra contract scope",
+  "backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so",
+  "definition_pins": {
+    ".agent/importer/PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    ".agent/importer/PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    ".agent/importer/PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    ".agent/importer/PHASE_6_DEFINITION_EVIDENCE.json": "0b7f47e323e27dc553052f4112d463847676f7bfcdf7f419e0ac0b82e11fb6ec"
+  },
+  "existing_count": 51,
+  "new_count": 29,
+  "files": [
+    {
+      "path": "lib/trading/import/mapping-draft.ts",
+      "pre_edit_sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+      "accepted_sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/mapping-draft.ts",
+      "bytes": 13130
+    },
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "pre_edit_sha256": "91801b4eb57b7e648d314e7a2c86eb6d6385f8d45edc230b4c5cff5e6cad33c0",
+      "accepted_sha256": "91801b4eb57b7e648d314e7a2c86eb6d6385f8d45edc230b4c5cff5e6cad33c0",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "91801b4eb57b7e648d314e7a2c86eb6d6385f8d45edc230b4c5cff5e6cad33c0",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/mapping-spec.ts",
+      "bytes": 75679
+    },
+    {
+      "path": "lib/trading/import/mapping-confirmations.ts",
+      "pre_edit_sha256": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8",
+      "accepted_sha256": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/mapping-confirmations.ts",
+      "bytes": 11105
+    },
+    {
+      "path": "lib/trading/import/mapping-workflow.ts",
+      "pre_edit_sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466",
+      "accepted_sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/mapping-workflow.ts",
+      "bytes": 26938
+    },
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "pre_edit_sha256": "6bf6fa725c3f0886f02e4461350ad0a0db2463c1ba04047f67dbeafcd1208d3a",
+      "accepted_sha256": "6bf6fa725c3f0886f02e4461350ad0a0db2463c1ba04047f67dbeafcd1208d3a",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "6bf6fa725c3f0886f02e4461350ad0a0db2463c1ba04047f67dbeafcd1208d3a",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/generic-provenance.ts",
+      "bytes": 31967
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "pre_edit_sha256": "65b4e0ccc4e1a2feabdd49741c9b06a5aa670a0ccbc45a4042fd25cf5c50c8ab",
+      "accepted_sha256": "65b4e0ccc4e1a2feabdd49741c9b06a5aa670a0ccbc45a4042fd25cf5c50c8ab",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "65b4e0ccc4e1a2feabdd49741c9b06a5aa670a0ccbc45a4042fd25cf5c50c8ab",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/provenance.ts",
+      "bytes": 34239
+    },
+    {
+      "path": "lib/trading/import/financial-plan.ts",
+      "pre_edit_sha256": "697baf5a1cd945d3d9eebdf5a840eceded131b4d3816fa8ecce51108aba9228c",
+      "accepted_sha256": "697baf5a1cd945d3d9eebdf5a840eceded131b4d3816fa8ecce51108aba9228c",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "697baf5a1cd945d3d9eebdf5a840eceded131b4d3816fa8ecce51108aba9228c",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/financial-plan.ts",
+      "bytes": 15135
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "pre_edit_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "accepted_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/financial-observations.ts",
+      "bytes": 20987
+    },
+    {
+      "path": "lib/trading/import/financial-reconstruction.ts",
+      "pre_edit_sha256": "c80888380197882fe148a2f8ffd0c826af560e8f6ded9103d1a75bab8767c834",
+      "accepted_sha256": "c80888380197882fe148a2f8ffd0c826af560e8f6ded9103d1a75bab8767c834",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "c80888380197882fe148a2f8ffd0c826af560e8f6ded9103d1a75bab8767c834",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/financial-reconstruction.ts",
+      "bytes": 18184
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "pre_edit_sha256": "eedc2d70588622be632493f133aa3c577b8e489b0c17d4196cb624a2c7dfa529",
+      "accepted_sha256": "eedc2d70588622be632493f133aa3c577b8e489b0c17d4196cb624a2c7dfa529",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "eedc2d70588622be632493f133aa3c577b8e489b0c17d4196cb624a2c7dfa529",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/generic-evaluation.ts",
+      "bytes": 25104
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "pre_edit_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "accepted_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/canonical.ts",
+      "bytes": 7920
+    },
+    {
+      "path": "lib/trading/import/mapping-review-state.ts",
+      "pre_edit_sha256": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489",
+      "accepted_sha256": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/mapping-review-state.ts",
+      "bytes": 14824
+    },
+    {
+      "path": "lib/trading/import/saved-mapping-contract.ts",
+      "pre_edit_sha256": "023ab92bf88bb73744c6b2278d8e7910bb4a843b61a08c25332ff6d60753e8f4",
+      "accepted_sha256": "023ab92bf88bb73744c6b2278d8e7910bb4a843b61a08c25332ff6d60753e8f4",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "023ab92bf88bb73744c6b2278d8e7910bb4a843b61a08c25332ff6d60753e8f4",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/saved-mapping-contract.ts",
+      "bytes": 7460
+    },
+    {
+      "path": "lib/firestore/import-mappings.ts",
+      "pre_edit_sha256": "8e896e8a6c44ef3c4d8afc42d787e680b0352dea7cdf2be812581b4da999c747",
+      "accepted_sha256": "8e896e8a6c44ef3c4d8afc42d787e680b0352dea7cdf2be812581b4da999c747",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "8e896e8a6c44ef3c4d8afc42d787e680b0352dea7cdf2be812581b4da999c747",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/import-mappings.ts",
+      "bytes": 9243
+    },
+    {
+      "path": "lib/server/import-mappings.ts",
+      "pre_edit_sha256": "d3bd520950ea278cbf6e6338e18688a2e5d63fc10189032fc8a8945227f222fa",
+      "accepted_sha256": "d3bd520950ea278cbf6e6338e18688a2e5d63fc10189032fc8a8945227f222fa",
+      "authorization": "Preset, denomination binding and canonical replay only",
+      "conditional": true,
+      "implementation_base_sha256": "d3bd520950ea278cbf6e6338e18688a2e5d63fc10189032fc8a8945227f222fa",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/server/import-mappings.ts",
+      "bytes": 2002
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "pre_edit_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "accepted_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/financial-knowledge.ts",
+      "bytes": 28508
+    },
+    {
+      "path": "lib/trading/financial-coverage.ts",
+      "pre_edit_sha256": "b9054292a8d7b5a6d3449e1940185e511f52bf878b282110b9ef184fdf702821",
+      "accepted_sha256": "b9054292a8d7b5a6d3449e1940185e511f52bf878b282110b9ef184fdf702821",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "b9054292a8d7b5a6d3449e1940185e511f52bf878b282110b9ef184fdf702821",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/financial-coverage.ts",
+      "bytes": 7943
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "pre_edit_sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3",
+      "accepted_sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/trades.ts",
+      "bytes": 29147
+    },
+    {
+      "path": "lib/trading/account-days.ts",
+      "pre_edit_sha256": "1303d8a6970a5a5c79ce364b0a8a32409522e11138e5df05b09e5b6bd460d06e",
+      "accepted_sha256": "1303d8a6970a5a5c79ce364b0a8a32409522e11138e5df05b09e5b6bd460d06e",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "1303d8a6970a5a5c79ce364b0a8a32409522e11138e5df05b09e5b6bd460d06e",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/account-days.ts",
+      "bytes": 10827
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "pre_edit_sha256": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+      "accepted_sha256": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/trades.ts",
+      "bytes": 61360
+    },
+    {
+      "path": "lib/firestore/import-financial-groups.ts",
+      "pre_edit_sha256": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+      "accepted_sha256": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/import-financial-groups.ts",
+      "bytes": 9610
+    },
+    {
+      "path": "lib/firestore/account-days.ts",
+      "pre_edit_sha256": "b59fba4519b175cdc112eadf7135e548df00a53feeee423dfd67812cdec5fe88",
+      "accepted_sha256": "b59fba4519b175cdc112eadf7135e548df00a53feeee423dfd67812cdec5fe88",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "b59fba4519b175cdc112eadf7135e548df00a53feeee423dfd67812cdec5fe88",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/account-days.ts",
+      "bytes": 16918
+    },
+    {
+      "path": "lib/firestore/import-coverage.ts",
+      "pre_edit_sha256": "8d8dbae68f437b121227490cbf5487f14f938c5f4b17f7c0c6b78833a0bd5269",
+      "accepted_sha256": "8d8dbae68f437b121227490cbf5487f14f938c5f4b17f7c0c6b78833a0bd5269",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "8d8dbae68f437b121227490cbf5487f14f938c5f4b17f7c0c6b78833a0bd5269",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/import-coverage.ts",
+      "bytes": 6325
+    },
+    {
+      "path": "lib/trading/import/financial-groups.ts",
+      "pre_edit_sha256": "9dfae0b87db62e56f5d3e5cf5d89bdc02b175f655491b26834ba7ee906189306",
+      "accepted_sha256": "9dfae0b87db62e56f5d3e5cf5d89bdc02b175f655491b26834ba7ee906189306",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "9dfae0b87db62e56f5d3e5cf5d89bdc02b175f655491b26834ba7ee906189306",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/financial-groups.ts",
+      "bytes": 33161
+    },
+    {
+      "path": "lib/firestore/execution-claims.ts",
+      "pre_edit_sha256": "6c6b197b535d45a3e203ec692ee5e702f92c462c8682623cccc8cda17aa4b88f",
+      "accepted_sha256": null,
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "6c6b197b535d45a3e203ec692ee5e702f92c462c8682623cccc8cda17aa4b88f",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/execution-claims.ts",
+      "bytes": 8238
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "pre_edit_sha256": "dd20e15419450c7a65bbba62d25251a8467a4f66b331bce19f66af95fbf60436",
+      "accepted_sha256": "dd20e15419450c7a65bbba62d25251a8467a4f66b331bce19f66af95fbf60436",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "dd20e15419450c7a65bbba62d25251a8467a4f66b331bce19f66af95fbf60436",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/import-jobs.ts",
+      "bytes": 18421
+    },
+    {
+      "path": "lib/trading/import/jobs.ts",
+      "pre_edit_sha256": "90e01a62cb844468ad7ae98f9e1d9bf40170728355e695790451915d7ae3433b",
+      "accepted_sha256": "90e01a62cb844468ad7ae98f9e1d9bf40170728355e695790451915d7ae3433b",
+      "authorization": "Version3 reader-first proof validation, financial-only mutation and group/day integration",
+      "conditional": true,
+      "implementation_base_sha256": "90e01a62cb844468ad7ae98f9e1d9bf40170728355e695790451915d7ae3433b",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/jobs.ts",
+      "bytes": 5974
+    },
+    {
+      "path": "lib/firestore/import-session-internals.ts",
+      "pre_edit_sha256": "91ec8714b752e0e90e96627508dfdbdb5f93cf2e525393c6aeb9a5131aa8089d",
+      "accepted_sha256": "91ec8714b752e0e90e96627508dfdbdb5f93cf2e525393c6aeb9a5131aa8089d",
+      "authorization": "Bounded session sidecar cleanup and provider origin/current authority integration",
+      "conditional": true,
+      "implementation_base_sha256": "91ec8714b752e0e90e96627508dfdbdb5f93cf2e525393c6aeb9a5131aa8089d",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/import-session-internals.ts",
+      "bytes": 27923
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "pre_edit_sha256": "7fc443d8d7e10383abe75ce5384eb6479defcccf0654208ae6786d7ff29d20dc",
+      "accepted_sha256": "7fc443d8d7e10383abe75ce5384eb6479defcccf0654208ae6786d7ff29d20dc",
+      "authorization": "Bounded session sidecar cleanup and provider origin/current authority integration",
+      "conditional": true,
+      "implementation_base_sha256": "7fc443d8d7e10383abe75ce5384eb6479defcccf0654208ae6786d7ff29d20dc",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/firestore/import-sessions.ts",
+      "bytes": 34342
+    },
+    {
+      "path": "lib/trading/import/session-contract.ts",
+      "pre_edit_sha256": "6d8e11328944de17757e9d2de2e3aca642f96fa268bb9220038558a67b5a1ad6",
+      "accepted_sha256": "6d8e11328944de17757e9d2de2e3aca642f96fa268bb9220038558a67b5a1ad6",
+      "authorization": "Bounded session sidecar cleanup and provider origin/current authority integration",
+      "conditional": true,
+      "implementation_base_sha256": "6d8e11328944de17757e9d2de2e3aca642f96fa268bb9220038558a67b5a1ad6",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/session-contract.ts",
+      "bytes": 6462
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "pre_edit_sha256": "5d5238b01589bc5baf4e37c338343ef9f656bc0cb0733c5224f145f2d8b2a181",
+      "accepted_sha256": "5d5238b01589bc5baf4e37c338343ef9f656bc0cb0733c5224f145f2d8b2a181",
+      "authorization": "Bounded session sidecar cleanup and provider origin/current authority integration",
+      "conditional": true,
+      "implementation_base_sha256": "5d5238b01589bc5baf4e37c338343ef9f656bc0cb0733c5224f145f2d8b2a181",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/lib/trading/import/import-ui-state.ts",
+      "bytes": 29704
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "pre_edit_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "accepted_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/components/app/import/GenericTradeImport.tsx",
+      "bytes": 9489
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "pre_edit_sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "accepted_sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/components/app/import/import-client-port.ts",
+      "bytes": 5799
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "pre_edit_sha256": "2a00dbb73780f453335c1d5d62ee5e1013620128feaa43b5f6ec7d95733ffbad",
+      "accepted_sha256": "2a00dbb73780f453335c1d5d62ee5e1013620128feaa43b5f6ec7d95733ffbad",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "2a00dbb73780f453335c1d5d62ee5e1013620128feaa43b5f6ec7d95733ffbad",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/components/app/import/ImportMappingEditor.tsx",
+      "bytes": 13840
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "pre_edit_sha256": "ff64fff7e20a25a38bcb6bf6894a1c7c16e32e187e31ebd24fa43861799d693c",
+      "accepted_sha256": "ff64fff7e20a25a38bcb6bf6894a1c7c16e32e187e31ebd24fa43861799d693c",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "ff64fff7e20a25a38bcb6bf6894a1c7c16e32e187e31ebd24fa43861799d693c",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/components/app/import/ImportContextEditor.tsx",
+      "bytes": 17270
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "pre_edit_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "accepted_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/components/app/TradeFinancialEvidence.tsx",
+      "bytes": 3703
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "pre_edit_sha256": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+      "accepted_sha256": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/app/app/trades/[tradeId]/page.tsx",
+      "bytes": 32320
+    },
+    {
+      "path": "app/app/trades/import/page.tsx",
+      "pre_edit_sha256": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "accepted_sha256": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/app/app/trades/import/page.tsx",
+      "bytes": 2992
+    },
+    {
+      "path": "app/app/trades/import/workflow-actions.ts",
+      "pre_edit_sha256": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba",
+      "accepted_sha256": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/app/app/trades/import/workflow-actions.ts",
+      "bytes": 2859
+    },
+    {
+      "path": "app/app/trades/import/mapping-actions.ts",
+      "pre_edit_sha256": "b6d65699d7aa2f73ba9e969d59cb42f6aa35484b7d13701db76223c0e298b3ef",
+      "accepted_sha256": "b6d65699d7aa2f73ba9e969d59cb42f6aa35484b7d13701db76223c0e298b3ef",
+      "authorization": "Existing import/detail UI integration only; preserve design and other behavior",
+      "conditional": true,
+      "implementation_base_sha256": "b6d65699d7aa2f73ba9e969d59cb42f6aa35484b7d13701db76223c0e298b3ef",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/app/app/trades/import/mapping-actions.ts",
+      "bytes": 1258
+    },
+    {
+      "path": ".env.example",
+      "pre_edit_sha256": "1f47c2d5d0bba9d1b9b1adadff4232acb62e3b672d4b96e5c1f3ba85ae41798e",
+      "accepted_sha256": "1f47c2d5d0bba9d1b9b1adadff4232acb62e3b672d4b96e5c1f3ba85ae41798e",
+      "authorization": "Feature flag documentation only",
+      "conditional": true,
+      "implementation_base_sha256": "1f47c2d5d0bba9d1b9b1adadff4232acb62e3b672d4b96e5c1f3ba85ae41798e",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/.env.example",
+      "bytes": 1688
+    },
+    {
+      "path": "tests/helpers/import-phase-5.ts",
+      "pre_edit_sha256": "c7eafc41afc6fb2c8c0f4c486cc7ccd82128c1b52fdc1a133455a63aefc451da",
+      "accepted_sha256": "c7eafc41afc6fb2c8c0f4c486cc7ccd82128c1b52fdc1a133455a63aefc451da",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "c7eafc41afc6fb2c8c0f4c486cc7ccd82128c1b52fdc1a133455a63aefc451da",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/helpers/import-phase-5.ts",
+      "bytes": 21513
+    },
+    {
+      "path": "tests/helpers/import-phase-4.ts",
+      "pre_edit_sha256": "68a8e5881926af645449f25e70d1b9ee6cfe4b9f7d9256c8678c732710aff26e",
+      "accepted_sha256": "68a8e5881926af645449f25e70d1b9ee6cfe4b9f7d9256c8678c732710aff26e",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "68a8e5881926af645449f25e70d1b9ee6cfe4b9f7d9256c8678c732710aff26e",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/helpers/import-phase-4.ts",
+      "bytes": 2354
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-12.ts",
+      "pre_edit_sha256": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+      "accepted_sha256": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/helpers/import-phase-3-slice-12.ts",
+      "bytes": 7939
+    },
+    {
+      "path": "tests/import-phase-5-hashes.test.ts",
+      "pre_edit_sha256": "6ed9b71163b10737e279d0058100fc182a29ec81b57d50b39f88c39f0e0b9f69",
+      "accepted_sha256": "6ed9b71163b10737e279d0058100fc182a29ec81b57d50b39f88c39f0e0b9f69",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "6ed9b71163b10737e279d0058100fc182a29ec81b57d50b39f88c39f0e0b9f69",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/import-phase-5-hashes.test.ts",
+      "bytes": 5718
+    },
+    {
+      "path": "tests/import-phase-4-hashes.test.ts",
+      "pre_edit_sha256": "11d85752a2a833c43f96034d7b85d713bb75b10dca0cbf55d227ff1728984ddc",
+      "accepted_sha256": "11d85752a2a833c43f96034d7b85d713bb75b10dca0cbf55d227ff1728984ddc",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "11d85752a2a833c43f96034d7b85d713bb75b10dca0cbf55d227ff1728984ddc",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/import-phase-4-hashes.test.ts",
+      "bytes": 4976
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "pre_edit_sha256": "64a3822f2b3bc1264e319622910ffd9c09af9ea9d253a7df636e2c83d5986e81",
+      "accepted_sha256": "64a3822f2b3bc1264e319622910ffd9c09af9ea9d253a7df636e2c83d5986e81",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "64a3822f2b3bc1264e319622910ffd9c09af9ea9d253a7df636e2c83d5986e81",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/import-phase-3-ui-state.test.ts",
+      "bytes": 10099
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "pre_edit_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "accepted_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/trade-validation.test.ts",
+      "bytes": 43890
+    },
+    {
+      "path": "tests/trade-import.test.ts",
+      "pre_edit_sha256": "813cadab73c3bdbf653d6dd1306a9469a2d0b6f213177b3603819e183a82fa61",
+      "accepted_sha256": "813cadab73c3bdbf653d6dd1306a9469a2d0b6f213177b3603819e183a82fa61",
+      "authorization": "Exact hash succession or required actual-module test loader dependencies only; no assertion removal or Account case edits",
+      "conditional": true,
+      "implementation_base_sha256": "813cadab73c3bdbf653d6dd1306a9469a2d0b6f213177b3603819e183a82fa61",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/tests/trade-import.test.ts",
+      "bytes": 61254
+    },
+    {
+      "path": "docs/import-financial-contract.md",
+      "pre_edit_sha256": "8f7057335ea9cc1afb4f4d587eafaaa5f0075f83de35af5a450224dcb9447e79",
+      "accepted_sha256": "8f7057335ea9cc1afb4f4d587eafaaa5f0075f83de35af5a450224dcb9447e79",
+      "authorization": "Phase6 shipped behavior documentation; preserve accepted historical statements",
+      "conditional": true,
+      "implementation_base_sha256": "8f7057335ea9cc1afb4f4d587eafaaa5f0075f83de35af5a450224dcb9447e79",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/docs/import-financial-contract.md",
+      "bytes": 6554
+    },
+    {
+      "path": "docs/import-phase-2.md",
+      "pre_edit_sha256": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2",
+      "accepted_sha256": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2",
+      "authorization": "Phase6 shipped behavior documentation; preserve accepted historical statements",
+      "conditional": true,
+      "implementation_base_sha256": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2",
+      "baseline_backup": "/private/tmp/vertsai-phase6-implementation-base-to7pp9so/docs/import-phase-2.md",
+      "bytes": 11993
+    }
+  ],
+  "new": [
+    {
+      "path": "lib/trading/import/provider-presets.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "lib/trading/import/enrichment.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "lib/trading/import/enrichment-proof.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "lib/firestore/import-provider-presets.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "lib/firestore/import-enrichment.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "lib/firestore/import-enrichment-readers.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "lib/server/import-enrichment-policy.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "app/app/trades/import/preset-actions.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "app/app/trades/import/enrichment-actions.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "components/app/import/ImportProviderPresets.tsx",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/helpers/import-phase-6.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-hashes.json",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-stock.csv",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-commission.csv",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ttp-rich.csv",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "docs/import-phase-6.md",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-presets.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-denomination.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-enrichment.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-transactions.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-proofs.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-readers.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-ui.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-end-to-end.test.ts",
+      "pre_edit_sha256": null
+    },
+    {
+      "path": "tests/import-phase-6-hashes.test.ts",
+      "pre_edit_sha256": null
+    }
+  ],
+  "external_deltas": []
+}

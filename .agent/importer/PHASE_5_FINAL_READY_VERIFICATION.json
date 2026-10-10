@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T13:49:17.466384+00:00",
+  "status": "READY FOR FINAL INDEPENDENT PHASE5 ACCEPTANCE; no acceptance claimed",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "code_gate": "3424/3425soleAccount;all21gatespass;actualpostfulltypes784stable;full129andnarrow7byteexact",
+  "Chrome": "Actual installedChrome correction desktop1280x800/mobile390x844 pass;11literalmodules/currentactualderivedmodel;fixturestoppedexit0/rootnoListener;ownwindowclosed/settingsrestored",
+  "no_source_change_since_full_types": true,
+  "frozen_backend_manifest_status_note": "Manifest f311 and verification99cb retain CODE_GATE_COMPLETE_CHROME_PENDING as immutable pre-visual code snapshot. Current separate Chrome pass/shutdown bindings complete that pending condition; do not rewrite source manifest or pretend prior snapshot contained new images.",
+  "bindings": [
+    {
+      "path": ".agent/importer/PHASE_5_CONTRACT.md",
+      "sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_ALLOWLIST.json",
+      "sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_GATES.json",
+      "sha256": "5c7d8881856a144a36b08f11a909a21d83df547bd9bbb1a6a98bf6a3ec8748c3"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_PACKET.md",
+      "sha256": "d14e04b76d4a4ed6967d91d24abb8cc88c2181e725400d1c07ea414289604f27"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDIT_EVIDENCE.json",
+      "sha256": "357a53b2e1913dd74ebd9e3b6db64cc869faaa8d17fe1e3e7b76b05cfd4a233c"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDITED_BASELINE.json",
+      "sha256": "0d9b635fd89393f4f4c4fdc2c1d8ec3a104ce61d4e840c6080c963e5eb7ab750"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_HISTORY.json",
+      "sha256": "a6bc2f7db1b4a0f25b5f8c0c38e0d6de75025aea2dd097bfcbde3c8f13424ad8"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_VERIFICATION.json",
+      "sha256": "99cb1e486a0f36bcd6d8c9a321f611b8ad379be340af4a41d73375d2d1bf1e0a"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_GATE_RESULTS.json",
+      "sha256": "9b83471aa4731786219f938af2ba38d89a694db9803b4c0132f24151df75bb9e"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FILES.json",
+      "sha256": "3d9b2d4a572484061121b5031c6321ea6883014903aaf30a747ee580ddd864ff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FILES.diff",
+      "sha256": "4e9e9c2b105e0b43fe3bf33c5e537fcfb183dbc6357225d73d296200cb98d292"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_FILES.json",
+      "sha256": "28665ee5c0479b1e9ba3f9317c7b8c835cef542678d295f62728c0c7d95b8f44"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_FILES.diff",
+      "sha256": "12bf20adf1766d06d3f5081a5c57d65d293a66527fbc8b9c0e2054f3ef5fe5e0"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTED_FINAL_ROOT_VERIFICATION.json",
+      "sha256": "47ec45b1ca67f46774e11f0f219cde7582deeb04cbe2f6596e11a789f35f2259"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_ROOT_SCOPE_VERIFICATION.json",
+      "sha256": "22af9d0b44034823c5920d8b4af525f932b94a4557edcc14445b6d28f9cb98b4"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CONSUMER_AUDIT.json",
+      "sha256": "a29894b9fb4bf87f7bdc3af7dc7ce2dcde8de09caeec7f147b250a57e845b0b6"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FULL_TEST_COUNT_CHANGE.json",
+      "sha256": "9dae29fdc946de1e13bc609ee65682ce12bc6c4f26abee4fb24d77572b887f1a"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_CHROME_BROWSER_PASS.json",
+      "sha256": "1ad1855f075f8609d14356de1603b54ea79ca9db97d3610bd54c33dbb492b2d1"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_CHROME_SHUTDOWN.json",
+      "sha256": "396be627de884a30c0acc7fb9244f2e740051ba99943343db9e0257f6ac8db0e"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_MODEL.json",
+      "sha256": "de2a6399398a5077516d629dff8abb58dfbffe9a98b8c2b150330f281bbae6c1"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_ISOLATION.json",
+      "sha256": "cd3d6ba8d3f8abf52fef1e5089232bbd0bfa0d7b7ddb2cb037833d890f1421f8"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_EVIDENCE_LOG_DEVIATION.json",
+      "sha256": "f0e54f1cab5a5d5f10e7c6b041bb3cc003369e7f2398fb980d8a88dc0d7f12d8"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_CONTINUATION_DIRECTIVE.md",
+      "sha256": "3c1f2395d25b97bf814807db6a7c4a4d20840b501ff744665df5513d0cfdef72"
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-hashes.json",
+      "sha256": "f311d6992c7c2d82a0d09bcb02544f0b13585ccfd9f517a149365956275ac0df"
+    }
+  ],
+  "historical_evidence_gap": "One ancillary rawps trace overwritten during Sol bookkeeping; original metadata/priorrootverification preserved. All256auditedsource backups/14originalartifacts and required test logs exact. Gap explicitly bound and must be assessed independently.",
+  "production_Git_deploy_writes": "none"
+}

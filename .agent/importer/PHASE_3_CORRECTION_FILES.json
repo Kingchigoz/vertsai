@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "original_candidate_sha256": "92543b2cb6fbed106c1809fcc046303ec37a350e6d06d79d056180e14580c80f",
+  "packet": {
+    "path": ".agent/importer/PHASE_3_CORRECTION_PACKET.md",
+    "sha256": "7264b885163d45bcda40a5db78d0206910818640ff89ca991a8ffbeef626749c"
+  },
+  "changed_count": 10,
+  "changed_files": {
+    "components/app/import/GenericTradeImport.tsx": {
+      "audited_sha256": "834c0a35d3f7ff1d4dc50a630d12d1fafc61ea3ffa48dec7886595131d456443",
+      "corrected_sha256": "ee811cfbbbc2e02b74006115ec5ed09403ef270dd63afaa77cd5c877adb18c4c"
+    },
+    "components/app/import/ImportMappingEditor.tsx": {
+      "audited_sha256": "ac76f188d643a7d0dc89973bcd9ece258e30aeefeca6b12cae780420e7821440",
+      "corrected_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786"
+    },
+    "components/app/import/ImportPreview.tsx": {
+      "audited_sha256": "c33ea3ba5cefe82625c700a157de0602275645833d58e1bd32b53301753e8f55",
+      "corrected_sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b"
+    },
+    "docs/import-phase-3-slice-12.md": {
+      "audited_sha256": "8e1452907e0cee4bce4bc4c2496a85f37d6310308423269db6a20ad8f6d41aaf",
+      "corrected_sha256": "2f8d481272951e1920f31f94d7f956fc477945022fa9c44cbad5bec09027a53a"
+    },
+    "lib/firestore/import-preview-recovery.ts": {
+      "audited_sha256": "e0e2990d48045ae98b6aada665ed5face881c25a6e5c3ea3251a6c9bd9eefe17",
+      "corrected_sha256": "cca719eb82c8dc84091f98267fccbbf0ecdb9e2a34001c1b0d62b5a189f8a46f"
+    },
+    "lib/trading/import/import-ui-state.ts": {
+      "audited_sha256": "a69df20fb6e79f419106936552d37aa618b3a6317306bf5e0d4513eb451532b7",
+      "corrected_sha256": "fcfc90187ab784800a66337991d71c593b261abbe49a4911f909203f527a1917"
+    },
+    "lib/trading/import/session-preview-recovery-contract.ts": {
+      "audited_sha256": "0fb13b5586c200787a96447f5f63595979b8ef5875d2a54920537f58487dd65e",
+      "corrected_sha256": "d7860b62a0df9bfbc24695cb859b28c1817c343845bc26ba0d8e9403f801f706"
+    },
+    "tests/fixtures/import-ui-preview.tsx": {
+      "audited_sha256": "9a98e888db518f72ac55566ef96dd7b5351edb0ffb676e21d07645ad27514814",
+      "corrected_sha256": "f477cb5686cbda759dc2c7c52f020ac51968de50c22faf24d205f87b4c1eb01a"
+    },
+    "tests/import-phase-3-preview-recovery.test.ts": {
+      "audited_sha256": "85b166e907f34e494b1cdb6c7a79fe251113ac247f4c753537a0b80c8fbcded0",
+      "corrected_sha256": "589f976062075bb22bd7edc07a130d22328d0b83b3a687659f9995a614673526"
+    },
+    "tests/import-phase-3-ui-render.test.ts": {
+      "audited_sha256": "5315bb26492e0ce08277a69116f25401c02fb4f9f306df6e664aae4c21ac1191",
+      "corrected_sha256": "a6e65cf50819d95eb4aab8bda150bf510f22cbabe5e1d7dcfa027949bfa001e6"
+    }
+  },
+  "diff": ".agent/importer/PHASE_3_CORRECTION.diff",
+  "basis": "Exact original new-file bytes reconstructed from hash-bound original Slice12 candidate diff and each original file digest verified; accepted supersessions unchanged.",
+  "unchanged_candidate_count": 23,
+  "no_additional_supersessions": true
+}

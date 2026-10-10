@@ -21,7 +21,9 @@ export function PerformanceByDay({
   days: readonly WeekdayResult[];
   currency: string;
 }) {
-  const traded = days.filter((day) => !day.untraded);
+  if(days.some(day=>day.netPnlMinor===null))return <Vacant>Individual financial outcomes are incomplete; weekday comparisons are unavailable.</Vacant>;
+  const knownDays=days.filter((day):day is WeekdayResult&{netPnlMinor:number}=>day.netPnlMinor!==null);
+  const traded = knownDays.filter((day):day is WeekdayResult&{netPnlMinor:number} => !day.untraded&&day.netPnlMinor!==null);
   if (traded.length === 0) {
     return <Vacant>This account has no counted trading days yet, so there is no week to divide.</Vacant>;
   }
@@ -54,7 +56,7 @@ export function PerformanceByDay({
           <span aria-hidden="true" className="bg-line-strong absolute inset-x-0 top-1/2 h-px" />
 
           <div className="divide-line absolute inset-0 flex divide-x">
-            {days.map((day, index) => {
+            {knownDays.map((day, index) => {
               const share = top === 0 ? 0 : Math.min(Math.abs(day.netPnlMinor) / top, 1);
               const height = `${Math.max(share * 50, 1.5)}%`;
               const gain = day.netPnlMinor > 0;
@@ -121,7 +123,7 @@ export function PerformanceByDay({
       <div className="mt-1.5 flex gap-2.5">
         <span className="w-9 shrink-0" />
         <div className="flex min-w-0 flex-1">
-          {days.map((day) => (
+          {knownDays.map((day) => (
             <span
               key={day.day}
               className={cn("flex-1 text-center text-[0.75rem] leading-none", day.untraded ? "text-faint/60" : "text-muted")}
@@ -271,7 +273,9 @@ export function PerformanceBySetup({
     return <Vacant>Vertsai could not read per-setup results right now.</Vacant>;
   }
 
-  const all = other ? [...rows, other] : [...rows];
+  const combined = other ? [...rows, other] : [...rows];
+  if(combined.some(row=>row.netPnlMinor===null))return <Vacant>Individual financial outcomes are incomplete; setup rankings are unavailable.</Vacant>;
+  const all=combined.filter((row):row is SetupResult&{netPnlMinor:number}=>row.netPnlMinor!==null);
   if (all.length === 0) {
     return <Vacant>No trades on this account carry a setup yet.</Vacant>;
   }

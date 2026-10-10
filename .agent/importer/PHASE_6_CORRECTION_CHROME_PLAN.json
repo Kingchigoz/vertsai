@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T18:11:02.641504+00:00",
+  "scope": "Astra complete P6-F2/F4 correction packet narrow root Chrome proof; no broad pass/redesign/detector rerun",
+  "authorization": {
+    "path": ".agent/importer/PHASE_6_CORRECTION_PACKET.md",
+    "sha256": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1"
+  },
+  "planned_captures": 6,
+  "maximum_captures": 8,
+  "viewports": {
+    "desktop": [
+      1280,
+      800
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "cases": [
+    "Actual component-only commission650 minor: old unavailable\u2192USD6.50 component visible before financial acknowledgment; total costs stay unavailable/net11450 unchanged. Desktop/mobile.",
+    "Actual combined-only XYZ group source totalcost565 minor shown once; individual fee/net still unavailable; group/member scope explicit. Desktop/mobile.",
+    "Actual postcombined same-source allocation-available Review allocation option then current proposed net47520/915 and fees480/85; both acknowledgments unchecked; no automatic apply. Desktop/mobile plus raw AX interaction records."
+  ],
+  "remaining_metric_details": "Changed facts visible without default-collapsed disclosure; bounded full unchanged metrics can be accessible details. Capture extra acknowledgment views only if required for readable narrow proof.",
+  "evidence": [
+    "Literal current runtime graph source/copy SHA before/after plus unchanged globals CSS; repository-generated current models actual source\u2192engine\u2192combined/component\u2192laterallocation preview/receipt/read states, no manual financial model fabrication.",
+    "Raw accessibility/key/click/model/viewport logs; source-derived projection/checkbox reset and no false alert checks.",
+    "Owned isolated loopback-only safe launcher with minimal child env/no credentials/live API; fresh browser/device prefs restored, close only owned fixture tab, owned process exit and listener shutdown.",
+    "All previous initial20/confirmation4/loading failure/model/backend-delta and shutdown evidence stays immutable. New proof uses unique CORRECTION names."
+  ],
+  "initial_static_detector_runs": 1,
+  "additional_detector_runs": 0,
+  "root_UI_or_product_source_edits": false,
+  "independent_phase_acceptance": false
+}

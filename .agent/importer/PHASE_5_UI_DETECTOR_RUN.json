@@ -1,0 +1,133 @@
+{
+  "at_utc": "2026-10-08T06:52:58.894452+00:00",
+  "end_utc": "2026-10-08T06:52:58.966213+00:00",
+  "command": [
+    "/Users/king/.agents/skills/impeccable/scripts/impeccable",
+    "detect",
+    "--json",
+    "app/app/accounts/[accountId]/page.tsx",
+    "app/app/calendar/page.tsx",
+    "app/app/insights/page.tsx",
+    "app/app/playbook/[setupId]/page.tsx",
+    "app/app/trades/[tradeId]/page.tsx",
+    "components/app/AccountPro.tsx",
+    "components/app/AccountProPanels.tsx",
+    "components/app/AccountRecentTrades.tsx",
+    "components/app/AccountsWorkspace.tsx",
+    "components/app/CalendarMonthGrid.tsx",
+    "components/app/CalendarMonthStats.tsx",
+    "components/app/CalendarStats.tsx",
+    "components/app/FinancialCoverage.tsx",
+    "components/app/PlaybookParts.tsx",
+    "components/app/TradeFinancialEvidence.tsx",
+    "components/app/TradeForm.tsx",
+    "components/app/TradeTable.tsx",
+    "components/app/import/ImportConfirmationReview.tsx",
+    "components/app/import/ImportContextEditor.tsx",
+    "components/app/import/ImportMappingEditor.tsx",
+    "components/app/import/ImportPreview.tsx",
+    "components/app/insights/InsightCharts.tsx",
+    "components/app/insights/InsightsScreen.tsx"
+  ],
+  "exit_status": 0,
+  "runs": 1,
+  "mode": "Static source detector only; actual visual/browser testing uses native Chrome through cua_repl",
+  "targets": [
+    {
+      "path": "app/app/accounts/[accountId]/page.tsx",
+      "sha256": "6cccd320f6459e89d808184adbb71bff37aa85acd877d449ca0452f8cc3301aa"
+    },
+    {
+      "path": "app/app/calendar/page.tsx",
+      "sha256": "e0efd51ab82d6ecc83fbdb928ceedfb6efe6fb9f2dde92da527c5982a96aeea8"
+    },
+    {
+      "path": "app/app/insights/page.tsx",
+      "sha256": "2de1adb243a84b898683d47098e2173a83c4b3a35e4f8e0e4603800d54882fd1"
+    },
+    {
+      "path": "app/app/playbook/[setupId]/page.tsx",
+      "sha256": "cd26e96b7f20d2b2310e7834eaa07a060e4058eeeb0af742b6c8d47f010e0d64"
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "sha256": "2b95390c139ed4b8e5e312169c4ce484b9a126d852a1b57ac17cea5d9752c579"
+    },
+    {
+      "path": "components/app/AccountPro.tsx",
+      "sha256": "4498bfa610aa8506ebcf10049237be44efa4da407bee8632390e2029fda8e1f2"
+    },
+    {
+      "path": "components/app/AccountProPanels.tsx",
+      "sha256": "19dffb0d0411afd8738d092d2ffecd0dcf0b053b8de680febc461b1a29652cf9"
+    },
+    {
+      "path": "components/app/AccountRecentTrades.tsx",
+      "sha256": "6e6503625b290135f79a167e1c3a99e3ed03fb4dcff11eccead34c6ced3f344b"
+    },
+    {
+      "path": "components/app/AccountsWorkspace.tsx",
+      "sha256": "f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305"
+    },
+    {
+      "path": "components/app/CalendarMonthGrid.tsx",
+      "sha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a"
+    },
+    {
+      "path": "components/app/CalendarMonthStats.tsx",
+      "sha256": "abd60a2158cb903f149315a12f85afaddad8b790054ddde17b6d7c3378515170"
+    },
+    {
+      "path": "components/app/CalendarStats.tsx",
+      "sha256": "7babeecb46dfa36ea25877cc06d6cbf3c49bb46c2062f0a655524efadce1b784"
+    },
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2"
+    },
+    {
+      "path": "components/app/PlaybookParts.tsx",
+      "sha256": "fcfe74f2c0a0ac8f43d91168487ec85fe09742c071f7a8bb32326a1fb4e4e877"
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a"
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "44d4845453fe9d0dc267fea8f1e3a49f9027f91483429990e9bb721c0b4450bf"
+    },
+    {
+      "path": "components/app/TradeTable.tsx",
+      "sha256": "afcb5bcb77f0cff61bb726363229d8e899aa780bfbe63d20ec1cfcaf0603d89a"
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "sha256": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4"
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "sha256": "ff64fff7e20a25a38bcb6bf6894a1c7c16e32e187e31ebd24fa43861799d693c"
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "sha256": "2a00dbb73780f453335c1d5d62ee5e1013620128feaa43b5f6ec7d95733ffbad"
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "sha256": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3"
+    },
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "sha256": "237b770eb1a20d74b759bacd8314f47dd2a8896e3f1e644bc6ccf28f83af7b4e"
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "sha256": "794f98804f06c159fcf6537cdba13cddcdafd024ff5ad13fdedc94d7e4962b13"
+    }
+  ],
+  "output": ".agent/importer/PHASE_5_UI_DETECTOR.json",
+  "output_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "stderr": ".agent/importer/PHASE_5_UI_DETECTOR.stderr.txt",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

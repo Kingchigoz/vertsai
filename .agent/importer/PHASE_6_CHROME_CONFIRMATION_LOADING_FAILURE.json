@@ -1,0 +1,16 @@
+{
+  "at_utc": "2026-10-08T16:54:07.642494+00:00",
+  "status": "ONE_TARGETED_CONFIRMATION_PAUSED_SAME_IBKR_CORRECTION_INCOMPLETE",
+  "isolation_sha256": "98fde4a604de729eff7260f1ee0437f7346b184e9ee8b04111f64c328866e547",
+  "screenshots_consumed": 1,
+  "confirmation_budget": 4,
+  "remaining_captures": 3,
+  "failure": "Initial controller.preview=null rendered unconditionally into ImportPreview; receipt null TypeError, actual nativeChrome1280x800",
+  "capture": ".agent/importer/phase6-chrome-confirmation/01-desktop-ibkr-corrected.jpg",
+  "capture_sha256": "73d5f25ed092103c93c8044d0d26e2d7a4ae8fa8407b8110a097aa2d3b690f3c",
+  "AX": ".agent/importer/phase6-chrome-confirmation/01-desktop-ibkr-corrected.txt",
+  "AX_sha256": "28f42d4e4f8c0acef9b196df3aeb653880bfaf98a5f24dc538c87e31ba36a4dc",
+  "provider_idle_false_alert": "Resolved per actual freshAX",
+  "next": "Sol finishexistingIBKRload correction,test,freezeupdated24literalgraph; resumeSAMEconfirmation remaining3captures nosecondfullround/detector",
+  "acceptance": false
+}

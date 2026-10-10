@@ -1,0 +1,14 @@
+{
+  "at_utc": "2026-10-08T06:28:54.334307+00:00",
+  "bindings": {
+    "PHASE_5_COACH_MEMORY_ADDENDUM.md": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+    "PHASE_5_COACH_MEMORY_AUTHORIZATION.json": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+    "PHASE_5_COACH_MEMORY_DEFINITION.json": "aba3dc8b8ae84c8a5254bf40bbceda52e4e420b7d3ffee3b598c199ce62bc7e7"
+  },
+  "current_path": "lib/firestore/coach-memory.ts",
+  "verified_current_source_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+  "backup": "/private/tmp/vertsai-phase5-A5-authorized-base-sx4okgnc",
+  "accepted159_supersession": false,
+  "prior_scope_deviation": "Reverted exactly and root-verified before precise authorization; not concurrent work",
+  "scope": "Exact A5 one-path repository-local owned-token cache freshness; zero newfiles"
+}

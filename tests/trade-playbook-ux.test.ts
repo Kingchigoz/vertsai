@@ -152,7 +152,7 @@ describe("choosing a setup on the Add Trade form", () => {
     assert.match(form, /const \[setupId, setSetupId\] = useState\(initial\.setupId\)/);
     const draft = form.slice(form.indexOf("const currentDraft"), form.indexOf("/* Keep an unfinished create current"));
     assert.match(draft, /^\s+setupId,$/m, "the draft must include the selection");
-    assert.match(draft, /\[\n\s+accountId,\n\s+setupId,/, "and re-save when it changes");
+    assert.match(draft, /\[\n\s+initial\.financialMode,\n\s+accountId,\n\s+setupId,/, "and re-save when it changes");
   });
 });
 
@@ -178,7 +178,7 @@ describe("what the server does with the id it was sent", () => {
 
   it("carries the association through a note edit instead of dropping it", () => {
     // updateTrade rebuilds the whole document, so anything not carried here is lost.
-    const note = tradeActions.slice(tradeActions.indexOf("const input: TradeInput = {", tradeActions.indexOf("updateTradeNoteAction")));
+    const note = tradeActions.slice(tradeActions.indexOf("const input: TradeUpdateInput = {", tradeActions.indexOf("updateTradeNoteAction")));
     assert.match(note, /setupId: existing\.setup\?\.setupId \?\? null/);
   });
 });

@@ -1,0 +1,1335 @@
+TAP version 13
+# (node:55380) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-duplicate-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Phase 1 claims and durable import jobs
+    # Subtest: rejects invalid plan identities, destinations and oversized positions before job writes
+    ok 1 - rejects invalid plan identities, destinations and oversized positions before job writes
+      ---
+      duration_ms: 683.401417
+      type: 'test'
+      ...
+    # Subtest: keeps cross-source identity conflicts explicit when richer IDs change the evidence
+    ok 2 - keeps cross-source identity conflicts explicit when richer IDs change the evidence
+      ---
+      duration_ms: 407.934708
+      type: 'test'
+      ...
+    # Subtest: bounds each manifest/apply pass and never calls an unfinished job completed
+    ok 3 - bounds each manifest/apply pass and never calls an unfinished job completed
+      ---
+      duration_ms: 462.029542
+      type: 'test'
+      ...
+    # Subtest: recovers a manifest interrupted before any trade could be written
+    ok 4 - recovers a manifest interrupted before any trade could be written
+      ---
+      duration_ms: 360.904792
+      type: 'test'
+      ...
+    # Subtest: preserves repeated partial fills and a crossing execution shared by two trades
+    ok 5 - preserves repeated partial fills and a crossing execution shared by two trades
+      ---
+      duration_ms: 711.693875
+      type: 'test'
+      ...
+    # Subtest: preserves identical same-second round trips and retries exactly once
+    ok 6 - preserves identical same-second round trips and retries exactly once
+      ---
+      duration_ms: 358.983375
+      type: 'test'
+      ...
+    # Subtest: serializes racing requests for the same job without double counting
+    ok 7 - serializes racing requests for the same job without double counting
+      ---
+      duration_ms: 341.181708
+      type: 'test'
+      ...
+    # Subtest: prevents different overlapping jobs racing into duplicate executions
+    ok 8 - prevents different overlapping jobs racing into duplicate executions
+      ---
+      duration_ms: 353.061417
+      type: 'test'
+      ...
+    # Subtest: coalesces singleton aliases across independently reconstructed overlapping files
+    ok 9 - coalesces singleton aliases across independently reconstructed overlapping files
+      ---
+      duration_ms: 1040.073
+      type: 'test'
+      ...
+    # Subtest: preserves ambiguity when a shorter file cannot identify repeated observations
+    ok 10 - preserves ambiguity when a shorter file cannot identify repeated observations
+      ---
+      duration_ms: 343.374
+      type: 'test'
+      ...
+    # Subtest: records a partial failure atomically and resumes the original manifest
+    ok 11 - records a partial failure atomically and resumes the original manifest
+      ---
+      duration_ms: 347.655959
+      type: 'test'
+      ...
+    # Subtest: recovers an interrupted request from durable pending items without an HTTP result
+    ok 12 - recovers an interrupted request from durable pending items without an HTTP result
+      ---
+      duration_ms: 335.762292
+      type: 'test'
+      ...
+    # Subtest: isolates independent accounts and users, and denies foreign destinations
+    ok 13 - isolates independent accounts and users, and denies foreign destinations
+      ---
+      duration_ms: 376.710334
+      type: 'test'
+      ...
+    # Subtest: blocks richer financial evidence instead of overwriting or duplicating
+    ok 14 - blocks richer financial evidence instead of overwriting or duplicating
+      ---
+      duration_ms: 337.793458
+      type: 'test'
+      ...
+    # Subtest: backfills legacy records explicitly without rewriting trades or money
+    ok 15 - backfills legacy records explicitly without rewriting trades or money
+      ---
+      duration_ms: 330.182167
+      type: 'test'
+      ...
+    # Subtest: preserves modern source evidence through an explicit coverage rebuild
+    ok 16 - preserves modern source evidence through an explicit coverage rebuild
+      ---
+      duration_ms: 355.03925
+      type: 'test'
+      ...
+    # Subtest: keeps coverage valid for metadata edits and refuses to publish guessed claims after identity edits
+    ok 17 - keeps coverage valid for metadata edits and refuses to publish guessed claims after identity edits
+      ---
+      duration_ms: 333.799209
+      type: 'test'
+      ...
+    # Subtest: invalidates historical coverage after a manual mutation instead of trusting stale claims
+    ok 18 - invalidates historical coverage after a manual mutation instead of trusting stale claims
+      ---
+      duration_ms: 338.480709
+      type: 'test'
+      ...
+    # Subtest: keeps legacy backfill unpublished across pages and detects concurrent account changes
+    ok 19 - keeps legacy backfill unpublished across pages and detects concurrent account changes
+      ---
+      duration_ms: 344.618917
+      type: 'test'
+      ...
+    # Subtest: indexes work independently of history size once coverage is published
+    ok 20 - indexes work independently of history size once coverage is published
+      ---
+      duration_ms: 319.808666
+      type: 'test'
+      ...
+    # Subtest: resumes manifest and application passes from the durable plan without source work
+    ok 21 - resumes manifest and application passes from the durable plan without source work
+      ---
+      duration_ms: 399.617625
+      type: 'test'
+      ...
+    # Subtest: discovers and resumes a duplicate-only job after a lost response without repeating completed items
+    ok 22 - discovers and resumes a duplicate-only job after a lost response without repeating completed items
+      ---
+      duration_ms: 509.383416
+      type: 'test'
+      ...
+    # Subtest: discovers unfinished jobs by owned Account before applying bounded limits
+    ok 23 - discovers unfinished jobs by owned Account before applying bounded limits
+      ---
+      duration_ms: 338.307416
+      type: 'test'
+      ...
+    1..23
+ok 1 - Phase 1 claims and durable import jobs
+  ---
+  duration_ms: 9731.627375
+  type: 'suite'
+  ...
+# (node:55381) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/pnl-reconciliation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: how far price rounding could move a result
+    # Subtest: is a tick of the published scale across the whole position
+    ok 1 - is a tick of the published scale across the whole position
+      ---
+      duration_ms: 17.181209
+      type: 'test'
+      ...
+    # Subtest: shrinks as the source publishes more decimals
+    ok 2 - shrinks as the source publishes more decimals
+      ---
+      duration_ms: 0.44675
+      type: 'test'
+      ...
+    # Subtest: refuses a quantity or scale that is not one
+    ok 3 - refuses a quantity or scale that is not one
+      ---
+      duration_ms: 0.327708
+      type: 'test'
+      ...
+    1..3
+ok 2 - how far price rounding could move a result
+  ---
+  duration_ms: 18.711625
+  type: 'suite'
+  ...
+# Subtest: which figure is adopted
+    # Subtest: keeps ours when the source reports nothing
+    ok 1 - keeps ours when the source reports nothing
+      ---
+      duration_ms: 0.420875
+      type: 'test'
+      ...
+    # Subtest: keeps ours while the position is still open
+    ok 2 - keeps ours while the position is still open
+      ---
+      duration_ms: 0.242375
+      type: 'test'
+      ...
+    # Subtest: keeps ours when the source's prices are the real ones
+    ok 3 - keeps ours when the source's prices are the real ones
+      ---
+      duration_ms: 0.09875
+      type: 'test'
+      ...
+    # Subtest: keeps ours when nothing was said about the source at all
+    ok 4 - keeps ours when nothing was said about the source at all
+      ---
+      duration_ms: 0.222625
+      type: 'test'
+      ...
+    # Subtest: treats a difference of a cent as the same number written twice
+    ok 5 - treats a difference of a cent as the same number written twice
+      ---
+      duration_ms: 0.350083
+      type: 'test'
+      ...
+    # Subtest: adopts the source's figure inside the bound
+    ok 6 - adopts the source's figure inside the bound
+      ---
+      duration_ms: 0.312
+      type: 'test'
+      ...
+    # Subtest: adopts a positive adjustment the same way
+    ok 7 - adopts a positive adjustment the same way
+      ---
+      duration_ms: 0.274583
+      type: 'test'
+      ...
+    # Subtest: adopts a difference sitting exactly on the bound
+    ok 8 - adopts a difference sitting exactly on the bound
+      ---
+      duration_ms: 0.088625
+      type: 'test'
+      ...
+    # Subtest: refuses a difference one minor unit beyond it
+    ok 9 - refuses a difference one minor unit beyond it
+      ---
+      duration_ms: 0.065208
+      type: 'test'
+      ...
+    # Subtest: depends on nothing but the declared precision
+    ok 10 - depends on nothing but the declared precision
+      ---
+      duration_ms: 0.057292
+      type: 'test'
+      ...
+    1..10
+ok 3 - which figure is adopted
+  ---
+  duration_ms: 2.677958
+  type: 'suite'
+  ...
+# Subtest: what a caller may declare
+    # Subtest: accepts a precision and refuses anything that is not one
+    ok 1 - accepts a precision and refuses anything that is not one
+      ---
+      duration_ms: 0.088334
+      type: 'test'
+      ...
+    1..1
+ok 4 - what a caller may declare
+  ---
+  duration_ms: 0.142625
+  type: 'suite'
+  ...
+# Subtest: what the canonical trade stores
+    # Subtest: leaves a manual trade derived, with no adjustment
+    ok 1 - leaves a manual trade derived, with no adjustment
+      ---
+      duration_ms: 7.108833
+      type: 'test'
+      ...
+    # Subtest: leaves an exact-price import derived, with no adjustment
+    ok 2 - leaves an exact-price import derived, with no adjustment
+      ---
+      duration_ms: 0.420542
+      type: 'test'
+      ...
+    # Subtest: adopts the source's figure within the bound, and says so
+    ok 3 - adopts the source's figure within the bound, and says so
+      ---
+      duration_ms: 0.22925
+      type: 'test'
+      ...
+    # Subtest: keeps the identity closed in every case
+    ok 4 - keeps the identity closed in every case
+      ---
+      duration_ms: 1.082958
+      type: 'test'
+      ...
+    # Subtest: never bends gross or fees to reach the source's number
+    ok 5 - never bends gross or fees to reach the source's number
+      ---
+      duration_ms: 0.494625
+      type: 'test'
+      ...
+    # Subtest: keeps ours when the gap is beyond what rounding explains
+    ok 6 - keeps ours when the gap is beyond what rounding explains
+      ---
+      duration_ms: 0.171042
+      type: 'test'
+      ...
+    # Subtest: leaves an open position derived, whatever the source claims
+    ok 7 - leaves an open position derived, whatever the source claims
+      ---
+      duration_ms: 0.12525
+      type: 'test'
+      ...
+    # Subtest: works the same way on a long trade
+    ok 8 - works the same way on a long trade
+      ---
+      duration_ms: 0.81075
+      type: 'test'
+      ...
+    # Subtest: compares against the net, fees included, not against gross
+    ok 9 - compares against the net, fees included, not against gross
+      ---
+      duration_ms: 0.394417
+      type: 'test'
+      ...
+    # Subtest: refuses a precision that is not one, rather than ignoring it
+    ok 10 - refuses a precision that is not one, rather than ignoring it
+      ---
+      duration_ms: 0.178
+      type: 'test'
+      ...
+    1..10
+ok 5 - what the canonical trade stores
+  ---
+  duration_ms: 11.241
+  type: 'suite'
+  ...
+# (node:55382) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-import-action.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: importing a Trade The Pool export that carries no fees
+    # Subtest: stops at the preview with the real reason, before anything is reconstructed
+    ok 1 - stops at the preview with the real reason, before anything is reconstructed
+      ---
+      duration_ms: 111.590333
+      type: 'test'
+      ...
+    # Subtest: stops a commit the same way, and writes nothing
+    ok 2 - stops a commit the same way, and writes nothing
+      ---
+      duration_ms: 27.58475
+      type: 'test'
+      ...
+    # Subtest: still previews and commits the same fills when the export carries its fees
+    ok 3 - still previews and commits the same fills when the export carries its fees
+      ---
+      duration_ms: 52.394
+      type: 'test'
+      ...
+    1..3
+ok 6 - importing a Trade The Pool export that carries no fees
+  ---
+  duration_ms: 192.42525
+  type: 'suite'
+  ...
+# Subtest: financial import boundaries
+    # Subtest: requires currency confirmation for the verified numeric-money variant, including commit
+    ok 1 - requires currency confirmation for the verified numeric-money variant, including commit
+      ---
+      duration_ms: 26.750583
+      type: 'test'
+      ...
+    # Subtest: does not let confirmation override a currency mismatch or account ownership
+    ok 2 - does not let confirmation override a currency mismatch or account ownership
+      ---
+      duration_ms: 13.264542
+      type: 'test'
+      ...
+    # Subtest: blocks the whole file if even one monetary row is malformed
+    ok 3 - blocks the whole file if even one monetary row is malformed
+      ---
+      duration_ms: 14.419625
+      type: 'test'
+      ...
+    # Subtest: retains the field-level reason when every row fails
+    ok 4 - retains the field-level reason when every row fails
+      ---
+      duration_ms: 15.000792
+      type: 'test'
+      ...
+    1..4
+ok 7 - financial import boundaries
+  ---
+  duration_ms: 70.14025
+  type: 'suite'
+  ...
+# Subtest: durable job continuation
+    # Subtest: resumes a lost-response job without a CSV, reconstruction or another logical commit
+    ok 1 - resumes a lost-response job without a CSV, reconstruction or another logical commit
+      ---
+      duration_ms: 20.262208
+      type: 'test'
+      ...
+    # Subtest: continues the same interrupted job until completion without repeating the upload
+    ok 2 - continues the same interrupted job until completion without repeating the upload
+      ---
+      duration_ms: 12.422167
+      type: 'test'
+      ...
+    1..2
+ok 8 - durable job continuation
+  ---
+  duration_ms: 33.038625
+  type: 'suite'
+  ...
+# (node:55383) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-import-ux.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the file survives to the import
+    # Subtest: ties explicit currency confirmation to this file and destination on every submission
+    ok 1 - ties explicit currency confirmation to this file and destination on every submission
+      ---
+      duration_ms: 0.849084
+      type: 'test'
+      ...
+    # Subtest: keeps Node import hashing out of the browser-visible manual request module
+    ok 2 - keeps Node import hashing out of the browser-visible manual request module
+      ---
+      duration_ms: 0.640542
+      type: 'test'
+      ...
+    # Subtest: holds the File itself in state, not in the input
+    ok 3 - holds the File itself in state, not in the input
+      ---
+      duration_ms: 0.305167
+      type: 'test'
+      ...
+    # Subtest: shows the filename from that File, so the two cannot disagree
+    ok 4 - shows the filename from that File, so the two cannot disagree
+      ---
+      duration_ms: 0.315958
+      type: 'test'
+      ...
+    # Subtest: builds each submission's payload from state rather than from the form
+    ok 5 - builds each submission's payload from state rather than from the form
+      ---
+      duration_ms: 0.12275
+      type: 'test'
+      ...
+    # Subtest: names the step it is asking for, and the server routes on it
+    ok 6 - names the step it is asking for, and the server routes on it
+      ---
+      duration_ms: 0.2875
+      type: 'test'
+      ...
+    # Subtest: still re-reads the file on commit rather than trusting the preview
+    ok 7 - still re-reads the file on commit rather than trusting the preview
+      ---
+      duration_ms: 7.984416
+      type: 'test'
+      ...
+    # Subtest: lets React own the action, like every other form in the product
+    ok 8 - lets React own the action, like every other form in the product
+      ---
+      duration_ms: 0.439708
+      type: 'test'
+      ...
+    # Subtest: keeps the form mounted through the finished state
+    ok 9 - keeps the form mounted through the finished state
+      ---
+      duration_ms: 0.418708
+      type: 'test'
+      ...
+    # Subtest: records which step each button asks for, without inferring it
+    ok 10 - records which step each button asks for, without inferring it
+      ---
+      duration_ms: 0.522708
+      type: 'test'
+      ...
+    # Subtest: can resume durable work without reposting the CSV
+    ok 11 - can resume durable work without reposting the CSV
+      ---
+      duration_ms: 0.113792
+      type: 'test'
+      ...
+    # Subtest: leaves the finished state entirely navigable
+    ok 12 - leaves the finished state entirely navigable
+      ---
+      duration_ms: 0.239792
+      type: 'test'
+      ...
+    # Subtest: keeps one form and one state, so no result can outrank another
+    ok 13 - keeps one form and one state, so no result can outrank another
+      ---
+      duration_ms: 1.745875
+      type: 'test'
+      ...
+    # Subtest: cannot submit without a file
+    ok 14 - cannot submit without a file
+      ---
+      duration_ms: 0.090667
+      type: 'test'
+      ...
+    1..14
+ok 9 - the file survives to the import
+  ---
+  duration_ms: 15.593125
+  type: 'suite'
+  ...
+# Subtest: what the trader is asked
+    # Subtest: asks about the account as a sentence rather than a shouted label
+    ok 1 - asks about the account as a sentence rather than a shouted label
+      ---
+      duration_ms: 0.163416
+      type: 'test'
+      ...
+    # Subtest: names an account from the account's own fields, inventing nothing
+    ok 2 - names an account from the account's own fields, inventing nothing
+      ---
+      duration_ms: 0.084958
+      type: 'test'
+      ...
+    # Subtest: takes a dropped file as well as a chosen one
+    ok 3 - takes a dropped file as well as a chosen one
+      ---
+      duration_ms: 0.078959
+      type: 'test'
+      ...
+    # Subtest: keeps the clock visible and explained, without a container of its own
+    ok 4 - keeps the clock visible and explained, without a container of its own
+      ---
+      duration_ms: 0.203083
+      type: 'test'
+      ...
+    1..4
+ok 10 - what the trader is asked
+  ---
+  duration_ms: 0.646042
+  type: 'suite'
+  ...
+# Subtest: starting another import
+    # Subtest: restarts the workflow rather than navigating to the page it is on
+    ok 1 - restarts the workflow rather than navigating to the page it is on
+      ---
+      duration_ms: 0.217334
+      type: 'test'
+      ...
+    # Subtest: remounts the workflow, which is what actually clears the state
+    ok 2 - remounts the workflow, which is what actually clears the state
+      ---
+      duration_ms: 0.096625
+      type: 'test'
+      ...
+    # Subtest: declares every per-file piece of state inside the remounted workflow
+    ok 3 - declares every per-file piece of state inside the remounted workflow
+      ---
+      duration_ms: 0.093083
+      type: 'test'
+      ...
+    # Subtest: keeps the account and the clock across a restart
+    ok 4 - keeps the account and the clock across a restart
+      ---
+      duration_ms: 0.0645
+      type: 'test'
+      ...
+    # Subtest: gives the fresh workflow a fresh file input, so the same file can be chosen again
+    ok 5 - gives the fresh workflow a fresh file input, so the same file can be chosen again
+      ---
+      duration_ms: 0.086208
+      type: 'test'
+      ...
+    1..5
+ok 11 - starting another import
+  ---
+  duration_ms: 0.652083
+  type: 'suite'
+  ...
+# Subtest: getting back to Trades
+    # Subtest: offers a contextual way back, above the heading
+    ok 1 - offers a contextual way back, above the heading
+      ---
+      duration_ms: 0.107625
+      type: 'test'
+      ...
+    # Subtest: offers it from the finished state too
+    ok 2 - offers it from the finished state too
+      ---
+      duration_ms: 0.075333
+      type: 'test'
+      ...
+    1..2
+ok 12 - getting back to Trades
+  ---
+  duration_ms: 0.232417
+  type: 'suite'
+  ...
+# Subtest: nothing here is a Trade The Pool screen
+    # Subtest: never writes the broker's name in the page or the component
+    ok 1 - never writes the broker's name in the page or the component
+      ---
+      duration_ms: 0.208791
+      type: 'test'
+      ...
+    # Subtest: takes every source it names from the registry
+    ok 2 - takes every source it names from the registry
+      ---
+      duration_ms: 0.066209
+      type: 'test'
+      ...
+    # Subtest: gives no source a card of its own beside the title
+    ok 3 - gives no source a card of its own beside the title
+      ---
+      duration_ms: 0.084875
+      type: 'test'
+      ...
+    1..3
+ok 13 - nothing here is a Trade The Pool screen
+  ---
+  duration_ms: 0.498375
+  type: 'suite'
+  ...
+# Subtest: what the preview must not lose
+    # Subtest: still names the account, source, clock, range and counts
+    ok 1 - still names the account, source, clock, range and counts
+      ---
+      duration_ms: 0.126292
+      type: 'test'
+      ...
+    # Subtest: still carries both reconciliation messages
+    ok 2 - still carries both reconciliation messages
+      ---
+      duration_ms: 0.134416
+      type: 'test'
+      ...
+    # Subtest: still lets a trade be left out, and the whole thing be abandoned
+    ok 3 - still lets a trade be left out, and the whole thing be abandoned
+      ---
+      duration_ms: 0.070916
+      type: 'test'
+      ...
+    # Subtest: always renders whatever the last submission returned
+    ok 4 - always renders whatever the last submission returned
+      ---
+      duration_ms: 0.125042
+      type: 'test'
+      ...
+    # Subtest: formats prices at the market's own scale rather than printing the average raw
+    ok 5 - formats prices at the market's own scale rather than printing the average raw
+      ---
+      duration_ms: 0.048917
+      type: 'test'
+      ...
+    1..5
+ok 14 - what the preview must not lose
+  ---
+  duration_ms: 0.583584
+  type: 'suite'
+  ...
+# Subtest: the visual language it borrows from
+    # Subtest: uses the product's own surfaces and lines, and no colour of its own
+    ok 1 - uses the product's own surfaces and lines, and no colour of its own
+      ---
+      duration_ms: 0.15625
+      type: 'test'
+      ...
+    # Subtest: puts the whole workflow in one panel rather than a set of cards
+    ok 2 - puts the whole workflow in one panel rather than a set of cards
+      ---
+      duration_ms: 0.074083
+      type: 'test'
+      ...
+    # Subtest: spends the accent on actions and states, never on decoration
+    ok 3 - spends the accent on actions and states, never on decoration
+      ---
+      duration_ms: 0.160041
+      type: 'test'
+      ...
+    # Subtest: draws the sequence on the product's own rail
+    ok 4 - draws the sequence on the product's own rail
+      ---
+      duration_ms: 0.202208
+      type: 'test'
+      ...
+    # Subtest: makes no step into a target
+    ok 5 - makes no step into a target
+      ---
+      duration_ms: 0.664375
+      type: 'test'
+      ...
+    # Subtest: says something happened when a file is chosen, beyond the text changing
+    ok 6 - says something happened when a file is chosen, beyond the text changing
+      ---
+      duration_ms: 0.233791
+      type: 'test'
+      ...
+    1..6
+ok 15 - the visual language it borrows from
+  ---
+  duration_ms: 1.626959
+  type: 'suite'
+  ...
+# (node:55384) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/trade-import.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: reading a delimited file
+    # Subtest: does not assume a comma
+    ok 1 - does not assume a comma
+      ---
+      duration_ms: 1.011542
+      type: 'test'
+      ...
+    # Subtest: chooses on consistency rather than frequency
+    ok 2 - chooses on consistency rather than frequency
+      ---
+      duration_ms: 0.098792
+      type: 'test'
+      ...
+    # Subtest: reads the header, the trailing empty column and CRLF
+    ok 3 - reads the header, the trailing empty column and CRLF
+      ---
+      duration_ms: 0.313666
+      type: 'test'
+      ...
+    # Subtest: honours quotes and doubled quotes
+    ok 4 - honours quotes and doubled quotes
+      ---
+      duration_ms: 1.152375
+      type: 'test'
+      ...
+    # Subtest: strips a byte-order mark
+    ok 5 - strips a byte-order mark
+      ---
+      duration_ms: 0.486959
+      type: 'test'
+      ...
+    # Subtest: refuses a file with nothing in it
+    ok 6 - refuses a file with nothing in it
+      ---
+      duration_ms: 0.504209
+      type: 'test'
+      ...
+    1..6
+ok 16 - reading a delimited file
+  ---
+  duration_ms: 4.596125
+  type: 'suite'
+  ...
+# Subtest: recognising the source
+    # Subtest: matches the Filled orders header
+    ok 1 - matches the Filled orders header
+      ---
+      duration_ms: 0.865458
+      type: 'test'
+      ...
+    # Subtest: claims nothing it does not recognise
+    ok 2 - claims nothing it does not recognise
+      ---
+      duration_ms: 0.487375
+      type: 'test'
+      ...
+    1..2
+ok 17 - recognising the source
+  ---
+  duration_ms: 1.6405
+  type: 'suite'
+  ...
+# Subtest: reading Trade The Pool's fills
+    # Subtest: reads a wall-clock time in the timezone it is told
+    ok 1 - reads a wall-clock time in the timezone it is told
+      ---
+      duration_ms: 23.072708
+      type: 'test'
+      ...
+    # Subtest: reads the same clock differently when the zone differs
+    ok 2 - reads the same clock differently when the zone differs
+      ---
+      duration_ms: 0.940667
+      type: 'test'
+      ...
+    # Subtest: reads side, quantity, price, fee and the broker's own figure
+    ok 3 - reads side, quantity, price, fee and the broker's own figure
+      ---
+      duration_ms: 0.4985
+      type: 'test'
+      ...
+    # Subtest: carries no execution or order id, because the file has none
+    ok 4 - carries no execution or order id, because the file has none
+      ---
+      duration_ms: 0.266625
+      type: 'test'
+      ...
+    # Subtest: numbers the fills in chronological order, not file order
+    ok 5 - numbers the fills in chronological order, not file order
+      ---
+      duration_ms: 0.417375
+      type: 'test'
+      ...
+    # Subtest: names a row it cannot read rather than guessing at it
+    ok 6 - names a row it cannot read rather than guessing at it
+      ---
+      duration_ms: 1.413875
+      type: 'test'
+      ...
+    # Subtest: refuses money that is not in the account's currency
+    ok 7 - refuses money that is not in the account's currency
+      ---
+      duration_ms: 0.246083
+      type: 'test'
+      ...
+    # Subtest: refuses a file missing a column it needs
+    ok 8 - refuses a file missing a column it needs
+      ---
+      duration_ms: 0.219209
+      type: 'test'
+      ...
+    1..8
+ok 18 - reading Trade The Pool's fills
+  ---
+  duration_ms: 27.4655
+  type: 'suite'
+  ...
+# Subtest: verified numeric-money web export
+    # Subtest: keeps recognition strict and parses confirmed amounts without inventing fees
+    ok 1 - keeps recognition strict and parses confirmed amounts without inventing fees
+      ---
+      duration_ms: 1.109709
+      type: 'test'
+      ...
+    # Subtest: distinguishes an explicit zero from an empty fee
+    ok 2 - distinguishes an explicit zero from an empty fee
+      ---
+      duration_ms: 0.287833
+      type: 'test'
+      ...
+    # Subtest: does not adopt an incomplete reported subtotal inside the rounding bound
+    ok 3 - does not adopt an incomplete reported subtotal inside the rounding bound
+      ---
+      duration_ms: 3.801959
+      type: 'test'
+      ...
+    # Subtest: rejects malformed decimal/grouping syntax instead of silently changing magnitude
+    ok 4 - rejects malformed decimal/grouping syntax instead of silently changing magnitude
+      ---
+      duration_ms: 0.965459
+      type: 'test'
+      ...
+    1..4
+ok 19 - verified numeric-money web export
+  ---
+  duration_ms: 6.273792
+  type: 'suite'
+  ...
+# Subtest: reading the time as Trade The Pool writes it
+    # Subtest: keeps reading the web export's day-first stamps exactly as before
+    ok 1 - keeps reading the web export's day-first stamps exactly as before
+      ---
+      duration_ms: 0.127375
+      type: 'test'
+      ...
+    # Subtest: reads the desktop export's morning times
+    ok 2 - reads the desktop export's morning times
+      ---
+      duration_ms: 0.121416
+      type: 'test'
+      ...
+    # Subtest: reads the desktop export's afternoon times on a twenty-four-hour clock
+    ok 3 - reads the desktop export's afternoon times on a twenty-four-hour clock
+      ---
+      duration_ms: 0.137041
+      type: 'test'
+      ...
+    # Subtest: reads 12 PM as noon and 12 AM as the first hour of the day
+    ok 4 - reads 12 PM as noon and 12 AM as the first hour of the day
+      ---
+      duration_ms: 0.063084
+      type: 'test'
+      ...
+    # Subtest: refuses anything that is not one of the two verified shapes
+    ok 5 - refuses anything that is not one of the two verified shapes
+      ---
+      duration_ms: 0.054208
+      type: 'test'
+      ...
+    # Subtest: refuses desktop stamps with impossible minutes or seconds, row by row
+    ok 6 - refuses desktop stamps with impossible minutes or seconds, row by row
+      ---
+      duration_ms: 0.285083
+      type: 'test'
+      ...
+    # Subtest: refuses a desktop stamp that names a day that does not exist
+    ok 7 - refuses a desktop stamp that names a day that does not exist
+      ---
+      duration_ms: 0.129958
+      type: 'test'
+      ...
+    # Subtest: resolves desktop stamps in the trader's own zone, second by second across noon
+    ok 8 - resolves desktop stamps in the trader's own zone, second by second across noon
+      ---
+      duration_ms: 0.243542
+      type: 'test'
+      ...
+    # Subtest: says so when a desktop stamp falls in the hour the clocks skipped or repeated
+    ok 9 - says so when a desktop stamp falls in the hour the clocks skipped or repeated
+      ---
+      duration_ms: 0.321667
+      type: 'test'
+      ...
+    1..9
+ok 20 - reading the time as Trade The Pool writes it
+  ---
+  duration_ms: 1.729209
+  type: 'suite'
+  ...
+# Subtest: the desktop export, which carries no fees
+    # Subtest: is recognised as Trade The Pool, so the trader is told the real problem
+    ok 1 - is recognised as Trade The Pool, so the trader is told the real problem
+      ---
+      duration_ms: 0.240333
+      type: 'test'
+      ...
+    # Subtest: is refused rather than imported with its fees as zero
+    ok 2 - is refused rather than imported with its fees as zero
+      ---
+      duration_ms: 0.126
+      type: 'test'
+      ...
+    # Subtest: reads everything but the fee the same way the web export is read
+    ok 3 - reads everything but the fee the same way the web export is read
+      ---
+      duration_ms: 0.470833
+      type: 'test'
+      ...
+    # Subtest: is recognised only in the exact shape verified, not from the six names in any form
+    ok 4 - is recognised only in the exact shape verified, not from the six names in any form
+      ---
+      duration_ms: 0.313791
+      type: 'test'
+      ...
+    # Subtest: still refuses a file that is not this export at all
+    ok 5 - still refuses a file that is not this export at all
+      ---
+      duration_ms: 0.417
+      type: 'test'
+      ...
+    1..5
+ok 21 - the desktop export, which carries no fees
+  ---
+  duration_ms: 1.807583
+  type: 'suite'
+  ...
+# Subtest: two fills in the same second
+    # Subtest: separates them by the order the file had them in
+    ok 1 - separates them by the order the file had them in
+      ---
+      duration_ms: 2.266
+      type: 'test'
+      ...
+    # Subtest: gives the first position both of its entries
+    ok 2 - gives the first position both of its entries
+      ---
+      duration_ms: 2.182375
+      type: 'test'
+      ...
+    # Subtest: agrees with the broker's own figure on both
+    ok 3 - agrees with the broker's own figure on both
+      ---
+      duration_ms: 1.219667
+      type: 'test'
+      ...
+    # Subtest: carries the order into the executions themselves
+    ok 4 - carries the order into the executions themselves
+      ---
+      duration_ms: 1.443208
+      type: 'test'
+      ...
+    1..4
+ok 22 - two fills in the same second
+  ---
+  duration_ms: 8.479917
+  type: 'suite'
+  ...
+# Subtest: reconstructing positions
+    # Subtest: makes one trade out of several entries and one exit
+    ok 1 - makes one trade out of several entries and one exit
+      ---
+      duration_ms: 0.943292
+      type: 'test'
+      ...
+    # Subtest: makes one trade out of one entry and several exits
+    ok 2 - makes one trade out of one entry and several exits
+      ---
+      duration_ms: 0.656209
+      type: 'test'
+      ...
+    # Subtest: starts a new trade when the position returns to flat and reopens
+    ok 3 - starts a new trade when the position returns to flat and reopens
+      ---
+      duration_ms: 1.211958
+      type: 'test'
+      ...
+    # Subtest: keeps two symbols apart even when their fills interleave
+    ok 4 - keeps two symbols apart even when their fills interleave
+      ---
+      duration_ms: 1.738875
+      type: 'test'
+      ...
+    # Subtest: reconstructs a long position (model-derived — the sample export had none)
+    ok 5 - reconstructs a long position (model-derived — the sample export had none)
+      ---
+      duration_ms: 0.978666
+      type: 'test'
+      ...
+    # Subtest: keeps a position still open at the end of the file (model-derived)
+    ok 6 - keeps a position still open at the end of the file (model-derived)
+      ---
+      duration_ms: 0.647875
+      type: 'test'
+      ...
+    1..6
+ok 23 - reconstructing positions
+  ---
+  duration_ms: 6.43825
+  type: 'suite'
+  ...
+# Subtest: Vertsai's arithmetic against the broker's
+    # Subtest: agrees to the cent on an ordinary round trip
+    ok 1 - agrees to the cent on an ordinary round trip
+      ---
+      duration_ms: 0.530958
+      type: 'test'
+      ...
+    # Subtest: adopts the source's figure when the file's rounding explains the gap
+    ok 2 - adopts the source's figure when the file's rounding explains the gap
+      ---
+      duration_ms: 0.510292
+      type: 'test'
+      ...
+    # Subtest: adopts a figure that is better than its own arithmetic
+    ok 3 - adopts a figure that is better than its own arithmetic
+      ---
+      duration_ms: 0.354084
+      type: 'test'
+      ...
+    # Subtest: keeps its own figure when the gap is larger than rounding allows
+    ok 4 - keeps its own figure when the gap is larger than rounding allows
+      ---
+      duration_ms: 0.353625
+      type: 'test'
+      ...
+    # Subtest: treats a single cent as agreement, and adjusts nothing for it
+    ok 5 - treats a single cent as agreement, and adjusts nothing for it
+      ---
+      duration_ms: 0.540375
+      type: 'test'
+      ...
+    # Subtest: keeps the source's own figure whatever it decides
+    ok 6 - keeps the source's own figure whatever it decides
+      ---
+      duration_ms: 1.125708
+      type: 'test'
+      ...
+    # Subtest: makes no claim about an open position, whatever the source reports
+    ok 7 - makes no claim about an open position, whatever the source reports
+      ---
+      duration_ms: 0.535792
+      type: 'test'
+      ...
+    # Subtest: has nothing to reconcile where the source reports no figure
+    ok 8 - has nothing to reconcile where the source reports no figure
+      ---
+      duration_ms: 0.947833
+      type: 'test'
+      ...
+    1..8
+ok 24 - Vertsai's arithmetic against the broker's
+  ---
+  duration_ms: 5.126292
+  type: 'suite'
+  ...
+# Subtest: a fill that crosses through flat
+    # Subtest: counts the crossing row's reported figure once across the file, not once per trade
+    ok 1 - counts the crossing row's reported figure once across the file, not once per trade
+      ---
+      duration_ms: 3.22825
+      type: 'test'
+      ...
+    # Subtest: gives what the row realised to the position it closed, and only its fee share to the one it opened
+    ok 2 - gives what the row realised to the position it closed, and only its fee share to the one it opened
+      ---
+      duration_ms: 1.284625
+      type: 'test'
+      ...
+    # Subtest: stores its own arithmetic for both trades, because both now agree with the source
+    ok 3 - stores its own arithmetic for both trades, because both now agree with the source
+      ---
+      duration_ms: 2.087792
+      type: 'test'
+      ...
+    # Subtest: invents no share for a crossing row the source reported nothing for
+    ok 4 - invents no share for a crossing row the source reported nothing for
+      ---
+      duration_ms: 1.58525
+      type: 'test'
+      ...
+    1..4
+ok 25 - a fill that crosses through flat
+  ---
+  duration_ms: 8.427375
+  type: 'suite'
+  ...
+# Subtest: a crossing row, from every direction
+    # Subtest: conserves a losing crossing row without inverting it or repeating the loss
+    ok 1 - conserves a losing crossing row without inverting it or repeating the loss
+      ---
+      duration_ms: 2.238959
+      type: 'test'
+      ...
+    # Subtest: conserves fees and reported P&L when a long reverses into a short
+    ok 2 - conserves fees and reported P&L when a long reverses into a short
+      ---
+      duration_ms: 1.006375
+      type: 'test'
+      ...
+    # Subtest: keeps fees and reported P&L exact across a fee that does not divide evenly
+    ok 3 - keeps fees and reported P&L exact across a fee that does not divide evenly
+      ---
+      duration_ms: 5.231084
+      type: 'test'
+      ...
+    1..3
+ok 26 - a crossing row, from every direction
+  ---
+  duration_ms: 8.655083
+  type: 'suite'
+  ...
+# Subtest: a reported figure that is absent, and one that is zero
+    # Subtest: is null when the source reported nothing for any row
+    ok 1 - is null when the source reported nothing for any row
+      ---
+      duration_ms: 0.773792
+      type: 'test'
+      ...
+    # Subtest: stays zero when the source reported zero
+    ok 2 - stays zero when the source reported zero
+      ---
+      duration_ms: 0.572458
+      type: 'test'
+      ...
+    # Subtest: divides an explicit zero on a crossing row into shares that still add to zero
+    ok 3 - divides an explicit zero on a crossing row into shares that still add to zero
+      ---
+      duration_ms: 0.556
+      type: 'test'
+      ...
+    1..3
+ok 27 - a reported figure that is absent, and one that is zero
+  ---
+  duration_ms: 2.038292
+  type: 'suite'
+  ...
+# Subtest: the order fills arrive in
+    # Subtest: does not change what they reconstruct to
+    ok 1 - does not change what they reconstruct to
+      ---
+      duration_ms: 7.229958
+      type: 'test'
+      ...
+    1..1
+ok 28 - the order fills arrive in
+  ---
+  duration_ms: 7.305375
+  type: 'suite'
+  ...
+# Subtest: what identifies an imported trade
+    # Subtest: keeps the same deterministic trade ids for the same fills
+    ok 1 - keeps the same deterministic trade ids for the same fills
+      ---
+      duration_ms: 0.652125
+      type: 'test'
+      ...
+    # Subtest: does not let the reported figures touch a fingerprint or an id
+    ok 2 - does not let the reported figures touch a fingerprint or an id
+      ---
+      duration_ms: 0.725833
+      type: 'test'
+      ...
+    # Subtest: does not let the parser's version touch a fingerprint or an id
+    ok 3 - does not let the parser's version touch a fingerprint or an id
+      ---
+      duration_ms: 0.890083
+      type: 'test'
+      ...
+    # Subtest: still recognises fills imported before the version changed
+    ok 4 - still recognises fills imported before the version changed
+      ---
+      duration_ms: 2.289166
+      type: 'test'
+      ...
+    1..4
+ok 29 - what identifies an imported trade
+  ---
+  duration_ms: 4.666375
+  type: 'suite'
+  ...
+# Subtest: a source that has not declared how a split row divides
+    # Subtest: gives the trades a split row touched no reported figure, rather than a partial one
+    ok 1 - gives the trades a split row touched no reported figure, rather than a partial one
+      ---
+      duration_ms: 0.544958
+      type: 'test'
+      ...
+    1..1
+ok 30 - a source that has not declared how a split row divides
+  ---
+  duration_ms: 0.588334
+  type: 'suite'
+  ...
+# Subtest: importing the same history twice
+    # Subtest: finds nothing new the second time
+    ok 1 - finds nothing new the second time
+      ---
+      duration_ms: 1.047875
+      type: 'test'
+      ...
+    # Subtest: imports only what is new when the range overlaps
+    ok 2 - imports only what is new when the range overlaps
+      ---
+      duration_ms: 1.254334
+      type: 'test'
+      ...
+    # Subtest: refuses a trade that continues a position already recorded
+    ok 3 - refuses a trade that continues a position already recorded
+      ---
+      duration_ms: 0.819
+      type: 'test'
+      ...
+    # Subtest: does not mistake two genuinely identical same-second fills for one
+    ok 4 - does not mistake two genuinely identical same-second fills for one
+      ---
+      duration_ms: 0.457625
+      type: 'test'
+      ...
+    # Subtest: leaves a unique fill's fingerprint exactly as it always was
+    ok 5 - leaves a unique fill's fingerprint exactly as it always was
+      ---
+      duration_ms: 0.100417
+      type: 'test'
+      ...
+    1..5
+ok 31 - importing the same history twice
+  ---
+  duration_ms: 3.802917
+  type: 'suite'
+  ...
+# Subtest: what the commit is allowed to write
+    # Subtest: conserves fees and reported net through multiple alternating reversals
+    ok 1 - conserves fees and reported net through multiple alternating reversals
+      ---
+      duration_ms: 0.977334
+      type: 'test'
+      ...
+    # Subtest: marks every proposed trade as imported and flat-to-flat
+    ok 2 - marks every proposed trade as imported and flat-to-flat
+      ---
+      duration_ms: 0.308166
+      type: 'test'
+      ...
+    # Subtest: gives a trade the same id however many times the file is read
+    ok 3 - gives a trade the same id however many times the file is read
+      ---
+      duration_ms: 0.662583
+      type: 'test'
+      ...
+    # Subtest: gives different trades different ids
+    ok 4 - gives different trades different ids
+      ---
+      duration_ms: 0.586542
+      type: 'test'
+      ...
+    # Subtest: refuses to identify a trade with no fills
+    ok 5 - refuses to identify a trade with no fills
+      ---
+      duration_ms: 0.169625
+      type: 'test'
+      ...
+    # Subtest: offers nothing but new, readable trades for import
+    ok 6 - offers nothing but new, readable trades for import
+      ---
+      duration_ms: 0.50975
+      type: 'test'
+      ...
+    1..6
+ok 32 - what the commit is allowed to write
+  ---
+  duration_ms: 3.331708
+  type: 'suite'
+  ...
+# Subtest: what the preview tells the trader
+    # Subtest: names the account, the source, the clock and the file
+    ok 1 - names the account, the source, the clock and the file
+      ---
+      duration_ms: 0.281292
+      type: 'test'
+      ...
+    # Subtest: states the range in the account's own trading days
+    ok 2 - states the range in the account's own trading days
+      ---
+      duration_ms: 0.25025
+      type: 'test'
+      ...
+    # Subtest: shows the same figures the commit will store
+    ok 3 - shows the same figures the commit will store
+      ---
+      duration_ms: 0.248292
+      type: 'test'
+      ...
+    # Subtest: points every proposed trade back at the lines it came from
+    ok 4 - points every proposed trade back at the lines it came from
+      ---
+      duration_ms: 0.664208
+      type: 'test'
+      ...
+    # Subtest: writes nothing anywhere while building a preview
+    ok 5 - writes nothing anywhere while building a preview
+      ---
+      duration_ms: 0.249958
+      type: 'test'
+      ...
+    1..5
+ok 33 - what the preview tells the trader
+  ---
+  duration_ms: 1.774333
+  type: 'suite'
+  ...
+1..33
+# tests 179
+# suites 33
+# pass 179
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 10334.399958

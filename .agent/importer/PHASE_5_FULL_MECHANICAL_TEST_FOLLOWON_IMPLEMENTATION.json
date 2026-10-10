@@ -1,0 +1,30 @@
+{
+  "authorization_sha256": "b87250a2168a4137f455bb115a97dd3b31b9f689ddc7d7c7883542580f24c946",
+  "paths": [
+    {
+      "path": "tests/trade-review-repository.test.ts",
+      "current_sha256": "530cbc3b607f88474f54bcee776587efb2322bd4e8b5af67daa1b7ffe866f893",
+      "inverse_restored_sha256": "94fefc9ab3fe70d68602ad57e70c57c1c349dd2aa3fa8b10425c52f706af4b87",
+      "all_original_bytes_restore_exactly": true
+    },
+    {
+      "path": "tests/trade-setup-link.test.ts",
+      "current_sha256": "0fd8d2a66a269ed6e882703b73801238598dcc5a5d7075c5bbf455e75a2bf95a",
+      "inverse_restored_sha256": "fde0bbd54b56f9b6cc5fcc90a4b5244907f635b96a70204a1739f25d33a9af2e",
+      "all_original_bytes_restore_exactly": true
+    },
+    {
+      "path": "tests/trade-playbook-ux.test.ts",
+      "current_sha256": "46e4625b6ccf13f17e62db33982988b79def409c0503240ebb267f7660383481",
+      "inverse_restored_sha256": "7fe122c3c8b61b5f1c5895a0fceb747e254cd1e666bd15bd96520b71a6ffd947",
+      "all_original_bytes_restore_exactly": true
+    },
+    {
+      "path": "tests/trades-ux.test.ts",
+      "current_sha256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+      "inverse_restored_sha256": "d16fe798017f4ebc9ea457b2319e873ab5b19bfb462d24d2bc7ff2a3674ab852",
+      "all_original_bytes_restore_exactly": true
+    }
+  ],
+  "no_product_render_or_style_changes": true
+}

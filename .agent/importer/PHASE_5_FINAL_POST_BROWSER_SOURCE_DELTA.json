@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "browser_proof_sha256": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d",
+  "changed_since_browser": [
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "c783ccd1c125811311039fb3a695c7959b9a33b583490918d2e6ea08e2fd8bf5",
+      "repo_and_copy_equal": true,
+      "current_sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3"
+    }
+  ],
+  "unchanged_browser_module_count": 67,
+  "reason": "Financial metadata comparison/rebuild plus financial receipt type-only relocation restoring frozen workflow-contract. Relocation emits byte-identical JavaScript in all three modules; UI/render/control behavior unchanged.",
+  "type_relocation_evidence": {
+    "path": ".agent/importer/PHASE_5_RECEIPT_TYPE_RELOCATION.json",
+    "sha256": "4df455ef1e100b24c4fc6f7714cdc6298295b53704d2e5a950af23589ebf57b7"
+  },
+  "no_rendered_or_keyboard_control_changes": true,
+  "immutable_original_proof_preserved": true
+}

@@ -1,0 +1,20 @@
+{
+  "authorization_sha256": "4c2207baa23659db745a3ba1091433cdbe07ed80559e1dbbfc2524c992f415f6",
+  "paths": [
+    {
+      "path": "tests/trade-paging.test.ts",
+      "current_sha256": "69965d5b86eb717a053e6f52a15c15cab88c4cf9f26693b4fc430ab9433c026f",
+      "inverse_wiring_sha256": "fa8d8f5ba2227154f88905d1b6fb90b09fac7794b9b5400e92d59c2a5db0b52c",
+      "exact_current_authorized": true,
+      "inverse_restores_pre_wiring": true
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "current_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "inverse_wiring_sha256": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5",
+      "exact_current_authorized": true,
+      "inverse_restores_pre_wiring": true
+    }
+  ],
+  "no_existing_assertion_or_fixture_or_mock_behavior_changed": true
+}

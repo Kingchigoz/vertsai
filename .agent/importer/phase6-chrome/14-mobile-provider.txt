@@ -1,0 +1,246 @@
+Window: "127.0.0.1:4319", App: Google Chrome.
+0 standard window 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/, Secondary Actions: Raise
+	1 container 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: 127.0.0.1:4319, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Open Claude
+Has access to this site
+					14 pop up button Llama Logic
+Wants access to this site
+					15 pop up button Extensions
+				16 button Curious
+				17 pop up button Chrome
+			18 toolbar Bookmarks
+				19 toolbar Saved Tab Groups
+					20 saved tab group button  ⌛Lagos buyer intelligence agent architecture group - Opened
+					21 saved tab group button  ✅Vertsai Development system group - Opened
+					22 saved tab group button  Vertsai Insights agentic foundation group - Opened
+					23 button Tab groups
+				24 splitter Separator
+				25 bookmark button stonk ↓ $3.08K | Axiom SOL
+				26 bookmark button LAKEWAR $2.89K | Pump
+				27 bookmark folder button All Bookmarks
+				28 splitter Separator
+			29 container
+				30 scroll area
+					31 HTML content DevTools, URL: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@3ff7ac5a9224be9156d7f8703a06e22890aafd34/&targetType=tab&can_dock=true
+						32 container
+							33 container
+								34 container
+									35 toolbar
+										36 text Dimensions:
+										37 pop up button Device type, Value: Responsive
+											38 (selected) Responsive
+										39 stepper (settable, float) Width, Value: 390
+										40 text ×
+										41 stepper (settable, float) Height (leave empty for full), Value: 844
+										42 pop up button Zoom, Value: Fit to window
+											43 (selected) Fit to window
+										44 pop up button Throttling, Value: Disabled: No throttling
+											45 (selected) Disabled: No throttling
+										46 pop up button 'Save-Data': default
+											47 (selected) 'Save-Data': default
+										48 button Rotate
+									49 toolbar
+										50 button More options
+									51 container
+								52 container
+									53 container
+										54 container
+											55 container Main toolbar
+												56 toolbar
+													57 container Select an element in the page to inspect it, Help: Select an element in the page to inspect it - ⌘ ⇧ C
+														58 toggle button Select an element in the page to inspect it - ⌘ ⇧ C, Value: 0
+													59 container Toggle device toolbar, Help: Toggle device toolbar - ⌘ ⇧ M
+														60 toggle button Toggle device toolbar - ⌘ ⇧ M, Value: 1
+												61 container
+													62 tab group Panels
+														63 tab (settable, integer) Elements, Value: 0
+														64 tab (selected) Console, Value: 1
+														65 tab (settable, integer) Sources, Value: 0
+														66 tab (settable, integer) Network, Value: 0
+														67 tab (settable, integer) Performance, Value: 0
+														68 tab (settable, integer) Memory, Value: 0
+														69 tab (settable, integer) Application, Value: 0
+														70 tab (settable, integer) Security, Value: 0
+													71 pop up button More tabs
+												72 toolbar
+													73 container Open Issues to view 89 issues: 89 possible improvements
+														74 button Open Issues to view 89 issues: 89 possible improvements
+													75 button Page: Main
+													76 button  AI assistance, Help: Open AI assistance panel
+													77 container Settings, Help: Settings - F1 - ⇧ ?
+														78 button Settings - F1 - ⇧ ?
+													79 pop up button Customize and control DevTools
+														80 button Customize and control DevTools
+													81 container Close
+														82 button Close
+											83 container Console panel
+												84 container console
+													85 container
+														86 toolbar
+															87 container Show Console sidebar
+																88 button Show Console sidebar
+															89 container Clear console, Help: Clear console - Ctrl L - ⌘ K
+																90 button Clear console - Ctrl L - ⌘ K
+															91 container Collapse all
+																92 button Collapse all
+															93 button JavaScript context: top
+															94 container Create live expression
+																95 button Create live expression
+															96 text entry area (settable) Filter
+																97 text Filter
+															98 pop up button Log level: Default levels
+																99 text Default levels
+															100 container Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 89 possible improvements
+																101 button Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 89 possible improvements
+															102 container Console settings
+																103 toggle button Console settings, Value: 0
+															104 container 2 messages in console
+														105 container
+															106 container
+																107 container %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools
+																	108 container  Download the React DevTools for a better development experience: https://react.dev/link/react-devtools Stack table collapsed
+																		109 container
+																			110 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			111 text Download the React DevTools for a better development experience: 
+																			112 link https://react.dev/link/react-devtools
+																				113 text https://react.dev/link/react-devtools
+																114 container [HMR] connected
+																	115 container  [HMR] connected Stack table collapsed
+																		116 container
+																			117 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			118 text [HMR] connected
+															119 container
+																120 container
+																	121 text entry area (settable) Console prompt, Value: Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+
+																		122 text Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+										123 container Drawer
+											124 container
+												125 toolbar
+													126 pop up button More tools
+														127 button More tools
+												128 tab group
+													129 tab (selected) Console, Value: 1
+													130 tab (settable, integer) AI assistance, Value: 0
+												131 toolbar
+													132 container Toggle drawer orientation
+														133 button Toggle drawer orientation
+													134 container Expand drawer
+														135 button Expand drawer
+													136 container Close drawer
+														137 button Close drawer
+												138 container Console panel
+							139 text DevTools is docked to right 
+				140 scroll area
+					141 HTML content 127.0.0.1:4319/
+						142 container
+							143 text Vertsai · isolated synthetic importer fixture
+							144 heading Review financial enrichment, Value: 1
+								145 text Review financial enrichment
+							146 text These local scenarios derive from actual retained-source import jobs and enrichment transactions. No live account, credentials or production writes.
+							147 text Fixture scenario
+							148 pop up button Fixture scenario, Value: Provider suggestions
+								149 (selected) Provider suggestions
+							150 text Wait for the current operation before submitting another change.
+							151 container Use a provider starting point
+								152 heading Use a provider starting point, Value: 2
+									153 text Use a provider starting point
+								154 text Optional editable templates for the supported export configuration. A provider name does not confirm timezone, currency, fees or financial authority.
+								155 disclosure triangle Compatible profiles (1)
+									156 text Compatible profiles (
+									157 text 1
+									158 text )
+							159 container Review source meanings
+								160 heading Review source meanings, Value: 2
+									161 text Review source meanings
+								162 text Set the source rules explicitly. Account currency, matching headers and zero values do not establish these meanings.
+								163 disclosure triangle Actions and quantity signs
+									164 text Actions and quantity signs
+								165 disclosure triangle Time format, timezone and daylight saving
+									166 text Time format, timezone and daylight saving
+								167 disclosure triangle Currency and fee convention
+									168 text Currency and fee convention
+								169 disclosure triangle Commission denomination column
+									170 text Commission denomination column
+								171 disclosure triangle External identifier namespaces
+									172 text External identifier namespaces
+								173 disclosure triangle Execution rows and source precision
+									174 text Execution rows and source precision
+								175 disclosure triangle Financial scope and total-cost authority
+									176 text Financial scope and total-cost authority
+							177 container Confirm the current interpretation
+								178 heading Confirm the current interpretation, Value: 2
+									179 text Confirm the current interpretation
+								180 container
+									181 text Readiness:  incomplete draft  · revision  1
+								182 container
+									183 disclosure triangle Mapping diagnostics (5 reported)
+										184 text Mapping diagnostics (
+										185 text 5
+										186 text  reported)
+									187 content list
+										188 container
+											189 text action:  Action and quantity-sign semantics must be specified. ( draft-action-required )
+										190 container
+											191 text timestamp:  Timestamp format, timezone, and DST-fold semantics must be specified. ( draft-time-required )
+										192 container
+											193 text currency:  Currency source and interpretation must be specified. ( draft-currency-required )
+										194 container
+											195 text financial:  Fee sign and inclusion semantics must be specified. ( draft-fee-semantics-required )
+										196 container
+											197 text workflow-context:  Execution row granularity and source precision must be specified. ( draft-workflow-context-required )
+								198 text Each confirmation applies to the current server draft and context. Editing a meaning or copying a saved draft can invalidate previous confirmations. A checked local control is never approval.
+								199 text Complete the required mapping and context before confirmation requests can be issued.
+								200 button (disabled) Build preview
+							201 disclosure triangle Isolated local operations (5)
+								202 text Isolated local operations (
+								203 text 5
+								204 text )
+			205 container Infobar Container
+				206 container Infobar
+					207 container
+						208 text "Claude" started debugging this browser
+						209 button Cancel
+					210 button Close
+			211 pop up button Tab search
+			212 container
+				213 tab group
+					214 tab (selected, settable, boolean) 127.0.0.1:4319 - Memory usage - 257 MB, Value: on
+						215 button Close
+					216 tab group  group ⌛Lagos buyer intelligence agent architecture - 1 Tab, •  sale and buy Nigeria used cars in Lagos | What… - Expanded
+					217 tab (settable, boolean) Value: off, sale and buy Nigeria used cars in Lagos | What car do you want and what’s your budget - Part of group ⌛Lagos buyer intelligence agent architecture
+						218 button Close
+			219 button New Tab
+			220 button Open Gemini in Chrome
+	221 close button
+	222 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	223 minimize button
+224 menu bar
+	225 Chrome
+	226 File
+	227 Edit
+	228 View
+	229 History
+	230 Bookmarks
+	231 Profiles
+	232 Tab
+	233 Window
+	234 Help
+
+Selected text: ```
+Vertsai · isolated synthetic importer fixtureReview financial enrichmentThese local scenarios derive from actual retained-source import jobs and enrichment transactions. No live account, credentials or production writes.Fixture scenario￼Wait for the current operation before submitting another change.Use a provider starting pointOptional editable templates for the supported export configuration. A provider name does not confirm timezone, currency, fees or financial authority.Compatible profiles (1)Review source meaningsSet the source rules explicitly. Account currency, matching headers and zero values do not establish these meanings.Actions and quantity signsTime format, timezone and daylight savingCurrency and fee conventionCommission denomination columnExternal identifier namespacesExecution rows and source precisionFinancial scope and total-cost authorityConfirm the current interpretationReadiness: incomplete draft · revision 1Mapping diagnostics (5 reported)action: Action and quantity-sign semantics must be specified. (draft-action-required)timestamp: Timestamp format, timezone, and DST-fold semantics must be specified. (draft-time-required)currency: Currency source and interpretation must be specified. (draft-currency-required)financial: Fee sign and inclusion semantics must be specified. (draft-fee-semantics-required)workflow-context: Execution row granularity and source precision must be specified. (draft-workflow-context-required)Each confirmation applies to the current server draft and context. Editing a meaning or copying a saved draft can invalidate previous confirmations. A checked local control is never approval.Complete the required mapping and context before confirmation requests can be issued.Build previewIsolated local operations (5)￼
+```
+
+Note: Pay special attention to the content selected by the user. If the user asks a question or refers to the content they are looking at on-screen, they might be referring to the selected content (but they might be referring to something else that's visible, too).

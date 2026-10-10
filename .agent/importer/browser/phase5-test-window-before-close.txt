@@ -1,0 +1,147 @@
+Window: "127.0.0.1:4319", App: Google Chrome.
+0 standard window 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/, Secondary Actions: Raise
+	1 container 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: 127.0.0.1:4319, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Open Claude
+Has access to this site
+					14 pop up button Llama Logic
+Wants access to this site
+					15 pop up button Extensions
+				16 button Curious
+				17 pop up button Chrome
+			18 toolbar Bookmarks
+				19 toolbar Saved Tab Groups
+					20 saved tab group button  ✅Vertsai Development system group - Opened
+					21 saved tab group button  Vertsai Insights agentic foundation group - Opened
+					22 button Tab groups
+				23 splitter Separator
+				24 bookmark button stonk ↓ $3.08K | Axiom SOL
+				25 bookmark button LAKEWAR $2.89K | Pump
+				26 bookmark folder button All Bookmarks
+				27 splitter Separator
+			28 container
+				29 scroll area
+					30 HTML content 127.0.0.1:4319/
+						31 container
+							32 heading Import trades, Value: 1
+								33 text Import trades
+							34 text Isolated financial completeness fixture. Original synthetic CSV workflows and actual candidate components; every operation is local. No authentication, Firebase, scheduler, credentials or AI service is connected.
+							35 container Financial fixture scenarios
+								36 toggle button desktop mapping, Value: 0
+								37 toggle button desktop preview, Value: 0
+								38 toggle button reversal meanings, Value: 0
+								39 toggle button group preview, Value: 0
+								40 toggle button recovered job, Value: 0
+								41 toggle button source evidence, Value: 0
+								42 toggle button group evidence, Value: 0
+								43 toggle button account coverage, Value: 0
+								44 toggle button cross-day Calendar, Value: 1
+								45 toggle button economic edit, Value: 0
+								46 toggle button Insights coverage, Value: 0
+								47 toggle button coach coverage, Value: 0
+							48 text Local fixture operations:  none
+							49 heading Calendar · September 2026, Value: 2
+								50 text Calendar · September 2026
+							51 text Month P&L — unavailable The combined result crosses canonical trading days. No daily allocation is made, and equity stops at the gap.
+							52 container Month summary
+								53 text Total P&L
+								54 text Unavailable
+								55 text —  vs. August Total Trades
+								56 text 2
+								57 text —  vs. August Win Rate
+								58 text —
+								59 text —  vs. August Profit Factor
+								60 text —
+								61 text —  vs. August
+							62 container Month detail
+								63 text Avg. Win
+								64 text —
+								65 text Avg. Loss
+								66 text —
+								67 text Best Day
+								68 text —
+								69 text Daily financial results unavailable
+								70 text Worst Day
+								71 text —
+								72 text Daily financial results unavailable
+								73 text Green Days
+								74 text —
+								75 text Avg. Trades/Day
+								76 text 2.0
+								77 text 1 traded day
+							78 container
+								79 heading Monthly Performance, Value: 2
+									80 text Monthly Performance
+								81 text Last 6 months $0
+								82 container
+									83 image April 2026: No trades
+									84 image May 2026: No trades
+									85 image June 2026: No trades
+									86 image July 2026: No trades
+									87 image August 2026: No trades
+									88 image September 2026: Not counted
+								89 text Apr May Jun Jul Aug Sep
+							90 container
+								91 heading P&L Curve, Value: 2
+									92 text P&L Curve
+								93 text September Equity curve unavailable: retained daily financial results contain a gap. No missing result is treated as zero.
+							94 container
+								95 heading Performance by Day of Week, Value: 2
+									96 text Performance by Day of Week
+								97 text Individual financial outcomes are incomplete; weekday comparisons are unavailable.
+							98 container
+								99 heading Performance by Setup, Value: 2
+									100 text Performance by Setup
+								101 text Top 5 No trades in  September  carry a setup.
+							102 container
+								103 heading Long vs Short, Value: 2
+									104 text Long vs Short
+								105 container
+									106 text 2 Trades
+								107 definition list
+									108 container Long
+										109 text Long
+									110 text 1 (50%)
+									111 container Short
+										112 text Short
+									113 text 1 (50%)
+			114 container Infobar Container
+				115 container Infobar
+					116 container
+						117 text "Claude" started debugging this browser
+						118 button Cancel
+					119 button Close
+			120 pop up button Tab search
+			121 container
+				122 tab group
+					123 tab (selected, settable, boolean) 127.0.0.1:4319 - Memory usage - 337 MB, Value: on
+						124 button Close
+			125 button New Tab
+			126 button Open Gemini in Chrome
+	127 close button
+	128 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	129 minimize button
+130 menu bar
+	131 Chrome
+	132 File
+	133 Edit
+	134 View
+	135 History
+	136 Bookmarks
+	137 Profiles
+	138 Tab
+	139 Window
+	140 Help
+
+The focused UI element is 44 toggle button cross-day Calendar, Value: 1

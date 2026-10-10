@@ -1,0 +1,156 @@
+TAP version 13
+# (node:54419) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-progress.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W5.01 progress is projected read-only owner/account scoped, inactive readable, safe failures and no metadata/plan read
+ok 1 - W5.01 progress is projected read-only owner/account scoped, inactive readable, safe failures and no metadata/plan read
+  ---
+  duration_ms: 1360.936375
+  type: 'test'
+  ...
+# Subtest: W5.02 exact20+1 pages stable watermark and same-time ID tie-break, invalid cursors refuse without repair
+ok 2 - W5.02 exact20+1 pages stable watermark and same-time ID tie-break, invalid cursors refuse without repair
+  ---
+  duration_ms: 859.151167
+  type: 'test'
+  ...
+# Subtest: W5.03 pause/continue manual remains paused and explicit enable uses revisions without resetting engine
+ok 3 - W5.03 pause/continue manual remains paused and explicit enable uses revisions without resetting engine
+  ---
+  duration_ms: 633.270166
+  type: 'test'
+  ...
+# Subtest: W1.06 actual five action adapters reject unauthenticated hostile inputs before delegation and derive server UID
+ok 4 - W1.06 actual five action adapters reject unauthenticated hostile inputs before delegation and derive server UID
+  ---
+  duration_ms: 609.458958
+  type: 'test'
+  ...
+# Subtest: W5.04 accepted256-character Unicode account IDs retain UTF8 canonical20-row pagination and128UID bound
+ok 5 - W5.04 accepted256-character Unicode account IDs retain UTF8 canonical20-row pagination and128UID bound
+  ---
+  duration_ms: 482.723459
+  type: 'test'
+  ...
+# (node:54420) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-worker-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W2.01 atomic generic publication adds exact queue and30day cleanup with read-only same-token retry
+ok 6 - W2.01 atomic generic publication adds exact queue and30day cleanup with read-only same-token retry
+  ---
+  duration_ms: 1306.735708
+  type: 'test'
+  ...
+# Subtest: W3.01 shared manual and worker lease admits one contender and all mutations retain unique outcome
+ok 7 - W3.01 shared manual and worker lease admits one contender and all mutations retain unique outcome
+  ---
+  duration_ms: 647.051333
+  type: 'test'
+  ...
+# Subtest: W3.02 pause invalidates held engine transaction; stale release leaves paused queue and no trade
+ok 8 - W3.02 pause invalidates held engine transaction; stale release leaves paused queue and no trade
+  ---
+  duration_ms: 644.541291
+  type: 'test'
+  ...
+# Subtest: W3.03 expired fence takeover rejects old writer and stale release never clears successor
+ok 9 - W3.03 expired fence takeover rejects old writer and stale release never clears successor
+  ---
+  duration_ms: 582.808667
+  type: 'test'
+  ...
+# Subtest: W3.04 account-context drift blocks queue without financial or engine failure writes
+ok 10 - W3.04 account-context drift blocks queue without financial or engine failure writes
+  ---
+  duration_ms: 587.570166
+  type: 'test'
+  ...
+# Subtest: W3.05 four global slots and one account lease bound concurrent manual and automatic execution
+ok 11 - W3.05 four global slots and one account lease bound concurrent manual and automatic execution
+  ---
+  duration_ms: 380.8095
+  type: 'test'
+  ...
+# Subtest: W3.06 mutation transaction conflicts with pause before commit and publishes no stale item/outcome
+ok 12 - W3.06 mutation transaction conflicts with pause before commit and publishes no stale item/outcome
+  ---
+  duration_ms: 568.673167
+  type: 'test'
+  ...
+# Subtest: W4.01 storage failure preserves retryable engine and exact30s backoff; independent due drain advances
+ok 13 - W4.01 storage failure preserves retryable engine and exact30s backoff; independent due drain advances
+  ---
+  duration_ms: 579.0105
+  type: 'test'
+  ...
+# Subtest: W4.02 eight successful no-progress leases exhaust exact backoff without failing approved engine
+ok 14 - W4.02 eight successful no-progress leases exhaust exact backoff without failing approved engine
+  ---
+  duration_ms: 604.998875
+  type: 'test'
+  ...
+# Subtest: W4.03 malformed head candidate quarantines only its own key and a healthy next candidate advances
+ok 15 - W4.03 malformed head candidate quarantines only its own key and a healthy next candidate advances
+  ---
+  duration_ms: 565.509958
+  type: 'test'
+  ...
+# Subtest: W3.07 pause after attempt transition fences trade hook and avoids stale failure status
+ok 16 - W3.07 pause after attempt transition fences trade hook and avoids stale failure status
+  ---
+  duration_ms: 442.993792
+  type: 'test'
+  ...
+# Subtest: W4.05 malformed immutable plan blocks only its trusted queue as aggregate safety outcome
+ok 17 - W4.05 malformed immutable plan blocks only its trusted queue as aggregate safety outcome
+  ---
+  duration_ms: 578.833334
+  type: 'test'
+  ...
+# Subtest: W4.06 actual15second preparation deadline stops before50items without inventing completion
+ok 18 - W4.06 actual15second preparation deadline stops before50items without inventing completion
+  ---
+  duration_ms: 335.948375
+  type: 'test'
+  ...
+# Subtest: W2.02 old unmanaged jobs are readonly until explicit enrollment and preserve approved generic context
+ok 19 - W2.02 old unmanaged jobs are readonly until explicit enrollment and preserve approved generic context
+  ---
+  duration_ms: 587.051041
+  type: 'test'
+  ...
+# Subtest: W4.07 malformed noncanonical global key is quarantined without trusting payload paths
+ok 20 - W4.07 malformed noncanonical global key is quarantined without trusting payload paths
+  ---
+  duration_ms: 583.727916
+  type: 'test'
+  ...
+# Subtest: W4.08 busy due candidate reschedules15s while next-account work advances; soft deadline starts no work
+ok 21 - W4.08 busy due candidate reschedules15s while next-account work advances; soft deadline starts no work
+  ---
+  duration_ms: 436.483208
+  type: 'test'
+  ...
+# Subtest: W3.08 crash after final item before release heals actual completion without duplicate outcome
+ok 22 - W3.08 crash after final item before release heals actual completion without duplicate outcome
+  ---
+  duration_ms: 680.841167
+  type: 'test'
+  ...
+# Subtest: W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+ok 23 - W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+  ---
+  duration_ms: 1568.773458
+  type: 'test'
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 23
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12414.555625

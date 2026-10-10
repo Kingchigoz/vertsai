@@ -1,8 +1,8 @@
+import {financialPnl} from "./FinancialCoverage";
 import Link from "next/link";
 
 import { cn } from "@/lib/cn";
 import { formatPrice, formatQuantity } from "@/lib/trading/formatting";
-import { formatPnl } from "@/lib/trading/money";
 import type { Trade } from "@/lib/trading/trades";
 
 /**
@@ -73,7 +73,7 @@ export function AccountRecentTrades({
         </thead>
         <tbody>
           {trades.map((trade) => {
-            const gain = trade.netPnlMinor > 0;
+            const gain = trade.netPnlMinor!==null && trade.netPnlMinor > 0;
             const flat = trade.netPnlMinor === 0;
             const setup = trade.setup ? setupNames.get(trade.setup.setupId) : null;
 
@@ -110,10 +110,10 @@ export function AccountRecentTrades({
                 <td
                   className={cn(
                     "px-4 py-[3px] text-right font-medium whitespace-nowrap tabular-nums",
-                    flat ? "text-muted" : gain ? "text-accent" : "text-error",
+                    trade.netPnlMinor===null || flat ? "text-muted" : gain ? "text-accent" : "text-error",
                   )}
                 >
-                  {formatPnl({ minor: trade.netPnlMinor, currency: trade.currency })}
+                  {financialPnl(trade.netPnlMinor,trade.currency)}
                 </td>
               </tr>
             );

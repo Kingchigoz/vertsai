@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T02:33:15.091449+00:00",
+  "status": "PASS, bounded consolidated verification complete",
+  "first_round": ".agent/importer/PHASE_4_BROWSER_FIRST_PASS.json",
+  "isolation": {
+    "version": 1,
+    "launcherPid": 46971,
+    "workspace": "/private/tmp/vertsai-import-phase4-ui-T9pzx4",
+    "url": "http://127.0.0.1:4318",
+    "modules": [
+      "components/app/import/GenericTradeImport.tsx",
+      "components/app/import/ImportConfirmationReview.tsx",
+      "components/app/import/ImportContextEditor.tsx",
+      "components/app/import/ImportFields.tsx",
+      "components/app/import/ImportJobHistory.tsx",
+      "components/app/import/ImportMappingEditor.tsx",
+      "components/app/import/ImportPreview.tsx",
+      "components/app/import/ImportSavedMappings.tsx",
+      "components/app/import/ImportSessionRecovery.tsx",
+      "components/app/import/ImportSourceInspection.tsx",
+      "components/app/import/ImportSourceRetention.tsx",
+      "components/app/import/import-job-polling.ts",
+      "components/ui/Button.tsx",
+      "lib/cn.ts",
+      "lib/trading/decimal.ts",
+      "lib/trading/import/import-ui-labels.ts",
+      "lib/trading/import/import-ui-state.ts",
+      "lib/trading/money.ts",
+      "tests/fixtures/import-phase-4-ui-preview.tsx"
+    ],
+    "environment": "explicit safe allowlist, no production environment or credentials",
+    "serverGraph": "fixture-only generated app; no real actions/auth/Firebase/layout/data routes"
+  },
+  "closed_findings": [
+    {
+      "finding": "Synthetic jobPage ignored filter",
+      "resolution": "Actual preview now partitions23deterministic jobs:8terminal and15active,20all first/3next; no production semantic change",
+      "checks": [
+        "Desktop terminal8rows,0ready,noNext",
+        "Keyboard firstViewJob selected exactID0 progress+joblink",
+        "Mobile active15rows,0completed",
+        "Mobile all20,next3,Previous enabled"
+      ]
+    }
+  ],
+  "desktop": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "no_overflow": true
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "document_width": 379,
+    "no_overflow": true
+  },
+  "production_ui_defects": [],
+  "scope": "One consolidated desktop/mobile synthetic UI verification and bounded correction verification; actual repository/poll/fencing/retention controls are separate tests. No extra detector/design loop.",
+  "cleanup": {
+    "agent_tab_closed": true,
+    "viewport_reset": true,
+    "fixture_process_shutdown": "requested from owning Sol agent"
+  },
+  "screenshots": [
+    {
+      "path": ".agent/importer/browser/phase4-final-desktop-terminal-history.jpg",
+      "sha256": "96bc204dab3c393df5cb192a76da1c9d618d24757b583d2b8c9b5f03b09ed8bd",
+      "bytes": 141873
+    },
+    {
+      "path": ".agent/importer/browser/phase4-final-mobile-active-history.jpg",
+      "sha256": "13e19e93b6f1defde58aa3de710a03ca907150bf0d67a67fcf33ba5300c76f81",
+      "bytes": 143224
+    },
+    {
+      "path": ".agent/importer/browser/phase4-final-mobile-history-next.jpg",
+      "sha256": "323e94b83200213712d0306d8ccce5a49f71226de50648f31abd0c9ba42be07d",
+      "bytes": 85777
+    }
+  ]
+}

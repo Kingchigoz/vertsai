@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T08:39:12.877416+00:00",
+  "status": "AUTHORIZED exact mechanical test dependency wiring; no architecture change or milestone acceptance",
+  "authority": "Current human directly instructs Sol continuous implement/test/debug/fix and forbids sending routine mechanical failures to Astra; this is a narrow administrative scope exception for a closed test loader under the already defined existing-tests-and-harness family, with all existing assertions and mock behavior preserved. Root records explicitly rather than altering immutable Astra contracts or asking Astra for a new architectural decision.",
+  "request": ".agent/importer/PHASE_5_LEGACY_HARNESS_WIRING_REQUEST.json",
+  "request_sha256": "cae1e48220768630cc6c681157706cbd42ea20e36c4b43efeda6e0ddcf392899",
+  "paths": [
+    {
+      "path": "tests/trade-paging.test.ts",
+      "current_sha256": "fa8d8f5ba2227154f88905d1b6fb90b09fac7794b9b5400e92d59c2a5db0b52c",
+      "proposed_post_sha256": "69965d5b86eb717a053e6f52a15c15cab88c4cf9f26693b4fc430ab9433c026f",
+      "patch": ".agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff",
+      "patch_sha256": "6eff55a7b2005c849a4536eb175cecccc84e1c4db1a08ffca0327d2ffb3bc918",
+      "maximum_change": "Exactly four real pure-module imports and matching module-map exports; one real group-repository closed VM loader allowlist entry. Existing db.getAll/owned store executes real module. No assertions/fixtures/database mocks/global runtime altered.",
+      "assertions_all_byte_exact": true,
+      "A1_507byte_Account_case_and_all_amount_assertions_unchanged": true,
+      "backup": "/private/tmp/vertsai-phase5-mechanical-test-wiring-05thmqa8/tests/trade-paging.test.ts",
+      "baseline_sha256": "fa8d8f5ba2227154f88905d1b6fb90b09fac7794b9b5400e92d59c2a5db0b52c",
+      "root_in_memory_exact_patch_verified": true,
+      "added_lines": 9
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "current_sha256": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5",
+      "proposed_post_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "patch": ".agent/importer/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff",
+      "patch_sha256": "8cd7eb60f151e5d6b445955a0776654943ea0bd44be9708ad97bd4856bcdafba",
+      "maximum_change": "Exactly four real pure-module imports and matching module-map exports; one real group-repository closed VM loader allowlist entry. Existing db.getAll/owned store executes real module. No assertions/fixtures/database mocks/global runtime altered.",
+      "assertions_all_byte_exact": true,
+      "A1_507byte_Account_case_and_all_amount_assertions_unchanged": true,
+      "backup": "/private/tmp/vertsai-phase5-mechanical-test-wiring-05thmqa8/tests/trade-validation.test.ts",
+      "baseline_sha256": "d55a23eace35e9f192293618c8ef9889e1c54c7dcbdd7173b9fe86236a6c2f72",
+      "root_in_memory_exact_patch_verified": true,
+      "added_lines": 9
+    }
+  ],
+  "extra_existing_path": "tests/trade-paging.test.ts",
+  "followon_A1_existing_path": "tests/trade-validation.test.ts",
+  "maximum_change": "Only the two exact pinned nine-addition-line patches:4realpuremoduleimports,4mapentries,1closedVMloaderentry. Execute real group repository through existing owned store/getAll. No assertions, fixtures, query mocks, Account QuerySnapshot.empty case, public API, production code or resource semantics change.",
+  "immutable_A1": "Original A1 authorization/post93d964 remains immutable ancestry. Exact inverse new wiring must restore93d964; inverse original two assertions then restores originald55a23. Account507B remains311e9899\u2026 and Account production fccc7001\u2026",
+  "required_controls": [
+    "Exact pre/post SHA and reversible byte ancestry for both files; all existing assertions unchanged",
+    "Paging suite and original A1 selected cases run against actual group repository; same sole Account failure classification",
+    "New Phase5 hash guard/manifests bind this root administrative exception, immutable five Astra addenda and original A1 SHA, current wiring SHA, scope/reason, unchanged fixtures/assertions; no blanket bypass",
+    "Affected engine/validation/consumer/UI gates pass; final unchanged npm test and post-full npx tsc --noEmit"
+  ],
+  "Astra": "Whole milestone audit remains once after complete gate; no extra definition or interim acceptance requested",
+  "Git_and_production": "No staging/commit/push/deploy/production writes",
+  "backup": "/private/tmp/vertsai-phase5-mechanical-test-wiring-05thmqa8"
+}

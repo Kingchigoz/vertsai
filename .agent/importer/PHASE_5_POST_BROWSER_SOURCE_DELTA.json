@@ -1,0 +1,26 @@
+{
+  "at_utc": "2026-10-08T07:54:38.713884+00:00",
+  "status": "Post-browser non-UI financial edit comparison/rebuild delta disclosed; not milestone acceptance",
+  "browser_proof_sha256": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d",
+  "changed_since_browser": [
+    {
+      "path": "lib/trading/trades.ts",
+      "chrome_sha256": "c783ccd1c125811311039fb3a695c7959b9a33b583490918d2e6ea08e2fd8bf5",
+      "current_sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3"
+    }
+  ],
+  "unchanged_browser_module_count": 67,
+  "unchanged_ui_sources": true,
+  "reason": "Source-sequence label renumbering by form is not an economic change; metadata save derives from exact original executions and preserves original timestamp strings/sequence/source evidence. Same-instant array order retained.",
+  "actual_handler_regression": {
+    "test_path": "tests/import-phase-5-edits.test.ts",
+    "current_sha256": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
+    "log": "/private/tmp/vertsai-phase5-edit-action-development5.log",
+    "log_sha256": "14a46dc9ceba21699234cb0b79cb2ed7249576535b41eaf5100551abb5cc52d5",
+    "TAP": "6/6 pass,0fail/cancel/skip/todo",
+    "command_and_exit": "Sol reports real edit-action development run; final exact command/exit binding required in Sol complete gate packet"
+  },
+  "physical_mobile_hardware_tested": false,
+  "extra_visual_round": false,
+  "extra_static_detector": false
+}

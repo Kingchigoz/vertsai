@@ -1,0 +1,9 @@
+{
+  "checked": 97,
+  "authorized_in_progress_supersessions": [
+    "app/app/trades/import/page.tsx",
+    "tests/helpers/import-firestore.ts"
+  ],
+  "unexpected_mismatches": [],
+  "purpose": "Scope verification during Slice12 implementation; not acceptance"
+}

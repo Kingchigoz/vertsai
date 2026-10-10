@@ -1,4 +1,5 @@
 "use client";
+import {financialPnl} from "./FinancialCoverage";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -8,7 +9,6 @@ import { Checkbox } from "@/components/ui/Checkbox";
 import { accountDisplayName, type TradingAccount } from "@/lib/trading/accounts";
 import { formatPrice, formatQuantity } from "@/lib/trading/formatting";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatPnl } from "@/lib/trading/money";
 import type { Trade } from "@/lib/trading/trades";
 import type { SetupStatus } from "@/lib/trading/playbook";
 import {
@@ -291,13 +291,14 @@ export function TradeTable({
                   ) : (
                     <span
                       className={cn(
-                        trade.netPnlMinor > 0 && "text-accent",
-                        trade.netPnlMinor < 0 && "text-text",
+                        trade.netPnlMinor!==null && trade.netPnlMinor > 0 && "text-accent",
+                        trade.netPnlMinor!==null && trade.netPnlMinor < 0 && "text-text",
                       )}
                     >
-                      {formatPnl({ minor: trade.netPnlMinor, currency: trade.currency })}
+                      {financialPnl(trade.netPnlMinor,trade.currency)}
                     </span>
                   )}
+                  {trade.financial?.groupRef?<span className="text-faint block text-xs">Individual result unavailable</span>:null}
                 </td>
               </tr>
             );

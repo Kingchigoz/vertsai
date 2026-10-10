@@ -1,0 +1,867 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T14:03:34.400659+00:00",
+  "status": "Immutable prior acceptance and Phase5 evidence history; no rewriting in Phase6",
+  "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i",
+  "file_count": 143,
+  "files": [
+    {
+      "path": ".agent/importer/PHASE_5_ACCEPTANCE.md",
+      "sha256": "37a5065a68dbdf4c07c8e72d9bfcba371b109aea159b2fe5ebde4ee00a679e88",
+      "bytes": 6953,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_ACCEPTANCE.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_ACCEPTED_INVENTORY.json",
+      "sha256": "aff2bcce6115a28841a5ddc277d4a8168ab0520b8d62e74da58a2440017c7855",
+      "bytes": 28726,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_ACCEPTED_INVENTORY.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_ADDITIONAL_CONCURRENT_CONFIRMATION.json",
+      "sha256": "454644ba04f3d9c115a8123b3bfc444e55b79ad18e6f46d81ba0db37348f9ba3",
+      "bytes": 590,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_ADDITIONAL_CONCURRENT_CONFIRMATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_ADDITIONAL_CONCURRENT_WORK.json",
+      "sha256": "4d61cb97afbbed138565a8871c0cc0233413950e952bfe9d8ef7477a35496acc",
+      "bytes": 1064,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_ADDITIONAL_CONCURRENT_WORK.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_ALLOWLIST.json",
+      "sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+      "bytes": 77576,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_ALLOWLIST.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDITED_BASELINE.json",
+      "sha256": "0d9b635fd89393f4f4c4fdc2c1d8ec3a104ce61d4e840c6080c963e5eb7ab750",
+      "bytes": 72656,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_AUDITED_BASELINE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDIT_BINDING_CHECK.json",
+      "sha256": "cb73b891f49e90157bc34872200bab3d16614f9cec54e20dd3dd4e774f1370ee",
+      "bytes": 252,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_AUDIT_BINDING_CHECK.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDIT_CONTROLS.ts",
+      "sha256": "46ca15cdf6fe2349489998efb4ecc00d90b316487dc086a0f2d71930e37b2bc6",
+      "bytes": 2137,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_AUDIT_CONTROLS.ts"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDIT_EVIDENCE.json",
+      "sha256": "357a53b2e1913dd74ebd9e3b6db64cc869faaa8d17fe1e3e7b76b05cfd4a233c",
+      "bytes": 4656,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_AUDIT_EVIDENCE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDIT_REQUEST.md",
+      "sha256": "1056e1b35175ab037b28e72fc804367041b92df86551639abb8bfc30bfd70d40",
+      "bytes": 8729,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_AUDIT_REQUEST.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BASELINE.json",
+      "sha256": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+      "bytes": 34472,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_BASELINE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BROWSER_CONFIRMATION_PROGRESS.json",
+      "sha256": "fddfe53555f5dcaaca211ac8411a739e4e5c78f159f12cb802280b90a929a1bf",
+      "bytes": 1208,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_BROWSER_CONFIRMATION_PROGRESS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BROWSER_CORRECTION_PACKET.json",
+      "sha256": "140fb3d3bc1540ccf459f6b1533a83a956c5fc71c16c43995555bd948a4cfcb2",
+      "bytes": 3806,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_BROWSER_CORRECTION_PACKET.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BROWSER_FIRST_ROUND.json",
+      "sha256": "e50baffa0020ca744d1ea911cf0eacbe7b81ce851c3b8d0e0b1dd372c34ecdfa",
+      "bytes": 42099,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_BROWSER_FIRST_ROUND.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BROWSER_ISOLATION.json",
+      "sha256": "ddd5c63bd773fb7249eb924bef46f250137ee672b17102bbb933bde7e2d0779e",
+      "bytes": 11158,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_BROWSER_ISOLATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BROWSER_MODELS.json",
+      "sha256": "bdb0d9dae71f39e8ed35c6be3fd451266a08ec426c288aa30df2b3eb28a8cae0",
+      "bytes": 407174,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_BROWSER_MODELS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BROWSER_SHUTDOWN.json",
+      "sha256": "1ba85f6863005077035d5ec71a625aebcbb827192bf785a35fba1b0704403230",
+      "bytes": 474,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_BROWSER_SHUTDOWN.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CANDIDATE_INVENTORY.json",
+      "sha256": "a2c990f20c7667873a920f82641175aec5d02b20784b011f87a1b685afd5fc29",
+      "bytes": 29196,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CANDIDATE_INVENTORY.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CHROME_BROWSER_PASS.json",
+      "sha256": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d",
+      "bytes": 34916,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CHROME_BROWSER_PASS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CHROME_PREFLIGHT.json",
+      "sha256": "523eb6431324c96e55d78d02be56c0d246d24cc2add6fa5f7dace0284a861df1",
+      "bytes": 796,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CHROME_PREFLIGHT.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_CONCURRENT_WORK.json",
+      "sha256": "827cb5a4a2c41fa5ce5bfea629f15f2573db4c2d3535e0cbf25032a549e07cd1",
+      "bytes": 499,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_CONCURRENT_WORK.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_ADDENDUM.md",
+      "sha256": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+      "bytes": 11112,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_MEMORY_ADDENDUM.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_AUTHORIZATION.json",
+      "sha256": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+      "bytes": 1491,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_MEMORY_AUTHORIZATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_DEFINITION.json",
+      "sha256": "aba3dc8b8ae84c8a5254bf40bbceda52e4e420b7d3ffee3b598c199ce62bc7e7",
+      "bytes": 597,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_MEMORY_DEFINITION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_ROOT_VERIFICATION.json",
+      "sha256": "930ba84be22f84a864be04345578d0d0834a29e10f82be39e256dc6c9dca7878",
+      "bytes": 876,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_MEMORY_ROOT_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_SCOPE_REQUEST.json",
+      "sha256": "0dce845bc64308615a164eada8cce4d10c301a700e184844c8749822fdd2b370",
+      "bytes": 1146,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_MEMORY_SCOPE_REQUEST.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_ROOM_ATTRIBUTION.json",
+      "sha256": "52dc7e25864fcee7394e7d0e2e5db076f8ae081f39658082440506237a63adb9",
+      "bytes": 664,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_ROOM_ATTRIBUTION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_ROOM_ATTRIBUTION_PENDING.json",
+      "sha256": "455e94d6eff9a958cce7fd940b289838e897602676ba43b979eaaffae8648869",
+      "bytes": 536,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_ROOM_ATTRIBUTION_PENDING.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_SCOPE_RESTORATION.json",
+      "sha256": "e9b9974e6aa4e30199899a74701d13e54c42eafb472af82858ffda0d656bd0e1",
+      "bytes": 514,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_COACH_SCOPE_RESTORATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CONCURRENT_WORK.json",
+      "sha256": "7ec3a35a7504449e649354919c8284cf5ecee14ff8f3c4c4fad4397f929f5ad1",
+      "bytes": 1771,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CONCURRENT_WORK.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CONSUMER_AUDIT.json",
+      "sha256": "a29894b9fb4bf87f7bdc3af7dc7ce2dcde8de09caeec7f147b250a57e845b0b6",
+      "bytes": 108562,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CONSUMER_AUDIT.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CONTINUATION_VERIFICATION.json",
+      "sha256": "4b437ed57f6c6d9a5d282ea1858ee476ba84e1a21b78b55d957efaa16088f299",
+      "bytes": 49191,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CONTINUATION_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CONTRACT.md",
+      "sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+      "bytes": 65045,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CONTRACT.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTED_CANDIDATE_INVENTORY.json",
+      "sha256": "033003865c5605c4d177fa2986ffa6cecaa1a269f6fe0331bdc599df637420a5",
+      "bytes": 29005,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTED_CANDIDATE_INVENTORY.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTED_FINAL_ROOT_VERIFICATION.json",
+      "sha256": "47ec45b1ca67f46774e11f0f219cde7582deeb04cbe2f6596e11a789f35f2259",
+      "bytes": 15501,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTED_FINAL_ROOT_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_ISOLATION.json",
+      "sha256": "cd3d6ba8d3f8abf52fef1e5089232bbd0bfa0d7b7ddb2cb037833d890f1421f8",
+      "bytes": 1899,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_BROWSER_ISOLATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_MODEL.json",
+      "sha256": "de2a6399398a5077516d629dff8abb58dfbffe9a98b8c2b150330f281bbae6c1",
+      "bytes": 60707,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_BROWSER_MODEL.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_PREFLIGHT.json",
+      "sha256": "0a8af16808d71ed68e1d5451d4ca765a6eb223ee602bbad69017ac1efbe7b85c",
+      "bytes": 4425,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_BROWSER_PREFLIGHT.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_SHUTDOWN.json",
+      "sha256": "eaa3dd7b4929b2f932d996e94c753b3f1bbeef4415ba7fd444c4d2a7eadd3f6a",
+      "bytes": 5205,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_BROWSER_SHUTDOWN.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_CHROME_BROWSER_PASS.json",
+      "sha256": "1ad1855f075f8609d14356de1603b54ea79ca9db97d3610bd54c33dbb492b2d1",
+      "bytes": 5205,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_CHROME_BROWSER_PASS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_CHROME_SHUTDOWN.json",
+      "sha256": "396be627de884a30c0acc7fb9244f2e740051ba99943343db9e0257f6ac8db0e",
+      "bytes": 760,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_CHROME_SHUTDOWN.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_EVIDENCE_LOG_DEVIATION.json",
+      "sha256": "f0e54f1cab5a5d5f10e7c6b041bb3cc003369e7f2398fb980d8a88dc0d7f12d8",
+      "bytes": 1139,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_EVIDENCE_LOG_DEVIATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_FILES.diff",
+      "sha256": "12bf20adf1766d06d3f5081a5c57d65d293a66527fbc8b9c0e2054f3ef5fe5e0",
+      "bytes": 33846,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_FILES.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_FILES.json",
+      "sha256": "28665ee5c0479b1e9ba3f9317c7b8c835cef542678d295f62728c0c7d95b8f44",
+      "bytes": 4272,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_FILES.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_FINAL_PROCESS_CLEANUP.json",
+      "sha256": "5fc709a646a2ada72901ce75c794b765d49a7730aae5b748098c639e5c2761e0",
+      "bytes": 1275,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_FINAL_PROCESS_CLEANUP.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_HISTORY.json",
+      "sha256": "a6bc2f7db1b4a0f25b5f8c0c38e0d6de75025aea2dd097bfcbde3c8f13424ad8",
+      "bytes": 6238,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_HISTORY.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_MODEL_CAPTURE.ts",
+      "sha256": "203eeb86b414e0bcda1aa68ef4d1ae7db0819cb8fa6c490e032874bd22bfb7cc",
+      "bytes": 3376,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_MODEL_CAPTURE.ts"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_PACKET.md",
+      "sha256": "d14e04b76d4a4ed6967d91d24abb8cc88c2181e725400d1c07ea414289604f27",
+      "bytes": 12178,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_PACKET.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_ROOT_SCOPE_VERIFICATION.json",
+      "sha256": "22af9d0b44034823c5920d8b4af525f932b94a4557edcc14445b6d28f9cb98b4",
+      "bytes": 1326,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_ROOT_SCOPE_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CORRECTION_UI_REVIEW_PLAN.json",
+      "sha256": "17109f185ceca37cf3b84384d6ac80758dcf055b765829694c8dc89ed553d1b7",
+      "bytes": 1190,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_CORRECTION_UI_REVIEW_PLAN.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DEFINE_REQUEST.md",
+      "sha256": "dc56c11e203dca770d5631714fe5ee60839de0de1df0fc1f35644ebff406303d",
+      "bytes": 3630,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_DEFINE_REQUEST.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DEFINITION_EVIDENCE.json",
+      "sha256": "4f05725a164ab83a80accc6da834545a09d34cf7508a03eff6dee0c8fccc9b4f",
+      "bytes": 4912,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_DEFINITION_EVIDENCE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_ADDENDUM.md",
+      "sha256": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+      "bytes": 16664,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_DESKTOP_INTERPRETATION_ADDENDUM.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_AUTHORIZATION.json",
+      "sha256": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+      "bytes": 3537,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_DESKTOP_INTERPRETATION_AUTHORIZATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_DEFINITION.json",
+      "sha256": "8fd57c1ef0366cd266095a2c263ccffec03c4a94db389ab8d53cfe40d4433f7d",
+      "bytes": 2560,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_DESKTOP_INTERPRETATION_DEFINITION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_SUPPLEMENT_BASE.json",
+      "sha256": "b7d9e60b101cb0964500329f8c80a4c3bb3d3a73f4e861bbb1b2f92cc2d0668e",
+      "bytes": 2687,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_DESKTOP_SUPPLEMENT_BASE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DIFF_REPLAY.json",
+      "sha256": "a6dfea2e6463248512c00ae413363de39c1cf9179cad854abac54722c9fb3abe",
+      "bytes": 14632,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_DIFF_REPLAY.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_EXACT_FIXTURE_BINDINGS.json",
+      "sha256": "73253c3f205e1a8e6a899ebdaf635c31c81c16e67ea20cc560241511a16dffb9",
+      "bytes": 21964,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_EXACT_FIXTURE_BINDINGS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FILES.diff",
+      "sha256": "4e9e9c2b105e0b43fe3bf33c5e537fcfb183dbc6357225d73d296200cb98d292",
+      "bytes": 1364560,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FILES.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FILES.json",
+      "sha256": "3d9b2d4a572484061121b5031c6321ea6883014903aaf30a747ee580ddd864ff",
+      "bytes": 91573,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FILES.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_ACCEPTANCE_REQUEST.md",
+      "sha256": "c437af8857de411238b470e8b84f43bd698f23ec60382cbe15948fdbf2e521c2",
+      "bytes": 7556,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_ACCEPTANCE_REQUEST.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_AUDIT_BINDINGS.json",
+      "sha256": "ba881ecfd5e76f2418507acaa72cea04f2328584911c6796337b0e753582dc75",
+      "bytes": 559,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_AUDIT_BINDINGS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_AUDIT_EVIDENCE.json",
+      "sha256": "431ab008de9bc3805924c080062cc116024e0597cc8863edd46e618eb973e4d9",
+      "bytes": 6698,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_AUDIT_EVIDENCE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_POST_BROWSER_SOURCE_DELTA.json",
+      "sha256": "f7e3157a6f689190f931a310fd98ccf7082bc47a426902b703955596a81177e1",
+      "bytes": 966,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_POST_BROWSER_SOURCE_DELTA.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_PROCESS_CLEANUP.json",
+      "sha256": "b8c6627534933ec4612332b97b442a379ed7897e85368bee02313ebcc9822544",
+      "bytes": 842,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_PROCESS_CLEANUP.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_READY_VERIFICATION.json",
+      "sha256": "fab40c86d76095cc8a6fae617005178f70041105e910dd6aaa116a02aa657b60",
+      "bytes": 5094,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_READY_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json",
+      "sha256": "20de4590a7ef498374dd03348b578b0270244df4fc87a8cd0d67cfd5affa859d",
+      "bytes": 733,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_ROOT_VERIFICATION.json",
+      "sha256": "69316f824b9cd658a6ffa627ebb9c41905226f8326918069e429f6d8e52c306b",
+      "bytes": 15143,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FINAL_ROOT_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FIRST_FULL_COUNT_GROWTH.json",
+      "sha256": "89dff2e19225917757ab8dcc070ea10101a07f3a019d75fed5bb52844aac3fac",
+      "bytes": 35010,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FIRST_FULL_COUNT_GROWTH.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FIRST_FULL_FAILURE_DIAGNOSIS.json",
+      "sha256": "b073c8c8238d07691d65e166d8bf6f0e627a68f98c8103a87e8d3ac790352806",
+      "bytes": 125044,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FIRST_FULL_FAILURE_DIAGNOSIS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FIXED_CANDIDATE_ROOT_VERIFICATION.json",
+      "sha256": "823a73ff8d04645d339957b39ae74fc3ce896936750a3235fdc93d51bb04bc28",
+      "bytes": 13949,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FIXED_CANDIDATE_ROOT_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FIXTURE_CAPTURE_COMMAND.json",
+      "sha256": "8d9b4061c6c1e6379bbf2b015db70054dd5f6aff972e381b6febace9ed8095fb",
+      "bytes": 1065,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FIXTURE_CAPTURE_COMMAND.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_AUTHORIZATION.json",
+      "sha256": "b87250a2168a4137f455bb115a97dd3b31b9f689ddc7d7c7883542580f24c946",
+      "bytes": 7106,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_AUTHORIZATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_IMPLEMENTATION.json",
+      "sha256": "4e751e24268badb5a6cb87c3afcb43ff278d71e397d95c8bff3cdc142eb6bd8e",
+      "bytes": 1373,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_IMPLEMENTATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_REQUEST.json",
+      "sha256": "743d8b70103267d409fc04bc770aa9b38c966c18ded8bcc5dbc243063cab6d92",
+      "bytes": 3954,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_REQUEST.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_VERIFICATION.json",
+      "sha256": "8e5ac150ad64ee8dc283557b38b67d727dcd66a00558964a87f79ec260acb8ad",
+      "bytes": 1703,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FULL_TEST_COUNT_CHANGE.json",
+      "sha256": "9dae29fdc946de1e13bc609ee65682ce12bc6c4f26abee4fb24d77572b887f1a",
+      "bytes": 61150,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_FULL_TEST_COUNT_CHANGE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_GATES.json",
+      "sha256": "5c7d8881856a144a36b08f11a909a21d83df547bd9bbb1a6a98bf6a3ec8748c3",
+      "bytes": 6231,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_GATES.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_GATE_RESULTS.json",
+      "sha256": "9b83471aa4731786219f938af2ba38d89a694db9803b4c0132f24151df75bb9e",
+      "bytes": 619982,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_GATE_RESULTS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_GENERATED_TYPES_EXTERNAL_ABSENCE.json",
+      "sha256": "122fb08360546f07dba33d2f55082672d7993e123704481e07af7ef47959bf5e",
+      "bytes": 1384,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_GENERATED_TYPES_EXTERNAL_ABSENCE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_GENERATED_TYPES_INSPECTION.json",
+      "sha256": "c1cf2c698dc6e8e83b3504937ee275f00ccc1ead387886ddd9a6bb694f83babc",
+      "bytes": 1722,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_GENERATED_TYPES_INSPECTION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_HASHES.md",
+      "sha256": "8e1bd7d9d39383fbd5a51c4399edfa2e6a27914279bdc22f9d3829d6948f764d",
+      "bytes": 2411,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_HASHES.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_IMPLEMENTATION_BASE.json",
+      "sha256": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+      "bytes": 101107,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_IMPLEMENTATION_BASE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERIM_CONSUMER_VERIFICATION.json",
+      "sha256": "78522dcf724e5227ac068b0b247c80e39a0a30038c1bf508e3203ef33914e997",
+      "bytes": 521,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERIM_CONSUMER_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERIM_DIFF_VERIFICATION.json",
+      "sha256": "3d4a60856161ff631eac3718e905b006a7fed91913a2196e19e080d08e7b0c2d",
+      "bytes": 14054,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERIM_DIFF_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERIM_PRESERVATION.json",
+      "sha256": "48b0e111e4cf04569a394023552971990a5b7ba581ae4c063e53a2c3a0dc3738",
+      "bytes": 14685,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERIM_PRESERVATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_ADDENDUM.md",
+      "sha256": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+      "bytes": 14524,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERPRETATION_CLOSURE_ADDENDUM.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_AUTHORIZATION.json",
+      "sha256": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345",
+      "bytes": 4383,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERPRETATION_CLOSURE_AUTHORIZATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_DEFINITION.json",
+      "sha256": "8626c05bb32a007966495e8afcd8882cfb7c951c137691db698ed64100ae81e2",
+      "bytes": 513,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERPRETATION_CLOSURE_DEFINITION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_REQUEST.json",
+      "sha256": "0d0a8927bb7d8e3185ee5ad244df31e7590c547ff2f68972a7cdff2baeb5fc6a",
+      "bytes": 1181,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERPRETATION_CLOSURE_REQUEST.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_ROOT_VERIFICATION.json",
+      "sha256": "a2fce0454cf620efef0da949b711463e22d5232ee4b6285c241a1dcba2f65816",
+      "bytes": 4766,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_INTERPRETATION_CLOSURE_ROOT_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_LATEST_CONCURRENT_BROWSER_WORK.json",
+      "sha256": "87709ddc2b568b0d3cff4bfcf65fa96c21ac15e094e0dcb76c62a518419dd12c",
+      "bytes": 1440,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_LATEST_CONCURRENT_BROWSER_WORK.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_LATEST_OUTSIDE_CONCURRENT_PROGRESS.json",
+      "sha256": "0fca1befa3237763d8d078660f6043f9f6f232ffa83fc26b147e1fd03018118a",
+      "bytes": 1179,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_LATEST_OUTSIDE_CONCURRENT_PROGRESS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_LEGACY_HARNESS_WIRING_REQUEST.json",
+      "sha256": "cae1e48220768630cc6c681157706cbd42ea20e36c4b43efeda6e0ddcf392899",
+      "bytes": 2626,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_LEGACY_HARNESS_WIRING_REQUEST.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_MECHANICAL_TEST_WIRING_AUTHORIZATION.json",
+      "sha256": "4c2207baa23659db745a3ba1091433cdbe07ed80559e1dbbfc2524c992f415f6",
+      "bytes": 4562,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_MECHANICAL_TEST_WIRING_AUTHORIZATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_MECHANICAL_TEST_WIRING_IMPLEMENTATION.json",
+      "sha256": "a994f4ce6e47498e20ed6890277094ffc202ed92e4d40ba3127bd653d7efe313",
+      "bytes": 847,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_MECHANICAL_TEST_WIRING_IMPLEMENTATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_MECHANICAL_TEST_WIRING_VERIFICATION.json",
+      "sha256": "7a6af5ee1ed18032681e8dff04ee4bf85d23ce8220aa54ac816a14737c03b776",
+      "bytes": 1565,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_MECHANICAL_TEST_WIRING_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_NEW_CONCURRENT_FULL_TESTS.json",
+      "sha256": "cad9592b8ecbb2889af843585f0188fd27fd5d5b589044de4573f00928990f33",
+      "bytes": 1458,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_NEW_CONCURRENT_FULL_TESTS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_NEW_WHITESPACE.json",
+      "sha256": "bab8a4f8f3b26be495705e10c7f2768315e00f636237af5a333c967da5ed991f",
+      "bytes": 8430,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_NEW_WHITESPACE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_OUTSIDE_SCOPE_ATTRIBUTION.json",
+      "sha256": "bae8158634f252b9cde5893ab8c18e077e1664f25f07e5113cb419cc9d3c6484",
+      "bytes": 7134,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_OUTSIDE_SCOPE_ATTRIBUTION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_OUTSIDE_SCOPE_ATTRIBUTION_PENDING.json",
+      "sha256": "9132f8685f385481c794d027e0f87b401f4efbed1b31122d529b4b3d304cb4a9",
+      "bytes": 6299,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_OUTSIDE_SCOPE_ATTRIBUTION_PENDING.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_POST_BROWSER_SOURCE_DELTA.json",
+      "sha256": "ad063a8b061132be02cef3f816dc94de7f1a10348a503544dc4c1c113b638ee9",
+      "bytes": 1471,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_POST_BROWSER_SOURCE_DELTA.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_PROGRESS.md",
+      "sha256": "ac07425f49804fad2451afaa28e0ce3c633bd8d12e16417fcdab45607be90cdb",
+      "bytes": 37493,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_PROGRESS.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_RECEIPT_TYPE_RELOCATION.json",
+      "sha256": "4df455ef1e100b24c4fc6f7714cdc6298295b53704d2e5a950af23589ebf57b7",
+      "bytes": 1188,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_RECEIPT_TYPE_RELOCATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_FIXTURE_SOURCE_CHECK.json",
+      "sha256": "8a4c7ff213a7f506f5406d885bda0ce4ccbc1944ac81a17fd0dbc1e901c4a37f",
+      "bytes": 771,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_REVERSAL_FIXTURE_SOURCE_CHECK.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_FIXTURE_SOURCE_CORRECTION.json",
+      "sha256": "aa98e6ea4a8c008a06ca1bfba29ba1c8d91fcb8e1905fa7a296b497cf3e632f9",
+      "bytes": 460,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_REVERSAL_FIXTURE_SOURCE_CORRECTION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_ADDENDUM.md",
+      "sha256": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db",
+      "bytes": 8464,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_REVERSAL_INTERPRETATION_ADDENDUM.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_AUTHORIZATION.json",
+      "sha256": "1f850db8290bac90a485c779ae366169cb15576e7d6b980580451d4c521b84da",
+      "bytes": 3786,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_REVERSAL_INTERPRETATION_AUTHORIZATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_DEFINITION.json",
+      "sha256": "d21519b91b3b1743092ed6a0eb0b174c72bfde667397c8d8be9af826f59ffed2",
+      "bytes": 832,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_REVERSAL_INTERPRETATION_DEFINITION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_REQUEST.json",
+      "sha256": "cd64d31415d44114c4bfcfead83505637ea3c7920f916e65883224b6e8f2a63c",
+      "bytes": 1253,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_REVERSAL_INTERPRETATION_REQUEST.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_SUPPLEMENT_BASE.json",
+      "sha256": "8103f9f78184bfd7d2f2169bc53ce979dc0b46a57ec865ca71a5813df3aba42a",
+      "bytes": 1636,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_REVERSAL_SUPPLEMENT_BASE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_ROUTING_DIAGNOSTIC_TYPE_FIX.json",
+      "sha256": "960c6236f946af3c5290a64c7d2e204350078da13693af88c0df86765844a0e9",
+      "bytes": 58024,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_ROUTING_DIAGNOSTIC_TYPE_FIX.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SECOND_INTERIM_PRESERVATION.json",
+      "sha256": "573ab59fe08174db9b97b6f214acf1613ef58cf5ca629be24c514737dc223612",
+      "bytes": 11783,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_SECOND_INTERIM_PRESERVATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SECOND_INTERIM_PRESERVATION_FOLLOWUP.json",
+      "sha256": "35572294175ee5a77bbf50ecf88886520dfc0fae710c080b9b63dadd103febb6",
+      "bytes": 12550,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_SECOND_INTERIM_PRESERVATION_FOLLOWUP.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SOL_INITIAL_INTEGRITY.json",
+      "sha256": "93f8dee92d61370bb861e250e5102b0b9df3aa51434f2640c9d3702c250678ec",
+      "bytes": 817,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_SOL_INITIAL_INTEGRITY.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SOURCE_BASELINE.json",
+      "sha256": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+      "bytes": 113097,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_SOURCE_BASELINE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SUPERSESSION_REASONS.json",
+      "sha256": "705773df45499b7b899f00d11159ae65f3656b8e112636fdf0dcb1c0fbc64c14",
+      "bytes": 8231,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_SUPERSESSION_REASONS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_ADDENDUM.md",
+      "sha256": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+      "bytes": 3943,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TEST_NARROWING_ADDENDUM.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_AUTHORIZATION.json",
+      "sha256": "e32c8a5e78cb14859235b585bfb55af2d04957f42aa1a2fa3662a5e90e825d42",
+      "bytes": 2967,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TEST_NARROWING_AUTHORIZATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_IMPLEMENTATION.json",
+      "sha256": "1e83f2150f051930abba750c405791453059bd3f60c791c41773a790166bf695",
+      "bytes": 284,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TEST_NARROWING_IMPLEMENTATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_THIRD_INTERIM_PRESERVATION.json",
+      "sha256": "2cb7fca7a11074f64f2ba908e51500e0b2de35ffc942d1c3738e28f4c37ae6d1",
+      "bytes": 6915,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_THIRD_INTERIM_PRESERVATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff",
+      "sha256": "2cac694cf54e6c842555b1455ecaa18ad283791a747f84f55d7cd19c00708ed9",
+      "bytes": 585,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff",
+      "sha256": "6eff55a7b2005c849a4536eb175cecccc84e1c4db1a08ffca0327d2ffb3bc918",
+      "bytes": 1352,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff",
+      "sha256": "a51b543b517183e4d5132401e12edf9a5acbb50535d81b4af37b1da33e776ea4",
+      "bytes": 1175,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff",
+      "sha256": "69cc80b3226df5beb9d4f5220a3e51eb0803865cf07ffbeba575e00a8b5ff242",
+      "bytes": 1396,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff",
+      "sha256": "83210b0adefa72dbb8428e26a69f7607c68d07290dfa0394fbbb4c71b54605da",
+      "bytes": 1384,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff",
+      "sha256": "8cd7eb60f151e5d6b445955a0776654943ea0bd44be9708ad97bd4856bcdafba",
+      "bytes": 1485,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TYPED_SOURCES_AFTER_POST_FULL_TYPES.json",
+      "sha256": "ff21f68a628166cb1373f196d6ea35c9b3ab587c3b8f2ba87c4a7bf244ee1422",
+      "bytes": 93027,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TYPED_SOURCES_AFTER_POST_FULL_TYPES.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TYPED_SOURCES_BEFORE_FULL.json",
+      "sha256": "446b5ae6e1fd61223dcd12a5ae5570fbc48e3a56401d793603d114be48c11171",
+      "bytes": 93017,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TYPED_SOURCES_BEFORE_FULL.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TYPED_SOURCES_BEFORE_POST_FULL_TYPES.json",
+      "sha256": "43a6e3e470479a460e324ceefcf166c9ff1cdd3083397ac84bb5c26389c03032",
+      "bytes": 93028,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_TYPED_SOURCES_BEFORE_POST_FULL_TYPES.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_UI_DETECTOR.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+      "bytes": 3,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_UI_DETECTOR.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_UI_DETECTOR.stderr.txt",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_UI_DETECTOR.stderr.txt"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_UI_DETECTOR_RUN.json",
+      "sha256": "4ccae585707e09a5f8a5c2a8068b430f9ba616aa2405cfd2b283fe04ab4daf9d",
+      "bytes": 5121,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_UI_DETECTOR_RUN.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_UI_REVIEW_PLAN.json",
+      "sha256": "7e2a27b80991d1b363a44d3cc23e9cca4921e35cb9c9e6cb6d9348d792ad3298",
+      "bytes": 2238,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_UI_REVIEW_PLAN.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_UNLOCK_RESUME.md",
+      "sha256": "b51fdbc71b85e3478ccf1d77cf750284d9e1155c8870b0604bd06e81f147bb6f",
+      "bytes": 3835,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_UNLOCK_RESUME.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_VERIFICATION.json",
+      "sha256": "99cb1e486a0f36bcd6d8c9a321f611b8ad379be340af4a41d73375d2d1bf1e0a",
+      "bytes": 818027,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_WAITING_UNLOCK_ROOT_VERIFICATION.json",
+      "sha256": "b4dab248ff5303bc5d7e482270acdf9d7d5e2068d7d897071317c68618a1ad64",
+      "bytes": 910,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_5_WAITING_UNLOCK_ROOT_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_3_ACCEPTANCE.md",
+      "sha256": "45672a7c9cca6ff9a261b235531ba552e560d4d0393192e21bc67d9e393124f6",
+      "bytes": 7445,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_3_ACCEPTANCE.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_4_ACCEPTANCE.md",
+      "sha256": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+      "bytes": 8943,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_4_ACCEPTANCE.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_4_HUMAN_CHECKPOINT.md",
+      "sha256": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+      "bytes": 16462,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_4_HUMAN_CHECKPOINT.md"
+    },
+    {
+      "path": ".agent/importer/SLICE_10_ACCEPTANCE.md",
+      "sha256": "d128d57172e20c201bcebd40b02d6c0a5be6b5bf8cbbbd18f7537490dbb83daf",
+      "bytes": 2268,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/SLICE_10_ACCEPTANCE.md"
+    },
+    {
+      "path": ".agent/importer/SLICE_11_ACCEPTANCE.md",
+      "sha256": "5eb451822bdc48476e10e84446600cdf1d1cf71dbd2a29690dfaca57b96a36a6",
+      "bytes": 2644,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/SLICE_11_ACCEPTANCE.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_CONTINUATION_DIRECTIVE.md",
+      "sha256": "3c1f2395d25b97bf814807db6a7c4a4d20840b501ff744665df5513d0cfdef72",
+      "bytes": 975,
+      "backup": "/private/tmp/vertsai-phase6-history-baseline-jq86us4i/PHASE_6_CONTINUATION_DIRECTIVE.md"
+    }
+  ]
+}

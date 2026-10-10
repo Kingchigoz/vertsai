@@ -1,0 +1,722 @@
+{
+  "version": 1,
+  "fixtures": {
+    "desktop": {
+      "bytes": 160,
+      "artifactDigest": "1dd2c500ae2472b8a3add2eee6b2b999e7fa3af71c201f98f6ed775671e3e001",
+      "headers": [
+        "Date/Time",
+        "Symbol",
+        "Side",
+        "Quantity",
+        "Net P/L",
+        "Price",
+        ""
+      ],
+      "rows": [
+        {
+          "sourceOrdinal": 0,
+          "line": 2,
+          "cells": [
+            "2026-09-18 9:31:00 AM",
+            "AAA",
+            "Buy",
+            "1,100",
+            "120.00 USD",
+            "4.00",
+            ""
+          ]
+        },
+        {
+          "sourceOrdinal": 1,
+          "line": 3,
+          "cells": [
+            "2026-09-18 9:30:00 AM",
+            "AAA",
+            "Sell",
+            "1,100",
+            "-5.50 USD",
+            "4.11",
+            ""
+          ]
+        }
+      ],
+      "specification": {
+        "version": 1,
+        "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+        "origin": {
+          "kind": "generic"
+        },
+        "entries": [
+          {
+            "target": "timestamp",
+            "input": {
+              "kind": "column",
+              "ordinal": 0,
+              "header": "Date/Time"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "instrument.market",
+            "input": {
+              "kind": "constant",
+              "value": "stocks",
+              "confirmationRef": "draft:constant:1"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "instrument.symbol",
+            "input": {
+              "kind": "column",
+              "ordinal": 1,
+              "header": "Symbol"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "instrument.settlementCurrency",
+            "input": {
+              "kind": "constant",
+              "value": "USD",
+              "confirmationRef": "draft:constant:3"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "action",
+            "input": {
+              "kind": "column",
+              "ordinal": 2,
+              "header": "Side"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "quantity",
+            "input": {
+              "kind": "column",
+              "ordinal": 3,
+              "header": "Quantity"
+            },
+            "transforms": [
+              {
+                "kind": "canonical-decimal",
+                "decimalSeparator": ".",
+                "groupingSeparator": ","
+              }
+            ],
+            "optional": false
+          },
+          {
+            "target": "quantityUnit",
+            "input": {
+              "kind": "constant",
+              "value": "shares",
+              "confirmationRef": "draft:constant:6"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "price",
+            "input": {
+              "kind": "column",
+              "ordinal": 5,
+              "header": "Price"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "financial.reportedNetPnl",
+            "input": {
+              "kind": "column",
+              "ordinal": 4,
+              "header": "Net P/L"
+            },
+            "transforms": [
+              {
+                "kind": "canonical-money",
+                "decimalSeparator": ".",
+                "groupingSeparator": ",",
+                "currency": "USD"
+              }
+            ],
+            "optional": false
+          }
+        ],
+        "ignoredColumns": [
+          6
+        ],
+        "ordering": {
+          "sourceOrdinal": "row-order",
+          "equalTimestamp": "preserve-source-order"
+        },
+        "action": {
+          "mappings": [
+            {
+              "sourceValue": "Buy",
+              "side": "buy",
+              "positionEffect": "unspecified"
+            },
+            {
+              "sourceValue": "Sell",
+              "side": "sell",
+              "positionEffect": "unspecified"
+            }
+          ],
+          "quantitySign": "unsigned",
+          "contradiction": "block",
+          "confirmationRef": "draft:action"
+        },
+        "time": {
+          "format": "yyyy-MM-dd hh:mm:ss a",
+          "formatConfirmationRef": "draft:timestamp-format",
+          "timezone": {
+            "kind": "confirmed",
+            "value": "America/New_York",
+            "confirmationRef": "draft:timestamp-timezone"
+          },
+          "dstFold": "require-per-value"
+        },
+        "currency": {
+          "source": "file",
+          "value": "USD",
+          "confirmationRef": "draft:currency",
+          "allowMixed": false,
+          "fx": "none"
+        },
+        "feeSemantics": {
+          "sign": "cost-positive",
+          "includes": "total-execution-cost",
+          "confirmationRef": "draft:fee-semantics"
+        },
+        "financialSemantics": [
+          {
+            "target": "financial.reportedNetPnl",
+            "scope": "execution",
+            "basis": "source-reported",
+            "authority": "authoritative",
+            "completeness": "complete"
+          }
+        ]
+      },
+      "confirmations": [
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:constant:1",
+          "kind": "mapping",
+          "target": "instrument.market",
+          "acceptedValue": "stocks",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:constant:3",
+          "kind": "mapping",
+          "target": "instrument.settlementCurrency",
+          "acceptedValue": "USD",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:constant:6",
+          "kind": "mapping",
+          "target": "quantityUnit",
+          "acceptedValue": "shares",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:action",
+          "kind": "action-semantics",
+          "target": "action",
+          "acceptedValue": "f57036069dc9450e69c8a85b4ca00661253bcc6ccdbae5af57cd70a4b86661ce",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:timestamp-format",
+          "kind": "date-format",
+          "target": "timestamp",
+          "acceptedValue": "yyyy-MM-dd hh:mm:ss a",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:timestamp-timezone",
+          "kind": "timezone",
+          "target": "timestamp.timezone",
+          "acceptedValue": "America/New_York",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:currency",
+          "kind": "currency",
+          "target": "currency",
+          "acceptedValue": "USD",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "d975de1deae9c1b439e7084d6394142c06daa267c56ab753765a39c577e907e7",
+          "mappingDigest": "776c58741e93acb2db481e907f6d5bf8dab07a9aefa19b86fac1cd8dfae63cf6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:fee-semantics",
+          "kind": "fee-semantics",
+          "target": "financial",
+          "acceptedValue": "472797825c6cc0eb03b9b60006a20beb93b9f747cea6aabe3385a8e9b3c60dad",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        }
+      ],
+      "workflowContext": {
+        "version": 1,
+        "rowGranularity": "execution",
+        "sourcePrecision": {
+          "pricesAreExact": false,
+          "priceScale": 2
+        },
+        "reportedPnlSplit": "unavailable"
+      },
+      "account": {
+        "name": "Test",
+        "category": "cash",
+        "capitalKind": "cash",
+        "markets": [
+          "stocks"
+        ],
+        "currency": "USD",
+        "status": "active",
+        "broker": null,
+        "startingBalanceMinor": null,
+        "propFirm": null,
+        "accountSizeMinor": null,
+        "phase": null,
+        "lineageId": "account",
+        "sourceAccountId": null,
+        "timezone": "America/New_York",
+        "dayBoundaryMinutes": 0,
+        "rules": null,
+        "externalIds": [],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "id": "account"
+      }
+    },
+    "reversal": {
+      "bytes": 305,
+      "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+      "headers": [
+        "Date/Time",
+        "Symbol",
+        "Side",
+        "Quantity",
+        "Price",
+        "Net P/L",
+        ""
+      ],
+      "rows": [
+        {
+          "sourceOrdinal": 0,
+          "line": 2,
+          "cells": [
+            "18.09.2026  09:32:00",
+            "XYZ",
+            "Sell",
+            "20",
+            "14.50",
+            "9.25 USD",
+            ""
+          ]
+        },
+        {
+          "sourceOrdinal": 1,
+          "line": 3,
+          "cells": [
+            "18.09.2026  09:31:00",
+            "XYZ",
+            "Buy",
+            "500",
+            "14.00",
+            "477.50 USD",
+            ""
+          ]
+        },
+        {
+          "sourceOrdinal": 2,
+          "line": 4,
+          "cells": [
+            "18.09.2026  09:30:20",
+            "XYZ",
+            "Sell",
+            "160",
+            "15.00",
+            "-0.80 USD",
+            ""
+          ]
+        },
+        {
+          "sourceOrdinal": 3,
+          "line": 5,
+          "cells": [
+            "18.09.2026  09:30:10",
+            "XYZ",
+            "Sell",
+            "160",
+            "15.00",
+            "-0.80 USD",
+            ""
+          ]
+        },
+        {
+          "sourceOrdinal": 4,
+          "line": 6,
+          "cells": [
+            "18.09.2026  09:30:00",
+            "XYZ",
+            "Sell",
+            "160",
+            "15.00",
+            "-0.80 USD",
+            ""
+          ]
+        }
+      ],
+      "specification": {
+        "version": 1,
+        "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+        "origin": {
+          "kind": "generic"
+        },
+        "entries": [
+          {
+            "target": "timestamp",
+            "input": {
+              "kind": "column",
+              "ordinal": 0,
+              "header": "Date/Time"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "instrument.market",
+            "input": {
+              "kind": "constant",
+              "value": "stocks",
+              "confirmationRef": "draft:constant:1"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "instrument.symbol",
+            "input": {
+              "kind": "column",
+              "ordinal": 1,
+              "header": "Symbol"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "instrument.settlementCurrency",
+            "input": {
+              "kind": "constant",
+              "value": "USD",
+              "confirmationRef": "draft:constant:3"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "action",
+            "input": {
+              "kind": "column",
+              "ordinal": 2,
+              "header": "Side"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "quantity",
+            "input": {
+              "kind": "column",
+              "ordinal": 3,
+              "header": "Quantity"
+            },
+            "transforms": [
+              {
+                "kind": "canonical-decimal",
+                "decimalSeparator": ".",
+                "groupingSeparator": ","
+              }
+            ],
+            "optional": false
+          },
+          {
+            "target": "quantityUnit",
+            "input": {
+              "kind": "constant",
+              "value": "shares",
+              "confirmationRef": "draft:constant:6"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "price",
+            "input": {
+              "kind": "column",
+              "ordinal": 4,
+              "header": "Price"
+            },
+            "transforms": [],
+            "optional": false
+          },
+          {
+            "target": "financial.reportedNetPnl",
+            "input": {
+              "kind": "column",
+              "ordinal": 5,
+              "header": "Net P/L"
+            },
+            "transforms": [
+              {
+                "kind": "canonical-money",
+                "decimalSeparator": ".",
+                "groupingSeparator": ",",
+                "currency": "USD"
+              }
+            ],
+            "optional": false
+          }
+        ],
+        "ignoredColumns": [
+          6
+        ],
+        "ordering": {
+          "sourceOrdinal": "row-order",
+          "equalTimestamp": "preserve-source-order"
+        },
+        "action": {
+          "mappings": [
+            {
+              "sourceValue": "Buy",
+              "side": "buy",
+              "positionEffect": "unspecified"
+            },
+            {
+              "sourceValue": "Sell",
+              "side": "sell",
+              "positionEffect": "unspecified"
+            }
+          ],
+          "quantitySign": "unsigned",
+          "contradiction": "block",
+          "confirmationRef": "draft:action"
+        },
+        "time": {
+          "format": "dd.MM.yyyy  HH:mm:ss",
+          "formatConfirmationRef": "draft:timestamp-format",
+          "timezone": {
+            "kind": "confirmed",
+            "value": "America/New_York",
+            "confirmationRef": "draft:timestamp-timezone"
+          },
+          "dstFold": "require-per-value"
+        },
+        "currency": {
+          "source": "file",
+          "value": "USD",
+          "confirmationRef": "draft:currency",
+          "allowMixed": false,
+          "fx": "none"
+        },
+        "feeSemantics": {
+          "sign": "cost-positive",
+          "includes": "total-execution-cost",
+          "confirmationRef": "draft:fee-semantics"
+        },
+        "financialSemantics": [
+          {
+            "target": "financial.reportedNetPnl",
+            "scope": "execution",
+            "basis": "source-reported",
+            "authority": "authoritative",
+            "completeness": "complete"
+          }
+        ]
+      },
+      "confirmations": [
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:constant:1",
+          "kind": "mapping",
+          "target": "instrument.market",
+          "acceptedValue": "stocks",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:constant:3",
+          "kind": "mapping",
+          "target": "instrument.settlementCurrency",
+          "acceptedValue": "USD",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:constant:6",
+          "kind": "mapping",
+          "target": "quantityUnit",
+          "acceptedValue": "shares",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:action",
+          "kind": "action-semantics",
+          "target": "action",
+          "acceptedValue": "f57036069dc9450e69c8a85b4ca00661253bcc6ccdbae5af57cd70a4b86661ce",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:timestamp-format",
+          "kind": "date-format",
+          "target": "timestamp",
+          "acceptedValue": "dd.MM.yyyy  HH:mm:ss",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:timestamp-timezone",
+          "kind": "timezone",
+          "target": "timestamp.timezone",
+          "acceptedValue": "America/New_York",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:currency",
+          "kind": "currency",
+          "target": "currency",
+          "acceptedValue": "USD",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        },
+        {
+          "version": 1,
+          "context": null,
+          "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "mappingRevision": 1,
+          "confirmationRef": "draft:fee-semantics",
+          "kind": "fee-semantics",
+          "target": "financial",
+          "acceptedValue": "472797825c6cc0eb03b9b60006a20beb93b9f747cea6aabe3385a8e9b3c60dad",
+          "confirmedAt": "2026-10-07T12:00:00.000Z"
+        }
+      ],
+      "workflowContext": {
+        "version": 1,
+        "rowGranularity": "execution",
+        "sourcePrecision": {
+          "pricesAreExact": false,
+          "priceScale": 2
+        },
+        "reportedPnlSplit": "unavailable"
+      },
+      "account": {
+        "name": "Test",
+        "category": "cash",
+        "capitalKind": "cash",
+        "markets": [
+          "stocks"
+        ],
+        "currency": "USD",
+        "status": "active",
+        "broker": null,
+        "startingBalanceMinor": null,
+        "propFirm": null,
+        "accountSizeMinor": null,
+        "phase": null,
+        "lineageId": "account",
+        "sourceAccountId": null,
+        "timezone": "America/New_York",
+        "dayBoundaryMinutes": 0,
+        "rules": null,
+        "externalIds": [],
+        "createdAt": "2026-01-01T00:00:00Z",
+        "updatedAt": "2026-01-01T00:00:00Z",
+        "id": "account"
+      }
+    }
+  }
+}

@@ -21,9 +21,11 @@ import {
 } from "./decimal.ts";
 import {
   parseExecutions,
+  parseFinancialExecutions,
+  type FinancialExecution,
+  type ParsedFinancialExecution,
   type Execution,
   type ExecutionIssue,
-  type ParsedExecution,
 } from "./executions.ts";
 import {
   contractMultiplierRational,
@@ -145,6 +147,13 @@ export function deriveTrade(
   executions: readonly Execution[],
   context: DerivationContext,
 ): DerivationResult {
+  const result = deriveFinancialTrade(executions, context, false);
+  return result as DerivationResult;
+}
+
+export type FinancialDerivationResult = { ok: true; trade: Omit<DerivedTrade,"commissionMinor"> & {commissionMinor:number|null} } | ({ok:false} & DerivationFailure);
+/** Shares price/quantity arithmetic, while absence never enters the numeric fee constructor. */
+export function deriveFinancialTrade(executions: readonly FinancialExecution[], context: DerivationContext, nullableFees = true): FinancialDerivationResult {
   if (context.pnlMethod !== undefined && context.pnlMethod !== "weighted-average") {
     return { ok: false, reason: "unsupported-pnl-method" };
   }
@@ -174,7 +183,7 @@ export function deriveTrade(
 
   if (executions.length === 0) return { ok: false, reason: "no-executions" };
 
-  const parsed = parseExecutions(executions, context.market);
+  const parsed = nullableFees ? parseFinancialExecutions(executions, context.market) : parseExecutions(executions as readonly Execution[], context.market);
   if (!parsed.ok) return { ok: false, reason: "invalid-executions", issues: parsed.issues };
 
   const ordered = parsed.executions;
@@ -189,17 +198,17 @@ export function deriveTrade(
   let closedQuantity: Decimal = ZERO;
   let exitNotional: Decimal = ZERO;
   let realized: Rational = rational(0n);
-  let commissionMinor = 0;
+  let commissionMinor: number | null = 0;
 
   const closes: CloseEvent[] = [];
   let openedAt = ordered[0].at;
   let closedAt: string | null = null;
 
   for (let index = 0; index < ordered.length; index += 1) {
-    const fill: ParsedExecution = ordered[index];
+    const fill: ParsedFinancialExecution = ordered[index];
     const fillDirection = directionOf(fill.side);
-    commissionMinor += fill.feeMinor;
-    if (!Number.isSafeInteger(commissionMinor)) {
+    commissionMinor = commissionMinor === null || fill.feeMinor === null ? null : commissionMinor + fill.feeMinor;
+    if (commissionMinor !== null && !Number.isSafeInteger(commissionMinor)) {
       return { ok: false, reason: "unsafe-money" };
     }
 
@@ -328,16 +337,20 @@ export function splitExecutionsOnFlip(
   executions: readonly Execution[],
   market: Market,
 ): { ok: true; groups: Execution[][] } | { ok: false; issues: ExecutionIssue[] } {
-  const parsed = parseExecutions(executions, market);
+  const result = splitFinancialExecutionsOnFlip(executions, market, false);
+  return result as {ok:true;groups:Execution[][]}|{ok:false;issues:ExecutionIssue[]};
+}
+export function splitFinancialExecutionsOnFlip(executions: readonly FinancialExecution[], market: Market, nullableFees = true): {ok:true;groups:FinancialExecution[][]}|{ok:false;issues:ExecutionIssue[]} {
+  const parsed = nullableFees ? parseFinancialExecutions(executions, market) : parseExecutions(executions as readonly Execution[], market);
   if (!parsed.ok) return { ok: false, issues: parsed.issues };
 
-  const groups: Execution[][] = [];
-  let current: Execution[] = [];
+  const groups: FinancialExecution[][] = [];
+  let current: FinancialExecution[] = [];
 
   let direction: Direction | null = null;
   let openQuantity: Decimal = ZERO;
 
-  const push = (execution: Execution) => current.push(execution);
+  const push = (execution: FinancialExecution) => current.push(execution);
   const cut = () => {
     if (current.length > 0) groups.push(current);
     current = [];
@@ -346,7 +359,7 @@ export function splitExecutionsOnFlip(
   };
 
   for (const fill of parsed.executions) {
-    const plain: Execution = {
+    const plain: FinancialExecution = {
       sequence: fill.sequence,
       side: fill.side,
       quantity: fill.quantity,
@@ -387,7 +400,7 @@ export function splitExecutionsOnFlip(
 
     // The fill closes the position and opens the opposite one.
     const closingQuantity = openQuantity;
-    const [closingFee, openingFee] = apportionFee(
+    const [closingFee, openingFee] = fill.feeMinor === null ? [null, null] : apportionFee(
       fill.feeMinor,
       closingQuantity,
       overflow,

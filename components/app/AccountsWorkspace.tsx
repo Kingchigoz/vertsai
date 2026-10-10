@@ -252,7 +252,7 @@ function AccountCard({
         </span>
       </span>
 
-      <span className="tabular-nums">{balance}</span>
+      <span className="tabular-nums">{balance}{performance?.coverage?.status==="incomplete"?<span className="mt-1 block text-xs text-muted">Financial coverage incomplete ({performance.coverage.knownIndividualTrades+performance.coverage.groupCoveredTrades}/{performance.coverage.totalTrades})</span>:null}</span>
       <RuleCell minor={account.rules?.profitTargetMinor} currency={account.currency} />
       <RuleCell minor={account.rules?.dailyLossLimitMinor} currency={account.currency} />
       <RuleCell minor={account.rules?.maxLossMinor} currency={account.currency} />

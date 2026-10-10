@@ -1,0 +1,306 @@
+TAP version 13
+# (node:54837) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-end-to-end.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W8.01 real CSV approval separate authenticated drain immutable engine completion30dayarchive old-URL recovery
+ok 1 - W8.01 real CSV approval separate authenticated drain immutable engine completion30dayarchive old-URL recovery
+  ---
+  duration_ms: 2722.901625
+  type: 'test'
+  ...
+# Subtest: W4.04 actual2000-item immutable legacy plan finishes only through separate bounded worker drains
+ok 2 - W4.04 actual2000-item immutable legacy plan finishes only through separate bounded worker drains
+  ---
+  duration_ms: 36911.09875
+  type: 'test'
+  ...
+# Subtest: W8.02 real TTP explicit commit races automatic holder and resumes identical approved fee-bearing plan
+ok 3 - W8.02 real TTP explicit commit races automatic holder and resumes identical approved fee-bearing plan
+  ---
+  duration_ms: 426.294291
+  type: 'test'
+  ...
+# (node:54838) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-hashes.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+ok 4 - W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+  ---
+  duration_ms: 56.709459
+  type: 'test'
+  ...
+# (node:54839) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-progress.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W5.01 progress is projected read-only owner/account scoped, inactive readable, safe failures and no metadata/plan read
+ok 5 - W5.01 progress is projected read-only owner/account scoped, inactive readable, safe failures and no metadata/plan read
+  ---
+  duration_ms: 2717.392375
+  type: 'test'
+  ...
+# Subtest: W5.02 exact20+1 pages stable watermark and same-time ID tie-break, invalid cursors refuse without repair
+ok 6 - W5.02 exact20+1 pages stable watermark and same-time ID tie-break, invalid cursors refuse without repair
+  ---
+  duration_ms: 1615.311875
+  type: 'test'
+  ...
+# Subtest: W5.03 pause/continue manual remains paused and explicit enable uses revisions without resetting engine
+ok 7 - W5.03 pause/continue manual remains paused and explicit enable uses revisions without resetting engine
+  ---
+  duration_ms: 713.018417
+  type: 'test'
+  ...
+# Subtest: W1.06 actual five action adapters reject unauthenticated hostile inputs before delegation and derive server UID
+ok 8 - W1.06 actual five action adapters reject unauthenticated hostile inputs before delegation and derive server UID
+  ---
+  duration_ms: 657.698417
+  type: 'test'
+  ...
+# Subtest: W5.04 accepted256-character Unicode account IDs retain UTF8 canonical20-row pagination and128UID bound
+ok 9 - W5.04 accepted256-character Unicode account IDs retain UTF8 canonical20-row pagination and128UID bound
+  ---
+  duration_ms: 547.41075
+  type: 'test'
+  ...
+# (node:54840) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-retention.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W6.01 explicit live-source archive atomically preserves immutable approval and releases quota once, job executes plan-only
+ok 10 - W6.01 explicit live-source archive atomically preserves immutable approval and releases quota once, job executes plan-only
+  ---
+  duration_ms: 2806.478083
+  type: 'test'
+  ...
+# Subtest: W6.02 refusal and before-commit storage failure preserve every source/quota byte
+ok 11 - W6.02 refusal and before-commit storage failure preserve every source/quota byte
+  ---
+  duration_ms: 4557.666417
+  type: 'test'
+  ...
+# Subtest: W6.03 active jobs postpone cleanup; completed requires30days from completion and archives automatically
+ok 12 - W6.03 active jobs postpone cleanup; completed requires30days from completion and archives automatically
+  ---
+  duration_ms: 655.788834
+  type: 'test'
+  ...
+# Subtest: W6.04 lost archive response recovers immutably without decrementing quota twice
+ok 13 - W6.04 lost archive response recovers immutably without decrementing quota twice
+  ---
+  duration_ms: 614.221541
+  type: 'test'
+  ...
+# Subtest: W6.05 quota reservation/template races retry inventory atomically and retain saved mapping count
+ok 14 - W6.05 quota reservation/template races retry inventory atomically and retain saved mapping count
+  ---
+  duration_ms: 622.328583
+  type: 'test'
+  ...
+# Subtest: W6.06 corrupted handoff immediately blocks terminal cleanup without deleting source/quota
+ok 15 - W6.06 corrupted handoff immediately blocks terminal cleanup without deleting source/quota
+  ---
+  duration_ms: 591.980292
+  type: 'test'
+  ...
+# Subtest: W6.07 ordinary cleanup storage failures use exact1/2/4/8/16/24/24/24h and retain source on exhaustion
+ok 16 - W6.07 ordinary cleanup storage failures use exact1/2/4/8/16/24/24/24h and retain source on exhaustion
+  ---
+  duration_ms: 646.05675
+  type: 'test'
+  ...
+# Subtest: W6.08 historical linked source without cleanup remains until explicit archival and root+archive collision refuses
+ok 17 - W6.08 historical linked source without cleanup remains until explicit archival and root+archive collision refuses
+  ---
+  duration_ms: 598.519042
+  type: 'test'
+  ...
+# Subtest: W6.09 manual archive accepts paused, completed, failed and archived-account sources without execution
+ok 18 - W6.09 manual archive accepts paused, completed, failed and archived-account sources without execution
+  ---
+  duration_ms: 2469.334417
+  type: 'test'
+  ...
+# Subtest: W4.09 dispatcher archives at most two due terminal sources per invocation
+ok 19 - W4.09 dispatcher archives at most two due terminal sources per invocation
+  ---
+  duration_ms: 923.373208
+  type: 'test'
+  ...
+# (node:54841) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-ui.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W7.01 readonly poll5s visible online singleflight terminal lifecycle and backoff stops within5min
+ok 20 - W7.01 readonly poll5s visible online singleflight terminal lifecycle and backoff stops within5min
+  ---
+  duration_ms: 3.884917
+  type: 'test'
+  ...
+# Subtest: W7.02 deferred poll cannot overlap another poll and unmounted result cannot schedule a timer
+ok 21 - W7.02 deferred poll cannot overlap another poll and unmounted result cannot schedule a timer
+  ---
+  duration_ms: 0.241625
+  type: 'test'
+  ...
+# Subtest: W7.03 real controller job hint/progress/history and archive execute only explicit controls; stale poll isolated
+ok 22 - W7.03 real controller job hint/progress/history and archive execute only explicit controls; stale poll isolated
+  ---
+  duration_ms: 3902.934292
+  type: 'test'
+  ...
+# (node:54842) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-worker-contract.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W1.01 strict queue and lease records reject unknown/accessor/prototype/cycle/counter/time/binding shapes
+ok 23 - W1.01 strict queue and lease records reject unknown/accessor/prototype/cycle/counter/time/binding shapes
+  ---
+  duration_ms: 2658.86225
+  type: 'test'
+  ...
+# Subtest: W1.02 strict cleanup and shared-lock ownership remain exact and bounded
+ok 24 - W1.02 strict cleanup and shared-lock ownership remain exact and bounded
+  ---
+  duration_ms: 1320.107375
+  type: 'test'
+  ...
+# (node:54843) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-worker-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W2.01 atomic generic publication adds exact queue and30day cleanup with read-only same-token retry
+ok 25 - W2.01 atomic generic publication adds exact queue and30day cleanup with read-only same-token retry
+  ---
+  duration_ms: 2683.565834
+  type: 'test'
+  ...
+# Subtest: W3.01 shared manual and worker lease admits one contender and all mutations retain unique outcome
+ok 26 - W3.01 shared manual and worker lease admits one contender and all mutations retain unique outcome
+  ---
+  duration_ms: 1357.110292
+  type: 'test'
+  ...
+# Subtest: W3.02 pause invalidates held engine transaction; stale release leaves paused queue and no trade
+ok 27 - W3.02 pause invalidates held engine transaction; stale release leaves paused queue and no trade
+  ---
+  duration_ms: 785.057875
+  type: 'test'
+  ...
+# Subtest: W3.03 expired fence takeover rejects old writer and stale release never clears successor
+ok 28 - W3.03 expired fence takeover rejects old writer and stale release never clears successor
+  ---
+  duration_ms: 638.669
+  type: 'test'
+  ...
+# Subtest: W3.04 account-context drift blocks queue without financial or engine failure writes
+ok 29 - W3.04 account-context drift blocks queue without financial or engine failure writes
+  ---
+  duration_ms: 630.961834
+  type: 'test'
+  ...
+# Subtest: W3.05 four global slots and one account lease bound concurrent manual and automatic execution
+ok 30 - W3.05 four global slots and one account lease bound concurrent manual and automatic execution
+  ---
+  duration_ms: 410.297125
+  type: 'test'
+  ...
+# Subtest: W3.06 mutation transaction conflicts with pause before commit and publishes no stale item/outcome
+ok 31 - W3.06 mutation transaction conflicts with pause before commit and publishes no stale item/outcome
+  ---
+  duration_ms: 608.310167
+  type: 'test'
+  ...
+# Subtest: W4.01 storage failure preserves retryable engine and exact30s backoff; independent due drain advances
+ok 32 - W4.01 storage failure preserves retryable engine and exact30s backoff; independent due drain advances
+  ---
+  duration_ms: 633.359709
+  type: 'test'
+  ...
+# Subtest: W4.02 eight successful no-progress leases exhaust exact backoff without failing approved engine
+ok 33 - W4.02 eight successful no-progress leases exhaust exact backoff without failing approved engine
+  ---
+  duration_ms: 645.990875
+  type: 'test'
+  ...
+# Subtest: W4.03 malformed head candidate quarantines only its own key and a healthy next candidate advances
+ok 34 - W4.03 malformed head candidate quarantines only its own key and a healthy next candidate advances
+  ---
+  duration_ms: 617.593375
+  type: 'test'
+  ...
+# Subtest: W3.07 pause after attempt transition fences trade hook and avoids stale failure status
+ok 35 - W3.07 pause after attempt transition fences trade hook and avoids stale failure status
+  ---
+  duration_ms: 474.57375
+  type: 'test'
+  ...
+# Subtest: W4.05 malformed immutable plan blocks only its trusted queue as aggregate safety outcome
+ok 36 - W4.05 malformed immutable plan blocks only its trusted queue as aggregate safety outcome
+  ---
+  duration_ms: 583.745042
+  type: 'test'
+  ...
+# Subtest: W4.06 actual15second preparation deadline stops before50items without inventing completion
+ok 37 - W4.06 actual15second preparation deadline stops before50items without inventing completion
+  ---
+  duration_ms: 364.160875
+  type: 'test'
+  ...
+# Subtest: W2.02 old unmanaged jobs are readonly until explicit enrollment and preserve approved generic context
+ok 38 - W2.02 old unmanaged jobs are readonly until explicit enrollment and preserve approved generic context
+  ---
+  duration_ms: 608.308083
+  type: 'test'
+  ...
+# Subtest: W4.07 malformed noncanonical global key is quarantined without trusting payload paths
+ok 39 - W4.07 malformed noncanonical global key is quarantined without trusting payload paths
+  ---
+  duration_ms: 590.535459
+  type: 'test'
+  ...
+# Subtest: W4.08 busy due candidate reschedules15s while next-account work advances; soft deadline starts no work
+ok 40 - W4.08 busy due candidate reschedules15s while next-account work advances; soft deadline starts no work
+  ---
+  duration_ms: 489.728417
+  type: 'test'
+  ...
+# Subtest: W3.08 crash after final item before release heals actual completion without duplicate outcome
+ok 41 - W3.08 crash after final item before release heals actual completion without duplicate outcome
+  ---
+  duration_ms: 624.356208
+  type: 'test'
+  ...
+# Subtest: W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+ok 42 - W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+  ---
+  duration_ms: 1226.031584
+  type: 'test'
+  ...
+# (node:54844) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-worker-route.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W1.03 endpoint config/auth/method/body reject before any service/database work and responses never cache
+ok 43 - W1.03 endpoint config/auth/method/body reject before any service/database work and responses never cache
+  ---
+  duration_ms: 2380.281208
+  type: 'test'
+  ...
+# Subtest: W1.04 streamed oversized body is cancelled at bounded byte count
+ok 44 - W1.04 streamed oversized body is cancelled at bounded byte count
+  ---
+  duration_ms: 1146.209375
+  type: 'test'
+  ...
+1..44
+# tests 44
+# suites 0
+# pass 44
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 41327.159291

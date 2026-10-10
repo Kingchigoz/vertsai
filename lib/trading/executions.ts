@@ -35,6 +35,11 @@ export interface Execution {
   fingerprint: string | null;
 }
 
+export type FinancialExecution = Omit<Execution, "feeMinor"> & { feeMinor: number | null };
+export interface ParsedFinancialExecution extends FinancialExecution {
+  quantityValue: Decimal; priceValue: Decimal; atMs: number;
+}
+
 export interface ParsedExecution extends Execution {
   quantityValue: Decimal;
   priceValue: Decimal;
@@ -79,7 +84,7 @@ export function isExactInstant(value: unknown): value is string {
 }
 
 /** Chronological order, then explicit sequence; never side, id, or array position. */
-export function compareExecutions(a: ParsedExecution, b: ParsedExecution): number {
+export function compareExecutions(a: ParsedFinancialExecution, b: ParsedFinancialExecution): number {
   return a.atMs !== b.atMs ? a.atMs - b.atMs : a.sequence - b.sequence;
 }
 
@@ -94,8 +99,16 @@ export function parseExecutions(
   executions: readonly Execution[],
   market: Market,
 ): { ok: true; executions: ParsedExecution[] } | { ok: false; issues: ExecutionIssue[] } {
+  const result = parseExecutionFacts(executions, market, false);
+  return result as { ok: true; executions: ParsedExecution[] } | { ok: false; issues: ExecutionIssue[] };
+}
+
+export function parseFinancialExecutions(executions: readonly FinancialExecution[], market: Market): { ok: true; executions: ParsedFinancialExecution[] } | { ok: false; issues: ExecutionIssue[] } {
+  return parseExecutionFacts(executions, market, true);
+}
+function parseExecutionFacts(executions: readonly FinancialExecution[], market: Market, nullableFees: boolean): { ok: true; executions: ParsedFinancialExecution[] } | { ok: false; issues: ExecutionIssue[] } {
   const issues: ExecutionIssue[] = [];
-  const parsed: ParsedExecution[] = [];
+  const parsed: ParsedFinancialExecution[] = [];
   const sequences = new Set<number>();
 
   executions.forEach((execution, index) => {
@@ -135,7 +148,7 @@ export function parseExecutions(
       });
     }
 
-    if (!Number.isSafeInteger(execution.feeMinor)) {
+    if (!(nullableFees && execution.feeMinor === null) && !Number.isSafeInteger(execution.feeMinor)) {
       issues.push({
         index,
         field: "feeMinor",
@@ -168,7 +181,7 @@ export function parseExecutions(
 export function executionFingerprint(
   accountId: string,
   symbol: string,
-  execution: Execution,
+  execution: FinancialExecution,
 ): string {
   return [
     accountId,
@@ -199,7 +212,7 @@ export function executionFingerprint(
 export function executionFingerprints(
   accountId: string,
   symbol: string,
-  executions: readonly Execution[],
+  executions: readonly FinancialExecution[],
 ): string[] {
   const seen = new Map<string, number>();
   return executions.map((execution) => {
@@ -215,7 +228,7 @@ export function executionIdentityBasis(value: {
   accountId: string;
   market: string;
   symbol: string;
-  executions: readonly Execution[];
+  executions: readonly FinancialExecution[];
 }): string {
   return JSON.stringify([
     value.accountId,

@@ -1,0 +1,514 @@
+{
+  "version": 1,
+  "gates": {
+    "phase5-focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-financial-knowledge.test.ts",
+        "tests/import-phase-5-reconstruction.test.ts",
+        "tests/import-phase-5-preview-approval.test.ts",
+        "tests/import-phase-5-persistence.test.ts",
+        "tests/import-phase-5-groups.test.ts",
+        "tests/import-phase-5-readers.test.ts",
+        "tests/import-phase-5-edits.test.ts",
+        "tests/import-phase-5-security-resources.test.ts",
+        "tests/import-phase-5-end-to-end.test.ts",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/import-phase-5-hashes.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "desktop-interpretation": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-desktop-interpretation.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "phase4-focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "slice11": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-saved-mapping-contract.test.ts",
+        "tests/import-phase-3-saved-mapping-repository.test.ts",
+        "tests/import-phase-3-saved-mapping-actions.test.ts",
+        "tests/import-phase-3-handoff-contract.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-handoff-actions.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "slice10": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-generic-provenance.test.ts",
+        "tests/import-phase-3-generic-evaluation.test.ts",
+        "tests/import-phase-3-financial-addendum.test.ts",
+        "tests/import-phase-3-session-preview-contract.test.ts",
+        "tests/import-phase-3-session-preview-repository.test.ts",
+        "tests/import-phase-3-session-preview-actions.test.ts",
+        "tests/import-phase-3-legacy-bridge.test.ts",
+        "tests/import-phase-3-preview-approval.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "types": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "preserve_assertions": true
+    },
+    "lint": {
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "app/app/accounts/[accountId]/daily-loss-line.ts",
+        "app/app/accounts/[accountId]/page.tsx",
+        "app/app/accounts/[accountId]/top-setups.ts",
+        "app/app/calendar/page.tsx",
+        "app/app/insights/page.tsx",
+        "app/app/playbook/[setupId]/page.tsx",
+        "app/app/trades/[tradeId]/page.tsx",
+        "app/app/trades/actions.ts",
+        "components/app/AccountPro.tsx",
+        "components/app/AccountProPanels.tsx",
+        "components/app/AccountRecentTrades.tsx",
+        "components/app/AccountsWorkspace.tsx",
+        "components/app/CalendarMonthGrid.tsx",
+        "components/app/CalendarMonthStats.tsx",
+        "components/app/CalendarStats.tsx",
+        "components/app/FinancialCoverage.tsx",
+        "components/app/PlaybookParts.tsx",
+        "components/app/TradeFinancialEvidence.tsx",
+        "components/app/TradeForm.tsx",
+        "components/app/TradeImport.tsx",
+        "components/app/TradeTable.tsx",
+        "components/app/import/ImportConfirmationReview.tsx",
+        "components/app/import/ImportContextEditor.tsx",
+        "components/app/import/ImportMappingEditor.tsx",
+        "components/app/import/ImportPreview.tsx",
+        "lib/coach-facts.ts",
+        "lib/coach-finance.ts",
+        "lib/coach-memory.ts",
+        "lib/firestore/account-analytics.ts",
+        "lib/firestore/account-days.ts",
+        "lib/firestore/calendar-month.ts",
+        "lib/firestore/coach-context.ts",
+        "lib/firestore/coach-memory.ts",
+        "lib/firestore/import-coverage.ts",
+        "lib/firestore/import-financial-groups.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/firestore/import-preview-recovery.ts",
+        "lib/firestore/import-session-internals.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/firestore/import-worker-control.ts",
+        "lib/firestore/trades.ts",
+        "lib/insights/dataset.ts",
+        "lib/insights/detectors/behaviour.ts",
+        "lib/insights/detectors/consistency.ts",
+        "lib/insights/detectors/instrument.ts",
+        "lib/insights/detectors/performance-shift.ts",
+        "lib/insights/detectors/setup.ts",
+        "lib/insights/detectors/shared.ts",
+        "lib/insights/detectors/timing.ts",
+        "lib/insights/directive.ts",
+        "lib/insights/orchestrator.ts",
+        "lib/insights/store.ts",
+        "lib/insights/stored.ts",
+        "lib/insights/trader.ts",
+        "lib/insights/types.ts",
+        "lib/insights/version.ts",
+        "lib/server/import-financial-policy.ts",
+        "lib/trade-draft.ts",
+        "lib/trading/account-analytics.ts",
+        "lib/trading/account-days.ts",
+        "lib/trading/account-equity.ts",
+        "lib/trading/calendar-stats.ts",
+        "lib/trading/calendar.ts",
+        "lib/trading/evaluation-rules.ts",
+        "lib/trading/executions.ts",
+        "lib/trading/financial-coverage.ts",
+        "lib/trading/financial-knowledge.ts",
+        "lib/trading/import/adapters/trade-the-pool.ts",
+        "lib/trading/import/financial-plan.ts",
+        "lib/trading/import/financial-reconstruction.ts",
+        "lib/trading/import/generic-evaluation.ts",
+        "lib/trading/import/generic-provenance.ts",
+        "lib/trading/import/import-ui-labels.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "lib/trading/import/jobs.ts",
+        "lib/trading/import/mapping-spec.ts",
+        "lib/trading/import/preview-approval.ts",
+        "lib/trading/import/provenance.ts",
+        "lib/trading/import/session-handoff-contract.ts",
+        "lib/trading/import/session-preview-contract.ts",
+        "lib/trading/import/source.ts",
+        "lib/trading/import/worker-contract.ts",
+        "lib/trading/performance.ts",
+        "lib/trading/playbook-stats.ts",
+        "lib/trading/trade-derivation.ts",
+        "lib/trading/trade-entry.ts",
+        "lib/trading/trades.ts",
+        "scripts/import-phase-5-ui-preview.mjs",
+        "tests/account-days-repository.test.ts",
+        "tests/account-performance-repository.test.ts",
+        "tests/calendar-month-repository.test.ts",
+        "tests/coach-memory.test.ts",
+        "tests/fixtures/import-phase-5-ui-preview.tsx",
+        "tests/helpers/import-firestore.ts",
+        "tests/helpers/import-phase-5.ts",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-5-desktop-interpretation.test.ts",
+        "tests/import-phase-5-edits.test.ts",
+        "tests/import-phase-5-end-to-end.test.ts",
+        "tests/import-phase-5-financial-knowledge.test.ts",
+        "tests/import-phase-5-groups.test.ts",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-5-persistence.test.ts",
+        "tests/import-phase-5-preview-approval.test.ts",
+        "tests/import-phase-5-readers.test.ts",
+        "tests/import-phase-5-reconstruction.test.ts",
+        "tests/import-phase-5-security-resources.test.ts",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/insights-handoff.test.ts",
+        "tests/insights-synthesis.test.ts",
+        "tests/insights-trader.test.ts",
+        "tests/insights.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-paging.test.ts",
+        "tests/trade-playbook-ux.test.ts",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-validation.test.ts",
+        "tests/trades-ux.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "whitespace": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "preserve_assertions": true
+    },
+    "accepted": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-review-actions.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-review-state.test.ts",
+        "tests/import-phase-3-mapping-confirmations.test.ts",
+        "tests/import-phase-3-mapping-workflow.test.ts",
+        "tests/import-phase-3-suggestions.test.ts",
+        "tests/import-phase-3-session-actions.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "foundations": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-repository.test.ts",
+        "tests/import-parser-foundation.test.ts",
+        "tests/import-phase-2.test.ts",
+        "tests/import-phase-2-corrections.test.ts",
+        "tests/import-phase-3-contract.test.ts",
+        "tests/import-phase-3-source.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "legacy": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import-ux.test.ts",
+        "tests/pnl-reconciliation.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "ui-calendar": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "post-authorization-guards": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "engine-security": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/auth.test.ts",
+        "tests/trades.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/trade-list-actions.test.ts",
+        "tests/finance-domain.test.ts",
+        "tests/finance-repository.test.ts",
+        "tests/account-days.test.ts",
+        "tests/account-lifecycle.test.ts",
+        "tests/trade-precision.test.ts",
+        "tests/trade-paging.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "affected-financial-consumers": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-entry.test.ts",
+        "tests/account-days-repository.test.ts",
+        "tests/account-performance.test.ts",
+        "tests/account-performance-repository.test.ts",
+        "tests/account-analytics.test.ts",
+        "tests/account-equity.test.ts",
+        "tests/account-equity-history.test.ts",
+        "tests/account-daily-loss-level.test.ts",
+        "tests/account-max-loss-line.test.ts",
+        "tests/account-top-setups.test.ts",
+        "tests/playbook-stats.test.ts",
+        "tests/playbook-presentation.test.ts",
+        "tests/insights.test.ts",
+        "tests/insights-trader.test.ts",
+        "tests/insights-synthesis.test.ts",
+        "tests/insights-handoff.test.ts",
+        "tests/coach-facts.test.ts",
+        "tests/coach-finance.test.ts",
+        "tests/coach-memory.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "A1-provenance": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "--test-name-pattern=reads a legacy trade with no provenance fields as derived and unadjusted|round-trips a trade whose figure came from its source",
+        "tests/trade-validation.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "final-hash-guards": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "full": {
+      "command": [
+        "npm",
+        "test"
+      ],
+      "preserve_assertions": true
+    },
+    "full-mechanical-affected": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-playbook-ux.test.ts",
+        "tests/trades-ux.test.ts"
+      ],
+      "preserve_assertions": true
+    },
+    "post-full-types": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "preserve_assertions": true
+    },
+    "phase6-focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ]
+    },
+    "phase6-lint": {
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "lib/trading/import/mapping-draft.ts",
+        "lib/trading/import/mapping-spec.ts",
+        "lib/trading/import/mapping-confirmations.ts",
+        "lib/trading/import/mapping-workflow.ts",
+        "lib/trading/import/generic-provenance.ts",
+        "lib/trading/import/provenance.ts",
+        "lib/trading/import/financial-plan.ts",
+        "lib/trading/import/financial-observations.ts",
+        "lib/trading/import/financial-reconstruction.ts",
+        "lib/trading/import/generic-evaluation.ts",
+        "lib/trading/import/canonical.ts",
+        "lib/trading/import/mapping-review-state.ts",
+        "lib/trading/import/saved-mapping-contract.ts",
+        "lib/firestore/import-mappings.ts",
+        "lib/server/import-mappings.ts",
+        "lib/trading/financial-knowledge.ts",
+        "lib/trading/financial-coverage.ts",
+        "lib/trading/trades.ts",
+        "lib/trading/account-days.ts",
+        "lib/firestore/trades.ts",
+        "lib/firestore/import-financial-groups.ts",
+        "lib/firestore/account-days.ts",
+        "lib/firestore/import-coverage.ts",
+        "lib/trading/import/financial-groups.ts",
+        "lib/firestore/execution-claims.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/trading/import/jobs.ts",
+        "lib/firestore/import-session-internals.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/trading/import/session-contract.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "components/app/import/GenericTradeImport.tsx",
+        "components/app/import/import-client-port.ts",
+        "components/app/import/ImportMappingEditor.tsx",
+        "components/app/import/ImportContextEditor.tsx",
+        "components/app/TradeFinancialEvidence.tsx",
+        "app/app/trades/[tradeId]/page.tsx",
+        "app/app/trades/import/page.tsx",
+        "app/app/trades/import/workflow-actions.ts",
+        "app/app/trades/import/mapping-actions.ts",
+        "tests/helpers/import-phase-5.ts",
+        "tests/helpers/import-phase-4.ts",
+        "tests/helpers/import-phase-3-slice-12.ts",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/trade-validation.test.ts",
+        "tests/trade-import.test.ts",
+        "lib/trading/import/provider-presets.ts",
+        "lib/trading/import/enrichment-contract.ts",
+        "lib/trading/import/enrichment.ts",
+        "lib/trading/import/enrichment-proof.ts",
+        "lib/firestore/import-provider-presets.ts",
+        "lib/firestore/import-enrichment.ts",
+        "lib/firestore/import-enrichment-readers.ts",
+        "lib/server/import-enrichment-policy.ts",
+        "app/app/trades/import/preset-actions.ts",
+        "app/app/trades/import/enrichment-actions.ts",
+        "components/app/import/ImportProviderPresets.tsx",
+        "components/app/import/ImportEnrichment.tsx",
+        "components/app/TradeEnrichmentHistory.tsx",
+        "tests/helpers/import-phase-6.ts",
+        "tests/fixtures/import-phase-6-ui-preview.tsx",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ]
+    },
+    "phase6-post-full-types": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "order": "After final full npm test, exact source set and hashes unchanged."
+    }
+  },
+  "full_exception": "Only unchanged baseline Account fake QuerySnapshot.empty leaf; no new failures, cancellations, skips or todo. Never edit Account case to force pass.",
+  "extra_required": [
+    "Independent manifest/source/history SHA verification; exact full patch and scope",
+    "git diff --check (read only)",
+    "Root-owned actual installed Chrome isolated current-runtime desktop/mobile proof per contract",
+    "No source change after final gates without affected gates and full final binding refresh"
+  ],
+  "commands_note": "Preserved commands remain literal. Historical lint is additional to all Phase6 changed TS lint. Existing known source-list generator commands retain their exact semantics; capture actual final sources."
+}

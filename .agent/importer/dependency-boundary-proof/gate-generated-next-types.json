@@ -1,0 +1,19 @@
+{
+  "name": "generated-next-types",
+  "argv": [
+    "npx",
+    "next",
+    "typegen"
+  ],
+  "cwd": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7",
+  "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+  "treeManifestSha256": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+  "startedUtc": "2026-10-09T01:39:31.714528+00:00",
+  "finishedUtc": "2026-10-09T01:39:32.103168+00:00",
+  "exit": 0,
+  "counts": {},
+  "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs-r7/gate-generated-next-types.log",
+  "logSha256": "adba4af9194e10e47dda75ff0fd0f8c2b756474896d0eba5612799c527ff372a",
+  "logBytesBase64": "R2VuZXJhdGluZyByb3V0ZSB0eXBlcy4uLgrinJMgVHlwZXMgZ2VuZXJhdGVkIHN1Y2Nlc3NmdWxseQo=",
+  "logEncoding": "base64; decode then SHA256 must equal logSha256"
+}

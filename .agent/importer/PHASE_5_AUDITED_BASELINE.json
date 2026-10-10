@@ -1,0 +1,1363 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T09:26:50.660486+00:00",
+  "status": "First whole-Phase5 audited candidate baseline preserved; acceptance pending; no source mutation",
+  "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x",
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "1f47c2d5d0bba9d1b9b1adadff4232acb62e3b672d4b96e5c1f3ba85ae41798e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/.env.example"
+    },
+    {
+      "path": "app/api/internal/import-worker/route.ts",
+      "sha256": "67f3f7bbeaae5fa8b711552377e58dd7119fcf1cddaac305f2ad95ab5a671faf",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/api/internal/import-worker/route.ts"
+    },
+    {
+      "path": "app/app/accounts/[accountId]/daily-loss-line.ts",
+      "sha256": "08a8542a83f79a309ac1d2b1021a221d1060302bd427cf2c8fd6f3290971f8b3",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/accounts/[accountId]/daily-loss-line.ts"
+    },
+    {
+      "path": "app/app/accounts/[accountId]/page.tsx",
+      "sha256": "6cccd320f6459e89d808184adbb71bff37aa85acd877d449ca0452f8cc3301aa",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/accounts/[accountId]/page.tsx"
+    },
+    {
+      "path": "app/app/accounts/[accountId]/top-setups.ts",
+      "sha256": "8bde1c7f00e81fdf59005f17a50e481b4f035be64f7476a099816eb1e59069fa",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/accounts/[accountId]/top-setups.ts"
+    },
+    {
+      "path": "app/app/calendar/page.tsx",
+      "sha256": "f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/calendar/page.tsx"
+    },
+    {
+      "path": "app/app/insights/page.tsx",
+      "sha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/insights/page.tsx"
+    },
+    {
+      "path": "app/app/playbook/[setupId]/page.tsx",
+      "sha256": "0f47c043cad393486522bb56787a86d8dcd1cdf7fee61dc1f24db0e6c219dd2b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/playbook/[setupId]/page.tsx"
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "sha256": "3c5095bc529df01b4ba9b9c7a91ad204996c4fcb5e4a860eabf9971a498329b0",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/[tradeId]/page.tsx"
+    },
+    {
+      "path": "app/app/trades/actions.ts",
+      "sha256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/actions.ts",
+      "sha256": "d1c234633414813dfca3488fe5206b7151b95f0e7e15a99288e57ed1880f4a35",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/handoff-actions.ts",
+      "sha256": "b4400e1726605165110e205e72fc23479efd604514bb1fd49f93046ba97872be",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/handoff-actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/inspection-actions.ts",
+      "sha256": "76ecb1c84c38f590b759197da5a279b342ae47fd22914ca823678e177bb38718",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/inspection-actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/job-actions.ts",
+      "sha256": "814449ed0a1d472d78f991e944bc3a8c9b271abc7028c39198932eb9f95b14bd",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/job-actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/mapping-actions.ts",
+      "sha256": "b6d65699d7aa2f73ba9e969d59cb42f6aa35484b7d13701db76223c0e298b3ef",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/mapping-actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/page.tsx",
+      "sha256": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/page.tsx"
+    },
+    {
+      "path": "app/app/trades/import/preview-actions.ts",
+      "sha256": "23545cc7a3fc26e64b97b47bfbc164150fa7be12463a18a7d79b671fcc947e88",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/preview-actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/recovery-actions.ts",
+      "sha256": "e44676daaf1c47b3b31b28d1e1db83ce9a9a870d45f580358f7f8362fbfce783",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/recovery-actions.ts"
+    },
+    {
+      "path": "app/app/trades/import/workflow-actions.ts",
+      "sha256": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/import/workflow-actions.ts"
+    },
+    {
+      "path": "components/app/AccountPro.tsx",
+      "sha256": "4498bfa610aa8506ebcf10049237be44efa4da407bee8632390e2029fda8e1f2",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/AccountPro.tsx"
+    },
+    {
+      "path": "components/app/AccountProPanels.tsx",
+      "sha256": "19dffb0d0411afd8738d092d2ffecd0dcf0b053b8de680febc461b1a29652cf9",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/AccountProPanels.tsx"
+    },
+    {
+      "path": "components/app/AccountRecentTrades.tsx",
+      "sha256": "d96d9fd2969f9bb5baed80acfbaa9aadd5049190973212e1a5117094ec3a007e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/AccountRecentTrades.tsx"
+    },
+    {
+      "path": "components/app/AccountsWorkspace.tsx",
+      "sha256": "f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/AccountsWorkspace.tsx"
+    },
+    {
+      "path": "components/app/CalendarMonthGrid.tsx",
+      "sha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/CalendarMonthGrid.tsx"
+    },
+    {
+      "path": "components/app/CalendarMonthStats.tsx",
+      "sha256": "abd60a2158cb903f149315a12f85afaddad8b790054ddde17b6d7c3378515170",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/CalendarMonthStats.tsx"
+    },
+    {
+      "path": "components/app/CalendarStats.tsx",
+      "sha256": "dd78988b4baa28c8e06afcec13dc07e4d376ee9782e932c8844bddcee42e8459",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/CalendarStats.tsx"
+    },
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/FinancialCoverage.tsx"
+    },
+    {
+      "path": "components/app/PlaybookParts.tsx",
+      "sha256": "12b9f57247fb41c91b51dfad7255cb99e6cdc375078f0fc38c92acc8af2c4f6f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/PlaybookParts.tsx"
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/TradeFinancialEvidence.tsx"
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/TradeForm.tsx"
+    },
+    {
+      "path": "components/app/TradeImport.tsx",
+      "sha256": "97fca4873a8d6b2ccb545c1917eb1dbe7c98a598ff501a7b399848a70d049080",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/TradeImport.tsx"
+    },
+    {
+      "path": "components/app/TradeTable.tsx",
+      "sha256": "de2fe0211a420b6d7d8057ba44abf62e53a510b5790a817adbc6d5ef05de401d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/TradeTable.tsx"
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/GenericTradeImport.tsx"
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "sha256": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportConfirmationReview.tsx"
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "sha256": "ff64fff7e20a25a38bcb6bf6894a1c7c16e32e187e31ebd24fa43861799d693c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportContextEditor.tsx"
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportFields.tsx"
+    },
+    {
+      "path": "components/app/import/ImportJobHistory.tsx",
+      "sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportJobHistory.tsx"
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "sha256": "2a00dbb73780f453335c1d5d62ee5e1013620128feaa43b5f6ec7d95733ffbad",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportMappingEditor.tsx"
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "sha256": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportPreview.tsx"
+    },
+    {
+      "path": "components/app/import/ImportSavedMappings.tsx",
+      "sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportSavedMappings.tsx"
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportSessionRecovery.tsx"
+    },
+    {
+      "path": "components/app/import/ImportSourceInspection.tsx",
+      "sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportSourceInspection.tsx"
+    },
+    {
+      "path": "components/app/import/ImportSourceRetention.tsx",
+      "sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/ImportSourceRetention.tsx"
+    },
+    {
+      "path": "components/app/import/TradeImportEntry.tsx",
+      "sha256": "ec9d27edcf6b4346ea66b7481df9e003b56835e2b2961817745009ba1aa29df6",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/TradeImportEntry.tsx"
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/import-client-port.ts"
+    },
+    {
+      "path": "components/app/import/import-job-polling.ts",
+      "sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/components/app/import/import-job-polling.ts"
+    },
+    {
+      "path": "docs/import-financial-contract.md",
+      "sha256": "8f7057335ea9cc1afb4f4d587eafaaa5f0075f83de35af5a450224dcb9447e79",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-financial-contract.md"
+    },
+    {
+      "path": "docs/import-phase-1.md",
+      "sha256": "0f46e5bad32314b0a516a2f581199c77514d2ab2b66ef9ce37d4e61dd2777ef5",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-1.md"
+    },
+    {
+      "path": "docs/import-phase-2.md",
+      "sha256": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-2.md"
+    },
+    {
+      "path": "docs/import-phase-3-slice-10.md",
+      "sha256": "24ae801208866c965287db87ee86fa581e56faab724833e57bbd7eacaf62e657",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-3-slice-10.md"
+    },
+    {
+      "path": "docs/import-phase-3-slice-11.md",
+      "sha256": "3f598679caaf875feeb74a8429e8e8ce0b445ae97256a3f56e2d3775994815a4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-3-slice-11.md"
+    },
+    {
+      "path": "docs/import-phase-3-slice-12.md",
+      "sha256": "2f8d481272951e1920f31f94d7f956fc477945022fa9c44cbad5bec09027a53a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-3-slice-12.md"
+    },
+    {
+      "path": "docs/import-phase-4-operations.md",
+      "sha256": "a6f4cebb67104e6761e4fa63104cbae5fef8056350536d00784cdc4a6ef6b6a7",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-4-operations.md"
+    },
+    {
+      "path": "docs/import-phase-4.md",
+      "sha256": "1e452ed274f982961c4b02bfef4dce767d51620c7268399238faec4e7018e8cf",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-4.md"
+    },
+    {
+      "path": "docs/import-phase-5-operations.md",
+      "sha256": "ac01c98788f105d721a4b3ce71f59de1f5277857b86e5847b1294143afb3286e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-5-operations.md"
+    },
+    {
+      "path": "docs/import-phase-5.md",
+      "sha256": "4b6451e6a2dcd797eef0393f5bd01b10384e6c53bcf3f46ef19fc36c1a9df6b4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/docs/import-phase-5.md"
+    },
+    {
+      "path": "firestore.indexes.json",
+      "sha256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/firestore.indexes.json"
+    },
+    {
+      "path": "firestore.rules",
+      "sha256": "66909aac03230846ff48df37c019ce1b8c245c94b897afc1b2243e751865cd8d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/firestore.rules"
+    },
+    {
+      "path": "lib/coach-facts.ts",
+      "sha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/coach-facts.ts"
+    },
+    {
+      "path": "lib/coach-finance.ts",
+      "sha256": "c9caa59573cd96e4f35f5ee600567aca6be258419a607ccb80c854875f439d28",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/coach-finance.ts"
+    },
+    {
+      "path": "lib/coach-memory.ts",
+      "sha256": "370d75a6d2d8865fc05fbe94c01e26ad2153e51cf01b491bae3dc622c4ccd1ec",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/coach-memory.ts"
+    },
+    {
+      "path": "lib/firestore/account-analytics.ts",
+      "sha256": "f1c203fdabacc3f44b8bccb40236c87e240cd75946112fd3e2e6ef2d6a25eb6c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/account-analytics.ts"
+    },
+    {
+      "path": "lib/firestore/account-days.ts",
+      "sha256": "b59fba4519b175cdc112eadf7135e548df00a53feeee423dfd67812cdec5fe88",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/account-days.ts"
+    },
+    {
+      "path": "lib/firestore/calendar-month.ts",
+      "sha256": "392491e343a9dfcd39fdd34193b7b06cbc6309c60a8f2b6c4ba2d7a19cedde51",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/calendar-month.ts"
+    },
+    {
+      "path": "lib/firestore/coach-context.ts",
+      "sha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/coach-context.ts"
+    },
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "sha256": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/coach-memory.ts"
+    },
+    {
+      "path": "lib/firestore/import-coverage.ts",
+      "sha256": "8d8dbae68f437b121227490cbf5487f14f938c5f4b17f7c0c6b78833a0bd5269",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-coverage.ts"
+    },
+    {
+      "path": "lib/firestore/import-financial-groups.ts",
+      "sha256": "80081c353e19460d54a2554e7437f8e8e0fb4e082603855987697b264d93a76f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-financial-groups.ts"
+    },
+    {
+      "path": "lib/firestore/import-job-handoff.ts",
+      "sha256": "3fd0a2119c7fcc100fba3a7fe8c2ac1219c200c041376bd951a6b4f96385a269",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-job-handoff.ts"
+    },
+    {
+      "path": "lib/firestore/import-job-progress.ts",
+      "sha256": "aa86e4a0ffcd7de5fbe510b95bbf9557429e5d9eeeaf1ff8d8789a53ac137258",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-job-progress.ts"
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "sha256": "dd20e15419450c7a65bbba62d25251a8467a4f66b331bce19f66af95fbf60436",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-jobs.ts"
+    },
+    {
+      "path": "lib/firestore/import-mappings.ts",
+      "sha256": "8e896e8a6c44ef3c4d8afc42d787e680b0352dea7cdf2be812581b4da999c747",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-mappings.ts"
+    },
+    {
+      "path": "lib/firestore/import-preview-recovery.ts",
+      "sha256": "0faf1d9d30c6e848e3b9f7d65e665c9a2ef2b64dd386698327f45293be504fa0",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-preview-recovery.ts"
+    },
+    {
+      "path": "lib/firestore/import-session-internals.ts",
+      "sha256": "91ec8714b752e0e90e96627508dfdbdb5f93cf2e525393c6aeb9a5131aa8089d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-session-internals.ts"
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "sha256": "7fc443d8d7e10383abe75ce5384eb6479defcccf0654208ae6786d7ff29d20dc",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-sessions.ts"
+    },
+    {
+      "path": "lib/firestore/import-source-retention.ts",
+      "sha256": "10fd218421e7fc5f62f7252befdb065663a37bffe42dbb7836833c20a3340bab",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-source-retention.ts"
+    },
+    {
+      "path": "lib/firestore/import-worker-control.ts",
+      "sha256": "aab54e995e1decb93d46997d07cbac63735bde19ebb8647629b2b0d06f7ac407",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-worker-control.ts"
+    },
+    {
+      "path": "lib/firestore/import-worker-queue.ts",
+      "sha256": "530479e6de7a2e5d42c9e3505c05d68ac37aa745e09c4c5adadcc9951287dcb1",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-worker-queue.ts"
+    },
+    {
+      "path": "lib/firestore/imports.ts",
+      "sha256": "b2f51a2659a0c7b7fdac81e251a9facc98c05e4c5c96c5a15ddb881299cd0728",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/imports.ts"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "sha256": "4928854bfd7f9c56955286fcba816ae9b994f05c480eb6521bb19fedb01b544a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/trades.ts"
+    },
+    {
+      "path": "lib/insights/dataset.ts",
+      "sha256": "9db8e98cfa25ca16600f4b6f7b86c01d2cebb865c289ece8c929077cc443c3ce",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/dataset.ts"
+    },
+    {
+      "path": "lib/insights/detectors/behaviour.ts",
+      "sha256": "bd4a2a862b247fd6f08709d572d218225eb904c6ac23315aedda47c8fce21787",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/detectors/behaviour.ts"
+    },
+    {
+      "path": "lib/insights/detectors/consistency.ts",
+      "sha256": "4e8443bf5946342eb6b46e22fe69325b7820ea4120a5d6e3f69ad269b8d6e5fc",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/detectors/consistency.ts"
+    },
+    {
+      "path": "lib/insights/detectors/instrument.ts",
+      "sha256": "5af1474d812741de4d789c79c01b537a914c7d2541686c88468b2786720127d4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/detectors/instrument.ts"
+    },
+    {
+      "path": "lib/insights/detectors/performance-shift.ts",
+      "sha256": "9ccb945165c5f4816996c56faba3d023f254e21033bc57c302716b08270c0e61",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/detectors/performance-shift.ts"
+    },
+    {
+      "path": "lib/insights/detectors/setup.ts",
+      "sha256": "60feb4854e6f0bc3d87bfd5795e5b5acd8fed0ef1f684cb4b7176f0eb190b69a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/detectors/setup.ts"
+    },
+    {
+      "path": "lib/insights/detectors/shared.ts",
+      "sha256": "2ff51be45fdca5b56d5f3ab8de47c49b27fc7d0e1fa665c8702d479280db1dfb",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/detectors/shared.ts"
+    },
+    {
+      "path": "lib/insights/detectors/timing.ts",
+      "sha256": "a61debd347eef5b8c49dc838804737d8ef515ef84ab0e297300f4ff73dbf6a2e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/detectors/timing.ts"
+    },
+    {
+      "path": "lib/insights/directive.ts",
+      "sha256": "1a819a9ed5a1ab7f2deacc427d796f258ff75319899ebc520165cc66fa3b0808",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/directive.ts"
+    },
+    {
+      "path": "lib/insights/orchestrator.ts",
+      "sha256": "220a5ad0e3e11ac4c4f45c1be0354cc6a278f5c6ee6cbe812642d3ebaf176c2f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/orchestrator.ts"
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "sha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/store.ts"
+    },
+    {
+      "path": "lib/insights/stored.ts",
+      "sha256": "6be428d2761d1c42ee088f16f4acba46694d51ab2e2bb3e7884f479c0ab3eca0",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/stored.ts"
+    },
+    {
+      "path": "lib/insights/trader.ts",
+      "sha256": "5337236e16a22fc95e163c4a0aa6a4e859eaf70fd0cbd33102a8a4677c6ce2d7",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/trader.ts"
+    },
+    {
+      "path": "lib/insights/types.ts",
+      "sha256": "4f22fdbce0cac25c1dbeb3c4b0d60689e5c0b921b787825acf502310d2a7745e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/types.ts"
+    },
+    {
+      "path": "lib/insights/version.ts",
+      "sha256": "a317cf192c5c340fd3dac46ed7644f6fb827b454cbfd3c5b3cde5b000fd5cc1e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/insights/version.ts"
+    },
+    {
+      "path": "lib/server/import-financial-policy.ts",
+      "sha256": "9260dc589b8900a0fffec4162f3ef6b24a99bc41a37f536c1efb9da61dbda801",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-financial-policy.ts"
+    },
+    {
+      "path": "lib/server/import-handoff.ts",
+      "sha256": "3d4405e67ecbdc2683ce7fa68de88d2b04f93a9cea1dce87fcca043d9bdd27a8",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-handoff.ts"
+    },
+    {
+      "path": "lib/server/import-inspection.ts",
+      "sha256": "fdf7e8535f13c8ba1d3f8eac192d8babc68f59e0b404515ea3c85cc956872013",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-inspection.ts"
+    },
+    {
+      "path": "lib/server/import-job-progress.ts",
+      "sha256": "f08985ff1484bc638c94255a3a7a6891c5e78f88ab58e36dcd2a23b329ba1550",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-job-progress.ts"
+    },
+    {
+      "path": "lib/server/import-mappings.ts",
+      "sha256": "d3bd520950ea278cbf6e6338e18688a2e5d63fc10189032fc8a8945227f222fa",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-mappings.ts"
+    },
+    {
+      "path": "lib/server/import-preview-recovery.ts",
+      "sha256": "4ad7924e8f0b73dc2adcd19b5331d6de195e5dfb15f3f83bbd56903ffe3ba707",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-preview-recovery.ts"
+    },
+    {
+      "path": "lib/server/import-preview.ts",
+      "sha256": "c8771a90986da5c0c6373fef70b940d0a4e5aa930f4e345f0c50f6e7b93a673e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-preview.ts"
+    },
+    {
+      "path": "lib/server/import-source-retention.ts",
+      "sha256": "7a58e8035a015a1181da16fdc3808988cb1185533b6feed00af7df3d91a3e976",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-source-retention.ts"
+    },
+    {
+      "path": "lib/server/import-worker.ts",
+      "sha256": "c869f40058667d99ef63cf583a7fe8d47a7211f7d6f18e20171dd6a8b2ac61b2",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-worker.ts"
+    },
+    {
+      "path": "lib/server/import-workflow.ts",
+      "sha256": "a5100f47fa09138a38b40e724f0a76d9c505d0f83cbea82d13db98c5b6058f48",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/server/import-workflow.ts"
+    },
+    {
+      "path": "lib/trade-draft.ts",
+      "sha256": "e2d105aef69c54edbebd6a60c53d694a52ee422990d79fceeed2677c8b5c34fd",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trade-draft.ts"
+    },
+    {
+      "path": "lib/trading/account-analytics.ts",
+      "sha256": "61d739956434de3501cc0453903ee3f4de05665d9f3522b261f964484a317265",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/account-analytics.ts"
+    },
+    {
+      "path": "lib/trading/account-days.ts",
+      "sha256": "1303d8a6970a5a5c79ce364b0a8a32409522e11138e5df05b09e5b6bd460d06e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/account-days.ts"
+    },
+    {
+      "path": "lib/trading/account-equity.ts",
+      "sha256": "d9754031bf20d34c146b249968c10bcba9440d7e58ce4be14a8eaf81f0b07400",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/account-equity.ts"
+    },
+    {
+      "path": "lib/trading/calendar-stats.ts",
+      "sha256": "e32d17647b4523e15e97fea335c5d1a43ab0fd39945b796c91253acaa79a954b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/calendar-stats.ts"
+    },
+    {
+      "path": "lib/trading/calendar.ts",
+      "sha256": "872412fd0242ae369f89f7a881372103453b4df01f6ed1708154c67bbec4f358",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/calendar.ts"
+    },
+    {
+      "path": "lib/trading/evaluation-rules.ts",
+      "sha256": "dae109b7e0f675ecb0dd52ac92b64416da189224b56be241dfa60251e51db1d6",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/evaluation-rules.ts"
+    },
+    {
+      "path": "lib/trading/executions.ts",
+      "sha256": "4219ecb7a98ace80e47fb5beecaefdd9388b3405ecfe9ab5711316cd529bf19a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/executions.ts"
+    },
+    {
+      "path": "lib/trading/financial-coverage.ts",
+      "sha256": "b9054292a8d7b5a6d3449e1940185e511f52bf878b282110b9ef184fdf702821",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/financial-coverage.ts"
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/financial-knowledge.ts"
+    },
+    {
+      "path": "lib/trading/import/adapters/trade-the-pool.ts",
+      "sha256": "278967b6f13de9fec5fa1112e2de03346bcdf94aaa8cb94da924f46b37a42aa1",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/adapters/trade-the-pool.ts"
+    },
+    {
+      "path": "lib/trading/import/canonical-validation.ts",
+      "sha256": "e087b52fdcba510f24dad26876bb53420358aa72d70766c981e8a4265a212e1e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/canonical-validation.ts"
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/canonical.ts"
+    },
+    {
+      "path": "lib/trading/import/contract-runtime.ts",
+      "sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/contract-runtime.ts"
+    },
+    {
+      "path": "lib/trading/import/csv.ts",
+      "sha256": "07497bba1c70e525b97dda6997bd3bec049278ceb9abcb987e1b14a4bb6bcf96",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/csv.ts"
+    },
+    {
+      "path": "lib/trading/import/event-identity.ts",
+      "sha256": "7c96483dad9c7bf781c9e5f70151a96af77a3ed8acf4ba8a70b61079b909ff47",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/event-identity.ts"
+    },
+    {
+      "path": "lib/trading/import/execution-cost-contract.ts",
+      "sha256": "f4bb2a51e09071bf1cd668e345b6a077ede6a4c1fb364993bc33f8ada52e4870",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/execution-cost-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/financial-groups.ts",
+      "sha256": "9dfae0b87db62e56f5d3e5cf5d89bdc02b175f655491b26834ba7ee906189306",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/financial-groups.ts"
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/financial-observations.ts"
+    },
+    {
+      "path": "lib/trading/import/financial-plan.ts",
+      "sha256": "697baf5a1cd945d3d9eebdf5a840eceded131b4d3816fa8ecce51108aba9228c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/financial-plan.ts"
+    },
+    {
+      "path": "lib/trading/import/financial-reconstruction.ts",
+      "sha256": "c80888380197882fe148a2f8ffd0c826af560e8f6ded9103d1a75bab8767c834",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/financial-reconstruction.ts"
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "sha256": "eedc2d70588622be632493f133aa3c577b8e489b0c17d4196cb624a2c7dfa529",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/generic-evaluation.ts"
+    },
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "sha256": "6bf6fa725c3f0886f02e4461350ad0a0db2463c1ba04047f67dbeafcd1208d3a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/generic-provenance.ts"
+    },
+    {
+      "path": "lib/trading/import/identity.ts",
+      "sha256": "6e225c9ca974af67fa4ea22fff5503866bb6a3db440411af7ca06e6bfabb13c3",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/identity.ts"
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "sha256": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/import-ui-labels.ts"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "sha256": "5d5238b01589bc5baf4e37c338343ef9f656bc0cb0733c5224f145f2d8b2a181",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/import-ui-state.ts"
+    },
+    {
+      "path": "lib/trading/import/inspection.ts",
+      "sha256": "8d21875f300399f190b41f7dc0a3604fc6410038d1aa4ade24bbb47b27a71364",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/inspection.ts"
+    },
+    {
+      "path": "lib/trading/import/job-progress-contract.ts",
+      "sha256": "40051849ec33968b7585431ea29a3aa9919afbd16f862841afe0201e3661aaec",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/job-progress-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/jobs.ts",
+      "sha256": "90e01a62cb844468ad7ae98f9e1d9bf40170728355e695790451915d7ae3433b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/jobs.ts"
+    },
+    {
+      "path": "lib/trading/import/legacy-bridge.ts",
+      "sha256": "6339ddf69dcf8bfa7c57b209f31d835071cab019e20c40e1e8c12c4ece75953f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/legacy-bridge.ts"
+    },
+    {
+      "path": "lib/trading/import/mapping-confirmations.ts",
+      "sha256": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/mapping-confirmations.ts"
+    },
+    {
+      "path": "lib/trading/import/mapping-draft.ts",
+      "sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/mapping-draft.ts"
+    },
+    {
+      "path": "lib/trading/import/mapping-review-state.ts",
+      "sha256": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/mapping-review-state.ts"
+    },
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "sha256": "91801b4eb57b7e648d314e7a2c86eb6d6385f8d45edc230b4c5cff5e6cad33c0",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/mapping-spec.ts"
+    },
+    {
+      "path": "lib/trading/import/mapping-suggestions.ts",
+      "sha256": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/mapping-suggestions.ts"
+    },
+    {
+      "path": "lib/trading/import/mapping-workflow.ts",
+      "sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/mapping-workflow.ts"
+    },
+    {
+      "path": "lib/trading/import/origin-contract.ts",
+      "sha256": "d74af36f0301828b602dce7af0555d68dc631d7bc1648aa729bca008147f1edb",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/origin-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/preview-approval.ts",
+      "sha256": "8f88e65c366a8eb4271049f2d8e07f00cb674e2e1d16f40c880b5b854cd7220a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/preview-approval.ts"
+    },
+    {
+      "path": "lib/trading/import/preview.ts",
+      "sha256": "3a68f90ed1dabdf3f4f2e1a51ecc3e2b6bf90d2d01cbd0fb8deaea47ed8acebe",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/preview.ts"
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "sha256": "65b4e0ccc4e1a2feabdd49741c9b06a5aa670a0ccbc45a4042fd25cf5c50c8ab",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/provenance.ts"
+    },
+    {
+      "path": "lib/trading/import/reconstruct.ts",
+      "sha256": "f982d0721c6a67c9c3be0d1f9365ce038be3081726279d0b32a9eb093c8934ba",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/reconstruct.ts"
+    },
+    {
+      "path": "lib/trading/import/registry.ts",
+      "sha256": "ca0df94f0f86136e4a04150781d4f6e7341b8e5fe744e02350b34e38ff7a62a3",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/registry.ts"
+    },
+    {
+      "path": "lib/trading/import/retained-source.ts",
+      "sha256": "09e4952d13ec2bd054c1eed8d2a58da3cd42313efb0c7f21b9cbb4c2c577ab25",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/retained-source.ts"
+    },
+    {
+      "path": "lib/trading/import/saved-mapping-contract.ts",
+      "sha256": "023ab92bf88bb73744c6b2278d8e7910bb4a843b61a08c25332ff6d60753e8f4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/saved-mapping-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/schema-fingerprint.ts",
+      "sha256": "01e825d8f72c2e65d0f7d1cf0b5d2b0e8d3e2d50332e1d68b165c3c6c5feeb93",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/schema-fingerprint.ts"
+    },
+    {
+      "path": "lib/trading/import/session-archive-contract.ts",
+      "sha256": "7724daed90c329962c0c6a31e1df380e72ce97898205ebf7a5225528617ea024",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-archive-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/session-contract.ts",
+      "sha256": "6d8e11328944de17757e9d2de2e3aca642f96fa268bb9220038558a67b5a1ad6",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/session-handoff-contract.ts",
+      "sha256": "68adf49e73fb92dd65dc1dc3cf677a66f1d1a65b7bae54f2e391de797ab1d31f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-handoff-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/session-inspection-contract.ts",
+      "sha256": "a532d4d80c2ff81412b3c1c3b5210cd482f29fcd83ef138bf7c273e2cde5f1ff",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-inspection-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/session-preview-contract.ts",
+      "sha256": "ac6927e50cf945f050150fe10018b152414b62c03c9b06b25c9a2849a538467f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-preview-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/session-preview-recovery-contract.ts",
+      "sha256": "d7860b62a0df9bfbc24695cb859b28c1817c343845bc26ba0d8e9403f801f706",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-preview-recovery-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/session-review-action-contract.ts",
+      "sha256": "39248909f72ee142f78872c5762eb3b8a0ad727b4be46586bd7e8b460aa9a413",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-review-action-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/session-review-contract.ts",
+      "sha256": "147bd571d23c9c8ec3398379f07b710c94c6b3a09aea23754d387cf9ec5fd87f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/session-review-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/source.ts",
+      "sha256": "d0456ba2dd8c01121fe5be499b0b0f0d09084e9f60990d309d42b9acdd116dd9",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/source.ts"
+    },
+    {
+      "path": "lib/trading/import/time-contract.ts",
+      "sha256": "4490ebc8e30477eaa6abc6da21588828806d79d3113a38ec8e4310ffdd99f89d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/time-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/worker-contract.ts",
+      "sha256": "a006e0157b5ec21b1b03837dfc9229495a489ddc0be7bccf747e3a2344e15991",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/worker-contract.ts"
+    },
+    {
+      "path": "lib/trading/import/workflow-contract.ts",
+      "sha256": "e29775fbdd24b8a707508e988d70a182e858609a2b4682ad96aa26b397965bbb",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/import/workflow-contract.ts"
+    },
+    {
+      "path": "lib/trading/performance.ts",
+      "sha256": "4a895f0d8224d7698e9ee8a6cc31fade59e197f96df2030064027ac114fb7b0a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/performance.ts"
+    },
+    {
+      "path": "lib/trading/playbook-stats.ts",
+      "sha256": "6dba2147135dbe75601ce46313265c13817076e8648a55998ee372adb5973b44",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/playbook-stats.ts"
+    },
+    {
+      "path": "lib/trading/trade-derivation.ts",
+      "sha256": "90fcb4066bed5dd2822ee1eeacb787b12014f0de08dc5156d3ac586862f2d804",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/trade-derivation.ts"
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "90b44d163db0a846560f8807cbcbf80ce27ccae93b59592344c5f5545af818d4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/trade-entry.ts"
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/trading/trades.ts"
+    },
+    {
+      "path": "scripts/import-phase-4-ui-preview.mjs",
+      "sha256": "141b0a108d1da1d9c715bec6ac337b14c5921af3aabe35fd6b777fed1e0d10e8",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/scripts/import-phase-4-ui-preview.mjs"
+    },
+    {
+      "path": "scripts/import-phase-5-ui-preview.mjs",
+      "sha256": "88b5527a37476aa4b9d93f3a577270dc952babb70c901ad04733c34a651efe78",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/scripts/import-phase-5-ui-preview.mjs"
+    },
+    {
+      "path": "scripts/import-ui-preview.mjs",
+      "sha256": "5f032d1482ea1f321c3c7376b9af74c0698cb49add178dae99cf1fafd0d2b611",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/scripts/import-ui-preview.mjs"
+    },
+    {
+      "path": "scripts/import-worker-schedule.example.json",
+      "sha256": "8a50a409e641f5756178b2597c8ae8b4e30036b432781eff651fb2038c8faa2b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/scripts/import-worker-schedule.example.json"
+    },
+    {
+      "path": "tests/account-days-repository.test.ts",
+      "sha256": "793bff44c28e77538f5378f2bf0cbda926b2aa439a6ab5936961c8034b03e8c5",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/account-days-repository.test.ts"
+    },
+    {
+      "path": "tests/account-performance-repository.test.ts",
+      "sha256": "80098a4e2dd1a528d6bfe43f5929cef026674267b8656b0e361379de0c3880c8",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/account-performance-repository.test.ts"
+    },
+    {
+      "path": "tests/calendar-month-repository.test.ts",
+      "sha256": "500668f86f3a519e86bddd0ecd2f74548f32e4e6959669dab34834d64229188c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/calendar-month-repository.test.ts"
+    },
+    {
+      "path": "tests/coach-memory.test.ts",
+      "sha256": "2c5650b3221e315181ea08a2836666de2c0a4e7b4c0bf0a39c76e496d0d322fb",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/coach-memory.test.ts"
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-4-hashes.json"
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-ui-preview.tsx",
+      "sha256": "a0052c647269ce8c0f559f5b5b7210cdd5ac1fba370b3bb6b8246709852ab48c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-4-ui-preview.tsx"
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-desktop.csv",
+      "sha256": "1dd2c500ae2472b8a3add2eee6b2b999e7fa3af71c201f98f6ed775671e3e001",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-5-desktop.csv"
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-hashes.json",
+      "sha256": "699aa570e03d62268ed32ef0886a385bf369b7315671aca499fddc8a3a89326b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-5-hashes.json"
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-reversal.csv",
+      "sha256": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-5-reversal.csv"
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-ui-preview.tsx",
+      "sha256": "c46fec8ddb41614038f152621a7e26842f326e688aaa805c967a95c916519215",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-5-ui-preview.tsx"
+    },
+    {
+      "path": "tests/fixtures/import-ui-preview.tsx",
+      "sha256": "f477cb5686cbda759dc2c7c52f020ac51968de50c22faf24d205f87b4c1eb01a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-ui-preview.tsx"
+    },
+    {
+      "path": "tests/helpers/import-firestore.ts",
+      "sha256": "bd7835ab1024b72029aeec6680d8a53dd98cd90c12d5533424493425c009b8b1",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/helpers/import-firestore.ts"
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-10.ts",
+      "sha256": "6e55ff2550c2b5a9e270a4c260bb02e46ec046fe1ea489d1d9bbe21badb9a234",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/helpers/import-phase-3-slice-10.ts"
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-11.ts",
+      "sha256": "43dc1fff05ea777bf41e1d3c1c4ef0b8dc009257efe481a732b5cdab1e5a4954",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/helpers/import-phase-3-slice-11.ts"
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-12.ts",
+      "sha256": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/helpers/import-phase-3-slice-12.ts"
+    },
+    {
+      "path": "tests/helpers/import-phase-4.ts",
+      "sha256": "68a8e5881926af645449f25e70d1b9ee6cfe4b9f7d9256c8678c732710aff26e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/helpers/import-phase-4.ts"
+    },
+    {
+      "path": "tests/helpers/import-phase-5.ts",
+      "sha256": "c7eafc41afc6fb2c8c0f4c486cc7ccd82128c1b52fdc1a133455a63aefc451da",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/helpers/import-phase-5.ts"
+    },
+    {
+      "path": "tests/import-duplicate-repository.test.ts",
+      "sha256": "18697d29640de5328f0a4fd8967a3f067077b625ed4cd41add3ca32a1a5b00d2",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-duplicate-repository.test.ts"
+    },
+    {
+      "path": "tests/import-parser-foundation.test.ts",
+      "sha256": "48fa35eed0f2bb61b08d348123a65a1b364940671c5e54310519f685d4cb3cb7",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-parser-foundation.test.ts"
+    },
+    {
+      "path": "tests/import-phase-2-corrections.test.ts",
+      "sha256": "e4db5f3eb9b68b14860c140749c0022628c31d6f885d1ffe74b31c3275e2cc4c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-2-corrections.test.ts"
+    },
+    {
+      "path": "tests/import-phase-2.test.ts",
+      "sha256": "45a2148ade4e62bcb003ac0ca73436106fc532124fbb36bf926ebbf6860bd31f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-2.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-contract.test.ts",
+      "sha256": "9a2d8ab21604d91fabd41ec53bf0c7be199ea3daedbd4dee505a8782cbc11996",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-contract.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-financial-addendum.test.ts",
+      "sha256": "b3dcce5affb7698c06316cbbc087d40bbc0e530403e87cffd56757f8d8f01c03",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-financial-addendum.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-generic-evaluation.test.ts",
+      "sha256": "51f0f97da7d6f8df6d7a1f2fc83878b336da4ffa8bb3749d11b7f71ef240aa3d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-generic-evaluation.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-generic-provenance.test.ts",
+      "sha256": "cda0694bad37e5265526c90be4d1607a7331da20e51f933ad3b6c42a78b7b73e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-generic-provenance.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-handoff-actions.test.ts",
+      "sha256": "94230250b36d29bdd6bc5338bac72cd5eef2fe924a49157aa5f30af2545d4f60",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-handoff-actions.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-handoff-contract.test.ts",
+      "sha256": "e41043638d8fbeee41974595c3bb35fd159917f5635b87b939339f7d3ccf530a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-handoff-contract.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-handoff-repository.test.ts",
+      "sha256": "c047cbc59065025de899234eb2c32d3a3918a03d9c07bf99829d8763b921bad2",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-handoff-repository.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-actions.test.ts",
+      "sha256": "707422441420fea0c468cf5df5e374e29c015edbe398fc9f1f4a2529349454e6",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-inspection-actions.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-contract.test.ts",
+      "sha256": "9e49f1cf4d39484f42b4d4a9e65586cd1e065b5c3e4b503e5d54aa9f0d458797",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-inspection-contract.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-service.test.ts",
+      "sha256": "bc8549b0bba81779b05e9892efbefd6bd5e062fc51c81562a482bdda0c96313a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-inspection-service.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-legacy-bridge.test.ts",
+      "sha256": "28bc957aea2fec1b37e5cba3ce9628d18416a7b575d946f12776657b9973c179",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-legacy-bridge.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-mapping-confirmations.test.ts",
+      "sha256": "36888c408a79798d0a853751b38b06aef6c53080af5f31ff4e1676f2f6dcc45e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-mapping-confirmations.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-mapping-workflow.test.ts",
+      "sha256": "4c58cb549ecc66d810cfaecfd4ab9c1a451872ea336e4da9ad3d34ef83c09831",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-mapping-workflow.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-preview-approval.test.ts",
+      "sha256": "66eff0abf9e12238e2b9728805a5a9df05367c5256862b506065dddf8dfc822c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-preview-approval.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-preview-recovery.test.ts",
+      "sha256": "589f976062075bb22bd7edc07a130d22328d0b83b3a687659f9995a614673526",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-preview-recovery.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-review-state.test.ts",
+      "sha256": "6e4a6d5a878c4bfb5d88a7284fbd197cd866aa4abd7001dd5af68a5aa5fa4820",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-review-state.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-actions.test.ts",
+      "sha256": "a4b6c9f501cd89ee9edb7afc9fa47d63cb8d198ae574e068d66cb68efda5c988",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-saved-mapping-actions.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-contract.test.ts",
+      "sha256": "d4cc676cf675273c755e9fb2fd4c4c987c3ad6facca388b0716b0ed70d9f328d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-saved-mapping-contract.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-repository.test.ts",
+      "sha256": "7528101755ae4d6ba94603b9442d7e98e8d8ceec2a943d628d2c489727f8d70d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-saved-mapping-repository.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-session-actions.test.ts",
+      "sha256": "62f37a608f4d20901cadd05e674062059fcf38ce7ebdc8433994f59afbed21ec",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-session-actions.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-session-preview-actions.test.ts",
+      "sha256": "376de8c959dc325fc674712b889d0376963eda5bbaf4c04ee3c7c86931ae0164",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-session-preview-actions.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-session-preview-contract.test.ts",
+      "sha256": "e0b2fb78bd1fce0a70da3f485e61e54de32e6294f929acb5d9b4b60b3bd2bc1b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-session-preview-contract.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-session-preview-repository.test.ts",
+      "sha256": "f1bbad832ba027a1567ea8779aafda219415d61c891e6bdff98f288a25ae6443",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-session-preview-repository.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-session-repository.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-session-review-actions.test.ts",
+      "sha256": "ec3d9b5c0d246c116277f7ad76a37ef9bcdb2a23783a96dc8a8f3f4b549f95aa",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-session-review-actions.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-session-review.test.ts",
+      "sha256": "5fc1efca382b1526c39afc2a8f5b30ba0770e0a39ee09d07de77e6ed8471a53a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-session-review.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-source.test.ts",
+      "sha256": "1fe69e0d37f651e738f23ee47bbf80b5925c6cdbe8e91234610f0e9792ce896d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-source.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-suggestions.test.ts",
+      "sha256": "4e698e44e907fdf6ccbbfab11624d5ae6c06c83b2c4669e267e05b777e8924c4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-suggestions.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-ui-end-to-end.test.ts",
+      "sha256": "4dd2e1ed4d07786d26cf4510ae9b9312fcc98af5ec20032bb4390f208d32844d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-ui-end-to-end.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-ui-render.test.ts",
+      "sha256": "a6e65cf50819d95eb4aab8bda150bf510f22cbabe5e1d7dcfa027949bfa001e6",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-ui-render.test.ts"
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "sha256": "64a3822f2b3bc1264e319622910ffd9c09af9ea9d253a7df636e2c83d5986e81",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-3-ui-state.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-end-to-end.test.ts",
+      "sha256": "993e5446526ff3a53508d03a2b964ed2e23cd1378a96f4d38532f33cae786d6e",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-end-to-end.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-hashes.test.ts",
+      "sha256": "11d85752a2a833c43f96034d7b85d713bb75b10dca0cbf55d227ff1728984ddc",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-hashes.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-progress.test.ts",
+      "sha256": "e2bbed9f100c00fa79a776fae1dad2414562a2750e54773163c0a9c1ae1370d9",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-progress.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-retention.test.ts",
+      "sha256": "327b66ed0de1dace86728028daf949adf640c0405c8bfaf1d4e89d3bdea78b48",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-retention.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-ui.test.ts",
+      "sha256": "dd6515c88e4801991363c7f2fa5af617eb14654036125d043dc5026799a58be9",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-ui.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-worker-contract.test.ts",
+      "sha256": "fd2f4399782007856216a1a8bb6020a7bd3890f7d2c8e6929a05ffb8c4eaeaa1",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-worker-contract.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-worker-repository.test.ts",
+      "sha256": "eaca35b3980d94893453809d0511bae9ddf0c4baea78ac6fb49815408d08e068",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-worker-repository.test.ts"
+    },
+    {
+      "path": "tests/import-phase-4-worker-route.test.ts",
+      "sha256": "4dda510f9ae73a22f85c3f770009036c509955791cf81bf73e8bd0b05310023c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-4-worker-route.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-desktop-interpretation.test.ts",
+      "sha256": "8b984f8d99f5f4b35aa3171ac292946a2c6dc65be459a0568e2b6ee12f58a772",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-desktop-interpretation.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-edits.test.ts",
+      "sha256": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-edits.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-end-to-end.test.ts",
+      "sha256": "781e0a95c207a95b6063b9c5cdc0ba7f671d9ce5a65160bfdfe8bf9487a52906",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-end-to-end.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-financial-knowledge.test.ts",
+      "sha256": "a7b1a6506a17b90fb8f8d8657db170577b315cdac1a6aeab7712eaf3928b9d6f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-financial-knowledge.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-groups.test.ts",
+      "sha256": "a3f646aa682c47462fdee23069c72ce6ea8fb67de77ea318d3fa2d0413e5a053",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-groups.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-hashes.test.ts",
+      "sha256": "6ed9b71163b10737e279d0058100fc182a29ec81b57d50b39f88c39f0e0b9f69",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-hashes.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-persistence.test.ts",
+      "sha256": "74db7b83c1994a25b9a66f4c4f169ec5939fa7a481942da83d37df37fe20cc7c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-persistence.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-preview-approval.test.ts",
+      "sha256": "47b10ba7637068c99059428151835761f79e75a5f77f5108cc7e44e22fa88eed",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-preview-approval.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-readers.test.ts",
+      "sha256": "99f589e9336ee63d2b7973399b440eafc427ed9b78411456a9ba06f0ce528dc9",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-readers.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-reconstruction.test.ts",
+      "sha256": "9b3053f5f1c3280ac3aaac7df9ce3ec6394f45153480f05989474d7666dedb93",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-reconstruction.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-security-resources.test.ts",
+      "sha256": "b22d41bc1445152bb2ab01362c75c367720a49f1ec95b447a05affc791daaafb",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-security-resources.test.ts"
+    },
+    {
+      "path": "tests/import-phase-5-ui.test.ts",
+      "sha256": "0ebeb779787d57761c03cf9c037f4932a4a489c4daa7bd30c624c40096a22dcf",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-ui.test.ts"
+    },
+    {
+      "path": "tests/insights-handoff.test.ts",
+      "sha256": "0b288f1f33fcd7a2e2a4834389461ffb4c066110b705612da43ac39a9921eaed",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/insights-handoff.test.ts"
+    },
+    {
+      "path": "tests/insights-synthesis.test.ts",
+      "sha256": "3aba2d165d08167ed9f0404025d50ae927fff74de0331c1144908e9fba5c8317",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/insights-synthesis.test.ts"
+    },
+    {
+      "path": "tests/insights-trader.test.ts",
+      "sha256": "7d1ec5fb540cd0d2a8ff6e3203b07a94e9717b799a44f845abfafba7d000ab31",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/insights-trader.test.ts"
+    },
+    {
+      "path": "tests/insights.test.ts",
+      "sha256": "c6324ec50b00611b478cf68fe5ea2b1bf5b414266148954b940934d7ac8b9d54",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/insights.test.ts"
+    },
+    {
+      "path": "tests/trade-import-action.test.ts",
+      "sha256": "85c5ff9cb849e932f6fef02d144730a80d6d44712ef4fb4e42bab9ed5b3c68e8",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-import-action.test.ts"
+    },
+    {
+      "path": "tests/trade-import-ux.test.ts",
+      "sha256": "204ce266018bc8be3227a9483eca8fdf200eea4120a7296fb1c9af5881897323",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-import-ux.test.ts"
+    },
+    {
+      "path": "tests/trade-import.test.ts",
+      "sha256": "813cadab73c3bdbf653d6dd1306a9469a2d0b6f213177b3603819e183a82fa61",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-import.test.ts"
+    },
+    {
+      "path": "tests/trade-paging.test.ts",
+      "sha256": "69965d5b86eb717a053e6f52a15c15cab88c4cf9f26693b4fc430ab9433c026f",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-paging.test.ts"
+    },
+    {
+      "path": "tests/trade-playbook-ux.test.ts",
+      "sha256": "46e4625b6ccf13f17e62db33982988b79def409c0503240ebb267f7660383481",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-playbook-ux.test.ts"
+    },
+    {
+      "path": "tests/trade-review-repository.test.ts",
+      "sha256": "530cbc3b607f88474f54bcee776587efb2322bd4e8b5af67daa1b7ffe866f893",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-review-repository.test.ts"
+    },
+    {
+      "path": "tests/trade-setup-link.test.ts",
+      "sha256": "0fd8d2a66a269ed6e882703b73801238598dcc5a5d7075c5bbf455e75a2bf95a",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-setup-link.test.ts"
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trade-validation.test.ts"
+    },
+    {
+      "path": "tests/trades-ux.test.ts",
+      "sha256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/trades-ux.test.ts"
+    }
+  ],
+  "count": 256,
+  "artifacts": [
+    {
+      "path": ".agent/importer/PHASE_5_FILES.json",
+      "sha256": "47bef886ba6fa50189753bb6118b27aaa6e47a202ca38b41dee6fd5c52dc19c4",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FILES.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FILES.diff",
+      "sha256": "beb1df83985a6e2069ef37dc8987cb5a6454290ec6dd30f3b3b85e341ddbae71",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FILES.diff"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_VERIFICATION.json",
+      "sha256": "4114cce5262f3d1fb1c8a2009d5749526ceeca179a77b8d7064626034d18c324",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_GATE_RESULTS.json",
+      "sha256": "809743c013552019f9813820abd480f8b4fd18c785af5abcf88c8998a5fb6afb",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_GATE_RESULTS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FULL_TEST_COUNT_CHANGE.json",
+      "sha256": "376490970a4bfea8e27fa3ae372699ab98ffe2100c1852d3483b3fdc97abe55d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FULL_TEST_COUNT_CHANGE.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CONSUMER_AUDIT.json",
+      "sha256": "d734fa747153c3aabd7cef9216bdf946c9b8505c020c3560302edbea88ad3397",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_CONSUMER_AUDIT.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CHROME_BROWSER_PASS.json",
+      "sha256": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_CHROME_BROWSER_PASS.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_ROOT_VERIFICATION.json",
+      "sha256": "69316f824b9cd658a6ffa627ebb9c41905226f8326918069e429f6d8e52c306b",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FINAL_ROOT_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json",
+      "sha256": "20de4590a7ef498374dd03348b578b0270244df4fc87a8cd0d67cfd5affa859d",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_AUDIT_REQUEST.md",
+      "sha256": "1056e1b35175ab037b28e72fc804367041b92df86551639abb8bfc30bfd70d40",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_AUDIT_REQUEST.md"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_CANDIDATE_INVENTORY.json",
+      "sha256": "a2c990f20c7667873a920f82641175aec5d02b20784b011f87a1b685afd5fc29",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_CANDIDATE_INVENTORY.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TYPED_SOURCES_BEFORE_FULL.json",
+      "sha256": "3cb99550a5a974a873c16838c9a4fbb3a81e838aa843d4f921419f87aee41c45",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_TYPED_SOURCES_BEFORE_FULL.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TYPED_SOURCES_BEFORE_POST_FULL_TYPES.json",
+      "sha256": "12993e26b631a37d28c35ca87e77a472d0b002a46e13519ee1bb4e22a6edc019",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_TYPED_SOURCES_BEFORE_POST_FULL_TYPES.json"
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TYPED_SOURCES_AFTER_POST_FULL_TYPES.json",
+      "sha256": "03a89b37db14f890d92087cb5456bf430049d63eb5a7ef2b1dbea18ca691a21c",
+      "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_TYPED_SOURCES_AFTER_POST_FULL_TYPES.json"
+    }
+  ],
+  "root_scope": "Coordination+private backup only",
+  "independent_acceptance": false
+}

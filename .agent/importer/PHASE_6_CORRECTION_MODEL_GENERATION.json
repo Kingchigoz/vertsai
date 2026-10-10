@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "status": "REAL_REPOSITORY_DERIVED_CORRECTION_MODEL",
+  "command": [
+    "node",
+    "--experimental-strip-types",
+    ".agent/importer/phase6_build_correction_ui_model.ts",
+    "/private/tmp/vertsai-phase6-correction-model-20261008T1845.json"
+  ],
+  "started_at": "2026-10-08T18:33:18.266539+00:00",
+  "finished_at": "2026-10-08T18:33:56.517952+00:00",
+  "exit_code": 0,
+  "log": {
+    "path": "/private/tmp/vertsai-phase6-correction-model-generation-2.log",
+    "sha256": "17a87b83e277c2d903177adb3f02cbf4bb21cd4b28518bd126cbd0a12c1301d0"
+  },
+  "model": {
+    "path": "/private/tmp/vertsai-phase6-correction-model-20261008T1845.json",
+    "sha256": "38b97302ebca5309a96236a6797b2e1aa10f3ab3415e8b0ae21dadf2233931ce"
+  },
+  "generator": {
+    "path": ".agent/importer/phase6_build_correction_ui_model.ts",
+    "sha256": "024a154f45a9dd57b52511286a7c721466e29a3fec838ba22a2f34e94e40bf93"
+  },
+  "source_before": {
+    "path": ".agent/importer/PHASE_6_SOURCES_correction-model-generation-2-BEFORE.json",
+    "sha256": "0d3c0dc87892602217b6b68f3c2cb069bcd544632827011a13d46b5ad7fd30bd"
+  },
+  "source_after": {
+    "path": ".agent/importer/PHASE_6_SOURCES_correction-model-generation-2-AFTER.json",
+    "sha256": "f9c08def770705f13ed08f73a5e8f17ad8630806976a3cb9db432be9020622e6"
+  },
+  "actual_typed_sources": 814,
+  "project_and_actual_typed_source_stable": true,
+  "derivation": "Real source\u2192current mapping confirmation\u2192ordinary approval\u2192durable job\u2192component/group enrichment\u2192same-source later allocation discovery/preview/apply\u2192public proof readers; isolated in-memory datastore only; no browser or production execution claimed."
+}

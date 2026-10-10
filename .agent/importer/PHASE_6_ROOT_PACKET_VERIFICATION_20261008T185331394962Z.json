@@ -1,0 +1,370 @@
+{
+  "at_utc": "2026-10-08T18:53:31.510593+00:00",
+  "status": "PASS",
+  "packet_status": "corrected-frozen-candidate-under-validation",
+  "declared_count": 57,
+  "verified_count": 57,
+  "inputs": {
+    ".agent/importer/PHASE_6_FILES.json": "786c5b7fe4e57d474a1d44f58aff8a9359407120c7c28ad7da0c0ac78767552a",
+    ".agent/importer/PHASE_6_FILES.diff": "a72265709df7981192d33f7238e7f93b75f6ae1c4ce0e7ee241b5209648c8582",
+    ".agent/importer/PHASE_6_ARCHITECT_INPUTS_ROOT_BINDINGS.json": "30deb2d61200118c0238b27cd99f3a5ac3ffb81d2ea6d9cf85bfe915855e9fad"
+  },
+  "private_workspace": "/private/tmp/vertsai-phase6-root-final-patch-yff_10lv",
+  "patch_exit": 0,
+  "patch_stdout_sha256": "ce6cf034703311767de27a5e7e29744e337373323f7f1dc177bcfc5af00b0941",
+  "patch_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "files": [
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "declared": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+      "reconstructed": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+      "current": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b"
+    },
+    {
+      "path": "app/app/trades/import/enrichment-actions.ts",
+      "declared": "2eb3541872e4c94a1d61f52b16559dce64085c6ddb8bfd9febd105683528e320",
+      "reconstructed": "2eb3541872e4c94a1d61f52b16559dce64085c6ddb8bfd9febd105683528e320",
+      "current": "2eb3541872e4c94a1d61f52b16559dce64085c6ddb8bfd9febd105683528e320"
+    },
+    {
+      "path": "app/app/trades/import/preset-actions.ts",
+      "declared": "46b4dea32aec8e19d15e4be90c9d5f48b3ad4705ba0854571f5641d35a12c60d",
+      "reconstructed": "46b4dea32aec8e19d15e4be90c9d5f48b3ad4705ba0854571f5641d35a12c60d",
+      "current": "46b4dea32aec8e19d15e4be90c9d5f48b3ad4705ba0854571f5641d35a12c60d"
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "declared": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "reconstructed": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "current": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee"
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "declared": "53745ecf641c21c1cae4b475f9ade003b0bd1f672a44e4a6232213eb1ae39686",
+      "reconstructed": "53745ecf641c21c1cae4b475f9ade003b0bd1f672a44e4a6232213eb1ae39686",
+      "current": "53745ecf641c21c1cae4b475f9ade003b0bd1f672a44e4a6232213eb1ae39686"
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "declared": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "reconstructed": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "current": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096"
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "declared": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786",
+      "reconstructed": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786",
+      "current": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786"
+    },
+    {
+      "path": "components/app/import/ImportProviderPresets.tsx",
+      "declared": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "reconstructed": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "current": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277"
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "declared": "64db7bb4de7bce13081a3c4926af019a2b8e8d1eb2f4a8fa25110510d4f2c76a",
+      "reconstructed": "64db7bb4de7bce13081a3c4926af019a2b8e8d1eb2f4a8fa25110510d4f2c76a",
+      "current": "64db7bb4de7bce13081a3c4926af019a2b8e8d1eb2f4a8fa25110510d4f2c76a"
+    },
+    {
+      "path": "docs/import-phase-6.md",
+      "declared": "17a08c9eae3ec3b7e9f9bb1f142f10bf2dd3eff37c9469232f00a1c1cc0f7c55",
+      "reconstructed": "17a08c9eae3ec3b7e9f9bb1f142f10bf2dd3eff37c9469232f00a1c1cc0f7c55",
+      "current": "17a08c9eae3ec3b7e9f9bb1f142f10bf2dd3eff37c9469232f00a1c1cc0f7c55"
+    },
+    {
+      "path": "lib/firestore/account-days.ts",
+      "declared": "d1aad41f96433655ebef60d99067c550ebfa2a875e7b6e87f3142b06df22c6a5",
+      "reconstructed": "d1aad41f96433655ebef60d99067c550ebfa2a875e7b6e87f3142b06df22c6a5",
+      "current": "d1aad41f96433655ebef60d99067c550ebfa2a875e7b6e87f3142b06df22c6a5"
+    },
+    {
+      "path": "lib/firestore/import-coverage.ts",
+      "declared": "e2cfa34e0b64ad95f062b44898ba0d8cd1a846ae3fd9db7ccddb4118250ee037",
+      "reconstructed": "e2cfa34e0b64ad95f062b44898ba0d8cd1a846ae3fd9db7ccddb4118250ee037",
+      "current": "e2cfa34e0b64ad95f062b44898ba0d8cd1a846ae3fd9db7ccddb4118250ee037"
+    },
+    {
+      "path": "lib/firestore/import-enrichment-readers.ts",
+      "declared": "e8f0b346b72ebd401d6778ab4c9bd7e69a6a6719467b894c56d13d541a73e2cb",
+      "reconstructed": "e8f0b346b72ebd401d6778ab4c9bd7e69a6a6719467b894c56d13d541a73e2cb",
+      "current": "e8f0b346b72ebd401d6778ab4c9bd7e69a6a6719467b894c56d13d541a73e2cb"
+    },
+    {
+      "path": "lib/firestore/import-enrichment.ts",
+      "declared": "e0a753e1e11779393cbf108282651e5f9f4e77cbb493f822420bef7aab03ba79",
+      "reconstructed": "e0a753e1e11779393cbf108282651e5f9f4e77cbb493f822420bef7aab03ba79",
+      "current": "e0a753e1e11779393cbf108282651e5f9f4e77cbb493f822420bef7aab03ba79"
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "declared": "e066439422f4fc0e4ad5c0b655d825e9421ea0483922173db5999930ef0e6d48",
+      "reconstructed": "e066439422f4fc0e4ad5c0b655d825e9421ea0483922173db5999930ef0e6d48",
+      "current": "e066439422f4fc0e4ad5c0b655d825e9421ea0483922173db5999930ef0e6d48"
+    },
+    {
+      "path": "lib/firestore/import-mappings.ts",
+      "declared": "d100c7108e35fc6c8946509bde11576a22d1fa2f22369f72e0055f01f4e7c5e0",
+      "reconstructed": "d100c7108e35fc6c8946509bde11576a22d1fa2f22369f72e0055f01f4e7c5e0",
+      "current": "d100c7108e35fc6c8946509bde11576a22d1fa2f22369f72e0055f01f4e7c5e0"
+    },
+    {
+      "path": "lib/firestore/import-provider-presets.ts",
+      "declared": "c6d2ad83f773b5e2bfc74ceb8be99589082927b3dabfdc08b15fc42ec334f4eb",
+      "reconstructed": "c6d2ad83f773b5e2bfc74ceb8be99589082927b3dabfdc08b15fc42ec334f4eb",
+      "current": "c6d2ad83f773b5e2bfc74ceb8be99589082927b3dabfdc08b15fc42ec334f4eb"
+    },
+    {
+      "path": "lib/firestore/import-session-internals.ts",
+      "declared": "3463334b247c74347fc4726613cc12adf5e745ea75cd06a88bdfaa532966c6ba",
+      "reconstructed": "3463334b247c74347fc4726613cc12adf5e745ea75cd06a88bdfaa532966c6ba",
+      "current": "3463334b247c74347fc4726613cc12adf5e745ea75cd06a88bdfaa532966c6ba"
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "declared": "977a35608bee3dbdf972ec907a3080eea5261e38226dd0608684ed718e4da822",
+      "reconstructed": "977a35608bee3dbdf972ec907a3080eea5261e38226dd0608684ed718e4da822",
+      "current": "977a35608bee3dbdf972ec907a3080eea5261e38226dd0608684ed718e4da822"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "declared": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+      "reconstructed": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+      "current": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59"
+    },
+    {
+      "path": "lib/server/import-enrichment-policy.ts",
+      "declared": "ce928775b3d1c6236e14a6e69ee8214f1a6cf5db60755b43532a34a864e9e86d",
+      "reconstructed": "ce928775b3d1c6236e14a6e69ee8214f1a6cf5db60755b43532a34a864e9e86d",
+      "current": "ce928775b3d1c6236e14a6e69ee8214f1a6cf5db60755b43532a34a864e9e86d"
+    },
+    {
+      "path": "lib/server/import-financial-policy.ts",
+      "declared": "cc627a44eb9ae0782d3ecd9c4d2ba8db460933e6064d77d12a4946699f7186a9",
+      "reconstructed": "cc627a44eb9ae0782d3ecd9c4d2ba8db460933e6064d77d12a4946699f7186a9",
+      "current": "cc627a44eb9ae0782d3ecd9c4d2ba8db460933e6064d77d12a4946699f7186a9"
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "declared": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261",
+      "reconstructed": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261",
+      "current": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261"
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "declared": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d",
+      "reconstructed": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d",
+      "current": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d"
+    },
+    {
+      "path": "lib/trading/import/enrichment-proof.ts",
+      "declared": "fe03c5e37e349583997db8e56dd93afdf63846ea04ab641ddecf9df2b3413094",
+      "reconstructed": "fe03c5e37e349583997db8e56dd93afdf63846ea04ab641ddecf9df2b3413094",
+      "current": "fe03c5e37e349583997db8e56dd93afdf63846ea04ab641ddecf9df2b3413094"
+    },
+    {
+      "path": "lib/trading/import/enrichment.ts",
+      "declared": "75e9e3c325a8fa26582d8692b7265f304eafcf0cd479e333bfc9d67d6a57312f",
+      "reconstructed": "75e9e3c325a8fa26582d8692b7265f304eafcf0cd479e333bfc9d67d6a57312f",
+      "current": "75e9e3c325a8fa26582d8692b7265f304eafcf0cd479e333bfc9d67d6a57312f"
+    },
+    {
+      "path": "lib/trading/import/financial-plan.ts",
+      "declared": "41a3f73445c7dbbca5be6cb17c07ba28ec447381b01336730dc7f47f2a819342",
+      "reconstructed": "41a3f73445c7dbbca5be6cb17c07ba28ec447381b01336730dc7f47f2a819342",
+      "current": "41a3f73445c7dbbca5be6cb17c07ba28ec447381b01336730dc7f47f2a819342"
+    },
+    {
+      "path": "lib/trading/import/financial-reconstruction.ts",
+      "declared": "1979880aafc811ee45f27c85f81c4e6e92c150bf978eae9f5ff804488383aafa",
+      "reconstructed": "1979880aafc811ee45f27c85f81c4e6e92c150bf978eae9f5ff804488383aafa",
+      "current": "1979880aafc811ee45f27c85f81c4e6e92c150bf978eae9f5ff804488383aafa"
+    },
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "declared": "b3a20790d25fe8b7a47473c67055cf7ab95e8bd8a631c17a5eb984848799b1b0",
+      "reconstructed": "b3a20790d25fe8b7a47473c67055cf7ab95e8bd8a631c17a5eb984848799b1b0",
+      "current": "b3a20790d25fe8b7a47473c67055cf7ab95e8bd8a631c17a5eb984848799b1b0"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "declared": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227",
+      "reconstructed": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227",
+      "current": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227"
+    },
+    {
+      "path": "lib/trading/import/jobs.ts",
+      "declared": "854455952a5e92de8a9e76bf024f33e8c2a503673b9d4245c15e609611a0bda8",
+      "reconstructed": "854455952a5e92de8a9e76bf024f33e8c2a503673b9d4245c15e609611a0bda8",
+      "current": "854455952a5e92de8a9e76bf024f33e8c2a503673b9d4245c15e609611a0bda8"
+    },
+    {
+      "path": "lib/trading/import/mapping-draft.ts",
+      "declared": "535a61550a1b42b4edaf47cdf24bfa2ed501e2fac16360cee3061462ee903cd5",
+      "reconstructed": "535a61550a1b42b4edaf47cdf24bfa2ed501e2fac16360cee3061462ee903cd5",
+      "current": "535a61550a1b42b4edaf47cdf24bfa2ed501e2fac16360cee3061462ee903cd5"
+    },
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "declared": "70ceed2f46308a536d1cea6a6bb3d8ad388869298f04f972a34143db7c7e2c11",
+      "reconstructed": "70ceed2f46308a536d1cea6a6bb3d8ad388869298f04f972a34143db7c7e2c11",
+      "current": "70ceed2f46308a536d1cea6a6bb3d8ad388869298f04f972a34143db7c7e2c11"
+    },
+    {
+      "path": "lib/trading/import/mapping-workflow.ts",
+      "declared": "491508bad95b0ff2199ab1b39c28c209f5a9d284080d9e735b7bef51d74ff674",
+      "reconstructed": "491508bad95b0ff2199ab1b39c28c209f5a9d284080d9e735b7bef51d74ff674",
+      "current": "491508bad95b0ff2199ab1b39c28c209f5a9d284080d9e735b7bef51d74ff674"
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "declared": "603971a39a2ba14471c48c795e6048fa17334590da8a5a4ff3a489ee8afcfa16",
+      "reconstructed": "603971a39a2ba14471c48c795e6048fa17334590da8a5a4ff3a489ee8afcfa16",
+      "current": "603971a39a2ba14471c48c795e6048fa17334590da8a5a4ff3a489ee8afcfa16"
+    },
+    {
+      "path": "lib/trading/import/provider-presets.ts",
+      "declared": "ac9d48906a38565f1c60a20794a40dd602765a86f4d7855f94a09e3c9d9e4397",
+      "reconstructed": "ac9d48906a38565f1c60a20794a40dd602765a86f4d7855f94a09e3c9d9e4397",
+      "current": "ac9d48906a38565f1c60a20794a40dd602765a86f4d7855f94a09e3c9d9e4397"
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "declared": "d0c54d32ad8fa231c4cc1944012a8e1d8249abf825f2366ad47f740bd0efd7dc",
+      "reconstructed": "d0c54d32ad8fa231c4cc1944012a8e1d8249abf825f2366ad47f740bd0efd7dc",
+      "current": "d0c54d32ad8fa231c4cc1944012a8e1d8249abf825f2366ad47f740bd0efd7dc"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-hashes.json",
+      "declared": "efd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098",
+      "reconstructed": "efd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098",
+      "current": "efd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-commission.csv",
+      "declared": "f52c23e67d87aa3a0f0f7c330d46f781aa6d5cf65012d6d9cb95f433e93441fc",
+      "reconstructed": "f52c23e67d87aa3a0f0f7c330d46f781aa6d5cf65012d6d9cb95f433e93441fc",
+      "current": "f52c23e67d87aa3a0f0f7c330d46f781aa6d5cf65012d6d9cb95f433e93441fc"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-stock.csv",
+      "declared": "18e8d742e5a18efb4f4005df95bd3c7fbd74c23f2501a658602f5baeee2fecca",
+      "reconstructed": "18e8d742e5a18efb4f4005df95bd3c7fbd74c23f2501a658602f5baeee2fecca",
+      "current": "18e8d742e5a18efb4f4005df95bd3c7fbd74c23f2501a658602f5baeee2fecca"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ttp-rich.csv",
+      "declared": "161e2189445f8fa690dbc2cc122fb98fcfa1b5916c19a43bfcf9e49cfd0a9fb7",
+      "reconstructed": "161e2189445f8fa690dbc2cc122fb98fcfa1b5916c19a43bfcf9e49cfd0a9fb7",
+      "current": "161e2189445f8fa690dbc2cc122fb98fcfa1b5916c19a43bfcf9e49cfd0a9fb7"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+      "declared": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4",
+      "reconstructed": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4",
+      "current": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4"
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-12.ts",
+      "declared": "22897cdca08089041aea13b448e17006a4c4d7393d4f957ee1dc10a382003949",
+      "reconstructed": "22897cdca08089041aea13b448e17006a4c4d7393d4f957ee1dc10a382003949",
+      "current": "22897cdca08089041aea13b448e17006a4c4d7393d4f957ee1dc10a382003949"
+    },
+    {
+      "path": "tests/helpers/import-phase-5.ts",
+      "declared": "a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466",
+      "reconstructed": "a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466",
+      "current": "a8d38178349fdb8baeb853c7cc8177721f75d5bb8c5a8825b2aaf64aaeb6b466"
+    },
+    {
+      "path": "tests/helpers/import-phase-6.ts",
+      "declared": "e9bfbafed5a3e445b564e1620dea5437644da490791d46cc873dabb060f71e8c",
+      "reconstructed": "e9bfbafed5a3e445b564e1620dea5437644da490791d46cc873dabb060f71e8c",
+      "current": "e9bfbafed5a3e445b564e1620dea5437644da490791d46cc873dabb060f71e8c"
+    },
+    {
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "declared": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+      "reconstructed": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+      "current": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530"
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "declared": "25837995118811980139f8c8079686deb9b4af43f1f9e1a38bcfb77177dda3a4",
+      "reconstructed": "25837995118811980139f8c8079686deb9b4af43f1f9e1a38bcfb77177dda3a4",
+      "current": "25837995118811980139f8c8079686deb9b4af43f1f9e1a38bcfb77177dda3a4"
+    },
+    {
+      "path": "tests/import-phase-5-hashes.test.ts",
+      "declared": "2edc197699d50cebd39b46aa689fa21d013deedccb867c2dedeb738c34722b82",
+      "reconstructed": "2edc197699d50cebd39b46aa689fa21d013deedccb867c2dedeb738c34722b82",
+      "current": "2edc197699d50cebd39b46aa689fa21d013deedccb867c2dedeb738c34722b82"
+    },
+    {
+      "path": "tests/import-phase-6-denomination.test.ts",
+      "declared": "55c51144cd09ca28fbe898aea07d03db67790eb00636aeec99c946ff94ed9bf0",
+      "reconstructed": "55c51144cd09ca28fbe898aea07d03db67790eb00636aeec99c946ff94ed9bf0",
+      "current": "55c51144cd09ca28fbe898aea07d03db67790eb00636aeec99c946ff94ed9bf0"
+    },
+    {
+      "path": "tests/import-phase-6-end-to-end.test.ts",
+      "declared": "600320d3f3c5f60e818ea458c95859d55151bde1bc4f39e01e63396627c445eb",
+      "reconstructed": "600320d3f3c5f60e818ea458c95859d55151bde1bc4f39e01e63396627c445eb",
+      "current": "600320d3f3c5f60e818ea458c95859d55151bde1bc4f39e01e63396627c445eb"
+    },
+    {
+      "path": "tests/import-phase-6-enrichment.test.ts",
+      "declared": "d981d62cbc94a2df8f1ef9b855fa15dd4ff0c9f47ce391db740b6a6415ae0c3a",
+      "reconstructed": "d981d62cbc94a2df8f1ef9b855fa15dd4ff0c9f47ce391db740b6a6415ae0c3a",
+      "current": "d981d62cbc94a2df8f1ef9b855fa15dd4ff0c9f47ce391db740b6a6415ae0c3a"
+    },
+    {
+      "path": "tests/import-phase-6-hashes.test.ts",
+      "declared": "27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808",
+      "reconstructed": "27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808",
+      "current": "27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808"
+    },
+    {
+      "path": "tests/import-phase-6-presets.test.ts",
+      "declared": "a91b2221b3b0dc30371ffac107512f2c01569266230004c7d91f3d79b401eb9f",
+      "reconstructed": "a91b2221b3b0dc30371ffac107512f2c01569266230004c7d91f3d79b401eb9f",
+      "current": "a91b2221b3b0dc30371ffac107512f2c01569266230004c7d91f3d79b401eb9f"
+    },
+    {
+      "path": "tests/import-phase-6-proofs.test.ts",
+      "declared": "28a595f2de370a10e43d306c5117788403106433d428a6fd6b235db1315a6cf6",
+      "reconstructed": "28a595f2de370a10e43d306c5117788403106433d428a6fd6b235db1315a6cf6",
+      "current": "28a595f2de370a10e43d306c5117788403106433d428a6fd6b235db1315a6cf6"
+    },
+    {
+      "path": "tests/import-phase-6-readers.test.ts",
+      "declared": "0722e23f475fa15adf448c4a5580424faaa0073a59698d05495d9e6286835109",
+      "reconstructed": "0722e23f475fa15adf448c4a5580424faaa0073a59698d05495d9e6286835109",
+      "current": "0722e23f475fa15adf448c4a5580424faaa0073a59698d05495d9e6286835109"
+    },
+    {
+      "path": "tests/import-phase-6-transactions.test.ts",
+      "declared": "b95198bf0b3058132a552c586c5dfaaebb2469aa9fcea552d92c57ccc5f79662",
+      "reconstructed": "b95198bf0b3058132a552c586c5dfaaebb2469aa9fcea552d92c57ccc5f79662",
+      "current": "b95198bf0b3058132a552c586c5dfaaebb2469aa9fcea552d92c57ccc5f79662"
+    },
+    {
+      "path": "tests/import-phase-6-ui.test.ts",
+      "declared": "7bd3ff45448dd34033426e56ccf59c826a060ad319af0a10add82f9ec3086c9f",
+      "reconstructed": "7bd3ff45448dd34033426e56ccf59c826a060ad319af0a10add82f9ec3086c9f",
+      "current": "7bd3ff45448dd34033426e56ccf59c826a060ad319af0a10add82f9ec3086c9f"
+    }
+  ],
+  "errors": [],
+  "frozen_architect_inputs_checked": 14,
+  "account_case": {
+    "bytes": 507,
+    "sha256": "311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700",
+    "current_occurrences": 1,
+    "production_sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256"
+  },
+  "repository_source_or_git_mutation": false,
+  "note": "Exact patch reconstruction and source bindings only; independent acceptance remains Astra's responsibility."
+}

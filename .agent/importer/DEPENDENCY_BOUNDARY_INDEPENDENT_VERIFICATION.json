@@ -1,0 +1,348 @@
+{
+  "index": {
+    "entries": 971,
+    "changed": 499,
+    "tested": 879,
+    "additionalEvidence": 92,
+    "onlyTestedDelta": "STATE.json"
+  },
+  "immutablePins": 80,
+  "preservation": {
+    "baseline": 1364,
+    "exact": 1357,
+    "disclosedDrifts": [
+      ".agent/importer/STATE.json",
+      "app/app/trades/[tradeId]/page.tsx",
+      "app/app/trades/actions.ts",
+      "components/app/TradeForm.tsx",
+      "firestore.indexes.json",
+      "lib/firestore/trades.ts",
+      "tests/trades-ux.test.ts"
+    ],
+    "proposal65Exact": true
+  },
+  "gates": [
+    {
+      "name": "generated-next-types",
+      "exit": 0,
+      "counts": {},
+      "logSha256": "adba4af9194e10e47dda75ff0fd0f8c2b756474896d0eba5612799c527ff372a"
+    },
+    {
+      "name": "boundary",
+      "exit": 0,
+      "counts": {
+        "tests": 4,
+        "suites": 0,
+        "pass": 4,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "ef4304acbfc9c5dd74f7bc2337a853c1f4ede98f3dd9f8a60aee9c28cff05ea7"
+    },
+    {
+      "name": "boundary-lint",
+      "exit": 0,
+      "counts": {},
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "phase5-focused",
+      "exit": 0,
+      "counts": {
+        "tests": 73,
+        "suites": 1,
+        "pass": 73,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "ce4e7ff22be4346edbb19d610893fa621e92d03f89bd4889433942cc97accb67"
+    },
+    {
+      "name": "desktop-interpretation",
+      "exit": 0,
+      "counts": {
+        "tests": 8,
+        "suites": 0,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "64d59e5ad8dc9c5bd6a24d010d5ad10b811e91b9e28d44101b7d510b4db4b112"
+    },
+    {
+      "name": "phase4-focused",
+      "exit": 0,
+      "counts": {
+        "tests": 50,
+        "suites": 0,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "9b21c1fee457e0c8e6b6f08c1f16d0ee8017799e9d60c77ffb15c0a54db1fe93"
+    },
+    {
+      "name": "focused",
+      "exit": 0,
+      "counts": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "687f55bc7f58572311e413ee0de3315a5dd5e59526fdb53a7ea4efc1069db36e"
+    },
+    {
+      "name": "slice11",
+      "exit": 0,
+      "counts": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "c8e50cbb5fd47343bfef83d5104dfb286d599cf8b525cbf6f4e98e948d80cc79"
+    },
+    {
+      "name": "slice10",
+      "exit": 0,
+      "counts": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "94e1c65b1fd82effc731185afd9b744ce8edb724dad176b8cd780fdc91783615"
+    },
+    {
+      "name": "types",
+      "exit": 0,
+      "counts": {},
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint",
+      "exit": 0,
+      "counts": {},
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "whitespace",
+      "exit": 129,
+      "counts": {},
+      "logSha256": "5026a7642b1edd72a0ea9cb237f7ecb04cfc8b5bbbec39832dce4482ecb6ba5c"
+    },
+    {
+      "name": "accepted",
+      "exit": 0,
+      "counts": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "292fb76a3221afe7e400390c6b7dbf6179f04f05eb6ad3ab9de3250b3a55dbe4"
+    },
+    {
+      "name": "foundations",
+      "exit": 0,
+      "counts": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 211,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "0fad9cc8830bd822f983389ee49f3167deabdd2a70041b4043b177ec0534912b"
+    },
+    {
+      "name": "legacy",
+      "exit": 0,
+      "counts": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "8be12283b7c87f67de332e0d3d0c09276f16aaeb2eef6ca275ed3222350d22c0"
+    },
+    {
+      "name": "ui-calendar",
+      "exit": 0,
+      "counts": {
+        "tests": 270,
+        "suites": 37,
+        "pass": 270,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "c69d59e804588cff5f7ec763daa13af385ecd86d60e2bce844de1fa1b554fb39"
+    },
+    {
+      "name": "post-authorization-guards",
+      "exit": 0,
+      "counts": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "493304f7a99f6d15e149f589135d389911e42c8726d841f0007242f8a61b2d04"
+    },
+    {
+      "name": "engine-security",
+      "exit": 0,
+      "counts": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "7609695f8d357c591e868218053b4d7c71930411aab5bafa32a8425ce72bc599"
+    },
+    {
+      "name": "affected-financial-consumers",
+      "exit": 0,
+      "counts": {
+        "tests": 399,
+        "suites": 95,
+        "pass": 399,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "ad0633cad0761bef331b705730bac022f09b0fab429c545203d45619346b9730"
+    },
+    {
+      "name": "A1-provenance",
+      "exit": 0,
+      "counts": {
+        "tests": 2,
+        "suites": 1,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "9cbcf54009693041b8b775140ec8ed2b341834a072bacbdf5ade640fe5ee0186"
+    },
+    {
+      "name": "final-hash-guards",
+      "exit": 0,
+      "counts": {
+        "tests": 10,
+        "suites": 0,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "021298b061c34477ad27638fd8ef280b45b0c0e0cb828ed92787427770b85427"
+    },
+    {
+      "name": "full-mechanical-affected",
+      "exit": 0,
+      "counts": {
+        "tests": 152,
+        "suites": 34,
+        "pass": 152,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "cb536b2fdc27681ecac8c922cb3c67aae6bb5f3975708e99ba026d1c764747b1"
+    },
+    {
+      "name": "phase6-focused",
+      "exit": 0,
+      "counts": {
+        "tests": 58,
+        "suites": 0,
+        "pass": 58,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "deda85c40ae7760013beab58908d212f7d15626ca0a63b078d9c82ce53076762"
+    },
+    {
+      "name": "phase6-lint",
+      "exit": 0,
+      "counts": {},
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "full",
+      "exit": 1,
+      "counts": {
+        "tests": 3440,
+        "suites": 526,
+        "pass": 3439,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "logSha256": "23fd4bc786f982c7b1b71fb4dbec5842bcf57cb8535839f9e5ede354313f24be"
+    },
+    {
+      "name": "post-full-types",
+      "exit": 0,
+      "counts": {},
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "phase6-post-full-types",
+      "exit": 0,
+      "counts": {},
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "browser": {
+    "financialModules": 40,
+    "loadingModules": 19,
+    "loadingCaptures": 8,
+    "wholeRuntimeUnchanged": false
+  },
+  "scopedWhitespace": 0,
+  "export": "fresh git archive 9565d49a182f937f36e327e437e0f70dde6b0008"
+}

@@ -1,0 +1,162 @@
+[
+  {
+    "name": "phase5-desktop-preview-unchecked",
+    "at": "2026-10-08T07:03:07.200Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-preview-keyboard-acknowledged",
+    "at": "2026-10-08T07:03:20.661Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-current-approval-completed",
+    "at": "2026-10-08T07:03:39.905Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-group-preview",
+    "at": "2026-10-08T07:04:05.219Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-two-space-context",
+    "at": "2026-10-08T07:04:33.006Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-money-transform-explicit-currency",
+    "at": "2026-10-08T07:06:02.395Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-retained-source-evidence",
+    "at": "2026-10-08T07:06:41.875Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-persisted-group-evidence",
+    "at": "2026-10-08T07:07:07.570Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-account-coverage",
+    "at": "2026-10-08T07:07:19.768Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-cross-day-calendar-runtime-defect",
+    "at": "2026-10-08T07:07:35.347Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-economic-edit-requires-ack",
+    "at": "2026-10-08T07:08:38.783Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-insights-withheld",
+    "at": "2026-10-08T07:09:04.677Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-desktop-coach-coverage",
+    "at": "2026-10-08T07:09:07.885Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-coach-coverage",
+    "at": "2026-10-08T07:09:31.976Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-insights-withheld",
+    "at": "2026-10-08T07:09:44.911Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-persisted-group-evidence",
+    "at": "2026-10-08T07:09:58.598Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-historical-interpretation",
+    "at": "2026-10-08T07:10:22.840Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-preview-current-unchecked",
+    "at": "2026-10-08T07:10:47.437Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-recovered-durable-job",
+    "at": "2026-10-08T07:11:04.240Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-two-space-context",
+    "at": "2026-10-08T07:11:43.127Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-money-transform",
+    "at": "2026-10-08T07:12:18.737Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-mobile-nullable-economic-edit",
+    "at": "2026-10-08T07:12:35.330Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-mobile-fill-scroll-contained",
+    "at": "2026-10-08T07:32:38.189Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-mobile-notes-save-reachable",
+    "at": "2026-10-08T07:33:09.234Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-mobile-coach-combined-once",
+    "at": "2026-10-08T07:34:25.153Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-mobile-cross-day-gap",
+    "at": "2026-10-08T07:34:38.565Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-mobile-current-insights",
+    "at": "2026-10-08T07:34:43.985Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-desktop-cross-day-gap",
+    "at": "2026-10-08T07:35:20.507Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-desktop-coach-combined-once",
+    "at": "2026-10-08T07:36:04.340Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-desktop-current-insights",
+    "at": "2026-10-08T07:36:10.233Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-desktop-calendar-final-unavailable-captions",
+    "at": "2026-10-08T07:37:04.985Z",
+    "screenshot": true
+  },
+  {
+    "name": "phase5-confirm-mobile-calendar-final-unavailable-captions",
+    "at": "2026-10-08T07:37:36.815Z",
+    "screenshot": true
+  }
+]

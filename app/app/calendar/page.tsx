@@ -197,8 +197,12 @@ export default async function CalendarPage({
       }),
     ]);
 
-    const current = monthRead.status === "complete" ? monthStats(month, monthRead.trades) : null;
-    const previous = previousRead.status === "complete" ? monthStats(previousMonth, previousRead.trades) : null;
+    const current = monthRead.status === "complete" && (monthRead.groups?.size || monthRead.groupReadUnavailable)
+      ? monthStats(month, monthRead.trades, { groups: monthRead.groups, groupReadUnavailable: monthRead.groupReadUnavailable })
+      : monthRead.status === "complete" ? monthStats(month, monthRead.trades) : null;
+    const previous = previousRead.status === "complete" && (previousRead.groups?.size || previousRead.groupReadUnavailable)
+      ? monthStats(previousMonth, previousRead.trades, { groups: previousRead.groups, groupReadUnavailable: previousRead.groupReadUnavailable })
+      : previousRead.status === "complete" ? monthStats(previousMonth, previousRead.trades) : null;
 
     return (
       <WorkspaceBackdrop theme={theme}>

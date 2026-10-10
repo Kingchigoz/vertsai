@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "P5-A4",
+  "at_utc": "2026-10-08T05:57:32.879297+00:00",
+  "status": "Narrow persistence schema clarification pending; no acceptance or Phase5 redefinition",
+  "contract_sections": [
+    50,
+    93
+  ],
+  "issue": "Canonical provenance binds mapping digest/version and confirmation refs; archive removes draft. Exact selected transform parameters, declared constants and confirmation/workflow interpretation must survive in immutable minimum necessary financial envelope closure. Digests alone are insufficient per existing contract.",
+  "Sol_proposal": "Bounded typed interpretation containing existing mapping specification, confirmations and workflow context, no CSV, reusing strict mapping/provenance validation and existing160KB envelope/200KB item budgets",
+  "Astra_request": "Pin exact closed schema, digest/replay/ownership/current-vs-historical authority, group-once/invalidation/bounds controls, within existing authorized scope; do not restart/redefine Phase5",
+  "current_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "independent_work": "Sol continues A3 and engine/read/edit/UI/test integration"
+}

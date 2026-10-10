@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "id": "P5-A3",
+  "status": "COMPLETE DEFINITION ONLY",
+  "at_utc": "2026-10-08T05:56:02.283674+00:00",
+  "bindings": {
+    ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_ADDENDUM.md": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db",
+    ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_AUTHORIZATION.json": "1f850db8290bac90a485c779ae366169cb15576e7d6b980580451d4c521b84da",
+    ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_REQUEST.json": "cd64d31415d44114c4bfcfead83505637ea3c7920f916e65883224b6e8f2a63c"
+  },
+  "base_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "base_allowlist_sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+  "no_implementation_edits": true,
+  "acceptance": "deferred until whole phase gate"
+}

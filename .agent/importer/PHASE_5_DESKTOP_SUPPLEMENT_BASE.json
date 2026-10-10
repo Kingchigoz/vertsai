@@ -1,0 +1,42 @@
+{
+  "id": "P5-A2",
+  "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_ADDENDUM.md",
+  "sha256": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+  "authorization": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_AUTHORIZATION.json",
+  "authorization_sha256": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+  "definition": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_DEFINITION.json",
+  "definition_sha256": "8fd57c1ef0366cd266095a2c263ccffec03c4a94db389ab8d53cfe40d4433f7d",
+  "supplement_base_backup": "/private/tmp/vertsai-phase5-desktop-supplement-ck8q1ree",
+  "additional_existing_paths": [
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "pre_edit_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "source_baseline_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "accepted_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "accepted_supersession": true,
+      "boundary": "Only conditional 12h hour-width expansion, exact closed canonical-money transform validator/executor, monetary-target restrictions and bounded raw-tag helper; old transforms/digests unchanged."
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "pre_edit_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+      "source_baseline_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+      "accepted_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+      "accepted_supersession": true,
+      "boundary": "Only independent raw monetary tag denomination checks and replay of canonical-money under the existing mapping/confirmation/location binding; do not bypass optional/malformed/advisory records."
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "pre_edit_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "source_baseline_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "accepted_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "accepted_supersession": true,
+      "boundary": "Only expose canonical-money in the existing ordered transform editor with declared currency and decimal/grouping parameters; preserve repeats/order/keyboard and all existing controls."
+    }
+  ],
+  "additional_new_paths": [
+    {
+      "path": "tests/import-phase-5-desktop-interpretation.test.ts",
+      "boundary": "P5-A2 timestamp, tagged-money, independent denomination replay and exact fixture regression matrix"
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "at_utc": "2026-10-08T08:57:14.887827+00:00",
+  "status": "Root preservation of newly reported concurrent test files, not importer supersessions",
+  "items": [
+    {
+      "path": "tests/development.test.ts",
+      "sha256": "b596238fbe98e62711435b32bdbd7bbbb0cfd2fda3e2efe0cb9a4e04ae37853c",
+      "backup": "/private/tmp/vertsai-phase5-full-concurrent-tests-xkm08ncy/tests/development.test.ts",
+      "attribution": "Sol explicitly never created or edited duringPhase5; preserve unrelated concurrent new test file"
+    },
+    {
+      "path": "tests/development-repository.test.ts",
+      "sha256": "c9040e44ee077b79b5a7ecb92da0c90d577ed3a124ebce1fc930d2c728562cf6",
+      "backup": "/private/tmp/vertsai-phase5-full-concurrent-tests-xkm08ncy/tests/development-repository.test.ts",
+      "attribution": "Sol explicitly never created or edited duringPhase5; preserve unrelated concurrent new test file"
+    },
+    {
+      "path": "tests/insights-completeness.test.ts",
+      "sha256": "6456885a1271636d827471aaa5273f802ce422acd5ca852a9af5de789e820b04",
+      "backup": "/private/tmp/vertsai-phase5-full-concurrent-tests-xkm08ncy/tests/insights-completeness.test.ts",
+      "attribution": "Sol explicitly never created or edited duringPhase5; preserve unrelated concurrent new test file"
+    }
+  ],
+  "backup": "/private/tmp/vertsai-phase5-full-concurrent-tests-xkm08ncy",
+  "test_count_evidence": ".agent/importer/PHASE_5_FIRST_FULL_COUNT_GROWTH.json"
+}

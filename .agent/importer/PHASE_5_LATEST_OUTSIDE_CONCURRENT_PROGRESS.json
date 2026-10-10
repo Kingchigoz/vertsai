@@ -1,0 +1,21 @@
+{
+  "at_utc": "2026-10-08T07:47:19.927096+00:00",
+  "items": [
+    {
+      "path": "app/app/development/page.tsx",
+      "previous_sha256": "ad6e28fc7304673d77f03f96204403db1d719dc2839fe2c2665190e1730f83ca",
+      "current_sha256": "4b736b374ad6179d534f0d1ce0ffac1012f5f219ce131cb5117c4d6bbd14002a",
+      "backup": "/private/tmp/vertsai-phase5-concurrent-final-progress-o78ag_u_/app/app/development/page.tsx",
+      "attribution": "Later concurrent change to path Sol explicitly never edited during Phase5; preserve current bytes"
+    },
+    {
+      "path": "tests/finance-loading-state.test.ts",
+      "previous_sha256": "b454d34410d72b34fa584ee76fd37c943e2029d38e77d6d42bca99964bb5fe3f",
+      "current_sha256": "8597305ba704410124319b973b91d95c7af6408306aa16746d03e3f463821015",
+      "backup": "/private/tmp/vertsai-phase5-concurrent-final-progress-o78ag_u_/tests/finance-loading-state.test.ts",
+      "attribution": "Later concurrent change to path Sol explicitly never edited during Phase5; preserve current bytes"
+    }
+  ],
+  "backup": "/private/tmp/vertsai-phase5-concurrent-final-progress-o78ag_u_",
+  "status": "Read-only source preservation, not phase acceptance"
+}

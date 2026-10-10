@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "enabled": false,
+  "description": "Platform-neutral operator example; this file never activates a scheduler.",
+  "schedule": "every minute",
+  "request": {
+    "method": "POST",
+    "url": "https://YOUR_DEPLOYED_HOST/api/internal/import-worker",
+    "headers": { "Authorization": "Bearer ${IMPORT_WORKER_SECRET_FROM_OPERATOR_SECRET_STORE}", "Content-Type": "application/json" },
+    "body": {},
+    "timeoutSeconds": 55
+  },
+  "retry": { "maximumRetries": 2, "minimumDelaySeconds": 30 },
+  "overlap": "Allowed; shared distributed leases cap four jobs globally and one per account.",
+  "prerequisites": ["Deploy required Firestore indexes", "Deploy worker code with60second route duration", "Provision at least32randombytes hex secret outside source control", "Verify isolated test-project probe and timeout behavior", "Set IMPORT_WORKER_ENABLED and IMPORT_WORKER_DEPLOYMENT_READY to true only after operator verification"]
+}

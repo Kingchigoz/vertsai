@@ -1,0 +1,16 @@
+{
+  "at_utc": "2026-10-08T17:40:32.457613+00:00",
+  "status": "PASS",
+  "consumer_audit": {
+    "path": ".agent/importer/PHASE_6_CONSUMER_AUDIT.json",
+    "sha256": "d49ad48ae081787d5049b724c9ef0a22705c630810cb7a464ca39eda30ddcb1e"
+  },
+  "counts": {
+    "paths": 64,
+    "hits": 443
+  },
+  "errors": [],
+  "scope": "Every reported consumer source SHA and line text checked against actual frozen code. Classification/financial behavior remains separately covered by actual regressions and Astra independent review.",
+  "root_source_mutation": false,
+  "independent_acceptance": false
+}

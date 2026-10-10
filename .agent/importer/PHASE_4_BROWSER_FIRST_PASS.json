@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "observed_at_utc": "2026-10-08T02:30:36.865640+00:00",
+  "status": "first-round complete; synthetic filter correction pending",
+  "isolation": ".agent/importer/PHASE_4_BROWSER_ISOLATION.json",
+  "url": "http://127.0.0.1:4318",
+  "synthetic_only": true,
+  "production_services_connected": false,
+  "desktop": {
+    "viewport": [
+      1440,
+      900
+    ],
+    "document_width": 1429,
+    "states": [
+      "queued",
+      "running",
+      "retry blocked",
+      "paused",
+      "completed",
+      "archived",
+      "history first/next"
+    ],
+    "keyboard_controls": [
+      "Pause Enter -> ready paused, no committed-count change",
+      "Continue once Enter -> completed120 processed/119 committed/1duplicate",
+      "Retry background Enter -> queued with explicit enable-background log"
+    ],
+    "source_consent": "unchecked disabled; explicit checked+Enter removal preserves queued job and immutable-plan links",
+    "history": "20 first rows,3 next rows,last cursor exhausted,Previous restores original first20/ID0; reads only"
+  },
+  "mobile": {
+    "viewport": [
+      390,
+      844
+    ],
+    "document_width": 379,
+    "states": [
+      "queued",
+      "running",
+      "retry blocked",
+      "paused",
+      "completed",
+      "archived",
+      "history next"
+    ],
+    "source_consent": "unchecked disabled; Space enables; Enter removal preserves paused job and viewjob link",
+    "history": "20 first rows,3 next,Previous enabled; no page overflow"
+  },
+  "pending_fixture_correction": {
+    "path": "tests/fixtures/import-phase-4-ui-preview.tsx",
+    "function": "jobPage",
+    "issue": "Ignores input.filter and returns mixed rows for all selections. Production controller passes selected filter correctly. Need faithful synthetic filtering before browser evidence acceptance.",
+    "sent_to_sol": true
+  },
+  "production_ui_defects_found": [],
+  "screenshots": [
+    {
+      "path": ".agent/importer/browser/phase4-desktop-archive-consent.jpg",
+      "sha256": "8d615945ec6f160719ff5a64fa9a0186e254b0320fb589c3f2a501ecc25dc3b7",
+      "bytes": 115595
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-archived.jpg",
+      "sha256": "bb62c4ab0b6271ba239f1feb8f55a04453aba368f8374852c2fab0a93c388c27",
+      "bytes": 95995
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-completed.jpg",
+      "sha256": "2191e75f241ecec683571501e5fd2593609b4fd3393ca443558d186c05998ca3",
+      "bytes": 86108
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-history-first.jpg",
+      "sha256": "2caed13c9869b286f2c9e098b42cc009b8b12b3b2d50fed6f14edb399ee28969",
+      "bytes": 214493
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-history-next.jpg",
+      "sha256": "bff62e9da14a4590337de6617437aa35b2852d3f2d17ad6bc43b95ca0dd9fea3",
+      "bytes": 106597
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-paused.jpg",
+      "sha256": "f248d57c8c564146cfc4c5e0e46707cb54e7ea978f63e1b6e122631ec82cc076",
+      "bytes": 89168
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-queued.jpg",
+      "sha256": "079b9fc2b214be7173a77f80333deca49edbd10b4dffeeacad28e04fbc61b61f",
+      "bytes": 83640
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-retry-blocked.jpg",
+      "sha256": "8225f22c5b82b86ad5b6efc2281e74dde07ed5018ba563eeabe56353ca5cbf11",
+      "bytes": 89342
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-running.jpg",
+      "sha256": "963bd880def1e88d16530dde4b8928c21751adae57a42aa2635b0763cf199c76",
+      "bytes": 82672
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-archive-consent.jpg",
+      "sha256": "d921756182a5caa7e6be96b7b27ef19d74a95f3216181d97faeed878bdb60884",
+      "bytes": 87212
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-archived.jpg",
+      "sha256": "5a017520d655d606d41cef3e768893f7d021f9e14f3785334f3dc0ae5502e14d",
+      "bytes": 64797
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-completed.jpg",
+      "sha256": "16f111205b2348e25e209f6608272b4faa1714ed3d0bc87dafaa30b86a5682bf",
+      "bytes": 64656
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-history-next.jpg",
+      "sha256": "e8c7aad0ea97406e9372be9beaae41e769707db23bc024bce5018141907b8160",
+      "bytes": 89221
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-paused.jpg",
+      "sha256": "7614900c892a18138dd25abcc31974cb27221dd45db73807176e4a1ddbac2211",
+      "bytes": 67815
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-queued.jpg",
+      "sha256": "4f51154b78ead56429334ad4065b7f4a07adbc39ee0049a8a088eddcb28563f3",
+      "bytes": 70993
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-retry-blocked.jpg",
+      "sha256": "95db7816a2ca38669dfee860db936dda39482ec74dea556b09d16f53a12c76b9",
+      "bytes": 77651
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-running.jpg",
+      "sha256": "838b6a55ed97b744f025d456d246b4f059fcc48c27dcf1197a83206bb0c15925",
+      "bytes": 70881
+    }
+  ]
+}

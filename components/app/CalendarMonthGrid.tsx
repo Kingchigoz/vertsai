@@ -178,7 +178,7 @@ export function CalendarMonthGrid({
                           outcome === "scratch" && "text-muted",
                         )}
                       >
-                        {formatPnl(money(totals.netPnlMinor, currency))}
+                        {totals.netPnlMinor===null?<span aria-label="Financial result unavailable">—</span>:formatPnl(money(totals.netPnlMinor, currency))}
                       </span>
                       <span className="text-muted text-[clamp(0.6875rem,13cqi,0.75rem)] leading-tight whitespace-nowrap">
                         {totals.trades} {totals.trades === 1 ? "trade" : "trades"}

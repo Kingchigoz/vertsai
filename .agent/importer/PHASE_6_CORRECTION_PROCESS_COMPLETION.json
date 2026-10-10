@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T19:09:57.140335+00:00",
+  "status": "ALL_OWNED_CORRECTION_VALIDATION_AND_FIXTURE_PROCESSES_SETTLED",
+  "owned_sessions": [
+    {
+      "session_id": 44448,
+      "purpose": "all pre-full literal corrected gates and supplemental lint",
+      "actual_tool_exit_code": 0,
+      "gate_artifact": {
+        "path": ".agent/importer/PHASE_6_GATE_correction-candidate-1.json",
+        "sha256": "98a41e12985f23dd828f57c941c3b55cb92be808b31488759429f37bdb4791aa"
+      },
+      "runner_log": {
+        "path": "/private/tmp/vertsai-phase6-correction-candidate-1-runner.log",
+        "sha256": "c9a5507d3260d2737e5cba8d0bde4dc155065c08e837df7714f9f9320c5f742e"
+      }
+    },
+    {
+      "session_id": 47704,
+      "purpose": "final npmtest then both actual unchanged post-full TypeScript entries",
+      "actual_tool_exit_code": 0,
+      "gate_artifact": {
+        "path": ".agent/importer/PHASE_6_GATE_correction-frozen-full-1.json",
+        "sha256": "821498f24a1fc42dfb49ae91ea4873f2fe1dc30f21461e701d10cf61d53c9b55"
+      },
+      "runner_log": {
+        "path": "/private/tmp/vertsai-phase6-correction-frozen-full-1-runner.log",
+        "sha256": "3d072eee3c669c0a602bd95f80bf504391483efaeeac3ed43f0fe903cd1f643f"
+      }
+    },
+    {
+      "session_id": 33393,
+      "purpose": "isolated native Chrome correction fixture",
+      "actual_tool_exit_code": 0,
+      "shutdown": {
+        "path": ".agent/importer/PHASE_6_CORRECTION_BROWSER_SHUTDOWN.json",
+        "sha256": "6fe559c9a471a13cd38223795f949caf0218698e814a90d4808dd985b5aec29e"
+      }
+    },
+    {
+      "session_id": 71024,
+      "purpose": "first sandbox fixture launch refused loopback EPERM",
+      "actual_tool_exit_code": 1,
+      "failed_isolation": {
+        "path": ".agent/importer/PHASE_6_CORRECTION_BROWSER_FAILED_ISOLATION.json",
+        "sha256": "814cc8d486ac54f9bac363e0e150453439510f89a518d98117101ebd39afb846"
+      }
+    }
+  ],
+  "fresh_port_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "scope_of_claim": "Owned sessions have returned final actual tool exits; no owned test or fixture remains. This is not a global process inventory or a claim about unrelated user processes.",
+  "immutable_old_process_traces_untouched": true
+}

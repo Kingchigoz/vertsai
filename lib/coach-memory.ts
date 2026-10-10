@@ -33,6 +33,7 @@ import {
 } from "./coach-facts.ts";
 import { describePeriod, type MemoryRequest, type Period } from "./coach-memory-intent.ts";
 import { dayMonth, shortDay, weekStartOf, type FactRow, type FactSection, type FactSheet } from "./coach-room.ts";
+import { tradeFinancialCoverage } from "./trading/financial-coverage.ts";
 import { WEEKDAYS, weekdayPerformance } from "./trading/account-analytics.ts";
 import { CAPITAL_KIND_LABELS } from "./trading/accounts.ts";
 import { formatPnl, money } from "./trading/money.ts";
@@ -53,11 +54,15 @@ const GROUP_ROWS_MAX = 6;
 export const MEMORY_HEADLINE = "Trading history";
 
 /** What one read returned: the trades, whether that was all of them, and how many there are in all when it was not. */
+type FinancialRead = {groups?: ReadonlyMap<string, import("./trading/financial-knowledge.ts").FinancialGroupRecord>; groupReadUnavailable?: boolean; complete?: boolean};
+
 export interface SpanRead {
   trades: FactTrade[];
   complete: boolean;
   /** Counted by Firestore when the read stopped short; null when it is not known. */
   total: number | null;
+  groups?: FinancialRead["groups"];
+  groupReadUnavailable?: boolean;
 }
 
 export interface MemoryInputs {
@@ -75,11 +80,12 @@ export interface MemoryInputs {
 
 const computed = (label: string, value: string, tone: FactRow["tone"] = null): FactRow => ({ label, value, tone, source: "computed" });
 const record = (label: string, value: string): FactRow => ({ label, value, tone: null, source: "record" });
-const pnl = (minor: number, currency: string) => formatPnl(money(minor, currency));
-const tone = (minor: number): FactRow["tone"] => (minor > 0 ? "gain" : minor < 0 ? "loss" : null);
+const pnl = (minor: number | null, currency: string) => minor === null ? "financial result unavailable" : formatPnl(money(minor, currency));
+const tone = (minor: number | null): FactRow["tone"] => (minor === null ? null : minor > 0 ? "gain" : minor < 0 ? "loss" : null);
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 const capital = (text: string) => `${text[0].toUpperCase()}${text.slice(1)}`;
-const rate = (wins: number, losses: number) => {
+const rate = (wins: number | null, losses: number | null) => {
+  if(wins === null || losses === null)return null;
   const r = winRate(wins, losses);
   return r === null ? null : Math.round(r * 100);
 };
@@ -120,15 +126,21 @@ function tradeLine(trade: FactTrade, account: FactAccount, reviews: ReviewLookup
 }
 
 /** The span's own totals: trades, result, win rate, days traded and green days. */
-function totalsRows(trades: readonly FactTrade[], currency: string): FactRow[] {
+function totalsRows(trades: readonly FactTrade[], currency: string, read?: FinancialRead): FactRow[] {
   const t = tally(trades);
+  const coverage = financialCoverage(trades, currency, read);
   const rows = [computed("Trades", plural(trades.length, "trade")), ...resultRows(t, currency)];
+  if (t.closed.length && read && trades.some(trade => trade.financial)) {
+    const net = rows.find(row => row.label === "Net result");
+    if (net) {net.value = pnl(coverage.totalMinor, currency);net.tone = tone(coverage.totalMinor);}
+    if (coverage.groupCount) rows.push(computed("Combined result basis", `${coverage.groupCoveredTrades} trades covered by ${coverage.groupCount} combined result${coverage.groupCount === 1 ? "" : "s"}, counted once. Individual outcomes remain unavailable.`));
+  }
   const r = rate(t.wins, t.losses);
-  if (r !== null) rows.push(computed("Win rate", `${r}% (${t.wins} won of ${t.wins + t.losses} that won or lost)`));
-  const days = dayTotals(trades);
+  if (r !== null) rows.push(computed("Win rate", `${r}% (${t.wins} won of ${t.wins! + t.losses!} that won or lost)`));
+  const days = dayTotals(trades, read);
   if (days.length) {
-    const green = days.filter((d) => d.closed > 0 && d.netMinor > 0).length;
-    rows.push(computed("Days traded", String(days.length)), computed("Days that ended green", `${green} of ${days.length}`));
+    const green = days.filter((d) => d.closed > 0 && d.netMinor !== null && d.netMinor > 0).length;
+    rows.push(computed("Days traded", String(days.length)), computed("Days that ended green", days.some(d=>d.netMinor === null) ? "Unavailable: daily financial results incomplete" : `${green} of ${days.length}`));
   }
   return rows;
 }
@@ -137,25 +149,30 @@ interface DayTotal {
   day: string;
   trades: number;
   closed: number;
-  netMinor: number;
+  netMinor: number | null;
 }
 
-function dayTotals(trades: readonly FactTrade[]): DayTotal[] {
+function financialCoverage(trades: readonly FactTrade[], currency: string, read?: FinancialRead, day?: string) {
+  return tradeFinancialCoverage(trades, {currency, accountId: trades[0]?.accountId, scope: day ? "day" : "bounded", day, groups: read?.groups, groupReadUnavailable: read?.groupReadUnavailable, dataComplete: read?.complete ?? true});
+}
+
+function dayTotals(trades: readonly FactTrade[], read?: FinancialRead): DayTotal[] {
   const days = new Map<string, DayTotal>();
   for (const trade of trades) {
     const d = days.get(trade.tradingDay) ?? { day: trade.tradingDay, trades: 0, closed: 0, netMinor: 0 };
     d.trades += 1;
     if (trade.status === "closed") {
       d.closed += 1;
-      d.netMinor += trade.netPnlMinor;
+      d.netMinor = d.netMinor === null || trade.netPnlMinor === null ? null : d.netMinor + trade.netPnlMinor;
     }
     days.set(trade.tradingDay, d);
   }
+  if (read && trades.some(trade => trade.financial)) for (const d of days.values()) {const own = trades.filter(t => t.tradingDay === d.day);d.netMinor = financialCoverage(own, own[0]!.currency, read, d.day).totalMinor;}
   return [...days.values()].sort((a, b) => a.day.localeCompare(b.day));
 }
 
-function timelineSection(trades: readonly FactTrade[], currency: string): FactSection | null {
-  const days = dayTotals(trades);
+function timelineSection(trades: readonly FactTrade[], currency: string, read?: FinancialRead): FactSection | null {
+  const days = dayTotals(trades, read);
   if (days.length < 2) return null;
   if (days.length <= DAY_ROWS_MAX) {
     return { title: "Day by day", rows: days.map((d) => computed(shortDay(d.day), `${plural(d.trades, "trade")}${d.closed ? `, ${pnl(d.netMinor, currency)}` : ""}`, d.closed ? tone(d.netMinor) : null)) };
@@ -166,7 +183,7 @@ function timelineSection(trades: readonly FactTrade[], currency: string): FactSe
     const w = weeks.get(key) ?? { day: key, trades: 0, closed: 0, netMinor: 0 };
     w.trades += d.trades;
     w.closed += d.closed;
-    w.netMinor += d.netMinor;
+    w.netMinor = w.netMinor === null || d.netMinor === null ? null : w.netMinor + d.netMinor;
     weeks.set(key, w);
   }
   return {
@@ -176,16 +193,17 @@ function timelineSection(trades: readonly FactTrade[], currency: string): FactSe
 }
 
 /** Results grouped by setup or by instrument, most traded first. */
-function groupSection(title: string, trades: readonly FactTrade[], keyOf: (t: FactTrade) => string, currency: string): FactSection | null {
+function groupSection(title: string, trades: readonly FactTrade[], keyOf: (t: FactTrade) => string, currency: string, read?: FinancialRead): FactSection | null {
   const groups = new Map<string, FactTrade[]>();
   for (const trade of trades) groups.set(keyOf(trade), [...(groups.get(keyOf(trade)) ?? []), trade]);
   if (groups.size < 2) return null;
   const ordered = [...groups.entries()].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const rows = ordered.slice(0, GROUP_ROWS_MAX).map(([name, group]) => {
     const t = tally(group);
+    const net = read ? financialCoverage(group, currency, read).totalMinor : t.netMinor;
     const parts = [plural(group.length, "trade")];
-    if (t.closed.length) parts.push(`${t.wins} won, ${t.losses} lost`, pnl(t.netMinor, currency));
-    return computed(name, parts.join(", "), t.closed.length ? tone(t.netMinor) : null);
+    if (t.closed.length) parts.push(t.wins === null || t.losses === null ? `${t.knownOutcomes} of ${t.closed.length} outcomes known; outcomes unavailable` : `${t.wins} won, ${t.losses} lost`, pnl(net, currency));
+    return computed(name, parts.join(", "), t.closed.length ? tone(net) : null);
   });
   if (ordered.length > GROUP_ROWS_MAX) rows.push(computed("Others", `${ordered.length - GROUP_ROWS_MAX} more, not listed`));
   return { title, rows };
@@ -219,17 +237,17 @@ function summarySheet(inputs: MemoryInputs, period: Period): FactSheet {
     gaps.unshift(`No ${filterWords(request)}trades are recorded on ${account.name} for ${what}.`);
     return { headline: `${MEMORY_HEADLINE}: ${account.name}, ${period.label}`, sections, gaps };
   }
-  sections.push({ title: "Result", rows: totalsRows(trades, account.currency) });
+  sections.push({ title: "Result", rows: totalsRows(trades, account.currency, read) });
   const reviews = reviewParts(inputs, trades);
   sections.push(...reviews.sections.slice(0, 1));
-  const timeline = timelineSection(trades, account.currency);
+  const timeline = timelineSection(trades, account.currency, read);
   if (timeline) sections.push(timeline);
   if (!request.setup) {
-    const bySetup = groupSection("By setup", trades, (t) => (t.setup ? (setupNames.get(t.setup.setupId) ?? "A playbook setup") : "No setup"), account.currency);
+    const bySetup = groupSection("By setup", trades, (t) => (t.setup ? (setupNames.get(t.setup.setupId) ?? "A playbook setup") : "No setup"), account.currency, read);
     if (bySetup) sections.push(bySetup);
   }
   if (!request.symbol) {
-    const bySymbol = groupSection("By instrument", trades, (t) => t.symbol, account.currency);
+    const bySymbol = groupSection("By instrument", trades, (t) => t.symbol, account.currency, read);
     if (bySymbol) sections.push(bySymbol);
   }
   if (trades.length <= LISTED_TRADES_MAX) sections.push({ title: "In order", rows: [...trades].sort(byOpened).map((t) => tradeLine(t, account, inputs.reviews, setupNames)) });
@@ -255,7 +273,7 @@ function lastTradesSheet(inputs: MemoryInputs, count: number): FactSheet {
   if (partial) gaps.push(`Vertsai could only read part of ${account.name}'s history for this, so earlier ${words}trades may exist.`);
   const days = latest.map((t) => t.tradingDay).sort();
   sections[0].rows.splice(1, 0, record("Between", `${shortDay(days[0])} and ${shortDay(days.at(-1)!)}`));
-  sections.push({ title: `Across these ${plural(latest.length, "trade")}`, rows: totalsRows(latest, account.currency) });
+  sections.push({ title: `Across these ${plural(latest.length, "trade")}`, rows: totalsRows(latest, account.currency, read) });
   const reviews = reviewParts(inputs, latest);
   sections.push(...reviews.sections.slice(0, 1));
   sections.push({ title: "Newest first", rows: latest.map((t) => tradeLine(t, account, inputs.reviews, setupNames)) });
@@ -272,13 +290,13 @@ function compareSheet(inputs: MemoryInputs, periods: [Period, Period]): FactShee
   periods.forEach((p, i) => {
     gaps.push(...readGaps(inputs.reads[i], inputs.reads[i].trades, p.label));
     if (!sets[i].length) gaps.push(`No ${filterWords(request)}trades are recorded on ${account.name} for ${describePeriod(p)}.`);
-    sections.push({ title: `${capital(p.label)} (${shortDay(p.from)} to ${shortDay(p.to)})`, rows: sets[i].length ? totalsRows(sets[i], account.currency) : [computed("Trades", "0 trades")] });
+    sections.push({ title: `${capital(p.label)} (${shortDay(p.from)} to ${shortDay(p.to)})`, rows: sets[i].length ? totalsRows(sets[i], account.currency, inputs.reads[i]) : [computed("Trades", "0 trades")] });
   });
-  const [a, b] = sets.map((s) => tally(s));
+  const [a, b] = sets.map((s, i) => ({...tally(s), netMinor: financialCoverage(s, account.currency, inputs.reads[i]).totalMinor}));
   const change: FactRow[] = [
     computed("Trades", `${sets[0].length} against ${sets[1].length} (${signed(sets[0].length - sets[1].length)})`),
   ];
-  if (a.closed.length || b.closed.length) {
+  if ((a.closed.length || b.closed.length) && a.netMinor !== null && b.netMinor !== null) {
     const diff = a.netMinor - b.netMinor;
     change.push(computed("Net result", `${pnl(a.netMinor, account.currency)} against ${pnl(b.netMinor, account.currency)}, a difference of ${pnl(diff, account.currency)}`, tone(diff)));
   }
@@ -321,12 +339,13 @@ export interface Occurrence {
  * result yet and are left out.
  */
 export function lossStreaks(trades: readonly FactTrade[], streak: number, sameDay = false): Occurrence[] {
+  if(trades.some(t=>t.status === "closed" && t.netPnlMinor === null)) return [];
   const closed = trades.filter((t) => t.status === "closed" && t.closedAt).sort((a, b) => Date.parse(a.closedAt!) - Date.parse(b.closedAt!) || byOpened(a, b));
   const found: Occurrence[] = [];
   let run = 0;
   closed.forEach((trade, i) => {
     const continues = !sameDay || (i > 0 && closed[i - 1].tradingDay === trade.tradingDay);
-    run = trade.netPnlMinor < 0 ? (continues ? run : 0) + 1 : 0;
+    run = trade.netPnlMinor !== null && trade.netPnlMinor < 0 ? (continues ? run : 0) + 1 : 0;
     if (run !== streak) return;
     const after = closed.slice(i + 1);
     found.push({ streak: closed.slice(i - streak + 1, i + 1), next: after[0] ?? null, sameDay: after.filter((t) => t.tradingDay === trade.tradingDay) });
@@ -350,6 +369,7 @@ function afterLossesSheet(inputs: MemoryInputs, streak: number, sameDay: boolean
     ),
   );
   const gaps = readGaps(read, read.trades, period.label);
+  if(trades.some(t=>t.status === "closed" && t.netPnlMinor === null)) return {headline:`${MEMORY_HEADLINE}: ${account.name}, after ${runWords}`, sections:[...sections,{title:"Retained trading records",rows:totalsRows(trades,account.currency,read)}],gaps:[...gaps,"Loss-streak analysis unavailable because individual financial outcomes are incomplete; no outcome is inferred."]};
   const found = lossStreaks(trades, streak, sameDay);
   const all = tally(trades);
   if (!found.length) {
@@ -358,8 +378,8 @@ function afterLossesSheet(inputs: MemoryInputs, streak: number, sameDay: boolean
     return { headline: `${MEMORY_HEADLINE}: ${account.name}, after ${runWords}`, sections, gaps };
   }
   const nexts = found.map((o) => o.next).filter((t): t is FactTrade => t !== null);
-  const nextWon = nexts.filter((t) => t.netPnlMinor > 0).length;
-  const nextLost = nexts.filter((t) => t.netPnlMinor < 0).length;
+  const nextWon = nexts.filter((t) => t.netPnlMinor !== null && t.netPnlMinor > 0).length;
+  const nextLost = nexts.filter((t) => t.netPnlMinor !== null && t.netPnlMinor < 0).length;
   const nextFlat = nexts.length - nextWon - nextLost;
   const stopped = found.filter((o) => o.sameDay.length === 0).length;
   const kept = found.filter((o) => o.sameDay.length > 0);
@@ -411,7 +431,7 @@ function weekdaySheet(inputs: MemoryInputs, period: Period): FactSheet {
     gaps.unshift(`No ${filterWords(request)}trades are recorded on ${account.name} for ${what}.`);
     return { headline: `${MEMORY_HEADLINE}: ${account.name}, by day of the week`, sections, gaps };
   }
-  const days = dayTotals(trades);
+  const days = dayTotals(trades, read);
   /* The account's own weekday definition (Calendar's): the trading day's civil date, Monday first. */
   const byWeekday = weekdayPerformance(days.map((d) => ({ tradingDay: d.day, trades: d.trades, netPnlMinor: d.netMinor })));
   const rows = byWeekday
@@ -423,11 +443,11 @@ function weekdaySheet(inputs: MemoryInputs, period: Period): FactSheet {
       const r = rate(t.wins, t.losses);
       return computed(
         WEEKDAY_PLURAL[w.day],
-        `${plural(traded, "day")} traded, ${plural(w.trades, "trade")}${t.closed.length ? ` (${t.wins} won, ${t.losses} lost${r !== null ? `, ${r}% win rate` : ""}), ${pnl(w.netPnlMinor, account.currency)}` : ""}`,
+        `${plural(traded, "day")} traded, ${plural(w.trades, "trade")}${t.closed.length ? (t.wins === null || t.losses === null ? `; ${t.knownOutcomes} of ${t.closed.length} outcomes known, financial comparisons unavailable` : ` (${t.wins} won, ${t.losses} lost${r !== null ? `, ${r}% win rate` : ""}), ${pnl(w.netPnlMinor, account.currency)}`) : ""}`,
         t.closed.length ? tone(w.netPnlMinor) : null,
       );
     });
-  sections.push({ title: "By day of the week", rows }, { title: "Across the window", rows: totalsRows(trades, account.currency) });
+  sections.push({ title: "By day of the week", rows }, { title: "Across the window", rows: totalsRows(trades, account.currency, read) });
   if (days.length < 10) gaps.push(`Only ${plural(days.length, "day")} traded in this window, so each weekday rests on very few days.`);
   return { headline: `${MEMORY_HEADLINE}: ${account.name}, by day of the week`, sections, gaps };
 }
@@ -482,15 +502,15 @@ function accountsSheet(inputs: MemoryInputs, period: Period): FactSheet {
   [a, b].forEach((account, i) => {
     gaps.push(...readGaps(inputs.reads[i], inputs.reads[i].trades, `${account.name} for ${period.label}`));
     if (!sets[i].length) gaps.push(`No ${filterWords(request)}trades are recorded on ${account.name} for ${what}.`);
-    sections.push({ title: accountLabel(account), rows: [...(sets[i].length ? totalsRows(sets[i], account.currency) : [computed("Trades", "0 trades")]), ...accountRows(account).slice(1)] });
+    sections.push({ title: accountLabel(account), rows: [...(sets[i].length ? totalsRows(sets[i], account.currency, inputs.reads[i]) : [computed("Trades", "0 trades")]), ...accountRows(account).slice(1)] });
   });
-  const [ta, tb] = sets.map((s) => tally(s));
+  const [ta, tb] = sets.map((s, i) => ({...tally(s), netMinor: financialCoverage(s, inputs.accounts![i].currency, inputs.reads[i]).totalMinor}));
   const side: FactRow[] = [computed("Trades", `${sets[0].length} on ${a.name}, ${sets[1].length} on ${b.name}`)];
   if (ta.closed.length || tb.closed.length) {
     side.push(computed("Net result", `${pnl(ta.netMinor, a.currency)} on ${a.name}, ${pnl(tb.netMinor, b.currency)} on ${b.name}`));
     if (a.currency !== b.currency) gaps.push(`${a.name} keeps ${a.currency} and ${b.name} keeps ${b.currency}, so their results are not compared as money.`);
     /* A difference means something only between two results: never against an account with nothing closed. */
-    else if (ta.closed.length && tb.closed.length) side.push(computed("Net result difference", `${pnl(ta.netMinor - tb.netMinor, a.currency)} (${a.name} against ${b.name})`, tone(ta.netMinor - tb.netMinor)));
+    else if (ta.closed.length && tb.closed.length && ta.netMinor !== null && tb.netMinor !== null) side.push(computed("Net result difference", `${pnl(ta.netMinor - tb.netMinor, a.currency)} (${a.name} against ${b.name})`, tone(ta.netMinor - tb.netMinor)));
   }
   const [ra, rb] = [rate(ta.wins, ta.losses), rate(tb.wins, tb.losses)];
   if (ra !== null && rb !== null) side.push(computed("Win rate", `${ra}% on ${a.name}, ${rb}% on ${b.name} (${signed(ra - rb)} points)`));

@@ -1,0 +1,15 @@
+# Import financial knowledge
+
+Phase5 adds an explicitly versioned financial snapshot alongside the existing numeric trade model. It distinguishes known zero from unavailable money and preserves calculated gross separately from independently authoritative broker net. Missing execution charges do not establish free trades or fees inferred from gross minus net. Existing numeric imports, manual creation defaults, reconciliation and verified fee-bearing TTP allocation retain their original meanings.
+
+A fee-less Trade The Pool desktop export enters Generic CSV review. The source is saved once, mapping suggestions remain advisory, and the trader confirms its currency, exact timestamp format, source precision, execution granularity and financial scope/authority. The current source and financial acknowledgments are separate unchecked controls. Approval binds the full immutable plan and summary. Recovery and continuation use stored source and work, with no file upload.
+
+An indivisible reversal report is retained once in a financial group. Individual results remain unavailable and cannot feed win rate, profit factor or setup rankings. The last member transaction activates the combined result once. Same-day groups contribute once to that day; cross-day groups contribute only to complete lifetime totals. No guessed allocation is applied. Pending, invalidated, malformed, partial and incomplete-query coverage withhold full totals.
+
+Source evidence includes original financial cells and the closed mapping interpretation: source schema, full ordered transforms, confirmations at approval, original account/workflow contexts and canonical replay digests. Source archive can remove CSV and draft data while bounded trade/group evidence remains independently readable. Metadata edits preserve it exactly. An acknowledged economic edit retains the original historical interpretation once, removes its current authority and establishes calculated net only when all explicitly entered manual costs are known.
+
+Account, Calendar, equity, trade, playbook, coach and Insights readers retain unknown trades and explain coverage. Equity stops at the first unknown day. Groups never become invented individual outcomes. Owned account financial tokens fence aggregate and cache snapshots, including zero-delta coverage changes; identity coverage uses its separate token. Coach memory uses a versioned request plus exact financial-basis identity and checks tokens and the latest conversation message atomically before persistence.
+
+All new financial inputs remain internal. Client requests cannot provide financial snapshots, group descriptors, alternative amounts or authority. The server rechecks ownership, current context, source, mapping, confirmations, claims, immutable full work and both acknowledgments.
+
+This milestone introduces no FX, arbitrary group allocation, enrichment of existing executions, worker activation, migration, export product or deletion of retained financial audit evidence. Phase6 requires its separately defined contract after independent Phase5 acceptance.

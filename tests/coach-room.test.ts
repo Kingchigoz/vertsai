@@ -31,8 +31,8 @@ const message = (role: "trader" | "coach", text: string, origin = role === "trad
   ({ id: `${role}-${text.length}`, role, origin, text, at }) as CoachMessage;
 
 describe("what a conversation is about", () => {
-  it("reads exactly the six kinds of subject, and nothing else", () => {
-    assert.deepEqual([...CONVERSATION_KINDS], ["open", "trade", "day", "week", "focus", "prepare"]);
+  it("reads exactly the seven kinds of subject, and nothing else", () => {
+    assert.deepEqual([...CONVERSATION_KINDS], ["open", "trade", "day", "week", "focus", "prepare", "insight"]);
     assert.deepEqual(readSubject({ kind: "open" }), { kind: "open" });
     assert.deepEqual(readSubject({ kind: "trade", tradeId: "abc_123" }), { kind: "trade", tradeId: "abc_123" });
     assert.deepEqual(readSubject({ kind: "day", accountId: "acc1", tradingDay: "2026-09-29" }), { kind: "day", accountId: "acc1", tradingDay: "2026-09-29" });

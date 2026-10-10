@@ -16,8 +16,9 @@ export const TOP_SETUPS = 5;
  * anything else that uses it.
  */
 export function topSetups(rows: readonly SetupResult[], limit = TOP_SETUPS): SetupResult[] {
+  if(rows.some(row=>row.netPnlMinor===null))return [];
   return rows
-    .filter((row) => row.trades > 0)
+    .filter((row):row is SetupResult&{netPnlMinor:number} => row.trades > 0&&row.netPnlMinor!==null)
     .sort((a, b) => b.netPnlMinor - a.netPnlMinor || a.name.localeCompare(b.name))
     .slice(0, limit);
 }

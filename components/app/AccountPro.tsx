@@ -294,6 +294,7 @@ export function AccountPro(props: AccountProProps) {
                 <div className="flex min-h-0 flex-1 px-3 pt-2 pb-3">
                   <div className="relative min-h-[13rem] flex-1 xl:min-h-[9rem]">
                     <AccountEquityPro curve={curve} levels={levels} currency={currency} />
+                    {curve.financialComplete===false?<p className="mt-2 text-small text-muted">{curveNote}</p>:null}
                   </div>
                 </div>
               </>

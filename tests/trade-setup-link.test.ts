@@ -22,6 +22,10 @@ import * as review from "../lib/trading/review.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
+import * as financialKnowledge from "../lib/trading/financial-knowledge.ts";
+import * as financialCoverage from "../lib/trading/financial-coverage.ts";
+import * as financialPlan from "../lib/trading/import/financial-plan.ts";
+import * as jobs from "../lib/trading/import/jobs.ts";
 
 /*
  * Phase 3B — the Trade ↔ Playbook relationship, exercised through the real repositories
@@ -223,6 +227,10 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     "@/lib/trading/external-ids": externalIds,
     "@/lib/trading/evaluation-rules": evaluationRules,
     "@/lib/trading/timezone": timezone,
+    "@/lib/trading/financial-knowledge": financialKnowledge,
+    "@/lib/trading/financial-coverage": financialCoverage,
+    "@/lib/trading/import/financial-plan": financialPlan,
+    "@/lib/trading/import/jobs": jobs,
   };
   function load(name: string): unknown {
     if (name in modules) return modules[name];
@@ -233,6 +241,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
         "@/lib/firestore/account-days",
+        "@/lib/firestore/import-financial-groups",
       ].includes(name),
       name,
     );

@@ -1,0 +1,30 @@
+{
+  "at_utc": "2026-10-08T08:44:49.436407+00:00",
+  "status": "Root exact administrative wiring ancestry/preservation verified; final phase gate pending",
+  "authorization_sha256": "4c2207baa23659db745a3ba1091433cdbe07ed80559e1dbbfc2524c992f415f6",
+  "paths": [
+    {
+      "path": "tests/trade-paging.test.ts",
+      "current_sha256": "69965d5b86eb717a053e6f52a15c15cab88c4cf9f26693b4fc430ab9433c026f",
+      "post_matches_pinned": true,
+      "inverse_exact_wiring_matches_pre_authorization_bytes": true,
+      "assertions_and_mock_behavior_unchanged": true
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "current_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "post_matches_pinned": true,
+      "inverse_exact_wiring_matches_pre_authorization_bytes": true,
+      "assertions_and_mock_behavior_unchanged": true
+    }
+  ],
+  "account_case_bytes": 507,
+  "account_case_sha256": "311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700",
+  "account_case_byte_exact": true,
+  "account_source_sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+  "A1_initial_post_hash_preserved_as_exact_inverse_ancestor": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5",
+  "current_whole_validation_test_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+  "calendar_entries_test_sha256": "b865565a3de0b6519f8973a2c325906b4d815be0b4ecb1a2728e90ad4fd832de",
+  "calendar_entries_original_byte_exact": true,
+  "no_source_or_test_edit_by_root": true
+}

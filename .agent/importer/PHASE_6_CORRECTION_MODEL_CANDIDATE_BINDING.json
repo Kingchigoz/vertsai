@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "status": "CURRENT_BACKEND_GENERATOR_AND_TYPED_SOURCES_EXACT_MODEL_GENERATION",
+  "generation": {
+    "path": ".agent/importer/PHASE_6_CORRECTION_MODEL_GENERATION.json",
+    "sha256": "ec04fc48c42f0e9e542068f98985ad486a24f499f2ee76355d3c840eb554bf9b"
+  },
+  "all_actual_typed_bytes_exact": true,
+  "project_deltas_since_generation": [
+    {
+      "path": "tests/fixtures/import-phase-6-hashes.json",
+      "old": "3d91e421f46a73ad683a5a432b6ef097c1672b6b3fadfd3d45ea665aa564dafc",
+      "current": "efd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098"
+    }
+  ],
+  "reason": "Only candidate manifest was regenerated after model generation to bind final corrected source hashes/status; no model-generating backend or UI/typed source delta.",
+  "source_inventory": {
+    "path": ".agent/importer/PHASE_6_SOURCES_correction-model-generation-2-AFTER.json",
+    "sha256": "f9c08def770705f13ed08f73a5e8f17ad8630806976a3cb9db432be9020622e6"
+  },
+  "stale_candidate_metadata_during_generation": [
+    {
+      "path": "tests/import-phase-6-readers.test.ts",
+      "manifest_declared_sha256": "b9bc006f1fb2b9a9e9955ea629563af3db63202f89b35b85215a6f405632ceb2",
+      "actual_generation_source_sha256": "0722e23f475fa15adf448c4a5580424faaa0073a59698d05495d9e6286835109",
+      "current_sha256": "0722e23f475fa15adf448c4a5580424faaa0073a59698d05495d9e6286835109"
+    },
+    {
+      "path": "tests/import-phase-6-ui.test.ts",
+      "manifest_declared_sha256": "93982aacf57ad1f60c195d37fdd986fb10acb29eda1faedf7ae4385724e9c485",
+      "actual_generation_source_sha256": "7bd3ff45448dd34033426e56ccf59c826a060ad319af0a10add82f9ec3086c9f",
+      "current_sha256": "7bd3ff45448dd34033426e56ccf59c826a060ad319af0a10add82f9ec3086c9f"
+    }
+  ],
+  "metadata_discrepancy_is_not_source_drift": "Model actual before/after project and typed inventories bind real current source bytes. Candidate declarations at generation were not yet regenerated for the readers/UI test changes; final manifest now binds those exact actual bytes. No retrospective exact candidate-declaration claim."
+}

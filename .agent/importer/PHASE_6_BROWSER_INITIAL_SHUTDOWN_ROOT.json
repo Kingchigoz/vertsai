@@ -1,0 +1,20 @@
+{
+  "at_utc": "2026-10-08T16:45:07.265759+00:00",
+  "owned_launcher_pid": 71573,
+  "owned_session": 79413,
+  "workspace": "/private/tmp/vertsai-import-phase6-ui-b6GVb2",
+  "command": [
+    "lsof",
+    "-nP",
+    "-iTCP:4319",
+    "-sTCP:LISTEN"
+  ],
+  "exit_code": 1,
+  "stdout": "",
+  "stderr": "",
+  "no_listener": true,
+  "session_exit": "Sol owner reports session79413 completed exit0; actual launcherlog binding pending final evidence",
+  "Chrome": "Device preferences restored, DevToolsclosed, only fixturetabclosed with concurrent unrelatedtabpreserved",
+  "acceptance": false,
+  "owner_report_at_utc": "2026-10-08T16:49:30.578074+00:00"
+}

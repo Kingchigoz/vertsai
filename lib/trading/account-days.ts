@@ -27,23 +27,28 @@
 export interface DayContribution {
   accountId: string;
   tradingDay: string;
-  netPnlMinor: number;
+  netPnlMinor: number | null;
+  financialVersion?: 2;
 }
 
 /** What a day document holds. */
 export interface AccountDayTotals {
-  netPnlMinor: number;
+  netPnlMinor: number | null;
+  financialVersion?: 2;
   trades: number;
+  knownSubtotalMinor?: number;
+  knownIndividualTrades?: number;
+  groupCoveredTrades?: number;
+  unknownTrades?: number;
+  groupCount?: number;
 }
 
 export const EMPTY_DAY: AccountDayTotals = { netPnlMinor: 0, trades: 0 };
 
 /** A change to apply to one day, already netted. */
 export interface DayDelta {
-  accountId: string;
-  tradingDay: string;
-  netPnlMinor: number;
-  trades: number;
+  accountId: string; tradingDay: string; netPnlMinor: number; trades: number;
+  financialVersion?: 2; knownIndividualTrades?:number; groupCoveredTrades?:number; unknownTrades?:number; groupCount?:number;
 }
 
 /** The key a day is stored under, and the key deltas are netted by. */
@@ -78,7 +83,12 @@ export function dayDeltas(
       netPnlMinor: 0,
       trades: 0,
     };
-    const netPnlMinor = existing.netPnlMinor + sign * contribution.netPnlMinor;
+    const netPnlMinor = existing.netPnlMinor + sign * (contribution.netPnlMinor === null ? 0 : contribution.netPnlMinor);
+    if(contribution.financialVersion===2 || existing.financialVersion===2) {
+      if(existing.financialVersion!==2) {existing.financialVersion=2;existing.knownIndividualTrades=existing.trades;existing.groupCoveredTrades=0;existing.unknownTrades=0;existing.groupCount=0;}
+      existing.knownIndividualTrades=(existing.knownIndividualTrades??0)+(contribution.netPnlMinor===null?0:sign);
+      existing.unknownTrades=(existing.unknownTrades??0)+(contribution.netPnlMinor===null?sign:0);
+    }
     const trades = existing.trades + sign;
     if (!Number.isSafeInteger(netPnlMinor) || !Number.isSafeInteger(trades)) {
       throw new RangeError("account day delta is outside the safe integer range");
@@ -94,7 +104,7 @@ export function dayDeltas(
   // A delta that changes nothing is not written: an edit that moved neither the day nor
   // the money should not touch the day document at all.
   return [...netted.values()].filter(
-    (delta) => delta.netPnlMinor !== 0 || delta.trades !== 0,
+    (delta) => delta.netPnlMinor !== 0 || delta.trades !== 0 || !!delta.knownIndividualTrades || !!delta.unknownTrades,
   );
 }
 
@@ -110,7 +120,8 @@ export function applyDayDelta(
   current: AccountDayTotals,
   delta: DayDelta,
 ): AccountDayTotals | null {
-  const netPnlMinor = current.netPnlMinor + delta.netPnlMinor;
+  const financial=current.financialVersion===2 || delta.financialVersion===2;
+  const netPnlMinor = (current.financialVersion===2 ? current.knownSubtotalMinor! : current.netPnlMinor!) + delta.netPnlMinor;
   if (!Number.isSafeInteger(netPnlMinor)) {
     throw new RangeError("account day total is outside the safe integer range");
   }
@@ -119,7 +130,14 @@ export function applyDayDelta(
   if (!Number.isSafeInteger(trades) || trades < 0) {
     throw new RangeError("account day trade count would become invalid");
   }
-  return trades === 0 ? null : { netPnlMinor, trades };
+  if(trades===0)return null;
+  if(!financial)return {netPnlMinor,trades};
+  const knownIndividualTrades=(current.financialVersion===2?current.knownIndividualTrades!:current.trades)+(delta.knownIndividualTrades??(delta.financialVersion===2?0:delta.trades));
+  const groupCoveredTrades=(current.groupCoveredTrades??0)+(delta.groupCoveredTrades??0);
+  const unknownTrades=(current.unknownTrades??0)+(delta.unknownTrades??0);
+  const groupCount=(current.groupCount??0)+(delta.groupCount??0);
+  if(![knownIndividualTrades,groupCoveredTrades,unknownTrades,groupCount].every(v=>Number.isSafeInteger(v)&&v>=0) || knownIndividualTrades+groupCoveredTrades+unknownTrades!==trades)throw new RangeError("account day coverage would become invalid");
+  return {financialVersion:2,netPnlMinor:unknownTrades===0?netPnlMinor:null,knownSubtotalMinor:netPnlMinor,trades,knownIndividualTrades,groupCoveredTrades,unknownTrades,groupCount};
 }
 
 /* ─────────────────────────────────────────────────────────── trading days ───── */
@@ -167,4 +185,25 @@ export function accountTradingDaysState(
     return { status: "rebuild-required", days: null };
   }
   return { status: "available", days: countedDays };
+}
+
+/** Activation transfers already counted members from unknown to group coverage; no new trades. */
+export function groupDayDelta(group:{accountId:string;accountingDay:{state:"known";day:string}|{state:"unattributed"};memberTradeIds:readonly string[];reportedNet:{state:"known";amountMinor:number}|{state:"unavailable"}},sign:1|-1):DayDelta[] {
+  if(group.accountingDay.state!=="known" || group.reportedNet.state!=="known")return [];
+  return [{accountId:group.accountId,tradingDay:group.accountingDay.day,financialVersion:2,netPnlMinor:sign*group.reportedNet.amountMinor,trades:0,knownIndividualTrades:0,groupCoveredTrades:sign*group.memberTradeIds.length,unknownTrades:-sign*group.memberTradeIds.length,groupCount:sign}];
+}
+
+/** Merge trade and group effects before reading/writing a day; each key commits once. */
+export function mergeDayDeltas(deltas:readonly DayDelta[]):DayDelta[]{
+ const map=new Map<string,DayDelta>();
+ for(const delta of deltas){
+  const key=dayKey(delta.accountId,delta.tradingDay),prior=map.get(key);
+  if(!prior){map.set(key,{...delta});continue;}
+  const financial=prior.financialVersion===2||delta.financialVersion===2;
+  const sum=(a:number,b:number)=>{const value=a+b;if(!Number.isSafeInteger(value))throw new RangeError("account day merged delta is outside the safe integer range");return value;};
+  const value:DayDelta={accountId:delta.accountId,tradingDay:delta.tradingDay,netPnlMinor:sum(prior.netPnlMinor,delta.netPnlMinor),trades:sum(prior.trades,delta.trades)};
+  if(financial){value.financialVersion=2;value.knownIndividualTrades=sum(prior.knownIndividualTrades??(prior.financialVersion===2?0:prior.trades),delta.knownIndividualTrades??(delta.financialVersion===2?0:delta.trades));value.groupCoveredTrades=sum(prior.groupCoveredTrades??0,delta.groupCoveredTrades??0);value.unknownTrades=sum(prior.unknownTrades??0,delta.unknownTrades??0);value.groupCount=sum(prior.groupCount??0,delta.groupCount??0);}
+  map.set(key,value);
+ }
+ return [...map.values()].filter(d=>d.netPnlMinor!==0||d.trades!==0||d.knownIndividualTrades||d.groupCoveredTrades||d.unknownTrades||d.groupCount);
 }

@@ -1,0 +1,18 @@
+{
+  "at_utc": "2026-10-08T08:25:31.077105+00:00",
+  "status": "Root interim mechanical consumer-ledger integrity, not behavior/acceptance",
+  "audit_sha256": "d031b6b7af8f6b5a90f88b766f7b514c338417715299fd52a42b3f91d16cf77c",
+  "paths": 58,
+  "source_mismatches": [],
+  "logs": [
+    {
+      "path": "/private/tmp/vertsai-phase5-consumer-source-hits.log",
+      "matches": true
+    },
+    {
+      "path": "/private/tmp/vertsai-phase5-nullable-coalescing-audit.log",
+      "matches": true
+    }
+  ],
+  "all_match": true
+}

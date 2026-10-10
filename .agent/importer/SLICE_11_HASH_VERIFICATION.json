@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "status": "complete-candidate-ready-for-independent-slice-11-audit",
+  "manifest_path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+  "manifest_sha256": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+  "accepted_slice_10_manifest": {
+    "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+    "expected": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+    "actual": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53"
+  },
+  "accepted_baseline_unique_paths": 80,
+  "supersessions": {
+    "lib/firestore/import-sessions.ts": {
+      "accepted_sha256": "32c5e5851cffb6b3d709a77a3b1762c3cd605bca8709d31290fa1e8534fd700b",
+      "reason": "Authorized narrow shared helper extraction, advisory template association, durable linked-state validation and exactly two handoff operations."
+    },
+    "lib/trading/import/session-contract.ts": {
+      "accepted_sha256": "f91ef5759eb5793094120fa2da61a2b47d68cd3f366983fbae634c0bb27c0170",
+      "reason": "Authorized browser session state union addition of job-linked; requests and quotas unchanged."
+    },
+    "tests/helpers/import-firestore.ts": {
+      "accepted_sha256": "a76d8e10cffd762dd6ae682cd55a7b45b46242314745b783ec89563bacc8ebea",
+      "reason": "Authorized new module loading, projected select and transaction/failure test support."
+    },
+    "tests/import-phase-3-session-review.test.ts": {
+      "accepted_sha256": "f3819891c062de0b74fb320028b8fc901c2348a940b87510758ded55f917f901",
+      "reason": "Exact public export expectation adds only the two authorized handoff operations; old behavioral assertions preserved."
+    },
+    "tests/import-phase-3-session-repository.test.ts": {
+      "accepted_sha256": "47fa7b53c95aff525a7e234d9ed9048e8aa9ea9a45e9e5bac56b031a47d46ebf",
+      "reason": "Authorized fixture integration: future-state refusal uses real Phase 1 job ID; quota preservation has seven identity-bound stored mappings matching its counter. All original behavioral assertions preserved."
+    }
+  },
+  "self_hash_excluded": true,
+  "unchanged": {
+    "count": 75,
+    "mismatches": []
+  },
+  "candidate_files": {
+    "count": 22,
+    "mismatches": []
+  },
+  "retired_historical": {
+    "count": 10,
+    "unexpected_matches": []
+  },
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "",
+  "whitespace": "passed",
+  "preserved_account_source": {
+    "path": "lib/firestore/accounts.ts",
+    "sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+    "initial_sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256"
+  },
+  "preserved_account_test": {
+    "path": "tests/trade-validation.test.ts",
+    "sha256": "d55a23eace35e9f192293618c8ef9889e1c54c7dcbdd7173b9fe86236a6c2f72",
+    "git_diff": ""
+  }
+}

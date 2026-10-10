@@ -382,6 +382,14 @@ export async function deleteAccount(uid: string, accountId: string): Promise<voi
   await getAdminDb().runTransaction(async (transaction) => {
     const existing = await getAccount(uid, accountId, transaction);
     if (!existing) return;
+    // Reservations read this same Account in their creation transaction. Deletion
+    // and reservation creation therefore cannot commit an orphaned review session.
+    const sessions = await transaction.get(
+      getAdminDb().collection("users").doc(uid).collection("importSessions").where("accountId", "==", accountId).limit(1),
+    );
+    if (!sessions.empty) {
+      throw new AccountHasDescendantsError("Account owns import sessions; remove them before deleting the account.");
+    }
     if (await countTradesForAccount(uid, accountId, transaction) > 0) {
       throw new AccountHasDescendantsError("Account owns trades; refusing to delete.");
     }

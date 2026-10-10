@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 import { runInNewContext } from "node:vm";
+import { createRequire } from "node:module";
 import ts from "typescript";
 
 import * as coach from "../lib/coach.ts";
@@ -227,12 +228,29 @@ function context(accounts: TradingAccount[], trades: Trade[]) {
     "@/lib/trading/money": money,
     "@/lib/trading/trading-day": tradingDay,
   };
+  // Load the new handoff and its production logic; retain the original repository controls.
+  const dependencyCache = new Map<string, unknown>();
+  const nodeRequire = createRequire(import.meta.url);
+  function handoffDependency(name: string, parent = new URL("../", import.meta.url)): unknown {
+    if (name in modules) return modules[name];
+    if (name === "node:crypto" || name === "firebase-admin/firestore") return nodeRequire(name);
+    assert.ok(name.startsWith("@/lib/") || name.startsWith("."), `unexpected handoff dependency ${name}`);
+    const moduleUrl = name.startsWith("@/") ? new URL(`${name.slice(2)}.ts`, new URL("../", import.meta.url)) : new URL(name.endsWith(".ts") ? name : `${name}.ts`, parent);
+    assert.ok(moduleUrl.pathname.startsWith(new URL("../lib/", import.meta.url).pathname), "handoff dependency stays in lib");
+    if (dependencyCache.has(moduleUrl.href)) return dependencyCache.get(moduleUrl.href);
+    const loaded = {};
+    dependencyCache.set(moduleUrl.href, loaded);
+    const code = ts.transpileModule(readFileSync(moduleUrl, "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+    runInNewContext(code, { exports: loaded, require: (next: string) => handoffDependency(next, new URL(".", moduleUrl)), Date, Error, Map, Set, Promise, console, Buffer, TextEncoder, TextDecoder, Uint8Array, structuredClone, process: { env: {} } });
+    return loaded;
+  }
   const exports = {};
   const source = readFileSync(new URL("../lib/firestore/coach-context.ts", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   runInNewContext(outputText, {
     exports,
     require: (name: string) => {
+      if (name === "@/lib/firestore/coach-handoff") return handoffDependency(name);
       assert.ok(name in modules, `unexpected import ${name}`);
       return modules[name];
     },

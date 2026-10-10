@@ -1,0 +1,173 @@
+{
+  "corruptBinding": [
+    {
+      "result": {
+        "version": 1,
+        "claimed": 0,
+        "advanced": 0,
+        "completed": 0,
+        "blocked": 1,
+        "skipped": 0,
+        "archived": 0,
+        "errors": 1
+      },
+      "queue": {
+        "accountContextDigest": "7a01b03c0c8e96e8279f61af6472a2c4e8551f41615e3c1da3735c2890f211ce",
+        "accountId": "account",
+        "consecutiveFailures": 0,
+        "createdAt": "2026-10-08T03:37:31.492Z",
+        "dueAt": "2026-10-08T03:37:31.492Z",
+        "expected": 1,
+        "fence": 0,
+        "jobId": "job-0a25db0e4f39d7dd8ebfe30336d9b890ce39d376ee4412c80153e734c354bf34",
+        "lastFailureCode": null,
+        "lease": null,
+        "mode": "automatic",
+        "origin": "generic-approved",
+        "ownerUid": "owner",
+        "planDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "revision": 1,
+        "runnable": true,
+        "state": "queued",
+        "updatedAt": "2026-10-08T03:37:31.492Z",
+        "version": 1
+      }
+    },
+    {
+      "result": {
+        "version": 1,
+        "claimed": 0,
+        "advanced": 0,
+        "completed": 0,
+        "blocked": 1,
+        "skipped": 0,
+        "archived": 0,
+        "errors": 1
+      },
+      "queue": {
+        "accountContextDigest": "7a01b03c0c8e96e8279f61af6472a2c4e8551f41615e3c1da3735c2890f211ce",
+        "accountId": "account",
+        "consecutiveFailures": 0,
+        "createdAt": "2026-10-08T03:37:31.492Z",
+        "dueAt": "2026-10-08T03:37:31.492Z",
+        "expected": 1,
+        "fence": 0,
+        "jobId": "job-0a25db0e4f39d7dd8ebfe30336d9b890ce39d376ee4412c80153e734c354bf34",
+        "lastFailureCode": null,
+        "lease": null,
+        "mode": "automatic",
+        "origin": "generic-approved",
+        "ownerUid": "owner",
+        "planDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "revision": 1,
+        "runnable": true,
+        "state": "queued",
+        "updatedAt": "2026-10-08T03:37:31.492Z",
+        "version": 1
+      }
+    },
+    {
+      "result": {
+        "version": 1,
+        "claimed": 0,
+        "advanced": 0,
+        "completed": 0,
+        "blocked": 1,
+        "skipped": 0,
+        "archived": 0,
+        "errors": 1
+      },
+      "queue": {
+        "accountContextDigest": "7a01b03c0c8e96e8279f61af6472a2c4e8551f41615e3c1da3735c2890f211ce",
+        "accountId": "account",
+        "consecutiveFailures": 0,
+        "createdAt": "2026-10-08T03:37:31.492Z",
+        "dueAt": "2026-10-08T03:37:31.492Z",
+        "expected": 1,
+        "fence": 0,
+        "jobId": "job-0a25db0e4f39d7dd8ebfe30336d9b890ce39d376ee4412c80153e734c354bf34",
+        "lastFailureCode": null,
+        "lease": null,
+        "mode": "automatic",
+        "origin": "generic-approved",
+        "ownerUid": "owner",
+        "planDigest": "0000000000000000000000000000000000000000000000000000000000000000",
+        "revision": 1,
+        "runnable": true,
+        "state": "queued",
+        "updatedAt": "2026-10-08T03:37:31.492Z",
+        "version": 1
+      }
+    }
+  ],
+  "coverage": {
+    "initial": "identity-coverage-required",
+    "blocked": {
+      "accountContextDigest": "7a01b03c0c8e96e8279f61af6472a2c4e8551f41615e3c1da3735c2890f211ce",
+      "accountId": "account",
+      "consecutiveFailures": 1,
+      "createdAt": "2026-10-08T03:37:32.282Z",
+      "dueAt": null,
+      "expected": 2,
+      "fence": 2,
+      "jobId": "job-761fd9a8047a434c4002e7b105821ee6ddc1c4522b560e22f98c5ffc274fce18",
+      "lastFailureCode": "identity-coverage-required",
+      "lease": null,
+      "mode": "automatic",
+      "origin": "legacy-approved",
+      "ownerUid": "owner",
+      "planDigest": "a173045bcd8d670eddda62a023698b9164b1b35372049efb63171854ac944a00",
+      "revision": 5,
+      "runnable": false,
+      "state": "blocked",
+      "updatedAt": "2026-10-08T03:37:32.289Z",
+      "version": 1
+    },
+    "repaired": {
+      "version": 1,
+      "generation": "2e98baf4-da6d-425e-99f0-550e6403edcd",
+      "token": "changed-by-nonimport",
+      "state": "complete",
+      "cursor": "import-02a13c0aaec5fb05882b161d9ff6fb01670e26c8",
+      "scanned": 1
+    },
+    "continue": {
+      "ok": false,
+      "code": "identity-coverage-required"
+    },
+    "enable": {
+      "ok": false,
+      "code": "identity-coverage-required"
+    },
+    "workaround": {
+      "ok": true,
+      "value": {
+        "version": 1,
+        "accountId": "account",
+        "jobId": "job-761fd9a8047a434c4002e7b105821ee6ddc1c4522b560e22f98c5ffc274fce18",
+        "state": "completed",
+        "expected": 2,
+        "prepared": 2,
+        "processed": 2,
+        "committed": 1,
+        "duplicates": 1,
+        "attempts": 2,
+        "startedAt": "2026-10-08T03:37:32.282Z",
+        "updatedAt": "2026-10-08T03:37:32.469Z",
+        "completedAt": "2026-10-08T03:37:32.469Z",
+        "failureCode": null,
+        "background": {
+          "enabled": false,
+          "mode": "manual",
+          "state": "completed",
+          "revision": 8,
+          "nextAttemptAt": null,
+          "leaseExpiresAt": null,
+          "lastFailureCode": null
+        }
+      }
+    }
+  }
+}
+TWENTY_CORRUPT_BINDINGS [{"version":1,"claimed":0,"advanced":0,"completed":0,"blocked":20,"skipped":0,"archived":0,"errors":20},{"version":1,"claimed":0,"advanced":0,"completed":0,"blocked":20,"skipped":0,"archived":0,"errors":20},{"version":1,"claimed":0,"advanced":0,"completed":0,"blocked":20,"skipped":0,"archived":0,"errors":20}]
+RESTORED_CONTEXT_UI {"state":{"enabled":false,"mode":"automatic","state":"blocked","revision":2,"nextAttemptAt":null,"leaseExpiresAt":null,"lastFailureCode":"worker-account-context-changed"},"buttons":["<button class=\"inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-150 ease-out-soft disabled:cursor-not-allowed disabled:opacity-45 bg-linear-to-r from-accent to-accent-deep text-on-accent hover:from-accent-light hover:to-accent h-10 px-5 text-small\" type=\"button\" disabled=\"\">Continue once</button>","<button class=\"inline-flex cursor-pointer items-center justify-center gap-2 rounded-full font-medium whitespace-nowrap transition-colors duration-150 ease-out-soft disabled:cursor-not-allowed disabled:opacity-45 border border-line-strong text-text hover:bg-surface-raised h-10 px-5 text-small\" type=\"button\" disabled=\"\">Enable background work</button>"]}

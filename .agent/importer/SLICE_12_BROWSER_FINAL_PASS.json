@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "url": "http://127.0.0.1:4318/",
+  "round": 2,
+  "scope": "Verdict on the two batched UI findings plus affected desktop/mobile state checks; wholePhase3 acceptance remains independent",
+  "metrics": [
+    {
+      "scenario": "desktop-mapping",
+      "height": 3617,
+      "scrollWidth": 1429,
+      "width": 1440
+    },
+    {
+      "scenario": "mobile-mapping",
+      "height": 4242,
+      "scrollWidth": 379,
+      "width": 390
+    }
+  ],
+  "verdicts": [
+    {
+      "id": "UI12-V1",
+      "status": "resolved",
+      "evidence": "Named collapsed disclosures and review anchors; default mapping height3617desktop/4242mobile versus7626/9721; all controls remain reachable."
+    },
+    {
+      "id": "UI12-V2",
+      "status": "resolved",
+      "evidence": "Dedicated total-cost authority heading and exact included components; concise current-value summaries plus optional exact values; actual runtime date format yyyy-MM-dd HH:mm:ssXXX preserved after final correction."
+    }
+  ],
+  "checks": [
+    "native Enter activates Confirm and preview anchor (#confirm-title)",
+    "final current preview remains unchecked/disabled until explicit acknowledgment",
+    "mobile Refresh progress keeps fixture operations:none and all counters/actions are visible in verified viewport capture"
+  ],
+  "screenshots": [
+    "browser/final-desktop-mapping.jpg",
+    "browser/final-mobile-mapping.jpg",
+    "browser/final-desktop-confirmable.jpg",
+    "browser/final-mobile-progress.jpg"
+  ],
+  "initialScenarioEvidence": "SLICE_12_BROWSER_FIRST_PASS.json; all five states at desktop/mobile and explicit keyboard approval/continuation",
+  "productionAccess": "none; safe injected synthetic fixture only",
+  "viewportReset": true
+}

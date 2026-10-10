@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T06:06:02.402775+00:00",
+  "status": "Root mechanical preservation snapshot during implementation; not a final gate or Astra audit",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staged_paths": [],
+  "frozen_bindings": [
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "expected": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "actual": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+      "expected": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "actual": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+      "expected": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "actual": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "expected": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "actual": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_4_ACCEPTANCE.md",
+      "expected": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+      "actual": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_4_HUMAN_CHECKPOINT.md",
+      "expected": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+      "actual": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SOURCE_BASELINE.json",
+      "expected": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+      "actual": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BASELINE.json",
+      "expected": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+      "actual": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_IMPLEMENTATION_BASE.json",
+      "expected": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+      "actual": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+      "matches": true
+    }
+  ],
+  "protected_accepted_count": 77,
+  "protected_accepted_files": [
+    {
+      "path": "app/api/internal/import-worker/route.ts",
+      "sha256": "67f3f7bbeaae5fa8b711552377e58dd7119fcf1cddaac305f2ad95ab5a671faf"
+    },
+    {
+      "path": "app/app/trades/import/job-actions.ts",
+      "sha256": "814449ed0a1d472d78f991e944bc3a8c9b271abc7028c39198932eb9f95b14bd"
+    },
+    {
+      "path": "app/app/trades/import/mapping-actions.ts",
+      "sha256": "b6d65699d7aa2f73ba9e969d59cb42f6aa35484b7d13701db76223c0e298b3ef"
+    },
+    {
+      "path": "app/app/trades/import/workflow-actions.ts",
+      "sha256": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba"
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef"
+    },
+    {
+      "path": "components/app/import/ImportJobHistory.tsx",
+      "sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc"
+    },
+    {
+      "path": "components/app/import/ImportSavedMappings.tsx",
+      "sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088"
+    },
+    {
+      "path": "components/app/import/ImportSourceRetention.tsx",
+      "sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256"
+    },
+    {
+      "path": "components/app/import/import-job-polling.ts",
+      "sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011"
+    },
+    {
+      "path": "docs/import-phase-1.md",
+      "sha256": "0f46e5bad32314b0a516a2f581199c77514d2ab2b66ef9ce37d4e61dd2777ef5"
+    },
+    {
+      "path": "docs/import-phase-2.md",
+      "sha256": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2"
+    },
+    {
+      "path": "docs/import-phase-3-slice-10.md",
+      "sha256": "24ae801208866c965287db87ee86fa581e56faab724833e57bbd7eacaf62e657"
+    },
+    {
+      "path": "docs/import-phase-3-slice-11.md",
+      "sha256": "3f598679caaf875feeb74a8429e8e8ce0b445ae97256a3f56e2d3775994815a4"
+    },
+    {
+      "path": "docs/import-phase-3-slice-12.md",
+      "sha256": "2f8d481272951e1920f31f94d7f956fc477945022fa9c44cbad5bec09027a53a"
+    },
+    {
+      "path": "docs/import-phase-4.md",
+      "sha256": "1e452ed274f982961c4b02bfef4dce767d51620c7268399238faec4e7018e8cf"
+    },
+    {
+      "path": "firestore.rules",
+      "sha256": "66909aac03230846ff48df37c019ce1b8c245c94b897afc1b2243e751865cd8d"
+    },
+    {
+      "path": "lib/firestore/import-job-progress.ts",
+      "sha256": "aa86e4a0ffcd7de5fbe510b95bbf9557429e5d9eeeaf1ff8d8789a53ac137258"
+    },
+    {
+      "path": "lib/firestore/import-mappings.ts",
+      "sha256": "8e896e8a6c44ef3c4d8afc42d787e680b0352dea7cdf2be812581b4da999c747"
+    },
+    {
+      "path": "lib/server/import-job-progress.ts",
+      "sha256": "f08985ff1484bc638c94255a3a7a6891c5e78f88ab58e36dcd2a23b329ba1550"
+    },
+    {
+      "path": "lib/server/import-mappings.ts",
+      "sha256": "d3bd520950ea278cbf6e6338e18688a2e5d63fc10189032fc8a8945227f222fa"
+    },
+    {
+      "path": "lib/server/import-source-retention.ts",
+      "sha256": "7a58e8035a015a1181da16fdc3808988cb1185533b6feed00af7df3d91a3e976"
+    },
+    {
+      "path": "lib/trading/import/canonical-validation.ts",
+      "sha256": "e087b52fdcba510f24dad26876bb53420358aa72d70766c981e8a4265a212e1e"
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a"
+    },
+    {
+      "path": "lib/trading/import/contract-runtime.ts",
+      "sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd"
+    },
+    {
+      "path": "lib/trading/import/csv.ts",
+      "sha256": "07497bba1c70e525b97dda6997bd3bec049278ceb9abcb987e1b14a4bb6bcf96"
+    },
+    {
+      "path": "lib/trading/import/event-identity.ts",
+      "sha256": "7c96483dad9c7bf781c9e5f70151a96af77a3ed8acf4ba8a70b61079b909ff47"
+    },
+    {
+      "path": "lib/trading/import/execution-cost-contract.ts",
+      "sha256": "f4bb2a51e09071bf1cd668e345b6a077ede6a4c1fb364993bc33f8ada52e4870"
+    },
+    {
+      "path": "lib/trading/import/financial-groups.ts",
+      "sha256": "9dfae0b87db62e56f5d3e5cf5d89bdc02b175f655491b26834ba7ee906189306"
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207"
+    },
+    {
+      "path": "lib/trading/import/identity.ts",
+      "sha256": "6e225c9ca974af67fa4ea22fff5503866bb6a3db440411af7ca06e6bfabb13c3"
+    },
+    {
+      "path": "lib/trading/import/inspection.ts",
+      "sha256": "8d21875f300399f190b41f7dc0a3604fc6410038d1aa4ade24bbb47b27a71364"
+    },
+    {
+      "path": "lib/trading/import/job-progress-contract.ts",
+      "sha256": "40051849ec33968b7585431ea29a3aa9919afbd16f862841afe0201e3661aaec"
+    },
+    {
+      "path": "lib/trading/import/legacy-bridge.ts",
+      "sha256": "6339ddf69dcf8bfa7c57b209f31d835071cab019e20c40e1e8c12c4ece75953f"
+    },
+    {
+      "path": "lib/trading/import/mapping-confirmations.ts",
+      "sha256": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8"
+    },
+    {
+      "path": "lib/trading/import/mapping-draft.ts",
+      "sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400"
+    },
+    {
+      "path": "lib/trading/import/mapping-review-state.ts",
+      "sha256": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489"
+    },
+    {
+      "path": "lib/trading/import/mapping-suggestions.ts",
+      "sha256": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2"
+    },
+    {
+      "path": "lib/trading/import/mapping-workflow.ts",
+      "sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466"
+    },
+    {
+      "path": "lib/trading/import/origin-contract.ts",
+      "sha256": "d74af36f0301828b602dce7af0555d68dc631d7bc1648aa729bca008147f1edb"
+    },
+    {
+      "path": "lib/trading/import/retained-source.ts",
+      "sha256": "09e4952d13ec2bd054c1eed8d2a58da3cd42313efb0c7f21b9cbb4c2c577ab25"
+    },
+    {
+      "path": "lib/trading/import/saved-mapping-contract.ts",
+      "sha256": "023ab92bf88bb73744c6b2278d8e7910bb4a843b61a08c25332ff6d60753e8f4"
+    },
+    {
+      "path": "lib/trading/import/schema-fingerprint.ts",
+      "sha256": "01e825d8f72c2e65d0f7d1cf0b5d2b0e8d3e2d50332e1d68b165c3c6c5feeb93"
+    },
+    {
+      "path": "lib/trading/import/session-archive-contract.ts",
+      "sha256": "7724daed90c329962c0c6a31e1df380e72ce97898205ebf7a5225528617ea024"
+    },
+    {
+      "path": "lib/trading/import/session-contract.ts",
+      "sha256": "6d8e11328944de17757e9d2de2e3aca642f96fa268bb9220038558a67b5a1ad6"
+    },
+    {
+      "path": "lib/trading/import/session-review-action-contract.ts",
+      "sha256": "39248909f72ee142f78872c5762eb3b8a0ad727b4be46586bd7e8b460aa9a413"
+    },
+    {
+      "path": "lib/trading/import/session-review-contract.ts",
+      "sha256": "147bd571d23c9c8ec3398379f07b710c94c6b3a09aea23754d387cf9ec5fd87f"
+    },
+    {
+      "path": "lib/trading/import/time-contract.ts",
+      "sha256": "4490ebc8e30477eaa6abc6da21588828806d79d3113a38ec8e4310ffdd99f89d"
+    },
+    {
+      "path": "scripts/import-phase-4-ui-preview.mjs",
+      "sha256": "141b0a108d1da1d9c715bec6ac337b14c5921af3aabe35fd6b777fed1e0d10e8"
+    },
+    {
+      "path": "scripts/import-ui-preview.mjs",
+      "sha256": "5f032d1482ea1f321c3c7376b9af74c0698cb49add178dae99cf1fafd0d2b611"
+    },
+    {
+      "path": "scripts/import-worker-schedule.example.json",
+      "sha256": "8a50a409e641f5756178b2597c8ae8b4e30036b432781eff651fb2038c8faa2b"
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28"
+    },
+    {
+      "path": "tests/import-parser-foundation.test.ts",
+      "sha256": "48fa35eed0f2bb61b08d348123a65a1b364940671c5e54310519f685d4cb3cb7"
+    },
+    {
+      "path": "tests/import-phase-2-corrections.test.ts",
+      "sha256": "e4db5f3eb9b68b14860c140749c0022628c31d6f885d1ffe74b31c3275e2cc4c"
+    },
+    {
+      "path": "tests/import-phase-2.test.ts",
+      "sha256": "45a2148ade4e62bcb003ac0ca73436106fc532124fbb36bf926ebbf6860bd31f"
+    },
+    {
+      "path": "tests/import-phase-3-contract.test.ts",
+      "sha256": "9a2d8ab21604d91fabd41ec53bf0c7be199ea3daedbd4dee505a8782cbc11996"
+    },
+    {
+      "path": "tests/import-phase-3-generic-provenance.test.ts",
+      "sha256": "cda0694bad37e5265526c90be4d1607a7331da20e51f933ad3b6c42a78b7b73e"
+    },
+    {
+      "path": "tests/import-phase-3-handoff-actions.test.ts",
+      "sha256": "94230250b36d29bdd6bc5338bac72cd5eef2fe924a49157aa5f30af2545d4f60"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-actions.test.ts",
+      "sha256": "707422441420fea0c468cf5df5e374e29c015edbe398fc9f1f4a2529349454e6"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-service.test.ts",
+      "sha256": "bc8549b0bba81779b05e9892efbefd6bd5e062fc51c81562a482bdda0c96313a"
+    },
+    {
+      "path": "tests/import-phase-3-legacy-bridge.test.ts",
+      "sha256": "28bc957aea2fec1b37e5cba3ce9628d18416a7b575d946f12776657b9973c179"
+    },
+    {
+      "path": "tests/import-phase-3-mapping-confirmations.test.ts",
+      "sha256": "36888c408a79798d0a853751b38b06aef6c53080af5f31ff4e1676f2f6dcc45e"
+    },
+    {
+      "path": "tests/import-phase-3-mapping-workflow.test.ts",
+      "sha256": "4c58cb549ecc66d810cfaecfd4ab9c1a451872ea336e4da9ad3d34ef83c09831"
+    },
+    {
+      "path": "tests/import-phase-3-review-state.test.ts",
+      "sha256": "6e4a6d5a878c4bfb5d88a7284fbd197cd866aa4abd7001dd5af68a5aa5fa4820"
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-actions.test.ts",
+      "sha256": "a4b6c9f501cd89ee9edb7afc9fa47d63cb8d198ae574e068d66cb68efda5c988"
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-contract.test.ts",
+      "sha256": "d4cc676cf675273c755e9fb2fd4c4c987c3ad6facca388b0716b0ed70d9f328d"
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-repository.test.ts",
+      "sha256": "7528101755ae4d6ba94603b9442d7e98e8d8ceec2a943d628d2c489727f8d70d"
+    },
+    {
+      "path": "tests/import-phase-3-session-actions.test.ts",
+      "sha256": "62f37a608f4d20901cadd05e674062059fcf38ce7ebdc8433994f59afbed21ec"
+    },
+    {
+      "path": "tests/import-phase-3-session-preview-actions.test.ts",
+      "sha256": "376de8c959dc325fc674712b889d0376963eda5bbaf4c04ee3c7c86931ae0164"
+    },
+    {
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0"
+    },
+    {
+      "path": "tests/import-phase-3-session-review-actions.test.ts",
+      "sha256": "ec3d9b5c0d246c116277f7ad76a37ef9bcdb2a23783a96dc8a8f3f4b549f95aa"
+    },
+    {
+      "path": "tests/import-phase-3-session-review.test.ts",
+      "sha256": "5fc1efca382b1526c39afc2a8f5b30ba0770e0a39ee09d07de77e6ed8471a53a"
+    },
+    {
+      "path": "tests/import-phase-3-source.test.ts",
+      "sha256": "1fe69e0d37f651e738f23ee47bbf80b5925c6cdbe8e91234610f0e9792ce896d"
+    },
+    {
+      "path": "tests/import-phase-3-suggestions.test.ts",
+      "sha256": "4e698e44e907fdf6ccbbfab11624d5ae6c06c83b2c4669e267e05b777e8924c4"
+    },
+    {
+      "path": "tests/import-phase-4-progress.test.ts",
+      "sha256": "e2bbed9f100c00fa79a776fae1dad2414562a2750e54773163c0a9c1ae1370d9"
+    },
+    {
+      "path": "tests/import-phase-4-ui.test.ts",
+      "sha256": "dd6515c88e4801991363c7f2fa5af617eb14654036125d043dc5026799a58be9"
+    },
+    {
+      "path": "tests/import-phase-4-worker-contract.test.ts",
+      "sha256": "fd2f4399782007856216a1a8bb6020a7bd3890f7d2c8e6929a05ffb8c4eaeaa1"
+    },
+    {
+      "path": "tests/import-phase-4-worker-route.test.ts",
+      "sha256": "4dda510f9ae73a22f85c3f770009036c509955791cf81bf73e8bd0b05310023c"
+    }
+  ],
+  "supplemental_architecture": "A1/A2/A3/A4 completed; Sol still implementing entire Phase5",
+  "Chrome": "not yet tested; actual safe fixture pending"
+}

@@ -1,0 +1,140 @@
+{
+  "at_utc": "2026-10-08T03:29:27.625275+00:00",
+  "status": "PASS",
+  "errors": [],
+  "manifest": {
+    "path": "tests/fixtures/import-phase-4-hashes.json",
+    "sha256": "b57a6cee526402397f6d6b777e4ccec6451b60fccb9e0c81ae825d933b171b1b"
+  },
+  "verification_sha256": "ae35e0dbdd9a6d92c3d23972cfdecfe2a0342262ad4b12939efdd4f6a815c91c",
+  "review_files": 47,
+  "candidate_files": 46,
+  "explicit_supersessions": 17,
+  "accepted_union": 128,
+  "unchanged_accepted": 112,
+  "diff_reproduced_exactly": true,
+  "diff_sha256": "3ad4455058921e34d58cb44c0699af88c1a88543da29ed79e286ba2f6d556550",
+  "gate_summaries_from_actual_logs": {
+    "phase4-focused": {
+      "tests": 44,
+      "suites": 0,
+      "pass": 44,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "tests": 46,
+      "suites": 0,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "slice11": {
+      "tests": 65,
+      "suites": 0,
+      "pass": 65,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "slice10": {
+      "tests": 120,
+      "suites": 0,
+      "pass": 120,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "accepted": {
+      "tests": 196,
+      "suites": 1,
+      "pass": 196,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "foundations": {
+      "tests": 211,
+      "suites": 26,
+      "pass": 211,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "legacy": {
+      "tests": 179,
+      "suites": 33,
+      "pass": 179,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "ui-calendar": {
+      "tests": 270,
+      "suites": 37,
+      "pass": 270,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "post-authorization-guards": {
+      "tests": 9,
+      "suites": 0,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "engine-security": {
+      "tests": 258,
+      "suites": 39,
+      "pass": 258,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "types-final": {},
+    "lint-final": {},
+    "whitespace": {},
+    "full-final": {
+      "tests": 3268,
+      "suites": 519,
+      "pass": 3267,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "full_failure": {
+    "not_ok": [
+      "not ok 14 - prevents an Account deletion based on stale empty usage",
+      "not ok 1032 - transaction and revision safety"
+    ],
+    "classification": "sole unchanged Account deletion harness leaf"
+  },
+  "self_review_source_delta": [
+    "lib/firestore/import-job-progress.ts",
+    "lib/firestore/import-worker-control.ts",
+    "tests/import-phase-4-worker-repository.test.ts"
+  ],
+  "browser_source_delta": [
+    "lib/trading/import/import-ui-labels.ts"
+  ],
+  "type_sources_unchanged_during_and_since_full": true,
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "independent_acceptance": "pending Astra whole-phase audit"
+}

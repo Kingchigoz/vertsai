@@ -1,0 +1,18 @@
+{
+  "candidate_files": {
+    "count": 128,
+    "mismatches": []
+  },
+  "unchanged": {
+    "count": 127,
+    "mismatches": []
+  },
+  "browser": {
+    "count": 73,
+    "mismatches": []
+  },
+  "request_pins": {
+    "count": 32,
+    "mismatches": []
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T05:50:04.050142+00:00",
+  "backup": "/private/tmp/vertsai-phase5-concurrent-latest-8vo6rbmh",
+  "files": [
+    {
+      "path": "components/app/insights/InsightsSkeleton.tsx",
+      "source_baseline_sha256": "3d755f9d0ad6a3d53cf4f37d69435cf40f1fb59182c249e9de26b5079b922cf4",
+      "current_sha256": "fec267a38df46a43e5d0e376c3aeab64b18e84a0f0f04f70c67463c211cac594",
+      "bytes": 2992,
+      "classification": "Additional outside-allowlist current delta; preserved independently, awaiting Sol attribution confirmation; no overwrite authorized."
+    },
+    {
+      "path": "lib/insights/interpret.ts",
+      "source_baseline_sha256": "439931ce580fc7fda2486cd93eaf0c69b76ba54a3d933700990753d1b9809fda",
+      "current_sha256": "2f84b2728c036a182f3ffbcab6c78378dce18696c78e1019c7621f80636b7ca4",
+      "bytes": 18152,
+      "classification": "Additional outside-allowlist current delta; preserved independently, awaiting Sol attribution confirmation; no overwrite authorized."
+    }
+  ],
+  "root_production_edits": false
+}

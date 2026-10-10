@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "packet": {
+    "path": ".agent/importer/PHASE_4_CORRECTION_PACKET.md",
+    "sha256": "5f9ead51739b6518195c0c0d52274afe982abf2db4a588b3740878f8200b166d"
+  },
+  "audited_candidate_sha256": "b57a6cee526402397f6d6b777e4ccec6451b60fccb9e0c81ae825d933b171b1b",
+  "corrected_candidate_sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+  "source_change_count": 12,
+  "review_file_count": 13,
+  "files": [
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "audited_sha256": "34a7f79dba515989f1f8bbe758d74131ce27a7d566b3d74b3d8453d6befc3e62",
+      "corrected_sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf"
+    },
+    {
+      "path": "docs/import-phase-4-operations.md",
+      "audited_sha256": "a903f78ab7d30bd6526b07deb893aaab3e3b9627790b64564cbd4428dacaf8ff",
+      "corrected_sha256": "a6f4cebb67104e6761e4fa63104cbae5fef8056350536d00784cdc4a6ef6b6a7"
+    },
+    {
+      "path": "docs/import-phase-4.md",
+      "audited_sha256": "e4337c07a8675750adfb1fd4fdc4402298f84ae4144cc6a6a74519efd32516fe",
+      "corrected_sha256": "1e452ed274f982961c4b02bfef4dce767d51620c7268399238faec4e7018e8cf"
+    },
+    {
+      "path": "lib/firestore/import-job-progress.ts",
+      "audited_sha256": "38af94ac98c4c24bba206318ab1df2daf4a2ba722b0575facc1cd76923c217da",
+      "corrected_sha256": "aa86e4a0ffcd7de5fbe510b95bbf9557429e5d9eeeaf1ff8d8789a53ac137258"
+    },
+    {
+      "path": "lib/firestore/import-worker-control.ts",
+      "audited_sha256": "a5e7aea8091694f41b38d16e006ab407a5b506caed5e12916dfd324bdab12ab2",
+      "corrected_sha256": "3bddd4ad2caee504362763b7ae39591432bb46975e9e1125d71e3ac48830b585"
+    },
+    {
+      "path": "lib/firestore/import-worker-queue.ts",
+      "audited_sha256": "b33b096afc43efea9edd96a1dc3dfa8bee4cebb54d4d713be9b7a5bb70c84ccc",
+      "corrected_sha256": "530479e6de7a2e5d42c9e3505c05d68ac37aa745e09c4c5adadcc9951287dcb1"
+    },
+    {
+      "path": "lib/server/import-worker.ts",
+      "audited_sha256": "9b6ada77a595c7c4530e5fb0fcb58229277a5e861973f7ed90d13841ec3d7af8",
+      "corrected_sha256": "c869f40058667d99ef63cf583a7fe8d47a7211f7d6f18e20171dd6a8b2ac61b2"
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "audited_sha256": "c62ff22decb724a0402c74d12662da4f12af9ba0bc3f4166b324d5393dbecc79",
+      "corrected_sha256": "03db9bc8611e63b2094b90692abeb929e56c65474ec20176cd479cfa06f53607"
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "audited_sha256": "b57a6cee526402397f6d6b777e4ccec6451b60fccb9e0c81ae825d933b171b1b",
+      "corrected_sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28"
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-ui-preview.tsx",
+      "audited_sha256": "2d77ae4fd5de3f0922a18732891485efeab018658494991eda10be6e3815e76a",
+      "corrected_sha256": "a0052c647269ce8c0f559f5b5b7210cdd5ac1fba370b3bb6b8246709852ab48c"
+    },
+    {
+      "path": "tests/import-phase-4-progress.test.ts",
+      "audited_sha256": "77c4315aae8dde1b67fbcf61f95b08f7cd814f46ab190e21b8900803131c9f4e",
+      "corrected_sha256": "e2bbed9f100c00fa79a776fae1dad2414562a2750e54773163c0a9c1ae1370d9"
+    },
+    {
+      "path": "tests/import-phase-4-ui.test.ts",
+      "audited_sha256": "2f3c5bb5cdb4676a000670239101c2c68074d19bbf6dbb1b830e09518d5ec6f7",
+      "corrected_sha256": "dd6515c88e4801991363c7f2fa5af617eb14654036125d043dc5026799a58be9"
+    },
+    {
+      "path": "tests/import-phase-4-worker-repository.test.ts",
+      "audited_sha256": "3392ee744c2faf0dc746bd58ff030cd27263269df7dcb6e6c6616d3eaa38c78b",
+      "corrected_sha256": "eaca35b3980d94893453809d0511bae9ddf0c4baea78ac6fb49815408d08e068"
+    }
+  ],
+  "diff_sha256": "50629d1351760493c8d743784db382980791e6f037b2d4478d00fdefab70f3e5"
+}

@@ -1,0 +1,287 @@
+Window: "127.0.0.1:4319", App: Google Chrome.
+0 standard window 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/, Secondary Actions: Raise
+	1 container 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: 127.0.0.1:4319, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Open Claude
+Has access to this site
+					14 pop up button Llama Logic
+Wants access to this site
+					15 pop up button Extensions
+				16 button Curious
+				17 pop up button Chrome
+			18 toolbar Bookmarks
+				19 toolbar Saved Tab Groups
+					20 saved tab group button  ⌛Lagos buyer intelligence agent architecture group - Closed
+					21 saved tab group button  ✅Vertsai Development system group - Opened
+					22 saved tab group button  Vertsai Insights agentic foundation group - Opened
+					23 button Tab groups
+				24 splitter Separator
+				25 bookmark button stonk ↓ $3.08K | Axiom SOL
+				26 bookmark button LAKEWAR $2.89K | Pump
+				27 bookmark folder button All Bookmarks
+				28 splitter Separator
+			29 container
+				30 scroll area
+					31 HTML content DevTools, URL: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@3ff7ac5a9224be9156d7f8703a06e22890aafd34/&targetType=tab&can_dock=true
+						32 container
+							33 container
+								34 container
+									35 toolbar
+										36 text Dimensions:
+										37 pop up button Device type, Value: Responsive
+											38 (selected) Responsive
+										39 stepper (settable, float) Width, Value: 390
+										40 text ×
+										41 stepper (settable, float) Height (leave empty for full), Value: 844
+										42 pop up button Zoom, Value: Fit to window
+											43 (selected) Fit to window
+										44 pop up button Throttling, Value: Disabled: No throttling
+											45 (selected) Disabled: No throttling
+										46 pop up button 'Save-Data': default
+											47 (selected) 'Save-Data': default
+										48 button Rotate
+									49 toolbar
+										50 button More options
+									51 container
+								52 container
+									53 container
+										54 container
+											55 container Main toolbar
+												56 toolbar
+													57 container Select an element in the page to inspect it, Help: Select an element in the page to inspect it - ⌘ ⇧ C
+														58 toggle button Select an element in the page to inspect it - ⌘ ⇧ C, Value: 0
+													59 container Toggle device toolbar, Help: Toggle device toolbar - ⌘ ⇧ M
+														60 toggle button Toggle device toolbar - ⌘ ⇧ M, Value: 1
+												61 container
+													62 tab group Panels
+														63 tab (settable, integer) Elements, Value: 0
+														64 tab (selected) Console, Value: 1
+														65 tab (settable, integer) Sources, Value: 0
+														66 tab (settable, integer) Network, Value: 0
+														67 tab (settable, integer) Performance, Value: 0
+														68 tab (settable, integer) Memory, Value: 0
+														69 tab (settable, integer) Application, Value: 0
+														70 tab (settable, integer) Security, Value: 0
+													71 pop up button More tabs
+												72 toolbar
+													73 container Open Issues to view 27 issues: 27 possible improvements
+														74 button Open Issues to view 27 issues: 27 possible improvements
+													75 button Page: Main
+													76 button  AI assistance, Help: Open AI assistance panel
+													77 container Settings, Help: Settings - F1 - ⇧ ?
+														78 button Settings - F1 - ⇧ ?
+													79 pop up button Customize and control DevTools
+														80 button Customize and control DevTools
+													81 container Close
+														82 button Close
+											83 container Console panel
+												84 container console
+													85 container
+														86 toolbar
+															87 container Show Console sidebar
+																88 button Show Console sidebar
+															89 container Clear console, Help: Clear console - Ctrl L - ⌘ K
+																90 button Clear console - Ctrl L - ⌘ K
+															91 container Collapse all
+																92 button Collapse all
+															93 button JavaScript context: top
+															94 container Create live expression
+																95 button Create live expression
+															96 text entry area (settable) Filter
+																97 text Filter
+															98 pop up button Log level: Default levels
+																99 text Default levels
+															100 container Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 27 possible improvements
+																101 button Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 27 possible improvements
+															102 container Console settings
+																103 toggle button Console settings, Value: 0
+															104 container 0 messages in console
+														105 container
+															106 container
+																107 container %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools
+																	108 container  Download the React DevTools for a better development experience: https://react.dev/link/react-devtools Stack table collapsed
+																		109 container
+																			110 link main-app.js?v=1791478640863:1236, Help: http://127.0.0.1:4319/_next/static/chunks/main-app.js?v=1791478640863:1236
+																				111 text main-app.js?v=1791478640863:1236
+																			112 text Download the React DevTools for a better development experience: 
+																			113 link https://react.dev/link/react-devtools
+																				114 text https://react.dev/link/react-devtools
+																115 container [HMR] connected
+																	116 container  [HMR] connected Stack table collapsed
+																		117 container
+																			118 link forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																				119 text forward-logs-shared.js:45
+																			120 text [HMR] connected
+															121 container
+																122 container
+																	123 text entry area (settable) Console prompt, Value: Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+
+																		124 text Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+										125 container Drawer
+											126 container
+												127 toolbar
+													128 pop up button More tools
+														129 button More tools
+												130 tab group
+													131 tab (selected) Console, Value: 1
+													132 tab (settable, integer) AI assistance, Value: 0
+													133 tab (settable, integer) Issues, Value: 0
+												134 toolbar
+													135 container Toggle drawer orientation
+														136 button Toggle drawer orientation
+													137 container Expand drawer
+														138 button Expand drawer
+													139 container Close drawer
+														140 button Close drawer
+												141 container Console panel
+							142 text Console cleared
+				143 scroll area
+					144 HTML content 127.0.0.1:4319/
+						145 container
+							146 text Vertsai · isolated synthetic importer fixture
+							147 heading Review financial enrichment, Value: 1
+								148 text Review financial enrichment
+							149 text These local scenarios derive from actual retained-source import jobs and enrichment transactions. No live account, credentials or production writes.
+							150 text Fixture scenario
+							151 pop up button Fixture scenario, Value: IBKR unknown costs
+								152 (selected) IBKR unknown costs
+							153 container Current preview
+								154 heading Current preview, Value: 2
+									155 text Current preview
+								156 container
+									157 text Validated against the current account and duplicate claims.  · revision  2
+								158 text Preview amounts: USD
+								159 text Ready for explicit approval
+								160 definition list
+									161 container Source rows
+										162 text Source rows
+									163 text 2
+									164 container Valid events
+										165 text Valid events
+									166 text 2
+									167 container Rejected events
+										168 text Rejected events
+									169 text 0
+									170 container Reconstructed trades
+										171 text Reconstructed trades
+									172 text 1
+									173 container New trades
+										174 text New trades
+									175 text 1
+									176 container Already imported
+										177 text Already imported
+									178 text 0
+									179 container Overlapping
+										180 text Overlapping
+									181 text 0
+									182 container Blocking diagnostics
+										183 text Blocking diagnostics
+									184 text 0
+									185 container Warnings
+										186 text Warnings
+									187 text 0
+									188 container Suppressed diagnostics
+										189 text Suppressed diagnostics
+									190 text 0
+								191 heading Financial availability, Value: 3
+									192 text Financial availability
+								193 container
+									194 text 0  of  1  individual results known ·  1  unavailable. Total costs:  0  known ·  1  unavailable.  0  combined groups;  0  combined results known,  0  without day attribution. Unavailable costs are never zero, and combined results are not individual outcomes.
+								195 container
+									196 text Duplicate check:  checked . Financial completeness:  incomplete . Compatibility:  financial .
+								197 container Preview trades, horizontally scrollable
+									198 table Server preview trade page 1
+										199 container
+											200 text Server preview trade page  1
+										201 row
+											202 column header
+												203 text Symbol
+											204 column header
+												205 text Direction / status
+											206 column header
+												207 text Quantity / fills
+											208 column header
+												209 text Opened / closed
+											210 column header
+												211 text Total costs
+											212 column header
+												213 text Net P&L
+											214 column header
+												215 text Classification
+										216 row
+											217 row header
+												218 text SYNZ
+											219 cell
+												220 text long closed
+											221 cell
+												222 text 10 2  fills
+											223 cell
+												224 text 2026-09-18T13:30:00.000Z 2026-09-18T14:30:00.000Z
+											225 cell
+												226 text Unavailable — not-provided
+											227 cell
+												228 text Unavailable — not-provided
+												229 container
+													230 text Gross:  $10.00  · basis:  unavailable
+											231 cell
+												232 text new
+								233 container Preview trade pages
+									234 button (disabled) Previous trades
+									235 text Page  1  of  1  · up to 100 trades per page
+									236 button (disabled) Next trades
+								237 container Review the source characteristics
+									238 text Review the source characteristics
+									239 container
+										240 text Rows:  execution . Published prices are  not exact , with  2  decimal places. Reported P&L split:  unavailable . No FX or inferred cost total is applied.
+									241 container
+										242 checkbox (disabled) Value: 0, I reviewed these source characteristics and authorize importing the 1 new trades in this current USD preview.
+										243 text I reviewed these source characteristics and authorize importing the  1  new trades in this current  USD  preview.
+								244 container Review the financial basis
+									245 text Review the financial basis
+									246 container
+										247 checkbox (disabled) Value: 0, I reviewed this current USD financial basis: 1 total costs unavailable, 1 individual results unavailable, and 0 combined groups. Unavailable fees are not zero; combined group results do not establish individual outcomes or day attribution.
+										248 text I reviewed this current  USD  financial basis:  1  total costs unavailable,  1  individual results unavailable, and  0  combined groups. Unavailable fees are not zero; combined group results do not establish individual outcomes or day attribution.
+								249 button (disabled) Approve and import (1 new)
+								250 button (disabled) Return to mapping
+								251 text Approval publishes the durable job and runs one bounded step. Further work requires an explicit Continue import click. Saved previews alone cannot authorize execution.
+							252 disclosure triangle Isolated local operations (3)
+								253 text Isolated local operations (
+								254 text 3
+								255 text )
+							256 text read sessions: "account"
+read session: {"accountId":"account","sessionId":"030ee4419b941145e6ba7a60f32ee19af33c3f66fc969af1e966de09e6715743"}
+read inspection: {"version":1,"accountId":"account","sessionId":"030ee4419b941145e6ba7a60f32ee19af33c3f66fc969af1e966de09e6715743","columnPageIndex":0}
+			257 pop up button Tab search
+			258 container
+				259 tab group
+					260 tab (selected, settable, boolean) 127.0.0.1:4319 - Memory usage - 289 MB, Value: on
+						261 button Close
+			262 button New Tab
+			263 button Open Gemini in Chrome
+	264 close button
+	265 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	266 minimize button
+267 menu bar
+	268 Chrome
+	269 File
+	270 Edit
+	271 View
+	272 History
+	273 Bookmarks
+	274 Profiles
+	275 Tab
+	276 Window
+	277 Help
+
+The focused UI element is 41 stepper (settable, float) Height (leave empty for full), Value: 844

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "status": "COMPLETE_CONSOLIDATED_CORRECTION_PACKET_NOT_ACCEPTANCE",
+  "packet_sha256": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1",
+  "candidate_manifest_sha256": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853",
+  "existing_paths": [
+    {
+      "path": "lib/trading/import/enrichment.ts",
+      "pre_correction_sha256": "454a5d9f1ca6f43c83d7f7f47de56b826a56f12cf1376da955b6f8705f9ff977"
+    },
+    {
+      "path": "lib/trading/import/enrichment-proof.ts",
+      "pre_correction_sha256": "fe03c5e37e349583997db8e56dd93afdf63846ea04ab641ddecf9df2b3413094"
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "pre_correction_sha256": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9"
+    },
+    {
+      "path": "lib/firestore/import-enrichment.ts",
+      "pre_correction_sha256": "ac5e038c1ba7530c2878eeaa9fd028e70f77467db7393e695dff3c3701356920"
+    },
+    {
+      "path": "lib/firestore/import-enrichment-readers.ts",
+      "pre_correction_sha256": "317d83ac350878aa84bb7a401bd5bc0245725f3aa45e51fef190d72ae8f45c95"
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "pre_correction_sha256": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "pre_correction_sha256": "ac11e9a3c8fdf6ffffe700f2d7431ba89bfe195fe5b1773b08571ec5677832c5"
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "pre_correction_sha256": "24f1decf8cd86880713b21d9b40a2fefc14c3f15ca12167c9968199434763728"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "pre_correction_sha256": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee"
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "pre_correction_sha256": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17"
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "pre_correction_sha256": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee"
+    },
+    {
+      "path": "tests/helpers/import-phase-6.ts",
+      "pre_correction_sha256": "d7ca90fef0d63881621de95bdb5d3f37881fa14c4e67327cf2f5d147808aee28"
+    },
+    {
+      "path": "tests/import-phase-6-enrichment.test.ts",
+      "pre_correction_sha256": "d981d62cbc94a2df8f1ef9b855fa15dd4ff0c9f47ce391db740b6a6415ae0c3a"
+    },
+    {
+      "path": "tests/import-phase-6-transactions.test.ts",
+      "pre_correction_sha256": "4eab2c3660b1833b19d281a5186330cfef99ea296b1466f47b640041a3bd6abb"
+    },
+    {
+      "path": "tests/import-phase-6-proofs.test.ts",
+      "pre_correction_sha256": "319a569c766c941f8965e697119ab188bc9218c21e03d96c187face11dbf58d6"
+    },
+    {
+      "path": "tests/import-phase-6-readers.test.ts",
+      "pre_correction_sha256": "fe91da36b6306f409c81d623299c37eb7bca674b39da5b9c917eb7d786f7037a"
+    },
+    {
+      "path": "tests/import-phase-6-ui.test.ts",
+      "pre_correction_sha256": "3a39c51c80a22dc5449de29551d33896f5f1a309ed09603899501de026527282"
+    },
+    {
+      "path": "tests/import-phase-6-end-to-end.test.ts",
+      "pre_correction_sha256": "600320d3f3c5f60e818ea458c95859d55151bde1bc4f39e01e63396627c445eb"
+    },
+    {
+      "path": "tests/import-phase-6-hashes.test.ts",
+      "pre_correction_sha256": "72df58e6b94ffad61d157bce3541b504a47bd56eb8d990126e23a6f78e911e9a"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+      "pre_correction_sha256": "78e3777484df0f6fe9600b0cd23524a87d4bf4d4aa6f9e6b399986a4d227f8c1"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-hashes.json",
+      "pre_correction_sha256": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853"
+    },
+    {
+      "path": "docs/import-phase-6.md",
+      "pre_correction_sha256": "9233e191e1320c2f08ff15cbb560e5337a8b056e43ea23e8e481d9f91e90cd6a"
+    }
+  ],
+  "new_paths": [],
+  "constraints": "Only P6-F1..F4 required fixes and associated meaningful tests/docs/hash refresh. Preserve all old frozen contracts/manifests/history and unrelated work. No source edits performed by auditor."
+}

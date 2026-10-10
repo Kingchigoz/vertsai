@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T13:46:33.944415+00:00",
+  "status": "ROOT NATIVE CHROME CORRECTION PASS; independent Phase5 acceptance pending",
+  "phase_acceptance": false,
+  "browser": "Installed Google Chrome.app via native CUA",
+  "url": "http://127.0.0.1:4319/",
+  "viewports": [
+    "1280x800 CSS desktop layout via Chrome responsive viewport",
+    "390x844 CSS emulated mobile; physical hardware not tested"
+  ],
+  "confirmation_rounds": 1,
+  "screenshots": 2,
+  "raw_AX_captures": 2,
+  "findings_closed": [
+    "P5-F1 unavailable historical group projection retains historical source evidence and labels missing reference, zero member links"
+  ],
+  "desktop_mobile_visual_result": "Readable retained evidence/details and unavailable text; no horizontal spill or clipped result; no runtimeerror/uncaught in observed Console",
+  "console": "ReactDevTools informational recommendation and HMRconnected only; no application error observed",
+  "artifacts": [
+    {
+      "path": ".agent/importer/browser/phase5-correction-chrome-desktop-historical-unavailable.jpg",
+      "sha256": "1a50e4fc3060c2916326abdec3712e286f002c1af89710fd3935a8eead8af930",
+      "bytes": 193844,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-correction-chrome-desktop-historical-unavailable.txt",
+      "sha256": "18cfbcdb6282684aee9a4f90613fef6c78cacad5910fc9930910ad55f32d1dd5",
+      "bytes": 9176,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-correction-chrome-mobile-historical-unavailable.jpg",
+      "sha256": "f5f208591e997ddaf958e9fa7808f25aaa1f986dff915fa7309ec76bf93295b6",
+      "bytes": 189264,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-correction-chrome-mobile-historical-unavailable.txt",
+      "sha256": "24ba199a91fad49b6eb9c113a315e73db2bfe3be02608ac93fc94cb9144cc8a3",
+      "bytes": 9175,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-correction-chrome-restored-device-off.txt",
+      "sha256": "f4e44c851892c54d2b9997389acfe2f94ef6d4ea635b9a9eb6b775466601c570",
+      "bytes": 68012,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-correction-chrome-restored-device-values.txt",
+      "sha256": "d58c630feeae3e1c11bbdc4260ced8f4e5f91671a5aac10fb4016e7e3e1102dc",
+      "bytes": 9175,
+      "jpeg_magic_valid": null
+    }
+  ],
+  "runtime_modules": {
+    "components/app/FinancialCoverage.tsx": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+    "components/app/TradeFinancialEvidence.tsx": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+    "lib/trading/decimal.ts": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+    "lib/trading/financial-knowledge.ts": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+    "lib/trading/import/canonical.ts": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+    "lib/trading/import/contract-runtime.ts": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+    "lib/trading/import/financial-observations.ts": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+    "lib/trading/instruments.ts": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+    "lib/trading/markets.ts": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+    "lib/trading/money.ts": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+    "lib/trading/pnl-reconciliation.ts": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c"
+  },
+  "literal_module_count": 11,
+  "CSS_sha256": "fc93fc93d15cb3c04fc6eb1ad5561b59fdc7a8db92d2c6f4c38bf3252987b787",
+  "model": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_MODEL.json",
+    "sha256": "de2a6399398a5077516d629dff8abb58dfbffe9a98b8c2b150330f281bbae6c1"
+  },
+  "source_bindings": {
+    "lib/firestore/import-financial-groups.ts": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+    "lib/firestore/trades.ts": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+    "app/app/trades/[tradeId]/page.tsx": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+    "components/app/TradeFinancialEvidence.tsx": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a"
+  },
+  "isolation": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_ISOLATION.json",
+    "sha256": "cd3d6ba8d3f8abf52fef1e5089232bbd0bfa0d7b7ddb2cb037833d890f1421f8"
+  },
+  "shutdown": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_CHROME_SHUTDOWN.json",
+    "sha256": "396be627de884a30c0acc7fb9244f2e740051ba99943343db9e0257f6ac8db0e"
+  },
+  "limitations": [
+    "Safe isolated literal component/pure-module fixture; actual repository-derived model/route projection; no live auth/Firebase/AI/service/data write or production E2E claim",
+    "Desktop layout and mobile use Chrome responsive viewports; physical hardware not tested"
+  ],
+  "no_new_source_test_or_style_changes": true,
+  "all784_current_final_typed_sources_still_exact": true,
+  "no_new_static_detector": true
+}

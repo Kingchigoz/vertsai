@@ -1,0 +1,23 @@
+{
+  "at_utc": "2026-10-08T17:51:24.968378+00:00",
+  "status": "PASS",
+  "verification": {
+    "path": ".agent/importer/PHASE_6_VERIFICATION.json",
+    "sha256": "632f1d64f8a423dac7dd0dbe1a9e04c42020de6e651e637db385461ae6b89cb4"
+  },
+  "actual_evidence_bindings_checked": 179,
+  "manifest": {
+    "path": "tests/fixtures/import-phase-6-hashes.json",
+    "sha256": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853",
+    "baseline_union": 256,
+    "existing_changes": 28,
+    "accepted_supersessions": 28,
+    "unchanged": 228,
+    "candidate_files": 56,
+    "frozen_manifests": 5,
+    "retired_historical": 10
+  },
+  "private_patch_proof_still_exact_to_current_packet_and_all57sources": true,
+  "errors": [],
+  "independent_acceptance": false
+}

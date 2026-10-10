@@ -1,0 +1,68 @@
+{
+  "atUtc": "2026-10-09T01:41:08.181Z",
+  "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+  "manifestSha256": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+  "status": "Exact indexed type-only support copied to generated fixture; no frozen source or rendered runtime changed",
+  "reason": "Both original indexed FirstRun and CalendarAccountSelect import TradingAccount only as a type. The minimal browser closure erased those imports; full generated app type checking needs their exact declaration sources.",
+  "workspace": "/private/tmp/vertsai-checkpoint-loading-ui-KBQoRb",
+  "rows": [
+    {
+      "path": "lib/trading/accounts.ts",
+      "sha256": "080ba26b82a9d3967ee7245a4c4b7ba3b4a466050c38371f59430b45a7441910",
+      "typeSupportOnly": true
+    },
+    {
+      "path": "lib/trading/external-ids.ts",
+      "sha256": "4d2a938613cae949bd9f89aa6e846dfa1a41988d740649ef80750055f6258e16",
+      "typeSupportOnly": true
+    },
+    {
+      "path": "lib/trading/evaluation-rules.ts",
+      "sha256": "dae109b7e0f675ecb0dd52ac92b64416da189224b56be241dfa60251e51db1d6",
+      "typeSupportOnly": true
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "typeSupportOnly": true
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "typeSupportOnly": true
+    },
+    {
+      "path": "lib/trading/markets.ts",
+      "sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "typeSupportOnly": true
+    },
+    {
+      "path": "lib/trading/timezone.ts",
+      "sha256": "00468f1fdd42b527401dfef531cbbea15642afb5372c14321e6a08e08967136b",
+      "typeSupportOnly": true
+    }
+  ],
+  "renderedRuntimeMapChanged": false,
+  "launcherSourceChanged": false,
+  "sourceSupportOrigin": "Actual frozen index only; private fixture tooling addition disclosed independently from the launcher and rendered module map",
+  "generatedConfigAdaptation": {
+    "path": "/private/tmp/vertsai-checkpoint-loading-ui-KBQoRb/tsconfig.json",
+    "beforeSha256": "bdb9acf6f32c1132e2c548a9424d5c9ce93b797b0e67132fab6a25e1bd48857d",
+    "afterSha256": "01dba73b56b33e89a4e7dfb10835c750ce95417f649655c66012a73606fe5582",
+    "reason": "Same strict union narrowing and TS extension imports as the frozen project; private compile configuration only; no runtime source modification",
+    "strict": true,
+    "allowImportingTsExtensions": true
+  },
+  "generatedAppTypeCheck": {
+    "argv": [
+      "npx",
+      "tsc",
+      "--noEmit"
+    ],
+    "cwd": "/private/tmp/vertsai-checkpoint-loading-ui-KBQoRb",
+    "exit": 0,
+    "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "logPath": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs-r7/loading-generated-app-types.log",
+    "scope": "Actual generated loading app plus exact indexed type support and explicit private compile config"
+  }
+}

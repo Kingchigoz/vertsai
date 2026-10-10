@@ -1,0 +1,24 @@
+{
+  "at_utc": "2026-10-09T00:40:59.527285+00:00",
+  "shutdown_evidence": ".agent/importer/dependency-boundary-proof/preview-shutdown.json",
+  "shutdown_evidence_sha256": "bbd2c6f4fa17afe1f152f379ccfdd782dcf16d94d484f66ba750a309b9571423",
+  "root_ports": [
+    {
+      "port": 4337,
+      "exit": 1,
+      "no_listener": true
+    },
+    {
+      "port": 4338,
+      "exit": 1,
+      "no_listener": true
+    },
+    {
+      "port": 4339,
+      "exit": 1,
+      "no_listener": true
+    }
+  ],
+  "owned_tab_closed": true,
+  "acceptance": false
+}

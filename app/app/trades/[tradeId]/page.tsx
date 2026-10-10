@@ -1,3 +1,8 @@
+import {TradeEnrichmentHistory} from "@/components/app/TradeEnrichmentHistory";
+import {readHistoricalEnrichment,historicalEnrichmentGroup} from "@/lib/firestore/import-enrichment-readers";
+import {financialMoney,financialPnl} from "@/components/app/FinancialCoverage";
+import {TradeFinancialEvidence} from "@/components/app/TradeFinancialEvidence";
+import {readFinancialGroups,readHistoricalFinancialGroup} from "@/lib/firestore/import-financial-groups";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -51,7 +56,6 @@ import {
 } from "@/lib/trading/formatting";
 import { INSTRUMENT_FIELDS } from "@/lib/trading/trade-entry";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatMoney, formatPnl } from "@/lib/trading/money";
 import { localFieldsOf } from "@/lib/trading/local-time";
 import { formatDayBoundary } from "@/lib/trading/timezone";
 import {
@@ -213,8 +217,12 @@ export default async function TradeDetailPage({
   const opened = localFieldsOf(trade.openedAt, timezone);
   const closed = trade.closedAt ? localFieldsOf(trade.closedAt, timezone) : null;
   const open = trade.status === "open";
-  const money = (minor: number) => formatMoney({ minor, currency: trade.currency });
-  const pnl = (minor: number) => formatPnl({ minor, currency: trade.currency });
+  const money = (minor: number|null) => financialMoney(minor,trade.currency);
+  const pnl = (minor: number|null) => financialPnl(minor,trade.currency);
+  const enrichmentHistory=trade.financial?.version===3?await readHistoricalEnrichment(user.uid,trade):null;
+  const financialGroups=trade.financial?.groupRef?await readFinancialGroups(user.uid,[trade]):null;
+  const financialGroup=financialGroups?.status==="available"?financialGroups.groups.get(trade.financial!.groupRef!)??null:trade.financial?.version===3?historicalEnrichmentGroup(trade,enrichmentHistory):trade.financial?.originalGroupRef?await readHistoricalFinancialGroup(user.uid,trade):null;
+  const financialGroupUnavailable=financialGroups?.status==="unavailable"||Boolean(trade.financial?.originalGroupRef&&!financialGroup);
 
   const summary = `the ${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`;
 
@@ -316,13 +324,13 @@ export default async function TradeDetailPage({
                 <p
                   className={cn(
                     "text-[2rem] leading-none font-light tabular-nums",
-                    trade.netPnlMinor > 0 && "text-accent",
+                    trade.netPnlMinor!==null&&trade.netPnlMinor > 0 && "text-accent",
                   )}
                 >
                   {pnl(trade.netPnlMinor)}
                 </p>
                 <p className="text-faint mt-2.5 text-body">
-                  Net realised P&amp;L, in {trade.currency}.
+                  {trade.netPnlMinor===null?"Individual result unavailable":trade.pnlSource==="reported-independent"?"Net P&L: Reported by broker":"Net realised P&L"}, in {trade.currency}.
                 </p>
 
                 <dl className="divide-line mt-7 divide-y">
@@ -341,7 +349,7 @@ export default async function TradeDetailPage({
                     * manual trade and most imported ones, and a row saying so on all of them
                     * would be noise standing in for information.
                     */}
-                  {trade.pnlAdjustmentMinor !== 0 ? (
+                  {trade.pnlAdjustmentMinor !== null&&trade.pnlAdjustmentMinor !== 0 ? (
                     <Row
                       term="Source precision adjustment"
                       value={pnl(trade.pnlAdjustmentMinor)}
@@ -350,7 +358,7 @@ export default async function TradeDetailPage({
                 </dl>
 
                 <p className="text-faint mt-6 max-w-prose text-body">
-                  {trade.pnlSource === "reported" ? (
+                  {trade.pnlSource === "reported"&&trade.netPnlMinor!==null&&trade.pnlAdjustmentMinor!==null ? (
                     <>
                       Realised P&amp;L is the figure the source reported. Its export rounds
                       prices, so the fills below come to{" "}
@@ -359,14 +367,15 @@ export default async function TradeDetailPage({
                     </>
                   ) : (
                     <>
-                      Derived from the fills below by {trade.pnlMethod.replace("-", " ")}, not
-                      entered.{" "}
+                      {trade.pnlSource==="reported-independent"?"The broker’s authoritative report is independent of calculated gross; missing costs are not inferred.":trade.netPnlMinor===null?"The available fills establish gross P&L. Individual net requires complete costs or an authoritative individual report.":`Derived from the fills below by ${trade.pnlMethod.replace("-", " ")}.`}{" "}
                     </>
                   )}
                   {CAPITAL_NOTE[trade.capitalKind]}
                 </p>
               </>
             )}
+            {trade.financial?<TradeFinancialEvidence trade={trade} group={financialGroup} groupUnavailable={financialGroupUnavailable}/>:null}
+            {trade.financial?.version===3?<TradeEnrichmentHistory trade={trade} history={enrichmentHistory}/>:null}
           </DashPanel>
 
           <DashPanel icon={ListTree} title="Fills" textSize="body">

@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, CalendarRange, CandlestickChart, MessageCircle, Sunrise, Target, type LucideIcon } from "lucide-react";
+import { CalendarDays, CalendarRange, CandlestickChart, MessageCircle, Sparkles, Sunrise, Target, type LucideIcon } from "lucide-react";
 import { useSyncExternalStore } from "react";
 
 import type { ConversationKind } from "@/lib/coach-room";
@@ -13,6 +13,7 @@ export const KIND_ICONS: Record<ConversationKind, LucideIcon> = {
   week: CalendarRange,
   focus: Target,
   prepare: Sunrise,
+  insight: Sparkles,
 };
 
 const subscribe = () => () => {};

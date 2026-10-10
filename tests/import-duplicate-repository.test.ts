@@ -118,7 +118,9 @@ describe("Phase 1 claims and durable import jobs", () => {
   });
   it("serializes racing requests for the same job without double counting", async () => {
     const h = importHarness(); h.seed(); const items = work(); const id = await prepare(h, items);
-    await Promise.all([h.jobs.runImportJob("owner", "account", id), h.jobs.runImportJob("owner", "account", id)]);
+    const race=await Promise.allSettled([h.jobs.runImportJob("owner", "account", id), h.jobs.runImportJob("owner", "account", id)]);
+    assert.equal(race.filter(result=>result.status==="fulfilled").length,1);assert.equal((race.find(result=>result.status==="rejected") as PromiseRejectedResult).reason.code,"worker-busy");
+    await h.jobs.resumeImportJob("owner","account",id);
     const job = await h.jobs.getImportJob("owner", "account", id);
     assert.equal(job?.committed, 2); assert.equal(job?.processed, 2); assert.equal(tradeDocs(h).length, 2);
     assert.ok(h.conflicts() > 0);
@@ -126,7 +128,9 @@ describe("Phase 1 claims and durable import jobs", () => {
   it("prevents different overlapping jobs racing into duplicate executions", async () => {
     const h = importHarness(); h.seed(); const all = work("account", 2, false);
     const first = await prepare(h, all), second = await prepare(h, [all[0]!]);
-    await Promise.all([h.jobs.runImportJob("owner", "account", first), h.jobs.runImportJob("owner", "account", second)]);
+    const race=await Promise.allSettled([h.jobs.runImportJob("owner", "account", first), h.jobs.runImportJob("owner", "account", second)]);
+    assert.equal(race.filter(result=>result.status==="fulfilled").length,1);assert.equal((race.find(result=>result.status==="rejected") as PromiseRejectedResult).reason.code,"worker-busy");
+    await h.jobs.resumeImportJob("owner","account",first);await h.jobs.resumeImportJob("owner","account",second);
     assert.equal(tradeDocs(h).length, 2);
     const jobs = [await h.jobs.getImportJob("owner", "account", first), await h.jobs.getImportJob("owner", "account", second)];
     assert.equal(jobs.reduce((n, j) => n + j!.committed, 0), 2);
@@ -216,6 +220,7 @@ describe("Phase 1 claims and durable import jobs", () => {
     const token = h.store.get(accountPath)?.tradeMutationToken;
     const financialToken = h.store.get(accountPath)?.tradeFinancialMutationToken;
     const trade = items[0]!;
+    assert.ok(!("financial" in trade.input),"This accepted legacy fixture retains numeric input.");
     await h.trades.updateTrade("owner", trade.tradeId, {
       ...trade.input,
       journal: { notes: "Identity-neutral note", reflection: "Reviewed", tags: ["reviewed"], screenshots: ["users/owner/private/example.png"] },

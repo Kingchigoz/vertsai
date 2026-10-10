@@ -1,0 +1,84 @@
+TAP version 13
+# (node:71382) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-ui-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+ok 1 - U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+  ---
+  duration_ms: 30.277458
+  type: 'test'
+  ...
+# (node:71383) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-hashes.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+ok 2 - W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+  ---
+  duration_ms: 73.58275
+  type: 'test'
+  ...
+# (node:71384) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-progress.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: P4-F3.01 explicit real coverage repair admits direct Continue/Enable with immutable plan and exact duplicate outcome
+ok 3 - P4-F3.01 explicit real coverage repair admits direct Continue/Enable with immutable plan and exact duplicate outcome
+  ---
+  duration_ms: 2245.258
+  type: 'test'
+  ...
+# Subtest: P4-F3.02 coverage token racing explicit admission retries safely; token changed after admission prevents engine outcome
+ok 4 - P4-F3.02 coverage token racing explicit admission retries safely; token changed after admission prevents engine outcome
+  ---
+  duration_ms: 1485.971542
+  type: 'test'
+  ...
+# (node:71385) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-ui.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: P4-F2.01 actual attention component and controller request server revalidation directly; reads never recover
+ok 5 - P4-F2.01 actual attention component and controller request server revalidation directly; reads never recover
+  ---
+  duration_ms: 8148.881042
+  type: 'test'
+  ...
+# (node:71386) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-worker-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+ok 6 - W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+  ---
+  duration_ms: 2606.140625
+  type: 'test'
+  ...
+# Subtest: P4-F1.01 valid-shape digest/count corruption quarantines original bytes without owner writes
+ok 7 - P4-F1.01 valid-shape digest/count corruption quarantines original bytes without owner writes
+  ---
+  duration_ms: 1976.717666
+  type: 'test'
+  ...
+# Subtest: P4-F1.02 twenty poison heads leave bounded selection and healthy twenty-first completes next drain
+ok 8 - P4-F1.02 twenty poison heads leave bounded selection and healthy twenty-first completes next drain
+  ---
+  duration_ms: 753.889042
+  type: 'test'
+  ...
+# Subtest: P4-F1.03 exact-read CAS preserves repaired queue and shared lock corruption never quarantines valid queue
+ok 9 - P4-F1.03 exact-read CAS preserves repaired queue and shared lock corruption never quarantines valid queue
+  ---
+  duration_ms: 1336.514167
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9296.259583

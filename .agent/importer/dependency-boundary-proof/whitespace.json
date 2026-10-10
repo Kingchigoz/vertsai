@@ -1,0 +1,190 @@
+{
+  "checks": [
+    {
+      "name": "cr-aware-all",
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 2,
+      "startedUtc": "2026-10-09T01:41:56.265842+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.315305+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-cr-aware-all.log",
+      "logSha256": "d3362a6a90ba7a36df793b5d48ba68dbb9ba6e3cbc36f87a43aa1baea9cab387",
+      "logBytesBase64": "LmFnZW50L2ltcG9ydGVyL1BIQVNFXzVfVFJBREVTX1VYX0ZPTExPV09OX1BST1BPU0VELmRpZmY6NTogdHJhaWxpbmcgd2hpdGVzcGFjZS4KKyAKLmFnZW50L2ltcG9ydGVyL1BIQVNFXzVfVFJBREVTX1VYX0ZPTExPV09OX1BST1BPU0VELmRpZmY6OTogdHJhaWxpbmcgd2hpdGVzcGFjZS4KKyAKLmFnZW50L2ltcG9ydGVyL1BIQVNFXzVfVFJBREVfUEFHSU5HX1dJUklOR19QUk9QT1NFRC5kaWZmOjExOiB0cmFpbGluZyB3aGl0ZXNwYWNlLgorIAouYWdlbnQvaW1wb3J0ZXIvUEhBU0VfNV9UUkFERV9QQUdJTkdfV0lSSU5HX1BST1BPU0VELmRpZmY6MjM6IHRyYWlsaW5nIHdoaXRlc3BhY2UuCisgCi5hZ2VudC9pbXBvcnRlci9QSEFTRV81X1RSQURFX1BMQVlCT09LX1VYX0ZPTExPV09OX1BST1BPU0VELmRpZmY6MTE6IHRyYWlsaW5nIHdoaXRlc3BhY2UuCisgCi5hZ2VudC9pbXBvcnRlci9QSEFTRV81X1RSQURFX1BMQVlCT09LX1VYX0ZPTExPV09OX1BST1BPU0VELmRpZmY6MTM6IHRyYWlsaW5nIHdoaXRlc3BhY2UuCisgCi5hZ2VudC9pbXBvcnRlci9QSEFTRV81X1RSQURFX1JFVklFV19SRVBPU0lUT1JZX0ZPTExPV09OX1BST1BPU0VELmRpZmY6MTE6IHRyYWlsaW5nIHdoaXRlc3BhY2UuCisgCi5hZ2VudC9pbXBvcnRlci9QSEFTRV81X1RSQURFX1NFVFVQX0xJTktfRk9MTE9XT05fUFJPUE9TRUQuZGlmZjoxMTogdHJhaWxpbmcgd2hpdGVzcGFjZS4KKyAKLmFnZW50L2ltcG9ydGVyL1BIQVNFXzVfVFJBREVfVkFMSURBVElPTl9XSVJJTkdfUFJPUE9TRUQuZGlmZjoxMTogdHJhaWxpbmcgd2hpdGVzcGFjZS4KKyAKdGVzdHMvZml4dHVyZXMvaW1wb3J0LXBoYXNlLTUtZGVza3RvcC5jc3Y6NDogbmV3IGJsYW5rIGxpbmUgYXQgRU9GLgo="
+    },
+    {
+      "name": "scoped-final-index",
+      "argv": [
+        "git",
+        "-c",
+        "core.whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol",
+        "diff",
+        "--cached",
+        "--check",
+        "--",
+        ".",
+        ":(exclude).agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff",
+        ":(exclude).agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff",
+        ":(exclude).agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff",
+        ":(exclude).agent/importer/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff",
+        ":(exclude).agent/importer/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff",
+        ":(exclude).agent/importer/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff",
+        ":(exclude)tests/fixtures/import-phase-5-desktop.csv"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 0,
+      "startedUtc": "2026-10-09T01:41:56.315381+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.354095+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-scoped-final-index.log",
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "logBytesBase64": ""
+    },
+    {
+      "name": "PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff",
+      "argv": [
+        "git",
+        "apply",
+        "--numstat",
+        "-"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 0,
+      "startedUtc": "2026-10-09T01:41:56.354247+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.360825+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff.log",
+      "logSha256": "4ed9d19fdf18e74ed7fd8ebabc9b4be05cfe621965d8c576e8a2bfb4ee656439",
+      "logBytesBase64": "MQkxCXRlc3RzL3RyYWRlcy11eC50ZXN0LnRzCg=="
+    },
+    {
+      "name": "PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff",
+      "argv": [
+        "git",
+        "apply",
+        "--numstat",
+        "-"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 0,
+      "startedUtc": "2026-10-09T01:41:56.360960+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.366604+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff.log",
+      "logSha256": "06f0d8b4c3ec6539ae12c64438a87bc286c57b9d377650e50555cec96a7f4f91",
+      "logBytesBase64": "OQkwCXRlc3RzL3RyYWRlLXBhZ2luZy50ZXN0LnRzCg=="
+    },
+    {
+      "name": "PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff",
+      "argv": [
+        "git",
+        "apply",
+        "--numstat",
+        "-"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 0,
+      "startedUtc": "2026-10-09T01:41:56.366735+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.372125+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff.log",
+      "logSha256": "84bd3f56b2d5abf332b3edf1c1372d048a5703c70a0a7e2914c359270b6d832f",
+      "logBytesBase64": "MgkyCXRlc3RzL3RyYWRlLXBsYXlib29rLXV4LnRlc3QudHMK"
+    },
+    {
+      "name": "PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff",
+      "argv": [
+        "git",
+        "apply",
+        "--numstat",
+        "-"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 0,
+      "startedUtc": "2026-10-09T01:41:56.372288+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.377748+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff.log",
+      "logSha256": "6688ae8d44eb9fb0db50b4a1af437adb1f003a36767b96e086b0446526700f14",
+      "logBytesBase64": "OQkwCXRlc3RzL3RyYWRlLXJldmlldy1yZXBvc2l0b3J5LnRlc3QudHMK"
+    },
+    {
+      "name": "PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff",
+      "argv": [
+        "git",
+        "apply",
+        "--numstat",
+        "-"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 0,
+      "startedUtc": "2026-10-09T01:41:56.377881+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.383451+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff.log",
+      "logSha256": "eacd3393101c8dda8e4b4a4e6ac32588b4e4406140fe045e33e279c05725401c",
+      "logBytesBase64": "OQkwCXRlc3RzL3RyYWRlLXNldHVwLWxpbmsudGVzdC50cwo="
+    },
+    {
+      "name": "PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff",
+      "argv": [
+        "git",
+        "apply",
+        "--numstat",
+        "-"
+      ],
+      "cwd": "/Users/king/Documents/vertsai",
+      "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "exit": 0,
+      "startedUtc": "2026-10-09T01:41:56.383572+00:00",
+      "finishedUtc": "2026-10-09T01:41:56.389196+00:00",
+      "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/whitespace-PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff.log",
+      "logSha256": "b5328c19ae7fb5e015c7b38908fa03aa486367947b9cbf5c039ad97b24aca447",
+      "logBytesBase64": "OQkwCXRlc3RzL3RyYWRlLXZhbGlkYXRpb24udGVzdC50cwo="
+    }
+  ],
+  "opaquePatchExemptions": [
+    ".agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff"
+  ],
+  "fixtureExemption": {
+    "path": "tests/fixtures/import-phase-5-desktop.csv",
+    "acceptedSha256": "1dd2c500ae2472b8a3add2eee6b2b999e7fa3af71c201f98f6ed775671e3e001",
+    "CRLF": true,
+    "blankEOFBytesPreserved": true
+  },
+  "strictFinalIndexSourceWhitespacePass": true,
+  "fixtureParse": {
+    "argv": [
+      "node",
+      "--experimental-strip-types",
+      "--input-type=module",
+      "--eval",
+      "import {readFileSync} from \"node:fs\";import {parseRetainedImportSource} from \"./lib/trading/import/retained-source.ts\";const r=parseRetainedImportSource({text:readFileSync(\"tests/fixtures/import-phase-5-desktop.csv\",\"utf8\"),filename:\"desktop.csv\",delimiter:null});if(!r.ok||r.value.rows.length!==2)throw Error(\"Accepted fixture parse differs\");console.log(JSON.stringify({rows:r.value.rows.length,columns:r.value.headers.length,filename:r.value.filename}));"
+    ],
+    "cwd": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7",
+    "treeManifestSha256": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+    "exit": 0,
+    "startedUtc": "2026-10-09T01:41:56.389924+00:00",
+    "finishedUtc": "2026-10-09T01:41:56.502959+00:00",
+    "result": {
+      "rows": 2,
+      "columns": 7,
+      "filename": "desktop.csv"
+    },
+    "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs/accepted-csv-parser.log",
+    "logSha256": "0f42157f669bcb475357820007c68dc9a87ad59c14ea2e4f82b353f840ab17dd",
+    "logBytesBase64": "eyJyb3dzIjoyLCJjb2x1bW5zIjo3LCJmaWxlbmFtZSI6ImRlc2t0b3AuY3N2In0KKG5vZGU6NTAxMTQpIFtNT0RVTEVfVFlQRUxFU1NfUEFDS0FHRV9KU09OXSBXYXJuaW5nOiBNb2R1bGUgdHlwZSBvZiBmaWxlOi8vL3ByaXZhdGUvdmFyL2ZvbGRlcnMvOHIvdjNtaDByMmQxdDc2bXM4czg2eGRqXzNoMDAwMGduL1QvdmVydHNhaS1ib3VuZGFyeS02ZHZlbXd6Yy9maW5hbC1pbmRleC1yNy9saWIvdHJhZGluZy9pbXBvcnQvcmV0YWluZWQtc291cmNlLnRzIGlzIG5vdCBzcGVjaWZpZWQgYW5kIGl0IGRvZXNuJ3QgcGFyc2UgYXMgQ29tbW9uSlMuClJlcGFyc2luZyBhcyBFUyBtb2R1bGUgYmVjYXVzZSBtb2R1bGUgc3ludGF4IHdhcyBkZXRlY3RlZC4gVGhpcyBpbmN1cnMgYSBwZXJmb3JtYW5jZSBvdmVyaGVhZC4KVG8gZWxpbWluYXRlIHRoaXMgd2FybmluZywgYWRkICJ0eXBlIjogIm1vZHVsZSIgdG8gL3ByaXZhdGUvdmFyL2ZvbGRlcnMvOHIvdjNtaDByMmQxdDc2bXM4czg2eGRqXzNoMDAwMGduL1QvdmVydHNhaS1ib3VuZGFyeS02ZHZlbXd6Yy9maW5hbC1pbmRleC1yNy9wYWNrYWdlLmpzb24uCihVc2UgYG5vZGUgLS10cmFjZS13YXJuaW5ncyAuLi5gIHRvIHNob3cgd2hlcmUgdGhlIHdhcm5pbmcgd2FzIGNyZWF0ZWQpCg=="
+  }
+}

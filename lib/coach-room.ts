@@ -25,7 +25,7 @@ import { FOCUS_AREAS, coachById, readCoachId, type CoachId, type FocusId } from 
 
 /* ──────────────────────────────────────────────────────────────── kinds ───── */
 
-export const CONVERSATION_KINDS = ["open", "trade", "day", "week", "focus", "prepare"] as const;
+export const CONVERSATION_KINDS = ["open", "trade", "day", "week", "focus", "prepare", "insight"] as const;
 export type ConversationKind = (typeof CONVERSATION_KINDS)[number];
 
 export const KIND_LABELS: Record<ConversationKind, string> = {
@@ -35,6 +35,7 @@ export const KIND_LABELS: Record<ConversationKind, string> = {
   week: "Weekly reflection",
   focus: "Working on",
   prepare: "Before trading",
+  insight: "Insight",
 };
 
 export type Subject =
@@ -43,7 +44,13 @@ export type Subject =
   | { kind: "day"; accountId: string; tradingDay: string }
   | { kind: "week"; accountId: string; weekStart: string }
   | { kind: "focus"; focus: FocusId }
-  | { kind: "prepare" };
+  | { kind: "prepare" }
+  /**
+   * Handed over from another Vertsai surface (lib/firestore/coach-handoff): a reference, never
+   * content. `scope` and `ref` name a record that surface keeps for the trader; Coach resolves
+   * them beneath the trader's uid and builds its own fact sheet from what comes back.
+   */
+  | { kind: "insight"; scope: string; ref: string };
 
 /* Firestore document ids the trader's own records use: no slashes, nothing exotic. */
 const SAFE_ID = /^[A-Za-z0-9_-]{1,128}$/u;
@@ -100,6 +107,8 @@ export function readSubject(raw: unknown): Subject | null {
       const focus = FOCUS_AREAS.find((area) => area.id === data.focus);
       return focus ? { kind: "focus", focus: focus.id } : null;
     }
+    case "insight":
+      return isSafeRecordId(data.scope) && isSafeRecordId(data.ref) ? { kind: "insight", scope: data.scope, ref: data.ref } : null;
     default:
       return null;
   }
@@ -118,6 +127,8 @@ export function subjectFromForm(form: { get(name: string): FormDataEntryValue | 
     tradingDay: value("tradingDay"),
     weekStart: value("weekStart"),
     focus: value("focus"),
+    scope: value("scope"),
+    ref: value("ref"),
   });
 }
 
@@ -319,7 +330,7 @@ export interface ScopeAccount {
   name: string;
 }
 
-export type AccountScopeBasis = "trade" | "day" | "week" | "only";
+export type AccountScopeBasis = "trade" | "day" | "week" | "insight" | "only";
 
 export type AccountScope =
   | { kind: "account"; basis: AccountScopeBasis; account: ScopeAccount }
@@ -329,7 +340,7 @@ export type AccountScope =
 export const SCOPE_ACCOUNTS_MAX = 12;
 export const SCOPE_NAME_MAX = 80;
 
-const SCOPE_BASES: readonly AccountScopeBasis[] = ["trade", "day", "week", "only"];
+const SCOPE_BASES: readonly AccountScopeBasis[] = ["trade", "day", "week", "insight", "only"];
 
 function readScopeAccount(raw: unknown): ScopeAccount | null {
   if (!raw || typeof raw !== "object") return null;
@@ -680,6 +691,11 @@ export function openingQuestion(coachId: CoachId, subject: Subject): string | nu
       return theo
         ? "Before you trade: what are you here to do today, and what would make you stop?"
         : "Before you start: how are you arriving today, and what do you want to protect?";
+    case "insight":
+      return theo
+        ? "I have this Insight open beside us. Where do you want to start: why it might be happening, the trades behind it, or whether it has happened before?"
+        : "I have this Insight open with us. What would you like to understand about it: why it might be happening, the trades behind it, or whether it has happened before?";
+
   }
 }
 

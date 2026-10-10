@@ -1,0 +1,314 @@
+TAP version 13
+# (node:54908) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-inspection-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: I05 exact authenticated inspection action delegates through actual service and refuses unauthenticated hostile input
+ok 1 - I05 exact authenticated inspection action delegates through actual service and refuses unauthenticated hostile input
+  ---
+  duration_ms: 2317.719208
+  type: 'test'
+  ...
+# (node:54909) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-inspection-contract.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: I01 exact scalar page request is detached and rejects all hostile request families
+ok 2 - I01 exact scalar page request is detached and rejects all hostile request families
+  ---
+  duration_ms: 3.929958
+  type: 'test'
+  ...
+# Subtest: I02 first/last projection is eight columns, five rows and Unicode codepoint bounded
+ok 3 - I02 first/last projection is eight columns, five rows and Unicode codepoint bounded
+  ---
+  duration_ms: 2313.664792
+  type: 'test'
+  ...
+# (node:54910) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-inspection-service.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: I03 actual owned inspection is read only, exact-window advisory evidence and detached
+ok 4 - I03 actual owned inspection is read only, exact-window advisory evidence and detached
+  ---
+  duration_ms: 2254.919292
+  type: 'test'
+  ...
+# Subtest: I04 cross owner/account, missing/awaiting/linked and corrupt dependencies refuse without writes
+ok 5 - I04 cross owner/account, missing/awaiting/linked and corrupt dependencies refuse without writes
+  ---
+  duration_ms: 1508.437458
+  type: 'test'
+  ...
+# (node:54911) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-preview-recovery.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: PR01 exact request hostile/authentication/service surface and complete wrapper bound
+ok 6 - PR01 exact request hostile/authentication/service surface and complete wrapper bound
+  ---
+  duration_ms: 2472.2445
+  type: 'test'
+  ...
+# Subtest: PR02 actual snapshot returns exact token/context, detached owner-free read with bounded children
+ok 7 - PR02 actual snapshot returns exact token/context, detached owner-free read with bounded children
+  ---
+  duration_ms: 851.062875
+  type: 'test'
+  ...
+# Subtest: PR03 mixed global classification counts span two pages and differ from first-page and reconstructed totals
+ok 8 - PR03 mixed global classification counts span two pages and differ from first-page and reconstructed totals
+  ---
+  duration_ms: 27400.743791
+  type: 'test'
+  ...
+# Subtest: PR04 blocked/no-work/overlap/empty-page snapshots preserve exact statuses and counts
+ok 9 - PR04 blocked/no-work/overlap/empty-page snapshots preserve exact statuses and counts
+  ---
+  duration_ms: 1572.188625
+  type: 'test'
+  ...
+# Subtest: PR05 current account or claims drift never blocks intact snapshot; current validation refuses and explicit return retains source
+ok 10 - PR05 current account or claims drift never blocks intact snapshot; current validation refuses and explicit return retains source
+  ---
+  duration_ms: 1689.108791
+  type: 'test'
+  ...
+# Subtest: PR06 wrong owner/account/missing/reviewing/awaiting/linked refuse with no partial token or writes
+ok 11 - PR06 wrong owner/account/missing/reviewing/awaiting/linked refuse with no partial token or writes
+  ---
+  duration_ms: 1027.969333
+  type: 'test'
+  ...
+# Subtest: PR07 source/draft/raw receipt context/confirmation/page/root binding corruption refuses without writes
+ok 12 - PR07 source/draft/raw receipt context/confirmation/page/root binding corruption refuses without writes
+  ---
+  duration_ms: 4830.100334
+  type: 'test'
+  ...
+# Subtest: PR08 pure count projection rejects partial/malformed pages and resource errors remain bounded
+ok 13 - PR08 pure count projection rejects partial/malformed pages and resource errors remain bounded
+  ---
+  duration_ms: 534.957333
+  type: 'test'
+  ...
+# Subtest: P3-F1 repository binds denomination only to exact current account digest while preserving stale/malformed recovery
+ok 14 - P3-F1 repository binds denomination only to exact current account digest while preserving stale/malformed recovery
+  ---
+  duration_ms: 593.481333
+  type: 'test'
+  ...
+# Subtest: P3-F1 read-only transaction retry, claim drift, missing account and nullable pure denomination preserve exact boundaries
+ok 15 - P3-F1 read-only transaction retry, claim drift, missing account and nullable pure denomination preserve exact boundaries
+  ---
+  duration_ms: 943.214208
+  type: 'test'
+  ...
+# (node:54912) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-ui-end-to-end.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: U5.01 full actual controller→services→atomic repositories→existing action resume completes exact money/provenance without reupload or implicit execution
+ok 16 - U5.01 full actual controller→services→atomic repositories→existing action resume completes exact money/provenance without reupload or implicit execution
+  ---
+  duration_ms: 3551.033208
+  type: 'test'
+  ...
+# Subtest: U2.01 lost reservation retries same UUID; accepted lost upload recovers same session without sending twice
+ok 17 - U2.01 lost reservation retries same UUID; accepted lost upload recovers same session without sending twice
+  ---
+  duration_ms: 731.682166
+  type: 'test'
+  ...
+# Subtest: U2.02 failed parse retains file and reservation for retry; reload awaiting acceptance needs file
+ok 18 - U2.02 failed parse retains file and reservation for retry; reload awaiting acceptance needs file
+  ---
+  duration_ms: 724.175917
+  type: 'test'
+  ...
+# Subtest: U3.01 explicit mapping suggestions serialize latest revisions, stop overwrite without intent, and never confirm
+ok 19 - U3.01 explicit mapping suggestions serialize latest revisions, stop overwrite without intent, and never confirm
+  ---
+  duration_ms: 623.545125
+  type: 'test'
+  ...
+# Subtest: U3.02 actual manual compose/unavailable/transforms/ignored and full context edits preserve unknown vs zero and fresh bindings
+ok 20 - U3.02 actual manual compose/unavailable/transforms/ignored and full context edits preserve unknown vs zero and fresh bindings
+  ---
+  duration_ms: 742.269542
+  type: 'test'
+  ...
+# Subtest: U4.01 actual immutable save/list/read/apply/delete copies draft with no confirmations; copied deleted snapshot recovers
+ok 21 - U4.01 actual immutable save/list/read/apply/delete copies draft with no confirmations; copied deleted snapshot recovers
+  ---
+  duration_ms: 787.078542
+  type: 'test'
+  ...
+# Subtest: U5.02 blocked component/equality/advisory costs including zero never approve or execute
+ok 22 - U5.02 blocked component/equality/advisory costs including zero never approve or execute
+  ---
+  duration_ms: 2067.11925
+  type: 'test'
+  ...
+# Subtest: U5.03 lost approval or resume responses read same durable job; reload and refresh never execute
+ok 23 - U5.03 lost approval or resume responses read same durable job; reload and refresh never execute
+  ---
+  duration_ms: 1999.667
+  type: 'test'
+  ...
+# Subtest: U5.04 stale context snapshot remains readable with unchecked approval and explicit file-free return; lost return resolves durable reviewing
+ok 24 - U5.04 stale context snapshot remains readable with unchecked approval and explicit file-free return; lost return resolves durable reviewing
+  ---
+  duration_ms: 678.233125
+  type: 'test'
+  ...
+# Subtest: U5.05 two tabs same token produce one job/trade, no-work next session refuses, missing plan cannot rebuild
+ok 25 - U5.05 two tabs same token produce one job/trade, no-work next session refuses, missing plan cannot rebuild
+  ---
+  duration_ms: 1101.117583
+  type: 'test'
+  ...
+# Subtest: U6.01 archived recovered preview cannot edit/start/approve/resume, but unlinked remove remains available
+ok 26 - U6.01 archived recovered preview cannot edit/start/approve/resume, but unlinked remove remains available
+  ---
+  duration_ms: 596.658583
+  type: 'test'
+  ...
+# Subtest: U5.06 actual no-work preview after execution preserves global duplicates and blocks new approval
+ok 27 - U5.06 actual no-work preview after execution preserves global duplicates and blocks new approval
+  ---
+  duration_ms: 1077.379833
+  type: 'test'
+  ...
+# Subtest: U4.02 exact incompatible saved schema and retained session quota are actionable and leave existing draft intact
+ok 28 - U4.02 exact incompatible saved schema and retained session quota are actionable and leave existing draft intact
+  ---
+  duration_ms: 707.673292
+  type: 'test'
+  ...
+# Subtest: U3.03 mixed currency and legitimate unsupported source context remain backend diagnostics
+ok 29 - U3.03 mixed currency and legitimate unsupported source context remain backend diagnostics
+  ---
+  duration_ms: 1322.282791
+  type: 'test'
+  ...
+# Subtest: U6.05 global preview counts, bounded on-demand pages and suppressed diagnostics are preserved
+ok 30 - U6.05 global preview counts, bounded on-demand pages and suppressed diagnostics are preserved
+  ---
+  duration_ms: 63207.375
+  type: 'test'
+  ...
+# (node:54913) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-ui-render.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: U7.01 runtime upload controls labeled, semantic pending state and file/header explicit
+ok 31 - U7.01 runtime upload controls labeled, semantic pending state and file/header explicit
+  ---
+  duration_ms: 2661.409291
+  type: 'test'
+  ...
+# Subtest: U7.02 actual review runtime exposes all mapping input/context/financial/confirmation controls and safe inert source text
+ok 32 - U7.02 actual review runtime exposes all mapping input/context/financial/confirmation controls and safe inert source text
+  ---
+  duration_ms: 1280.706583
+  type: 'test'
+  ...
+# Subtest: U7.03 runtime current/blocked/saved preview contexts counts unavailable amounts unchecked disabled authority
+ok 33 - U7.03 runtime current/blocked/saved preview contexts counts unavailable amounts unchecked disabled authority
+  ---
+  duration_ms: 2041.988709
+  type: 'test'
+  ...
+# Subtest: U7.04 runtime linked progress is authoritative and completed links remain keyboard navigable
+ok 34 - U7.04 runtime linked progress is authoritative and completed links remain keyboard navigable
+  ---
+  duration_ms: 982.5755
+  type: 'test'
+  ...
+# Subtest: U7.05 actual mapping/context event handlers reset two unset targets, preserve same-target error input and bind constant refs
+ok 35 - U7.05 actual mapping/context event handlers reset two unset targets, preserve same-target error input and bind constant refs
+  ---
+  duration_ms: 783.912125
+  type: 'test'
+  ...
+# Subtest: P3-F1 real repository/controller SSR uses USD binding despite stale CAD/JPY props and labels acknowledgment explicitly
+ok 36 - P3-F1 real repository/controller SSR uses USD binding despite stale CAD/JPY props and labels acknowledgment explicitly
+  ---
+  duration_ms: 1182.277042
+  type: 'test'
+  ...
+# Subtest: P3-F1 actual context race null denomination fails presentation until explicit refresh and roundtrip never restores acknowledgment
+ok 37 - P3-F1 actual context race null denomination fails presentation until explicit refresh and roundtrip never restores acknowledgment
+  ---
+  duration_ms: 1248.203666
+  type: 'test'
+  ...
+# Subtest: P3-F2 real mapping handlers expose exact selected order, reorder sign math and preserve repeated parameterized transforms
+ok 38 - P3-F2 real mapping handlers expose exact selected order, reorder sign math and preserve repeated parameterized transforms
+  ---
+  duration_ms: 739.576541
+  type: 'test'
+  ...
+# (node:54914) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-ui-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: U1.01 bounded owned scalar query hints generic default and invalid mode/account/session safely ignored
+ok 39 - U1.01 bounded owned scalar query hints generic default and invalid mode/account/session safely ignored
+  ---
+  duration_ms: 759.159667
+  type: 'test'
+  ...
+# Subtest: U1.02 deferred account/session/mode reads cannot contaminate changed selection and URL hints publish only selectors
+ok 40 - U1.02 deferred account/session/mode reads cannot contaminate changed selection and URL hints publish only selectors
+  ---
+  duration_ms: 2090.638458
+  type: 'test'
+  ...
+# Subtest: U1.03 conflicting mutation is rejected while deferred server write can finish without entering new selection
+ok 41 - U1.03 conflicting mutation is rejected while deferred server write can finish without entering new selection
+  ---
+  duration_ms: 936.12075
+  type: 'test'
+  ...
+# Subtest: U6.02 checkbox/freshness reset on new snapshot/refusal/mismatch and stale token remains available only for explicit return
+ok 42 - U6.02 checkbox/freshness reset on new snapshot/refusal/mismatch and stale token remains available only for explicit return
+  ---
+  duration_ms: 1232.045791
+  type: 'test'
+  ...
+# Subtest: U6.03 display page current-read refusal clears approval freshness and checkbox
+ok 43 - U6.03 display page current-read refusal clears approval freshness and checkbox
+  ---
+  duration_ms: 900.5765
+  type: 'test'
+  ...
+# Subtest: U1.04 route reads accounts once and preserves unchanged legacy wiring, async hints and popstate
+ok 44 - U1.04 route reads accounts once and preserves unchanged legacy wiring, async hints and popstate
+  ---
+  duration_ms: 1.470375
+  type: 'test'
+  ...
+# Subtest: U6.04 production port runtime binds exact actions and resume has precisely three fields and no file
+ok 45 - U6.04 production port runtime binds exact actions and resume has precisely three fields and no file
+  ---
+  duration_ms: 16.267042
+  type: 'test'
+  ...
+# Subtest: U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+ok 46 - U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+  ---
+  duration_ms: 17.599208
+  type: 'test'
+  ...
+1..46
+# tests 46
+# suites 0
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 80946.424

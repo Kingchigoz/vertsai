@@ -1,0 +1,65 @@
+{
+  "purpose": "Pre-UI integration baseline; captures existing bytes without altering or absorbing concurrent work",
+  "files": [
+    {
+      "path": "components/app/TradeImport.tsx",
+      "exists": true,
+      "sha256": "1d509411c8248d1115df93272d332d2bcfd31df1312ccc0242c9c3986ad3a304",
+      "slice12_edit_allowed": false
+    },
+    {
+      "path": "app/app/trades/import/actions.ts",
+      "exists": true,
+      "sha256": "d1c234633414813dfca3488fe5206b7151b95f0e7e15a99288e57ed1880f4a35",
+      "slice12_edit_allowed": false
+    },
+    {
+      "path": "app/app/trades/import/page.tsx",
+      "exists": true,
+      "sha256": "13acc330addcf0cd5679bdd19f0f90e170a786cb7c9af1e839a854ba41c283a7",
+      "slice12_edit_allowed": true
+    },
+    {
+      "path": "tests/helpers/import-firestore.ts",
+      "exists": true,
+      "sha256": "81fa7627607cbca13eca08af0ed55b42ab5222aa5d882ef2514d723fc3154528",
+      "slice12_edit_allowed": true
+    },
+    {
+      "path": "tests/trade-import-ux.test.ts",
+      "exists": true,
+      "sha256": "204ce266018bc8be3227a9483eca8fdf200eea4120a7296fb1c9af5881897323",
+      "slice12_edit_allowed": true
+    },
+    {
+      "path": "app/globals.css",
+      "exists": true,
+      "sha256": "c6cbff07a3b18ebc0ff9aef4b18fc543c4d42965e03d0dc493203a38015f2e62",
+      "slice12_edit_allowed": false
+    },
+    {
+      "path": "package.json",
+      "exists": true,
+      "sha256": "1b517e6b0a68b91dafae56ecadf17585c73cfa925da0121d68893f296f81f409",
+      "slice12_edit_allowed": false
+    },
+    {
+      "path": "package-lock.json",
+      "exists": true,
+      "sha256": "4acfc9c06acda7decb5deda90142599cedeec913958c2b599ce6e251a79befc9",
+      "slice12_edit_allowed": false
+    },
+    {
+      "path": "tsconfig.json",
+      "exists": true,
+      "sha256": "d3a6a09b261ce0a750d67496933faa0158f99d798d7277e440d3799260cc7c59",
+      "slice12_edit_allowed": false
+    },
+    {
+      "path": "firestore.rules",
+      "exists": true,
+      "sha256": "66909aac03230846ff48df37c019ce1b8c245c94b897afc1b2243e751865cd8d",
+      "slice12_edit_allowed": false
+    }
+  ]
+}

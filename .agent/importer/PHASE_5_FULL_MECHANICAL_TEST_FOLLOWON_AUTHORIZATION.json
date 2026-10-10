@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T08:55:57.273757+00:00",
+  "status": "AUTHORIZED exact test-only full-suite mechanical correction packet, no architecture change/acceptance",
+  "authority": "Current human instructs continuous Sol test/debug/fix and forbids routine mechanical failures sent to Astra. Narrow administrative scope maintenance of already-defined existing-tests-and-harness/source-pattern compatibility; no new financial/security/persistence/identity/resource/public-API decision. Existing immutable Astra contract/addenda and first root wiring authorization remain unchanged ancestry.",
+  "request": ".agent/importer/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_REQUEST.json",
+  "request_sha256": "743d8b70103267d409fc04bc770aa9b38c966c18ded8bcc5dbc243063cab6d92",
+  "paths": [
+    {
+      "path": "tests/trade-review-repository.test.ts",
+      "source_baseline_sha256": "94fefc9ab3fe70d68602ad57e70c57c1c349dd2aa3fa8b10425c52f706af4b87",
+      "pre_edit_sha256": "94fefc9ab3fe70d68602ad57e70c57c1c349dd2aa3fa8b10425c52f706af4b87",
+      "proposed_post_sha256": "530cbc3b607f88474f54bcee776587efb2322bd4e8b5af67daa1b7ffe866f893",
+      "patch": ".agent/importer/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "69cc80b3226df5beb9d4f5220a3e51eb0803865cf07ffbeba575e00a8b5ff242",
+      "maximum_change": "Exactly four actual pure-module imports, four actual exports and one real group repository closed loader entry; every assertion/fixture/DB mock behavior unchanged. No synthetic group/freshness responses.",
+      "no_production_render_or_style_change": true,
+      "backup": "/private/tmp/vertsai-phase5-full-mechanical-followon-xo3sajtl/tests/trade-review-repository.test.ts",
+      "root_in_memory_exact_patch_verified": true,
+      "added_lines": 9,
+      "removed_lines": 0
+    },
+    {
+      "path": "tests/trade-setup-link.test.ts",
+      "source_baseline_sha256": "fde0bbd54b56f9b6cc5fcc90a4b5244907f635b96a70204a1739f25d33a9af2e",
+      "pre_edit_sha256": "fde0bbd54b56f9b6cc5fcc90a4b5244907f635b96a70204a1739f25d33a9af2e",
+      "proposed_post_sha256": "0fd8d2a66a269ed6e882703b73801238598dcc5a5d7075c5bbf455e75a2bf95a",
+      "patch": ".agent/importer/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "83210b0adefa72dbb8428e26a69f7607c68d07290dfa0394fbbb4c71b54605da",
+      "maximum_change": "Exactly four actual pure-module imports, four actual exports and one real group repository closed loader entry; every assertion/fixture/DB mock behavior unchanged. No synthetic group/freshness responses.",
+      "no_production_render_or_style_change": true,
+      "backup": "/private/tmp/vertsai-phase5-full-mechanical-followon-xo3sajtl/tests/trade-setup-link.test.ts",
+      "root_in_memory_exact_patch_verified": true,
+      "added_lines": 9,
+      "removed_lines": 0
+    },
+    {
+      "path": "tests/trade-playbook-ux.test.ts",
+      "source_baseline_sha256": "7fe122c3c8b61b5f1c5895a0fceb747e254cd1e666bd15bd96520b71a6ffd947",
+      "pre_edit_sha256": "7fe122c3c8b61b5f1c5895a0fceb747e254cd1e666bd15bd96520b71a6ffd947",
+      "proposed_post_sha256": "46e4625b6ccf13f17e62db33982988b79def409c0503240ebb267f7660383481",
+      "patch": ".agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "a51b543b517183e4d5132401e12edf9a5acbb50535d81b4af37b1da33e776ea4",
+      "maximum_change": "Only two exact source-extraction/pattern lines: required financialMode dependency explicitly checked in addition to old accountId/setupId; note-action slice uses actual versioned input type, retains exact setup preservation assertion. No product source change or assertion deletion.",
+      "no_production_render_or_style_change": true,
+      "backup": "/private/tmp/vertsai-phase5-full-mechanical-followon-xo3sajtl/tests/trade-playbook-ux.test.ts",
+      "root_in_memory_exact_patch_verified": true,
+      "added_lines": 2,
+      "removed_lines": 2
+    },
+    {
+      "path": "tests/trades-ux.test.ts",
+      "source_baseline_sha256": "d16fe798017f4ebc9ea457b2319e873ab5b19bfb462d24d2bc7ff2a3674ab852",
+      "pre_edit_sha256": "d16fe798017f4ebc9ea457b2319e873ab5b19bfb462d24d2bc7ff2a3674ab852",
+      "proposed_post_sha256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+      "patch": ".agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "2cac694cf54e6c842555b1455ecaa18ad283791a747f84f55d7cd19c00708ed9",
+      "maximum_change": "Only one exact ledger class pattern adds verified required min-width/max-width tokens while retaining every original table/columns/overflow/breakpoint/keyboard property assertion. No wildcard or UI/CSS change.",
+      "no_production_render_or_style_change": true,
+      "backup": "/private/tmp/vertsai-phase5-full-mechanical-followon-xo3sajtl/tests/trades-ux.test.ts",
+      "root_in_memory_exact_patch_verified": true,
+      "added_lines": 1,
+      "removed_lines": 1
+    }
+  ],
+  "maximum_change": "Only these exact four proposed patches:2closed VM loaders with9additions each using actual pure dependencies/actual group repository/existing owned store;2exact playbook extraction/dependency pattern lines;1exact ledger class pattern line. Original financial/owner/resource/value/relationship assertions preserved. No synthetic mocks, wildcard/always-true assertion, fixture change, production/UI/render/style change or knownAccount repair.",
+  "extra_existing_paths": [
+    "tests/trade-review-repository.test.ts",
+    "tests/trade-setup-link.test.ts",
+    "tests/trade-playbook-ux.test.ts",
+    "tests/trades-ux.test.ts"
+  ],
+  "prior_mechanical_authorization": {
+    "path": ".agent/importer/PHASE_5_MECHANICAL_TEST_WIRING_AUTHORIZATION.json",
+    "sha256": "4c2207baa23659db745a3ba1091433cdbe07ed80559e1dbbfc2524c992f415f6"
+  },
+  "first_full": {
+    "path": "/private/tmp/vertsai-phase5-candidate-final-full.log",
+    "sha256": "2da7a00f277f9e81980e638bf9ba0037042eaa97739ee46d2c4340b98e594f76",
+    "tests": 3421,
+    "pass": 3354,
+    "fail": 67,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "status": "Failed initial full gate; retain evidence, not accepted"
+  },
+  "requirements": [
+    "Only pinned pre\u2192post changes; inverse patch must restore original whole source-baseline bytes for each path",
+    "Run all affected actual review/setup/playbook/ledger suites; no weakened financial/security/ownership/query/resource checks",
+    "Bind exact root authorization and source lineage in new manifest/hash guards/FILES/diff/evidence; no rewriting original159/history/retired/A1proofs",
+    "Rerun relevant hash/type/lint/whitespace gates; one full npm test from final complete currentcandidate then unchanged final npx tsc --noEmit. Only exact knownAccountcase may remain; classify actual source/test counts/concurrent deltas"
+  ],
+  "Astra": "One whole-phase independent audit only after full gate passes under prescribed knownfailure exception",
+  "Git_and_production": "No staging/commit/push/deploy/production writes",
+  "backup": "/private/tmp/vertsai-phase5-full-mechanical-followon-xo3sajtl"
+}

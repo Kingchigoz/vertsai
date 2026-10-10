@@ -1,0 +1,430 @@
+{
+  "at_utc": "2026-10-09T00:38:43.328709+00:00",
+  "status": "ROOT_NATIVE_CHROME_DESKTOP_MOBILE_PASS",
+  "independent_milestone_acceptance": false,
+  "browser": "Native Google Chrome through cua_repl; DevTools responsive viewport and native Capture screenshot",
+  "capture_parent_tree": "fe7b4c0f54269ac3dbc954d37532053b286b0437",
+  "capture_parent_manifest": "444d27d886a7fcc8fa04f7c5a4c471aa32482a69b7c2a55cfe6b6305cc07b737",
+  "model_sha256": "beb82f318fd108b77a6057c7065c916af483d2b24488b8468e84e6eb91c3f23b",
+  "preflight": ".agent/importer/DEPENDENCY_BOUNDARY_CHROME_PREFLIGHT.json",
+  "runtime_modules": {
+    "components/app/CalendarAccountSelect.tsx": "c1e9c860830f9485f859c1f86b3daa9cb2631c2ffccef373bf80ff075e248eb1",
+    "components/app/FinancialCoverage.tsx": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+    "components/app/InsightsFirstRun.tsx": "2ecd9867d4d20965594188a5be5114d2591cbb6ec8f9e70fedaa138562334e05",
+    "components/app/TradeEnrichmentHistory.tsx": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+    "components/app/TradeFinancialEvidence.tsx": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+    "components/app/coach/room/StartForm.tsx": "3d5af3e44fa44cdce153e4398976ec5ad0ca07e8b02446339a976976c7536b9b",
+    "components/app/import/ImportConfirmationReview.tsx": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+    "components/app/import/ImportContextEditor.tsx": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+    "components/app/import/ImportEnrichment.tsx": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786",
+    "components/app/import/ImportFields.tsx": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+    "components/app/import/ImportPreview.tsx": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+    "components/app/import/ImportProviderPresets.tsx": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+    "components/app/insights/InsightCharts.tsx": "63f0ad261e689b559b7f8267bdf5ccda4735d0404df5f140b6665a043bb66a69",
+    "components/app/insights/InsightsScreen.tsx": "f0a20a9336dfbc1b4eeec431ad74d4e96489cbf1be532a0cd03c2511d5927419",
+    "components/ui/Button.tsx": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+    "components/ui/Dropdown.tsx": "0f1e730c6f02c28929ea1e05903480c1c87b1e60702aadc63982f83f6e5ada0d",
+    "lib/cn.ts": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+    "lib/insights/detectors/shared.ts": "2ff51be45fdca5b56d5f3ab8de47c49b27fc7d0e1fa665c8702d479280db1dfb",
+    "lib/insights/directive.ts": "1a819a9ed5a1ab7f2deacc427d796f258ff75319899ebc520165cc66fa3b0808",
+    "lib/insights/handoff-ref.ts": "1e9d21d483a4c43afff994f579baed3c807e622ed71a9b393dd0a180058cb3aa",
+    "lib/insights/stats.ts": "b39e1cfaca0a5f61dd26c18ffd2e045213c7d70ff5ff3a13816766cfe07715e8",
+    "lib/insights/types.ts": "4f22fdbce0cac25c1dbeb3c4b0d60689e5c0b921b787825acf502310d2a7745e",
+    "lib/insights/view.ts": "a4096a55648faeeac1b1296e3bae2bdce541aebfb99886bcf831dc3ee9bf670f",
+    "lib/trading/decimal.ts": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+    "lib/trading/financial-knowledge.ts": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261",
+    "lib/trading/import/canonical.ts": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+    "lib/trading/import/contract-runtime.ts": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+    "lib/trading/import/enrichment-contract.ts": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d",
+    "lib/trading/import/financial-observations.ts": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+    "lib/trading/import/import-ui-labels.ts": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+    "lib/trading/import/import-ui-state.ts": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227",
+    "lib/trading/instruments.ts": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+    "lib/trading/markets.ts": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+    "lib/trading/money.ts": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+    "lib/trading/performance.ts": "4a895f0d8224d7698e9ee8a6cc31fade59e197f96df2030064027ac114fb7b0a",
+    "lib/trading/pnl-reconciliation.ts": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+    "public/brand/insights-desk-light.png": "d2ad5ee27c46908ecad05658b3890823585486c101f9849c28398deaaccdd734",
+    "public/brand/insights-desk.png": "db08241829c4057fab73d00670d7c95dbec3187f71dc9a6a86645e1add79c46c",
+    "tests/fixtures/import-checkpoint-ui-preview.tsx": "c8ad3301d5df41609b58a4513ea722e193c680b65ddd3d96c15790ce7dcfcf83",
+    "tests/fixtures/import-phase-6-ui-preview.tsx": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4"
+  },
+  "refreshed_index_binding": ".agent/importer/dependency-boundary-proof/browser-source-rebind.json",
+  "captures": [
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-unknown.png",
+      "sha256": "e55a2a57258224bf16c4196c04896e65427517ab55888b17a0483f4ec2d2a05b",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 0
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-corrupt.png",
+      "sha256": "102a7256ccfef5afba5c7f22c7397da045c08404f8dbdd3c6f39ac3ae47523fb",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 2
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-head-first-run.png",
+      "sha256": "4f669dfb0a35ebfc5f45d0987167afb21acd56e89c2961a44cc8eed12e2923fd",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 3
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-known.png",
+      "sha256": "621505b7aea181af563ca426429d60e06c14c2bc9943fb6c5ab29ca7673d2525",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 4
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-reference.png",
+      "sha256": "5e3c1fb701e2e3c834dc136b025965bab31b6ea9b175855e456ee5a60210d57e",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 5
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-reference-local-response.png",
+      "sha256": "2cf701f8216f3e899a242b5bfc020412f9b4a76f6de65d65457bb3b7aa74e572",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 6
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-component-facts.png",
+      "sha256": "3651bdccc8d16cf8fe3406f2dea2ab6384a44eff3ab219e4f57ed3c8852ee3b5",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 8
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-allocation-members.png",
+      "sha256": "821f3e41b884a15c4f6d0cb005c791b2185d9683e9c21644a380df47c4678e69",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 10
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-combined-unchecked.png",
+      "sha256": "fbb1307e20dc252a8dd43196ddd3377cb6e1de850ce85782be4bb7f9e36c2731",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 11
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/desktop-both-acknowledged.png",
+      "sha256": "330802c72dd4496c4300bf3f9c8db936908e7d9bebb23d5fcc5235e00bf084ba",
+      "pixels": [
+        2560,
+        1600
+      ],
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "dpr": 2,
+      "source_download_number": 12
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-unknown.png",
+      "sha256": "079716eba1b7628bc498cf797f2194d3e356f4178f421a9d71e89feda0dddcab",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 14
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-known.png",
+      "sha256": "5f38fdb5904eea683c93a07931e2b07e9d9fb87ee4ff6826d52d9f9549cb4100",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 15
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-corrupt.png",
+      "sha256": "3fb6c4b2f1f5fec1f678453d48e69ffb0df1fae58e9702f65a086e3d143cd37b",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 16
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-head-first-run-dark.png",
+      "sha256": "36895e20639309f272072f9908f2d6cf85644e121d659e2a86d59b8cb58793df",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 17
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-head-first-run-light.png",
+      "sha256": "89a11c98ed7a614df40fb497968c87c5a8c06d19cb5c12d22bd811b47ca50a68",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 18
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-reference-light.png",
+      "sha256": "1ec5ad93bbfb1bca324a50ed1477596ad4738414ac0727aa27d3566c281e6482",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 19
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-allocation-member.png",
+      "sha256": "3755d6fc98b5c5bc93ca325af33bebef3061cc1c7ea8f8db39a4129b0af8e0bb",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 27
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-combined-source-costs.png",
+      "sha256": "1a2ed94d080966baa7d0fab1127ed3737878aac39bbea467501a071e29cca541",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 28
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-one-acknowledged.png",
+      "sha256": "5a145cbce4995b189a5e563003944a8919bf0bc669fda7ad417e1b97fa12d0ee",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 30
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-both-acknowledged.png",
+      "sha256": "64a30fad5db122a194f8e8f9b884802057b0c6e988a4c8b8269f53b3e691885c",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 31
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-refresh-reset.png",
+      "sha256": "5a1fff1f47c77ea7f408f4e4f1bf56bc46ee2d410aca9b4ddc6a5c99a21a844e",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 32
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-component-facts.png",
+      "sha256": "3f6decdf711ff5312428c61d26634cd06ee416ed825baf6f649418aa5e1e100a",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 33
+    },
+    {
+      "path": ".agent/importer/dependency-boundary-browser/mobile-reference-local-response.png",
+      "sha256": "458eea1ab26a3a2afbea9a729e6731a2b2ec4f637d6f391e32960c207fceda2e",
+      "pixels": [
+        780,
+        1688
+      ],
+      "css_viewport": [
+        390,
+        844
+      ],
+      "dpr": 2,
+      "source_download_number": 34
+    }
+  ],
+  "model_evidence": {
+    "path": ".agent/importer/dependency-boundary-browser/source-derived-models.json",
+    "sha256": "beb82f318fd108b77a6057c7065c916af483d2b24488b8468e84e6eb91c3f23b",
+    "before_coverage": {
+      "status": "incomplete",
+      "closedTrades": 2,
+      "knownIndividualOutcomes": 0,
+      "unknownIndividualOutcomes": 2,
+      "dataComplete": true
+    },
+    "after_coverage": {
+      "status": "complete",
+      "closedTrades": 2,
+      "knownIndividualOutcomes": 2,
+      "unknownIndividualOutcomes": 0,
+      "dataComplete": true
+    },
+    "before_token": "39171bf2-0fd0-4ba3-845f-76d638343e57",
+    "after_token": "0ea2bf89-2e6a-4a7d-a17f-82227fe1ee7f",
+    "corrupted_decoded_reader": {
+      "ok": false
+    },
+    "unsafe_reference_rejected": true
+  },
+  "observed": [
+    "Unknown 2/2 individual outcomes prevent known-subset comparison; enrichment gives 2/2 known",
+    "Corrupt receipt unavailable, no stale subset",
+    "Actual retained HEAD FirstRun visible dark/light; excluded redesigned FirstRun not substituted",
+    "Retained real Insights finding, no Development action",
+    "Component commission proposed $6.50 while authoritative total remains unavailable; reported effective net $114.50 unchanged",
+    "Allocation individual proposed nets $475.20 and $9.15; prior individual metrics group-only unavailable",
+    "Combined cost $5.65 appears in single group source section; original net $484.35 historical, replacement not double counted",
+    "Both allocation checkboxes initially unchecked; Apply disabled; one checked remains disabled; both checked enables; keyboard Tab focuses Apply",
+    "Refresh clears selected unit and comparison; fresh compare/review resets both acknowledgments and disables Apply",
+    "Desktop/mobile financial values, readable wrapping, disclosures and controls visually reviewed at verified viewport sizes"
+  ],
+  "limits": [
+    "Fixture uses actual product components plus source-derived synthetic in-memory backend models; no production auth, routes or external data",
+    "Ask Coach exercised only explicit local unavailable-service stub; displayed Isolated fixture has no conversation service. No conversation/dialog/production E2E claim",
+    "Calendar accessible link target and keyboard focus verified; no claim excluded Calendar outline feature exists",
+    "Viewport zoom/pan interference was reset by toggling responsive preview and reloading; discarded mis-scaled captures 20-26 and incorrect width 13 are excluded",
+    "No DOM metrics or DevTools console code was executed; observed visual wrapping only, no measured scrollWidth claim"
+  ],
+  "restoration": {
+    "owned_preview_tab_closed": true,
+    "device_width": 400,
+    "device_height": "blank",
+    "device_zoom": "Fit to window",
+    "device_toolbar": "off",
+    "devtools": "closed",
+    "other_tabs_windows": "preserved"
+  },
+  "production_writes": false
+}

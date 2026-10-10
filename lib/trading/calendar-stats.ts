@@ -40,47 +40,49 @@ export interface MonthStats {
   worstDay: DayAggregate | null;
   /** Days with at least one Trade, and those among them that netted above zero. */
   tradedDays: number;
-  greenDays: number;
+  greenDays: number|null;
   /** Trades per traded day. Null where no day was traded. */
   avgTradesPerDay: number | null;
   /** The month's days, keyed by trading day, for the curve and the week. */
   days: ReadonlyMap<string, DayAggregate>;
 }
 
-export function monthStats(month: MonthKey, trades: readonly Trade[]): MonthStats {
+export function monthStats(month: MonthKey, trades: readonly Trade[], options:Parameters<typeof aggregateDays>[1]={}): MonthStats {
   const inMonth = trades.filter((trade) => monthOf(trade.tradingDay) === month);
-  const days = aggregateDays(inMonth);
+  const days = aggregateDays(inMonth,options);
   const totals = monthTotals(month, days);
 
-  const winners = inMonth.filter((trade) => trade.status === "closed" && trade.netPnlMinor > 0);
-  const losers = inMonth.filter((trade) => trade.status === "closed" && trade.netPnlMinor < 0);
+  const winners = inMonth.filter((trade) => trade.status === "closed" && trade.netPnlMinor !== null && trade.netPnlMinor > 0);
+  const losers = inMonth.filter((trade) => trade.status === "closed" && trade.netPnlMinor !== null && trade.netPnlMinor < 0);
 
   const traded = [...days.values()];
-  const best = traded.reduce<DayAggregate | null>(
-    (top, day) => (top === null || day.netPnlMinor > top.netPnlMinor ? day : top),
+  const financialComplete=traded.every(day=>day.netPnlMinor!==null);
+  const outcomesComplete=inMonth.every(t=>t.netPnlMinor!==null);
+  const best = traded.filter(day=>day.netPnlMinor!==null).reduce<DayAggregate | null>(
+    (top, day) => (top === null || day.netPnlMinor! > top.netPnlMinor! ? day : top),
     null,
   );
-  const worst = traded.reduce<DayAggregate | null>(
-    (low, day) => (low === null || day.netPnlMinor < low.netPnlMinor ? day : low),
+  const worst = traded.filter(day=>day.netPnlMinor!==null).reduce<DayAggregate | null>(
+    (low, day) => (low === null || day.netPnlMinor! < low.netPnlMinor! ? day : low),
     null,
   );
 
   return {
     totals,
-    winRate: winRate(totals.winning, totals.losing),
-    profitFactor: profitFactor({
+    winRate: outcomesComplete?winRate(totals.winning,totals.losing):null,
+    profitFactor: outcomesComplete?profitFactor({
       grossProfitMinor: totals.grossProfitMinor,
       grossLossMinor: totals.grossLossMinor,
       trades: totals.trades,
-    }),
-    avgWinMinor: average(winners.map((trade) => trade.netPnlMinor)),
-    avgLossMinor: average(losers.map((trade) => trade.netPnlMinor)),
+    }):{status:"unavailable"},
+    avgWinMinor: outcomesComplete?average(winners.map((trade)=>trade.netPnlMinor!)):null,
+    avgLossMinor: outcomesComplete?average(losers.map((trade)=>trade.netPnlMinor!)):null,
     /* A best day that lost money is not a best day to show, and a worst day that made money
      * is not a losing day: each is withheld rather than coloured as what it is not. */
-    bestDay: best && best.netPnlMinor > 0 ? best : null,
-    worstDay: worst && worst.netPnlMinor < 0 ? worst : null,
+    bestDay: financialComplete && best && best.netPnlMinor! > 0 ? best : null,
+    worstDay: financialComplete && worst && worst.netPnlMinor! < 0 ? worst : null,
     tradedDays: traded.length,
-    greenDays: traded.filter((day) => day.netPnlMinor > 0).length,
+    greenDays: financialComplete?traded.filter((day) => day.netPnlMinor! > 0).length:null,
     avgTradesPerDay: traded.length === 0 ? null : totals.trades / traded.length,
     days,
   };
@@ -115,9 +117,9 @@ export function compareMonths(current: MonthStats, previous: MonthStats | null):
   if (!previous) {
     return { pnlDeltaMinor: null, tradesChange: null, winRateDeltaPoints: null, profitFactorDelta: null };
   }
-  const pnl = current.totals.netPnlMinor - previous.totals.netPnlMinor;
+  const pnl = current.totals.netPnlMinor === null || previous.totals.netPnlMinor === null ? null : current.totals.netPnlMinor - previous.totals.netPnlMinor;
   return {
-    pnlDeltaMinor: Number.isSafeInteger(pnl) ? pnl : null,
+    pnlDeltaMinor: pnl !== null && Number.isSafeInteger(pnl) ? pnl : null,
     tradesChange:
       previous.totals.trades > 0
         ? (current.totals.trades - previous.totals.trades) / previous.totals.trades
@@ -152,19 +154,19 @@ export type MonthResult =
  */
 export function recentMonths(
   month: MonthKey,
-  history: { days: readonly { tradingDay: string; netPnlMinor: number }[]; truncated: boolean },
+  history: { days: readonly { tradingDay: string; netPnlMinor: number | null }[]; truncated: boolean },
   count = 6,
 ): MonthResult[] {
-  const sums = new Map<string, number>();
+  const sums = new Map<string, number | null>();
   for (const day of history.days) {
     const key = monthOf(day.tradingDay);
-    if (key) sums.set(key, (sums.get(key) ?? 0) + day.netPnlMinor);
+    if (key) {const previous=sums.get(key); const next=day.netPnlMinor === null || previous === null ? null : (previous ?? 0) + day.netPnlMinor; sums.set(key,next !== null && !Number.isSafeInteger(next) ? null : next);}
   }
   const earliest = history.days.length > 0 ? monthOf(history.days[0]!.tradingDay) : null;
 
   return Array.from({ length: count }, (_, index) => {
     const key = shiftMonth(month, index - (count - 1));
-    if (sums.has(key)) return { month: key, status: "traded", netPnlMinor: sums.get(key)! };
+    if (sums.has(key)) {const net=sums.get(key); return net === null || net === undefined ? {month:key,status:"unknown"} : {month:key,status:"traded",netPnlMinor:net};}
     if (history.truncated && earliest !== null && key < earliest) return { month: key, status: "unknown" };
     return { month: key, status: "empty" };
   });
@@ -190,17 +192,14 @@ export interface CurvePoint {
  */
 export function pnlCurve(days: ReadonlyMap<string, DayAggregate>): CurvePoint[] {
   let running = 0;
-  return [...days.values()]
-    .sort((a, b) => a.tradingDay.localeCompare(b.tradingDay))
-    .map((day) => {
-      running += day.netPnlMinor;
-      return {
-        tradingDay: day.tradingDay,
-        day: Number(day.tradingDay.slice(8, 10)),
-        cumulativeMinor: running,
-        dayNetMinor: day.netPnlMinor,
-      };
-    });
+  const points:CurvePoint[]=[];
+  for (const day of [...days.values()].sort((a,b)=>a.tradingDay.localeCompare(b.tradingDay))) {
+    if (day.netPnlMinor === null) break;
+    running += day.netPnlMinor;
+    if (!Number.isSafeInteger(running)) break;
+    points.push({tradingDay:day.tradingDay, day:Number(day.tradingDay.slice(8,10)), cumulativeMinor:running, dayNetMinor:day.netPnlMinor});
+  }
+  return points;
 }
 
 /* ────────────────────────────────────────────────────────────── the week ───── */
@@ -228,13 +227,13 @@ export function monthSetups(
   trades: readonly Trade[],
   names: ReadonlyMap<string, string>,
 ): SetupResult[] {
-  const bySetup = new Map<string, { netPnlMinor: number; trades: number }>();
+  const bySetup = new Map<string, { netPnlMinor: number | null; trades: number }>();
   for (const trade of trades) {
     if (monthOf(trade.tradingDay) !== month) continue;
     const setupId = trade.setup?.setupId;
     if (!setupId) continue;
     const entry = bySetup.get(setupId) ?? { netPnlMinor: 0, trades: 0 };
-    entry.netPnlMinor += trade.netPnlMinor;
+    entry.netPnlMinor = entry.netPnlMinor === null || trade.netPnlMinor === null ? null : entry.netPnlMinor + trade.netPnlMinor;
     entry.trades += 1;
     bySetup.set(setupId, entry);
   }

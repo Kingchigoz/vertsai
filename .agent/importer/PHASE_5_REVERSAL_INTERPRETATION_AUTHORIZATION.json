@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "P5-A3",
+  "status": "COMPLETE NARROW DEFINITION; NO ACCEPTANCE",
+  "base_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "base_allowlist_sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+  "A1_addendum_sha256": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+  "A2_addendum_sha256": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+  "A2_authorization_sha256": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+  "request_sha256": "cd64d31415d44114c4bfcfead83505637ea3c7920f916e65883224b6e8f2a63c",
+  "paths": [
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "current_pre_A3_sha256": "96ce4e3d9434fe3ff2f054c9244a39d37a7c8b2ca7f5f0b2cc5bc45b445632b8",
+      "original_source_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "original_accepted_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "boundary": "A3 extends A2 scope only for explicit literal two-space format connector and shared exact connector extraction at timestamp/split/constant validation sites.",
+      "additional_file_scope": false
+    },
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "current_pre_A3_sha256": "dc419fb330afe741ef50eea2deeeddb6454c255610e6cd959a7b2b006d95eb6b",
+      "original_source_sha256": "a681448a40ec082a1c3c6e7fe8999b34eed139f554c65a9cf779c089a3054bc1",
+      "original_accepted_sha256": "a681448a40ec082a1c3c6e7fe8999b34eed139f554c65a9cf779c089a3054bc1",
+      "boundary": "Already base-authorized; replace split-timestamp single-space guess with the validated exact declared connector.",
+      "additional_file_scope": false
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "current_pre_A3_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "original_source_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "original_accepted_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "boundary": "Additional narrow existing-path scope: preserve exact existing input and add literal connector-count help/readout only; no layout/control redesign.",
+      "additional_file_scope": true
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "current_pre_A3_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "original_source_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "original_accepted_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "boundary": "Already base-authorized: display exact time format with preserved whitespace and accessible one-space/two-space/T separator description.",
+      "additional_file_scope": false
+    }
+  ],
+  "new_test_files": [],
+  "test_integration_paths": [
+    "tests/import-phase-5-desktop-interpretation.test.ts",
+    "tests/import-phase-5-reconstruction.test.ts",
+    "tests/import-phase-5-end-to-end.test.ts",
+    "tests/import-phase-5-ui.test.ts"
+  ],
+  "fixture_source": {
+    "path": "tests/trade-import.test.ts",
+    "current_sha256": "5f54210e6e2c58e21ff26fb6b502007b9accc1831447edabae5c19f989dd0193",
+    "rule": "original five-row XYZ crossing strings; remove only Execution fee header/cells; preserve original double ASCII spaces and all other field lexemes/order"
+  },
+  "parser_semantics": {
+    "allowed_declared_connectors": [
+      "T",
+      " ",
+      "  "
+    ],
+    "match": "exact declared literal; never variable-width source whitespace",
+    "format_for_XYZ": "dd.MM.yyyy  HH:mm:ss"
+  },
+  "no_other_scope": true
+}

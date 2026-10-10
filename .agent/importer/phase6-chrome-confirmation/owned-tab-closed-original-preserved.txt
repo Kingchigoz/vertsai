@@ -1,0 +1,438 @@
+The following is a diff from the previous accessibility tree for Window: "Instagram" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 0-57
++69 standard window Instagram - Google Chrome - Curious, URL: instagram.com/, Secondary Actions: Raise
++	70 container Instagram - Google Chrome - Curious, URL: instagram.com/
++		71 container
++			72 toolbar
++				73 button Back
++				74 button (disabled) Forward
++				75 button Reload
++				76 container
++					77 pop up button View site information
++					78 text field (settable) Address and search bar, Value: instagram.com, Placeholder: Ask Google or type a URL
++					79 button Install Instagram
++					80 button Manage your passwords
++					81 button Bookmark this tab
++				82 container
++					83 pop up button Phantom
+Has access to this site
++					84 pop up button Open Claude
+Has access to this site
++					85 pop up button Llama Logic
+Wants access to this site
++					86 pop up button Extensions
++				87 button Curious
++				88 pop up button Chrome
++			89 toolbar Bookmarks
++				90 toolbar Saved Tab Groups
++					91 saved tab group button  ⌛Lagos buyer intelligence agent architecture group - Closed
++					92 saved tab group button  ✅Vertsai Development system group - Opened
++					93 saved tab group button  Vertsai Insights agentic foundation group - Opened
++					94 button Tab groups
++				95 splitter Separator
++				96 bookmark button stonk ↓ $3.08K | Axiom SOL
++				97 bookmark button LAKEWAR $2.89K | Pump
++				98 bookmark folder button All Bookmarks
++				99 splitter Separator
++			100 container
++				101 scroll area
++					102 HTML content Instagram, URL: instagram.com/
++						103 container
++							104 container
++								105 container
++									106 link Instagram, Value: instagram.com/
++									107 link Home, Value: instagram.com/
++									108 link Reels, Value: instagram.com/reels/
++									109 link Messages, Value: instagram.com/direct/inbox/
++									110 link Search, Value: instagram.com/explore/
++									111 link Notifications, Value: instagram.com/
++									112 link New post, Value: instagram.com/
++									113 link cars_check12's profile picture, Value: instagram.com/cars_check12/
++									114 link Settings, Value: instagram.com/
++									115 link Also from Meta, Value: instagram.com/
++								116 container
++									117 content list
++										118 button Story by katstickler, not seen
++											119 container
++												120 image
++												121 link katstickler's profile picture
++													122 image katstickler's profile picture
++											123 text katstickler
++										124 button Story by ellalangleymusic, not seen
++											125 container
++												126 image
++												127 link ellalangleymusic's profile picture
++													128 image ellalangleymusic's profile picture
++											129 text ellalangleymusic
++										130 button Story by dualipa, not seen
++											131 container
++												132 image
++												133 link dualipa's profile picture
++													134 image dualipa's profile picture
++											135 text dualipa
++										136 button Story by factsdailyy, not seen
++											137 container
++												138 image
++												139 link factsdailyy's profile picture
++													140 image factsdailyy's profile picture
++											141 text factsdailyy
++										142 button Story by celinedion, not seen
++											143 container
++												144 image
++												145 link celinedion's profile picture
++													146 image celinedion's profile picture
++											147 text celinedion
++									148 container
++										149 container
++											150 button dualipa's profile picture
++												151 image
++												152 link dualipa's profile picture
++													153 image dualipa's profile picture
++											154 container
++												155 link dualipa, Value: instagram.com/dualipa/
++												156 image Verified
++											157 text •
++											158 link 23h, Value: instagram.com/p/DeM3MY1jCs3/
++											159 pop up button More options
++										160 container
++											161 container
++												162 container
++													163 content list
++														164 container
++															165 image Photo by DUA LIPA on October 07, 2026. May be an image of one or more people, makeup, leather, fishnet stockings and text.
++														166 container
++															167 image Photo by DUA LIPA on October 07, 2026. May be an image of fishnet stockings, miniskirt, dress, tights and text.
++													168 button Next
++										169 container
++											170 button Go to slide 1
++											171 button Go to slide 2
++											172 button Go to slide 3
++											173 button Go to slide 4
++											174 button Go to slide 5
++											175 button Go to slide 6
++											176 button Go to slide 7
++											177 button Go to slide 8
++											178 button Go to slide 9
++											179 button Go to slide 10
++											180 button Go to slide 11
++											181 button Go to slide 12
++											182 button Go to slide 13
++											183 button Go to slide 14
++											184 button Go to slide 15
++											185 button Go to slide 16
++											186 button Go to slide 17
++											187 button Go to slide 18
++											188 button Go to slide 19
++											189 button Go to slide 20
++											190 container
++												191 button Like
++												192 button 948.4K
++												193 button Comment
++												194 button 3.5K
++												195 button Share
++												196 button Save
++													197 button Save
++											198 container
++												199 link dualipa Verified, Value: instagram.com/dualipa/
++												200 text Busy being busy in Paris
++										201 container
++											202 button celinedion's profile picture
++												203 image
++												204 link celinedion's profile picture
++													205 image celinedion's profile picture
++											206 container
++												207 link celinedion, Value: instagram.com/celinedion/
++												208 image Verified
++											209 text •
++											210 link 21h, Value: instagram.com/p/DeNHTqGCfzv/
++											211 link Paris, France, Value: instagram.com/explore/locations/1619558008055426/paris-france/
++											212 pop up button More options
++										213 container
++											214 container
++												215 container
++													216 content list
++														217 container
++															218 image Photo by Céline Dion on October 07, 2026. May be a black-and-white image of one or more people, people standing, limousine, crowd and text.
++														219 container
++															220 image Photo by Céline Dion on October 07, 2026. May be a black-and-white image of one or more people, rearview mirror, crowd and text.
++													221 button Go back
++													222 button Next
++										223 container
++											224 button Go to slide 1
++											225 button Go to slide 2
++											226 button Go to slide 3
++											227 button Go to slide 4
++											228 button Go to slide 5
++											229 button Go to slide 6
++											230 button Go to slide 7
++											231 button Go to slide 8
++											232 button Go to slide 9
++											233 button Go to slide 10
++											234 container
++												235 button Like
++												236 button 83.8K
++												237 button Comment
++												238 button 1.2K
++												239 button Share
++												240 button Save
++													241 button Save
++											242 container
++												243 link celinedion Verified, Value: instagram.com/celinedion/
++												244 text Some highlights from our time together in Paris.  ... 
++												245 button more
++										246 container
++											247 button ellalangleymusic's profile picture
++												248 image
++												249 link ellalangleymusic's profile picture
++													250 image ellalangleymusic's profile picture
++											251 container
++												252 link ellalangleymusic, Value: instagram.com/ellalangleymusic/
++												253 image Verified
++											254 text •
++											255 link 1w, Value: instagram.com/p/Ddzz77GkZMK/
++											256 pop up button More options
++										257 container
++											258 container
++												259 container
++													260 content list
++														261 container
++															262 button Photo shared by Ella Langley on September 27, 2026 tagging @cayleerobillard, and @gibsonguitar. May be an image of one or more people, makeup, guitar, necklace and text.
++															263 button Tags
++															264 link cayleerobillard, Value: instagram.com/cayleerobillard/
++															265 link gibsonguitar, Value: instagram.com/gibsonguitar/
++														266 container
++															267 image Photo by Ella Langley on September 27, 2026. May be an image of one or more people, makeup, concert and text.
++													268 button Next
++										269 container
++											270 button Go to slide 1
++											271 button Go to slide 2
++											272 button Go to slide 3
++											273 button Go to slide 4
++											274 button Go to slide 5
++											275 button Go to slide 6
++											276 button Go to slide 7
++											277 button Go to slide 8
++											278 button Go to slide 9
++											279 button Go to slide 10
++											280 button Go to slide 11
++											281 button Go to slide 12
++											282 button Go to slide 13
++											283 button Go to slide 14
++											284 button Go to slide 15
++											285 button Go to slide 16
++											286 button Go to slide 17
++											287 button Go to slide 18
++											288 button Go to slide 19
++											289 button Go to slide 20
++											290 container
++												291 button Like
++												292 button 397.9K
++												293 button Comment
++												294 button 3.6K
++												295 button Share
++												296 button Save
++													297 button Save
++											298 container
++												299 link ellalangleymusic Verified, Value: instagram.com/ellalangleymusic/
++												300 text Knoxville, Columbus & Moline 🫶🏼 Every single night of this tour is so special, I can’t thank y’all enough 🥹 📷 ... 
++												301 button more
++										302 container
++											303 button dualipa's profile picture
++												304 image
++												305 link dualipa's profile picture
++													306 image dualipa's profile picture
++											307 container
++												308 link dualipa, Value: instagram.com/dualipa/
++												309 image Verified
++											310 text •
++											311 link 5d, Value: instagram.com/p/DeCCl7gDFCa/
++											312 pop up button More options
++										313 container
++											314 container
++												315 container
++													316 content list
++														317 container
++															318 button Photo shared by DUA LIPA on October 03, 2026 tagging @livraria.lello, @service95, and @service95bookclub. May be pop art of sweatshirt, top and text.
++															319 button Tags
++															320 link livraria.lello, Value: instagram.com/livraria.lello/
++															321 link service95, Value: instagram.com/service95/
++															322 link service95bookclub, Value: instagram.com/service95bookclub/
++														323 container
++															324 container Video player
++																325 container Play
++																326 slider Adjust volume, Value: 0, Secondary Actions: Increment, Decrement
++													327 button Next
++										328 container
++											329 button Go to slide 1
++											330 button Go to slide 2
++											331 button Go to slide 3
++											332 button Go to slide 4
++											333 button Go to slide 5
++											334 button Go to slide 6
++											335 button Go to slide 7
++											336 button Go to slide 8
++											337 button Go to slide 9
++											338 button Go to slide 10
++											339 button Go to slide 11
++											340 button Go to slide 12
++											341 button Go to slide 13
++											342 button Go to slide 14
++											343 button Go to slide 15
++											344 container
++												345 button Like
++												346 button 1.3M
++												347 button Comment
++												348 button 3K
++												349 button Share
++												350 button Save
++													351 button Save
++											352 container
++												353 link dualipa Verified, Value: instagram.com/dualipa/
++												354 text Yesterday in Porto, I had the honour of interviewing the legendary Ai Weiwei 
++												355 link @aiww, Value: instagram.com/aiww/
++												356 text  about his book On Censorship, inside ... 
++												357 button more
++										358 container
++											359 button grace.campbell04's profile picture
++												360 image
++												361 link grace.campbell04's profile picture
++													362 image grace.campbell04's profile picture
++											363 container
++												364 link grace.campbell04, Value: instagram.com/grace.campbell04/
++												365 image Verified
++											366 text •
++											367 link 2w, Value: instagram.com/p/Ddq9JcJm5Vc/
++											368 text Suggested for you
++											369 button Follow
++											370 pop up button More options
++										371 container
++											372 container
++												373 container
++													374 content list
++														375 container
++															376 image Photo by Grace Campbell on September 24, 2026. May be a selfie of stethoscope, hospital and text.
++														377 container
++															378 image Photo by Grace Campbell on September 24, 2026. May be a selfie of stethoscope, hospital and text.
++													379 button Next
++										380 container
++											381 button Go to slide 1
++											382 button Go to slide 2
++											383 button Go to slide 3
++											384 button Go to slide 4
++											385 button Go to slide 5
++											386 button Go to slide 6
++											387 container
++												388 button Like
++												389 button 17.6K
++												390 button Comment
++												391 button 5.7K
++												392 button Share
++												393 button Save
++													394 button Save
++											395 container
++												396 link grace.campbell04 Verified, Value: instagram.com/grace.campbell04/
++												397 text Miss working at the hospital
++									398 progress indicator
++									399 container
++										400 button (disabled) cars_check12's profile picture
++											401 image
++											402 link cars_check12's profile picture, Value: instagram.com/cars_check12/
++										403 link cars_check12, Value: instagram.com/cars_check12/
++										404 button Switch
++									405 container
++										406 text Suggested for you
++										407 link See all, Value: instagram.com/explore/people/
++									408 container
++										409 link c_shopie1990's profile picture, Value: instagram.com/c_shopie1990/
++										410 container
++											411 link Carrie Sophie, Value: instagram.com/c_shopie1990/
++											412 text Suggested for you
++										413 button Follow
++										414 link kanea4653's profile picture, Value: instagram.com/kanea4653/
++										415 container
++											416 link Ka Nea, Value: instagram.com/kanea4653/
++											417 text Suggested for you
++										418 button Follow
++										419 link tgh_arruh's profile picture, Value: instagram.com/tgh_arruh/
++										420 container
++											421 link Dre Riddick, Value: instagram.com/tgh_arruh/
++											422 text Suggested for you
++										423 button Follow
++										424 link dontaviousmcbee's profile picture, Value: instagram.com/dontaviousmcbee/
++										425 container
++											426 link Dontavious McBee, Value: instagram.com/dontaviousmcbee/
++											427 text Suggested for you
++										428 button Follow
++										429 link michaelforgetaboutit's profile picture, Value: instagram.com/michaelforgetaboutit/
++										430 container
++											431 link Michael Forgetabo..., Value: instagram.com/michaelforgetaboutit/
++											432 text Suggested for you
++										433 button Follow
++									434 content list
++										435 container
++											436 link About, Value: about.instagram.com/
++											437 text ·
++										438 container
++											439 link Help, Value: help.instagram.com/
++											440 text ·
++										441 container
++											442 link Press, Value: about.instagram.com/blog/
++											443 text ·
++										444 container
++											445 link API, Value: developers.facebook.com/docs/instagram
++											446 text ·
++										447 container
++											448 link Jobs, Value: about.instagram.com/about-us/careers
++											449 text ·
++										450 container
++											451 link Privacy, Value: instagram.com/legal/privacy/
++											452 text ·
++										453 container
++											454 link Terms, Value: instagram.com/legal/terms/
++											455 text ·
++										456 container
++											457 link Locations, Value: instagram.com/explore/locations/
++											458 text ·
++										459 link Language, Value: instagram.com/language/preferences/
++									460 text © 2026 INSTAGRAM FROM META
++									461 container
++										462 container
++											463 link Meta, Value: about.meta.com/
++											464 link About, Value: about.instagram.com/
++											465 link Blog, Value: about.instagram.com/blog/
++											466 link Jobs, Value: about.instagram.com/about-us/careers
++											467 link Help, Value: help.instagram.com/
++											468 link API, Value: developers.facebook.com/docs/instagram
++											469 link Privacy, Value: instagram.com/legal/privacy/
++											470 link Terms, Value: instagram.com/legal/terms/
++											471 link Locations, Value: instagram.com/explore/locations/
++											472 link Popular, Value: instagram.com/popular/
++											473 link Instagram Lite, Value: instagram.com/web/lite/
++											474 link Meta AI, Value: meta.ai/
++											475 link Muse, Value: muse.ai/
++											476 link Threads, Value: threads.com/
++											477 link Contact Uploading & Non-Users, Value: facebook.com/help/instagram/261704639352628
++										478 text English
++										479 image Down chevron icon
++										480 pop up button Switch Display Language, Value: English
++											481 (selected) English
++										482 text © 2026 Instagram from Meta
++							483 button Messages
++			484 pop up button Tab search
++			485 container
++				486 tab group
++					487 tab group  group Vertsai Insights agentic foundation - 1 Tab, •  localhost - Expanded
++					488 tab (settable, boolean) localhost - Part of group Vertsai Insights agentic foundation - Network error, Value: off
++						489 button Close
++					490 tab (settable, boolean) Credentials - n8n - Memory usage - 291 MB, Value: off
++						491 button Close
++					492 tab (settable, boolean) (20+) Facebook - Memory usage - 544 MB, Value: off
++						493 button Close
++					494 tab (selected, settable, boolean) Instagram - Memory usage - 350 MB, Value: on
++						495 button Close
++			496 button New Tab
++			497 button Open Gemini in Chrome
++	498 close button
++	499 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
++	500 minimize button
+The focused UI element is 398 progress indicator

@@ -1,0 +1,152 @@
+{
+  "at_utc": "2026-10-08T07:48:30.626103+00:00",
+  "status": "Root third interim immutable evidence/conditional protected sources check; not final gate or acceptance",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staged_paths": [],
+  "bindings": [
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "expected": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "actual": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+      "expected": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "actual": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+      "expected": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "actual": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "expected": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "actual": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_4_ACCEPTANCE.md",
+      "expected": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+      "actual": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_4_HUMAN_CHECKPOINT.md",
+      "expected": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+      "actual": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SOURCE_BASELINE.json",
+      "expected": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+      "actual": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BASELINE.json",
+      "expected": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+      "actual": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_IMPLEMENTATION_BASE.json",
+      "expected": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+      "actual": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_ADDENDUM.md",
+      "expected": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+      "actual": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_AUTHORIZATION.json",
+      "expected": "e32c8a5e78cb14859235b585bfb55af2d04957f42aa1a2fa3662a5e90e825d42",
+      "actual": "e32c8a5e78cb14859235b585bfb55af2d04957f42aa1a2fa3662a5e90e825d42",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_ADDENDUM.md",
+      "expected": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+      "actual": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_AUTHORIZATION.json",
+      "expected": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+      "actual": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_DEFINITION.json",
+      "expected": "8fd57c1ef0366cd266095a2c263ccffec03c4a94db389ab8d53cfe40d4433f7d",
+      "actual": "8fd57c1ef0366cd266095a2c263ccffec03c4a94db389ab8d53cfe40d4433f7d",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_ADDENDUM.md",
+      "expected": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db",
+      "actual": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_AUTHORIZATION.json",
+      "expected": "1f850db8290bac90a485c779ae366169cb15576e7d6b980580451d4c521b84da",
+      "actual": "1f850db8290bac90a485c779ae366169cb15576e7d6b980580451d4c521b84da",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_DEFINITION.json",
+      "expected": "d21519b91b3b1743092ed6a0eb0b174c72bfde667397c8d8be9af826f59ffed2",
+      "actual": "d21519b91b3b1743092ed6a0eb0b174c72bfde667397c8d8be9af826f59ffed2",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_ADDENDUM.md",
+      "expected": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+      "actual": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_AUTHORIZATION.json",
+      "expected": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345",
+      "actual": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_DEFINITION.json",
+      "expected": "8626c05bb32a007966495e8afcd8882cfb7c951c137691db698ed64100ae81e2",
+      "actual": "8626c05bb32a007966495e8afcd8882cfb7c951c137691db698ed64100ae81e2",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_ADDENDUM.md",
+      "expected": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+      "actual": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_AUTHORIZATION.json",
+      "expected": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+      "actual": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_DEFINITION.json",
+      "expected": "aba3dc8b8ae84c8a5254bf40bbceda52e4e420b7d3ffee3b598c199ce62bc7e7",
+      "actual": "aba3dc8b8ae84c8a5254bf40bbceda52e4e420b7d3ffee3b598c199ce62bc7e7",
+      "matches": true
+    }
+  ],
+  "frozen_all_match": true,
+  "protected_count": 77,
+  "protected_all_match": true,
+  "protected_failures": [],
+  "account_source_sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+  "A1_full_test_sha256": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5"
+}

@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T09:27:01.517541+00:00",
+  "disposition": "CORRECTIONS_REQUIRED",
+  "milestone_acceptance": false,
+  "phase": 5,
+  "reviewer": "GPT-6 Astra Medium",
+  "findings": [
+    "P5-F1",
+    "P5-F2"
+  ],
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "bindings": {
+    ".agent/importer/PHASE_5_AUDIT_REQUEST.md": "1056e1b35175ab037b28e72fc804367041b92df86551639abb8bfc30bfd70d40",
+    ".agent/importer/PHASE_5_CONTRACT.md": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+    ".agent/importer/PHASE_5_ALLOWLIST.json": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+    "tests/fixtures/import-phase-5-hashes.json": "699aa570e03d62268ed32ef0886a385bf369b7315671aca499fddc8a3a89326b",
+    ".agent/importer/PHASE_5_FILES.diff": "beb1df83985a6e2069ef37dc8987cb5a6454290ec6dd30f3b3b85e341ddbae71",
+    ".agent/importer/PHASE_5_VERIFICATION.json": "4114cce5262f3d1fb1c8a2009d5749526ceeca179a77b8d7064626034d18c324",
+    ".agent/importer/PHASE_5_GATE_RESULTS.json": "809743c013552019f9813820abd480f8b4fd18c785af5abcf88c8998a5fb6afb",
+    ".agent/importer/PHASE_5_FINAL_ROOT_VERIFICATION.json": "69316f824b9cd658a6ffa627ebb9c41905226f8326918069e429f6d8e52c306b",
+    ".agent/importer/PHASE_5_CHROME_BROWSER_PASS.json": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d",
+    ".agent/importer/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json": "20de4590a7ef498374dd03348b578b0270244df4fc87a8cd0d67cfd5affa859d",
+    ".agent/importer/PHASE_5_AUDIT_BINDING_CHECK.json": "cb73b891f49e90157bc34872200bab3d16614f9cec54e20dd3dd4e774f1370ee",
+    ".agent/importer/PHASE_5_AUDIT_CONTROLS.ts": "46ca15cdf6fe2349489998efb4ecc00d90b316487dc086a0f2d71930e37b2bc6",
+    ".agent/importer/PHASE_5_CORRECTION_PACKET.md": "d14e04b76d4a4ed6967d91d24abb8cc88c2181e725400d1c07ea414289604f27"
+  },
+  "commands": [
+    {
+      "command": "node --experimental-strip-types --test tests/import-phase-5-persistence.test.ts tests/import-phase-5-groups.test.ts tests/import-phase-5-readers.test.ts tests/import-phase-5-edits.test.ts tests/import-phase-5-security-resources.test.ts",
+      "exit_code": 0,
+      "log": "/private/tmp/astra-phase5-independent-controls.log",
+      "tests": 41,
+      "passed": 41,
+      "failed": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "log_sha256": "c57f8bbdb3525ba843f3f1fcb469612e2fe9dbfc759f9175c10d569d6a84635f"
+    },
+    {
+      "command": "node --experimental-strip-types .agent/importer/PHASE_5_AUDIT_CONTROLS.ts",
+      "exit_code": 0,
+      "log": "/private/tmp/astra-phase5-adversarial-controls.log",
+      "meaning": "Successful reproduction of both defective behaviors; not a contract pass.",
+      "log_sha256": "1f27b4175ee6570285acb6c927a16d1c3af3022dfa23f6f6864f0aa9f21b5e91"
+    }
+  ],
+  "correction_paths_pre_edit": {
+    "lib/firestore/import-financial-groups.ts": "80081c353e19460d54a2554e7437f8e8e0fb4e082603855987697b264d93a76f",
+    "lib/firestore/trades.ts": "4928854bfd7f9c56955286fcba816ae9b994f05c480eb6521bb19fedb01b544a",
+    "app/app/trades/[tradeId]/page.tsx": "3c5095bc529df01b4ba9b9c7a91ad204996c4fcb5e4a860eabf9971a498329b0",
+    "components/app/TradeFinancialEvidence.tsx": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+    "tests/import-phase-5-edits.test.ts": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
+    "tests/import-phase-5-security-resources.test.ts": "b22d41bc1445152bb2ab01362c75c367720a49f1ec95b447a05affc791daaafb",
+    "tests/import-phase-5-ui.test.ts": "0ebeb779787d57761c03cf9c037f4932a4a489c4daa7bd30c624c40096a22dcf",
+    "tests/import-phase-5-readers.test.ts": "99f589e9336ee63d2b7973399b440eafc427ed9b78411456a9ba06f0ce528dc9"
+  },
+  "correction_scope": "Only functions/semantics and tests expressly scoped by correction packet; no additional file authorization. Component optional; reuse existing prop. Manifest/evidence refresh preserves original artifacts.",
+  "independent_binding_check": {
+    "candidate_files": {
+      "count": 128,
+      "mismatches": []
+    },
+    "unchanged": {
+      "count": 127,
+      "mismatches": []
+    },
+    "browser": {
+      "count": 73,
+      "mismatches": []
+    },
+    "request_pins": {
+      "count": 32,
+      "mismatches": []
+    }
+  },
+  "supplied_full_gate": {
+    "tests": 3421,
+    "pass": 3420,
+    "fail": 1,
+    "classification": "Unchanged known Account fake QuerySnapshot.empty leaf; root administrative loader changes disclosed separately."
+  },
+  "implementation_edits": false,
+  "production_writes": false,
+  "git_writes": false,
+  "phase6_definition": false
+}

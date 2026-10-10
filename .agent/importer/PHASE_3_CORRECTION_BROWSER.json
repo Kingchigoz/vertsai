@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "One bounded desktop/mobile verification of P3-F2 ordered controls and P3-F1 ISO preview display; no broad polish/detector",
+  "url": "http://127.0.0.1:4319/",
+  "metrics": [
+    {
+      "innerWidth": 1440,
+      "scenario": "desktop-transforms",
+      "scrollWidth": 1429
+    },
+    {
+      "innerWidth": 390,
+      "scenario": "mobile-transforms",
+      "scrollWidth": 379
+    }
+  ],
+  "checks": [
+    "Add negate then absolute yields visible numbered negate/absolute order",
+    "Desktop Enter on Move transform 2 up yields absolute/negate order",
+    "Mobile Enter on Move transform 1 down restores negate/absolute order",
+    "Update mapping fixture status explicitly records review edit: negate-decimal, absolute-decimal",
+    "Preview amounts: USD and acknowledgment explicitly USD; unchecked approval remains disabled",
+    "All verification synthetic injected fixture only; no real actions/auth/Firebase or live access"
+  ],
+  "screenshots": [
+    "browser/corrected-desktop-transforms.jpg",
+    "browser/corrected-mobile-transforms.jpg",
+    "browser/corrected-desktop-preview.jpg"
+  ],
+  "tabClosed": true,
+  "viewportReset": true,
+  "preview_capture": "Full-page readable screenshot replaced transient blurred/clipped native capture; same bounded correction verification, no added review."
+}

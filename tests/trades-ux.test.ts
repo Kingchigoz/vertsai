@@ -468,7 +468,7 @@ describe("recording every fill", () => {
     assert.match(fills, /scope="col"/);
 
     // When it runs out of room it scrolls sideways, as the Trades table already does.
-    assert.match(fills, /className="border-line overflow-x-auto rounded-xl border"/);
+    assert.match(fills, /className="border-line min-w-0 max-w-full overflow-x-auto rounded-xl border"/);
 
     // No responsive variant may decide how many columns an execution has.
     for (const variant of ["sm:grid-cols", "md:grid-cols", "lg:grid-cols", "lg:hidden", "lg:grid"]) {

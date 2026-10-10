@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T17:22:32.155071+00:00",
+  "id": "P6-M2",
+  "actor": "Root administrative mechanical hash-chain scope authorization under existing human continuous-fix directive",
+  "architecture_approval_claim": false,
+  "request": {
+    "path": ".agent/importer/PHASE_6_FOUNDATIONS_HASH_CHAIN_REQUEST.json",
+    "sha256": "9b505cee7affca12be35b465ba88d86140964e187f78e3227e131d203b31e61a"
+  },
+  "additional_existing_paths": [
+    {
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "pre_edit_sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0",
+      "accepted_sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0",
+      "source_baseline_sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0",
+      "backup": "/private/tmp/vertsai-phase6-foundations-hash-base-s9pa5axz/base/tests/import-phase-3-session-repository.test.ts",
+      "authorization": "ONLY exact proposed patch: real currentPhase6Hash import and expected-hash wrapper. All six original hash literals and every other assertion/mock/fixture byte preserved."
+    }
+  ],
+  "additional_new_paths": [],
+  "expected_post_sha256": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+  "proposed_patch": {
+    "path": "/private/tmp/vertsai-phase6-foundations-hash-chain-proposed.patch",
+    "sha256": "b41d6dbcbb69b3540dac90eda46b218d3bf84e70b5adc7efaf9ae9a6c53f0f19"
+  },
+  "root_private_reconstruction": {
+    "workspace": "/private/tmp/vertsai-phase6-foundations-hash-base-s9pa5axz",
+    "exit": 0,
+    "sha256": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+    "exact_two_substitutions": true
+  },
+  "manifest_accounting": "Original51/29 remains immutable. Separately pin P6-M1 and P6-M2 exact SHA/path/post bytes in existing allowed helper and new Phase6 guard; effective existing53/new29; baseline union256 unchanged; individually conditional old/new supersession only. Include changed test in additional lint and full packet with saved base.",
+  "required_checks": [
+    "Actual literal foundations gate after exact change",
+    "Every preserved original hash literal retained",
+    "Actual final full suite and postfull types with source binding",
+    "Independent Astra review of supplement and hash-chain integration"
+  ],
+  "forbidden": [
+    "Removing hash assertions or old literals",
+    "Arbitrary path/hash fallback",
+    "Changing original contract/allowlist/baselines/prior manifests",
+    "Account source/case or production semantics changes"
+  ]
+}

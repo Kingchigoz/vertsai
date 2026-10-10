@@ -1,0 +1,762 @@
+TAP version 13
+# (node:55146) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-financial-addendum.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F01 all component-only combinations remain blocked
+ok 1 - F01 all component-only combinations remain blocked
+  ---
+  duration_ms: 284.944833
+  type: 'test'
+  ...
+# Subtest: F02 global fee semantics never manufacture total authority
+ok 2 - F02 global fee semantics never manufacture total authority
+  ---
+  duration_ms: 293.143791
+  type: 'test'
+  ...
+# Subtest: F03 provider recognition never creates financial authority
+ok 3 - F03 provider recognition never creates financial authority
+  ---
+  duration_ms: 62.127709
+  type: 'test'
+  ...
+# Subtest: F04 arithmetic equality alone cannot create an authoritative total
+ok 4 - F04 arithmetic equality alone cannot create an authoritative total
+  ---
+  duration_ms: 67.428209
+  type: 'test'
+  ...
+# Subtest: F05 explicit confirmed zero total is valid
+ok 5 - F05 explicit confirmed zero total is valid
+  ---
+  duration_ms: 74.404375
+  type: 'test'
+  ...
+# Subtest: F06 missing unknown unresolved and malformed totals stay blocked and distinct
+ok 6 - F06 missing unknown unresolved and malformed totals stay blocked and distinct
+  ---
+  duration_ms: 225.5715
+  type: 'test'
+  ...
+# Subtest: F07 zero components cannot become an implicit zero total
+ok 7 - F07 zero components cannot become an implicit zero total
+  ---
+  duration_ms: 67.815459
+  type: 'test'
+  ...
+# Subtest: F08 total plus components charges exactly one reported total
+ok 8 - F08 total plus components charges exactly one reported total
+  ---
+  duration_ms: 83.376583
+  type: 'test'
+  ...
+# Subtest: F09 partial decomposition blocks even for zero and equal sums
+ok 9 - F09 partial decomposition blocks even for zero and equal sums
+  ---
+  duration_ms: 13.476333
+  type: 'test'
+  ...
+# Subtest: F10 unknown completeness blocks including zero equal-sum evidence
+ok 10 - F10 unknown completeness blocks including zero equal-sum evidence
+  ---
+  duration_ms: 40.194
+  type: 'test'
+  ...
+# Subtest: F11 complete declaration with unavailable amount blocks exact breakdown
+ok 11 - F11 complete declaration with unavailable amount blocks exact breakdown
+  ---
+  duration_ms: 116.256334
+  type: 'test'
+  ...
+# Subtest: F12 omission unmapped duplication and nonexecution components block
+ok 12 - F12 omission unmapped duplication and nonexecution components block
+  ---
+  duration_ms: 16.883083
+  type: 'test'
+  ...
+# Subtest: F13 reused component or total source evidence cannot invent aliases
+ok 13 - F13 reused component or total source evidence cannot invent aliases
+  ---
+  duration_ms: 10.700458
+  type: 'test'
+  ...
+# Subtest: F14 unequal totals block without synthesized residuals
+ok 14 - F14 unequal totals block without synthesized residuals
+  ---
+  duration_ms: 65.730625
+  type: 'test'
+  ...
+# Subtest: F15 advisory partial or unknown total cannot acquire authority
+ok 15 - F15 advisory partial or unknown total cannot acquire authority
+  ---
+  duration_ms: 200.350542
+  type: 'test'
+  ...
+# Subtest: F16 component authority is retained and does not replace parent authority
+ok 16 - F16 component authority is retained and does not replace parent authority
+  ---
+  duration_ms: 161.993458
+  type: 'test'
+  ...
+# Subtest: F17 dedicated confirmation rejects missing wrong kind target value and stale binding
+ok 17 - F17 dedicated confirmation rejects missing wrong kind target value and stale binding
+  ---
+  duration_ms: 26.571292
+  type: 'test'
+  ...
+# Subtest: F18 every financial semantic mutation invalidates prior confirmations
+ok 18 - F18 every financial semantic mutation invalidates prior confirmations
+  ---
+  duration_ms: 122.617583
+  type: 'test'
+  ...
+# Subtest: F19 revoked stale confirmation replay cannot restore authority
+ok 19 - F19 revoked stale confirmation replay cannot restore authority
+  ---
+  duration_ms: 178.460542
+  type: 'test'
+  ...
+# Subtest: F20 differing denominations block without FX rounding or zero substitution
+ok 20 - F20 differing denominations block without FX rounding or zero substitution
+  ---
+  duration_ms: 124.6595
+  type: 'test'
+  ...
+# (node:55147) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-generic-evaluation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: E01 explicit total positive fixture reaches exact confirmable result
+ok 21 - E01 explicit total positive fixture reaches exact confirmable result
+  ---
+  duration_ms: 215.883125
+  type: 'test'
+  ...
+# Subtest: E02 confirmed total-only succeeds with no synthesized components
+ok 22 - E02 confirmed total-only succeeds with no synthesized components
+  ---
+  duration_ms: 36.224
+  type: 'test'
+  ...
+# Subtest: E03 component-only remains financially incomplete
+ok 23 - E03 component-only remains financially incomplete
+  ---
+  duration_ms: 52.61175
+  type: 'test'
+  ...
+# Subtest: E04 source timestamps retain original offset evidence and normalized instant
+ok 24 - E04 source timestamps retain original offset evidence and normalized instant
+  ---
+  duration_ms: 122.845417
+  type: 'test'
+  ...
+# Subtest: E05 transformed source action and current signed contradiction are exact
+ok 25 - E05 transformed source action and current signed contradiction are exact
+  ---
+  duration_ms: 190.373833
+  type: 'test'
+  ...
+# Subtest: E06 explicit fee sign transform applies once while negative canonical values block
+ok 26 - E06 explicit fee sign transform applies once while negative canonical values block
+  ---
+  duration_ms: 212.066917
+  type: 'test'
+  ...
+# Subtest: E07 explicit row file and price denominations remain exact
+ok 27 - E07 explicit row file and price denominations remain exact
+  ---
+  duration_ms: 676.849709
+  type: 'test'
+  ...
+# Subtest: E08 every nonexecution financial scope blocks before projection
+ok 28 - E08 every nonexecution financial scope blocks before projection
+  ---
+  duration_ms: 11.945875
+  type: 'test'
+  ...
+# Subtest: E09 mapped external identifier reaches unchanged bridge refusal
+ok 29 - E09 mapped external identifier reaches unchanged bridge refusal
+  ---
+  duration_ms: 97.087459
+  type: 'test'
+  ...
+# Subtest: E10 supported canonical extra identity and position effects retain bridge refusals
+ok 30 - E10 supported canonical extra identity and position effects retain bridge refusals
+  ---
+  duration_ms: 232.312375
+  type: 'test'
+  ...
+# Subtest: E11 invalid row blocks the complete file without subset work
+ok 31 - E11 invalid row blocks the complete file without subset work
+  ---
+  duration_ms: 61.23775
+  type: 'test'
+  ...
+# Subtest: E12 unchecked duplicate state differs from checked empty
+ok 32 - E12 unchecked duplicate state differs from checked empty
+  ---
+  duration_ms: 137.992792
+  type: 'test'
+  ...
+# Subtest: E13 all known work produces no-work with null plan digest
+ok 33 - E13 all known work produces no-work with null plan digest
+  ---
+  duration_ms: 157.119917
+  type: 'test'
+  ...
+# Subtest: E14 partial duplicate overlap blocks entire plan
+ok 34 - E14 partial duplicate overlap blocks entire plan
+  ---
+  duration_ms: 260.531083
+  type: 'test'
+  ...
+# Subtest: E15 diagnostic totals and suppression remain exact
+ok 35 - E15 diagnostic totals and suppression remain exact
+  ---
+  duration_ms: 24308.057792
+  type: 'test'
+  ...
+# Subtest: E16 replay is deterministic and leaves input unchanged
+ok 36 - E16 replay is deterministic and leaves input unchanged
+  ---
+  duration_ms: 62.578291
+  type: 'test'
+  ...
+# Subtest: E17 forged readiness and bindings cannot bypass validation
+ok 37 - E17 forged readiness and bindings cannot bypass validation
+  ---
+  duration_ms: 13.458333
+  type: 'test'
+  ...
+# Subtest: E18 hostile input and resource overflow are bounded failures
+ok 38 - E18 hostile input and resource overflow are bounded failures
+  ---
+  duration_ms: 99.830625
+  type: 'test'
+  ...
+# (node:55148) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-generic-provenance.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: P01 positive fixture retains exact event, observation and provenance counts
+ok 39 - P01 positive fixture retains exact event, observation and provenance counts
+  ---
+  duration_ms: 157.521666
+  type: 'test'
+  ...
+# Subtest: P02 split timestamps retain eight direct references and all field bindings
+ok 40 - P02 split timestamps retain eight direct references and all field bindings
+  ---
+  duration_ms: 96.06275
+  type: 'test'
+  ...
+# Subtest: P03 supplementary identity and financial bindings survive bounded index
+ok 41 - P03 supplementary identity and financial bindings survive bounded index
+  ---
+  duration_ms: 93.775167
+  type: 'test'
+  ...
+# Subtest: P04 observations reference own value and selected denomination
+ok 42 - P04 observations reference own value and selected denomination
+  ---
+  duration_ms: 161.096084
+  type: 'test'
+  ...
+# Subtest: P05 locations and lexemes agree exactly with retained rows
+ok 43 - P05 locations and lexemes agree exactly with retained rows
+  ---
+  duration_ms: 95.278792
+  type: 'test'
+  ...
+# Subtest: P06 constants preserve confirmation and no fabricated lexemes
+ok 44 - P06 constants preserve confirmation and no fabricated lexemes
+  ---
+  duration_ms: 48.511708
+  type: 'test'
+  ...
+# Subtest: P07 confirmed file currency produces one exact association per row
+ok 45 - P07 confirmed file currency produces one exact association per row
+  ---
+  duration_ms: 157.261458
+  type: 'test'
+  ...
+# Subtest: P08 missing duplicate and dangling association references fail
+ok 46 - P08 missing duplicate and dangling association references fail
+  ---
+  duration_ms: 210.64925
+  type: 'test'
+  ...
+# Subtest: P09 cross-row artifact and target substitutions fail
+ok 47 - P09 cross-row artifact and target substitutions fail
+  ---
+  duration_ms: 181.852584
+  type: 'test'
+  ...
+# Subtest: P10 candidate and financial value tampering fails
+ok 48 - P10 candidate and financial value tampering fails
+  ---
+  duration_ms: 115.687625
+  type: 'test'
+  ...
+# Subtest: P11 observation semantics and inclusion tampering fail
+ok 49 - P11 observation semantics and inclusion tampering fail
+  ---
+  duration_ms: 216.109333
+  type: 'test'
+  ...
+# Subtest: P12 dedicated total confirmation is required and exact
+ok 50 - P12 dedicated total confirmation is required and exact
+  ---
+  duration_ms: 57.5515
+  type: 'test'
+  ...
+# Subtest: P13 mapping schema revision and confirmation changes invalidate evidence
+ok 51 - P13 mapping schema revision and confirmation changes invalidate evidence
+  ---
+  duration_ms: 187.075
+  type: 'test'
+  ...
+# Subtest: P14 canonical association ordering has stable digests and meaningful changes do not
+ok 52 - P14 canonical association ordering has stable digests and meaningful changes do not
+  ---
+  duration_ms: 26.724959
+  type: 'test'
+  ...
+# Subtest: P15 aggregate resource ceilings refuse complete input without truncation
+ok 53 - P15 aggregate resource ceilings refuse complete input without truncation
+  ---
+  duration_ms: 4317.793333
+  type: 'test'
+  ...
+# Subtest: P16 hostile runtime inputs never invoke getters and successful evidence is detached
+ok 54 - P16 hostile runtime inputs never invoke getters and successful evidence is detached
+  ---
+  duration_ms: 26.53075
+  type: 'test'
+  ...
+# (node:55149) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-legacy-bridge.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: L01 explicit evidence bridges exact execution costs
+ok 55 - L01 explicit evidence bridges exact execution costs
+  ---
+  duration_ms: 150.028083
+  type: 'test'
+  ...
+# Subtest: L02 explicit zero survives while absent unknown and unresolved totals refuse
+ok 56 - L02 explicit zero survives while absent unknown and unresolved totals refuse
+  ---
+  duration_ms: 42.199208
+  type: 'test'
+  ...
+# Subtest: L03 components alone retain legacy refusal
+ok 57 - L03 components alone retain legacy refusal
+  ---
+  duration_ms: 46.857334
+  type: 'test'
+  ...
+# Subtest: L04 component evidence cannot charge twice
+ok 58 - L04 component evidence cannot charge twice
+  ---
+  duration_ms: 138.116459
+  type: 'test'
+  ...
+# Subtest: L05 incomplete advisory reported PNL remains withheld with warning
+ok 59 - L05 incomplete advisory reported PNL remains withheld with warning
+  ---
+  duration_ms: 2259.662417
+  type: 'test'
+  ...
+# Subtest: L06 denomination mismatch retains bridge refusal and no FX
+ok 60 - L06 denomination mismatch retains bridge refusal and no FX
+  ---
+  duration_ms: 78.573083
+  type: 'test'
+  ...
+# Subtest: L07 unrepresentable amounts and timestamp precision remain refused
+ok 61 - L07 unrepresentable amounts and timestamp precision remain refused
+  ---
+  duration_ms: 18.814916
+  type: 'test'
+  ...
+# Subtest: L08 unsupported identity position and non-stock constructs retain refusal
+ok 62 - L08 unsupported identity position and non-stock constructs retain refusal
+  ---
+  duration_ms: 25.33175
+  type: 'test'
+  ...
+# Subtest: L09 financial knowledge changes no execution or ordinary trade identity
+ok 63 - L09 financial knowledge changes no execution or ordinary trade identity
+  ---
+  duration_ms: 80.978542
+  type: 'test'
+  ...
+# Subtest: L10 unchanged Phase1 work validation excludes evidence identity fields
+ok 64 - L10 unchanged Phase1 work validation excludes evidence identity fields
+  ---
+  duration_ms: 42.090667
+  type: 'test'
+  ...
+# (node:55150) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-preview-approval.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: G01 fresh confirmable replay returns exact validated handoff envelope
+ok 65 - G01 fresh confirmable replay returns exact validated handoff envelope
+  ---
+  duration_ms: 2471.723
+  type: 'test'
+  ...
+# Subtest: G02 every financial failure refuses regardless of asserted approval
+ok 66 - G02 every financial failure refuses regardless of asserted approval
+  ---
+  duration_ms: 1621.598833
+  type: 'test'
+  ...
+# Subtest: G03 no-work cannot become approved handoff
+ok 67 - G03 no-work cannot become approved handoff
+  ---
+  duration_ms: 36.46825
+  type: 'test'
+  ...
+# Subtest: G04 preview revision source schema and mapping staleness refuse
+ok 68 - G04 preview revision source schema and mapping staleness refuse
+  ---
+  duration_ms: 242.757
+  type: 'test'
+  ...
+# Subtest: G05 revoked or replaced confirmation binding refuses
+ok 69 - G05 revoked or replaced confirmation binding refuses
+  ---
+  duration_ms: 66.199333
+  type: 'test'
+  ...
+# Subtest: G06 owner account session and context mismatches refuse
+ok 70 - G06 owner account session and context mismatches refuse
+  ---
+  duration_ms: 180.844459
+  type: 'test'
+  ...
+# Subtest: G07 duplicate evidence result work and malformed receipts refuse
+ok 71 - G07 duplicate evidence result work and malformed receipts refuse
+  ---
+  duration_ms: 220.6845
+  type: 'test'
+  ...
+# Subtest: G08 invalid and over-budget normalized work refuses
+ok 72 - G08 invalid and over-budget normalized work refuses
+  ---
+  duration_ms: 194.272416
+  type: 'test'
+  ...
+# Subtest: G09 approval is deterministic detached and side-effect free
+ok 73 - G09 approval is deterministic detached and side-effect free
+  ---
+  duration_ms: 36.35075
+  type: 'test'
+  ...
+# Subtest: G10 no approval mutation job call trade writer or confirming transition is enabled
+ok 74 - G10 no approval mutation job call trade writer or confirming transition is enabled
+  ---
+  duration_ms: 0.976292
+  type: 'test'
+  ...
+# (node:55151) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-session-preview-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: A01 action and service surface has exactly four specified operations
+ok 75 - A01 action and service surface has exactly four specified operations
+  ---
+  duration_ms: 2314.886375
+  type: 'test'
+  ...
+# Subtest: A02 unauthenticated hostile input is never inspected or delegated
+ok 76 - A02 unauthenticated hostile input is never inspected or delegated
+  ---
+  duration_ms: 2.498958
+  type: 'test'
+  ...
+# Subtest: A03 server derived UID overrides no request authority and owner fields refuse
+ok 77 - A03 server derived UID overrides no request authority and owner fields refuse
+  ---
+  duration_ms: 849.941792
+  type: 'test'
+  ...
+# Subtest: A04 authenticated actions delegate one unknown argument with typed results
+ok 78 - A04 authenticated actions delegate one unknown argument with typed results
+  ---
+  duration_ms: 9.535208
+  type: 'test'
+  ...
+# Subtest: A05 browser DTO reports exact known financial results
+ok 79 - A05 browser DTO reports exact known financial results
+  ---
+  duration_ms: 901.948667
+  type: 'test'
+  ...
+# Subtest: A06 blocked browser receipt and scope refusal preserve exact financial reason
+ok 80 - A06 blocked browser receipt and scope refusal preserve exact financial reason
+  ---
+  duration_ms: 1713.421167
+  type: 'test'
+  ...
+# Subtest: A07 browser responses exclude raw evidence owner and normalized work
+ok 81 - A07 browser responses exclude raw evidence owner and normalized work
+  ---
+  duration_ms: 606.469041
+  type: 'test'
+  ...
+# Subtest: A08 hostile oversized requests refuse before repository writes
+ok 82 - A08 hostile oversized requests refuse before repository writes
+  ---
+  duration_ms: 651.774667
+  type: 'test'
+  ...
+# Subtest: A09 storage exceptions return safe bounded error without exception text
+ok 83 - A09 storage exceptions return safe bounded error without exception text
+  ---
+  duration_ms: 507.88975
+  type: 'test'
+  ...
+# Subtest: A10 forged approvals plans eligibility and job-linked preview state cannot invoke writers
+ok 84 - A10 forged approvals plans eligibility and job-linked preview state cannot invoke writers
+  ---
+  duration_ms: 931.184084
+  type: 'test'
+  ...
+# (node:55152) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-session-preview-contract.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: C01 all four requests decode detached valid values
+ok 85 - C01 all four requests decode detached valid values
+  ---
+  duration_ms: 2411.742666
+  type: 'test'
+  ...
+# Subtest: C02 exact request keys and supported versions are enforced
+ok 86 - C02 exact request keys and supported versions are enforced
+  ---
+  duration_ms: 0.215541
+  type: 'test'
+  ...
+# Subtest: C03 invalid identifiers hashes revisions and page indexes fail
+ok 87 - C03 invalid identifiers hashes revisions and page indexes fail
+  ---
+  duration_ms: 0.389708
+  type: 'test'
+  ...
+# Subtest: C04 hostile runtime roots arrays accessors and cycles fail safely
+ok 88 - C04 hostile runtime roots arrays accessors and cycles fail safely
+  ---
+  duration_ms: 0.315917
+  type: 'test'
+  ...
+# Subtest: C05 complete blocked and no-work receipt variants decode
+ok 89 - C05 complete blocked and no-work receipt variants decode
+  ---
+  duration_ms: 6.79175
+  type: 'test'
+  ...
+# Subtest: C06 invalid stage eligibility and plan combinations fail
+ok 90 - C06 invalid stage eligibility and plan combinations fail
+  ---
+  duration_ms: 1.120083
+  type: 'test'
+  ...
+# Subtest: C07 source candidate valid rejected and display counts conserve
+ok 91 - C07 source candidate valid rejected and display counts conserve
+  ---
+  duration_ms: 0.481667
+  type: 'test'
+  ...
+# Subtest: C08 diagnostic count and suppression inconsistencies fail
+ok 92 - C08 diagnostic count and suppression inconsistencies fail
+  ---
+  duration_ms: 0.687875
+  type: 'test'
+  ...
+# Subtest: C09 zero nonzero and unavailable amounts validate distinctly
+ok 93 - C09 zero nonzero and unavailable amounts validate distinctly
+  ---
+  duration_ms: 0.911584
+  type: 'test'
+  ...
+# Subtest: C10 inconsistent amount state and reason combinations all fail
+ok 94 - C10 inconsistent amount state and reason combinations all fail
+  ---
+  duration_ms: 1.062959
+  type: 'test'
+  ...
+# Subtest: C11 trade enums decimals fills and dates validate
+ok 95 - C11 trade enums decimals fills and dates validate
+  ---
+  duration_ms: 0.52
+  type: 'test'
+  ...
+# Subtest: C12 exact page row byte index and count boundaries apply
+ok 96 - C12 exact page row byte index and count boundaries apply
+  ---
+  duration_ms: 28.861209
+  type: 'test'
+  ...
+# Subtest: C13 record binding page and result digest tampering fails
+ok 97 - C13 record binding page and result digest tampering fails
+  ---
+  duration_ms: 2.62125
+  type: 'test'
+  ...
+# Subtest: C14 public view state context summary page and diagnostics agree
+ok 98 - C14 public view state context summary page and diagnostics agree
+  ---
+  duration_ms: 2.119417
+  type: 'test'
+  ...
+# Subtest: C15 byte diagnostic and string limits refuse without data clipping
+ok 99 - C15 byte diagnostic and string limits refuse without data clipping
+  ---
+  duration_ms: 8.970833
+  type: 'test'
+  ...
+# Subtest: C16 successful trade page record and view are detached exact DTOs
+ok 100 - C16 successful trade page record and view are detached exact DTOs
+  ---
+  duration_ms: 0.830666
+  type: 'test'
+  ...
+# (node:55153) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-session-preview-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: R01 positive publication is atomic and has one record one page and pointer
+ok 101 - R01 positive publication is atomic and has one record one page and pointer
+  ---
+  duration_ms: 2440.378875
+  type: 'test'
+  ...
+# Subtest: R02 executable financial block publishes truthful receipt with no trade page or plan
+ok 102 - R02 executable financial block publishes truthful receipt with no trade page or plan
+  ---
+  duration_ms: 5861.490125
+  type: 'test'
+  ...
+# Subtest: R03 missing wrong and stale confirmations refuse without publication
+ok 103 - R03 missing wrong and stale confirmations refuse without publication
+  ---
+  duration_ms: 1830.981792
+  type: 'test'
+  ...
+# Subtest: R04 current record page and browser digests read consistently
+ok 104 - R04 current record page and browser digests read consistently
+  ---
+  duration_ms: 666.07475
+  type: 'test'
+  ...
+# Subtest: R05 owner account session and persisted ownership forgeries fail without writes
+ok 105 - R05 owner account session and persisted ownership forgeries fail without writes
+  ---
+  duration_ms: 1442.676
+  type: 'test'
+  ...
+# Subtest: R06 stale revisions and preview digests fail without writes
+ok 106 - R06 stale revisions and preview digests fail without writes
+  ---
+  duration_ms: 477.580375
+  type: 'test'
+  ...
+# Subtest: R07 source shard draft specification and confirmation tampering fail
+ok 107 - R07 source shard draft specification and confirmation tampering fail
+  ---
+  duration_ms: 1527.843917
+  type: 'test'
+  ...
+# Subtest: R08 relevant account context changes invalidate current preview
+ok 108 - R08 relevant account context changes invalidate current preview
+  ---
+  duration_ms: 2132.358541
+  type: 'test'
+  ...
+# Subtest: R09 coverage and claim mutations invalidate duplicate snapshot
+ok 109 - R09 coverage and claim mutations invalidate duplicate snapshot
+  ---
+  duration_ms: 1123.94375
+  type: 'test'
+  ...
+# Subtest: R10 concurrent draft edit versus build cannot publish old revision
+ok 110 - R10 concurrent draft edit versus build cannot publish old revision
+  ---
+  duration_ms: 481.644542
+  type: 'test'
+  ...
+# Subtest: R11 identical concurrent builds are idempotent and write failure atomic
+ok 111 - R11 identical concurrent builds are idempotent and write failure atomic
+  ---
+  duration_ms: 1190.247
+  type: 'test'
+  ...
+# Subtest: R12 archived account refuses publication and eligible stale reads
+ok 112 - R12 archived account refuses publication and eligible stale reads
+  ---
+  duration_ms: 428.532292
+  type: 'test'
+  ...
+# Subtest: R13 return deletes preview atomically and advances both revisions
+ok 113 - R13 return deletes preview atomically and advances both revisions
+  ---
+  duration_ms: 516.336208
+  type: 'test'
+  ...
+# Subtest: R14 return preserves source and unchanged confirmations but old preview fails
+ok 114 - R14 return preserves source and unchanged confirmations but old preview fails
+  ---
+  duration_ms: 523.406917
+  type: 'test'
+  ...
+# Subtest: R15 read list and removal support preview-ready and cleanup quota
+ok 115 - R15 read list and removal support preview-ready and cleanup quota
+  ---
+  duration_ms: 518.481
+  type: 'test'
+  ...
+# Subtest: R16 future job-linked preview and malformed excessive preview children fail safely
+ok 116 - R16 future job-linked preview and malformed excessive preview children fail safely
+  ---
+  duration_ms: 3533.583208
+  type: 'test'
+  ...
+# Subtest: R17 page publication resource failures leave no partial pages
+ok 117 - R17 page publication resource failures leave no partial pages
+  ---
+  duration_ms: 11020.1355
+  type: 'test'
+  ...
+# Subtest: R18 claim budget and coverage refuse unsafe unindexed history without scans
+ok 118 - R18 claim budget and coverage refuse unsafe unindexed history without scans
+  ---
+  duration_ms: 28131.476959
+  type: 'test'
+  ...
+# Subtest: R19 every transaction reads before writes and limits write destinations
+ok 119 - R19 every transaction reads before writes and limits write destinations
+  ---
+  duration_ms: 529.545875
+  type: 'test'
+  ...
+# Subtest: R20 success financial block stale failure ownership and errors perform zero trade job claim or rollup writes
+ok 120 - R20 success financial block stale failure ownership and errors perform zero trade job claim or rollup writes
+  ---
+  duration_ms: 2216.103042
+  type: 'test'
+  ...
+1..120
+# tests 120
+# suites 0
+# pass 120
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 68340.254208

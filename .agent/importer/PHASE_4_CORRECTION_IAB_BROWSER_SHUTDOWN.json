@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "status": "correction fixture stopped",
+  "fixture_session": 74609,
+  "fixture_exit": 0,
+  "fixture_workspace": "/private/tmp/vertsai-import-phase4-ui-jqerxQ",
+  "port": 4318,
+  "listener_probe_command": [
+    "lsof",
+    "-nP",
+    "-iTCP:4318",
+    "-sTCP:LISTEN"
+  ],
+  "listener_probe_exit": 1,
+  "listener_probe_output": "",
+  "root_browser_cleanup": "Temporary tab closed and viewport reset; PHASE_4_CORRECTION_BROWSER_PASS.json",
+  "prior_fixture_evidence": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_BROWSER_SHUTDOWN.json"
+}

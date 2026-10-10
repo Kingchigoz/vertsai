@@ -1,0 +1,155 @@
+{
+  "at_utc": "2026-10-08T16:57:05.995132+00:00",
+  "status": "Sameconfirmation loadingfix stable",
+  "isolation_sha256": "699b0627ff29df9bc3cf65a1f053cab76e9de3ce1d4468b3d1ee9088fef85fac",
+  "literal_modules": [
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "declared": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "current": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "copy": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2"
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "declared": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "current": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "copy": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee"
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "declared": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "current": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "copy": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a"
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "declared": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+      "current": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+      "copy": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4"
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "declared": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "current": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "copy": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096"
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "declared": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17",
+      "current": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17",
+      "copy": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17"
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "declared": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "current": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "copy": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef"
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "declared": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "current": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "copy": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3"
+    },
+    {
+      "path": "components/app/import/ImportProviderPresets.tsx",
+      "declared": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "current": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "copy": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277"
+    },
+    {
+      "path": "components/ui/Button.tsx",
+      "declared": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "current": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "copy": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d"
+    },
+    {
+      "path": "lib/cn.ts",
+      "declared": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "current": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "copy": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10"
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "declared": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "current": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "copy": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05"
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "declared": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b",
+      "current": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b",
+      "copy": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b"
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "declared": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "current": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "copy": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a"
+    },
+    {
+      "path": "lib/trading/import/contract-runtime.ts",
+      "declared": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "current": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "copy": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd"
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "declared": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9",
+      "current": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9",
+      "copy": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9"
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "declared": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "current": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "copy": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207"
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "declared": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+      "current": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+      "copy": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "declared": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee",
+      "current": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee",
+      "copy": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee"
+    },
+    {
+      "path": "lib/trading/instruments.ts",
+      "declared": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "current": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "copy": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2"
+    },
+    {
+      "path": "lib/trading/markets.ts",
+      "declared": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "current": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "copy": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6"
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "declared": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "current": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "copy": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a"
+    },
+    {
+      "path": "lib/trading/pnl-reconciliation.ts",
+      "declared": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "current": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "copy": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+      "declared": "78e3777484df0f6fe9600b0cd23524a87d4bf4d4aa6f9e6b399986a4d227f8c1",
+      "current": "78e3777484df0f6fe9600b0cd23524a87d4bf4d4aa6f9e6b399986a4d227f8c1",
+      "copy": "78e3777484df0f6fe9600b0cd23524a87d4bf4d4aa6f9e6b399986a4d227f8c1"
+    }
+  ],
+  "model_sha256": "597e01c43139c7ce6fa19b57883795e542052c19f16edeba55976b479cd424f0",
+  "style_sha256": "fc93fc93d15cb3c04fc6eb1ad5561b59fdc7a8db92d2c6f4c38bf3252987b787",
+  "workspace": "/private/tmp/vertsai-import-phase6-ui-VpcvBU",
+  "acceptance": false
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "P5-A5",
+  "status": "COMPLETE DEFINITION ONLY",
+  "at_utc": "2026-10-08T06:27:39.941544+00:00",
+  "bindings": {
+    ".agent/importer/PHASE_5_COACH_MEMORY_ADDENDUM.md": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+    ".agent/importer/PHASE_5_COACH_MEMORY_AUTHORIZATION.json": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+    ".agent/importer/PHASE_5_COACH_MEMORY_SCOPE_REQUEST.json": "0dce845bc64308615a164eada8cce4d10c301a700e184844c8749822fdd2b370"
+  },
+  "implementation_edits": "none by Astra",
+  "acceptance": "none"
+}

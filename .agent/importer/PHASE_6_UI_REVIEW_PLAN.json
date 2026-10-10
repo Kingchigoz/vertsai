@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "phase": 6,
+  "at_utc": "2026-10-08T14:27:24.193626+00:00",
+  "contract": {
+    "path": ".agent/importer/PHASE_6_CONTRACT.md",
+    "sha256": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246"
+  },
+  "mode": "Operate; scoped technical visual/keyboard verification, incumbent design preserved",
+  "skill": "/Users/king/.agents/skills/impeccable/SKILL.md",
+  "skill_context": "Already run earlier this same importer session; do not rerun context or initialize/redesign product",
+  "bounded_rounds": {
+    "initial": "One batched desktop+mobile round",
+    "corrections": "ONE consolidated issue packet; at most ONE confirmation round",
+    "initial_screenshot_budget": 20,
+    "full_app_polish": false
+  },
+  "browser": "Actual installed Google Chrome via native cua_repl; separate owned temporary window",
+  "viewports": {
+    "desktop": "1280x800 Chrome responsive viewport",
+    "mobile": "390x844 Chrome responsive viewport; emulated, not physical hardware"
+  },
+  "states": [
+    "Optional versioned provider suggestions and applied editable template with all current confirmations blank",
+    "Configured IBKR unknown costs/no total-cost fabrication",
+    "Nonsplit compatible enrichment comparison and actual before/after fees/net/gross",
+    "Complete original group combined\u2192individual comparison, explicit allocation authority and once-only totals",
+    "Contradictory known facts/conflict blocked and no apply authority",
+    "Unchecked financial/allocation acknowledgments, keyboard apply, reset after unit/source/context drift",
+    "Immutable receipt success and lost-response/reload read recovery, source retained/upload once",
+    "Historical original-account unavailable: retained own evidence and no inaccessible member expansion"
+  ],
+  "model_requirement": "Literal-current UI/pure modules; model from actual retained source\u2192repository\u2192engine\u2192enrichment path, all source/model/style and runtime hashes bound. Fixtures and sandbox datastore only. No live auth/Firebase/AI/API/credentials/networkdata/production writes.",
+  "checks": [
+    "Current projection amounts/basis truthful and complete-unit membership visible",
+    "Readability/wrapping/local table scrolling without page overflow",
+    "Labels/keyboard focus and no stale acknowledgment authority",
+    "Stable conflict/unavailable/disabled/recovery states",
+    "Console runtime errors and React warnings",
+    "Exact runtime/model/style/source hashes before/after browser test",
+    "Original Chrome windows/settings restored and only owned fixture stopped"
+  ],
+  "static_detector": {
+    "phase6_runs": 1,
+    "when": "After complete UI implementation, before initial visual round",
+    "targets": "Only current Phase6 UI allowlist TSX; classify all findings in context; no automatic rescan/polish loop"
+  },
+  "evidence": [
+    "Readable actual JPEG screenshots",
+    "Raw current accessibility and operation text",
+    "Current source/module/model/style hash bindings",
+    "Scope/console result and explicit limitations",
+    "Owned fixture shutdown/listener proof and Chrome setting/window restoration"
+  ]
+}

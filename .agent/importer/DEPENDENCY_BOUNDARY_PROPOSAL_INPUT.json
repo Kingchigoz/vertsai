@@ -1,0 +1,265 @@
+{
+  "provenance": "Reconstructed path list from prior orchestration summary; old private artifacts absent. Independently audit actual source ownership; prior proposal gate results are historical claims, not current proof.",
+  "files": [
+    {
+      "path": "lib/insights/dataset.ts",
+      "sha256": "9db8e98cfa25ca16600f4b6f7b86c01d2cebb865c289ece8c929077cc443c3ce"
+    },
+    {
+      "path": "lib/insights/directive.ts",
+      "sha256": "1a819a9ed5a1ab7f2deacc427d796f258ff75319899ebc520165cc66fa3b0808"
+    },
+    {
+      "path": "lib/insights/orchestrator.ts",
+      "sha256": "220a5ad0e3e11ac4c4f45c1be0354cc6a278f5c6ee6cbe812642d3ebaf176c2f"
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "sha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3"
+    },
+    {
+      "path": "lib/insights/stored.ts",
+      "sha256": "6be428d2761d1c42ee088f16f4acba46694d51ab2e2bb3e7884f479c0ab3eca0"
+    },
+    {
+      "path": "lib/insights/trader.ts",
+      "sha256": "5337236e16a22fc95e163c4a0aa6a4e859eaf70fd0cbd33102a8a4677c6ce2d7"
+    },
+    {
+      "path": "lib/insights/types.ts",
+      "sha256": "4f22fdbce0cac25c1dbeb3c4b0d60689e5c0b921b787825acf502310d2a7745e"
+    },
+    {
+      "path": "lib/insights/version.ts",
+      "sha256": "a317cf192c5c340fd3dac46ed7644f6fb827b454cbfd3c5b3cde5b000fd5cc1e"
+    },
+    {
+      "path": "lib/insights/detectors/behaviour.ts",
+      "sha256": "bd4a2a862b247fd6f08709d572d218225eb904c6ac23315aedda47c8fce21787"
+    },
+    {
+      "path": "lib/insights/detectors/consistency.ts",
+      "sha256": "4e8443bf5946342eb6b46e22fe69325b7820ea4120a5d6e3f69ad269b8d6e5fc"
+    },
+    {
+      "path": "lib/insights/detectors/instrument.ts",
+      "sha256": "5af1474d812741de4d789c79c01b537a914c7d2541686c88468b2786720127d4"
+    },
+    {
+      "path": "lib/insights/detectors/performance-shift.ts",
+      "sha256": "9ccb945165c5f4816996c56faba3d023f254e21033bc57c302716b08270c0e61"
+    },
+    {
+      "path": "lib/insights/detectors/setup.ts",
+      "sha256": "60feb4854e6f0bc3d87bfd5795e5b5acd8fed0ef1f684cb4b7176f0eb190b69a"
+    },
+    {
+      "path": "lib/insights/detectors/shared.ts",
+      "sha256": "2ff51be45fdca5b56d5f3ab8de47c49b27fc7d0e1fa665c8702d479280db1dfb"
+    },
+    {
+      "path": "lib/insights/detectors/timing.ts",
+      "sha256": "a61debd347eef5b8c49dc838804737d8ef515ef84ab0e297300f4ff73dbf6a2e"
+    },
+    {
+      "path": "tests/insights-trader.test.ts",
+      "sha256": "7d1ec5fb540cd0d2a8ff6e3203b07a94e9717b799a44f845abfafba7d000ab31"
+    },
+    {
+      "path": "tests/insights.test.ts",
+      "sha256": "c6324ec50b00611b478cf68fe5ea2b1bf5b414266148954b940934d7ac8b9d54"
+    },
+    {
+      "path": "tests/insights-handoff.test.ts",
+      "sha256": "0b288f1f33fcd7a2e2a4834389461ffb4c066110b705612da43ac39a9921eaed"
+    },
+    {
+      "path": "tests/insights-synthesis.test.ts",
+      "sha256": "3aba2d165d08167ed9f0404025d50ae927fff74de0331c1144908e9fba5c8317"
+    },
+    {
+      "path": "app/app/calendar/page.tsx",
+      "sha256": "f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f"
+    },
+    {
+      "path": "components/app/CalendarMonthGrid.tsx",
+      "sha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a"
+    },
+    {
+      "path": "lib/coach-facts.ts",
+      "sha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b"
+    },
+    {
+      "path": "lib/firestore/coach-context.ts",
+      "sha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e"
+    },
+    {
+      "path": "app/app/insights/page.tsx",
+      "sha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474"
+    },
+    {
+      "path": "app/app/insights/actions.ts",
+      "sha256": "cbb9456faf9a5a074f560adae6a1fdb8aa5f0b50850f7feb96c68db13c4aa3ee"
+    },
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "sha256": "63f0ad261e689b559b7f8267bdf5ccda4735d0404df5f140b6665a043bb66a69"
+    },
+    {
+      "path": "components/app/insights/InsightsScopeSelect.tsx",
+      "sha256": "c851d974341a64dadbc368d142970146cfcec1244b73c49ded591096cb796592"
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "sha256": "83fceefca33f860db66d9f7ef1009c133c4ec97d86f8d3506b66c8de57d8b419"
+    },
+    {
+      "path": "lib/calendar-focus.ts",
+      "sha256": "1213b818b54d97e031248ff33015c68925f35091c21759e370f3b57c31601dd9"
+    },
+    {
+      "path": "lib/development/coach-handoff.ts",
+      "sha256": "e41d41a9b52244e2bbe65a0dc9a5357cf3db9794bd63a70ba0d1f3640ab20b14"
+    },
+    {
+      "path": "lib/development/directive.ts",
+      "sha256": "5d267381086435c3d9e47f2ad27dc3374966283b3900d12f48b8075627783f90"
+    },
+    {
+      "path": "lib/development/eligibility.ts",
+      "sha256": "65d2f0609ec6ed1dc34709c0041a74eeccb80c4c4eaaae74449222be6ddfea4d"
+    },
+    {
+      "path": "lib/development/evaluators/index.ts",
+      "sha256": "7000156212cd26c19d112f485f09e14dd0eae4c0b4011a42b94a4041caa3d956"
+    },
+    {
+      "path": "lib/development/evaluators/post-loss-reset.ts",
+      "sha256": "4676dd88dbbaad357a3b64adfd0df3181cd7dabaab0016faba20deefe15a2e84"
+    },
+    {
+      "path": "lib/development/evaluators/sessions.ts",
+      "sha256": "35566665e2fee9970b27d1f402878decdeb4c4a9c4e8ee55affe82da136e03c8"
+    },
+    {
+      "path": "lib/development/evaluators/shared.ts",
+      "sha256": "c44cbf2dbf846bbf02e461ff5246081a9633e43cf68adc7a83101e30378f59c4"
+    },
+    {
+      "path": "lib/development/insight-source.ts",
+      "sha256": "70d683f93f9f1dc06b7da9a6be07826e4e72cf008b9153fae162187f198a6b2e"
+    },
+    {
+      "path": "lib/development/orchestrator.ts",
+      "sha256": "7d962bddfa7976a11a9e30db968c08bda72dcac5d00640b68c5f65de0e92058d"
+    },
+    {
+      "path": "lib/development/scope.ts",
+      "sha256": "32ca6934ee8f5924f9a652639fe3a70eef294ded1fcc74393005d56299396aa8"
+    },
+    {
+      "path": "lib/development/stats.ts",
+      "sha256": "01a0188058428d3d2326f260fee32c6ac0a7b2db344324fedc19dce8bbbccb43"
+    },
+    {
+      "path": "lib/development/store.ts",
+      "sha256": "1820e31d38e757afe1013be1b2dbb61f47fa63abccacafe059bf5fcee27e9c00"
+    },
+    {
+      "path": "lib/development/stored.ts",
+      "sha256": "c508919da4ad42cf91b4decce2e2625884ee7724f476fdc5d5cc1c2cff110b7a"
+    },
+    {
+      "path": "lib/development/trades.ts",
+      "sha256": "53f8e47b329103660cae2a4265671b2d8f4dfec650e5a06f8f253fc66b309043"
+    },
+    {
+      "path": "lib/development/types.ts",
+      "sha256": "51a46013b7ecdc45a75e0872d209db6bc148d7782471f1815e85d093cabb4ebe"
+    },
+    {
+      "path": "lib/development/version.ts",
+      "sha256": "22b7de3b6b98a998095db7a22fc90adc51777b0b6e6fe6cb93a974279e551143"
+    },
+    {
+      "path": "lib/development/view.ts",
+      "sha256": "ba3edb5f28063a80e5c398600e28a6904c6a36d0a60f5bbe5d0a20a48d21900c"
+    },
+    {
+      "path": "lib/firestore/coach-handoff.ts",
+      "sha256": "9d37390c5db58bd3c5b39191b2f570c31f3c7039b75ef5ce43ad2a60b3d3ee0f"
+    },
+    {
+      "path": "lib/insights/app-check-client.ts",
+      "sha256": "4a38ef00351474a8e9de064eb601a6e8ea162c893cf9aad994d6dcc164d51add"
+    },
+    {
+      "path": "lib/insights/coach-handoff.ts",
+      "sha256": "05100139998ef7a94a04317175340db2a0df2ab7dd3a3c65c34fb12b2558cfdc"
+    },
+    {
+      "path": "lib/insights/detectors/index.ts",
+      "sha256": "ef6462290566a7cb9dfac5b04c300d6f199b2cf0aabb84545dd7723dbe00e295"
+    },
+    {
+      "path": "lib/insights/handoff-ref.ts",
+      "sha256": "1e9d21d483a4c43afff994f579baed3c807e622ed71a9b393dd0a180058cb3aa"
+    },
+    {
+      "path": "lib/insights/interpret.ts",
+      "sha256": "2f84b2728c036a182f3ffbcab6c78378dce18696c78e1019c7621f80636b7ca4"
+    },
+    {
+      "path": "lib/insights/model.ts",
+      "sha256": "a2e994bfa9fe043a5ef4386cd0c92e658ad96019dbf591ebc80a2e75e741f277"
+    },
+    {
+      "path": "lib/insights/provider.ts",
+      "sha256": "f7e2aff49f84181f42c0c75c9d5e78eb8ebc8e064ae2dd52d9c43bdcc5b0788f"
+    },
+    {
+      "path": "lib/insights/reservation.ts",
+      "sha256": "3c0d4c06fea481eaa20760f2eafd9d347814acc0dfc9a7b1536792c908f15acd"
+    },
+    {
+      "path": "lib/insights/scope.ts",
+      "sha256": "a3ffe9a944eaebb516f84f4c232460bc586214e8cd2a044b3fadb0fadc83768c"
+    },
+    {
+      "path": "lib/insights/stats.ts",
+      "sha256": "b39e1cfaca0a5f61dd26c18ffd2e045213c7d70ff5ff3a13816766cfe07715e8"
+    },
+    {
+      "path": "lib/insights/usage.ts",
+      "sha256": "d93524a92c4675725d0a2d27382551e82e53b74b5f0910b37adcb8cbe12e6f6f"
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "sha256": "a4096a55648faeeac1b1296e3bae2bdce541aebfb99886bcf831dc3ee9bf670f"
+    },
+    {
+      "path": "tests/helpers/insights-data.ts",
+      "sha256": "58160b0cf0b0ca7ec9541fd72774d9ad8485dc836551593b3fa49407de69cab7"
+    },
+    {
+      "path": "components/app/InsightsFirstRun.tsx",
+      "sha256": "40226104b7e1d7cc859dbace99a9900af4f6b9d6ab648c30d065ff28144c1e10"
+    },
+    {
+      "path": "lib/coach-room.ts",
+      "sha256": "9be3191baf323ac856fd9a4c00b592c58bb5f2229174fad4e39e3f2449618773"
+    },
+    {
+      "path": "lib/coach-ai.ts",
+      "sha256": "d7d98a7a61f172e2d70fff7ea8ca14ebcea26535702e242fecb2d1154266c8cf"
+    },
+    {
+      "path": "lib/firestore/coach-conversations.ts",
+      "sha256": "debe22b5c035a9a29f1454f418e0aa6f1e5a6cd29a6acd5ead94e9475d7dc895"
+    },
+    {
+      "path": "components/app/coach/room/parts.tsx",
+      "sha256": "753393cdcf6af2f934242ec7bd11fa75bd397f3bd83720669fd0370446169f62"
+    }
+  ]
+}

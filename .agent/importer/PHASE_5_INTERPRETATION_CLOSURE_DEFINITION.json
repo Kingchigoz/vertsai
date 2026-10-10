@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "P5-A4",
+  "status": "COMPLETE DEFINITION ONLY",
+  "at_utc": "2026-10-08T06:00:56.404146+00:00",
+  "bindings": {
+    ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_ADDENDUM.md": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+    ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_AUTHORIZATION.json": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345"
+  },
+  "additional_paths": [],
+  "production_test_edits": "none by Astra",
+  "acceptance": "none"
+}

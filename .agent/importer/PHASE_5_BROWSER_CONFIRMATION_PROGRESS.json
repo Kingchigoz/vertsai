@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T07:46:31.704275+00:00",
+  "round": "One combined confirmatory round COMPLETE",
+  "scope": "Existing consolidated C1/C2/C3 packet, no new architecture or broad audit",
+  "C2": "PASS actual390x844 fee1\u2192Tabremove keepswholeform aligned;notes\u2192TabSave reachable andvisible",
+  "C3": "PASS actualdesktop/mobileCoach48435once,2members/1group,0of2outcomesunknown,combinedbasis/green1of1",
+  "Insights": "PASS actualcurrentpreservedexternaldesktop/mobilemissingresultwithheldUI",
+  "C1": "Desktop/mobile cross-day Calendar renders without runtime crash, curve stops at financial gap, full net/outcomes unavailable; final BestDay/WorstDay captions Daily financial results unavailable. Existing mobile detail ellipsis retained; AX full text verified.",
+  "models_sha256": "bdb0d9dae71f39e8ed35c6be3fd451266a08ec426c288aa30df2b3eb28a8cae0",
+  "isolation_sha256": "ddd5c63bd773fb7249eb924bef46f250137ee672b17102bbb933bde7e2d0779e",
+  "all68runtime_literal_currentverified_before_confirmation": true,
+  "stylesheet_literalmatch": true,
+  "milestone_acceptance": false,
+  "next": "Chrome proof complete; fixture shutdown pending; full Sol milestone gate still pending"
+}

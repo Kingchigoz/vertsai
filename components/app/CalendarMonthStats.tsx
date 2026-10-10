@@ -42,7 +42,7 @@ export function CalendarMonthResult({
   return (
     <p className="flex items-baseline gap-2.5">
       <span className="text-muted text-[0.8125rem]">Month P&amp;L</span>
-      {monthAvailable ? (
+      {monthAvailable&&totals.netPnlMinor!==null ? (
         <span className={cn("text-[1.125rem] leading-none font-semibold tracking-[-0.01em] tabular-nums", tone(totals.netPnlMinor))}>
           {totals.trades === 0 ? formatMoney(money(0, currency)) : formatPnl(money(totals.netPnlMinor, currency))}
         </span>
@@ -102,10 +102,10 @@ export function CalendarWeekSummary({
       <span
         className={cn(
           "ml-auto text-[0.9375rem] leading-none font-semibold tabular-nums xl:order-2 xl:ml-0 xl:mt-1 xl:text-[1rem]",
-          available ? tone(week.netPnlMinor) : "text-muted",
+          available&&week.netPnlMinor!==null ? tone(week.netPnlMinor) : "text-muted",
         )}
       >
-        {!available ? "—" : week.trades === 0 ? formatMoney(money(0, currency)) : formatPnl(money(week.netPnlMinor, currency))}
+        {!available||week.netPnlMinor===null ? "—" : week.trades === 0 ? formatMoney(money(0, currency)) : formatPnl(money(week.netPnlMinor, currency))}
       </span>
     </div>
   );

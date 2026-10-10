@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T07:16:18.686178+00:00",
+  "status": "Root interim mechanical preservation; not final gate/acceptance",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staged_paths": [],
+  "bindings": [
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "expected": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "actual": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+      "expected": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "actual": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+      "expected": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "actual": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "expected": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "actual": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_4_ACCEPTANCE.md",
+      "expected": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+      "actual": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_4_HUMAN_CHECKPOINT.md",
+      "expected": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+      "actual": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_SOURCE_BASELINE.json",
+      "expected": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+      "actual": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_BASELINE.json",
+      "expected": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+      "actual": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_IMPLEMENTATION_BASE.json",
+      "expected": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+      "actual": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_ADDENDUM.md",
+      "expected": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+      "actual": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_AUTHORIZATION.json",
+      "expected": "e32c8a5e78cb14859235b585bfb55af2d04957f42aa1a2fa3662a5e90e825d42",
+      "actual": "e32c8a5e78cb14859235b585bfb55af2d04957f42aa1a2fa3662a5e90e825d42",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_ADDENDUM.md",
+      "expected": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+      "actual": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_AUTHORIZATION.json",
+      "expected": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+      "actual": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_DEFINITION.json",
+      "expected": "8fd57c1ef0366cd266095a2c263ccffec03c4a94db389ab8d53cfe40d4433f7d",
+      "actual": "8fd57c1ef0366cd266095a2c263ccffec03c4a94db389ab8d53cfe40d4433f7d",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_ADDENDUM.md",
+      "expected": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db",
+      "actual": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_AUTHORIZATION.json",
+      "expected": "1f850db8290bac90a485c779ae366169cb15576e7d6b980580451d4c521b84da",
+      "actual": "1f850db8290bac90a485c779ae366169cb15576e7d6b980580451d4c521b84da",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_DEFINITION.json",
+      "expected": "d21519b91b3b1743092ed6a0eb0b174c72bfde667397c8d8be9af826f59ffed2",
+      "actual": "d21519b91b3b1743092ed6a0eb0b174c72bfde667397c8d8be9af826f59ffed2",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_ADDENDUM.md",
+      "expected": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+      "actual": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_AUTHORIZATION.json",
+      "expected": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345",
+      "actual": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_DEFINITION.json",
+      "expected": "8626c05bb32a007966495e8afcd8882cfb7c951c137691db698ed64100ae81e2",
+      "actual": "8626c05bb32a007966495e8afcd8882cfb7c951c137691db698ed64100ae81e2",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_ADDENDUM.md",
+      "expected": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+      "actual": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_AUTHORIZATION.json",
+      "expected": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+      "actual": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_DEFINITION.json",
+      "expected": "aba3dc8b8ae84c8a5254bf40bbceda52e4e420b7d3ffee3b598c199ce62bc7e7",
+      "actual": "aba3dc8b8ae84c8a5254bf40bbceda52e4e420b7d3ffee3b598c199ce62bc7e7",
+      "matches": true
+    }
+  ],
+  "frozen_all_match": true,
+  "protected_accepted_count": 77,
+  "protected_all_match": false,
+  "protected_failures": [
+    {
+      "path": "lib/trading/import/mapping-suggestions.ts",
+      "expected": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2",
+      "actual": "af263642d2c5be610c866d112b57c02d3b705824ba36641fdb24a2b54ff96325",
+      "matches": false
+    }
+  ],
+  "source_baseline_deltas_outside_authorized": [
+    {
+      "path": "app/app/development/development-loading.ts",
+      "expected": "675ed589eefa4e35e81db1712e135c5db3657bed78456f2f372784011c24ced9",
+      "actual": "f108ce1418c6f0ba8464e036bdb49aa139f932a0db6191c8c0155e6b2ad0aff8"
+    },
+    {
+      "path": "app/app/development/loading.tsx",
+      "expected": "697b7c17ef23ac22bbe4cb5be82bf37cc0b2943e5ba317af28004ef89d851e63",
+      "actual": "46f8b8cd8dc90fd02819d6d4ad089d08c0c1f66fecad726e9fad56a31bda031d"
+    },
+    {
+      "path": "app/app/development/page.tsx",
+      "expected": "dbdfcb3e12abd9eabd02665e8a0a237c54f3ec6a0f2507e73be8ea615a1846de",
+      "actual": "ad6e28fc7304673d77f03f96204403db1d719dc2839fe2c2665190e1730f83ca"
+    },
+    {
+      "path": "app/app/insights/actions.ts",
+      "expected": "5d25dcdc78da04f1c6e4a5f7a4dd238fe9a6010795a651e08c9d06bba2ada7bd",
+      "actual": "cbb9456faf9a5a074f560adae6a1fdb8aa5f0b50850f7feb96c68db13c4aa3ee"
+    },
+    {
+      "path": "components/app/DevelopmentEntryLoading.tsx",
+      "expected": "b3a0ed7ecde858a8d927572820aeb0f82b3ab973defee92fb8fdd2ade8cd5caf",
+      "actual": "340307ac20b93ecfd09a637d9783cdd702a6414fd74e2d7d4ef69b398d034bf0"
+    },
+    {
+      "path": "components/app/DevelopmentFirstRun.tsx",
+      "expected": "06ec3cdee52ea6ae6272b7e94f6a7e055af0ccc96ccc07002fa4bc6d87910adb",
+      "actual": "5057f6ddf7532800925c83224fd5a9a82fd9b72dea18cacdba422500bcd10187"
+    },
+    {
+      "path": "components/app/DevelopmentScreen.tsx",
+      "expected": "1942367127c2ecd8f943d1e69ce447676bfbd948dea32f0b0797dbe928210eaf",
+      "actual": "cdc0163a034ea00577f4284b47815796489e71bbf4071399bc0d429c30b00669"
+    },
+    {
+      "path": "components/app/PresenceStamp.tsx",
+      "expected": "a5231190998943fdc3bd990532b0a0068acfaccca0a39b51020a48bf98a3662b",
+      "actual": "382d6c042bf3d397b69a7f647cc28b8699e0c31cc6df66c6c7107671a4e0c7ef"
+    },
+    {
+      "path": "components/app/coach/room/parts.tsx",
+      "expected": "9f4ea93ffaebaa2ec66567637734077321943973e15c3192cc6b1f7cdf6325c4",
+      "actual": "753393cdcf6af2f934242ec7bd11fa75bd397f3bd83720669fd0370446169f62"
+    },
+    {
+      "path": "components/app/insights/InsightsSkeleton.tsx",
+      "expected": "3d755f9d0ad6a3d53cf4f37d69435cf40f1fb59182c249e9de26b5079b922cf4",
+      "actual": "96f7401137c6771777902175a35c73897fde18a71147c3643269481f4906698d"
+    },
+    {
+      "path": "lib/coach-ai.ts",
+      "expected": "9f8f006577a4589c0316b8b5591c8c3a6211dbb46a5f3327f51c7fadd7eaf5b5",
+      "actual": "d7d98a7a61f172e2d70fff7ea8ca14ebcea26535702e242fecb2d1154266c8cf"
+    },
+    {
+      "path": "lib/coach-room.ts",
+      "expected": "589c6587af31b207dbc51dfd1636d5e1e6acae1d7347448c5bed6f49e4bdd88b",
+      "actual": "9be3191baf323ac856fd9a4c00b592c58bb5f2229174fad4e39e3f2449618773"
+    },
+    {
+      "path": "lib/firestore/coach-conversations.ts",
+      "expected": "045dd4fe6f51c50d0a1039abd2530ee9b776fa5b75cb4960e06738e979f57d1f",
+      "actual": "debe22b5c035a9a29f1454f418e0aa6f1e5a6cd29a6acd5ead94e9475d7dc895"
+    },
+    {
+      "path": "lib/firestore/coach-handoff.ts",
+      "expected": "8da4893d09b015dcf9464a45f033a6c597b1441184f1a469789c6fb6199f1eb7",
+      "actual": "9d37390c5db58bd3c5b39191b2f570c31f3c7039b75ef5ce43ad2a60b3d3ee0f"
+    },
+    {
+      "path": "lib/insights/interpret.ts",
+      "expected": "439931ce580fc7fda2486cd93eaf0c69b76ba54a3d933700990753d1b9809fda",
+      "actual": "2f84b2728c036a182f3ffbcab6c78378dce18696c78e1019c7621f80636b7ca4"
+    },
+    {
+      "path": "lib/presence.ts",
+      "expected": "6dfb313e672e9e08e735b1a9d291f31cee9fcce86998304d0951ab24419797d3",
+      "actual": "b7caf906ab4b7cb45266b660d2932be4c78c417fedaf636768f4c0632371f539"
+    },
+    {
+      "path": "lib/trading/import/mapping-suggestions.ts",
+      "expected": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2",
+      "actual": "af263642d2c5be610c866d112b57c02d3b705824ba36641fdb24a2b54ff96325"
+    },
+    {
+      "path": "tests/finance-loading-state.test.ts",
+      "expected": "9b1b09d8e07518680debe2ce21f1c5258b8c28b5ffeab7752f76cf62e090cc09",
+      "actual": "b454d34410d72b34fa584ee76fd37c943e2029d38e77d6d42bca99964bb5fe3f"
+    },
+    {
+      "path": "tests/screen-loading-state.test.ts",
+      "expected": "f2a7a6bf3505db5a370c945079cd0c88347368cc54169310618630b3a5f2207a",
+      "actual": "dd4be1f674a5f38037a9878b26ae815693c9eefce9faff41a1be261e0e23c006"
+    }
+  ],
+  "account_source_sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+  "A1_full_test_sha256": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5",
+  "note": "Account exactcase verified separately against preserved source baseline; current line numbers shift only two later assertions; no source mutation",
+  "followup_at_utc": "2026-10-08T07:20:36.495575+00:00",
+  "mapping_suggestions_restoration": {
+    "sha256": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2",
+    "matches_accepted": true,
+    "attribution": "Sol removed only two own alias additions; source baseline exact"
+  },
+  "outside_scope_attribution": {
+    "path": ".agent/importer/PHASE_5_OUTSIDE_SCOPE_ATTRIBUTION.json",
+    "sha256": "bae8158634f252b9cde5893ab8c18e077e1664f25f07e5113cb419cc9d3c6484",
+    "external_paths": 18,
+    "root_or_sol_restore_external": false
+  },
+  "frozen_Account_case": {
+    "bytes": 507,
+    "sha256": "311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700",
+    "matches_current": true,
+    "adjacent_blank_newline_also_preserved": true
+  }
+}

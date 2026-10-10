@@ -1,0 +1,32 @@
+{
+  "at_utc": "2026-10-08T07:26:19.351973+00:00",
+  "duplicates_now": [],
+  "originals": [
+    {
+      "path": ".next/dev/types/cache-life.d.ts",
+      "exists": true,
+      "sha256": "4f984436b10cfb43ccf7fc3114dcb851cbefa4d58b7d8ae741aaae0f6e330129"
+    },
+    {
+      "path": ".next/dev/types/root-params.d.ts",
+      "exists": true,
+      "sha256": "f3387dd7800eec3c34273f7a8efad13e864598c7e8f788d321e407390989bb59"
+    },
+    {
+      "path": ".next/dev/types/routes.d.ts",
+      "exists": true,
+      "sha256": "5e2385687ff85a11dbeb1104ee84df704cc4150ec0a2f9efe97d7391d6d9bd78"
+    },
+    {
+      "path": ".next/dev/types/validator.ts",
+      "exists": true,
+      "sha256": "073376eed505359bf989ea820ca18ae733a605d6f350e46065bf24f59f8775ba"
+    }
+  ],
+  "earlier_inspection": ".agent/importer/PHASE_5_GENERATED_TYPES_INSPECTION.json",
+  "authorization": "Human permitted backing up byte-identical generated duplicate files and unchanged tsc; no cleanup now necessary",
+  "root_mutated_generated_files": false,
+  "Sol_mutated_generated_files": false,
+  "attribution": "Both root and Sol explicitly confirm no moves/deletes/backups; duplicate disappearance external generated-state change, cause unknown. No backup or cleanup claimed.",
+  "gate": "Final unchanged npx tsc --noEmit required on literal final source and after final npm test; development clean reported separately"
+}

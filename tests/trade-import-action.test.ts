@@ -136,9 +136,9 @@ const WEB_WITH_FEES =
   ].join("\r\n") + "\r\n";
 
 const MISSING_FEES =
-  "This Trade The Pool export has no Execution fee column, so it doesn't say what each fill cost. " +
-  "Vertsai won't import trades with unknown fees as if they were free. " +
-  "Export your Filled orders from Trade The Pool's web platform instead — that export includes fees.";
+  "This Trade The Pool export has no Execution fee column. " +
+  "Use Generic CSV to save the source once, review its mapping and financial meanings, and explicitly acknowledge unavailable costs. " +
+  "Fees remain unavailable; they are never treated as zero.";
 
 describe("importing a Trade The Pool export that carries no fees", () => {
   it("stops at the preview with the real reason, before anything is reconstructed", async () => {
@@ -147,7 +147,8 @@ describe("importing a Trade The Pool export that carries no fees", () => {
 
     assert.equal(state.stage, "start", "no preview was produced");
     assert.equal(state.preview, null);
-    assert.equal(state.message, MISSING_FEES, "not 'format not recognised'");
+    assert.equal(state.message, MISSING_FEES, "the verified desktop is routed to explicit generic review");
+    assert.equal(state.diagnostics?.[0]?.code, "generic-review-required");
     assert.equal(h.calls.reconstruct, 0, "never reconstructed");
     assert.equal(h.calls.knownFingerprints, 0, "never compared with the account");
     assert.equal(h.calls.commit, 0);
@@ -160,6 +161,7 @@ describe("importing a Trade The Pool export that carries no fees", () => {
 
     assert.equal(state.stage, "start");
     assert.equal(state.message, MISSING_FEES);
+    assert.equal(state.diagnostics?.[0]?.code, "generic-review-required");
     assert.equal(h.calls.reconstruct, 0);
     assert.equal(h.calls.commit, 0, "nothing was written");
   });

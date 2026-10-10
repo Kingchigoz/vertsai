@@ -1,0 +1,15 @@
+{
+  "command": [
+    "node",
+    "--experimental-strip-types",
+    "--input-type=module",
+    "-e",
+    "import {phase5Fixture} from \"./tests/helpers/import-phase-5.ts\"; import {writeFileSync} from \"node:fs\"; const evidence={version:1,fixtures:Object.fromEntries([\"desktop\",\"reversal\"].map(kind=>{const f=phase5Fixture(kind);return [kind,{bytes:f.bytes.length,artifactDigest:f.source.artifactDigest,headers:f.source.headers,rows:f.source.rows,specification:f.mapping.specification,confirmations:f.confirmations,workflowContext:f.input.workflowContext,account:f.account}];}))}; writeFileSync(\".agent/importer/PHASE_5_EXACT_FIXTURE_BINDINGS.json\",JSON.stringify(evidence,null,2)+\"\\n\");"
+  ],
+  "started_at": "2026-10-08T08:44:54.097979+00:00",
+  "finished_at": "2026-10-08T08:44:54.407242+00:00",
+  "exit_code": 0,
+  "log": "/private/tmp/vertsai-phase5-exact-fixture-bindings.log",
+  "log_sha256": "39f805ca870b9d5a60e32afd8ce0528651afee4d2d1975423b461f9121d0c5c0",
+  "result_sha256": "73253c3f205e1a8e6a899ebdaf635c31c81c16e67ea20cc560241511a16dffb9"
+}

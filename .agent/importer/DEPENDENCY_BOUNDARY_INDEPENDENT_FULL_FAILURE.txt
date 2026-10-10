@@ -1,0 +1,65 @@
+      ...
+    # Subtest: rechecks the target Account when reassignment races with its deletion
+    ok 13 - rechecks the target Account when reassignment races with its deletion
+      ---
+      duration_ms: 37.642917
+      type: 'test'
+      ...
+    # Subtest: prevents an Account deletion based on stale empty usage
+    not ok 14 - prevents an Account deletion based on stale empty usage
+      ---
+      duration_ms: 37.68775
+      type: 'test'
+      location: '/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7/tests/trade-validation.test.ts:777:3'
+      failureType: 'testCodeFailure'
+      error: |-
+        The input did not match the regular expression /owns trades/. Input:
+        
+        'Error: Account owns import sessions; remove them before deleting the account.'
+        
+      code: 'ERR_ASSERTION'
+      name: 'AssertionError'
+      expected:
+      actual:
+      error: 'Account owns import sessions; remove them before deleting the account.'
+      stack: |-
+        evalmachine.<anonymous>:348:19
+        async Object.runTransaction (file:///private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7/tests/trade-validation.test.ts:140:24)
+        async Object.deleteAccount (evalmachine.<anonymous>:340:5)
+        async waitForActual (node:assert:644:5)
+        async Function.rejects (node:assert:767:25)
+        async TestContext.<anonymous> (file:///private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7/tests/trade-validation.test.ts:783:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      operator: 'rejects'
+      stack: |-
+        async TestContext.<anonymous> (file:///private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7/tests/trade-validation.test.ts:783:5)
+        async Test.run (node:internal/test_runner/test:1054:7)
+        async Suite.processPendingSubtests (node:internal/test_runner/test:744:7)
+      ...
+    # Subtest: prevents currency, timezone, boundary and market edits based on stale empty usage
+    ok 15 - prevents currency, timezone, boundary and market edits based on stale empty usage
+      ---
+      duration_ms: 148.648875
+      type: 'test'
+      ...
+    # Subtest: reconciles persisted ordering and rederives intentional sequence edits
+    ok 16 - reconciles persisted ordering and rederives intentional sequence edits
+      ---
+      duration_ms: 67.756708
+      type: 'test'
+      ...
+    1..16
+not ok 1181 - transaction and revision safety
+  ---
+  duration_ms: 1122.008625
+  type: 'suite'
+  location: '/private/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7/tests/trade-validation.test.ts:629:1'
+  failureType: 'subtestsFailed'
+  error: '1 subtest failed'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: P&L provenance and fingerprints on the way back out
+    # Subtest: reads back a trade holding two identical fills
+    ok 1 - reads back a trade holding two identical fills
+      ---

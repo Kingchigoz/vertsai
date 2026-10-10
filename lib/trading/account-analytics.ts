@@ -35,7 +35,7 @@ export type Weekday = (typeof WEEKDAYS)[number];
 
 export interface WeekdayResult {
   day: Weekday;
-  netPnlMinor: number;
+  netPnlMinor: number|null;
   trades: number;
   /** True where the account has never traded that weekday, which is not a nought result. */
   untraded: boolean;
@@ -54,7 +54,7 @@ export interface WeekdayResult {
  * in UTC, which turns a Monday in Edmonton into the Sunday before it.
  */
 export function weekdayPerformance(days: readonly AnalyticsDay[]): WeekdayResult[] {
-  const buckets = new Map<Weekday, { netPnlMinor: number; trades: number; seen: boolean }>(
+  const buckets = new Map<Weekday, { netPnlMinor: number|null; trades: number; seen: boolean }>(
     WEEKDAYS.map((day) => [day, { netPnlMinor: 0, trades: 0, seen: false }]),
   );
 
@@ -62,7 +62,7 @@ export function weekdayPerformance(days: readonly AnalyticsDay[]): WeekdayResult
     const weekday = weekdayOf(day.tradingDay);
     if (!weekday) continue;
     const bucket = buckets.get(weekday)!;
-    bucket.netPnlMinor += day.netPnlMinor;
+    bucket.netPnlMinor=bucket.netPnlMinor===null||day.netPnlMinor===null?null:bucket.netPnlMinor+day.netPnlMinor;
     bucket.trades += day.trades;
     /* A rollup exists for this day, so it was traded even if it came out flat. */
     bucket.seen = true;
@@ -122,7 +122,9 @@ export function tradesInWeekOf(days: readonly AnalyticsDay[], tradingDay: string
  */
 export function cumulativeSeries(days: readonly AnalyticsDay[]): number[] {
   let running = 0;
-  return days.map((day) => (running += day.netPnlMinor));
+  const series:number[]=[];
+  for(const day of days){if(day.netPnlMinor===null)break;running+=day.netPnlMinor;if(!Number.isSafeInteger(running))break;series.push(running);}
+  return series;
 }
 
 /* ── profit factor ─────────────────────────────────────────────────────────────── */
@@ -148,13 +150,13 @@ export type ProfitFactor =
  * per-trade net result, so this agrees with net P&L by construction.
  */
 export function profitFactor(input: {
-  grossProfitMinor: number;
-  grossLossMinor: number;
+  grossProfitMinor: number|null;
+  grossLossMinor: number|null;
   trades: number;
 }): ProfitFactor {
   const { grossProfitMinor, grossLossMinor, trades } = input;
   if (trades === 0) return { status: "no-trades" };
-  if (!Number.isFinite(grossProfitMinor) || !Number.isFinite(grossLossMinor)) {
+  if (grossProfitMinor===null || grossLossMinor===null || !Number.isFinite(grossProfitMinor) || !Number.isFinite(grossLossMinor)) {
     return { status: "unavailable" };
   }
   if (grossLossMinor <= 0) return { status: "no-losses", grossProfitMinor };
@@ -176,7 +178,7 @@ export function formatProfitFactor(factor: ProfitFactor): string {
 export interface SetupResult {
   setupId: string;
   name: string;
-  netPnlMinor: number;
+  netPnlMinor: number | null;
   trades: number;
 }
 
@@ -192,9 +194,10 @@ export function rankSetups(
   rows: readonly SetupResult[],
   limit: number,
 ): { shown: SetupResult[]; other: SetupResult | null } {
+  if (rows.some(row => row.trades > 0 && row.netPnlMinor === null)) return {shown:[],other:null};
   const traded = rows.filter((row) => row.trades > 0);
   const ordered = [...traded].sort(
-    (a, b) => Math.abs(b.netPnlMinor) - Math.abs(a.netPnlMinor) || a.name.localeCompare(b.name),
+    (a, b) => Math.abs(b.netPnlMinor!) - Math.abs(a.netPnlMinor!) || a.name.localeCompare(b.name),
   );
   if (ordered.length <= limit) return { shown: ordered, other: null };
 
@@ -205,7 +208,7 @@ export function rankSetups(
     other: {
       setupId: "__other",
       name: "Other",
-      netPnlMinor: rest.reduce((total, row) => total + row.netPnlMinor, 0),
+      netPnlMinor: rest.reduce((total, row) => total + row.netPnlMinor!, 0),
       trades: rest.reduce((total, row) => total + row.trades, 0),
     },
   };

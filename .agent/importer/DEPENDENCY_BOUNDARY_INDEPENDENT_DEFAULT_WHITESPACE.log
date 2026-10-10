@@ -1,0 +1,51 @@
+.agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff:5: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff:9: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff:11: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff:23: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff:11: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff:13: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff:11: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff:11: trailing whitespace.
++ 
+.agent/importer/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff:11: trailing whitespace.
++ 
+tests/fixtures/import-phase-5-desktop.csv:1: trailing whitespace.
++﻿Date/Time;Symbol;Side;Quantity;Net P/L;Price;
+tests/fixtures/import-phase-5-desktop.csv:2: trailing whitespace.
++2026-09-18 9:31:00 AM;AAA;Buy;1,100;120.00 USD;4.00;
+tests/fixtures/import-phase-5-desktop.csv:3: trailing whitespace.
++2026-09-18 9:30:00 AM;AAA;Sell;1,100;-5.50 USD;4.11;
+tests/fixtures/import-phase-5-desktop.csv:4: trailing whitespace.
++
+tests/fixtures/import-phase-5-desktop.csv:4: new blank line at EOF.
+tests/fixtures/import-phase-5-reversal.csv:1: trailing whitespace.
++Date/Time;Symbol;Side;Quantity;Price;Net P/L;
+tests/fixtures/import-phase-5-reversal.csv:2: trailing whitespace.
++18.09.2026  09:32:00;XYZ;Sell;20;14.50;9.25 USD;
+tests/fixtures/import-phase-5-reversal.csv:3: trailing whitespace.
++18.09.2026  09:31:00;XYZ;Buy;500;14.00;477.50 USD;
+tests/fixtures/import-phase-5-reversal.csv:4: trailing whitespace.
++18.09.2026  09:30:20;XYZ;Sell;160;15.00;-0.80 USD;
+tests/fixtures/import-phase-5-reversal.csv:5: trailing whitespace.
++18.09.2026  09:30:10;XYZ;Sell;160;15.00;-0.80 USD;
+tests/fixtures/import-phase-5-reversal.csv:6: trailing whitespace.
++18.09.2026  09:30:00;XYZ;Sell;160;15.00;-0.80 USD;
+tests/fixtures/import-phase-6-ttp-rich.csv:1: trailing whitespace.
++Date/Time;Symbol;Side;Quantity;Price;Execution fee;Net P/L;
+tests/fixtures/import-phase-6-ttp-rich.csv:2: trailing whitespace.
++18.09.2026  09:32:00;XYZ;Sell;20;14.50;-0.75 USD;9.25 USD;
+tests/fixtures/import-phase-6-ttp-rich.csv:3: trailing whitespace.
++18.09.2026  09:31:00;XYZ;Buy;500;14.00;-2.50 USD;477.50 USD;
+tests/fixtures/import-phase-6-ttp-rich.csv:4: trailing whitespace.
++18.09.2026  09:30:20;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;
+tests/fixtures/import-phase-6-ttp-rich.csv:5: trailing whitespace.
++18.09.2026  09:30:10;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;
+tests/fixtures/import-phase-6-ttp-rich.csv:6: trailing whitespace.
++18.09.2026  09:30:00;XYZ;Sell;160;15.00;-0.80 USD;-0.80 USD;

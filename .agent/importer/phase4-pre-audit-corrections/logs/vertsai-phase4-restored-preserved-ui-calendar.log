@@ -1,0 +1,1929 @@
+TAP version 13
+# (node:55404) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/auth-ui.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: popup progress waits for session and navigates safely: /app/playbook
+ok 1 - popup progress waits for session and navigates safely: /app/playbook
+  ---
+  duration_ms: 194.291708
+  type: 'test'
+  ...
+# Subtest: popup progress waits for session and navigates safely: https://evil.invalid
+ok 2 - popup progress waits for session and navigates safely: https://evil.invalid
+  ---
+  duration_ms: 42.775791
+  type: 'test'
+  ...
+# Subtest: popup cancellation restores the form and readable error
+ok 3 - popup cancellation restores the form and readable error
+  ---
+  duration_ms: 32.757458
+  type: 'test'
+  ...
+# Subtest: session rejection restores the form without navigation
+ok 4 - session rejection restores the form without navigation
+  ---
+  duration_ms: 20.558875
+  type: 'test'
+  ...
+# Subtest: blocked popup starts redirect without completing or navigating
+ok 5 - blocked popup starts redirect without completing or navigating
+  ---
+  duration_ms: 22.802208
+  type: 'test'
+  ...
+# Subtest: redirect success survives effect replay with one POST and no later replay
+ok 6 - redirect success survives effect replay with one POST and no later replay
+  ---
+  duration_ms: 24.31075
+  type: 'test'
+  ...
+# Subtest: null redirect never exchanges currentUser and restores ordinary login
+ok 7 - null redirect never exchanges currentUser and restores ordinary login
+  ---
+  duration_ms: 24.309125
+  type: 'test'
+  ...
+# Subtest: redirect session rejection is shared, reported and never navigates
+ok 8 - redirect session rejection is shared, reported and never navigates
+  ---
+  duration_ms: 23.978875
+  type: 'test'
+  ...
+# Subtest: redirect error restores the form: auth/popup-closed-by-user
+ok 9 - redirect error restores the form: auth/popup-closed-by-user
+  ---
+  duration_ms: 17.138917
+  type: 'test'
+  ...
+# Subtest: redirect error restores the form: auth/network-request-failed
+ok 10 - redirect error restores the form: auth/network-request-failed
+  ---
+  duration_ms: 14.621917
+  type: 'test'
+  ...
+# Subtest: login switch link preserves only validated next
+ok 11 - login switch link preserves only validated next
+  ---
+  duration_ms: 26.828458
+  type: 'test'
+  ...
+# Subtest: login server page verifies cookie before respecting safe next
+ok 12 - login server page verifies cookie before respecting safe next
+  ---
+  duration_ms: 4.623292
+  type: 'test'
+  ...
+# Subtest: signup switch link preserves only validated next
+ok 13 - signup switch link preserves only validated next
+  ---
+  duration_ms: 27.660958
+  type: 'test'
+  ...
+# Subtest: signup server page verifies cookie before respecting safe next
+ok 14 - signup server page verifies cookie before respecting safe next
+  ---
+  duration_ms: 3.351959
+  type: 'test'
+  ...
+# Subtest: email sign-in still waits for the same session exchange
+ok 15 - email sign-in still waits for the same session exchange
+  ---
+  duration_ms: 4.825125
+  type: 'test'
+  ...
+# Subtest: the Settings account action keeps DELETE then Firebase sign-out then navigation
+ok 16 - the Settings account action keeps DELETE then Firebase sign-out then navigation
+  ---
+  duration_ms: 8.776125
+  type: 'test'
+  ...
+# Subtest: a failed sign-out says so and can be tried again, instead of quietly resetting
+ok 17 - a failed sign-out says so and can be tried again, instead of quietly resetting
+  ---
+  duration_ms: 3.934917
+  type: 'test'
+  ...
+# Subtest: mobile drawer ends on its links, scrolls, preserves safe areas and traps enabled controls
+ok 18 - mobile drawer ends on its links, scrolls, preserves safe areas and traps enabled controls
+  ---
+  duration_ms: 6.857709
+  type: 'test'
+  ...
+# (node:55405) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/calendar-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Calendar Server Action ownership
+    # Subtest: derives the uid for every mutation and ignores a submitted uid
+    ok 1 - derives the uid for every mutation and ignores a submitted uid
+      ---
+      duration_ms: 180.996542
+      type: 'test'
+      ...
+    # Subtest: performs no mutation without a verified session
+    ok 2 - performs no mutation without a verified session
+      ---
+      duration_ms: 23.896292
+      type: 'test'
+      ...
+    # Subtest: rejects unsafe mutation ids before a repository path is built
+    ok 3 - rejects unsafe mutation ids before a repository path is built
+      ---
+      duration_ms: 24.084292
+      type: 'test'
+      ...
+    1..3
+ok 19 - Calendar Server Action ownership
+  ---
+  duration_ms: 229.917542
+  type: 'suite'
+  ...
+# Subtest: Calendar Server Actions and the selected account
+    # Subtest: files a new event and note against the account the calendar is showing
+    ok 1 - files a new event and note against the account the calendar is showing
+      ---
+      duration_ms: 14.544667
+      type: 'test'
+      ...
+    # Subtest: refuses an account the trader does not own, however the form was posted
+    ok 2 - refuses an account the trader does not own, however the form was posted
+      ---
+      duration_ms: 21.287875
+      type: 'test'
+      ...
+    # Subtest: refuses a new entry that names no account at all
+    ok 3 - refuses a new entry that names no account at all
+      ---
+      duration_ms: 10.767041
+      type: 'test'
+      ...
+    # Subtest: sends no account when editing, so an edit cannot move a record
+    ok 4 - sends no account when editing, so an edit cannot move a record
+      ---
+      duration_ms: 12.009917
+      type: 'test'
+      ...
+    1..4
+ok 20 - Calendar Server Actions and the selected account
+  ---
+  duration_ms: 59.304459
+  type: 'suite'
+  ...
+# Subtest: adding a note from Event Details
+    # Subtest: carries the event and the account the panel was opened on
+    ok 1 - carries the event and the account the panel was opened on
+      ---
+      duration_ms: 20.094792
+      type: 'test'
+      ...
+    # Subtest: stores no event link when the note was not written from an event
+    ok 2 - stores no event link when the note was not written from an event
+      ---
+      duration_ms: 21.833167
+      type: 'test'
+      ...
+    # Subtest: drops an unsafe event id rather than passing it to a repository path
+    ok 3 - drops an unsafe event id rather than passing it to a repository path
+      ---
+      duration_ms: 14.916542
+      type: 'test'
+      ...
+    1..3
+ok 21 - adding a note from Event Details
+  ---
+  duration_ms: 57.102667
+  type: 'suite'
+  ...
+# (node:55406) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/calendar-entries.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: an event a trader writes
+    # Subtest: accepts a complete one and normalises its optionals to null
+    ok 1 - accepts a complete one and normalises its optionals to null
+      ---
+      duration_ms: 8.513542
+      type: 'test'
+      ...
+    # Subtest: treats an absent time as all-day and refuses a malformed one
+    ok 2 - treats an absent time as all-day and refuses a malformed one
+      ---
+      duration_ms: 1.760083
+      type: 'test'
+      ...
+    # Subtest: refuses an impossible date, an empty name, and an unknown category
+    ok 3 - refuses an impossible date, an empty name, and an unknown category
+      ---
+      duration_ms: 0.6275
+      type: 'test'
+      ...
+    # Subtest: neither asks for an importance nor accepts one
+    ok 4 - neither asks for an importance nor accepts one
+      ---
+      duration_ms: 0.194542
+      type: 'test'
+      ...
+    # Subtest: rejects overlong optional text instead of silently truncating what was submitted
+    ok 5 - rejects overlong optional text instead of silently truncating what was submitted
+      ---
+      duration_ms: 0.157416
+      type: 'test'
+      ...
+    # Subtest: has no note of its own to write
+    ok 6 - has no note of its own to write
+      ---
+      duration_ms: 0.118708
+      type: 'test'
+      ...
+    # Subtest: and the account it belongs to
+        # Subtest: keeps the account a new event was written against
+        ok 1 - keeps the account a new event was written against
+          ---
+          duration_ms: 0.539583
+          type: 'test'
+          ...
+        # Subtest: refuses an event with no account rather than choosing one
+        ok 2 - refuses an event with no account rather than choosing one
+          ---
+          duration_ms: 1.070916
+          type: 'test'
+          ...
+        # Subtest: refuses an account the trader does not own
+        ok 3 - refuses an account the trader does not own
+          ---
+          duration_ms: 0.504167
+          type: 'test'
+          ...
+        # Subtest: keeps an optional description and a safe link
+        ok 4 - keeps an optional description and a safe link
+          ---
+          duration_ms: 0.605916
+          type: 'test'
+          ...
+        # Subtest: treats an absent description and link as absent, not as empty strings
+        ok 5 - treats an absent description and link as absent, not as empty strings
+          ---
+          duration_ms: 0.130375
+          type: 'test'
+          ...
+        # Subtest: refuses a link that is not plainly http or https
+        ok 6 - refuses a link that is not plainly http or https
+          ---
+          duration_ms: 0.588542
+          type: 'test'
+          ...
+        # Subtest: fills in a missing scheme rather than refusing the address
+        ok 7 - fills in a missing scheme rather than refusing the address
+          ---
+          duration_ms: 0.185917
+          type: 'test'
+          ...
+        # Subtest: leaves a scheme that is already there alone
+        ok 8 - leaves a scheme that is already there alone
+          ---
+          duration_ms: 0.162625
+          type: 'test'
+          ...
+        # Subtest: treats a blank link as no link at all
+        ok 9 - treats a blank link as no link at all
+          ---
+          duration_ms: 0.085125
+          type: 'test'
+          ...
+        # Subtest: refuses a description or a link longer than the model allows
+        ok 10 - refuses a description or a link longer than the model allows
+          ---
+          duration_ms: 0.0935
+          type: 'test'
+          ...
+        # Subtest: has no account to change when an event is edited
+        ok 11 - has no account to change when an event is edited
+          ---
+          duration_ms: 0.06925
+          type: 'test'
+          ...
+        1..11
+    ok 7 - and the account it belongs to
+      ---
+      duration_ms: 4.729833
+      type: 'suite'
+      ...
+    1..7
+ok 22 - an event a trader writes
+  ---
+  duration_ms: 17.399042
+  type: 'suite'
+  ...
+# Subtest: a note a trader writes
+    # Subtest: keeps the account a new note was written against
+    ok 1 - keeps the account a new note was written against
+      ---
+      duration_ms: 0.2425
+      type: 'test'
+      ...
+    # Subtest: refuses a note with no account rather than storing an unassigned one
+    ok 2 - refuses a note with no account rather than storing an unassigned one
+      ---
+      duration_ms: 0.097541
+      type: 'test'
+      ...
+    # Subtest: has no account to change when a note is edited
+    ok 3 - has no account to change when a note is edited
+      ---
+      duration_ms: 0.067875
+      type: 'test'
+      ...
+    # Subtest: refuses an account the trader does not own
+    ok 4 - refuses an account the trader does not own
+      ---
+      duration_ms: 17.525416
+      type: 'test'
+      ...
+    # Subtest: refuses an empty body and an impossible date
+    ok 5 - refuses an empty body and an impossible date
+      ---
+      duration_ms: 0.203792
+      type: 'test'
+      ...
+    1..5
+ok 23 - a note a trader writes
+  ---
+  duration_ms: 18.312875
+  type: 'suite'
+  ...
+# Subtest: arranging entries on days
+    # Subtest: indexes by date and drops anything not dated
+    ok 1 - indexes by date and drops anything not dated
+      ---
+      duration_ms: 0.161417
+      type: 'test'
+      ...
+    # Subtest: puts all-day events first, then orders a day by the clock
+    ok 2 - puts all-day events first, then orders a day by the clock
+      ---
+      duration_ms: 10.821625
+      type: 'test'
+      ...
+    1..2
+ok 24 - arranging entries on days
+  ---
+  duration_ms: 11.097375
+  type: 'suite'
+  ...
+# Subtest: Calendar route wiring
+    # Subtest: draws a day as a block rather than as a control
+    ok 1 - draws a day as a block rather than as a control
+      ---
+      duration_ms: 1.530792
+      type: 'test'
+      ...
+    # Subtest: steps between months without a Today button and without jumping to the top
+    ok 2 - steps between months without a Today button and without jumping to the top
+      ---
+      duration_ms: 0.811458
+      type: 'test'
+      ...
+    # Subtest: keeps the marks that report real state inside the cell
+    ok 3 - keeps the marks that report real state inside the cell
+      ---
+      duration_ms: 0.56425
+      type: 'test'
+      ...
+    # Subtest: does not aggregate or present partial Trade pages as complete money
+    ok 4 - does not aggregate or present partial Trade pages as complete money
+      ---
+      duration_ms: 0.134917
+      type: 'test'
+      ...
+    # Subtest: offers exactly two tabs, Calendar and Stats
+    ok 5 - offers exactly two tabs, Calendar and Stats
+      ---
+      duration_ms: 0.132542
+      type: 'test'
+      ...
+    # Subtest: neither reads nor shows Events and Notes
+    ok 6 - neither reads nor shows Events and Notes
+      ---
+      duration_ms: 0.425166
+      type: 'test'
+      ...
+    # Subtest: leaves the Events and Notes data layer in place
+    ok 7 - leaves the Events and Notes data layer in place
+      ---
+      duration_ms: 1.606208
+      type: 'test'
+      ...
+    # Subtest: builds the month rail from separate account-scoped month and edge reads
+    ok 8 - builds the month rail from separate account-scoped month and edge reads
+      ---
+      duration_ms: 0.1175
+      type: 'test'
+      ...
+    # Subtest: separates month availability from each weekly row's completeness
+    ok 9 - separates month availability from each weekly row's completeness
+      ---
+      duration_ms: 0.067833
+      type: 'test'
+      ...
+    # Subtest: shows the month as a P&L reading, leaving trade counts and ratios to Stats
+    ok 10 - shows the month as a P&L reading, leaving trade counts and ratios to Stats
+      ---
+      duration_ms: 0.327459
+      type: 'test'
+      ...
+    # Subtest: puts each week's result inside its own calendar row, matched by the row's first day
+    ok 11 - puts each week's result inside its own calendar row, matched by the row's first day
+      ---
+      duration_ms: 0.313
+      type: 'test'
+      ...
+    # Subtest: keeps a week's result a plain reading: no dates repeated, no link, no chevron
+    ok 12 - keeps a week's result a plain reading: no dates repeated, no link, no chevron
+      ---
+      duration_ms: 0.288292
+      type: 'test'
+      ...
+    # Subtest: hides a phone-width day's figure from sight only, never from the text
+    ok 13 - hides a phone-width day's figure from sight only, never from the text
+      ---
+      duration_ms: 0.171958
+      type: 'test'
+      ...
+    # Subtest: ends the calendar at its last week, with no legend beneath it
+    ok 14 - ends the calendar at its last week, with no legend beneath it
+      ---
+      duration_ms: 0.185542
+      type: 'test'
+      ...
+    # Subtest: prints profit, loss and today in daylight tones that read as text, as Finance's gains do
+    ok 15 - prints profit, loss and today in daylight tones that read as text, as Finance's gains do
+      ---
+      duration_ms: 0.82725
+      type: 'test'
+      ...
+    # Subtest: lays Calendar out without the old side rail or its row-alignment mode
+    ok 16 - lays Calendar out without the old side rail or its row-alignment mode
+      ---
+      duration_ms: 0.164708
+      type: 'test'
+      ...
+    # Subtest: keeps a neighbouring month's money out of the calendar cells
+    ok 17 - keeps a neighbouring month's money out of the calendar cells
+      ---
+      duration_ms: 0.115709
+      type: 'test'
+      ...
+    # Subtest: reads Stats from four account-scoped sources, once each
+    ok 18 - reads Stats from four account-scoped sources, once each
+      ---
+      duration_ms: 0.211459
+      type: 'test'
+      ...
+    # Subtest: withholds a month that was not read completely
+    ok 19 - withholds a month that was not read completely
+      ---
+      duration_ms: 0.092667
+      type: 'test'
+      ...
+    1..19
+ok 25 - Calendar route wiring
+  ---
+  duration_ms: 8.983375
+  type: 'suite'
+  ...
+# Subtest: no reference data reached the product
+    # Subtest: lib/trading/calendar.ts contains no invented trading data
+    ok 1 - lib/trading/calendar.ts contains no invented trading data
+      ---
+      duration_ms: 0.363958
+      type: 'test'
+      ...
+    # Subtest: lib/trading/calendar-entries.ts contains no invented trading data
+    ok 2 - lib/trading/calendar-entries.ts contains no invented trading data
+      ---
+      duration_ms: 0.291917
+      type: 'test'
+      ...
+    # Subtest: lib/firestore/calendar.ts contains no invented trading data
+    ok 3 - lib/firestore/calendar.ts contains no invented trading data
+      ---
+      duration_ms: 0.162666
+      type: 'test'
+      ...
+    # Subtest: lib/firestore/calendar-month.ts contains no invented trading data
+    ok 4 - lib/firestore/calendar-month.ts contains no invented trading data
+      ---
+      duration_ms: 0.062833
+      type: 'test'
+      ...
+    # Subtest: app/app/calendar/page.tsx contains no invented trading data
+    ok 5 - app/app/calendar/page.tsx contains no invented trading data
+      ---
+      duration_ms: 0.121291
+      type: 'test'
+      ...
+    # Subtest: app/app/calendar/actions.ts contains no invented trading data
+    ok 6 - app/app/calendar/actions.ts contains no invented trading data
+      ---
+      duration_ms: 0.071958
+      type: 'test'
+      ...
+    # Subtest: components/app/CalendarMonthGrid.tsx contains no invented trading data
+    ok 7 - components/app/CalendarMonthGrid.tsx contains no invented trading data
+      ---
+      duration_ms: 0.079583
+      type: 'test'
+      ...
+    # Subtest: components/app/CalendarMonthStats.tsx contains no invented trading data
+    ok 8 - components/app/CalendarMonthStats.tsx contains no invented trading data
+      ---
+      duration_ms: 0.05275
+      type: 'test'
+      ...
+    # Subtest: components/app/CalendarChrome.tsx contains no invented trading data
+    ok 9 - components/app/CalendarChrome.tsx contains no invented trading data
+      ---
+      duration_ms: 0.043125
+      type: 'test'
+      ...
+    # Subtest: components/app/CalendarStats.tsx contains no invented trading data
+    ok 10 - components/app/CalendarStats.tsx contains no invented trading data
+      ---
+      duration_ms: 0.284458
+      type: 'test'
+      ...
+    # Subtest: lib/trading/calendar-stats.ts contains no invented trading data
+    ok 11 - lib/trading/calendar-stats.ts contains no invented trading data
+      ---
+      duration_ms: 0.089708
+      type: 'test'
+      ...
+    # Subtest: components/app/CalendarAccountSelect.tsx contains no invented trading data
+    ok 12 - components/app/CalendarAccountSelect.tsx contains no invented trading data
+      ---
+      duration_ms: 0.053833
+      type: 'test'
+      ...
+    # Subtest: components/app/CalendarMonthPicker.tsx contains no invented trading data
+    ok 13 - components/app/CalendarMonthPicker.tsx contains no invented trading data
+      ---
+      duration_ms: 0.056917
+      type: 'test'
+      ...
+    # Subtest: components/app/ConfirmDelete.tsx contains no invented trading data
+    ok 14 - components/app/ConfirmDelete.tsx contains no invented trading data
+      ---
+      duration_ms: 0.048083
+      type: 'test'
+      ...
+    # Subtest: ships no seed, fixture or demo data alongside the feature
+    ok 15 - ships no seed, fixture or demo data alongside the feature
+      ---
+      duration_ms: 0.48275
+      type: 'test'
+      ...
+    1..15
+ok 26 - no reference data reached the product
+  ---
+  duration_ms: 2.451125
+  type: 'suite'
+  ...
+# (node:55407) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/calendar-loading-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: what Calendar's loading boundary draws
+    # Subtest: A — no account: the page's own no-account screen
+    ok 1 - A — no account: the page's own no-account screen
+      ---
+      duration_ms: 0.689333
+      type: 'test'
+      ...
+    # Subtest: B — accounts: the Calendar itself
+    ok 2 - B — accounts: the Calendar itself
+      ---
+      duration_ms: 0.088375
+      type: 'test'
+      ...
+    # Subtest: C — not known: neutral, guessing neither
+    ok 3 - C — not known: neutral, guessing neither
+      ---
+      duration_ms: 0.070292
+      type: 'test'
+      ...
+    # Subtest: uses only the signed-in trader's own hint
+    ok 4 - uses only the signed-in trader's own hint
+      ---
+      duration_ms: 0.686708
+      type: 'test'
+      ...
+    # Subtest: marks the tab the address asks for, as the page does
+    ok 5 - marks the tab the address asks for, as the page does
+      ---
+      duration_ms: 1.690084
+      type: 'test'
+      ...
+    # Subtest: gives the grid as many weeks as the month has, and nothing for a non-month
+    ok 6 - gives the grid as many weeks as the month has, and nothing for a non-month
+      ---
+      duration_ms: 0.55425
+      type: 'test'
+      ...
+    1..6
+ok 27 - what Calendar's loading boundary draws
+  ---
+  duration_ms: 4.663709
+  type: 'suite'
+  ...
+# Subtest: Calendar's loading grid never guesses the account's month
+    # Subtest: with a month in the address, draws exactly that month's weeks, as the page shows it
+    ok 1 - with a month in the address, draws exactly that month's weeks, as the page shows it
+      ---
+      duration_ms: 1.393292
+      type: 'test'
+      ...
+    # Subtest: mid-month, every account is in the same month, so the grid is exact
+    ok 2 - mid-month, every account is in the same month, so the grid is exact
+      ---
+      duration_ms: 0.735333
+      type: 'test'
+      ...
+    # Subtest: at every hour around every month boundary, draws no week the account's month lacks
+    ok 3 - at every hour around every month boundary, draws no week the account's month lacks
+      ---
+      duration_ms: 676.099459
+      type: 'test'
+      ...
+    # Subtest: is the same in every browser and on the server: it depends on the instant, not the clock's zone
+    ok 4 - is the same in every browser and on the server: it depends on the instant, not the clock's zone
+      ---
+      duration_ms: 0.459875
+      type: 'test'
+      ...
+    1..4
+ok 28 - Calendar's loading grid never guesses the account's month
+  ---
+  duration_ms: 679.124708
+  type: 'suite'
+  ...
+# Subtest: the Calendar loading frames
+    # Subtest: decides in the browser at the click, from the signed-in trader's hint, reading cookies only
+    ok 1 - decides in the browser at the click, from the signed-in trader's hint, reading cookies only
+      ---
+      duration_ms: 0.390416
+      type: 'test'
+      ...
+    # Subtest: A — draws the page's own no-account screen, without the mountain
+    ok 2 - A — draws the page's own no-account screen, without the mountain
+      ---
+      duration_ms: 0.166667
+      type: 'test'
+      ...
+    # Subtest: B — draws the page's own heading, tabs and grid structure
+    ok 3 - B — draws the page's own heading, tabs and grid structure
+      ---
+      duration_ms: 0.296916
+      type: 'test'
+      ...
+    # Subtest: B — invents nothing: no day numbers, no figures, no stats panel
+    ok 4 - B — invents nothing: no day numbers, no figures, no stats panel
+      ---
+      duration_ms: 0.195916
+      type: 'test'
+      ...
+    # Subtest: C — draws nothing when the state is not known
+    ok 5 - C — draws nothing when the state is not known
+      ---
+      duration_ms: 0.117708
+      type: 'test'
+      ...
+    # Subtest: is told by the page what is true, from the read it already makes
+    ok 6 - is told by the page what is true, from the read it already makes
+      ---
+      duration_ms: 0.097
+      type: 'test'
+      ...
+    1..6
+ok 29 - the Calendar loading frames
+  ---
+  duration_ms: 1.398625
+  type: 'suite'
+  ...
+# Subtest: the Calendar link in the navigation keeps the account Calendar is showing, and only that
+    # Subtest: the page reads the account by that rule
+    ok 1 - the page reads the account by that rule
+      ---
+      duration_ms: 0.634292
+      type: 'test'
+      ...
+    # Subtest: /app/calendar?account=acc-x: choosing Calendar again shows the same account
+    ok 2 - /app/calendar?account=acc-x: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.729375
+      type: 'test'
+      ...
+    # Subtest: /app/calendar?account=acc-y&month=2025-03&tab=stats: choosing Calendar again shows the same account
+    ok 3 - /app/calendar?account=acc-y&month=2025-03&tab=stats: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.181875
+      type: 'test'
+      ...
+    # Subtest: /app/calendar: choosing Calendar again shows the same account
+    ok 4 - /app/calendar: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.308834
+      type: 'test'
+      ...
+    # Subtest: /app/calendar?account=: choosing Calendar again shows the same account
+    ok 5 - /app/calendar?account=: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.120916
+      type: 'test'
+      ...
+    # Subtest: /app/calendar?account=someone-elses: choosing Calendar again shows the same account
+    ok 6 - /app/calendar?account=someone-elses: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.134375
+      type: 'test'
+      ...
+    # Subtest: /app/calendar?account=acc-x&account=acc-y: choosing Calendar again shows the same account
+    ok 7 - /app/calendar?account=acc-x&account=acc-y: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.088834
+      type: 'test'
+      ...
+    # Subtest: /app/calendar?account=acc-y&account=acc-x: choosing Calendar again shows the same account
+    ok 8 - /app/calendar?account=acc-y&account=acc-x: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.078083
+      type: 'test'
+      ...
+    # Subtest: /app/calendar?account=acc-x%26month%3D2020-01: choosing Calendar again shows the same account
+    ok 9 - /app/calendar?account=acc-x%26month%3D2020-01: choosing Calendar again shows the same account
+      ---
+      duration_ms: 0.087417
+      type: 'test'
+      ...
+    # Subtest: on Calendar for an account: the link keeps that account
+    ok 10 - on Calendar for an account: the link keeps that account
+      ---
+      duration_ms: 0.244458
+      type: 'test'
+      ...
+    # Subtest: bare Calendar stays bare, and so does an empty account
+    ok 11 - bare Calendar stays bare, and so does an empty account
+      ---
+      duration_ms: 0.107
+      type: 'test'
+      ...
+    # Subtest: keeps the account only: the month, tab and picker start afresh
+    ok 12 - keeps the account only: the month, tab and picker start afresh
+      ---
+      duration_ms: 0.09475
+      type: 'test'
+      ...
+    # Subtest: cannot be made to carry another parameter
+    ok 13 - cannot be made to carry another parameter
+      ---
+      duration_ms: 0.109667
+      type: 'test'
+      ...
+    # Subtest: from any other section, Calendar opens as it always did
+    ok 14 - from any other section, Calendar opens as it always did
+      ---
+      duration_ms: 0.122375
+      type: 'test'
+      ...
+    # Subtest: Trades' link is unchanged by Calendar's: bare from Calendar, and its own rule on the Trades list
+    ok 15 - Trades' link is unchanged by Calendar's: bare from Calendar, and its own rule on the Trades list
+      ---
+      duration_ms: 0.140125
+      type: 'test'
+      ...
+    # Subtest: no other section's link changes on Calendar
+    ok 16 - no other section's link changes on Calendar
+      ---
+      duration_ms: 0.195792
+      type: 'test'
+      ...
+    # Subtest: the desktop rail and the phone menu draw every section's link by this one rule
+    ok 17 - the desktop rail and the phone menu draw every section's link by this one rule
+      ---
+      duration_ms: 1.1625
+      type: 'test'
+      ...
+    1..17
+ok 30 - the Calendar link in the navigation keeps the account Calendar is showing, and only that
+  ---
+  duration_ms: 4.956584
+  type: 'suite'
+  ...
+# (node:55408) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/calendar-month-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the Calendar month Trade reader
+    # Subtest: keeps exactly 8,000 displayed-month trades complete when both edges have trades
+    ok 1 - keeps exactly 8,000 displayed-month trades complete when both edges have trades
+      ---
+      duration_ms: 92.070125
+      type: 'test'
+      ...
+    # Subtest: still withholds a displayed month when a forty-first page would be required
+    ok 2 - still withholds a displayed month when a forty-first page would be required
+      ---
+      duration_ms: 21.476833
+      type: 'test'
+      ...
+    # Subtest: fails an unreliable edge closed without invalidating the complete month read
+    ok 3 - fails an unreliable edge closed without invalidating the complete month read
+      ---
+      duration_ms: 25.678208
+      type: 'test'
+      ...
+    # Subtest: drains the bounded account/date query through every cursor
+    ok 4 - drains the bounded account/date query through every cursor
+      ---
+      duration_ms: 31.059584
+      type: 'test'
+      ...
+    # Subtest: fails closed when a deleted cursor makes the underlying reader restart
+    ok 5 - fails closed when a deleted cursor makes the underlying reader restart
+      ---
+      duration_ms: 13.795708
+      type: 'test'
+      ...
+    # Subtest: never exposes a partial total after the operational page ceiling
+    ok 6 - never exposes a partial total after the operational page ceiling
+      ---
+      duration_ms: 14.826292
+      type: 'test'
+      ...
+    # Subtest: fails closed when the month query itself is unavailable
+    ok 7 - fails closed when the month query itself is unavailable
+      ---
+      duration_ms: 34.446375
+      type: 'test'
+      ...
+    # Subtest: withholds No Trades classification when the span index is unavailable
+    ok 8 - withholds No Trades classification when the span index is unavailable
+      ---
+      duration_ms: 10.414542
+      type: 'test'
+      ...
+    # Subtest: checks in the ascending account/trading-day index required by the earliest probe
+    ok 9 - checks in the ascending account/trading-day index required by the earliest probe
+      ---
+      duration_ms: 0.974958
+      type: 'test'
+      ...
+    1..9
+ok 31 - the Calendar month Trade reader
+  ---
+  duration_ms: 246.592625
+  type: 'suite'
+  ...
+# (node:55409) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/calendar-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Calendar persistence
+    # Subtest: validates direct repository writes and roots them beneath the authenticated uid
+    ok 1 - validates direct repository writes and roots them beneath the authenticated uid
+      ---
+      duration_ms: 211.295333
+      type: 'test'
+      ...
+    # Subtest: proves a linked note's account ownership again at the repository boundary
+    ok 2 - proves a linked note's account ownership again at the repository boundary
+      ---
+      duration_ms: 40.900917
+      type: 'test'
+      ...
+    # Subtest: reports the entry ceiling instead of silently presenting a complete month
+    ok 3 - reports the entry ceiling instead of silently presenting a complete month
+      ---
+      duration_ms: 40.101833
+      type: 'test'
+      ...
+    # Subtest: fails closed on reversed ranges and malformed stored timestamps
+    ok 4 - fails closed on reversed ranges and malformed stored timestamps
+      ---
+      duration_ms: 43.861167
+      type: 'test'
+      ...
+    # Subtest: cannot delete another user's entry even when its document id is known
+    ok 5 - cannot delete another user's entry even when its document id is known
+      ---
+      duration_ms: 22.470917
+      type: 'test'
+      ...
+    1..5
+ok 32 - Calendar persistence
+  ---
+  duration_ms: 359.841375
+  type: 'suite'
+  ...
+# Subtest: editing a Calendar entry
+    # Subtest: edits an event in place, keeping its id and the moment it was written
+    ok 1 - edits an event in place, keeping its id and the moment it was written
+      ---
+      duration_ms: 19.812333
+      type: 'test'
+      ...
+    # Subtest: edits a note in place
+    ok 2 - edits a note in place
+      ---
+      duration_ms: 13.34975
+      type: 'test'
+      ...
+    # Subtest: cannot reach another trader's entry by naming its id
+    ok 3 - cannot reach another trader's entry by naming its id
+      ---
+      duration_ms: 20.087959
+      type: 'test'
+      ...
+    # Subtest: reports a missing entry rather than recreating it
+    ok 4 - reports a missing entry rather than recreating it
+      ---
+      duration_ms: 12.364209
+      type: 'test'
+      ...
+    # Subtest: refuses an unsafe id outright
+    ok 5 - refuses an unsafe id outright
+      ---
+      duration_ms: 13.891166
+      type: 'test'
+      ...
+    # Subtest: still refuses invalid content on an edit
+    ok 6 - still refuses invalid content on an edit
+      ---
+      duration_ms: 11.135834
+      type: 'test'
+      ...
+    # Subtest: reads one entry back and returns null for one that is not there
+    ok 7 - reads one entry back and returns null for one that is not there
+      ---
+      duration_ms: 10.349708
+      type: 'test'
+      ...
+    1..7
+ok 33 - editing a Calendar entry
+  ---
+  duration_ms: 101.574417
+  type: 'suite'
+  ...
+# Subtest: linking a note to real trades
+    # Subtest: stores a link to a trade the trader owns
+    ok 1 - stores a link to a trade the trader owns
+      ---
+      duration_ms: 13.728709
+      type: 'test'
+      ...
+    # Subtest: refuses a trade id that does not resolve to one of their trades
+    ok 2 - refuses a trade id that does not resolve to one of their trades
+      ---
+      duration_ms: 9.396083
+      type: 'test'
+      ...
+    # Subtest: refuses a trade belonging to a different account than the note names
+    ok 3 - refuses a trade belonging to a different account than the note names
+      ---
+      duration_ms: 9.581875
+      type: 'test'
+      ...
+    # Subtest: treats a malformed trade document as unlinkable rather than crashing
+    ok 4 - treats a malformed trade document as unlinkable rather than crashing
+      ---
+      duration_ms: 8.983833
+      type: 'test'
+      ...
+    # Subtest: refuses an unsafe trade id
+    ok 5 - refuses an unsafe trade id
+      ---
+      duration_ms: 10.329667
+      type: 'test'
+      ...
+    # Subtest: caps how many trades one note may name
+    ok 6 - caps how many trades one note may name
+      ---
+      duration_ms: 9.1035
+      type: 'test'
+      ...
+    # Subtest: changes and clears links on edit without touching the trades
+    ok 7 - changes and clears links on edit without touching the trades
+      ---
+      duration_ms: 9.063125
+      type: 'test'
+      ...
+    # Subtest: reads a note whose linked trade has since been deleted
+    ok 8 - reads a note whose linked trade has since been deleted
+      ---
+      duration_ms: 9.373042
+      type: 'test'
+      ...
+    # Subtest: refuses a stored note whose links are not a bounded array of safe ids
+    ok 9 - refuses a stored note whose links are not a bounded array of safe ids
+      ---
+      duration_ms: 36.062083
+      type: 'test'
+      ...
+    # Subtest: treats a note stored before links existed as having none
+    ok 10 - treats a note stored before links existed as having none
+      ---
+      duration_ms: 14.478
+      type: 'test'
+      ...
+    1..10
+ok 34 - linking a note to real trades
+  ---
+  duration_ms: 130.449
+  type: 'suite'
+  ...
+# Subtest: Calendar entries belong to one account
+    # Subtest: writes the account a new event was created under
+    ok 1 - writes the account a new event was created under
+      ---
+      duration_ms: 8.761125
+      type: 'test'
+      ...
+    # Subtest: writes the account a new note was created under
+    ok 2 - writes the account a new note was created under
+      ---
+      duration_ms: 7.976375
+      type: 'test'
+      ...
+    # Subtest: refuses an event against an account this trader does not own
+    ok 3 - refuses an event against an account this trader does not own
+      ---
+      duration_ms: 7.5235
+      type: 'test'
+      ...
+    # Subtest: returns only the selected account's events
+    ok 4 - returns only the selected account's events
+      ---
+      duration_ms: 9.915667
+      type: 'test'
+      ...
+    # Subtest: returns only the selected account's notes
+    ok 5 - returns only the selected account's notes
+      ---
+      duration_ms: 8.148375
+      type: 'test'
+      ...
+    # Subtest: refuses an unsafe account id before a query is built
+    ok 6 - refuses an unsafe account id before a query is built
+      ---
+      duration_ms: 7.59475
+      type: 'test'
+      ...
+    # Subtest: keeps an event on its own account through an edit
+    ok 7 - keeps an event on its own account through an edit
+      ---
+      duration_ms: 11.863042
+      type: 'test'
+      ...
+    # Subtest: keeps a note on its own account through an edit
+    ok 8 - keeps a note on its own account through an edit
+      ---
+      duration_ms: 8.46875
+      type: 'test'
+      ...
+    # Subtest: proves an edit's links against the account the note is already on
+    ok 9 - proves an edit's links against the account the note is already on
+      ---
+      duration_ms: 7.893792
+      type: 'test'
+      ...
+    # Subtest: reads a legacy event that has no account without crashing
+    ok 10 - reads a legacy event that has no account without crashing
+      ---
+      duration_ms: 7.617917
+      type: 'test'
+      ...
+    # Subtest: reads a legacy note stored with a null account without crashing
+    ok 11 - reads a legacy note stored with a null account without crashing
+      ---
+      duration_ms: 9.512792
+      type: 'test'
+      ...
+    # Subtest: leaves unassigned legacy records out of every account's calendar
+    ok 12 - leaves unassigned legacy records out of every account's calendar
+      ---
+      duration_ms: 7.897708
+      type: 'test'
+      ...
+    # Subtest: does not assign an account to a legacy event by editing it
+    ok 13 - does not assign an account to a legacy event by editing it
+      ---
+      duration_ms: 7.706083
+      type: 'test'
+      ...
+    1..13
+ok 35 - Calendar entries belong to one account
+  ---
+  duration_ms: 111.254834
+  type: 'suite'
+  ...
+# Subtest: an event stored before it could carry a description or a link
+    # Subtest: reads without either field
+    ok 1 - reads without either field
+      ---
+      duration_ms: 7.977916
+      type: 'test'
+      ...
+    # Subtest: refuses to read back a stored link that is not http or https
+    ok 2 - refuses to read back a stored link that is not http or https
+      ---
+      duration_ms: 12.181125
+      type: 'test'
+      ...
+    # Subtest: stores both when they are given
+    ok 3 - stores both when they are given
+      ---
+      duration_ms: 9.09675
+      type: 'test'
+      ...
+    1..3
+ok 36 - an event stored before it could carry a description or a link
+  ---
+  duration_ms: 29.388
+  type: 'suite'
+  ...
+# Subtest: linking an event to notes and trades
+    # Subtest: stores a note against an event of its own account
+    ok 1 - stores a note against an event of its own account
+      ---
+      duration_ms: 7.966333
+      type: 'test'
+      ...
+    # Subtest: refuses a note pointing at an event of a different account
+    ok 2 - refuses a note pointing at an event of a different account
+      ---
+      duration_ms: 7.858041
+      type: 'test'
+      ...
+    # Subtest: refuses a note pointing at another trader's event, and at one that is not there
+    ok 3 - refuses a note pointing at another trader's event, and at one that is not there
+      ---
+      duration_ms: 10.877875
+      type: 'test'
+      ...
+    # Subtest: keeps a note on its event through an edit
+    ok 4 - keeps a note on its event through an edit
+      ---
+      duration_ms: 8.104042
+      type: 'test'
+      ...
+    # Subtest: reads a note written before notes could name an event
+    ok 5 - reads a note written before notes could name an event
+      ---
+      duration_ms: 8.890208
+      type: 'test'
+      ...
+    # Subtest: stores trade links on an event of the same account
+    ok 6 - stores trade links on an event of the same account
+      ---
+      duration_ms: 9.967375
+      type: 'test'
+      ...
+    # Subtest: refuses a trade belonging to a different account than the event
+    ok 7 - refuses a trade belonging to a different account than the event
+      ---
+      duration_ms: 8.156125
+      type: 'test'
+      ...
+    # Subtest: refuses a trade that does not resolve to one of this trader's
+    ok 8 - refuses a trade that does not resolve to one of this trader's
+      ---
+      duration_ms: 7.838833
+      type: 'test'
+      ...
+    # Subtest: changes and clears an event's trade links on edit
+    ok 9 - changes and clears an event's trade links on edit
+      ---
+      duration_ms: 8.384
+      type: 'test'
+      ...
+    # Subtest: caps how many trades one event may name
+    ok 10 - caps how many trades one event may name
+      ---
+      duration_ms: 15.299417
+      type: 'test'
+      ...
+    # Subtest: reads an event written before it could name trades
+    ok 11 - reads an event written before it could name trades
+      ---
+      duration_ms: 8.210458
+      type: 'test'
+      ...
+    # Subtest: reads an event whose linked trade has since been deleted
+    ok 12 - reads an event whose linked trade has since been deleted
+      ---
+      duration_ms: 7.514792
+      type: 'test'
+      ...
+    # Subtest: refuses a stored link list that is not a bounded array of safe ids
+    ok 13 - refuses a stored link list that is not a bounded array of safe ids
+      ---
+      duration_ms: 32.940375
+      type: 'test'
+      ...
+    1..13
+ok 37 - linking an event to notes and trades
+  ---
+  duration_ms: 142.452041
+  type: 'suite'
+  ...
+# Subtest: an event stored with its own legacy note
+    # Subtest: reads without complaint
+    ok 1 - reads without complaint
+      ---
+      duration_ms: 6.904083
+      type: 'test'
+      ...
+    # Subtest: keeps it through an edit rather than erasing or rewriting it
+    ok 2 - keeps it through an edit rather than erasing or rewriting it
+      ---
+      duration_ms: 10.319125
+      type: 'test'
+      ...
+    # Subtest: is never created on a new event
+    ok 3 - is never created on a new event
+      ---
+      duration_ms: 7.57675
+      type: 'test'
+      ...
+    1..3
+ok 38 - an event stored with its own legacy note
+  ---
+  duration_ms: 24.914709
+  type: 'suite'
+  ...
+# Subtest: an event stored with a legacy importance
+    # Subtest: reads it back rather than refusing the document
+    ok 1 - reads it back rather than refusing the document
+      ---
+      duration_ms: 9.45
+      type: 'test'
+      ...
+    # Subtest: still refuses a stored value that was never one of the three
+    ok 2 - still refuses a stored value that was never one of the three
+      ---
+      duration_ms: 11.9935
+      type: 'test'
+      ...
+    # Subtest: leaves it untouched through an edit
+    ok 3 - leaves it untouched through an edit
+      ---
+      duration_ms: 8.113041
+      type: 'test'
+      ...
+    # Subtest: creates a new event without one, and reads it as absent
+    ok 4 - creates a new event without one, and reads it as absent
+      ---
+      duration_ms: 7.514625
+      type: 'test'
+      ...
+    1..4
+ok 39 - an event stored with a legacy importance
+  ---
+  duration_ms: 37.223875
+  type: 'suite'
+  ...
+# Subtest: an event's market
+    # Subtest: stores one of the product's markets
+    ok 1 - stores one of the product's markets
+      ---
+      duration_ms: 7.205875
+      type: 'test'
+      ...
+    # Subtest: reads an event written before the field as having none
+    ok 2 - reads an event written before the field as having none
+      ---
+      duration_ms: 9.274833
+      type: 'test'
+      ...
+    # Subtest: refuses a stored value the registry never issued
+    ok 3 - refuses a stored value the registry never issued
+      ---
+      duration_ms: 8.08025
+      type: 'test'
+      ...
+    # Subtest: changes and clears it on an edit
+    ok 4 - changes and clears it on an edit
+      ---
+      duration_ms: 9.20125
+      type: 'test'
+      ...
+    # Subtest: keeps market and the free-text symbols apart
+    ok 5 - keeps market and the free-text symbols apart
+      ---
+      duration_ms: 8.026208
+      type: 'test'
+      ...
+    1..5
+ok 40 - an event's market
+  ---
+  duration_ms: 41.972584
+  type: 'suite'
+  ...
+# (node:55410) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/calendar-stats.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the selected month
+    # Subtest: totals the month from the canonical trade results
+    ok 1 - totals the month from the canonical trade results
+      ---
+      duration_ms: 0.968041
+      type: 'test'
+      ...
+    # Subtest: uses the existing win-rate rule: closed winners over closed winners plus losers
+    ok 2 - uses the existing win-rate rule: closed winners over closed winners plus losers
+      ---
+      duration_ms: 0.118667
+      type: 'test'
+      ...
+    # Subtest: uses the existing profit-factor rule over the same gross figures
+    ok 3 - uses the existing profit-factor rule over the same gross figures
+      ---
+      duration_ms: 0.207583
+      type: 'test'
+      ...
+    # Subtest: averages winning and losing trades, the loss as a negative amount
+    ok 4 - averages winning and losing trades, the loss as a negative amount
+      ---
+      duration_ms: 0.074125
+      type: 'test'
+      ...
+    # Subtest: takes the best and worst from daily totals, not single trades
+    ok 5 - takes the best and worst from daily totals, not single trades
+      ---
+      duration_ms: 0.074
+      type: 'test'
+      ...
+    # Subtest: counts green days over days that were traded, never calendar days
+    ok 6 - counts green days over days that were traded, never calendar days
+      ---
+      duration_ms: 0.064291
+      type: 'test'
+      ...
+    # Subtest: withholds a worst day when no day lost, and a best day when no day made money
+    ok 7 - withholds a worst day when no day lost, and a best day when no day made money
+      ---
+      duration_ms: 0.151709
+      type: 'test'
+      ...
+    # Subtest: describes an empty month truthfully
+    ok 8 - describes an empty month truthfully
+      ---
+      duration_ms: 0.2155
+      type: 'test'
+      ...
+    # Subtest: ignores trades outside the month
+    ok 9 - ignores trades outside the month
+      ---
+      duration_ms: 0.242459
+      type: 'test'
+      ...
+    1..9
+ok 41 - the selected month
+  ---
+  duration_ms: 3.731041
+  type: 'suite'
+  ...
+# Subtest: against the previous month
+    # Subtest: compares each metric only in a meaningful unit
+    ok 1 - compares each metric only in a meaningful unit
+      ---
+      duration_ms: 0.261291
+      type: 'test'
+      ...
+    # Subtest: gives no percentage when the previous month had no trades
+    ok 2 - gives no percentage when the previous month had no trades
+      ---
+      duration_ms: 0.139459
+      type: 'test'
+      ...
+    # Subtest: gives nothing at all when the previous month could not be read
+    ok 3 - gives nothing at all when the previous month could not be read
+      ---
+      duration_ms: 0.530709
+      type: 'test'
+      ...
+    1..3
+ok 42 - against the previous month
+  ---
+  duration_ms: 1.117083
+  type: 'suite'
+  ...
+# Subtest: recent months, from the day rollups
+    # Subtest: sums each month and marks untraded months as empty, not zero
+    ok 1 - sums each month and marks untraded months as empty, not zero
+      ---
+      duration_ms: 1.408583
+      type: 'test'
+      ...
+    # Subtest: calls a month older than a truncated history unknown
+    ok 2 - calls a month older than a truncated history unknown
+      ---
+      duration_ms: 0.186459
+      type: 'test'
+      ...
+    1..2
+ok 43 - recent months, from the day rollups
+  ---
+  duration_ms: 1.686459
+  type: 'suite'
+  ...
+# Subtest: the curve, the week, the setups and the sides
+    # Subtest: accumulates realised P&L from zero, one point per traded day
+    ok 1 - accumulates realised P&L from zero, one point per traded day
+      ---
+      duration_ms: 17.457542
+      type: 'test'
+      ...
+    # Subtest: shows Monday to Friday, and a weekend day only if it was traded
+    ok 2 - shows Monday to Friday, and a weekend day only if it was traded
+      ---
+      duration_ms: 0.450292
+      type: 'test'
+      ...
+    # Subtest: totals setups the trades carry and leaves untagged trades out
+    ok 3 - totals setups the trades carry and leaves untagged trades out
+      ---
+      duration_ms: 0.182417
+      type: 'test'
+      ...
+    # Subtest: splits long and short from the canonical direction
+    ok 4 - splits long and short from the canonical direction
+      ---
+      duration_ms: 0.091083
+      type: 'test'
+      ...
+    1..4
+ok 44 - the curve, the week, the setups and the sides
+  ---
+  duration_ms: 38.649333
+  type: 'suite'
+  ...
+# (node:55411) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/calendar.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: months
+    # Subtest: recognises a month key and rejects an impossible one
+    ok 1 - recognises a month key and rejects an impossible one
+      ---
+      duration_ms: 1.060542
+      type: 'test'
+      ...
+    # Subtest: steps across a year boundary in both directions
+    ok 2 - steps across a year boundary in both directions
+      ---
+      duration_ms: 2.302875
+      type: 'test'
+      ...
+    # Subtest: bounds a month including the leap day
+    ok 3 - bounds a month including the leap day
+      ---
+      duration_ms: 1.280291
+      type: 'test'
+      ...
+    # Subtest: reads the month off a trading day
+    ok 4 - reads the month off a trading day
+      ---
+      duration_ms: 0.284416
+      type: 'test'
+      ...
+    1..4
+ok 45 - months
+  ---
+  duration_ms: 5.795292
+  type: 'suite'
+  ...
+# Subtest: the grid
+    # Subtest: separates the displayed month from only the neighboring dates its rows borrow
+    ok 1 - separates the displayed month from only the neighboring dates its rows borrow
+      ---
+      duration_ms: 1.152625
+      type: 'test'
+      ...
+    # Subtest: is whole weeks, Sunday first, with the month in the right columns
+    ok 2 - is whole weeks, Sunday first, with the month in the right columns
+      ---
+      duration_ms: 0.203125
+      type: 'test'
+      ...
+    # Subtest: borrows real dates from the neighbouring months rather than leaving holes
+    ok 3 - borrows real dates from the neighbouring months rather than leaving holes
+      ---
+      duration_ms: 0.5605
+      type: 'test'
+      ...
+    # Subtest: covers every day of the month exactly once
+    ok 4 - covers every day of the month exactly once
+      ---
+      duration_ms: 0.827542
+      type: 'test'
+      ...
+    # Subtest: drops a trailing row that holds none of the month
+    ok 5 - drops a trailing row that holds none of the month
+      ---
+      duration_ms: 0.400584
+      type: 'test'
+      ...
+    1..5
+ok 46 - the grid
+  ---
+  duration_ms: 3.721292
+  type: 'suite'
+  ...
+# Subtest: what a day came to
+    # Subtest: sums the canonical net P&L onto the trade's own trading day
+    ok 1 - sums the canonical net P&L onto the trade's own trading day
+      ---
+      duration_ms: 0.301291
+      type: 'test'
+      ...
+    # Subtest: uses canonical realised P&L and fees from open and partially closed trades
+    ok 2 - uses canonical realised P&L and fees from open and partially closed trades
+      ---
+      duration_ms: 0.112625
+      type: 'test'
+      ...
+    # Subtest: classifies only finished outcomes while leaving breakeven out of both counts
+    ok 3 - classifies only finished outcomes while leaving breakeven out of both counts
+      ---
+      duration_ms: 0.085958
+      type: 'test'
+      ...
+    # Subtest: refuses mixed currencies and unsafe monthly money rather than corrupting totals
+    ok 4 - refuses mixed currencies and unsafe monthly money rather than corrupting totals
+      ---
+      duration_ms: 0.526166
+      type: 'test'
+      ...
+    # Subtest: gives a day that netted exactly nothing its own outcome
+    ok 5 - gives a day that netted exactly nothing its own outcome
+      ---
+      duration_ms: 0.087833
+      type: 'test'
+      ...
+    # Subtest: ignores a record whose trading day is not a date
+    ok 6 - ignores a record whose trading day is not a date
+      ---
+      duration_ms: 0.070791
+      type: 'test'
+      ...
+    # Subtest: totals only the days belonging to the month asked for
+    ok 7 - totals only the days belonging to the month asked for
+      ---
+      duration_ms: 0.111208
+      type: 'test'
+      ...
+    # Subtest: reports an untraded month as empty rather than as zero days of zero
+    ok 8 - reports an untraded month as empty rather than as zero days of zero
+      ---
+      duration_ms: 0.067542
+      type: 'test'
+      ...
+    1..8
+ok 47 - what a day came to
+  ---
+  duration_ms: 1.581083
+  type: 'suite'
+  ...
+# Subtest: days the account traded through and did not trade
+    # Subtest: marks an empty day inside the span
+    ok 1 - marks an empty day inside the span
+      ---
+      duration_ms: 0.213292
+      type: 'test'
+      ...
+    # Subtest: never marks a day that has trades
+    ok 2 - never marks a day that has trades
+      ---
+      duration_ms: 0.068625
+      type: 'test'
+      ...
+    # Subtest: includes the span's own endpoints in the range
+    ok 3 - includes the span's own endpoints in the range
+      ---
+      duration_ms: 0.070917
+      type: 'test'
+      ...
+    # Subtest: does not mark a day before the first trade or after the last
+    ok 4 - does not mark a day before the first trade or after the last
+      ---
+      duration_ms: 0.071458
+      type: 'test'
+      ...
+    # Subtest: cannot mark a future date, because nothing is later than the last trade
+    ok 5 - cannot mark a future date, because nothing is later than the last trade
+      ---
+      duration_ms: 0.068541
+      type: 'test'
+      ...
+    # Subtest: marks nothing at all for an account that has never traded
+    ok 6 - marks nothing at all for an account that has never traded
+      ---
+      duration_ms: 0.0565
+      type: 'test'
+      ...
+    # Subtest: refuses a value that is not a date
+    ok 7 - refuses a value that is not a date
+      ---
+      duration_ms: 0.05975
+      type: 'test'
+      ...
+    # Subtest: never marks a Saturday or a Sunday, even inside the span
+    ok 8 - never marks a Saturday or a Sunday, even inside the span
+      ---
+      duration_ms: 0.17
+      type: 'test'
+      ...
+    # Subtest: still marks the weekdays around that weekend
+    ok 9 - still marks the weekdays around that weekend
+      ---
+      duration_ms: 0.093083
+      type: 'test'
+      ...
+    # Subtest: leaves a weekend that really was traded completely unaffected
+    ok 10 - leaves a weekend that really was traded completely unaffected
+      ---
+      duration_ms: 0.089417
+      type: 'test'
+      ...
+    # Subtest: knows a weekday is not a weekend, and refuses a non-date
+    ok 11 - knows a weekday is not a weekend, and refuses a non-date
+      ---
+      duration_ms: 0.06725
+      type: 'test'
+      ...
+    1..11
+ok 48 - days the account traded through and did not trade
+  ---
+  duration_ms: 1.277166
+  type: 'suite'
+  ...
+# Subtest: the month rail's figures
+    # Subtest: keeps an 8,000-trade month complete while admitting edges only to their weeks
+    ok 1 - keeps an 8,000-trade month complete while admitting edges only to their weeks
+      ---
+      duration_ms: 14.334334
+      type: 'test'
+      ...
+    # Subtest: withholds only the cross-month row whose edge read is incomplete
+    ok 2 - withholds only the cross-month row whose edge read is incomplete
+      ---
+      duration_ms: 0.430834
+      type: 'test'
+      ...
+    # Subtest: keeps Month stats complete when unsafe edge currency makes weekly money unavailable
+    ok 3 - keeps Month stats complete when unsafe edge currency makes weekly money unavailable
+      ---
+      duration_ms: 0.254833
+      type: 'test'
+      ...
+    # Subtest: splits winners from losers without losing the net between them
+    ok 4 - splits winners from losers without losing the net between them
+      ---
+      duration_ms: 0.089
+      type: 'test'
+      ...
+    # Subtest: counts an open trade's realised result on the side its sign puts it
+    ok 5 - counts an open trade's realised result on the side its sign puts it
+      ---
+      duration_ms: 0.0835
+      type: 'test'
+      ...
+    # Subtest: totals the month from its own days and no others
+    ok 6 - totals the month from its own days and no others
+      ---
+      duration_ms: 0.089625
+      type: 'test'
+      ...
+    # Subtest: gives one week per row of the calendar, on the row's own dates
+    ok 7 - gives one week per row of the calendar, on the row's own dates
+      ---
+      duration_ms: 0.244542
+      type: 'test'
+      ...
+    # Subtest: counts the neighbouring month's days that share a row
+    ok 8 - counts the neighbouring month's days that share a row
+      ---
+      duration_ms: 0.138083
+      type: 'test'
+      ...
+    # Subtest: reports a week with nothing in it as nothing, not as missing
+    ok 9 - reports a week with nothing in it as nothing, not as missing
+      ---
+      duration_ms: 0.138334
+      type: 'test'
+      ...
+    # Subtest: counts a day once however many trades it holds
+    ok 10 - counts a day once however many trades it holds
+      ---
+      duration_ms: 0.133291
+      type: 'test'
+      ...
+    # Subtest: draws a week's sign from its own net
+    ok 11 - draws a week's sign from its own net
+      ---
+      duration_ms: 0.2225
+      type: 'test'
+      ...
+    # Subtest: refuses to add two currencies into one week
+    ok 12 - refuses to add two currencies into one week
+      ---
+      duration_ms: 0.172958
+      type: 'test'
+      ...
+    1..12
+ok 49 - the month rail's figures
+  ---
+  duration_ms: 16.608958
+  type: 'suite'
+  ...
+# (node:55412) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/finance-responsive.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Finance labels stay readable
+    # Subtest: never truncates a metric label, a metric detail or a panel title
+    ok 1 - never truncates a metric label, a metric detail or a panel title
+      ---
+      duration_ms: 36.314334
+      type: 'test'
+      ...
+    # Subtest: detects the original truncated label and a breakpoint-only truncation
+    ok 2 - detects the original truncated label and a breakpoint-only truncation
+      ---
+      duration_ms: 1.134875
+      type: 'test'
+      ...
+    1..2
+ok 50 - Finance labels stay readable
+  ---
+  duration_ms: 38.427958
+  type: 'suite'
+  ...
+# Subtest: Finance draws the shared workspace mountain
+    # Subtest: draws it at the root of the shell, and nothing else of its own
+    ok 1 - draws it at the root of the shell, and nothing else of its own
+      ---
+      duration_ms: 5.81625
+      type: 'test'
+      ...
+    # Subtest: draws it with the workspace's loading skeleton, and with nothing else
+    ok 2 - draws it with the workspace's loading skeleton, and with nothing else
+      ---
+      duration_ms: 3.102208
+      type: 'test'
+      ...
+    1..2
+ok 51 - Finance draws the shared workspace mountain
+  ---
+  duration_ms: 9.08525
+  type: 'suite'
+  ...
+# Subtest: Finance responsive containment
+    # Subtest: keeps out-of-flow content inside every Finance scroll container
+    ok 1 - keeps out-of-flow content inside every Finance scroll container
+      ---
+      duration_ms: 191.997834
+      type: 'test'
+      ...
+    # Subtest: detects the original escaping table label
+    ok 2 - detects the original escaping table label
+      ---
+      duration_ms: 0.666167
+      type: 'test'
+      ...
+    # Subtest: follows a hidden label rendered by another component
+    ok 3 - follows a hidden label rendered by another component
+      ---
+      duration_ms: 0.763834
+      type: 'test'
+      ...
+    # Subtest: does not accept a containing block that exists only on larger screens
+    ok 4 - does not accept a containing block that exists only on larger screens
+      ---
+      duration_ms: 0.61175
+      type: 'test'
+      ...
+    # Subtest: rejects a hidden table, and accepts the same table hidden by its wrapper
+    ok 5 - rejects a hidden table, and accepts the same table hidden by its wrapper
+      ---
+      duration_ms: 0.639583
+      type: 'test'
+      ...
+    1..5
+ok 52 - Finance responsive containment
+  ---
+  duration_ms: 195.282667
+  type: 'suite'
+  ...
+# (node:55413) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/screen-loading-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Insights and Development: the screen, with the chooser only for a trader with an account
+    # Subtest: Insights: chooser held, no chooser, or neutral
+    ok 1 - Insights: chooser held, no chooser, or neutral
+      ---
+      duration_ms: 0.660959
+      type: 'test'
+      ...
+    # Subtest: Insights: uses only the signed-in trader's own hint
+    ok 2 - Insights: uses only the signed-in trader's own hint
+      ---
+      duration_ms: 0.6365
+      type: 'test'
+      ...
+    # Subtest: Development: chooser held, no chooser, or neutral
+    ok 3 - Development: chooser held, no chooser, or neutral
+      ---
+      duration_ms: 0.174042
+      type: 'test'
+      ...
+    # Subtest: Development: uses only the signed-in trader's own hint
+    ok 4 - Development: uses only the signed-in trader's own hint
+      ---
+      duration_ms: 0.092875
+      type: 'test'
+      ...
+    # Subtest: Insights loads in the shape it lands in: the populated screen with an account, the first-run without
+    ok 5 - Insights loads in the shape it lands in: the populated screen with an account, the first-run without
+      ---
+      duration_ms: 1.769917
+      type: 'test'
+      ...
+    # Subtest: Development's page and loading screen are one component, differing only in the chooser
+    ok 6 - Development's page and loading screen are one component, differing only in the chooser
+      ---
+      duration_ms: 0.707875
+      type: 'test'
+      ...
+    # Subtest: neither invents data, draws a mountain, or reads anything but cookies while loading
+    ok 7 - neither invents data, draws a mountain, or reads anything but cookies while loading
+      ---
+      duration_ms: 0.705417
+      type: 'test'
+      ...
+    # Subtest: each page tells the next loading screen what is true, from the read it already makes
+    ok 8 - each page tells the next loading screen what is true, from the read it already makes
+      ---
+      duration_ms: 0.344833
+      type: 'test'
+      ...
+    # Subtest: the chooser's box reserves a typical name's width where the header sizes the chooser to its name
+    ok 9 - the chooser's box reserves a typical name's width where the header sizes the chooser to its name
+      ---
+      duration_ms: 0.327792
+      type: 'test'
+      ...
+    1..9
+ok 53 - Insights and Development: the screen, with the chooser only for a trader with an account
+  ---
+  duration_ms: 6.665708
+  type: 'suite'
+  ...
+# Subtest: Settings: the page itself, with only the signed-in identity held
+    # Subtest: draws the page's own sections, in the page's own order
+    ok 1 - draws the page's own sections, in the page's own order
+      ---
+      duration_ms: 0.26925
+      type: 'test'
+      ...
+    # Subtest: holds only who is signed in, in the identity row's own shape, and never touches the sign-out itself
+    ok 2 - holds only who is signed in, in the identity row's own shape, and never touches the sign-out itself
+      ---
+      duration_ms: 0.427667
+      type: 'test'
+      ...
+    # Subtest: sets the theme control from the cookie the page starts from, and reads nothing else
+    ok 3 - sets the theme control from the cookie the page starts from, and reads nothing else
+      ---
+      duration_ms: 0.938708
+      type: 'test'
+      ...
+    1..3
+ok 54 - Settings: the page itself, with only the signed-in identity held
+  ---
+  duration_ms: 1.866916
+  type: 'suite'
+  ...
+1..54
+# tests 270
+# suites 37
+# pass 270
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1891.548375

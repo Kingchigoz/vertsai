@@ -7,6 +7,10 @@ import * as crypto from "node:crypto";
 
 import * as dayDomain from "../lib/trading/account-days.ts";
 import * as tradingDay from "../lib/trading/trading-day.ts";
+import * as financialKnowledge from "../lib/trading/financial-knowledge.ts";
+import * as financialPlan from "../lib/trading/import/financial-plan.ts";
+import * as jobs from "../lib/trading/import/jobs.ts";
+import { importHarness } from "./helpers/import-firestore.ts";
 
 type Data = Record<string, unknown>;
 
@@ -87,6 +91,7 @@ function harness(seed: Record<string, Data>) {
 
   const db = {
     collection: (name: string) => ref(name, "collection"),
+    getAll: async (...targets: Ref[]) => Promise.all(targets.map(target => target.get())),
     batch: () => {
       const mutations: Mutation[] = [];
       return {
@@ -122,13 +127,29 @@ function harness(seed: Record<string, Data>) {
     "@/lib/firestore/admin": { getAdminDb: () => db },
     "@/lib/trading/account-days": dayDomain,
     "@/lib/trading/trading-day": tradingDay,
+    "@/lib/trading/financial-knowledge": financialKnowledge,
+    "@/lib/trading/import/financial-plan": financialPlan,
+    "@/lib/trading/import/jobs": jobs,
+    "@/lib/firestore/trades": { decodeStoredTrade: importHarness().trades.decodeStoredTrade },
   };
   const exports = {};
   const source = readFileSync(new URL("../lib/firestore/account-days.ts", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
   });
-  runInNewContext(outputText, { exports, require: (name: string) => modules[name] });
+  function load(name: string): unknown {
+    if (name in modules) return modules[name];
+    assert.equal(name, "@/lib/firestore/import-financial-groups");
+    const loaded = {};
+    modules[name] = loaded;
+    const groupSource = readFileSync(new URL("../lib/firestore/import-financial-groups.ts", import.meta.url), "utf8");
+    const groupCode = ts.transpileModule(groupSource, {
+      compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    }).outputText;
+    runInNewContext(groupCode, { exports: loaded, require: load, TextEncoder, structuredClone });
+    return loaded;
+  }
+  runInNewContext(outputText, { exports, require: load });
   const repository = exports as typeof import("../lib/firestore/account-days.ts");
 
   return {

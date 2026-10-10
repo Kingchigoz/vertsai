@@ -1,0 +1,58 @@
+The following is a diff from the previous accessibility tree for Window: "127.0.0.1:4319" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 670-671, 731-732, 764-765, 806, 843-844, 857-865, 874-882, 891-892, 968-969, 1027-1030, 1067-1075, 1183-1190, 1199-1206, 1303-1311, 1321-1322, 1363, 1373-1374, 1415, 1425-1426, 1467, 1477-1478, 1499-1500, 1514-1516, 1525, 1535-1536, 1547, 1550-1552, 1557, 1569-1570, 1591-1592, 1606-1608, 1617, 1627-1628, 1639, 1642-1644, 1649, 1661, 1663
++								1669 container
++									1670 toolbar
++										1671 text Dimensions:
++										1672 pop up button Device type, Value: Responsive
++											1673 (selected) Responsive
++										1674 stepper (settable, float) Width, Value: 400
++										1675 text ×
++										1676 stepper (settable) Height (leave empty for full), Placeholder: 1036
++										1677 pop up button Zoom, Value: Fit to window
++											1678 (selected) Fit to window
++										1679 pop up button Throttling, Value: Disabled: No throttling
++											1680 (selected) Disabled: No throttling
++										1681 pop up button 'Save-Data': default
++											1682 (selected) 'Save-Data': default
++										1683 button Rotate
++									1684 toolbar
++										1685 button More options
++									1686 container
+~														423 toggle button Toggle device toolbar - ⌘ ⇧ M, Value: 1
+~																						669 text layout.css? … 6777102:803
+~																						730 text layout.css? … 6777102:833
+~																						763 text layout.css? … 76777102:51
+~																								805 text 0 solid
+~																						842 text layout.css? … 6777102:846
+~																								856 text cubic-bezier ( 0.23 , 1 , 0.32 , 1 )
+~																								873 text cubic-bezier ( 0.32 , 0.72 , 0 , 1 )
+~																						890 text layout.css? … 76777102:57
+~																						967 text layout.css? … 476777102:8
+~																								1026 text ( 1 / 0.75 )
+~																								1066 text cubic-bezier ( 0.4 , 0 , 0.2 , 1 )
+~																								1182 text ( 245 , 247 , 250 , 0.12 )
+~																								1198 text ( 245 , 247 , 250 , 0.22 )
+~																								1302 text cubic-bezier ( 0.22 , 0.61 , 0.36 , 1 )
+~																						1320 text layout.css? … 76777102:51
+~																								1362 text 0 solid
+~																						1372 text layout.css? … 76777102:51
+~																								1414 text 0 solid
+~																						1424 text layout.css? … 76777102:51
+~																								1466 text 0 solid
+~																						1476 text layout.css? … 6777102:821
+~																						1498 text layout.css? … 6777102:819
+~																								1513 text ( in oklab , 
+~																								1524 text transparent )
+~																						1534 text layout.css? … 6777102:816
+~																								1549 text ( in srgb , 
+~																								1556 text transparent )
+~																						1568 text layout.css? … 6777102:821
+~																						1590 text layout.css? … 6777102:819
+~																								1605 text ( in oklab , 
+~																								1616 text transparent )
+~																						1626 text layout.css? … 6777102:816
+~																								1641 text ( in srgb , 
+~																								1648 text transparent )
++																				1687 text 400
++																				1688 text 1967.250
+The focused UI element is 423 toggle button Toggle device toolbar - ⌘ ⇧ M, Value: 1

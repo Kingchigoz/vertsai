@@ -1,0 +1,1047 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T18:35:56.020976+00:00",
+  "generator_evidence": {
+    "path": ".agent/importer/PHASE_6_CORRECTION_MODEL_GENERATION.json",
+    "sha256": "ec04fc48c42f0e9e542068f98985ad486a24f499f2ee76355d3c840eb554bf9b"
+  },
+  "model": {
+    "path": "/private/tmp/vertsai-phase6-correction-model-20261008T1845.json",
+    "sha256": "38b97302ebca5309a96236a6797b2e1aa10f3ab3415e8b0ae21dadf2233931ce"
+  },
+  "isolation": {
+    "path": ".agent/importer/PHASE_6_CORRECTION_BROWSER_ISOLATION.json",
+    "sha256": "806b78bccf3dba5392a3d2bb52b61f381b704ccfb19460613e3051f5e5302c4d"
+  },
+  "actual_repository_derived_projections": {
+    "component": {
+      "classification": {
+        "eligible": 1,
+        "allocation-available": 0,
+        "no-change": 0,
+        "conflict": 0,
+        "unsupported": 0,
+        "resource-limit": 0
+      },
+      "member_count": 1,
+      "member_current": [
+        {
+          "tradeId": "import-a619c2c7a902c460cd428180ebdeaaa9f7cf9b72",
+          "symbol": "AAA",
+          "current": {
+            "gross": {
+              "state": "known",
+              "amountMinor": 12100,
+              "basis": "calculated",
+              "reason": null
+            },
+            "fees": {
+              "state": "unavailable",
+              "amountMinor": null,
+              "basis": null,
+              "reason": "not-provided"
+            },
+            "net": {
+              "state": "known",
+              "amountMinor": 11450,
+              "basis": "source-reported",
+              "reason": null
+            }
+          },
+          "proposed": {
+            "gross": {
+              "state": "known",
+              "amountMinor": 12100,
+              "basis": "calculated",
+              "reason": null
+            },
+            "fees": {
+              "state": "unavailable",
+              "amountMinor": null,
+              "basis": null,
+              "reason": "not-provided"
+            },
+            "net": {
+              "state": "known",
+              "amountMinor": 11450,
+              "basis": "source-reported",
+              "reason": null
+            }
+          },
+          "financialMetrics": {
+            "current": {
+              "computedGross": {
+                "state": "known",
+                "amountMinor": 12100,
+                "basis": "calculated",
+                "reason": null
+              },
+              "reportedGross": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "commission": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "executionFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "otherFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "totalCost": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "reportedNet": {
+                "state": "known",
+                "amountMinor": 11450,
+                "basis": "source-reported",
+                "reason": null
+              },
+              "effectiveNet": {
+                "state": "known",
+                "amountMinor": 11450,
+                "basis": "source-reported",
+                "reason": null
+              }
+            },
+            "proposed": {
+              "computedGross": {
+                "state": "known",
+                "amountMinor": 12100,
+                "basis": "calculated",
+                "reason": null
+              },
+              "reportedGross": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "commission": {
+                "state": "known",
+                "amountMinor": 650,
+                "basis": "source-reported",
+                "reason": null
+              },
+              "executionFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "otherFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "totalCost": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "reportedNet": {
+                "state": "known",
+                "amountMinor": 11450,
+                "basis": "source-reported",
+                "reason": null
+              },
+              "effectiveNet": {
+                "state": "known",
+                "amountMinor": 11450,
+                "basis": "source-reported",
+                "reason": null
+              }
+            }
+          }
+        }
+      ],
+      "group": null,
+      "allocation_rule": null,
+      "ack_initial": {
+        "financial": false,
+        "allocation": false
+      },
+      "after": {
+        "net": [
+          {
+            "tradeId": "import-a619c2c7a902c460cd428180ebdeaaa9f7cf9b72",
+            "symbol": "AAA",
+            "current": {
+              "gross": {
+                "state": "known",
+                "amountMinor": 12100,
+                "basis": "calculated",
+                "reason": null
+              },
+              "fees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "net": {
+                "state": "known",
+                "amountMinor": 11450,
+                "basis": "source-reported",
+                "reason": null
+              }
+            },
+            "proposed": {
+              "gross": {
+                "state": "known",
+                "amountMinor": 12100,
+                "basis": "calculated",
+                "reason": null
+              },
+              "fees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "not-provided"
+              },
+              "net": {
+                "state": "known",
+                "amountMinor": 11450,
+                "basis": "source-reported",
+                "reason": null
+              }
+            },
+            "financialMetrics": {
+              "current": {
+                "computedGross": {
+                  "state": "known",
+                  "amountMinor": 12100,
+                  "basis": "calculated",
+                  "reason": null
+                },
+                "reportedGross": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "commission": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "executionFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "otherFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "totalCost": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "reportedNet": {
+                  "state": "known",
+                  "amountMinor": 11450,
+                  "basis": "source-reported",
+                  "reason": null
+                },
+                "effectiveNet": {
+                  "state": "known",
+                  "amountMinor": 11450,
+                  "basis": "source-reported",
+                  "reason": null
+                }
+              },
+              "proposed": {
+                "computedGross": {
+                  "state": "known",
+                  "amountMinor": 12100,
+                  "basis": "calculated",
+                  "reason": null
+                },
+                "reportedGross": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "commission": {
+                  "state": "known",
+                  "amountMinor": 650,
+                  "basis": "source-reported",
+                  "reason": null
+                },
+                "executionFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "otherFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "totalCost": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "not-provided"
+                },
+                "reportedNet": {
+                  "state": "known",
+                  "amountMinor": 11450,
+                  "basis": "source-reported",
+                  "reason": null
+                },
+                "effectiveNet": {
+                  "state": "known",
+                  "amountMinor": 11450,
+                  "basis": "source-reported",
+                  "reason": null
+                }
+              }
+            }
+          }
+        ],
+        "receipt": "enrich-bc057bc204e8ef0265f4b19791d6d86faf9de1965a76e9d3a89ff9644d66e2d0"
+      }
+    },
+    "laterAllocation": {
+      "classification": {
+        "eligible": 0,
+        "allocation-available": 1,
+        "no-change": 0,
+        "conflict": 0,
+        "unsupported": 0,
+        "resource-limit": 0
+      },
+      "member_count": 2,
+      "member_current": [
+        {
+          "tradeId": "import-03441301ec451e0fbebdd345b230433903ce703b",
+          "symbol": "XYZ",
+          "current": {
+            "gross": {
+              "state": "known",
+              "amountMinor": 48000,
+              "basis": "calculated",
+              "reason": null
+            },
+            "fees": {
+              "state": "unavailable",
+              "amountMinor": null,
+              "basis": null,
+              "reason": "group-only"
+            },
+            "net": {
+              "state": "unavailable",
+              "amountMinor": null,
+              "basis": null,
+              "reason": "group-only"
+            }
+          },
+          "proposed": {
+            "gross": {
+              "state": "known",
+              "amountMinor": 48000,
+              "basis": "calculated",
+              "reason": null
+            },
+            "fees": {
+              "state": "known",
+              "amountMinor": 480,
+              "basis": "source-reported",
+              "reason": null
+            },
+            "net": {
+              "state": "known",
+              "amountMinor": 47520,
+              "basis": "user-confirmed",
+              "reason": null
+            }
+          },
+          "financialMetrics": {
+            "current": {
+              "computedGross": {
+                "state": "known",
+                "amountMinor": 48000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "reportedGross": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "commission": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "executionFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "otherFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "totalCost": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "reportedNet": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "effectiveNet": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              }
+            },
+            "proposed": {
+              "computedGross": {
+                "state": "known",
+                "amountMinor": 48000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "reportedGross": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "commission": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "executionFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "otherFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "totalCost": {
+                "state": "known",
+                "amountMinor": 480,
+                "basis": "source-reported",
+                "reason": null
+              },
+              "reportedNet": {
+                "state": "known",
+                "amountMinor": 47520,
+                "basis": "user-confirmed",
+                "reason": null
+              },
+              "effectiveNet": {
+                "state": "known",
+                "amountMinor": 47520,
+                "basis": "user-confirmed",
+                "reason": null
+              }
+            }
+          }
+        },
+        {
+          "tradeId": "import-c629cd3c2e1deea3f6234940540359fe4aac689a",
+          "symbol": "XYZ",
+          "current": {
+            "gross": {
+              "state": "known",
+              "amountMinor": 1000,
+              "basis": "calculated",
+              "reason": null
+            },
+            "fees": {
+              "state": "unavailable",
+              "amountMinor": null,
+              "basis": null,
+              "reason": "group-only"
+            },
+            "net": {
+              "state": "unavailable",
+              "amountMinor": null,
+              "basis": null,
+              "reason": "group-only"
+            }
+          },
+          "proposed": {
+            "gross": {
+              "state": "known",
+              "amountMinor": 1000,
+              "basis": "calculated",
+              "reason": null
+            },
+            "fees": {
+              "state": "known",
+              "amountMinor": 85,
+              "basis": "source-reported",
+              "reason": null
+            },
+            "net": {
+              "state": "known",
+              "amountMinor": 915,
+              "basis": "user-confirmed",
+              "reason": null
+            }
+          },
+          "financialMetrics": {
+            "current": {
+              "computedGross": {
+                "state": "known",
+                "amountMinor": 1000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "reportedGross": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "commission": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "executionFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "otherFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "totalCost": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "reportedNet": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "effectiveNet": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              }
+            },
+            "proposed": {
+              "computedGross": {
+                "state": "known",
+                "amountMinor": 1000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "reportedGross": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "commission": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "executionFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "otherFees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "totalCost": {
+                "state": "known",
+                "amountMinor": 85,
+                "basis": "source-reported",
+                "reason": null
+              },
+              "reportedNet": {
+                "state": "known",
+                "amountMinor": 915,
+                "basis": "user-confirmed",
+                "reason": null
+              },
+              "effectiveNet": {
+                "state": "known",
+                "amountMinor": 915,
+                "basis": "user-confirmed",
+                "reason": null
+              }
+            }
+          }
+        }
+      ],
+      "group": {
+        "current": {
+          "computedGross": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "group-only"
+          },
+          "reportedGross": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "commission": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "executionFees": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "otherFees": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "totalCost": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "reportedNet": {
+            "state": "known",
+            "amountMinor": 48435,
+            "basis": "source-reported",
+            "reason": null
+          },
+          "effectiveNet": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "group-only"
+          }
+        },
+        "proposed": {
+          "computedGross": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "group-only"
+          },
+          "reportedGross": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "commission": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "executionFees": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "otherFees": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "not-provided"
+          },
+          "totalCost": {
+            "state": "known",
+            "amountMinor": 565,
+            "basis": "source-reported",
+            "reason": null
+          },
+          "reportedNet": {
+            "state": "known",
+            "amountMinor": 48435,
+            "basis": "source-reported",
+            "reason": null
+          },
+          "effectiveNet": {
+            "state": "unavailable",
+            "amountMinor": null,
+            "basis": null,
+            "reason": "group-only"
+          }
+        }
+      },
+      "allocation_rule": "realised-net-of-row-fee",
+      "ack_initial": {
+        "financial": false,
+        "allocation": false
+      },
+      "after": {
+        "net": [
+          {
+            "tradeId": "import-03441301ec451e0fbebdd345b230433903ce703b",
+            "symbol": "XYZ",
+            "current": {
+              "gross": {
+                "state": "known",
+                "amountMinor": 48000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "fees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "net": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              }
+            },
+            "proposed": {
+              "gross": {
+                "state": "known",
+                "amountMinor": 48000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "fees": {
+                "state": "known",
+                "amountMinor": 480,
+                "basis": "source-reported",
+                "reason": null
+              },
+              "net": {
+                "state": "known",
+                "amountMinor": 47520,
+                "basis": "user-confirmed",
+                "reason": null
+              }
+            },
+            "financialMetrics": {
+              "current": {
+                "computedGross": {
+                  "state": "known",
+                  "amountMinor": 48000,
+                  "basis": "calculated",
+                  "reason": null
+                },
+                "reportedGross": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "commission": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "executionFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "otherFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "totalCost": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "reportedNet": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "effectiveNet": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                }
+              },
+              "proposed": {
+                "computedGross": {
+                  "state": "known",
+                  "amountMinor": 48000,
+                  "basis": "calculated",
+                  "reason": null
+                },
+                "reportedGross": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "commission": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "executionFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "otherFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "totalCost": {
+                  "state": "known",
+                  "amountMinor": 480,
+                  "basis": "source-reported",
+                  "reason": null
+                },
+                "reportedNet": {
+                  "state": "known",
+                  "amountMinor": 47520,
+                  "basis": "user-confirmed",
+                  "reason": null
+                },
+                "effectiveNet": {
+                  "state": "known",
+                  "amountMinor": 47520,
+                  "basis": "user-confirmed",
+                  "reason": null
+                }
+              }
+            }
+          },
+          {
+            "tradeId": "import-c629cd3c2e1deea3f6234940540359fe4aac689a",
+            "symbol": "XYZ",
+            "current": {
+              "gross": {
+                "state": "known",
+                "amountMinor": 1000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "fees": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              },
+              "net": {
+                "state": "unavailable",
+                "amountMinor": null,
+                "basis": null,
+                "reason": "group-only"
+              }
+            },
+            "proposed": {
+              "gross": {
+                "state": "known",
+                "amountMinor": 1000,
+                "basis": "calculated",
+                "reason": null
+              },
+              "fees": {
+                "state": "known",
+                "amountMinor": 85,
+                "basis": "source-reported",
+                "reason": null
+              },
+              "net": {
+                "state": "known",
+                "amountMinor": 915,
+                "basis": "user-confirmed",
+                "reason": null
+              }
+            },
+            "financialMetrics": {
+              "current": {
+                "computedGross": {
+                  "state": "known",
+                  "amountMinor": 1000,
+                  "basis": "calculated",
+                  "reason": null
+                },
+                "reportedGross": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "commission": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "executionFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "otherFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "totalCost": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "reportedNet": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "effectiveNet": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                }
+              },
+              "proposed": {
+                "computedGross": {
+                  "state": "known",
+                  "amountMinor": 1000,
+                  "basis": "calculated",
+                  "reason": null
+                },
+                "reportedGross": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "commission": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "executionFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "otherFees": {
+                  "state": "unavailable",
+                  "amountMinor": null,
+                  "basis": null,
+                  "reason": "group-only"
+                },
+                "totalCost": {
+                  "state": "known",
+                  "amountMinor": 85,
+                  "basis": "source-reported",
+                  "reason": null
+                },
+                "reportedNet": {
+                  "state": "known",
+                  "amountMinor": 915,
+                  "basis": "user-confirmed",
+                  "reason": null
+                },
+                "effectiveNet": {
+                  "state": "known",
+                  "amountMinor": 915,
+                  "basis": "user-confirmed",
+                  "reason": null
+                }
+              }
+            }
+          }
+        ],
+        "receipt": "enrich-291c2d5a42ba5bfc72052983cac5a16e565e9a56c2ac0e91ef7c9e057ea55af6"
+      }
+    }
+  },
+  "runtime_source_copy_exact": true,
+  "styles_source_copy_exact": true,
+  "same_source_upload_once_per_fixture": true,
+  "new_current_unchecked_acknowledgments": true
+}

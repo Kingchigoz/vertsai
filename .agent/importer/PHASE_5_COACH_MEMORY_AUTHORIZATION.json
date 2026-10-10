@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "id": "P5-A5",
+  "status": "COMPLETE NARROW CACHE SCOPE; NO ACCEPTANCE",
+  "additional_existing_paths": [
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "pre_edit_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+      "original_source_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+      "accepted159_supersession": false,
+      "boundary": "Owned bounded financial mutation freshness for coach memory reuse/read/write and facts bypass only; no intent, model, account, conversation schema or broader coach redesign"
+    }
+  ],
+  "additional_new_paths": [],
+  "base_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "base_allowlist_sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+  "scope_request_sha256": "0dce845bc64308615a164eada8cce4d10c301a700e184844c8749822fdd2b370",
+  "already_authorized_integration_paths": [
+    "lib/firestore/import-financial-groups.ts",
+    "lib/coach-memory.ts",
+    "lib/coach-facts.ts",
+    "tests/import-phase-5-readers.test.ts",
+    "tests/import-phase-5-security-resources.test.ts",
+    "tests/helpers/import-phase-5.ts"
+  ],
+  "limits": {
+    "max_cached_entries": 3,
+    "max_current_request_accounts": 2,
+    "max_distinct_accounts_per_attempt": 8,
+    "max_attempts": 2,
+    "max_token_document_reads": 32
+  },
+  "preserve_supplements": [
+    "P5-A1",
+    "P5-A2",
+    "P5-A3",
+    "P5-A4"
+  ]
+}

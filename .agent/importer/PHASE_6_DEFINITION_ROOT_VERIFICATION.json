@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "status": "PASS",
+  "at_utc": "2026-10-08T14:25:52.724848+00:00",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "pins": {
+    "PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    "PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    "PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    "PHASE_6_DEFINITION_EVIDENCE.json": "0b7f47e323e27dc553052f4112d463847676f7bfcdf7f419e0ac0b82e11fb6ec"
+  },
+  "accepted_baseline_verified": 256,
+  "source_baseline_verified": 734,
+  "history_baseline_verified": 143,
+  "existing": 51,
+  "new": 29,
+  "conditional_accepted_supersessions": 50,
+  "preserved_literal_gates": 21,
+  "additional_gate_entries": 3,
+  "phase6_post_full_types_note": "Same unchanged actual postfull type command; can bind same actual final result without redundant execution",
+  "essential_architecture_blockers": [],
+  "implementation_base_sha256": "d2a763d2257890c9f51237ae46e7edd6d86262cf409cadf6038c0ba3f47330f2",
+  "source_test_mutation": "none"
+}

@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "status": "DISCLOSED ancillary historical raw process trace overwritten; original cleanup JSON preserved",
+  "original_trace": {
+    "path": "/private/tmp/vertsai-phase5-final-process-list.log",
+    "sha256": "ca56eef58683036bdc9421afc54d17170d9d08215e559615f07d7bac2d145f1d",
+    "bytes": 144477
+  },
+  "overwritten_current_sha256": "352d6215af685dcd1cb9918b80795e9540a5a6e2ead5a58472fe9853cf5bd706",
+  "current_correction_trace": {
+    "path": "/private/tmp/vertsai-phase5-correction-final-process-list.log",
+    "sha256": "352d6215af685dcd1cb9918b80795e9540a5a6e2ead5a58472fe9853cf5bd706"
+  },
+  "original_cleanup_json": {
+    "path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_FINAL_PROCESS_CLEANUP.json",
+    "sha256": "b8c6627534933ec4612332b97b442a379ed7897e85368bee02313ebcc9822544"
+  },
+  "impact": "No source, test, browser artifact, required command, gate log or exit/count changed. Original cleanup semantic record remains exact; old raw ps hash is not claimed currently verifiable without external backup. Correction process evidence uses a distinct path from now on.",
+  "root_notified": true
+}

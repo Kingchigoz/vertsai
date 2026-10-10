@@ -1,0 +1,652 @@
+{
+  "version": 1,
+  "status": "NOT_ACCEPTED_ONE_CONSOLIDATED_PACKET",
+  "findings": [
+    "P6-F1",
+    "P6-F2",
+    "P6-F3",
+    "P6-F4"
+  ],
+  "bindings": {
+    ".agent/importer/PHASE_6_AUDIT_REQUEST.md": "356fe35fa8a3aaa389a8552f910e6d6f46e25389bb1479987064d264ee6aebd2",
+    ".agent/importer/PHASE_6_ROOT_READY_VERIFICATION.json": "2f9ae0d65d6f151bb00ff5b52b967e545d34f6d84236bbda6441ea7b0018df82",
+    ".agent/importer/PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    ".agent/importer/PHASE_6_VERIFICATION.json": "632f1d64f8a423dac7dd0dbe1a9e04c42020de6e651e637db385461ae6b89cb4",
+    ".agent/importer/PHASE_6_FILES.json": "7e9926cac420d09b24e6a30e23a3bbe8de04dc9f3a079899e4f26663a55f30f9",
+    ".agent/importer/PHASE_6_FILES.diff": "6022f46b5df491a77dd461e29133cd73a24d683fa6fc821f09ed2cd079403373",
+    "tests/fixtures/import-phase-6-hashes.json": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853",
+    ".agent/importer/PHASE_6_CORRECTION_PACKET.md": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1",
+    ".agent/importer/PHASE_6_CORRECTION_AUTHORIZATION.json": "a92e02d9ba628cad03c0037f7c19ccedcbe1efc812ec2a5e05507346fad51e79"
+  },
+  "independent_checks": {
+    "all57_candidate_files_exact": true,
+    "all56_manifest_entries_exact": true,
+    "all228_protected_entries_exact": true,
+    "frozen_manifests_exact": true,
+    "ten_retired_absent": true,
+    "history143_exact": true,
+    "evidence179_exact": true,
+    "gate24_log_hashes_exact": true
+  },
+  "independent_controls": [
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-controls.mjs"
+      ],
+      "source_sha256": "d6bd88d266f0e1e6927fd8e0260dabb8e0a457c86dae20bc2651833ff15fc164",
+      "log": "/private/tmp/phase6-astra-controls.log",
+      "log_sha256": "8c85b53d772ad1e3791e8037a01f75247c72765077e15bf2b749a190e2014dfa",
+      "exit_code": 0,
+      "result_lines": [
+        {
+          "delta": "477.51 USD",
+          "listing": "conflict",
+          "preview": {
+            "ok": false,
+            "code": "enrichment-conflict"
+          },
+          "apply": null,
+          "net": null,
+          "writesBefore": 49,
+          "writesAfter": 49
+        },
+        {
+          "delta": "477.49 USD",
+          "listing": "conflict",
+          "preview": {
+            "ok": false,
+            "code": "enrichment-conflict"
+          },
+          "apply": null,
+          "net": null,
+          "writesBefore": 49,
+          "writesAfter": 49
+        }
+      ]
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-controls-2.mjs"
+      ],
+      "source_sha256": "478053eb47496f4bc4f093d23a5e8ecee1c36b4999d436d3cfcd3a4f85f64681",
+      "log": "/private/tmp/phase6-astra-controls-2.log",
+      "log_sha256": "5cbd872ba1b3821e50714c1e9a4bbd2392b0574aa0fb11df8266fd7bb261671b",
+      "exit_code": 0,
+      "result_lines": [
+        {
+          "delta": "477.52 USD",
+          "listing": "conflict",
+          "preview": [
+            {
+              "state": "known",
+              "amountMinor": 47522,
+              "basis": "user-confirmed"
+            },
+            {
+              "state": "known",
+              "amountMinor": 915,
+              "basis": "user-confirmed"
+            }
+          ],
+          "apply": {
+            "ok": true,
+            "value": {
+              "version": 1,
+              "accountId": "account",
+              "receiptId": "enrich-a58c2e805a1789cb0e7ed95594288223d1a0c7d92c35893a8ea23e91878612f0",
+              "sessionId": "b0c9f3cda8468b08ea806c239b07242e6fc92d3d9cb59f887e98220fc5611f73",
+              "unitId": "9456a9d06de0f64e00b84a765203a46e840a901b2da39ea673d65a93c88d6c6c",
+              "proofDigest": "175899a5049031340c67e4594143cab7e584cfc3f22c71599b854dabbc3a079b",
+              "appliedAt": "2026-10-08T17:55:13.778Z",
+              "memberCount": 2,
+              "memberTradeIds": [
+                "import-03441301ec451e0fbebdd345b230433903ce703b",
+                "import-c629cd3c2e1deea3f6234940540359fe4aac689a"
+              ],
+              "currency": "USD",
+              "allocationRule": "realised-net-of-row-fee",
+              "members": [
+                {
+                  "tradeId": "import-03441301ec451e0fbebdd345b230433903ce703b",
+                  "symbol": "XYZ",
+                  "current": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 48000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    },
+                    "net": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    }
+                  },
+                  "proposed": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 48000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "known",
+                      "amountMinor": 480,
+                      "basis": "source-reported"
+                    },
+                    "net": {
+                      "state": "known",
+                      "amountMinor": 47522,
+                      "basis": "user-confirmed"
+                    }
+                  }
+                },
+                {
+                  "tradeId": "import-c629cd3c2e1deea3f6234940540359fe4aac689a",
+                  "symbol": "XYZ",
+                  "current": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 1000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    },
+                    "net": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    }
+                  },
+                  "proposed": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 1000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "known",
+                      "amountMinor": 85,
+                      "basis": "source-reported"
+                    },
+                    "net": {
+                      "state": "known",
+                      "amountMinor": 915,
+                      "basis": "user-confirmed"
+                    }
+                  }
+                }
+              ],
+              "combinedBeforeMinor": 48435,
+              "combinedAfterMinor": null
+            }
+          },
+          "net": [
+            915,
+            47522
+          ],
+          "writesBefore": 49,
+          "writesAfter": 59
+        },
+        {
+          "delta": "477.48 USD",
+          "listing": "conflict",
+          "preview": [
+            {
+              "state": "known",
+              "amountMinor": 47518,
+              "basis": "user-confirmed"
+            },
+            {
+              "state": "known",
+              "amountMinor": 915,
+              "basis": "user-confirmed"
+            }
+          ],
+          "apply": {
+            "ok": true,
+            "value": {
+              "version": 1,
+              "accountId": "account",
+              "receiptId": "enrich-30aa1ff1793a35527146a471cc904d131e205bddfd912b69d2229c456b4bd43d",
+              "sessionId": "b0c9f3cda8468b08ea806c239b07242e6fc92d3d9cb59f887e98220fc5611f73",
+              "unitId": "9456a9d06de0f64e00b84a765203a46e840a901b2da39ea673d65a93c88d6c6c",
+              "proofDigest": "f88b8d56ac4b38988d75adc2143abd9bdf763ccbd280c4a9bb89e5b96396c4db",
+              "appliedAt": "2026-10-08T17:55:21.901Z",
+              "memberCount": 2,
+              "memberTradeIds": [
+                "import-03441301ec451e0fbebdd345b230433903ce703b",
+                "import-c629cd3c2e1deea3f6234940540359fe4aac689a"
+              ],
+              "currency": "USD",
+              "allocationRule": "realised-net-of-row-fee",
+              "members": [
+                {
+                  "tradeId": "import-03441301ec451e0fbebdd345b230433903ce703b",
+                  "symbol": "XYZ",
+                  "current": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 48000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    },
+                    "net": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    }
+                  },
+                  "proposed": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 48000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "known",
+                      "amountMinor": 480,
+                      "basis": "source-reported"
+                    },
+                    "net": {
+                      "state": "known",
+                      "amountMinor": 47518,
+                      "basis": "user-confirmed"
+                    }
+                  }
+                },
+                {
+                  "tradeId": "import-c629cd3c2e1deea3f6234940540359fe4aac689a",
+                  "symbol": "XYZ",
+                  "current": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 1000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    },
+                    "net": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    }
+                  },
+                  "proposed": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 1000,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "known",
+                      "amountMinor": 85,
+                      "basis": "source-reported"
+                    },
+                    "net": {
+                      "state": "known",
+                      "amountMinor": 915,
+                      "basis": "user-confirmed"
+                    }
+                  }
+                }
+              ],
+              "combinedBeforeMinor": 48435,
+              "combinedAfterMinor": null
+            }
+          },
+          "net": [
+            915,
+            47518
+          ],
+          "writesBefore": 49,
+          "writesAfter": 59
+        }
+      ]
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-repeat.mjs"
+      ],
+      "source_sha256": "a4f5999145dba15d0dd7a326648e9f2ec28c0a2f6ad1c2b5961a232a8cd495b6",
+      "log": "/private/tmp/phase6-astra-repeat.log",
+      "log_sha256": "ff24d0c0856dab2db75dc641c7e92fefbee20b940655ced0b0c404208464200f",
+      "exit_code": 0,
+      "result_lines": [
+        {
+          "receipt": {
+            "version": 1,
+            "accountId": "account",
+            "receiptId": "enrich-d3bb7875996ef8856079c9eed38fd2a2f2dacbce62f7bcaa3601757f053553b6",
+            "sessionId": "b0c9f3cda8468b08ea806c239b07242e6fc92d3d9cb59f887e98220fc5611f73",
+            "unitId": "9456a9d06de0f64e00b84a765203a46e840a901b2da39ea673d65a93c88d6c6c",
+            "proofDigest": "ae694a636dbfa619b7ba575941c338ec99a576d8d8357f7676ca8803912f5b69",
+            "appliedAt": "2026-10-08T17:55:27.526Z",
+            "memberCount": 2,
+            "memberTradeIds": [
+              "import-03441301ec451e0fbebdd345b230433903ce703b",
+              "import-c629cd3c2e1deea3f6234940540359fe4aac689a"
+            ],
+            "currency": "USD",
+            "allocationRule": null,
+            "members": [
+              {
+                "tradeId": "import-03441301ec451e0fbebdd345b230433903ce703b",
+                "symbol": "XYZ",
+                "current": {
+                  "gross": {
+                    "state": "known",
+                    "amountMinor": 48000,
+                    "basis": "calculated"
+                  },
+                  "fees": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  },
+                  "net": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  }
+                },
+                "proposed": {
+                  "gross": {
+                    "state": "known",
+                    "amountMinor": 48000,
+                    "basis": "calculated"
+                  },
+                  "fees": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  },
+                  "net": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  }
+                }
+              },
+              {
+                "tradeId": "import-c629cd3c2e1deea3f6234940540359fe4aac689a",
+                "symbol": "XYZ",
+                "current": {
+                  "gross": {
+                    "state": "known",
+                    "amountMinor": 1000,
+                    "basis": "calculated"
+                  },
+                  "fees": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  },
+                  "net": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  }
+                },
+                "proposed": {
+                  "gross": {
+                    "state": "known",
+                    "amountMinor": 1000,
+                    "basis": "calculated"
+                  },
+                  "fees": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  },
+                  "net": {
+                    "state": "unavailable",
+                    "amountMinor": null,
+                    "basis": null
+                  }
+                }
+              }
+            ],
+            "combinedBeforeMinor": 48435,
+            "combinedAfterMinor": 48435
+          },
+          "listing": {
+            "ok": true,
+            "value": {
+              "version": 1,
+              "accountId": "account",
+              "sessionId": "b0c9f3cda8468b08ea806c239b07242e6fc92d3d9cb59f887e98220fc5611f73",
+              "draftRevision": 1,
+              "pageIndex": 0,
+              "pageCount": 1,
+              "totalUnits": 1,
+              "classificationCounts": {
+                "eligible": 0,
+                "no-change": 1,
+                "conflict": 0,
+                "unsupported": 0,
+                "resource-limit": 0
+              },
+              "units": [
+                {
+                  "unitId": "9456a9d06de0f64e00b84a765203a46e840a901b2da39ea673d65a93c88d6c6c",
+                  "memberCount": 2,
+                  "classification": "no-change",
+                  "reason": "no-new-complete-financial-evidence",
+                  "oldKnownCount": 2,
+                  "newKnownCount": 2,
+                  "currency": "USD",
+                  "changedMetrics": []
+                }
+              ]
+            }
+          },
+          "allocate": {
+            "ok": false,
+            "code": "enrichment-no-change"
+          },
+          "writesBefore": 59,
+          "writesAfter": 59
+        }
+      ]
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-invalidated.mjs"
+      ],
+      "source_sha256": "671bf0beda67690d4c06ede46330b8a7b733a6257325ee40aeb5ba50e8fda7f6",
+      "log": "/private/tmp/phase6-astra-invalidated.log",
+      "log_sha256": "91f4ac61a1b0038fdded05177f4d4204090dc9f8a869712786758736d62640c3",
+      "exit_code": 0,
+      "result_lines": [
+        {
+          "accepted": true,
+          "net": 99999,
+          "basis": "invalidated",
+          "receiptNet": 11450
+        }
+      ]
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-component.mjs"
+      ],
+      "source_sha256": "3fb4873da5c33e77ed32ecb55b0274a546c0558d4bac5f2699344d3a62449986",
+      "log": "/private/tmp/phase6-astra-component.log",
+      "log_sha256": "57feadeb206c7f48194a2a64b675c73fa311940498d76070aaf405c4e954324d",
+      "exit_code": 0,
+      "result_lines": [
+        {
+          "page": {
+            "version": 1,
+            "accountId": "account",
+            "sessionId": "b0c9f3cda8468b08ea806c239b07242e6fc92d3d9cb59f887e98220fc5611f73",
+            "draftRevision": 1,
+            "pageIndex": 0,
+            "pageCount": 1,
+            "totalUnits": 1,
+            "classificationCounts": {
+              "eligible": 1,
+              "no-change": 0,
+              "conflict": 0,
+              "unsupported": 0,
+              "resource-limit": 0
+            },
+            "units": [
+              {
+                "unitId": "d065f6e27e968be98999a9af5f648f0b9b646c33fc9aa966e805f8c7c52c3a8c",
+                "memberCount": 1,
+                "classification": "eligible",
+                "reason": "financial-evidence-improved",
+                "oldKnownCount": 3,
+                "newKnownCount": 4,
+                "currency": "USD",
+                "changedMetrics": [
+                  "commission"
+                ]
+              }
+            ]
+          },
+          "preview": {
+            "ok": true,
+            "value": {
+              "version": 1,
+              "accountId": "account",
+              "sessionId": "b0c9f3cda8468b08ea806c239b07242e6fc92d3d9cb59f887e98220fc5611f73",
+              "draftRevision": 1,
+              "unitId": "d065f6e27e968be98999a9af5f648f0b9b646c33fc9aa966e805f8c7c52c3a8c",
+              "previewDigest": "a7fb1074c943c03b1f7f8df311471e213c720c83c8b5c2119887e26ae5e83109",
+              "receiptId": "enrich-4b96c81510a2e5403ef08594d31c2465c458df81ae9c290b1b91f03e2afcb02b",
+              "currency": "USD",
+              "memberCount": 1,
+              "activeAccount": true,
+              "writeEnabled": true,
+              "allocationAvailable": false,
+              "originalSourceDigests": [
+                "1dd2c500ae2472b8a3add2eee6b2b999e7fa3af71c201f98f6ed775671e3e001"
+              ],
+              "allocationRule": null,
+              "allocationAcknowledgment": null,
+              "source": {
+                "filename": "desktop.csv",
+                "artifactDigest": "d480bae6d94b2457c4283c1ad3486ea3b3134ab627c0f17a711f466fbd53b1f9"
+              },
+              "members": [
+                {
+                  "tradeId": "import-a619c2c7a902c460cd428180ebdeaaa9f7cf9b72",
+                  "symbol": "AAA",
+                  "current": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 12100,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    },
+                    "net": {
+                      "state": "known",
+                      "amountMinor": 11450,
+                      "basis": "source-reported"
+                    }
+                  },
+                  "proposed": {
+                    "gross": {
+                      "state": "known",
+                      "amountMinor": 12100,
+                      "basis": "calculated"
+                    },
+                    "fees": {
+                      "state": "unavailable",
+                      "amountMinor": null,
+                      "basis": null
+                    },
+                    "net": {
+                      "state": "known",
+                      "amountMinor": 11450,
+                      "basis": "source-reported"
+                    }
+                  }
+                }
+              ],
+              "combinedBeforeMinor": null,
+              "combinedAfterMinor": null,
+              "changedMetrics": [
+                "commission"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "--test-name-pattern=F6-01.02|F6-02|F6-06.02|F6-06.03|F6-07.07|F6-08.03|F6-09.02",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts"
+      ],
+      "log": "/private/tmp/phase6-astra-positive-controls.log",
+      "log_sha256": "f53902b6a6d0ee231c4ef350d5917197a2edc52b1caba4d6e01525b6959a769c",
+      "exit_code": 0,
+      "summary": {
+        "tests": 10,
+        "pass": 10,
+        "fail": 0,
+        "skipped": 0,
+        "cancelled": 0,
+        "todo": 0
+      }
+    }
+  ],
+  "source_review": [
+    "Full new provider/mapping denomination authority and historical replay",
+    "Claim owners, complete units, unchanged identities, source/context/revision/coverage/worker/day fences",
+    "Immutable proof reconstruction, known values, allocation/group conservation, receipt retries/ancestry/byte limits",
+    "Public reads/index/edits/history and accepted Coach/Insights token freshness",
+    "Session sidecars cleanup, controller current acknowledgments, component financial comparisons, real fixture boundaries",
+    "Mechanical supplements and immutable hash chain preservation"
+  ],
+  "visual_evidence_inspected": [
+    ".agent/importer/phase6-chrome/09-desktop-conflict.jpg",
+    ".agent/importer/phase6-chrome-confirmation/03-mobile-ibkr-resolved.jpg",
+    ".agent/importer/PHASE_6_CHROME_BROWSER_PASS.json",
+    ".agent/importer/PHASE_6_POST_BROWSER_MODEL_ROOT_VERIFICATION.json"
+  ],
+  "visual_limit": "No new browser run. Root native evidence reviewed with explicit old tested/new untested synthetic model disclosure. Narrow correction confirmation required only for F2/F4.",
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staged_paths": [],
+  "implementation_or_test_mutations": false,
+  "heavy_full_rerun": false,
+  "final_gate_required_after_corrections": true
+}

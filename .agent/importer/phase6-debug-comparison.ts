@@ -1,0 +1,4 @@
+import {withEnrichment,phase6RepositoryFixture} from "../../tests/helpers/import-phase-6.ts";
+import {evaluateGenericImport} from "../../lib/trading/import/generic-evaluation.ts";
+import {digest} from "../../lib/trading/import/event-identity.ts";
+await withEnrichment(async()=>{const f=await phase6RepositoryFixture();const work=evaluateGenericImport(f.fixture.input,2).candidateWork;console.log(JSON.stringify({before:f.before.map(trade=>({id:trade.id,accountId:trade.accountId,source:trade.source,market:trade.market,basis:trade.financial?.basisState,currency:trade.currency,financialContext:trade.financial?.sourceEvidence?.interpretation.accountContext})),candidate:work.map(item=>({id:item.tradeId,identities:item.identities})),groups:[...f.h.store].filter(([path])=>path.includes('/executionClaims/')),decodedAccount:await f.h.accounts.getAccount(f.uid,"account"),account:f.h.store.get('users/owner/accounts/account')},null,2));});

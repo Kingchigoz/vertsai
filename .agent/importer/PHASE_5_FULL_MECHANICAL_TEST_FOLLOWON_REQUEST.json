@@ -1,0 +1,50 @@
+{
+  "at_utc": "2026-10-08T08:53:42.595301+00:00",
+  "status": "REQUEST_ONLY, sources unedited",
+  "paths": [
+    {
+      "path": "tests/trade-review-repository.test.ts",
+      "source_baseline_sha256": "94fefc9ab3fe70d68602ad57e70c57c1c349dd2aa3fa8b10425c52f706af4b87",
+      "pre_edit_sha256": "94fefc9ab3fe70d68602ad57e70c57c1c349dd2aa3fa8b10425c52f706af4b87",
+      "proposed_post_sha256": "530cbc3b607f88474f54bcee776587efb2322bd4e8b5af67daa1b7ffe866f893",
+      "patch": ".agent/importer/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "69cc80b3226df5beb9d4f5220a3e51eb0803865cf07ffbeba575e00a8b5ff242",
+      "maximum_change": "Exactly four actual pure-module imports, four actual exports and one real group repository closed loader entry; every assertion/fixture/DB mock behavior unchanged. No synthetic group/freshness responses.",
+      "no_production_render_or_style_change": true
+    },
+    {
+      "path": "tests/trade-setup-link.test.ts",
+      "source_baseline_sha256": "fde0bbd54b56f9b6cc5fcc90a4b5244907f635b96a70204a1739f25d33a9af2e",
+      "pre_edit_sha256": "fde0bbd54b56f9b6cc5fcc90a4b5244907f635b96a70204a1739f25d33a9af2e",
+      "proposed_post_sha256": "0fd8d2a66a269ed6e882703b73801238598dcc5a5d7075c5bbf455e75a2bf95a",
+      "patch": ".agent/importer/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "83210b0adefa72dbb8428e26a69f7607c68d07290dfa0394fbbb4c71b54605da",
+      "maximum_change": "Exactly four actual pure-module imports, four actual exports and one real group repository closed loader entry; every assertion/fixture/DB mock behavior unchanged. No synthetic group/freshness responses.",
+      "no_production_render_or_style_change": true
+    },
+    {
+      "path": "tests/trade-playbook-ux.test.ts",
+      "source_baseline_sha256": "7fe122c3c8b61b5f1c5895a0fceb747e254cd1e666bd15bd96520b71a6ffd947",
+      "pre_edit_sha256": "7fe122c3c8b61b5f1c5895a0fceb747e254cd1e666bd15bd96520b71a6ffd947",
+      "proposed_post_sha256": "46e4625b6ccf13f17e62db33982988b79def409c0503240ebb267f7660383481",
+      "patch": ".agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "a51b543b517183e4d5132401e12edf9a5acbb50535d81b4af37b1da33e776ea4",
+      "maximum_change": "Only two exact source-extraction/pattern lines: required financialMode dependency explicitly checked in addition to old accountId/setupId; note-action slice uses actual versioned input type, retains exact setup preservation assertion. No product source change or assertion deletion.",
+      "no_production_render_or_style_change": true
+    },
+    {
+      "path": "tests/trades-ux.test.ts",
+      "source_baseline_sha256": "d16fe798017f4ebc9ea457b2319e873ab5b19bfb462d24d2bc7ff2a3674ab852",
+      "pre_edit_sha256": "d16fe798017f4ebc9ea457b2319e873ab5b19bfb462d24d2bc7ff2a3674ab852",
+      "proposed_post_sha256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+      "patch": ".agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff",
+      "patch_sha256": "2cac694cf54e6c842555b1455ecaa18ad283791a747f84f55d7cd19c00708ed9",
+      "maximum_change": "Only one exact ledger class pattern adds verified required min-width/max-width tokens while retaining every original table/columns/overflow/breakpoint/keyboard property assertion. No wildcard or UI/CSS change.",
+      "no_production_render_or_style_change": true
+    }
+  ],
+  "first_full_log": "/private/tmp/vertsai-phase5-candidate-final-full.log",
+  "first_full_log_sha256": "2da7a00f277f9e81980e638bf9ba0037042eaa97739ee46d2c4340b98e594f76",
+  "actual_failures": ".agent/importer/PHASE_5_FIRST_FULL_FAILURE_DIAGNOSIS.json",
+  "maximum_scope": "Exactly four existing test files:2closed loaders9additions each +2exact source patterns and1exact extraction compatibility. Existing financial/security/ownership/resource/mock/Account assertions preserved; all production/UI/render/style bytes unchanged."
+}

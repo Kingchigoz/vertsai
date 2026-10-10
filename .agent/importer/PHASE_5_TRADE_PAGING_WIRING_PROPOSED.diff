@@ -1,0 +1,32 @@
+--- a/tests/trade-paging.test.ts
++++ b/tests/trade-paging.test.ts
+@@ -23,6 +23,10 @@
+ import * as externalIds from "../lib/trading/external-ids.ts";
+ import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
+ import * as timezone from "../lib/trading/timezone.ts";
++import * as financialKnowledge from "../lib/trading/financial-knowledge.ts";
++import * as financialCoverage from "../lib/trading/financial-coverage.ts";
++import * as financialPlan from "../lib/trading/import/financial-plan.ts";
++import * as jobs from "../lib/trading/import/jobs.ts";
+ 
+ /**
+  * Paging through history.
+@@ -217,6 +221,10 @@
+     "@/lib/trading/trade-request": tradeRequests,
+     "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
+     "@/lib/trading/timezone": timezone,
++    "@/lib/trading/financial-knowledge": financialKnowledge,
++    "@/lib/trading/financial-coverage": financialCoverage,
++    "@/lib/trading/import/financial-plan": financialPlan,
++    "@/lib/trading/import/jobs": jobs,
+   };
+ 
+   function load(name: string): unknown {
+@@ -227,6 +235,7 @@
+         "@/lib/firestore/setups",
+         "@/lib/firestore/reviews",
+         "@/lib/firestore/account-days",
++        "@/lib/firestore/import-financial-groups",
+       ].includes(name), name);
+     const exports = {};
+     modules[name] = exports;

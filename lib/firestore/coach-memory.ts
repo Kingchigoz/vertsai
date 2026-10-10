@@ -1,6 +1,8 @@
 import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
+import { readFinancialGroups, readFinancialMutationToken } from "@/lib/firestore/import-financial-groups";
+import { digest } from "@/lib/trading/import/event-identity";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { setConversationMemory } from "@/lib/firestore/coach-conversations";
 import { getReview } from "@/lib/firestore/reviews";
@@ -23,7 +25,7 @@ import {
   type Period,
   type SetupRef,
 } from "@/lib/coach-memory-intent";
-import { MEMORY_KEPT, addDays, isSafeRecordId, type Conversation, type MemoryAsk, type MemoryEntry } from "@/lib/coach-room";
+import { MEMORY_KEPT, addDays, isSafeRecordId, readConversation, type Conversation, type MemoryAsk, type MemoryEntry } from "@/lib/coach-room";
 import type { TradingAccount } from "@/lib/trading/accounts";
 import { todayIn } from "@/lib/trading/finance-period";
 import type { TradeReview } from "@/lib/trading/review";
@@ -64,10 +66,23 @@ const ASK_OPEN_MESSAGES = 3;
 const LAST_TRADES_SLACK = 30;
 
 export async function memoryForReply(uid: string, conversation: Conversation, now: Date = new Date()): Promise<Conversation> {
+  try { return await currentMemoryForReply(uid, conversation, now); }
+  catch (error) {
+    note(`financial evidence unavailable (${error instanceof Error ? error.name : "unknown"})`);
+    // Never let the caller's exception fallback reuse unvalidated financial memory/facts.
+    return { ...conversation, memory: [], memoryAsk: null, facts: null, factsAt: null };
+  }
+}
+
+async function currentMemoryForReply(uid: string, conversation: Conversation, now: Date): Promise<Conversation> {
+  if (!isSafeRecordId(uid) || !isSafeRecordId(conversation.id)) throw new Error("Unsafe identifier.");
+  const budget = { reads: 0 };
+  const cachedIds = memoryAccountIds(conversation.memory);
+
   const scope = conversation.accountScope;
   const latest = conversation.messages.at(-1);
   /* A conversation from before account scopes is coached exactly as it was. */
-  if (!scope || !latest || latest.role !== "trader") return conversation;
+  if (!scope || !latest || latest.role !== "trader") return conversation.memory.length ? { ...conversation, memory: [] } : conversation;
 
   const traderMessages = conversation.messages.filter((m) => m.role === "trader");
   const pending = conversation.memoryAsk;
@@ -84,7 +99,12 @@ export async function memoryForReply(uid: string, conversation: Conversation, no
   const resolvableFrom = (list: readonly TradingAccount[]): ResolvableAccount[] => list.map((a) => ({ id: a.id, name: a.name, capitalKind: a.capitalKind, archived: a.status === "archived" }));
   if (!latestAsks && probe.compareWord && probe.cue) latestAsks = accountsIn(latest.text, resolvableFrom(await readAccounts())).length >= 2;
   const source = latestAsks ? latest : asked;
-  if (!source) return conversation;
+  if (!source) {
+    const before = await financialTokens(uid, cachedIds, budget);
+    const after = await financialTokens(uid, cachedIds, budget);
+    const memory = validMemory(conversation.memory, stableTokens(before, after), now);
+    return conversation.memory.length === 0 ? conversation : { ...conversation, memory };
+  }
 
   const owned = await readAccounts();
   const resolvable = resolvableFrom(owned);
@@ -109,7 +129,8 @@ export async function memoryForReply(uid: string, conversation: Conversation, no
     const ask: MemoryAsk = { request: source.id, on: latest.id, options: resolved.options, two: resolved.kind === "ambiguous-pair" };
     note(`${ask.two ? "accounts to compare" : "account"} unclear, asking; nothing read`);
     await setConversationMemory(uid, conversation.id, { memoryAsk: ask });
-    return { ...conversation, memoryAsk: ask };
+    const tokens = await financialTokens(uid, cachedIds, budget);
+    return { ...conversation, memory: validMemory(conversation.memory, tokens, now), memoryAsk: ask };
   }
   const ids = resolved.kind === "pair" ? resolved.accountIds : [resolved.accountId];
   const chosen = ids.map((id) => owned.find((a) => a.id === id));
@@ -117,57 +138,107 @@ export async function memoryForReply(uid: string, conversation: Conversation, no
   const [account, second] = chosen as TradingAccount[];
 
   const today = todayIn(account.timezone, now);
-  /* An answer to "which account?" may add dates ("MAX50 and QA, over last month"): read with the question it answers. */
   const intent = readMemoryIntent(source === latest ? source.text : `${source.text}\n${latest.text}`, today);
-  let request: MemoryRequest | null;
-  let unmatchedSetup: string | null = null;
   let setups: SetupRef[] | null = null;
-  try {
-    if (intent.mentionsSetup) setups = (await listSetups(uid)).map((s) => ({ id: s.id, name: s.name }));
-    const setupMatch = setups ? setupNamedIn(source.text, intent.setupPhrase, setups) : null;
-    if (intent.setupPhrase && (setupMatch === null || setupMatch === "ambiguous")) unmatchedSetup = intent.setupPhrase;
-    const setup = setupMatch && setupMatch !== "ambiguous" ? setupMatch : null;
-    /* A comparison of two named accounts needs no date; anything else must still ask about history. */
-    if (!memoryRelevant(intent) && !setup && !second) return conversation;
-    const symbol = await symbolFor(uid, chosen as TradingAccount[], intent.symbols, [...accountWords(resolvable), ...(setups ?? []).flatMap((s) => s.name.toUpperCase().split(/[^\p{L}\p{N}]+/u))]);
-    const previousTradingDay = intent.periods.some((p) => p.unit === "previous-trading-day") ? await previousDay(uid, account.id, today) : null;
-    const pair = second ? ([{ id: account.id, name: account.name }, { id: second.id, name: second.name }] as const) : null;
-    request = memoryRequest(intent, { symbol, setup, previousTradingDay, accounts: pair ? [pair[0], pair[1]] : null }, today);
-  } catch (error) {
-    console.error("[coach] memory: could not resolve the request", error instanceof Error ? error.name : "unknown");
-    return withEntry(conversation, unavailableEntry(account, now));
+  if (intent.mentionsSetup) setups = (await listSetups(uid)).map((s) => ({ id: s.id, name: s.name }));
+  const setupMatch = setups ? setupNamedIn(source.text, intent.setupPhrase, setups) : null;
+  const unmatchedSetup = intent.setupPhrase && (setupMatch === null || setupMatch === "ambiguous") ? intent.setupPhrase : null;
+  const setup = setupMatch && setupMatch !== "ambiguous" ? setupMatch : null;
+  const tokenIds = [...new Set([...cachedIds, ...ids])].sort();
+  if (!memoryRelevant(intent) && !setup && !second) {
+    const tokens = await financialTokens(uid, tokenIds, budget);
+    return { ...conversation, memory: validMemory(conversation.memory, tokens, now) };
   }
-  if (!request) return conversation;
-  if (coveredByFacts(conversation, account.id, request)) {
-    note("the conversation's own evidence covers it; nothing read");
-    return clearAsk(uid, conversation);
-  }
-
-  const key = requestKey(account.id, request);
-  const held = conversation.memory.find((entry) => entry.key === key);
-  if (held && (!held.open || now.getTime() - Date.parse(held.at) < MEMORY_REUSE_OPEN_MS)) {
-    note("already held; nothing read");
-    const memory = [held, ...conversation.memory.filter((entry) => entry !== held)];
-    if (memory[0] === conversation.memory[0] && !conversation.memoryAsk) return conversation;
-    await setConversationMemory(uid, conversation.id, { memory, memoryAsk: null });
-    return { ...conversation, memory, memoryAsk: null };
-  }
-
-  try {
-    const sheet = await readEvidence(uid, chosen as TradingAccount[], request, setups);
-    if (unmatchedSetup) {
-      sheet.gaps.unshift(`They mentioned a setup, "${unmatchedSetup.slice(0, 60)}", that Vertsai couldn't match to exactly one setup in their playbook, so this is not filtered by setup. Ask which setup they mean if it matters.`);
+  const symbol = await symbolFor(uid, chosen as TradingAccount[], intent.symbols, [...accountWords(resolvable), ...(setups ?? []).flatMap((s) => s.name.toUpperCase().split(/[^\p{L}\p{N}]+/u))]);
+  const pair = second ? ([{ id: account.id, name: account.name }, { id: second.id, name: second.name }] as const) : null;
+  let reply: Conversation = { ...conversation, memory: [] };
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const before = await financialTokens(uid, tokenIds, budget);
+    reply = { ...reply, memory: validMemory(conversation.memory, before, now) };
+    if (ids.some(id => !before.has(id))) return withEntry({ ...reply, ...(conversation.subject.kind === "day" || conversation.subject.kind === "week" ? { facts: null, factsAt: null } : {}) }, unavailableEntry(account, now));
+    try {
+      // Date resolution is token-dependent and repeated inside the bounded retry.
+      const previousTradingDay = intent.periods.some((p) => p.unit === "previous-trading-day") ? await previousDay(uid, account.id, today) : null;
+      const request = memoryRequest(intent, { symbol, setup, previousTradingDay, accounts: pair ? [pair[0], pair[1]] : null }, today);
+      if (!request) return reply;
+      if (coveredByFacts(conversation, account.id, request)) reply = { ...reply, facts: null, factsAt: null };
+      const key = financialMemoryKey(account.id, request, ids, before);
+      const held = reply.memory.find(entry => entry.key === key);
+      const sheet = held?.sheet ?? await readEvidence(uid, chosen as TradingAccount[], request, setups);
+      if (!held && unmatchedSetup) sheet.gaps.unshift(`They mentioned a setup, "${unmatchedSetup.slice(0, 60)}", that Vertsai couldn't match to exactly one setup in their playbook, so this is not filtered by setup. Ask which setup they mean if it matters.`);
+      const entry: MemoryEntry = held ?? { key, accountId: account.id, at: now.toISOString(), open: requestOpen(request, today), sheet, ...(second ? { accountIds: [account.id, second.id] } : {}) };
+      const result = await persistCurrentMemory(uid, conversation, entry, before, tokenIds, budget, now);
+      if (result.kind === "changed") continue;
+      if (result.kind === "refused") return withEntry({ ...reply, memory: [] }, unavailableEntry(account, now));
+      note(held ? "current financial memory held; nothing reread" : "current financial evidence read");
+      return { ...reply, memory: result.memory, memoryAsk: null };
+    } catch (error) {
+      note(`bounded financial evidence unavailable (${error instanceof Error ? error.name : "unknown"})`);
+      return withEntry({ ...reply, memory: [] }, unavailableEntry(account, now));
     }
-    const entry: MemoryEntry = { key, accountId: account.id, at: now.toISOString(), open: requestOpen(request, today), sheet, ...(second ? { accountIds: [account.id, second.id] } : {}) };
-    const memory = [entry, ...conversation.memory.filter((e) => e.key !== key)].slice(0, MEMORY_KEPT);
-    await setConversationMemory(uid, conversation.id, { memory, memoryAsk: null });
-    note(`read ${second ? "two accounts, each on its own" : "one account"} (${source === latest ? "asked" : "after asking which account"}): ${request.analysis}`);
-    return { ...conversation, memory, memoryAsk: null };
-  } catch (error) {
-    /* Unreadable history never stops a reply and never reads as "no trades"; it is not stored, so the next ask tries again. */
-    console.error("[coach] memory: could not read one account", error instanceof Error ? error.name : "unknown");
-    return withEntry(conversation, unavailableEntry(account, now));
   }
+  return withEntry({ ...reply, memory: [] }, unavailableEntry(account, now));
+}
+
+type TokenSnapshot = Map<string, string | null>;
+type TokenBudget = { reads: number };
+function entryAccounts(entry: MemoryEntry): string[] | null {
+  const ids = entry.accountIds ?? [entry.accountId];
+  return ids.length >= 1 && ids.length <= 2 && ids[0] === entry.accountId && ids.every(isSafeRecordId) && new Set(ids).size === ids.length ? [...ids] : null;
+}
+function memoryAccountIds(memory: readonly MemoryEntry[]): string[] {
+  if (memory.length > MEMORY_KEPT) throw new Error("Financial memory bound exceeded.");
+  return [...new Set(memory.flatMap(entry => /^fm2:[a-f0-9]{64}:[a-f0-9]{64}$/.test(entry.key) ? entryAccounts(entry) ?? [] : []))].sort();
+}
+function basisDigest(ids: readonly string[], tokens: TokenSnapshot): string {
+  if (ids.some(id => !tokens.has(id))) throw new Error("Financial account unavailable.");
+  return digest(["vertsai.coach.memory-financial-basis", 2, [...ids].sort().map(id => [id, tokens.get(id)])]);
+}
+function financialMemoryKey(accountId: string, request: MemoryRequest, ids: readonly string[], tokens: TokenSnapshot): string {
+  return `fm2:${digest(["vertsai.coach.memory-request", 2, requestKey(accountId, request)])}:${basisDigest(ids, tokens)}`;
+}
+function validMemory(memory: readonly MemoryEntry[], tokens: TokenSnapshot, now: Date): MemoryEntry[] {
+  return memory.filter(entry => {
+    const ids = entryAccounts(entry);
+    return ids !== null && /^fm2:[a-f0-9]{64}:[a-f0-9]{64}$/.test(entry.key) && ids.every(id => tokens.has(id)) && entry.key.slice(69) === basisDigest(ids, tokens) && Number.isFinite(Date.parse(entry.at)) && (!entry.open || now.getTime() - Date.parse(entry.at) >= 0 && now.getTime() - Date.parse(entry.at) < MEMORY_REUSE_OPEN_MS);
+  }).slice(0, MEMORY_KEPT);
+}
+async function financialTokens(uid: string, ids: readonly string[], budget: TokenBudget): Promise<TokenSnapshot> {
+  if (ids.length > 8 || ids.some(id => !isSafeRecordId(id))) throw new Error("Financial memory account bound exceeded.");
+  const tokens: TokenSnapshot = new Map();
+  for (const id of ids) {
+    if (++budget.reads > 32) throw new Error("Financial token read bound exceeded.");
+    try { tokens.set(id, await readFinancialMutationToken(uid, id)); } catch { /* A missing/failed account is not legacy null. */ }
+  }
+  return tokens;
+}
+function stableTokens(before: TokenSnapshot, after: TokenSnapshot): TokenSnapshot {
+  return new Map([...before].filter(([id, token]) => after.has(id) && after.get(id) === token));
+}
+async function persistCurrentMemory(uid: string, invocation: Conversation, entry: MemoryEntry, before: TokenSnapshot, ids: readonly string[], budget: TokenBudget, now: Date): Promise<{kind:"saved";memory:MemoryEntry[]}|{kind:"changed"}|{kind:"refused"}> {
+  const root = getAdminDb().collection("users").doc(uid);
+  const ref = root.collection("coachConversations").doc(invocation.id);
+  return getAdminDb().runTransaction(async transaction => {
+    const snapshot = await transaction.get(ref);
+    const current = snapshot.exists ? readConversation(snapshot.id, snapshot.data()) : null;
+    if (!current || current.messages.at(-1)?.id !== invocation.messages.at(-1)?.id || current.messages.at(-1)?.role !== "trader") return { kind: "refused" as const };
+    const allIds = [...new Set([...ids, ...memoryAccountIds(current.memory)])].sort();
+    if (allIds.length > 8) return { kind: "refused" as const };
+    const after: TokenSnapshot = new Map();
+    for (const id of allIds) {
+      if (++budget.reads > 32) throw new Error("Financial token read bound exceeded.");
+      const account = await transaction.get(root.collection("accounts").doc(id));
+      const token = account.data()?.tradeFinancialMutationToken;
+      if (account.exists && (token === undefined || typeof token === "string" && /^[A-Za-z0-9_-]{1,128}$/.test(token))) after.set(id, token ?? null);
+    }
+    const selected = entryAccounts(entry)!;
+    if (selected.some(id => !after.has(id))) return { kind: "refused" as const };
+    if (selected.some(id => after.get(id) !== before.get(id))) return { kind: "changed" as const };
+    // Preserve transaction-read unrelated memory/history; return only current usable entries.
+    const memory = [entry, ...current.memory.filter(held => held.key !== entry.key)].slice(0, MEMORY_KEPT);
+    transaction.update(ref, { memory, memoryAsk: null });
+    return { kind: "saved" as const, memory: validMemory(memory, after, now) };
+  });
 }
 
 function withEntry(conversation: Conversation, entry: MemoryEntry): Conversation {
@@ -176,12 +247,6 @@ function withEntry(conversation: Conversation, entry: MemoryEntry): Conversation
 
 function unavailableEntry(account: TradingAccount, now: Date): MemoryEntry {
   return { key: "unavailable", accountId: account.id, at: now.toISOString(), open: true, sheet: unavailableSheet(account.name) };
-}
-
-async function clearAsk(uid: string, conversation: Conversation): Promise<Conversation> {
-  if (!conversation.memoryAsk) return conversation;
-  await setConversationMemory(uid, conversation.id, { memoryAsk: null });
-  return { ...conversation, memoryAsk: null };
 }
 
 /** A day or week review asked about its own day or week, unfiltered: its fact sheet already is that evidence. */
@@ -240,14 +305,14 @@ async function countSpan(uid: string, accountId: string, p: Period, symbol: stri
 }
 
 /** One span of one account's trades, newest days first, at most MEMORY_TRADES_MAX; partial reads are counted. */
-async function readSpan(uid: string, accountId: string, p: Period, symbol: string | null): Promise<SpanRead> {
+async function readSpan(uid: string, accountId: string, p: Period, symbol: string | null): Promise<OwnedSpanRead> {
   const read = await listTrades(uid, { accountId, fromTradingDay: p.from, toTradingDay: p.to, limit: MEMORY_TRADES_MAX + 1, ...(symbol ? { symbols: spellings(symbol) } : {}) });
   if (read.length <= MEMORY_TRADES_MAX) return { trades: read, complete: true, total: read.length };
   return { trades: read.slice(0, MEMORY_TRADES_MAX), complete: false, total: await countSpan(uid, accountId, p, symbol).catch(() => null) };
 }
 
 /** The latest `count` trades, by instrument or setup if asked. A day cut by the limit is read whole, so "latest" is exact. */
-async function readLatest(uid: string, accountId: string, count: number, symbol: string | null, setupId: string | null): Promise<SpanRead> {
+async function readLatest(uid: string, accountId: string, count: number, symbol: string | null, setupId: string | null): Promise<OwnedSpanRead> {
   const filters = { accountId, ...(symbol ? { symbols: spellings(symbol) } : {}), ...(setupId ? { setupId } : {}) };
   const limit = count + LAST_TRADES_SLACK;
   const read = await listTrades(uid, { ...filters, limit });
@@ -265,20 +330,35 @@ async function reviewsFor(uid: string, list: readonly Trade[]): Promise<ReviewLo
   return new Map(found.filter((r): r is TradeReview => r !== null).map((r) => [r.tradeId, r]));
 }
 
+type OwnedSpanRead = Omit<SpanRead, "trades"> & {trades: Trade[]};
+
+async function joinFinancialReads(uid: string, reads: OwnedSpanRead[]) {
+  // At most two already bounded spans; the shared owned group reader enforces
+  // 256 references, 32-document chunks, concurrency two and its byte budget.
+  for (const read of reads) {
+    const joined = await readFinancialGroups(uid, read.trades);
+    read.groups = joined.groups;
+    read.groupReadUnavailable = joined.status !== "available";
+  }
+}
+
 async function readEvidence(uid: string, chosen: readonly TradingAccount[], request: MemoryRequest, knownSetups: SetupRef[] | null) {
   const [account] = chosen;
   const symbol = request.symbol;
   if (request.analysis === "accounts") {
     /* Each account read on its own, by its own id: two separate datasets, never one combined read. */
     const reads = await Promise.all(chosen.map((a) => readSpan(uid, a.id, request.period, symbol)));
+    await joinFinancialReads(uid, reads);
     return memorySheet({ account, accounts: [chosen[0], chosen[1]], request, reads, reviews: new Map(), reviewsRead: false, setupNames: new Map() });
   }
-  const reads: SpanRead[] =
+  const reads: OwnedSpanRead[] =
     request.analysis === "compare"
       ? await Promise.all(request.periods.map((p) => readSpan(uid, account.id, p, symbol)))
       : request.analysis === "last-trades"
         ? [await readLatest(uid, account.id, request.count, symbol, request.setup?.id ?? null)]
         : [await readSpan(uid, account.id, request.period, symbol)];
+
+  await joinFinancialReads(uid, reads);
 
   /* Reviews only for the trades the sheet lists or counts by plan answer, and only for a handful. */
   const covered: Trade[] =

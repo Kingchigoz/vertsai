@@ -1,0 +1,83 @@
+{
+  "existing_index_entries_removed": {
+    "indexes": [],
+    "fieldOverrides": []
+  },
+  "new_index_entries": {
+    "indexes": [
+      {
+        "collectionGroup": "_importWorkerQueue",
+        "queryScope": "COLLECTION",
+        "fields": [
+          {
+            "fieldPath": "runnable",
+            "order": "ASCENDING"
+          },
+          {
+            "fieldPath": "dueAt",
+            "order": "ASCENDING"
+          },
+          {
+            "fieldPath": "__name__",
+            "order": "ASCENDING"
+          }
+        ]
+      },
+      {
+        "collectionGroup": "_importSourceCleanup",
+        "queryScope": "COLLECTION",
+        "fields": [
+          {
+            "fieldPath": "state",
+            "order": "ASCENDING"
+          },
+          {
+            "fieldPath": "dueAt",
+            "order": "ASCENDING"
+          },
+          {
+            "fieldPath": "__name__",
+            "order": "ASCENDING"
+          }
+        ]
+      },
+      {
+        "collectionGroup": "imports",
+        "queryScope": "COLLECTION",
+        "fields": [
+          {
+            "fieldPath": "accountId",
+            "order": "ASCENDING"
+          },
+          {
+            "fieldPath": "startedAt",
+            "order": "DESCENDING"
+          },
+          {
+            "fieldPath": "__name__",
+            "order": "DESCENDING"
+          }
+        ]
+      }
+    ],
+    "fieldOverrides": [
+      {
+        "collectionGroup": "importSessionArchives",
+        "fieldPath": "handoff",
+        "indexes": []
+      },
+      {
+        "collectionGroup": "importSessionArchives",
+        "fieldPath": "source",
+        "indexes": []
+      }
+    ]
+  },
+  "worker_example_values_empty": true,
+  "worker_example_keys": [
+    "IMPORT_WORKER_ENABLED",
+    "IMPORT_WORKER_DEPLOYMENT_READY",
+    "IMPORT_WORKER_SECRET"
+  ],
+  "account_guard_unchanged": true
+}

@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "captured_at_utc": "2026-10-08T17:51:00.322500+00:00",
+  "owned_final_gate_session": 26015,
+  "tool_completion_exit_code": 0,
+  "full_exit": 1,
+  "full_summary": {
+    "tests": 3472,
+    "suites": 542,
+    "pass": 3471,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "post_full_types_exit": 0,
+  "owned_fixtures": {
+    "79413": {
+      "exit_code": 0,
+      "evidence": ".agent/importer/PHASE_6_BROWSER_FIRST_SHUTDOWN.json"
+    },
+    "59556": {
+      "exit_code": 0,
+      "evidence": ".agent/importer/PHASE_6_BROWSER_SHUTDOWN.json"
+    }
+  },
+  "port_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "no_owned_gate_or_fixture_process_remaining": true,
+  "additional_readonly_selfreview": "Isolated in-memory control only; unique session/log will be separately bound, no source candidate edits."
+}

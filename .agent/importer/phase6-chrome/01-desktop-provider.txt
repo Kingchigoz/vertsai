@@ -1,0 +1,48 @@
+The following is a diff from the previous accessibility tree for Window: "127.0.0.1:4319" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 445-461, 491-502, 504-528, 532-657, 1668, 2683-3692
+~														426 tab (settable, integer) Elements, Value: 0
+~														427 tab (selected) Console, Value: 1
++											1687 container Console panel
++												1688 container console
++													1689 container
++														1690 toolbar
++															1691 container Show Console sidebar
++																1692 button Show Console sidebar
++															1693 container Clear console, Help: Clear console - Ctrl L - ⌘ K
++																1694 button Clear console - Ctrl L - ⌘ K
++															1695 container Collapse all
++																1696 button Collapse all
++															1697 button JavaScript context: top
++															1698 container Create live expression
++																1699 button Create live expression
++															1700 text entry area (settable) Filter
++																1701 text Filter
++															1702 pop up button Log level: Default levels
++																1703 text Default levels
++															1704 container Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 27 possible improvements
++																1705 button Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 27 possible improvements
++															1706 container Console settings
++																1707 toggle button Console settings, Value: 0
++															1708 container 2 messages in console
++														1709 container
++															1710 container
++																1711 container %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools
++																	1712 container  Download the React DevTools for a better development experience: https://react.dev/link/react-devtools Stack table collapsed
++																		1713 container
++																			1714 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
++																			1715 text Download the React DevTools for a better development experience: 
++																			1716 link https://react.dev/link/react-devtools
++																				1717 text https://react.dev/link/react-devtools
++																1718 container [HMR] connected
++																	1719 container  [HMR] connected Stack table collapsed
++																		1720 container
++																			1721 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
++																			1722 text [HMR] connected
++															1723 container
++																1724 container
++																	1725 text entry area (settable) Console prompt, Value: Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+
++																		1726 text Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+~													486 container Expand drawer
+~														487 button Expand drawer
+The focused UI element is 1725 text entry area (settable) Console prompt, Value: Press cmd i to turn on code suggestions Press cmd x to disable code suggestions

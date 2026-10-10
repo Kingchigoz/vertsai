@@ -1,0 +1,15 @@
+{
+  "at_utc": "2026-10-09T01:30:40.262490+00:00",
+  "status": "PASS_ROOT_LOADING_SOURCE_PREFLIGHT",
+  "tested_index_tree": "5892c2f92ba27b555b3f284a3b3526cf8e7aeb75",
+  "isolation_sha256": "90e8ce9623f0d1fe730a9e6dcfb184e6547ccfd155e84c7bc27fae582a57d0c0",
+  "loading_runtime_and_infra_sources": 20,
+  "launcher_verified": true,
+  "original40_financial_runtime_unchanged": true,
+  "new_product_loading_sources_changed": [
+    "app/app/insights/loading.tsx",
+    "components/app/InsightsEntryLoading.tsx"
+  ],
+  "whole_product_runtime_unchanged": false,
+  "acceptance": false
+}

@@ -1,0 +1,856 @@
+{
+  "baseline": {
+    "path": "/private/tmp/vertsai-phase4-correction-clean-full-final.log",
+    "sha256": "d50a76abaa6812a896bc954c10bb2478985594adc77e23c2717557e08729262d",
+    "bytes": 841183
+  },
+  "baseline_summary": {
+    "tests": 3295,
+    "suites": 525,
+    "pass": 3294,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "current": {
+    "path": "/private/tmp/vertsai-phase5-candidate-corrected-final-full.log",
+    "sha256": "d746233a777045cbb2257901ffe0b5fd8b18a5509bb28a88d3992b1e0686268e",
+    "bytes": 884811
+  },
+  "current_summary": {
+    "tests": 3421,
+    "suites": 542,
+    "pass": 3420,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "added_subtest_multiset": {
+    "revalidates a day review current scope instead of relying on unversioned facts": 1,
+    "reads exactly the eight kinds of subject, and nothing else": 1,
+    "one current focus": 1,
+    "starts a focus beneath the trader's own uid and points to it": 1,
+    "refuses a proposal whose starting point is not what the trader confirmed": 1,
+    "two confirmations of the same Insight at once start it once": 1,
+    "a different focus while one is current is refused unless the trader chose to set exactly that one aside": 1,
+    "starting the focus already current": 1,
+    "a manual focus confirmed again returns the running one instead of resetting its evidence": 1,
+    "lifecycle": 1,
+    "pauses, resumes and completes only against the revision the trader saw, and never by itself": 1,
+    "another trader's focus id reaches nothing": 1,
+    "evaluation": 1,
+    "reads trades only when the history or the focus changed, and stores what it found": 1,
+    "an account that is no longer the trader's is reported missing, never read": 1,
+    "reset after a loss": 1,
+    "judges each loss by whether a trade opened within the window, on the same account only": 1,
+    "is pending until the window passes, and an unknown result is unjudged rather than guessed": 1,
+    "ignores a trade already open before the loss closed, and counts an open trade as a re-entry": 1,
+    "sessions": 1,
+    "a session over the limit is missed at once; one within it is followed only once its day is over": 1,
+    "an hour is read on each account's own clock": 1,
+    "keeps outcome money per currency and never adds currencies together": 1,
+    "baseline": 1,
+    "takes the latest resolved situations before the cutoff, and excludes ones still pending": 1,
+    "is insufficient below the minimum, and a proposal still says so honestly": 1,
+    "notices when older history changes, and only calls the comparison broken when it changes a lot": 1,
+    "progress": 1,
+    "waits for enough situations, never compares without a starting point, and needs a real change": 1,
+    "suggests a review only when the change holds recently too, and respects keep going": 1,
+    "follows a focus end to end: tracked after activation only, pauses excluded, and never completes it": 1,
+    "bumps the revision only when something the trader sees changes, and remembers what changed": 1,
+    "carries stored outcomes for situations older than an account's read window": 1,
+    "eligibility": 1,
+    "only behaviours Development can follow, in their worth-a-look form": 1,
+    "inherits the Insight's scope and never promotes one account's finding to the trader": 1,
+    "records": 1,
+    "reads rules strictly and rejects malformed focus documents": 1,
+    "re-evaluates only when the trades or focus change, or a pending moment passes": 1,
+    "a confirmation is bound to the exact starting point the trader saw": 1,
+    "the two-proportion test behaves at known points": 1,
+    "boundaries": 1,
+    "Development never imports Coach or a model, and the pure engine never touches the server": 1,
+    "what the screen says": 1,
+    "shows a count, not a rate, until there is enough evidence, and never compares without a starting point": 1,
+    "says plainly when the starting point leaves little room to change": 1,
+    "uses no psychological labels, no judgement and no em dashes in anything Development writes": 1,
+    "hands Coach a bounded description, and Development's preview never reaches production": 1,
+    "offers Work on this only where Development can follow the Insight, decided by Development": 1,
+    "P5-A2.01 declared12h widths preserve exact24h and real-calendar boundaries": 1,
+    "P5-A2.02 closed money grammar preserves sign and explicit operation order": 1,
+    "P5-A2.03 raw tag evidence precedes numeric interpretation and rejects hidden tags": 1,
+    "P5-A2.04 transform validates exact shape, scalar/decimal budgets and monetary target restrictions": 1,
+    "P5-A2.05 valid tagged evidence independently replays and raw sign/value tampering refuses": 1,
+    "P5-A2.06 denomination contradiction blocks even malformed/advisory/partial money": 1,
+    "P5-A2.07 every monetary lexical target refuses contradictory tags before advisory/partial/null interpretation": 1,
+    "P5-A3.01 declared T/one/two-space connectors remain exact across formats and timestamp widths": 1,
+    "F5-07.01 v2 blank costs and known zero survive edit parser/versioned drafts distinctly": 1,
+    "F5-07.02 metadata-only save retains full source closure/execution fees/report authority exactly": 1,
+    "F5-07.03 economic edit requires current acknowledgment and retains original evidence without authority": 1,
+    "F5-07.04 group member edit/delete invalidates once and preserves peer group-only state": 1,
+    "F5-07.05 stale revisions and cross-currency moves refuse atomically; same-currency move preserves independent authority and invalidates group authority": 1,
+    "F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change": 1,
+    "F5-02.02 real untouched desktop upload confirmed v2 preview financial acknowledgment handoff and durable engine": 1,
+    "F5-04.02 actual original two-space reversal source commits pending then complete group once through durable item transactions": 1,
+    "F5-11.01 same execution identities with changed reported financial facts refuse before approval and never overwrite existing claims or trades": 1,
+    "F5-06.05 same retained source in two owned accounts preserves isolated financial groups, trade IDs and claims": 1,
+    "F5-03.02 actual retained execution source with no report or fee commits unknown and never zero in list/account/day coverage": 1,
+    "F5-01 financial knowledge and shared arithmetic": 1,
+    "F5-01.01 known zero and unavailable states remain distinct, with exact tagged arms": 1,
+    "F5-01.02 hostile accessors, duplicate references and cyclic values refuse without invoking getters": 1,
+    "F5-01.03 canonical browser-safe SHA256 is byte-identical to frozen server hashing": 1,
+    "F5-01.04 gross arithmetic accepts missing fee without invoking the numeric fee constructor": 1,
+    "F5-01.05 a reversal split preserves missing fee and exact quantity without invented allocation": 1,
+    "F5-08.01 incomplete additive coverage withholds full net and labels known subtotal": 1,
+    "F5-08.02 unknown closed results never become breakeven or an outcome subset claim": 1,
+    "F5-06.01 first/last member failure and lost response cannot expose early or duplicate group contribution": 1,
+    "F5-06.02 concurrent manual resumes activate complete group once and exact duplicate preserves financial authority": 1,
+    "F5-06.03 deleting pending member invalidates irrevocably and remaining item cannot resurrect it": 1,
+    "F5-06.04 corrupt pending ownership, descriptor and projections refuse final item atomically": 1,
+    "F5-06.05 actual v2 manual versus automatic holder and expired successor fence preserve one combined contribution": 1,
+    "F5-06.06 actual final member transaction races edit and delete without resurrecting or retaining combined authority": 1,
+    "F5-06.07 actual automatic retry after financial member storage failure retains exact immutable plan and source": 1,
+    "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards": 1,
+    "F5-03 A4 desktop archive deletes draft/source while exact interpretation independently replays": 1,
+    "F5-03 A4 reversal archive deletes draft/source while exact interpretation independently replays": 1,
+    "F5-03 A4 closed persisted interpretation refuses tampered bindings even with a recomputed outer signature": 1,
+    "F5-03 A4 preflight rejects hostile and oversized closure and complete active/original snapshot": 1,
+    "F5-10.01 both current acknowledgments and exact cross-session summary binding precede all publication": 1,
+    "F5-09.01 exact financial rollout flag refuses approval and later item writes while stored v2 replay remains readable": 1,
+    "F5-10.02 original snapshot recovery retains USD during current account drift and cannot authorize mutation": 1,
+    "F5-10.05 v2 global summary covers more than100 trades while each public display page remains bounded": 1,
+    "F5-08 A5 stable closed cache uses exact fm2 identity, legacy absence and non-history validation": 1,
+    "F5-08.03 actual account, Calendar and day rebuild retain independent known net/unknown fee and one combined result": 1,
+    "F5-05.01 original account boundary cross-day group contributes only lifetime and never Calendar/day/individual outcomes": 1,
+    "F5-08.04 account aggregate retries one financial mutation and safely refuses ongoing changes/read failures": 1,
+    "F5-08.05 actual Insights cache invalidates on financial token and failed final publication cannot return former claims": 1,
+    "F5-08 A5 open TTL, old key miss and null-to-token changes reread without stale reuse": 1,
+    "F5-08 A5 missing, foreign, malformed and failed account tokens never leak stale financial memory": 1,
+    "F5-08 A5 fact shortcut reads fresh evidence, suppresses only matching reply facts and preserves stored history": 1,
+    "F5-08 A5 token changes during read and transaction retry rebuild once; second change returns nonpersisted unavailable": 1,
+    "F5-08 A5 deleted or newly messaged conversation refuses memory commit, preserves newer fields": 1,
+    "F5-08.06 all eleven actual Insights detectors refuse unknown outcomes; records/usage remain and equity stops at gap": 1,
+    "F5-08.07 failed generation batch and mutation at publication preserve prior generation with bounded attempts": 1,
+    "F5-08.C3 actual owned Coach spans count a complete same-day group once without individual outcomes, partial membership or cross-day allocation": 1,
+    "F5-08.C3b actual initial Coach day/week/recent context uses owned complete group evidence and withholds cross-day results": 1,
+    "F5-08.07 actual day rebuild joins a group across two500-source pages exactly once in a mixed legacy/v2 dataset": 1,
+    "F5-08.08 actual account balance, evaluation, loss allowance and setup/PF consumers distinguish combined net from unknown individual outcomes": 1,
+    "F5-08 A5 actual two-account comparison binds sorted token and legacy absence without cross-account currency sum": 1,
+    "F5-05.02 actual DST and non-midnight boundary across two months preserve lifetime group net without day/month allocation": 1,
+    "F5-02.01 exact desktop generic mapping retains original bytes and independent authoritative net": 1,
+    "F5-04.01 actual five-row reversal preserves one combined report without per-member allocation": 1,
+    "F5-03.01 missing both fee/report and partial reporting preserve unknown, while explicit zero stays known": 1,
+    "F5-01.06 advisory/partial equal report and zero components cannot authorize unknown total": 1,
+    "F5-04.03 losing/zero/missing group reports and deterministic permutations never allocate individuals": 1,
+    "F5-04.04 repeated reversals form one connected three-member component without report allocation": 1,
+    "F5-09.02 full plan rejects missing/extra group anchors, incomplete membership and tampered authority before any publication": 1,
+    "F5-09.03 exact financial limits refuse cyclic, accessor, overflow, dangling evidence and oversized plan/shard": 1,
+    "F5-09.04 bounded owned group join257 refuses before reads; corrupt/foreign/missing group joins fail closed": 1,
+    "F5-09.05 forged owner/acknowledgment/accessor requests cannot read or create financial authority": 1,
+    "F5-09.06 member128/day32 schema boundaries remain bounded and cannot bypass historical full-plan closure": 1,
+    "F5-09.07 actual bounded owned group response above2MB refuses without discarding the retained trade list or writing": 1,
+    "F5-10.03 actual current v2 controller/render requires two distinct unchecked acknowledgments": 1,
+    "F5-10.04 canonical Firestore receipt order, explicit return/rebuild and context drift clear both approvals": 1,
+    "F5-02.03 explicit TTP mapping uses retained desktop source without granting advisory financial authority": 1,
+    "F5-10.C1 actual CalendarStats renders an empty gap-stopped curve without fabricated zero and preserves known-only curve": 1,
+    "F5-10.C2 actual nullable fill form constrains each fieldset and local ledger while preserving blank fees": 1,
+    "Insights data completeness: a missing result is counted, and checks that need results wait": 1,
+    "complete results: the planted pattern is found (the baseline the rest is measured against)": 1,
+    "one closed trade missing its result: every check that measures results is withheld, none is run on the rest": 1,
+    "several trades missing results: the same, and the count is exact": 1,
+    "sample sizes never quietly leave out a trade without a result": 1,
+    "a result that is not a whole number of cents is a missing result, not a dropped trade": 1,
+    "a check that measures results refuses even when called directly with an incomplete context": 1,
+    "the analysis window is not a gap: a bounded read with every analysed result known still runs": 1,
+    "Insights data completeness: what does not need results still runs": 1,
+    "an unrelated check runs while the ones that measure results wait": 1,
+    "Insights data completeness: All accounts keeps what is safe": 1,
+    "one account missing a result does not take the others' findings away": 1,
+    "a pattern seen in the complete accounts is counted only against accounts where it could be checked": 1,
+    "if nothing can safely run, the ordinary no-findings state says why, plainly": 1,
+    "Insights data completeness: stored reports": 1,
+    "a stored report in the retired report-wide state is recomputed, never shown": 1,
+    "a stored report with a missing result is kept only if no finding measured results on it": 1,
+    "connects findings and never re-ranks them: which finding leads is Vertsai's ranking, not the summary's": 1,
+    "still allows a finding's own superlative: \"strongest day\" is the finding, not a ranking": 1,
+    "Insights and Development: the screen that is coming, from the signed-in trader's own hint": 1,
+    "Development: the workspace for a trader with a focus, the first run without one, neutral when unknown": 1,
+    "Development's loading frames are the screens themselves: the first run, or the workspace's shape in the mountain shell": 1,
+    "routes the recognized fee-less desktop to explicit generic review without creating executions": 1
+  },
+  "removed_subtest_multiset": {
+    "leaves a day review's own day to its fact sheet": 1,
+    "reads exactly the seven kinds of subject, and nothing else": 1,
+    "Insights and Development: the screen, with the chooser only for a trader with an account": 1,
+    "Development: chooser held, no chooser, or neutral": 1,
+    "Development: uses only the signed-in trader's own hint": 1,
+    "Development's page and loading screen are one component, differing only in the chooser": 1,
+    "is refused rather than imported with its fees as zero": 1
+  },
+  "source_attribution": {
+    "tests/coach-memory.test.ts": {
+      "sha256": "2c5650b3221e315181ea08a2836666de2c0a4e7b4c0bf0a39c76e496d0d322fb",
+      "added_literal_names": {
+        "revalidates a day review current scope instead of relying on unversioned facts": 1
+      },
+      "importer_file": true
+    },
+    "tests/coach-room.test.ts": {
+      "sha256": "50cf32b5f3cac0564f4f713a2b35e426e58dd42edf1f9b75e53c473db64380b8",
+      "added_literal_names": {
+        "reads exactly the eight kinds of subject, and nothing else": 1
+      },
+      "importer_file": false
+    },
+    "tests/development-repository.test.ts": {
+      "sha256": "c9040e44ee077b79b5a7ecb92da0c90d577ed3a124ebce1fc930d2c728562cf6",
+      "added_literal_names": {
+        "one current focus": 1,
+        "refuses a proposal whose starting point is not what the trader confirmed": 1,
+        "two confirmations of the same Insight at once start it once": 1,
+        "a different focus while one is current is refused unless the trader chose to set exactly that one aside": 1,
+        "starting the focus already current": 1,
+        "a manual focus confirmed again returns the running one instead of resetting its evidence": 1,
+        "lifecycle": 1,
+        "pauses, resumes and completes only against the revision the trader saw, and never by itself": 1,
+        "evaluation": 1,
+        "reads trades only when the history or the focus changed, and stores what it found": 1
+      },
+      "importer_file": false
+    },
+    "tests/development.test.ts": {
+      "sha256": "b596238fbe98e62711435b32bdbd7bbbb0cfd2fda3e2efe0cb9a4e04ae37853c",
+      "added_literal_names": {
+        "reset after a loss": 1,
+        "judges each loss by whether a trade opened within the window, on the same account only": 1,
+        "is pending until the window passes, and an unknown result is unjudged rather than guessed": 1,
+        "ignores a trade already open before the loss closed, and counts an open trade as a re-entry": 1,
+        "sessions": 1,
+        "a session over the limit is missed at once; one within it is followed only once its day is over": 1,
+        "keeps outcome money per currency and never adds currencies together": 1,
+        "baseline": 1,
+        "takes the latest resolved situations before the cutoff, and excludes ones still pending": 1,
+        "is insufficient below the minimum, and a proposal still says so honestly": 1,
+        "notices when older history changes, and only calls the comparison broken when it changes a lot": 1,
+        "progress": 1,
+        "waits for enough situations, never compares without a starting point, and needs a real change": 1,
+        "suggests a review only when the change holds recently too, and respects keep going": 1,
+        "follows a focus end to end: tracked after activation only, pauses excluded, and never completes it": 1,
+        "bumps the revision only when something the trader sees changes, and remembers what changed": 1,
+        "eligibility": 1,
+        "only behaviours Development can follow, in their worth-a-look form": 1,
+        "records": 1,
+        "reads rules strictly and rejects malformed focus documents": 1,
+        "re-evaluates only when the trades or focus change, or a pending moment passes": 1,
+        "a confirmation is bound to the exact starting point the trader saw": 1,
+        "the two-proportion test behaves at known points": 1,
+        "boundaries": 1,
+        "Development never imports Coach or a model, and the pure engine never touches the server": 1,
+        "what the screen says": 1,
+        "shows a count, not a rate, until there is enough evidence, and never compares without a starting point": 1,
+        "says plainly when the starting point leaves little room to change": 1,
+        "uses no psychological labels, no judgement and no em dashes in anything Development writes": 1,
+        "offers Work on this only where Development can follow the Insight, decided by Development": 1
+      },
+      "importer_file": false
+    },
+    "tests/import-phase-5-desktop-interpretation.test.ts": {
+      "sha256": "8b984f8d99f5f4b35aa3171ac292946a2c6dc65be459a0568e2b6ee12f58a772",
+      "added_literal_names": {
+        "P5-A2.01 declared12h widths preserve exact24h and real-calendar boundaries": 1,
+        "P5-A2.02 closed money grammar preserves sign and explicit operation order": 1,
+        "P5-A2.03 raw tag evidence precedes numeric interpretation and rejects hidden tags": 1,
+        "P5-A2.04 transform validates exact shape, scalar/decimal budgets and monetary target restrictions": 1,
+        "P5-A2.05 valid tagged evidence independently replays and raw sign/value tampering refuses": 1,
+        "P5-A2.06 denomination contradiction blocks even malformed/advisory/partial money": 1,
+        "P5-A2.07 every monetary lexical target refuses contradictory tags before advisory/partial/null interpretation": 1,
+        "P5-A3.01 declared T/one/two-space connectors remain exact across formats and timestamp widths": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-edits.test.ts": {
+      "sha256": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
+      "added_literal_names": {
+        "F5-07.01 v2 blank costs and known zero survive edit parser/versioned drafts distinctly": 1,
+        "F5-07.02 metadata-only save retains full source closure/execution fees/report authority exactly": 1,
+        "F5-07.03 economic edit requires current acknowledgment and retains original evidence without authority": 1,
+        "F5-07.04 group member edit/delete invalidates once and preserves peer group-only state": 1,
+        "F5-07.05 stale revisions and cross-currency moves refuse atomically; same-currency move preserves independent authority and invalidates group authority": 1,
+        "F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-end-to-end.test.ts": {
+      "sha256": "781e0a95c207a95b6063b9c5cdc0ba7f671d9ce5a65160bfdfe8bf9487a52906",
+      "added_literal_names": {
+        "F5-02.02 real untouched desktop upload confirmed v2 preview financial acknowledgment handoff and durable engine": 1,
+        "F5-04.02 actual original two-space reversal source commits pending then complete group once through durable item transactions": 1,
+        "F5-11.01 same execution identities with changed reported financial facts refuse before approval and never overwrite existing claims or trades": 1,
+        "F5-06.05 same retained source in two owned accounts preserves isolated financial groups, trade IDs and claims": 1,
+        "F5-03.02 actual retained execution source with no report or fee commits unknown and never zero in list/account/day coverage": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-financial-knowledge.test.ts": {
+      "sha256": "a7b1a6506a17b90fb8f8d8657db170577b315cdac1a6aeab7712eaf3928b9d6f",
+      "added_literal_names": {
+        "F5-01 financial knowledge and shared arithmetic": 1,
+        "F5-01.01 known zero and unavailable states remain distinct, with exact tagged arms": 1,
+        "F5-01.02 hostile accessors, duplicate references and cyclic values refuse without invoking getters": 1,
+        "F5-01.03 canonical browser-safe SHA256 is byte-identical to frozen server hashing": 1,
+        "F5-01.04 gross arithmetic accepts missing fee without invoking the numeric fee constructor": 1,
+        "F5-01.05 a reversal split preserves missing fee and exact quantity without invented allocation": 1,
+        "F5-08.01 incomplete additive coverage withholds full net and labels known subtotal": 1,
+        "F5-08.02 unknown closed results never become breakeven or an outcome subset claim": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-groups.test.ts": {
+      "sha256": "a3f646aa682c47462fdee23069c72ce6ea8fb67de77ea318d3fa2d0413e5a053",
+      "added_literal_names": {
+        "F5-06.01 first/last member failure and lost response cannot expose early or duplicate group contribution": 1,
+        "F5-06.02 concurrent manual resumes activate complete group once and exact duplicate preserves financial authority": 1,
+        "F5-06.03 deleting pending member invalidates irrevocably and remaining item cannot resurrect it": 1,
+        "F5-06.04 corrupt pending ownership, descriptor and projections refuse final item atomically": 1,
+        "F5-06.05 actual v2 manual versus automatic holder and expired successor fence preserve one combined contribution": 1,
+        "F5-06.06 actual final member transaction races edit and delete without resurrecting or retaining combined authority": 1,
+        "F5-06.07 actual automatic retry after financial member storage failure retains exact immutable plan and source": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-hashes.test.ts": {
+      "sha256": "6ed9b71163b10737e279d0058100fc182a29ec81b57d50b39f88c39f0e0b9f69",
+      "added_literal_names": {
+        "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-persistence.test.ts": {
+      "sha256": "74db7b83c1994a25b9a66f4c4f169ec5939fa7a481942da83d37df37fe20cc7c",
+      "added_literal_names": {
+        "F5-03 A4 closed persisted interpretation refuses tampered bindings even with a recomputed outer signature": 1,
+        "F5-03 A4 preflight rejects hostile and oversized closure and complete active/original snapshot": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-preview-approval.test.ts": {
+      "sha256": "47b10ba7637068c99059428151835761f79e75a5f77f5108cc7e44e22fa88eed",
+      "added_literal_names": {
+        "F5-10.01 both current acknowledgments and exact cross-session summary binding precede all publication": 1,
+        "F5-09.01 exact financial rollout flag refuses approval and later item writes while stored v2 replay remains readable": 1,
+        "F5-10.02 original snapshot recovery retains USD during current account drift and cannot authorize mutation": 1,
+        "F5-10.05 v2 global summary covers more than100 trades while each public display page remains bounded": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-readers.test.ts": {
+      "sha256": "99f589e9336ee63d2b7973399b440eafc427ed9b78411456a9ba06f0ce528dc9",
+      "added_literal_names": {
+        "F5-08 A5 stable closed cache uses exact fm2 identity, legacy absence and non-history validation": 1,
+        "F5-08.03 actual account, Calendar and day rebuild retain independent known net/unknown fee and one combined result": 1,
+        "F5-05.01 original account boundary cross-day group contributes only lifetime and never Calendar/day/individual outcomes": 1,
+        "F5-08.04 account aggregate retries one financial mutation and safely refuses ongoing changes/read failures": 1,
+        "F5-08.05 actual Insights cache invalidates on financial token and failed final publication cannot return former claims": 1,
+        "F5-08 A5 open TTL, old key miss and null-to-token changes reread without stale reuse": 1,
+        "F5-08 A5 missing, foreign, malformed and failed account tokens never leak stale financial memory": 1,
+        "F5-08 A5 fact shortcut reads fresh evidence, suppresses only matching reply facts and preserves stored history": 1,
+        "F5-08 A5 token changes during read and transaction retry rebuild once; second change returns nonpersisted unavailable": 1,
+        "F5-08 A5 deleted or newly messaged conversation refuses memory commit, preserves newer fields": 1,
+        "F5-08.06 all eleven actual Insights detectors refuse unknown outcomes; records/usage remain and equity stops at gap": 1,
+        "F5-08.07 failed generation batch and mutation at publication preserve prior generation with bounded attempts": 1,
+        "F5-08.C3 actual owned Coach spans count a complete same-day group once without individual outcomes, partial membership or cross-day allocation": 1,
+        "F5-08.C3b actual initial Coach day/week/recent context uses owned complete group evidence and withholds cross-day results": 1,
+        "F5-08.07 actual day rebuild joins a group across two500-source pages exactly once in a mixed legacy/v2 dataset": 1,
+        "F5-08.08 actual account balance, evaluation, loss allowance and setup/PF consumers distinguish combined net from unknown individual outcomes": 1,
+        "F5-08 A5 actual two-account comparison binds sorted token and legacy absence without cross-account currency sum": 1,
+        "F5-05.02 actual DST and non-midnight boundary across two months preserve lifetime group net without day/month allocation": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-reconstruction.test.ts": {
+      "sha256": "9b3053f5f1c3280ac3aaac7df9ce3ec6394f45153480f05989474d7666dedb93",
+      "added_literal_names": {
+        "F5-02.01 exact desktop generic mapping retains original bytes and independent authoritative net": 1,
+        "F5-04.01 actual five-row reversal preserves one combined report without per-member allocation": 1,
+        "F5-03.01 missing both fee/report and partial reporting preserve unknown, while explicit zero stays known": 1,
+        "F5-01.06 advisory/partial equal report and zero components cannot authorize unknown total": 1,
+        "F5-04.03 losing/zero/missing group reports and deterministic permutations never allocate individuals": 1,
+        "F5-04.04 repeated reversals form one connected three-member component without report allocation": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-security-resources.test.ts": {
+      "sha256": "b22d41bc1445152bb2ab01362c75c367720a49f1ec95b447a05affc791daaafb",
+      "added_literal_names": {
+        "F5-09.02 full plan rejects missing/extra group anchors, incomplete membership and tampered authority before any publication": 1,
+        "F5-09.03 exact financial limits refuse cyclic, accessor, overflow, dangling evidence and oversized plan/shard": 1,
+        "F5-09.04 bounded owned group join257 refuses before reads; corrupt/foreign/missing group joins fail closed": 1,
+        "F5-09.05 forged owner/acknowledgment/accessor requests cannot read or create financial authority": 1,
+        "F5-09.06 member128/day32 schema boundaries remain bounded and cannot bypass historical full-plan closure": 1,
+        "F5-09.07 actual bounded owned group response above2MB refuses without discarding the retained trade list or writing": 1
+      },
+      "importer_file": true
+    },
+    "tests/import-phase-5-ui.test.ts": {
+      "sha256": "0ebeb779787d57761c03cf9c037f4932a4a489c4daa7bd30c624c40096a22dcf",
+      "added_literal_names": {
+        "F5-10.03 actual current v2 controller/render requires two distinct unchecked acknowledgments": 1,
+        "F5-10.04 canonical Firestore receipt order, explicit return/rebuild and context drift clear both approvals": 1,
+        "F5-02.03 explicit TTP mapping uses retained desktop source without granting advisory financial authority": 1,
+        "F5-10.C1 actual CalendarStats renders an empty gap-stopped curve without fabricated zero and preserves known-only curve": 1,
+        "F5-10.C2 actual nullable fill form constrains each fieldset and local ledger while preserving blank fees": 1
+      },
+      "importer_file": true
+    },
+    "tests/insights-completeness.test.ts": {
+      "sha256": "6456885a1271636d827471aaa5273f802ce422acd5ca852a9af5de789e820b04",
+      "added_literal_names": {
+        "Insights data completeness: a missing result is counted, and checks that need results wait": 1,
+        "complete results: the planted pattern is found (the baseline the rest is measured against)": 1,
+        "one closed trade missing its result: every check that measures results is withheld, none is run on the rest": 1,
+        "several trades missing results: the same, and the count is exact": 1,
+        "sample sizes never quietly leave out a trade without a result": 1,
+        "a result that is not a whole number of cents is a missing result, not a dropped trade": 1,
+        "a check that measures results refuses even when called directly with an incomplete context": 1,
+        "the analysis window is not a gap: a bounded read with every analysed result known still runs": 1,
+        "Insights data completeness: what does not need results still runs": 1,
+        "an unrelated check runs while the ones that measure results wait": 1,
+        "Insights data completeness: All accounts keeps what is safe": 1,
+        "a pattern seen in the complete accounts is counted only against accounts where it could be checked": 1,
+        "if nothing can safely run, the ordinary no-findings state says why, plainly": 1,
+        "Insights data completeness: stored reports": 1,
+        "a stored report in the retired report-wide state is recomputed, never shown": 1,
+        "a stored report with a missing result is kept only if no finding measured results on it": 1
+      },
+      "importer_file": false
+    },
+    "tests/screen-loading-state.test.ts": {
+      "sha256": "dd4be1f674a5f38037a9878b26ae815693c9eefce9faff41a1be261e0e23c006",
+      "added_literal_names": {
+        "Development: the workspace for a trader with a focus, the first run without one, neutral when unknown": 1
+      },
+      "importer_file": false
+    },
+    "tests/trade-import.test.ts": {
+      "sha256": "813cadab73c3bdbf653d6dd1306a9469a2d0b6f213177b3603819e183a82fa61",
+      "added_literal_names": {
+        "routes the recognized fee-less desktop to explicit generic review without creating executions": 1
+      },
+      "importer_file": true
+    }
+  },
+  "actual_per_file_typed_TAP_count_and_names": {
+    "tests/coach-memory.test.ts": {
+      "old_tests": 60,
+      "current_tests": 60,
+      "old_suites": 15,
+      "current_suites": 15,
+      "added_names": {
+        "revalidates a day review current scope instead of relying on unversioned facts": 1
+      },
+      "removed_names": {
+        "leaves a day review's own day to its fact sheet": 1
+      },
+      "current_source_sha256": "2c5650b3221e315181ea08a2836666de2c0a4e7b4c0bf0a39c76e496d0d322fb",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/coach-room.test.ts": {
+      "old_tests": 17,
+      "current_tests": 17,
+      "old_suites": 5,
+      "current_suites": 5,
+      "added_names": {
+        "reads exactly the eight kinds of subject, and nothing else": 1
+      },
+      "removed_names": {
+        "reads exactly the seven kinds of subject, and nothing else": 1
+      },
+      "current_source_sha256": "50cf32b5f3cac0564f4f713a2b35e426e58dd42edf1f9b75e53c473db64380b8",
+      "importer_file": false,
+      "attribution": "Unrelated concurrent development/Insights/coach changes; Sol never edited this test"
+    },
+    "tests/development-repository.test.ts": {
+      "old_tests": 0,
+      "current_tests": 9,
+      "old_suites": 0,
+      "current_suites": 4,
+      "added_names": {
+        "one current focus": 1,
+        "starts a focus beneath the trader's own uid and points to it": 1,
+        "refuses a proposal whose starting point is not what the trader confirmed": 1,
+        "two confirmations of the same Insight at once start it once": 1,
+        "a different focus while one is current is refused unless the trader chose to set exactly that one aside": 1,
+        "starting the focus already current": 1,
+        "a manual focus confirmed again returns the running one instead of resetting its evidence": 1,
+        "lifecycle": 1,
+        "pauses, resumes and completes only against the revision the trader saw, and never by itself": 1,
+        "another trader's focus id reaches nothing": 1,
+        "evaluation": 1,
+        "reads trades only when the history or the focus changed, and stores what it found": 1,
+        "an account that is no longer the trader's is reported missing, never read": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "c9040e44ee077b79b5a7ecb92da0c90d577ed3a124ebce1fc930d2c728562cf6",
+      "importer_file": false,
+      "attribution": "Unrelated concurrent development/Insights/coach changes; Sol never edited this test"
+    },
+    "tests/development.test.ts": {
+      "old_tests": 0,
+      "current_tests": 26,
+      "old_suites": 0,
+      "current_suites": 8,
+      "added_names": {
+        "reset after a loss": 1,
+        "judges each loss by whether a trade opened within the window, on the same account only": 1,
+        "is pending until the window passes, and an unknown result is unjudged rather than guessed": 1,
+        "ignores a trade already open before the loss closed, and counts an open trade as a re-entry": 1,
+        "sessions": 1,
+        "a session over the limit is missed at once; one within it is followed only once its day is over": 1,
+        "an hour is read on each account's own clock": 1,
+        "keeps outcome money per currency and never adds currencies together": 1,
+        "baseline": 1,
+        "takes the latest resolved situations before the cutoff, and excludes ones still pending": 1,
+        "is insufficient below the minimum, and a proposal still says so honestly": 1,
+        "notices when older history changes, and only calls the comparison broken when it changes a lot": 1,
+        "progress": 1,
+        "waits for enough situations, never compares without a starting point, and needs a real change": 1,
+        "suggests a review only when the change holds recently too, and respects keep going": 1,
+        "follows a focus end to end: tracked after activation only, pauses excluded, and never completes it": 1,
+        "bumps the revision only when something the trader sees changes, and remembers what changed": 1,
+        "carries stored outcomes for situations older than an account's read window": 1,
+        "eligibility": 1,
+        "only behaviours Development can follow, in their worth-a-look form": 1,
+        "inherits the Insight's scope and never promotes one account's finding to the trader": 1,
+        "records": 1,
+        "reads rules strictly and rejects malformed focus documents": 1,
+        "re-evaluates only when the trades or focus change, or a pending moment passes": 1,
+        "a confirmation is bound to the exact starting point the trader saw": 1,
+        "the two-proportion test behaves at known points": 1,
+        "boundaries": 1,
+        "Development never imports Coach or a model, and the pure engine never touches the server": 1,
+        "what the screen says": 1,
+        "shows a count, not a rate, until there is enough evidence, and never compares without a starting point": 1,
+        "says plainly when the starting point leaves little room to change": 1,
+        "uses no psychological labels, no judgement and no em dashes in anything Development writes": 1,
+        "hands Coach a bounded description, and Development's preview never reaches production": 1,
+        "offers Work on this only where Development can follow the Insight, decided by Development": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "b596238fbe98e62711435b32bdbd7bbbb0cfd2fda3e2efe0cb9a4e04ae37853c",
+      "importer_file": false,
+      "attribution": "Unrelated concurrent development/Insights/coach changes; Sol never edited this test"
+    },
+    "tests/import-phase-5-desktop-interpretation.test.ts": {
+      "old_tests": 0,
+      "current_tests": 8,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "P5-A2.01 declared12h widths preserve exact24h and real-calendar boundaries": 1,
+        "P5-A2.02 closed money grammar preserves sign and explicit operation order": 1,
+        "P5-A2.03 raw tag evidence precedes numeric interpretation and rejects hidden tags": 1,
+        "P5-A2.04 transform validates exact shape, scalar/decimal budgets and monetary target restrictions": 1,
+        "P5-A2.05 valid tagged evidence independently replays and raw sign/value tampering refuses": 1,
+        "P5-A2.06 denomination contradiction blocks even malformed/advisory/partial money": 1,
+        "P5-A2.07 every monetary lexical target refuses contradictory tags before advisory/partial/null interpretation": 1,
+        "P5-A3.01 declared T/one/two-space connectors remain exact across formats and timestamp widths": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "8b984f8d99f5f4b35aa3171ac292946a2c6dc65be459a0568e2b6ee12f58a772",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-edits.test.ts": {
+      "old_tests": 0,
+      "current_tests": 6,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-07.01 v2 blank costs and known zero survive edit parser/versioned drafts distinctly": 1,
+        "F5-07.02 metadata-only save retains full source closure/execution fees/report authority exactly": 1,
+        "F5-07.03 economic edit requires current acknowledgment and retains original evidence without authority": 1,
+        "F5-07.04 group member edit/delete invalidates once and preserves peer group-only state": 1,
+        "F5-07.05 stale revisions and cross-currency moves refuse atomically; same-currency move preserves independent authority and invalidates group authority": 1,
+        "F5-07.06 actual edit Server Action authenticates, preserves blank fees and refuses forged authority or unacknowledged economic change": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-end-to-end.test.ts": {
+      "old_tests": 0,
+      "current_tests": 5,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-02.02 real untouched desktop upload confirmed v2 preview financial acknowledgment handoff and durable engine": 1,
+        "F5-04.02 actual original two-space reversal source commits pending then complete group once through durable item transactions": 1,
+        "F5-11.01 same execution identities with changed reported financial facts refuse before approval and never overwrite existing claims or trades": 1,
+        "F5-06.05 same retained source in two owned accounts preserves isolated financial groups, trade IDs and claims": 1,
+        "F5-03.02 actual retained execution source with no report or fee commits unknown and never zero in list/account/day coverage": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "781e0a95c207a95b6063b9c5cdc0ba7f671d9ce5a65160bfdfe8bf9487a52906",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-financial-knowledge.test.ts": {
+      "old_tests": 0,
+      "current_tests": 7,
+      "old_suites": 0,
+      "current_suites": 1,
+      "added_names": {
+        "F5-01 financial knowledge and shared arithmetic": 1,
+        "F5-01.01 known zero and unavailable states remain distinct, with exact tagged arms": 1,
+        "F5-01.02 hostile accessors, duplicate references and cyclic values refuse without invoking getters": 1,
+        "F5-01.03 canonical browser-safe SHA256 is byte-identical to frozen server hashing": 1,
+        "F5-01.04 gross arithmetic accepts missing fee without invoking the numeric fee constructor": 1,
+        "F5-01.05 a reversal split preserves missing fee and exact quantity without invented allocation": 1,
+        "F5-08.01 incomplete additive coverage withholds full net and labels known subtotal": 1,
+        "F5-08.02 unknown closed results never become breakeven or an outcome subset claim": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "a7b1a6506a17b90fb8f8d8657db170577b315cdac1a6aeab7712eaf3928b9d6f",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-groups.test.ts": {
+      "old_tests": 0,
+      "current_tests": 7,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-06.01 first/last member failure and lost response cannot expose early or duplicate group contribution": 1,
+        "F5-06.02 concurrent manual resumes activate complete group once and exact duplicate preserves financial authority": 1,
+        "F5-06.03 deleting pending member invalidates irrevocably and remaining item cannot resurrect it": 1,
+        "F5-06.04 corrupt pending ownership, descriptor and projections refuse final item atomically": 1,
+        "F5-06.05 actual v2 manual versus automatic holder and expired successor fence preserve one combined contribution": 1,
+        "F5-06.06 actual final member transaction races edit and delete without resurrecting or retaining combined authority": 1,
+        "F5-06.07 actual automatic retry after financial member storage failure retains exact immutable plan and source": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "a3f646aa682c47462fdee23069c72ce6ea8fb67de77ea318d3fa2d0413e5a053",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-hashes.test.ts": {
+      "old_tests": 0,
+      "current_tests": 1,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-11.02 exact159 accepted union and closed base/addendum supersession chain preserve historical values and retired guards": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "6ed9b71163b10737e279d0058100fc182a29ec81b57d50b39f88c39f0e0b9f69",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-persistence.test.ts": {
+      "old_tests": 0,
+      "current_tests": 4,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-03 A4 desktop archive deletes draft/source while exact interpretation independently replays": 1,
+        "F5-03 A4 reversal archive deletes draft/source while exact interpretation independently replays": 1,
+        "F5-03 A4 closed persisted interpretation refuses tampered bindings even with a recomputed outer signature": 1,
+        "F5-03 A4 preflight rejects hostile and oversized closure and complete active/original snapshot": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "74db7b83c1994a25b9a66f4c4f169ec5939fa7a481942da83d37df37fe20cc7c",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-preview-approval.test.ts": {
+      "old_tests": 0,
+      "current_tests": 4,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-10.01 both current acknowledgments and exact cross-session summary binding precede all publication": 1,
+        "F5-09.01 exact financial rollout flag refuses approval and later item writes while stored v2 replay remains readable": 1,
+        "F5-10.02 original snapshot recovery retains USD during current account drift and cannot authorize mutation": 1,
+        "F5-10.05 v2 global summary covers more than100 trades while each public display page remains bounded": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "47b10ba7637068c99059428151835761f79e75a5f77f5108cc7e44e22fa88eed",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-readers.test.ts": {
+      "old_tests": 0,
+      "current_tests": 18,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-08 A5 stable closed cache uses exact fm2 identity, legacy absence and non-history validation": 1,
+        "F5-08.03 actual account, Calendar and day rebuild retain independent known net/unknown fee and one combined result": 1,
+        "F5-05.01 original account boundary cross-day group contributes only lifetime and never Calendar/day/individual outcomes": 1,
+        "F5-08.04 account aggregate retries one financial mutation and safely refuses ongoing changes/read failures": 1,
+        "F5-08.05 actual Insights cache invalidates on financial token and failed final publication cannot return former claims": 1,
+        "F5-08 A5 open TTL, old key miss and null-to-token changes reread without stale reuse": 1,
+        "F5-08 A5 missing, foreign, malformed and failed account tokens never leak stale financial memory": 1,
+        "F5-08 A5 fact shortcut reads fresh evidence, suppresses only matching reply facts and preserves stored history": 1,
+        "F5-08 A5 token changes during read and transaction retry rebuild once; second change returns nonpersisted unavailable": 1,
+        "F5-08 A5 deleted or newly messaged conversation refuses memory commit, preserves newer fields": 1,
+        "F5-08.06 all eleven actual Insights detectors refuse unknown outcomes; records/usage remain and equity stops at gap": 1,
+        "F5-08.07 failed generation batch and mutation at publication preserve prior generation with bounded attempts": 1,
+        "F5-08.C3 actual owned Coach spans count a complete same-day group once without individual outcomes, partial membership or cross-day allocation": 1,
+        "F5-08.C3b actual initial Coach day/week/recent context uses owned complete group evidence and withholds cross-day results": 1,
+        "F5-08.07 actual day rebuild joins a group across two500-source pages exactly once in a mixed legacy/v2 dataset": 1,
+        "F5-08.08 actual account balance, evaluation, loss allowance and setup/PF consumers distinguish combined net from unknown individual outcomes": 1,
+        "F5-08 A5 actual two-account comparison binds sorted token and legacy absence without cross-account currency sum": 1,
+        "F5-05.02 actual DST and non-midnight boundary across two months preserve lifetime group net without day/month allocation": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "99f589e9336ee63d2b7973399b440eafc427ed9b78411456a9ba06f0ce528dc9",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-reconstruction.test.ts": {
+      "old_tests": 0,
+      "current_tests": 6,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-02.01 exact desktop generic mapping retains original bytes and independent authoritative net": 1,
+        "F5-04.01 actual five-row reversal preserves one combined report without per-member allocation": 1,
+        "F5-03.01 missing both fee/report and partial reporting preserve unknown, while explicit zero stays known": 1,
+        "F5-01.06 advisory/partial equal report and zero components cannot authorize unknown total": 1,
+        "F5-04.03 losing/zero/missing group reports and deterministic permutations never allocate individuals": 1,
+        "F5-04.04 repeated reversals form one connected three-member component without report allocation": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "9b3053f5f1c3280ac3aaac7df9ce3ec6394f45153480f05989474d7666dedb93",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-security-resources.test.ts": {
+      "old_tests": 0,
+      "current_tests": 6,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-09.02 full plan rejects missing/extra group anchors, incomplete membership and tampered authority before any publication": 1,
+        "F5-09.03 exact financial limits refuse cyclic, accessor, overflow, dangling evidence and oversized plan/shard": 1,
+        "F5-09.04 bounded owned group join257 refuses before reads; corrupt/foreign/missing group joins fail closed": 1,
+        "F5-09.05 forged owner/acknowledgment/accessor requests cannot read or create financial authority": 1,
+        "F5-09.06 member128/day32 schema boundaries remain bounded and cannot bypass historical full-plan closure": 1,
+        "F5-09.07 actual bounded owned group response above2MB refuses without discarding the retained trade list or writing": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "b22d41bc1445152bb2ab01362c75c367720a49f1ec95b447a05affc791daaafb",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/import-phase-5-ui.test.ts": {
+      "old_tests": 0,
+      "current_tests": 5,
+      "old_suites": 0,
+      "current_suites": 0,
+      "added_names": {
+        "F5-10.03 actual current v2 controller/render requires two distinct unchecked acknowledgments": 1,
+        "F5-10.04 canonical Firestore receipt order, explicit return/rebuild and context drift clear both approvals": 1,
+        "F5-02.03 explicit TTP mapping uses retained desktop source without granting advisory financial authority": 1,
+        "F5-10.C1 actual CalendarStats renders an empty gap-stopped curve without fabricated zero and preserves known-only curve": 1,
+        "F5-10.C2 actual nullable fill form constrains each fieldset and local ledger while preserving blank fees": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "0ebeb779787d57761c03cf9c037f4932a4a489c4daa7bd30c624c40096a22dcf",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/insights-completeness.test.ts": {
+      "old_tests": 0,
+      "current_tests": 13,
+      "old_suites": 0,
+      "current_suites": 4,
+      "added_names": {
+        "Insights data completeness: a missing result is counted, and checks that need results wait": 1,
+        "complete results: the planted pattern is found (the baseline the rest is measured against)": 1,
+        "one closed trade missing its result: every check that measures results is withheld, none is run on the rest": 1,
+        "several trades missing results: the same, and the count is exact": 1,
+        "sample sizes never quietly leave out a trade without a result": 1,
+        "a result that is not a whole number of cents is a missing result, not a dropped trade": 1,
+        "a check that measures results refuses even when called directly with an incomplete context": 1,
+        "the analysis window is not a gap: a bounded read with every analysed result known still runs": 1,
+        "Insights data completeness: what does not need results still runs": 1,
+        "an unrelated check runs while the ones that measure results wait": 1,
+        "Insights data completeness: All accounts keeps what is safe": 1,
+        "one account missing a result does not take the others' findings away": 1,
+        "a pattern seen in the complete accounts is counted only against accounts where it could be checked": 1,
+        "if nothing can safely run, the ordinary no-findings state says why, plainly": 1,
+        "Insights data completeness: stored reports": 1,
+        "a stored report in the retired report-wide state is recomputed, never shown": 1,
+        "a stored report with a missing result is kept only if no finding measured results on it": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "6456885a1271636d827471aaa5273f802ce422acd5ca852a9af5de789e820b04",
+      "importer_file": false,
+      "attribution": "Unrelated concurrent development/Insights/coach changes; Sol never edited this test"
+    },
+    "tests/insights-synthesis.test.ts": {
+      "old_tests": 17,
+      "current_tests": 19,
+      "old_suites": 4,
+      "current_suites": 4,
+      "added_names": {
+        "connects findings and never re-ranks them: which finding leads is Vertsai's ranking, not the summary's": 1,
+        "still allows a finding's own superlative: \"strongest day\" is the finding, not a ranking": 1
+      },
+      "removed_names": {},
+      "current_source_sha256": "3aba2d165d08167ed9f0404025d50ae927fff74de0331c1144908e9fba5c8317",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    },
+    "tests/screen-loading-state.test.ts": {
+      "old_tests": 12,
+      "current_tests": 11,
+      "old_suites": 2,
+      "current_suites": 2,
+      "added_names": {
+        "Insights and Development: the screen that is coming, from the signed-in trader's own hint": 1,
+        "Development: the workspace for a trader with a focus, the first run without one, neutral when unknown": 1,
+        "Development's loading frames are the screens themselves: the first run, or the workspace's shape in the mountain shell": 1
+      },
+      "removed_names": {
+        "Insights and Development: the screen, with the chooser only for a trader with an account": 1,
+        "Development: chooser held, no chooser, or neutral": 1,
+        "Development: uses only the signed-in trader's own hint": 1,
+        "Development's page and loading screen are one component, differing only in the chooser": 1
+      },
+      "current_source_sha256": "dd4be1f674a5f38037a9878b26ae815693c9eefce9faff41a1be261e0e23c006",
+      "importer_file": false,
+      "attribution": "Unrelated concurrent development/Insights/coach changes; Sol never edited this test"
+    },
+    "tests/trade-import.test.ts": {
+      "old_tests": 84,
+      "current_tests": 84,
+      "old_suites": 18,
+      "current_suites": 18,
+      "added_names": {
+        "routes the recognized fee-less desktop to explicit generic review without creating executions": 1
+      },
+      "removed_names": {
+        "is refused rather than imported with its fees as zero": 1
+      },
+      "current_source_sha256": "813cadab73c3bdbf653d6dd1306a9469a2d0b6f213177b3603819e183a82fa61",
+      "importer_file": true,
+      "attribution": "Phase5 implementation"
+    }
+  },
+  "first_failed_to_final_subtest_multiset": {
+    "added": {},
+    "removed": {}
+  },
+  "first_failed_count_analysis": {
+    "path": ".agent/importer/PHASE_5_FIRST_FULL_COUNT_GROWTH.json",
+    "sha256": "89dff2e19225917757ab8dcc070ea10101a07f3a019d75fed5bb52844aac3fac",
+    "bytes": 35010
+  },
+  "classification": "Actual complete TAP name multiset AND per-file module-warning assignment of every type:test/type:suite record; both counts independently sum to actual footer. New importer focused69 and interpretation8 tests are separate from concurrent development/Insights additions and renamed old controls. First failed full retained independently; final pinned test-only amendments preserve all test names/counts unless an explicit concurrent source delta is recorded."
+}

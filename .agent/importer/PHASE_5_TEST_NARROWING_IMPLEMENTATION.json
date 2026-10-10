@@ -1,0 +1,7 @@
+{
+  "path": "tests/trade-validation.test.ts",
+  "pre_sha256": "d55a23eace35e9f192293618c8ef9889e1c54c7dcbdd7173b9fe86236a6c2f72",
+  "post_sha256": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5",
+  "exact_reverse_to_original": true,
+  "account_case_frozen": true
+}

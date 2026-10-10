@@ -1,0 +1,146 @@
+{
+  "version": 1,
+  "status": "CURRENT_NARROW_AUDITED_TO_CORRECTED_PATCH",
+  "at_utc": "2026-10-08T18:46:19.460882+00:00",
+  "authorization": {
+    "path": ".agent/importer/PHASE_6_CORRECTION_AUTHORIZATION.json",
+    "sha256": "a92e02d9ba628cad03c0037f7c19ccedcbe1efc812ec2a5e05507346fad51e79"
+  },
+  "original_audited_manifest_sha256": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853",
+  "snapshot": {
+    "path": ".agent/importer/PHASE_6_PRE_CORRECTION_SNAPSHOT.json",
+    "sha256": "7b039c9cee4bfee575341d1eabc226e6e54417fb4813e64feb2e2843bd78afab"
+  },
+  "count": 18,
+  "files": [
+    {
+      "path": "lib/trading/import/enrichment.ts",
+      "old": "454a5d9f1ca6f43c83d7f7f47de56b826a56f12cf1376da955b6f8705f9ff977",
+      "new": "75e9e3c325a8fa26582d8692b7265f304eafcf0cd479e333bfc9d67d6a57312f",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/trading/import/enrichment.ts",
+      "reason": "P6-F1 exact proposed result, complete group metrics and canonical row-fact preservation; truthful source metric reasons."
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "old": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9",
+      "new": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/trading/import/enrichment-contract.ts",
+      "reason": "P6-F2 allocation-available closed classification; P6-F4 proof-bound eight-metric member/group DTOs and closed unavailable reasons."
+    },
+    {
+      "path": "lib/firestore/import-enrichment.ts",
+      "old": "ac5e038c1ba7530c2878eeaa9fd028e70f77467db7393e695dff3c3701356920",
+      "new": "e0a753e1e11779393cbf108282651e5f9f4e77cbb493f822420bef7aab03ba79",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/firestore/import-enrichment.ts",
+      "reason": "P6-F1 current and ancestral known row facts; P6-F2 read-only allocation discovery and separate current authority; P6-F4 exact proof-bound bounded views."
+    },
+    {
+      "path": "lib/firestore/import-enrichment-readers.ts",
+      "old": "317d83ac350878aa84bb7a401bd5bc0245725f3aa45e51fef190d72ae8f45c95",
+      "new": "e8f0b346b72ebd401d6778ab4c9bd7e69a6a6719467b894c56d13d541a73e2cb",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/firestore/import-enrichment-readers.ts",
+      "reason": "P6-F1 ancestral row-fact preservation; P6-F3 strict historical pointer/member plus current explicit-edit semantics."
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "old": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b",
+      "new": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/trading/financial-knowledge.ts",
+      "reason": "P6-F3 edited-v3 structural state/observation/report/group/precision constraints; v2 unchanged."
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "old": "ac11e9a3c8fdf6ffffe700f2d7431ba89bfe195fe5b1773b08571ec5677832c5",
+      "new": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/firestore/trades.ts",
+      "reason": "P6-F3 v3 decoder reconciles existing explicit-edit current economics and refuses corrupt aliases."
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "old": "24f1decf8cd86880713b21d9b40a2fefc14c3f15ca12167c9968199434763728",
+      "new": "d0c54d32ad8fa231c4cc1944012a8e1d8249abf825f2366ad47f740bd0efd7dc",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/trading/trades.ts",
+      "reason": "P6-F3 pure current edited-v3 semantic derivation and exact arithmetic/alias validation."
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "old": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee",
+      "new": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/lib/trading/import/import-ui-state.ts",
+      "reason": "P6-F2 explicit allocation proposal for read-only discovery or recovered current unit; authority reset preserved."
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "old": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17",
+      "new": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/components/app/import/ImportEnrichment.tsx",
+      "reason": "P6-F2 visible explicit allocation option; P6-F4 changed member and once-only combined facts visible before current acknowledgments."
+    },
+    {
+      "path": "tests/helpers/import-phase-6.ts",
+      "old": "d7ca90fef0d63881621de95bdb5d3f37881fa14c4e67327cf2f5d147808aee28",
+      "new": "e9bfbafed5a3e445b564e1620dea5437644da490791d46cc873dabb060f71e8c",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/helpers/import-phase-6.ts",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "tests/import-phase-6-transactions.test.ts",
+      "old": "4eab2c3660b1833b19d281a5186330cfef99ea296b1466f47b640041a3bd6abb",
+      "new": "b95198bf0b3058132a552c586c5dfaaebb2469aa9fcea552d92c57ccc5f79662",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/import-phase-6-transactions.test.ts",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "tests/import-phase-6-proofs.test.ts",
+      "old": "319a569c766c941f8965e697119ab188bc9218c21e03d96c187face11dbf58d6",
+      "new": "28a595f2de370a10e43d306c5117788403106433d428a6fd6b235db1315a6cf6",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/import-phase-6-proofs.test.ts",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "tests/import-phase-6-readers.test.ts",
+      "old": "fe91da36b6306f409c81d623299c37eb7bca674b39da5b9c917eb7d786f7037a",
+      "new": "0722e23f475fa15adf448c4a5580424faaa0073a59698d05495d9e6286835109",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/import-phase-6-readers.test.ts",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "tests/import-phase-6-ui.test.ts",
+      "old": "3a39c51c80a22dc5449de29551d33896f5f1a309ed09603899501de026527282",
+      "new": "7bd3ff45448dd34033426e56ccf59c826a060ad319af0a10add82f9ec3086c9f",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/import-phase-6-ui.test.ts",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "tests/import-phase-6-hashes.test.ts",
+      "old": "72df58e6b94ffad61d157bce3541b504a47bd56eb8d990126e23a6f78e911e9a",
+      "new": "27eabda856385cee171c7443c90a966d7c17465fe7987ef483e3bb8be39f0808",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/import-phase-6-hashes.test.ts",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+      "old": "78e3777484df0f6fe9600b0cd23524a87d4bf4d4aa6f9e6b399986a4d227f8c1",
+      "new": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/fixtures/import-phase-6-ui-preview.tsx",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-hashes.json",
+      "old": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853",
+      "new": "efd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/tests/fixtures/import-phase-6-hashes.json",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    },
+    {
+      "path": "docs/import-phase-6.md",
+      "old": "9233e191e1320c2f08ff15cbb560e5337a8b056e43ea23e8e481d9f91e90cd6a",
+      "new": "17a08c9eae3ec3b7e9f9bb1f142f10bf2dd3eff37c9469232f00a1c1cc0f7c55",
+      "base": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6/repo/docs/import-phase-6.md",
+      "reason": "Exact consolidated P6-F1..F4 associated meaningful controls, isolated real-model fixture, documentation or authority/hash refresh; original assertions and individual accepted supersession reasons preserved."
+    }
+  ],
+  "current_manifest_sha256": "efd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098",
+  "all_changed_paths_within_exact22": true,
+  "original57_full_base_and_supersession_reasons_preserved": true
+}

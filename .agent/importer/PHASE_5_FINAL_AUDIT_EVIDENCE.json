@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T13:51:37.463450+00:00",
+  "status": "PHASE5ACCEPTED",
+  "reviewer": "GPT-6 Astra Medium",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "request": {
+    "path": ".agent/importer/PHASE_5_FINAL_ACCEPTANCE_REQUEST.md",
+    "sha256": "c437af8857de411238b470e8b84f43bd698f23ec60382cbe15948fdbf2e521c2"
+  },
+  "bindings": {
+    ".agent/importer/PHASE_5_CONTRACT.md": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+    ".agent/importer/PHASE_5_ALLOWLIST.json": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+    ".agent/importer/PHASE_5_GATES.json": "5c7d8881856a144a36b08f11a909a21d83df547bd9bbb1a6a98bf6a3ec8748c3",
+    ".agent/importer/PHASE_5_CORRECTION_PACKET.md": "d14e04b76d4a4ed6967d91d24abb8cc88c2181e725400d1c07ea414289604f27",
+    ".agent/importer/PHASE_5_AUDIT_EVIDENCE.json": "357a53b2e1913dd74ebd9e3b6db64cc869faaa8d17fe1e3e7b76b05cfd4a233c",
+    ".agent/importer/PHASE_5_AUDITED_BASELINE.json": "0d9b635fd89393f4f4c4fdc2c1d8ec3a104ce61d4e840c6080c963e5eb7ab750",
+    ".agent/importer/PHASE_5_CORRECTION_HISTORY.json": "a6bc2f7db1b4a0f25b5f8c0c38e0d6de75025aea2dd097bfcbde3c8f13424ad8",
+    ".agent/importer/PHASE_5_VERIFICATION.json": "99cb1e486a0f36bcd6d8c9a321f611b8ad379be340af4a41d73375d2d1bf1e0a",
+    ".agent/importer/PHASE_5_GATE_RESULTS.json": "9b83471aa4731786219f938af2ba38d89a694db9803b4c0132f24151df75bb9e",
+    ".agent/importer/PHASE_5_FILES.json": "3d9b2d4a572484061121b5031c6321ea6883014903aaf30a747ee580ddd864ff",
+    ".agent/importer/PHASE_5_FILES.diff": "4e9e9c2b105e0b43fe3bf33c5e537fcfb183dbc6357225d73d296200cb98d292",
+    ".agent/importer/PHASE_5_CORRECTION_FILES.json": "28665ee5c0479b1e9ba3f9317c7b8c835cef542678d295f62728c0c7d95b8f44",
+    ".agent/importer/PHASE_5_CORRECTION_FILES.diff": "12bf20adf1766d06d3f5081a5c57d65d293a66527fbc8b9c0e2054f3ef5fe5e0",
+    ".agent/importer/PHASE_5_CORRECTED_FINAL_ROOT_VERIFICATION.json": "47ec45b1ca67f46774e11f0f219cde7582deeb04cbe2f6596e11a789f35f2259",
+    ".agent/importer/PHASE_5_CORRECTION_ROOT_SCOPE_VERIFICATION.json": "22af9d0b44034823c5920d8b4af525f932b94a4557edcc14445b6d28f9cb98b4",
+    ".agent/importer/PHASE_5_CONSUMER_AUDIT.json": "a29894b9fb4bf87f7bdc3af7dc7ce2dcde8de09caeec7f147b250a57e845b0b6",
+    ".agent/importer/PHASE_5_FULL_TEST_COUNT_CHANGE.json": "9dae29fdc946de1e13bc609ee65682ce12bc6c4f26abee4fb24d77572b887f1a",
+    ".agent/importer/PHASE_5_CORRECTION_CHROME_BROWSER_PASS.json": "1ad1855f075f8609d14356de1603b54ea79ca9db97d3610bd54c33dbb492b2d1",
+    ".agent/importer/PHASE_5_CORRECTION_CHROME_SHUTDOWN.json": "396be627de884a30c0acc7fb9244f2e740051ba99943343db9e0257f6ac8db0e",
+    ".agent/importer/PHASE_5_CORRECTION_BROWSER_MODEL.json": "de2a6399398a5077516d629dff8abb58dfbffe9a98b8c2b150330f281bbae6c1",
+    ".agent/importer/PHASE_5_CORRECTION_BROWSER_ISOLATION.json": "cd3d6ba8d3f8abf52fef1e5089232bbd0bfa0d7b7ddb2cb037833d890f1421f8",
+    ".agent/importer/PHASE_5_CORRECTION_EVIDENCE_LOG_DEVIATION.json": "f0e54f1cab5a5d5f10e7c6b041bb3cc003369e7f2398fb980d8a88dc0d7f12d8",
+    ".agent/importer/PHASE_6_CONTINUATION_DIRECTIVE.md": "3c1f2395d25b97bf814807db6a7c4a4d20840b501ff744665df5513d0cfdef72",
+    "tests/fixtures/import-phase-5-hashes.json": "f311d6992c7c2d82a0d09bcb02544f0b13585ccfd9f517a149365956275ac0df",
+    ".agent/importer/PHASE_5_FINAL_READY_VERIFICATION.json": "fab40c86d76095cc8a6fae617005178f70041105e910dd6aaa116a02aa657b60"
+  },
+  "independent_commands": [
+    {
+      "command": "node --experimental-strip-types --test --test-name-pattern='P5-F[12]' tests/import-phase-5-edits.test.ts tests/import-phase-5-readers.test.ts tests/import-phase-5-ui.test.ts",
+      "exit_code": 0,
+      "log": "/private/tmp/astra-phase5-final-targeted.log",
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "log_sha256": "ba374a76a50a58d30bb101e501e5be91b1d9f5e240a2daad19ca2f3a54c05442"
+    },
+    {
+      "command": "node --experimental-strip-types .agent/importer/PHASE_5_AUDIT_CONTROLS.ts",
+      "exit_code": 0,
+      "log": "/private/tmp/astra-phase5-final-original-reproductions.log",
+      "observed": {
+        "historical_group_after_original_account_removal": null,
+        "aggregate_after_absent_token_account_removal": "unavailable"
+      },
+      "log_sha256": "521847305760a3bbb06145240e690b52adb57260073027f78d2be33551926f7c"
+    }
+  ],
+  "independent_binding_check": {
+    "path": ".agent/importer/PHASE_5_FINAL_AUDIT_BINDINGS.json",
+    "sha256": "ba881ecfd5e76f2418507acaa72cea04f2328584911c6796337b0e753582dc75"
+  },
+  "accepted_inventory": {
+    "path": ".agent/importer/PHASE_5_ACCEPTED_INVENTORY.json",
+    "sha256": "aff2bcce6115a28841a5ddc277d4a8168ab0520b8d62e74da58a2440017c7855",
+    "files": 255
+  },
+  "findings": {
+    "P5-F1": "CLOSED: validated historical interpretation; consistent owned original-account/group transaction; absent/foreign/failure/race refuse; retained evidence and no-member-links UI verified.",
+    "P5-F2": "CLOSED: existence-checked initial/final snapshots; legacy null only for existing accounts; empty/nonempty removal refuses; stable numeric legacy shape and bounded retry preserved."
+  },
+  "supplied_complete_gate": {
+    "full": {
+      "tests": 3425,
+      "pass": 3424,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "sole_failure": "Known preserved Account fake QuerySnapshot.empty leaf; not introduced by Phase5.",
+    "actual_post_full_types": "Passed unchanged784-source final tree; root source stability proof retained.",
+    "gate_logs_verified": 21
+  },
+  "evidence_limitation": "Original ancillary raw ps trace144477bytes SHAca56eef58683036bdc9421afc54d17170d9d08215e559615f07d7bac2d145f1d overwritten and irrecoverable. Original metadata/prior root verification preserved. Required current gate logs/source/backups/browser/current owned shutdown proof remain verified. Nonblocking for implementation acceptance; no claim of currently reproducing old raw trace.",
+  "prior_whole_phase_review": {
+    "packet": ".agent/importer/PHASE_5_CORRECTION_PACKET.md",
+    "evidence": ".agent/importer/PHASE_5_AUDIT_EVIDENCE.json",
+    "scope": "Retained; correction limited to3production+3regression files and manifest. No new unresolved finding."
+  },
+  "browser": "Independent visual inspection of both current correction screenshots, all6artifact and11literalmodule hashes exact; supplement completes immutable previsual pending snapshots. No extra browser round.",
+  "writes": "Only .agent/importer audit/acceptance evidence; no source/test/Git/deploy/production mutation.",
+  "phase6_defined": false
+}

@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T02:36:41.567718+00:00",
+  "authorization": "User earlier authorized backup of four duplicate generated * 2.ts files and unchanged TypeScript rerun; same four filenames reappeared.",
+  "backup": "/private/tmp/vertsai-generated-types-backup-_htc_j2r",
+  "records": [
+    {
+      "duplicate": ".next/dev/types/cache-life.d 2.ts",
+      "canonical": ".next/dev/types/cache-life.d.ts",
+      "backup": "/private/tmp/vertsai-generated-types-backup-_htc_j2r/cache-life.d 2.ts",
+      "duplicate_sha256": "4f984436b10cfb43ccf7fc3114dcb851cbefa4d58b7d8ae741aaae0f6e330129",
+      "canonical_sha256": "4f984436b10cfb43ccf7fc3114dcb851cbefa4d58b7d8ae741aaae0f6e330129",
+      "classification": "byte-identical"
+    },
+    {
+      "duplicate": ".next/dev/types/root-params.d 2.ts",
+      "canonical": ".next/dev/types/root-params.d.ts",
+      "backup": "/private/tmp/vertsai-generated-types-backup-_htc_j2r/root-params.d 2.ts",
+      "duplicate_sha256": "f3387dd7800eec3c34273f7a8efad13e864598c7e8f788d321e407390989bb59",
+      "canonical_sha256": "f3387dd7800eec3c34273f7a8efad13e864598c7e8f788d321e407390989bb59",
+      "classification": "byte-identical"
+    },
+    {
+      "duplicate": ".next/dev/types/routes.d 2.ts",
+      "canonical": ".next/dev/types/routes.d.ts",
+      "backup": "/private/tmp/vertsai-generated-types-backup-_htc_j2r/routes.d 2.ts",
+      "duplicate_sha256": "cb9b7bf21940cc413ae38e8deafacb489d528ba91fe72cab893aab1a81bf8b1f",
+      "canonical_sha256": "a84b7e9b48caf9638605fbbd3c51c11416b7c18bdfb3cfeb8fc27f9c02ec6a81",
+      "classification": "stale generated duplicate omitting only newly authorized worker route"
+    },
+    {
+      "duplicate": ".next/dev/types/validator 2.ts",
+      "canonical": ".next/dev/types/validator.ts",
+      "backup": "/private/tmp/vertsai-generated-types-backup-_htc_j2r/validator 2.ts",
+      "duplicate_sha256": "98299e0a2b7c7b378e57f0fd60b1a7a49b8ec2e335bef2197928db8aad76c625",
+      "canonical_sha256": "17575f936f220fb3ede923f93eb6eb62b43b535339fbf976213af06672acad27",
+      "classification": "stale generated duplicate omitting only newly authorized worker route"
+    }
+  ],
+  "canonical_files_unchanged": true,
+  "source_or_config_edits": false,
+  "typecheck": {
+    "command": "npx tsc --noEmit",
+    "exit_code": 0,
+    "log": "/private/tmp/vertsai-phase4-root-types-cleanup.log",
+    "bytes": 0
+  }
+}

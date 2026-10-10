@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-10-08T06:17:54.616249+00:00",
+  "source_check": ".agent/importer/PHASE_5_REVERSAL_FIXTURE_SOURCE_CHECK.json",
+  "current_sha256": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+  "expected_sha256": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+  "bytes": 305,
+  "matches_exact_original_with_only_fee_column_removed": true,
+  "status": "Source byte binding only; end-to-end gate still Sol-owned"
+}

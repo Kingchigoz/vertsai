@@ -14,6 +14,7 @@ import * as intent from "../lib/coach-memory-intent.ts";
 import type { MemoryRequest, Period } from "../lib/coach-memory-intent.ts";
 import { runCoachReply, type ReplyDeps } from "../lib/coach-reply.ts";
 import * as room from "../lib/coach-room.ts";
+import {digest} from "../lib/trading/import/event-identity.ts";
 import type { FactSheet } from "../lib/coach-room.ts";
 import * as financePeriod from "../lib/trading/finance-period.ts";
 import type { TradeReview } from "../lib/trading/review.ts";
@@ -288,6 +289,7 @@ interface TradesQuery { accountId: string; symbols?: string[]; setupId?: string;
 function harness(options: { fail?: boolean; tradesFor?: (q: TradesQuery) => FactTrade[] } = {}) {
   const reads: string[] = [];
   const writes: { id: string; update: Record<string, unknown> }[] = [];
+  let currentConversation: room.Conversation | null = null;
   const accounts = [
     { id: "qa", name: "QA Coach", capitalKind: "cash", currency: "USD", timezone: "America/New_York", status: "active" },
     { id: "max", name: "MAX50", capitalKind: "evaluation", currency: "USD", timezone: "America/New_York", status: "active" },
@@ -299,7 +301,12 @@ function harness(options: { fail?: boolean; tradesFor?: (q: TradesQuery) => Fact
   });
   const modules: Record<string, unknown> = {
     "server-only": {},
-    "@/lib/firestore/admin": { getAdminDb: () => ({ collection: () => ({ doc: (uid: string) => ({ collection: () => count(uid, []) }) }) }) },
+    "@/lib/firestore/admin": { getAdminDb: () => ({
+      collection: () => ({ doc: (uid: string) => ({ collection: (name:string) => name==="trades"?count(uid,[]):({doc:(id:string)=>({uid,name,id})}) }) }),
+      runTransaction: async (work:(tx:unknown)=>Promise<unknown>)=>work({get:async(ref:{uid:string;name:string;id:string})=>ref.name==="coachConversations"?({id:ref.id,exists:ref.uid==="owner"&&currentConversation?.id===ref.id,data:()=>currentConversation?{...currentConversation,version:1}:undefined}):({id:ref.id,exists:ref.uid==="owner"&&accounts.some(a=>a.id===ref.id),data:()=>ref.uid==="owner"&&accounts.some(a=>a.id===ref.id)?{}:undefined}),update:(ref:{id:string},update:Record<string,unknown>)=>{writes.push({id:ref.id,update});}}),
+    }) },
+    "@/lib/firestore/import-financial-groups":{readFinancialGroups:async(_uid:string,rows:readonly FactTrade[])=>{assert.ok(rows.every(t=>!t.financial?.groupRef),"legacy fixture has no combined results");return{status:"available",groups:new Map()};},readFinancialMutationToken:async(uid:string,id:string)=>{if(uid!=="owner"||!accounts.some(a=>a.id===id))throw new Error("Missing owned account");return null;}},
+    "@/lib/trading/import/event-identity":{digest},
     "@/lib/firestore/accounts": { listAccounts: async (uid: string) => (reads.push(`accounts:${uid}`), uid === "owner" ? accounts : []) },
     "@/lib/firestore/coach-conversations": { setConversationMemory: async (_uid: string, id: string, update: Record<string, unknown>) => void writes.push({ id, update }) },
     "@/lib/firestore/reviews": { getReview: async (uid: string, id: string) => (reads.push(`review:${uid}:${id}`), null) },
@@ -326,7 +333,9 @@ function harness(options: { fail?: boolean; tradesFor?: (q: TradesQuery) => Fact
   const source = readFileSync(new URL("../lib/firestore/coach-memory.ts", import.meta.url), "utf8");
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } });
   runInNewContext(outputText, { exports, require: (name: string) => (assert.ok(name in modules, `unexpected import ${name}`), modules[name]), Date, Error, Map, Set, Promise, console: { error: () => {}, info: () => {} } });
-  return { server: exports as typeof import("../lib/firestore/coach-memory.ts"), reads, writes };
+  const actual=exports as typeof import("../lib/firestore/coach-memory.ts");
+  const server={...actual,memoryForReply:async(uid:string,c:room.Conversation,now?:Date)=>{currentConversation=c;return actual.memoryForReply(uid,c,now);}};
+  return { server, reads, writes };
 }
 
 const NOW = new Date(`${TODAY}T16:00:00.000Z`);
@@ -442,11 +451,15 @@ describe("reading history for a reply", () => {
     assert.deepEqual(writes, []);
   });
 
-  it("leaves a day review's own day to its fact sheet", async () => {
+  it("revalidates a day review current scope instead of relying on unversioned facts", async () => {
     const { server, reads } = harness();
     const day = conversation({ subject: { kind: "day", accountId: "qa", tradingDay: "2026-10-05" }, facts: { headline: "Monday 5 Oct", sections: [], gaps: [] }, accountScope: { kind: "account", basis: "day", account: { id: "qa", name: "QA Coach" } }, messages: [said("m1", "How did I trade on 5 Oct?")] });
-    assert.deepEqual((await server.memoryForReply("owner", day, NOW)).memory, []);
-    assert.deepEqual(tradeReads(reads), []);
+    const next=await server.memoryForReply("owner",day,NOW);
+    assert.equal(next.memory.length,1);
+    assert.equal(next.facts,null);
+    assert.equal(next.factsAt,null);
+    assert.ok(tradeReads(reads).length>0);
+    assert.equal(day.facts?.headline,"Monday 5 Oct","input historical facts remain unchanged");
   });
 
   it("leaves conversations from before account scopes exactly as they were", async () => {

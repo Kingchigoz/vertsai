@@ -1,0 +1,14 @@
+import subprocess,json,hashlib,re,datetime,sys,os
+from pathlib import Path
+root=Path.cwd();cfg=json.loads(Path('.agent/importer/PHASE_5_GATES.json').read_text());out=Path('.agent/importer/PHASE_5_GATE_RESULTS.json');results=json.loads(out.read_text()) if out.exists() else {}
+commands={'phase5-focused':cfg['phase5-focused'],'desktop-interpretation':['node','--experimental-strip-types','--test','tests/import-phase-5-desktop-interpretation.test.ts'],**cfg['preserved'],'affected-financial-consumers':cfg['affected-financial-consumers'],'A1-provenance':['node','--experimental-strip-types','--test','--test-name-pattern=reported P&L is derived independently|an imported trade retains','tests/trade-validation.test.ts'],'types':cfg['types'],'whitespace':cfg['whitespace'],'full':cfg['full'],'post-full-types':cfg['types']}
+# A1 exact case names resolved below, no assertion or selection broadening.
+commands['A1-provenance']=['node','--experimental-strip-types','--test','--test-name-pattern=reads a legacy trade with no provenance fields as derived and unadjusted|round-trips a trade whose figure came from its source','tests/trade-validation.test.ts']
+commands['final-hash-guards']=['node','--experimental-strip-types','--test','tests/import-phase-5-hashes.test.ts','tests/import-phase-3-ui-state.test.ts','tests/import-phase-4-hashes.test.ts']
+commands['full-mechanical-affected']=['node','--experimental-strip-types','--test','tests/trade-review-repository.test.ts','tests/trade-setup-link.test.ts','tests/trade-playbook-ux.test.ts','tests/trades-ux.test.ts']
+sha=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+for name in sys.argv[1:]:
+ manifest=json.loads(Path('tests/fixtures/import-phase-5-hashes.json').read_text());commands['lint']=['npx','eslint','--max-warnings=0',*sorted(p for p in manifest['candidate_files'] if Path(p).suffix in ['.ts','.tsx','.mjs'])];command=commands[name];log=Path('/private/tmp/vertsai-phase5-'+os.environ.get('PHASE5_LOG_PREFIX','candidate')+'-'+name+'.log');before={p:sha(p) for p in manifest['candidate_files']};start=datetime.datetime.now(datetime.timezone.utc).isoformat();print('START',name,flush=True)
+ with log.open('w') as f:status=subprocess.run(command,stdout=f,stderr=subprocess.STDOUT,cwd=root).returncode
+ text=log.read_text();summary={k:int(v) for k,v in re.findall(r'^# (tests|suites|pass|fail|cancelled|skipped|todo) (\d+)\s*$',text,re.M)};results[name]={'command':command,'started_at':start,'finished_at':datetime.datetime.now(datetime.timezone.utc).isoformat(),'exit_code':status,'log':str(log),'log_sha256':sha(log),'summary':summary,'candidate_before':before,'candidate_after':{p:sha(p) for p in before}};out.write_text(json.dumps(results,indent=2)+'\n');print('END',name,status,summary,flush=True)
+ if status and name!='full':sys.exit(status)

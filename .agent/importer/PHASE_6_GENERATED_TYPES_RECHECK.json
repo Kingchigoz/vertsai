@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T15:32:51.300986+00:00",
+  "status": "Generated duplicate obstruction cleared; development types await planned implementation",
+  "command": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "exit_code": 2,
+  "log": "/private/tmp/vertsai-phase6-root-post-duplicate-cleanup-types-20261008.log",
+  "log_sha256": "7c62d0e5b8c6890576edb43c6b127d31542faa739351d38ae6d1282560f167f4",
+  "diagnostics": [
+    "tests/helpers/import-phase-6.ts(174,88): error TS2307: Cannot find module '../../lib/firestore/import-enrichment.ts' or its corresponding type declarations."
+  ],
+  "classified_remaining": "Only planned lib/firestore/import-enrichment.ts not yet written; Sol continuous implementation owns this",
+  "duplicate_generated_ts_count": 0,
+  "backup_evidence": {
+    "path": ".agent/importer/PHASE_6_GENERATED_TYPES_BACKUP.json",
+    "sha256": "5c1bd6739be32b083dc33f0a9d93fd8df0e45ba40410be6176e5ed5b400e90f1"
+  },
+  "final_gate": false,
+  "code_changes_by_root": "none"
+}

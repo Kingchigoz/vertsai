@@ -1,0 +1,121 @@
+Window: "127.0.0.1:4319", App: Google Chrome.
+0 standard window 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/, Secondary Actions: Raise
+	1 container 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: 127.0.0.1:4319, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Open Claude
+Has access to this site
+					14 pop up button Llama Logic
+Wants access to this site
+					15 pop up button Extensions
+				16 button Curious
+				17 pop up button Chrome
+			18 toolbar Bookmarks
+				19 toolbar Saved Tab Groups
+					20 saved tab group button  ⌛Lagos buyer intelligence agent architecture group - Closed
+					21 saved tab group button  ✅Vertsai Development system group - Opened
+					22 saved tab group button  Vertsai Insights agentic foundation group - Opened
+					23 button Tab groups
+				24 splitter Separator
+				25 bookmark button stonk ↓ $3.08K | Axiom SOL
+				26 bookmark button LAKEWAR $2.89K | Pump
+				27 bookmark folder button All Bookmarks
+				28 splitter Separator
+			29 container
+				30 scroll area
+					31 HTML content 127.0.0.1:4319/
+						32 container
+							33 text Vertsai · isolated synthetic importer fixture
+							34 heading Review financial enrichment, Value: 1
+								35 text Review financial enrichment
+							36 text These local scenarios derive from actual retained-source import jobs and enrichment transactions. No live account, credentials or production writes.
+							37 text Fixture scenario
+							38 pop up button Fixture scenario, Value: Provider suggestions
+								39 (selected) Provider suggestions
+							40 container Use a provider starting point
+								41 heading Use a provider starting point, Value: 2
+									42 text Use a provider starting point
+								43 text Optional editable templates for the supported export configuration. A provider name does not confirm timezone, currency, fees or financial authority.
+								44 disclosure triangle Compatible profiles (1)
+									45 text Compatible profiles (
+									46 text 1
+									47 text )
+							48 container Review source meanings
+								49 heading Review source meanings, Value: 2
+									50 text Review source meanings
+								51 text Set the source rules explicitly. Account currency, matching headers and zero values do not establish these meanings.
+								52 disclosure triangle Actions and quantity signs
+									53 text Actions and quantity signs
+								54 disclosure triangle Time format, timezone and daylight saving
+									55 text Time format, timezone and daylight saving
+								56 disclosure triangle Currency and fee convention
+									57 text Currency and fee convention
+								58 disclosure triangle Commission denomination column
+									59 text Commission denomination column
+								60 disclosure triangle External identifier namespaces
+									61 text External identifier namespaces
+								62 disclosure triangle Execution rows and source precision
+									63 text Execution rows and source precision
+								64 disclosure triangle Financial scope and total-cost authority
+									65 text Financial scope and total-cost authority
+							66 container Confirm the current interpretation
+								67 heading Confirm the current interpretation, Value: 2
+									68 text Confirm the current interpretation
+								69 container
+									70 text Readiness:  incomplete draft  · revision  1
+								71 container
+									72 disclosure triangle Mapping diagnostics (5 reported)
+										73 text Mapping diagnostics (
+										74 text 5
+										75 text  reported)
+									76 content list
+										77 container
+											78 text action:  Action and quantity-sign semantics must be specified. ( draft-action-required )
+										79 container
+											80 text timestamp:  Timestamp format, timezone, and DST-fold semantics must be specified. ( draft-time-required )
+										81 container
+											82 text currency:  Currency source and interpretation must be specified. ( draft-currency-required )
+										83 container
+											84 text financial:  Fee sign and inclusion semantics must be specified. ( draft-fee-semantics-required )
+										85 container
+											86 text workflow-context:  Execution row granularity and source precision must be specified. ( draft-workflow-context-required )
+								87 text Each confirmation applies to the current server draft and context. Editing a meaning or copying a saved draft can invalidate previous confirmations. A checked local control is never approval.
+								88 text Complete the required mapping and context before confirmation requests can be issued.
+								89 button (disabled) Build preview
+							90 disclosure triangle Isolated local operations (5)
+								91 text Isolated local operations (
+								92 text 5
+								93 text )
+			94 pop up button Tab search
+			95 container
+				96 tab group
+					97 tab (selected, settable, boolean) 127.0.0.1:4319, Value: on
+						98 button Close
+			99 button New Tab
+			100 button Open Gemini in Chrome
+	101 close button
+	102 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	103 minimize button
+104 menu bar
+	105 Chrome
+	106 File
+	107 Edit
+	108 View
+	109 History
+	110 Bookmarks
+	111 Profiles
+	112 Tab
+	113 Window
+	114 Help
+
+The focused UI element is 31 HTML content 127.0.0.1:4319/

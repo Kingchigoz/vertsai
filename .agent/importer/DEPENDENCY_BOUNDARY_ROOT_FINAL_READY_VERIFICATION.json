@@ -1,0 +1,56 @@
+{
+  "at_utc": "2026-10-09T02:03:06.954389+00:00",
+  "status": "PASS_ROOT_COMPLETE_INDEX_ONLY_GATE_VERIFICATION",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "tested_index_tree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+  "manifest_file_sha256": "131659c2917fefbc7e3f6b016c3bcfd1e7c5cda141bd0903b5181744016a97e9",
+  "source_manifest_digest": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+  "verified_entries": 879,
+  "literal_gate_vectors": 24,
+  "completed_records": 27,
+  "immutable_prior_artifacts": 80,
+  "accepted_inventory_chain_files": 285,
+  "Chrome_captures": 23,
+  "Chrome_runtime_modules": 40,
+  "baseline_paths": 1364,
+  "baseline_exact_paths_at_observation": 1357,
+  "disclosed_worktree_deltas": [
+    {
+      "path": ".agent/importer/STATE.json",
+      "baseline_sha256": "053464c153844fd61b4a486a2ce6cb717f3f0043585dc208621e7c2187a40fdd",
+      "observed_sha256": "21112597bad5372d325dadc3c7a4cb41365e03dd8d81a6befe1335c6f3352c7a"
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "baseline_sha256": "4aa34e45415c750befd76060ab43039fe380cfb4e6109d0fe2e2fd5986c22b4b",
+      "observed_sha256": "bc20c91d29e88e8f99370f7d14793a6d566a91b148d43e856e8adfa0cd0169f1"
+    },
+    {
+      "path": "app/app/trades/actions.ts",
+      "baseline_sha256": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+      "observed_sha256": "559dd29729279af2b9fdbffd215c4bf1447bc76b818400e6b028046f28e57aa1"
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "baseline_sha256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+      "observed_sha256": "dd8bd5f48a384ba798df7caacfda8e91902fb81b16de75ffb99b28b301e4121a"
+    },
+    {
+      "path": "firestore.indexes.json",
+      "baseline_sha256": "6e66c461adf99e8274b1fec5d8ac5c3dcbb7beeeb2ebb1981d4ac70c50e80ee6",
+      "observed_sha256": "7bfb44c94d28b82f4646160d63ef0554c1de7bc22d11af10bafd2573fe361356"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "baseline_sha256": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+      "observed_sha256": "caae066141cefacfde99262765ad31bfed018ae74d19219998672bcd668a4d7f"
+    },
+    {
+      "path": "tests/trades-ux.test.ts",
+      "baseline_sha256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+      "observed_sha256": "24d1e9904835ac20e4ecbbacff000107a840db546f7bd77449162f4e9dbb6652"
+    }
+  ],
+  "errors": [],
+  "acceptance": false
+}

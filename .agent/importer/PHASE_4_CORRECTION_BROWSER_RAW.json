@@ -1,0 +1,162 @@
+[
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-context-before.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Continue once"
+        },
+        {
+          "disabled": false,
+          "name": "Enable background work"
+        },
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 1429,
+      "operations": "Fixture operations: read-only progress, read-only progress, read-only progress",
+      "width": 1440
+    }
+  },
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-context-after.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 1429,
+      "operations": "Fixture operations: read-only progress, read-only progress, read-only progress, read-only progress, read-only progress, read-only progress, explicit continue-once",
+      "width": 1440
+    }
+  },
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-coverage-before.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Continue once"
+        },
+        {
+          "disabled": false,
+          "name": "Enable background work"
+        },
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 1429,
+      "operations": "Fixture operations: read-only progress",
+      "width": 1440
+    }
+  },
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-coverage-after.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Continue once"
+        },
+        {
+          "disabled": false,
+          "name": "Enable background work"
+        },
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 1429,
+      "operations": "Fixture operations: read-only progress, read-only progress, explicit enable-background",
+      "width": 1440
+    }
+  },
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-context-before.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Continue once"
+        },
+        {
+          "disabled": false,
+          "name": "Enable background work"
+        },
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 379,
+      "operations": "Fixture operations: read-only progress",
+      "width": 390
+    }
+  },
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-context-after.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Continue once"
+        },
+        {
+          "disabled": false,
+          "name": "Enable background work"
+        },
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 379,
+      "operations": "Fixture operations: read-only progress, read-only progress, read-only progress, read-only progress, explicit enable-background",
+      "width": 390
+    }
+  },
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-coverage-before.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Continue once"
+        },
+        {
+          "disabled": false,
+          "name": "Enable background work"
+        },
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 379,
+      "operations": "Fixture operations: read-only progress",
+      "width": 390
+    }
+  },
+  {
+    "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-coverage-after.jpg",
+    "state": {
+      "buttons": [
+        {
+          "disabled": false,
+          "name": "Refresh progress"
+        }
+      ],
+      "documentWidth": 379,
+      "operations": "Fixture operations: read-only progress, read-only progress, read-only progress, read-only progress, explicit continue-once",
+      "width": 390
+    }
+  }
+]

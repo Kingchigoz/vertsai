@@ -39,6 +39,8 @@ export type EquityBasis =
   | "cumulative-pnl";
 
 export interface EquityCurve {
+  financialComplete?:boolean;
+  unavailableFrom?:string|null;
   basis: EquityBasis;
   currency: string;
   points: EquityPoint[];
@@ -51,7 +53,7 @@ export interface EquityCurve {
 
 export interface DayTotal {
   tradingDay: string;
-  netPnlMinor: number;
+  netPnlMinor: number|null;
   trades: number;
 }
 
@@ -75,7 +77,7 @@ export function equityCurve(
   let running = opening?.minor ?? 0;
 
   for (const day of ordered) {
-    if (!Number.isSafeInteger(day.netPnlMinor)) break;
+    if (day.netPnlMinor===null || !Number.isSafeInteger(day.netPnlMinor)) break;
     running += day.netPnlMinor;
     if (!Number.isSafeInteger(running)) break;
     points.push({
@@ -95,6 +97,7 @@ export function equityCurve(
     low: values.length === 0 ? null : Math.min(...values),
     high: values.length === 0 ? null : Math.max(...values),
     truncated,
+    ...(ordered.some(day=>day.netPnlMinor===null)?{financialComplete:false,unavailableFrom:ordered.find(day=>day.netPnlMinor===null)!.tradingDay}:{}),
   };
 }
 

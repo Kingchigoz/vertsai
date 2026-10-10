@@ -1,0 +1,817 @@
+{
+  "version": 1,
+  "status": "complete-candidate-ready-for-independent-whole-phase4-audit",
+  "independent_acceptance": "pending one whole-Phase4 Astra audit; root owns actor transition",
+  "completed_at_utc": "2026-10-08T03:06:15.318461+00:00",
+  "observed_head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": [],
+  "contract": {
+    "path": ".agent/importer/PHASE_4_CONTRACT.md",
+    "sha256": "d78d0c35fd22f488f1f1205cd64e21ece91ad885ce4461f368e870ef38cdaa5d"
+  },
+  "candidate_manifest": {
+    "path": "tests/fixtures/import-phase-4-hashes.json",
+    "sha256": "cd320532fd5b0962198d571bd1434e793d849f033fe6ae083d866aea17023de9",
+    "self_hash_excluded": true
+  },
+  "frozen_accepted_artifacts": {
+    "slice10": {
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "sha256": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "frozen": true
+    },
+    "slice11": {
+      "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+      "sha256": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "frozen": true
+    },
+    "slice12": {
+      "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+      "sha256": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "frozen": true
+    },
+    "phase3-human-checkpoint": {
+      "path": ".agent/importer/PHASE_3_HUMAN_CHECKPOINT.md",
+      "sha256": "358a265c4b24f5c277b51420274cfebf7a5adfd7e29c0ee4ff8091a50080e423",
+      "frozen": true
+    }
+  },
+  "hash_verification": {
+    "accepted_phase3_union_count": 128,
+    "actual_supersession_count": 17,
+    "unchanged_accepted_count": 112,
+    "candidate_count": 46,
+    "review_file_count": 47,
+    "pre_edit_guarded_count": 129,
+    "candidate_mismatches": [],
+    "protected_mismatches": [],
+    "retired_count": 10,
+    "retired_hashes_present": [],
+    "explicit_supersessions": {
+      "lib/firestore/import-jobs.ts": {
+        "old": "686ef1e0dd5b3132a9d65bc7456b8fe22cc2a0fe0adfa3dd5b262db7f7c809f4",
+        "new": "ef31783c3eaf4782a9f83efcca5060f5d20b9bebf4ff9aa1c9dede3413be1754",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "lib/firestore/import-sessions.ts": {
+        "old": "8edd79628dbf6d1620cd337ae50d978cb672ae2772502f7d1413017c5660740f",
+        "new": "c544d479b0a8ec3aa7301d0b9c7019c3425290b6c4d8c4773ae0a0ae023a2f96",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "lib/firestore/imports.ts": {
+        "old": "d723cf7b72f1c4446d691f4f04f91be8e82c76ed58992685ce5a149f9600886e",
+        "new": "b2f51a2659a0c7b7fdac81e251a9facc98c05e4c5c96c5a15ddb881299cd0728",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "app/app/trades/import/page.tsx": {
+        "old": "978bf041b52907c1e13aea854845a4c8a37df8f4478f0b43e6b924a65c380886",
+        "new": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "components/app/import/TradeImportEntry.tsx": {
+        "old": "29bf87075dd9b40071ec67c54bdd92417b57eae42737b0753c0bfa7c7f27c6d1",
+        "new": "ec9d27edcf6b4346ea66b7481df9e003b56835e2b2961817745009ba1aa29df6",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "components/app/import/GenericTradeImport.tsx": {
+        "old": "ee811cfbbbc2e02b74006115ec5ed09403ef270dd63afaa77cd5c877adb18c4c",
+        "new": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "components/app/import/ImportSessionRecovery.tsx": {
+        "old": "922dbd41f45f4a3c1a86662ef112e9a14783079afdf0a36d8176c327183b8fea",
+        "new": "34a7f79dba515989f1f8bbe758d74131ce27a7d566b3d74b3d8453d6befc3e62",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "components/app/import/import-client-port.ts": {
+        "old": "36495ec1c46d5552d89e8665191e94ac4dc7b5112f7a160f28f512db19d1c409",
+        "new": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "lib/trading/import/import-ui-state.ts": {
+        "old": "fcfc90187ab784800a66337991d71c593b261abbe49a4911f909203f527a1917",
+        "new": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "lib/trading/import/import-ui-labels.ts": {
+        "old": "d5d38cab93d6c73a8b2a5e58dde5cdb31e8cc5e874ca43c9d49fd26f7756aab8",
+        "new": "c62ff22decb724a0402c74d12662da4f12af9ba0bc3f4166b324d5393dbecc79",
+        "reason": "Complete Phase4 contract queue, fenced execution, progress/history/control and immutable source-retention integration within the individually authorized existing boundary."
+      },
+      "firestore.indexes.json": {
+        "old": "90b970271d37b90516b9a745fe367445abe00d11be6c41fba6745248f5259f7c",
+        "new": "47e681a6cc51530faa753a707331db150655cea440179169766ee88ffb0caf05",
+        "reason": "Exact new worker/cleanup/history indexes and immutable archive payload exemptions; all prior entries preserved."
+      },
+      ".env.example": {
+        "old": "b529027f3a825467bb1b622a93cc2454b564e560e04ff129ef64f75520557617",
+        "new": "a9bd840ecf5f31d7bfe23049ebfe1e978d7b3e4d29306267ab0e186c2edf5376",
+        "reason": "Empty default-disabled worker readiness/enabled/secret settings only."
+      },
+      "tests/helpers/import-firestore.ts": {
+        "old": "4e60461de1e8b62a6928f8fba97b10b2bc355c3a6d812e43ef368febf267b81e",
+        "new": "f484e44285303ffd03b592cf3c273907afd4a7b9696510ee64fda63af6fdcd0a",
+        "reason": "Faithful composite ordering, range predicates, projected queries, multi-field cursors and real worker/progress/retention module wiring; existing emulator checks preserved."
+      },
+      "tests/import-phase-3-handoff-repository.test.ts": {
+        "old": "6aff55ab0ec562af4f4d8cd793cafdb000d044082e630b621be5a38d18fe4d08",
+        "new": "c047cbc59065025de899234eb2c32d3a3918a03d9c07bf99829d8763b921bad2",
+        "reason": "Exact atomic publication write counts now include queue and cleanup; same-token read-only and all financial integrity assertions unchanged."
+      },
+      "tests/import-duplicate-repository.test.ts": {
+        "old": "a144a8d5c7ae6265c9e1140e4ccd8d0da9179615eeca25274761559ae515ef6a",
+        "new": "f7b20012cb494dafa9c502e6167d6c4b67c5d7f483421a5a21b407eaeeb6f6dd",
+        "reason": "Two existing race controls add explicit worker-busy admission and explicit follow-up continuation; all original trade/counter/claim assertions remain unchanged."
+      },
+      "tests/import-phase-3-ui-state.test.ts": {
+        "old": "0ab79873ec2e5e2d2a8ea1b6ea044a09fb592b14d0a85465ea7d0ea293e8445d",
+        "new": "aeb3faaa78c5075cdd508460f0583f91ee524962fb130d1f289ba146d3be4e18",
+        "reason": "Contract-authorized U1.05 immutable Phase4 hash supersession evolution; root-authorized U6.04 only additive job-actions mock, all prior action assertions preserved."
+      },
+      "tests/import-phase-3-session-review.test.ts": {
+        "old": "9a96e9180be0ee3bba585a9025c3438ccc24e47d4619205246cec0f6f2896913",
+        "new": "5fc1efca382b1526c39afc2a8f5b30ba0770e0a39ee09d07de77e6ed8471a53a",
+        "reason": "Root exact authorization PHASE_4_MECHANICAL_TEST_AUTHORIZATIONS.json: add only HandoffRefusal, linkedHandoffEvidence, readLinkedJobWorkerContext to the repository export array; pure contract and all other assertions unchanged; old9a96e9180be0ee3bba585a9025c3438ccc24e47d4619205246cec0f6f2896913."
+      }
+    }
+  },
+  "gates": {
+    "phase4-focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 46.022,
+      "summary": {
+        "tests": 43,
+        "suites": 0,
+        "pass": 43,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-phase4-focused.log"
+    },
+    "focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 80.925,
+      "summary": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-focused.log"
+    },
+    "slice11": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-saved-mapping-contract.test.ts",
+        "tests/import-phase-3-saved-mapping-repository.test.ts",
+        "tests/import-phase-3-saved-mapping-actions.test.ts",
+        "tests/import-phase-3-handoff-contract.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-handoff-actions.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 29.478,
+      "summary": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-slice11.log"
+    },
+    "slice10": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-generic-provenance.test.ts",
+        "tests/import-phase-3-generic-evaluation.test.ts",
+        "tests/import-phase-3-financial-addendum.test.ts",
+        "tests/import-phase-3-session-preview-contract.test.ts",
+        "tests/import-phase-3-session-preview-repository.test.ts",
+        "tests/import-phase-3-session-preview-actions.test.ts",
+        "tests/import-phase-3-legacy-bridge.test.ts",
+        "tests/import-phase-3-preview-approval.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 66.41,
+      "summary": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-slice10.log"
+    },
+    "accepted": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-review-actions.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-review-state.test.ts",
+        "tests/import-phase-3-mapping-confirmations.test.ts",
+        "tests/import-phase-3-mapping-workflow.test.ts",
+        "tests/import-phase-3-suggestions.test.ts",
+        "tests/import-phase-3-session-actions.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 30.755,
+      "summary": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-accepted.log"
+    },
+    "foundations": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-repository.test.ts",
+        "tests/import-parser-foundation.test.ts",
+        "tests/import-phase-2.test.ts",
+        "tests/import-phase-2-corrections.test.ts",
+        "tests/import-phase-3-contract.test.ts",
+        "tests/import-phase-3-source.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 36.64,
+      "summary": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 211,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-foundations.log"
+    },
+    "legacy": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import-ux.test.ts",
+        "tests/pnl-reconciliation.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 10.851,
+      "summary": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-legacy.log"
+    },
+    "ui-calendar": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 2.003,
+      "summary": {
+        "tests": 270,
+        "suites": 37,
+        "pass": 270,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-preserved-ui-calendar.log"
+    },
+    "post-authorization-guards": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-final-guards.log",
+      "note": "Only root-authorized exact review export path added to both static allowlists; all guard assertions remain."
+    },
+    "engine-security": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/auth.test.ts",
+        "tests/trades.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/trade-list-actions.test.ts",
+        "tests/finance-domain.test.ts",
+        "tests/finance-repository.test.ts",
+        "tests/account-days.test.ts",
+        "tests/account-lifecycle.test.ts",
+        "tests/trade-precision.test.ts",
+        "tests/trade-paging.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 2.521,
+      "summary": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-engine-security.log",
+      "output_bytes": 61607
+    },
+    "types-final": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "seconds": 3.501,
+      "summary": {},
+      "log": "/private/tmp/vertsai-phase4-types-final.log",
+      "output_bytes": 0
+    },
+    "lint-final": {
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "app/api/internal/import-worker/route.ts",
+        "app/app/trades/import/job-actions.ts",
+        "app/app/trades/import/page.tsx",
+        "components/app/import/GenericTradeImport.tsx",
+        "components/app/import/ImportJobHistory.tsx",
+        "components/app/import/ImportSessionRecovery.tsx",
+        "components/app/import/ImportSourceRetention.tsx",
+        "components/app/import/TradeImportEntry.tsx",
+        "components/app/import/import-client-port.ts",
+        "components/app/import/import-job-polling.ts",
+        "lib/firestore/import-job-progress.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/firestore/import-source-retention.ts",
+        "lib/firestore/import-worker-control.ts",
+        "lib/firestore/import-worker-queue.ts",
+        "lib/firestore/imports.ts",
+        "lib/server/import-job-progress.ts",
+        "lib/server/import-source-retention.ts",
+        "lib/server/import-worker.ts",
+        "lib/trading/import/import-ui-labels.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "lib/trading/import/job-progress-contract.ts",
+        "lib/trading/import/session-archive-contract.ts",
+        "lib/trading/import/worker-contract.ts",
+        "scripts/import-phase-4-ui-preview.mjs",
+        "tests/fixtures/import-phase-4-ui-preview.tsx",
+        "tests/helpers/import-firestore.ts",
+        "tests/helpers/import-phase-4.ts",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 4.106,
+      "summary": {},
+      "log": "/private/tmp/vertsai-phase4-lint-final.log",
+      "output_bytes": 0
+    },
+    "whitespace": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "seconds": 0.036,
+      "summary": {},
+      "log": "/private/tmp/vertsai-phase4-whitespace.log",
+      "output_bytes": 0
+    },
+    "full-final": {
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit": 1,
+      "seconds": 164.332,
+      "summary": {
+        "tests": 3266,
+        "suites": 519,
+        "pass": 3265,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-full-final.log",
+      "output_bytes": 832345,
+      "classified_leaf": "Sole unchanged Account stale-empty QuerySnapshot.empty harness at tests/trade-validation.test.ts:768; suite aggregate is not a second leaf. No importer, Calendar, Insights, timeout, cancellation or skip."
+    },
+    "types-post-full": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "log": "/private/tmp/vertsai-phase4-types-post-full.log",
+      "output_bytes": 0,
+      "summary": {},
+      "reason": "Concurrent unrelated source changed during full run; final actual working-tree check."
+    }
+  },
+  "gate_log_bindings": {
+    "/private/tmp/vertsai-phase4-preserved-phase4-focused.log": {
+      "sha256": "48d6d2c6f6e2d1a05f004cfbf7b7b93b76dc8f05c97512344a25e751c4819a26",
+      "bytes": 15278
+    },
+    "/private/tmp/vertsai-phase4-preserved-focused.log": {
+      "sha256": "3d8a849597a1c28ee4aa1e048b4a89a9b004dcd7bf070f0de1bc2466761c69f0",
+      "bytes": 16485
+    },
+    "/private/tmp/vertsai-phase4-preserved-slice11.log": {
+      "sha256": "0db558209a768d3893c0439f93eb13a871d93300f1b48f48307a9d74f48e10ca",
+      "bytes": 17902
+    },
+    "/private/tmp/vertsai-phase4-preserved-slice10.log": {
+      "sha256": "c88837fe63e3eeb709f5f0b443b010bd735c13eae1eb61de09b29cbd472d6d52",
+      "bytes": 28217
+    },
+    "/private/tmp/vertsai-phase4-preserved-accepted.log": {
+      "sha256": "96e0a20f1a9e3464d1a41e80f37843a901397df6615d111c6be611410e8f7631",
+      "bytes": 43268
+    },
+    "/private/tmp/vertsai-phase4-preserved-foundations.log": {
+      "sha256": "9debb32fa0feba5adac466ba179b630bca87aa95c61ef759e4d793e3b14da064",
+      "bytes": 54143
+    },
+    "/private/tmp/vertsai-phase4-preserved-legacy.log": {
+      "sha256": "3ca0144e0bd02ef55851d67e4cfba6005375765acb4a8f3dff7a1eabdb0e6e71",
+      "bytes": 45592
+    },
+    "/private/tmp/vertsai-phase4-preserved-ui-calendar.log": {
+      "sha256": "9a038cfb088af9279ae88ce4d92e31a6adccf87134ec4f877f951b555ba4d756",
+      "bytes": 67872
+    },
+    "/private/tmp/vertsai-phase4-final-guards.log": {
+      "sha256": "7b6617275c577ffa2f07e913fbdfebd218f5a9bed07dde35fdfa4c1a0d21ddea",
+      "bytes": 3524
+    },
+    "/private/tmp/vertsai-phase4-engine-security.log": {
+      "sha256": "110ef770b0b7ce1ef08ee7fb409c5502c3d2513ff18969ab6b489112817626be",
+      "bytes": 61607
+    },
+    "/private/tmp/vertsai-phase4-types-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/private/tmp/vertsai-phase4-lint-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/private/tmp/vertsai-phase4-whitespace.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/private/tmp/vertsai-phase4-full-final.log": {
+      "sha256": "84f8c2fea79ae79f5a5c8319429146e687789404ef001f587e1dd1e5f3f06923",
+      "bytes": 832345
+    },
+    "/private/tmp/vertsai-phase4-types-post-full.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "evidence_bindings": {
+    ".agent/importer/PHASE_4_BASELINE.json": {
+      "sha256": "a7ec87781639555a309b37ab028e212ae9d2e4aa6f92a835ec1f0567440d2ff9",
+      "bytes": 33334
+    },
+    ".agent/importer/PHASE_4_BROWSER_FINAL_PASS.json": {
+      "sha256": "035f6ea6bd0d2700cb5511d2cedf10156b98ccccf559e037512502cae5b5a36b",
+      "bytes": 3170
+    },
+    ".agent/importer/PHASE_4_BROWSER_FIRST_PASS.json": {
+      "sha256": "11e8be3e4a098b242647d023bd60cf6560f48c07e81d74b2631648739acc3b40",
+      "bytes": 5112
+    },
+    ".agent/importer/PHASE_4_BROWSER_ISOLATION.json": {
+      "sha256": "c9719da32a981ace11a983ed01914ff149c39fead561e9ca3b18c0548bc35cb7",
+      "bytes": 1221
+    },
+    ".agent/importer/PHASE_4_BROWSER_SHUTDOWN.json": {
+      "sha256": "79d4207eb455d957e866b140b239d4ab0d9e9254969214309b6865881f4cccbe",
+      "bytes": 456
+    },
+    ".agent/importer/PHASE_4_CANDIDATE.diff": {
+      "sha256": "5d8c808a04db7631991beba9250a4300f64f1cd95693a596c5887176a020431f",
+      "bytes": 283560
+    },
+    ".agent/importer/PHASE_4_CANDIDATE_FILES.json": {
+      "sha256": "f1e61778b0c89e1e1993212342dc3ad99ca42cb27570f8e89c737e3f4317b0bd",
+      "bytes": 11912
+    },
+    ".agent/importer/PHASE_4_CONTRACT.md": {
+      "sha256": "d78d0c35fd22f488f1f1205cd64e21ece91ad885ce4461f368e870ef38cdaa5d",
+      "bytes": 45903
+    },
+    ".agent/importer/PHASE_4_GATES.json": {
+      "sha256": "75cb611d6ca9e9f5d7016bd6ca12c0a4dc33e59e8a3747e5590769481dc381b7",
+      "bytes": 11283
+    },
+    ".agent/importer/PHASE_4_GENERATED_TYPES_BACKUP.json": {
+      "sha256": "62bb717138fbf7de44b0597eeb8832dd206474461f98b306cb050dbb14d1c830",
+      "bytes": 2401
+    },
+    ".agent/importer/PHASE_4_MECHANICAL_TEST_AUTHORIZATIONS.json": {
+      "sha256": "ba2230c833010b361fb2cb994628b370cb82033779e79eba7ce8ae6332861e76",
+      "bytes": 2488
+    },
+    ".agent/importer/PHASE_4_TYPE_SOURCES.json": {
+      "sha256": "1f2aa0e054201960a762f1341e488ef51a191c32a3a301fc30c866b66cc6a3d2",
+      "bytes": 211734
+    },
+    ".agent/importer/browser/phase4-desktop-archive-consent.jpg": {
+      "sha256": "8d615945ec6f160719ff5a64fa9a0186e254b0320fb589c3f2a501ecc25dc3b7",
+      "bytes": 115595
+    },
+    ".agent/importer/browser/phase4-desktop-archived.jpg": {
+      "sha256": "bb62c4ab0b6271ba239f1feb8f55a04453aba368f8374852c2fab0a93c388c27",
+      "bytes": 95995
+    },
+    ".agent/importer/browser/phase4-desktop-completed.jpg": {
+      "sha256": "2191e75f241ecec683571501e5fd2593609b4fd3393ca443558d186c05998ca3",
+      "bytes": 86108
+    },
+    ".agent/importer/browser/phase4-desktop-history-first.jpg": {
+      "sha256": "2caed13c9869b286f2c9e098b42cc009b8b12b3b2d50fed6f14edb399ee28969",
+      "bytes": 214493
+    },
+    ".agent/importer/browser/phase4-desktop-history-next.jpg": {
+      "sha256": "bff62e9da14a4590337de6617437aa35b2852d3f2d17ad6bc43b95ca0dd9fea3",
+      "bytes": 106597
+    },
+    ".agent/importer/browser/phase4-desktop-paused.jpg": {
+      "sha256": "f248d57c8c564146cfc4c5e0e46707cb54e7ea978f63e1b6e122631ec82cc076",
+      "bytes": 89168
+    },
+    ".agent/importer/browser/phase4-desktop-queued.jpg": {
+      "sha256": "079b9fc2b214be7173a77f80333deca49edbd10b4dffeeacad28e04fbc61b61f",
+      "bytes": 83640
+    },
+    ".agent/importer/browser/phase4-desktop-retry-blocked.jpg": {
+      "sha256": "8225f22c5b82b86ad5b6efc2281e74dde07ed5018ba563eeabe56353ca5cbf11",
+      "bytes": 89342
+    },
+    ".agent/importer/browser/phase4-desktop-running.jpg": {
+      "sha256": "963bd880def1e88d16530dde4b8928c21751adae57a42aa2635b0763cf199c76",
+      "bytes": 82672
+    },
+    ".agent/importer/browser/phase4-final-desktop-terminal-history.jpg": {
+      "sha256": "96bc204dab3c393df5cb192a76da1c9d618d24757b583d2b8c9b5f03b09ed8bd",
+      "bytes": 141873
+    },
+    ".agent/importer/browser/phase4-final-mobile-active-history.jpg": {
+      "sha256": "13e19e93b6f1defde58aa3de710a03ca907150bf0d67a67fcf33ba5300c76f81",
+      "bytes": 143224
+    },
+    ".agent/importer/browser/phase4-final-mobile-history-next.jpg": {
+      "sha256": "323e94b83200213712d0306d8ccce5a49f71226de50648f31abd0c9ba42be07d",
+      "bytes": 85777
+    },
+    ".agent/importer/browser/phase4-mobile-archive-consent.jpg": {
+      "sha256": "d921756182a5caa7e6be96b7b27ef19d74a95f3216181d97faeed878bdb60884",
+      "bytes": 87212
+    },
+    ".agent/importer/browser/phase4-mobile-archived.jpg": {
+      "sha256": "5a017520d655d606d41cef3e768893f7d021f9e14f3785334f3dc0ae5502e14d",
+      "bytes": 64797
+    },
+    ".agent/importer/browser/phase4-mobile-completed.jpg": {
+      "sha256": "16f111205b2348e25e209f6608272b4faa1714ed3d0bc87dafaa30b86a5682bf",
+      "bytes": 64656
+    },
+    ".agent/importer/browser/phase4-mobile-history-next.jpg": {
+      "sha256": "e8c7aad0ea97406e9372be9beaae41e769707db23bc024bce5018141907b8160",
+      "bytes": 89221
+    },
+    ".agent/importer/browser/phase4-mobile-paused.jpg": {
+      "sha256": "7614900c892a18138dd25abcc31974cb27221dd45db73807176e4a1ddbac2211",
+      "bytes": 67815
+    },
+    ".agent/importer/browser/phase4-mobile-queued.jpg": {
+      "sha256": "4f51154b78ead56429334ad4065b7f4a07adbc39ee0049a8a088eddcb28563f3",
+      "bytes": 70993
+    },
+    ".agent/importer/browser/phase4-mobile-retry-blocked.jpg": {
+      "sha256": "95db7816a2ca38669dfee860db936dda39482ec74dea556b09d16f53a12c76b9",
+      "bytes": 77651
+    },
+    ".agent/importer/browser/phase4-mobile-running.jpg": {
+      "sha256": "838b6a55ed97b744f025d456d246b4f059fcc48c27dcf1197a83206bb0c15925",
+      "bytes": 70881
+    }
+  },
+  "browser": {
+    "status": "bounded desktop/mobile PASS; no production UI finding",
+    "safe_runtime_module_count": 19,
+    "captured_runtime_bindings": {
+      "components/app/import/GenericTradeImport.tsx": {
+        "captured_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+        "current_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20"
+      },
+      "components/app/import/ImportConfirmationReview.tsx": {
+        "captured_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+        "current_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970"
+      },
+      "components/app/import/ImportContextEditor.tsx": {
+        "captured_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+        "current_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2"
+      },
+      "components/app/import/ImportFields.tsx": {
+        "captured_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+        "current_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef"
+      },
+      "components/app/import/ImportJobHistory.tsx": {
+        "captured_sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+        "current_sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc"
+      },
+      "components/app/import/ImportMappingEditor.tsx": {
+        "captured_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+        "current_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786"
+      },
+      "components/app/import/ImportPreview.tsx": {
+        "captured_sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b",
+        "current_sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b"
+      },
+      "components/app/import/ImportSavedMappings.tsx": {
+        "captured_sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+        "current_sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088"
+      },
+      "components/app/import/ImportSessionRecovery.tsx": {
+        "captured_sha256": "34a7f79dba515989f1f8bbe758d74131ce27a7d566b3d74b3d8453d6befc3e62",
+        "current_sha256": "34a7f79dba515989f1f8bbe758d74131ce27a7d566b3d74b3d8453d6befc3e62"
+      },
+      "components/app/import/ImportSourceInspection.tsx": {
+        "captured_sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+        "current_sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f"
+      },
+      "components/app/import/ImportSourceRetention.tsx": {
+        "captured_sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+        "current_sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256"
+      },
+      "components/app/import/import-job-polling.ts": {
+        "captured_sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+        "current_sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011"
+      },
+      "components/ui/Button.tsx": {
+        "captured_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+        "current_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d"
+      },
+      "lib/cn.ts": {
+        "captured_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+        "current_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10"
+      },
+      "lib/trading/decimal.ts": {
+        "captured_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+        "current_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05"
+      },
+      "lib/trading/import/import-ui-labels.ts": {
+        "captured_sha256": "fba8e5e9eed4a1f490a0a79032155205cd6563194855c20bed1b20bb089aea35",
+        "current_sha256": "c62ff22decb724a0402c74d12662da4f12af9ba0bc3f4166b324d5393dbecc79"
+      },
+      "lib/trading/import/import-ui-state.ts": {
+        "captured_sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+        "current_sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da"
+      },
+      "lib/trading/money.ts": {
+        "captured_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+        "current_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a"
+      },
+      "tests/fixtures/import-phase-4-ui-preview.tsx": {
+        "captured_sha256": "2d77ae4fd5de3f0922a18732891485efeab018658494991eda10be6e3815e76a",
+        "current_sha256": "2d77ae4fd5de3f0922a18732891485efeab018658494991eda10be6e3815e76a"
+      }
+    },
+    "post_capture_change": "Only quota-error copy adds the accepted Linked sessions phrase; root independently verified no tested rendered state/control change, no repeat required.",
+    "shutdown": "Fixture session72062 stopped exit0; subsequent lsof port4318 returned1/empty; root closed browser tab/reset viewport.",
+    "initial_launch": "Sandbox loopback listen EPERM; approved isolated synthetic launcher escalation, no credentials/production fallback."
+  },
+  "whitespace": {
+    "tracked_diff_exit": 0,
+    "candidate_files_and_manifest_trailing_whitespace": []
+  },
+  "type_environment": {
+    "original_obstruction": "Four externally generated duplicate .next type artifacts; root safely backed up under existing user authorization, canonical/source/config untouched.",
+    "backup_evidence": ".agent/importer/PHASE_4_GENERATED_TYPES_BACKUP.json",
+    "final_command": [
+      "npx",
+      "tsc",
+      "--noEmit"
+    ],
+    "config_unchanged": true
+  },
+  "preliminary_controls": {
+    "retention_retest": "8/8",
+    "preserved_subset": "60/60",
+    "expanded_controls_retest": "27/27",
+    "path_fix": "5/5",
+    "discarded_preliminary_runs": "First34/35 retention setup failure; expanded28/30 fixture timing/linked preview setup failures; preliminary preserved45/46 quota copy failure. Corrected autonomously and complete final gates pass."
+  },
+  "deployment": {
+    "enabled": false,
+    "network_or_production_writes": false,
+    "scheduler_created": false,
+    "indexes_deployed": false,
+    "code_deployed": false,
+    "credentials_used": false,
+    "operator_prerequisites": "docs/import-phase-4-operations.md and disabled scripts/import-worker-schedule.example.json"
+  },
+  "git_workflow_writes": false
+}

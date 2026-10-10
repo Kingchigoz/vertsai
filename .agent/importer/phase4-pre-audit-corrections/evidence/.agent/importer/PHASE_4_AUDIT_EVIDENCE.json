@@ -1,0 +1,271 @@
+{
+  "disposition": "CORRECTIONS_REQUIRED",
+  "candidate_files_checked": 47,
+  "candidate_mismatches": [],
+  "logs": {
+    "phase4-focused": {
+      "sha256": "ea6a387bfb17b4e6e3657503fdf1555ae8c9e36104cb310da2d77fccd3a1a460",
+      "summary": {
+        "tests": 44,
+        "suites": 0,
+        "pass": 44,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "focused": {
+      "sha256": "82754c5d179d9f9bf1e212f9e53ff02add2158c7bdc2f16ab9a5737e0a1c1ebe",
+      "summary": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "slice11": {
+      "sha256": "f48839a432a02bbc82f8b9b0a7a73d35107c2cb0a28576514b863844c82523e8",
+      "summary": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "slice10": {
+      "sha256": "152b0ffe935337fe6b5dfe8e28d8350cdd04f157f207d7aa6604207eb4d73e1d",
+      "summary": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "accepted": {
+      "sha256": "fce856cceaead68827ffe60e0d3e3293d0058c89596c1429322eeb47f6174ec4",
+      "summary": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "foundations": {
+      "sha256": "00e180d897fff1fc9b00954540f07ef64d64cf2188eef2fa4c17eaa9735b4784",
+      "summary": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 211,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "legacy": {
+      "sha256": "df369c9e1737dd0a9fdb35029a0df2549792fa1a0a69eae34a78813249cb4104",
+      "summary": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "ui-calendar": {
+      "sha256": "97915ba6aa71262019d32fe2d522d318679534820aa25f2f9abd8d569f717c11",
+      "summary": {
+        "tests": 270,
+        "suites": 37,
+        "pass": 270,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "post-authorization-guards": {
+      "sha256": "55d915b57736f6d8f285ac760e236331997e08ed3726cf6e003080dd024780de",
+      "summary": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "engine-security": {
+      "sha256": "ea3c0cc6000f9420841f96d2d7a7f6557fd71fcecd19d3de2862eadcf636e7c1",
+      "summary": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    },
+    "types-final": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "matches": true
+    },
+    "lint-final": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "matches": true
+    },
+    "whitespace": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "matches": true
+    },
+    "full-final": {
+      "sha256": "46760e76f63f282c600d2c289e3f05f69844220c15e71ec46ac0391da1bf1d70",
+      "summary": {
+        "tests": 3268,
+        "suites": 519,
+        "pass": 3267,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "matches": true
+    }
+  },
+  "screenshots": [
+    {
+      "path": ".agent/importer/browser/phase4-desktop-archive-consent.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-archived.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-completed.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-history-first.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-history-next.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-paused.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-queued.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-retry-blocked.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-desktop-running.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-archive-consent.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-archived.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-completed.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-history-next.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-paused.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-queued.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-retry-blocked.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-mobile-running.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-final-desktop-terminal-history.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-final-mobile-active-history.jpg",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/browser/phase4-final-mobile-history-next.jpg",
+      "matches": true
+    }
+  ],
+  "bindings": {
+    ".agent/importer/PHASE_4_CONTRACT.md": "d78d0c35fd22f488f1f1205cd64e21ece91ad885ce4461f368e870ef38cdaa5d",
+    ".agent/importer/PHASE_4_AUDIT_REQUEST.md": "622eb4a96f34c10f52711c6fc9e330fd19440bcd95fd955c9a176a33e973f364",
+    ".agent/importer/PHASE_4_CANDIDATE.diff": "3ad4455058921e34d58cb44c0699af88c1a88543da29ed79e286ba2f6d556550",
+    ".agent/importer/PHASE_4_VERIFICATION.json": "ae35e0dbdd9a6d92c3d23972cfdecfe2a0342262ad4b12939efdd4f6a815c91c",
+    "tests/fixtures/import-phase-4-hashes.json": "b57a6cee526402397f6d6b777e4ccec6451b60fccb9e0c81ae825d933b171b1b",
+    ".agent/importer/PHASE_4_AUDIT_CONTROLS.mts": "73b279428242de4804fa5892d4aba199399fca31875bb85ea3145874b3b83b5c",
+    ".agent/importer/PHASE_4_AUDIT_CONTROLS.log": "54a512005a973c8fbcc4b1b74793b77b3387aa91a01aba02fceac79015d6aafc",
+    ".agent/importer/PHASE_4_AUDIT_EXISTING_CONTROLS.log": "ad3cf13e800275c426d1d595b8c6188de8623ccd9ae188070129eeab712474cd",
+    ".agent/importer/PHASE_4_CORRECTION_PACKET.md": "5f9ead51739b6518195c0c0d52274afe982abf2db4a588b3740878f8200b166d"
+  },
+  "independent_controls": {
+    "existing": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0
+    },
+    "reproductions": [
+      "3 repeated valid-shape binding errors leave runnable queue",
+      "20 corrupt bound candidates starve healthy21st across3drains",
+      "real coverage repair still refused by direct controls;Pause workaround completes",
+      "restored original active account still renders both explicit recovery buttons disabled"
+    ]
+  }
+}

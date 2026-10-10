@@ -1,0 +1,25 @@
+{
+  "at_utc": "2026-10-08T09:16:13.304142+00:00",
+  "status": "Root final73artifact hashes and67unchanged/current1disclosedpuremodule verified",
+  "proof_sha256": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d",
+  "artifact_count": 73,
+  "current_module_changes": [
+    {
+      "path": "lib/trading/trades.ts",
+      "tested": "c783ccd1c125811311039fb3a695c7959b9a33b583490918d2e6ea08e2fd8bf5",
+      "current": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3"
+    }
+  ],
+  "listener_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "new_browser_round_or_source_mutation": false
+}

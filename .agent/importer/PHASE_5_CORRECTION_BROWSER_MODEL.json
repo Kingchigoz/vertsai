@@ -1,0 +1,1668 @@
+{
+  "version": 1,
+  "scenario": "retained reversal → real durable completion → acknowledged same-currency move → original account deletion → corrected actual route projection",
+  "model": {
+    "trade": {
+      "id": "import-03441301ec451e0fbebdd345b230433903ce703b",
+      "revision": 2,
+      "accountId": "destination",
+      "capitalKind": "cash",
+      "currency": "USD",
+      "market": "stocks",
+      "symbol": "XYZ",
+      "instrument": {
+        "market": "stocks",
+        "settlementCurrency": "USD"
+      },
+      "direction": "short",
+      "status": "closed",
+      "quantity": "480",
+      "quantityUnit": "shares",
+      "remainingQuantity": "0",
+      "avgEntry": "15.0000000000",
+      "avgExit": "14.0000000000",
+      "openedAt": "2026-09-18T13:30:00.000Z",
+      "closedAt": "2026-09-18T13:31:00.000Z",
+      "tradingDay": "2026-09-18",
+      "openTradingDay": "2026-09-18",
+      "grossPnlMinor": 48000,
+      "commissionMinor": null,
+      "otherFeesMinor": null,
+      "feesTotalMinor": null,
+      "netPnlMinor": null,
+      "reportedNetPnlMinor": null,
+      "pnlSource": "unavailable",
+      "pnlAdjustmentMinor": null,
+      "pnlBoundMinor": null,
+      "pnlMethod": "weighted-average",
+      "executions": [
+        {
+          "sequence": 4,
+          "side": "sell",
+          "quantity": "160",
+          "price": "15.00",
+          "at": "2026-09-18T13:30:00.000Z",
+          "feeMinor": null,
+          "externalId": null,
+          "fingerprint": "destination|XYZ|2026-09-18T13:30:00.000Z|sell|160e-0|15e-0|"
+        },
+        {
+          "sequence": 3,
+          "side": "sell",
+          "quantity": "160",
+          "price": "15.00",
+          "at": "2026-09-18T13:30:10.000Z",
+          "feeMinor": null,
+          "externalId": null,
+          "fingerprint": "destination|XYZ|2026-09-18T13:30:10.000Z|sell|160e-0|15e-0|"
+        },
+        {
+          "sequence": 2,
+          "side": "sell",
+          "quantity": "160",
+          "price": "15.00",
+          "at": "2026-09-18T13:30:20.000Z",
+          "feeMinor": null,
+          "externalId": null,
+          "fingerprint": "destination|XYZ|2026-09-18T13:30:20.000Z|sell|160e-0|15e-0|"
+        },
+        {
+          "sequence": 1,
+          "side": "buy",
+          "quantity": "480",
+          "price": "14.00",
+          "at": "2026-09-18T13:31:00.000Z",
+          "feeMinor": null,
+          "externalId": null,
+          "fingerprint": "destination|XYZ|2026-09-18T13:31:00.000Z|buy|480e-0|14e-0|"
+        }
+      ],
+      "journal": {
+        "setupId": null,
+        "plannedEntry": null,
+        "plannedStop": null,
+        "plannedTarget": null,
+        "executionGrade": null,
+        "rulesFollowed": [],
+        "rulesBroken": [],
+        "reflection": null,
+        "notes": null,
+        "tags": [],
+        "screenshots": []
+      },
+      "source": "import",
+      "importId": "job-db6b646ae5bd21922b7593fb32975d08041939ae6039ddc5930f465250411e56",
+      "setup": null,
+      "grouping": {
+        "strategy": "flat-to-flat",
+        "version": 1
+      },
+      "createdAt": "2026-10-08T09:34:29.969Z",
+      "updatedAt": "2026-10-08T09:34:30.060Z",
+      "financial": {
+        "basisState": "invalidated",
+        "calculationMethod": "weighted-average",
+        "commission": {
+          "observationRefs": [],
+          "reason": "not-provided",
+          "state": "unavailable"
+        },
+        "computedGross": {
+          "amountMinor": 48000,
+          "basis": "calculated",
+          "observationRefs": [],
+          "state": "known"
+        },
+        "currency": "USD",
+        "effectiveNet": {
+          "observationRefs": [],
+          "reason": "invalidated",
+          "state": "unavailable"
+        },
+        "executionFees": {
+          "observationRefs": [],
+          "reason": "not-provided",
+          "state": "unavailable"
+        },
+        "groupRef": null,
+        "groupSignature": null,
+        "originalGroupRef": "fg-8ca0b6309670cc018ea32611242312aeef764772e6efb7a3aefdf7fb2c19f699",
+        "originalGroupSignature": "2c753c0f727da69518eb75b38a63e5d5b6cd6dd02ae90c5f55090c9aad00784d",
+        "originalSourceEvidence": {
+          "accountCurrency": "USD",
+          "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+          "confirmationDigest": "ea28ca018808d00386fe43f404a6d00e25945cfb7fa6e6cbaeb3d211d560eaf3",
+          "events": [
+            {
+              "action": {
+                "positionEffect": "unspecified",
+                "side": "sell",
+                "sourceValue": "Sell"
+              },
+              "eventKind": "execution",
+              "eventRef": "event:b96de9e72fa45e141245e4a2b9fc3d6e9c20b1623ab209da",
+              "externalIdentifiers": [],
+              "financialObservationRefs": [],
+              "instrument": {
+                "market": "stocks",
+                "securityId": {
+                  "state": "missing"
+                },
+                "settlementCurrency": {
+                  "state": "known",
+                  "value": "USD"
+                },
+                "symbol": "XYZ",
+                "venue": {
+                  "state": "missing"
+                }
+              },
+              "ordering": {
+                "sequence": 4,
+                "sourceOrdinal": 4
+              },
+              "origin": {
+                "kind": "generic"
+              },
+              "price": {
+                "denomination": {
+                  "state": "known",
+                  "value": {
+                    "code": "USD",
+                    "kind": "currency"
+                  }
+                },
+                "value": "15.00"
+              },
+              "provenanceRefs": [
+                "prov:74f887708e40cc41401ac8d567b664539ab6cf3690cfcc3d",
+                "prov:74a21b6a70acc799e9fbb8e12dabe963723758cbeda9357b",
+                "prov:30167dacf3814b808d7f2944a422467c2882b0e91b802607",
+                "prov:a3924487924768063cb088fa111b2d2bb58bd0cbb652e226",
+                "prov:86f91e3e1908ab25df938de137d1b50871c7edee6b6dd7c3",
+                "prov:e0745ef4a03736fef8249962b777b6a8f1cbb3d861a08e48",
+                "prov:533a880669e32493fa13f7db646d7445217d464a9bd0db48"
+              ],
+              "quantity": "160",
+              "quantityUnit": "shares",
+              "timestamp": {
+                "epochNanoseconds": "1789738200000000000",
+                "instant": "2026-09-18T13:30:00Z",
+                "precision": "second",
+                "source": {
+                  "fold": null,
+                  "kind": "local",
+                  "local": {
+                    "day": 18,
+                    "hour": 9,
+                    "minute": 30,
+                    "month": 9,
+                    "second": 0,
+                    "year": 2026
+                  },
+                  "offsetMinutes": -240,
+                  "timezone": "America/New_York"
+                }
+              },
+              "version": 1
+            },
+            {
+              "action": {
+                "positionEffect": "unspecified",
+                "side": "sell",
+                "sourceValue": "Sell"
+              },
+              "eventKind": "execution",
+              "eventRef": "event:7a847466180ef2c838d1da0587c2a5e103ca35decd7dceae",
+              "externalIdentifiers": [],
+              "financialObservationRefs": [],
+              "instrument": {
+                "market": "stocks",
+                "securityId": {
+                  "state": "missing"
+                },
+                "settlementCurrency": {
+                  "state": "known",
+                  "value": "USD"
+                },
+                "symbol": "XYZ",
+                "venue": {
+                  "state": "missing"
+                }
+              },
+              "ordering": {
+                "sequence": 3,
+                "sourceOrdinal": 3
+              },
+              "origin": {
+                "kind": "generic"
+              },
+              "price": {
+                "denomination": {
+                  "state": "known",
+                  "value": {
+                    "code": "USD",
+                    "kind": "currency"
+                  }
+                },
+                "value": "15.00"
+              },
+              "provenanceRefs": [
+                "prov:2a3d6962f34e8833a3f565156f987911193afb5407ba1479",
+                "prov:1bd5937e9450e0212cea7fc07648546c3488a3fbe93eacf6",
+                "prov:2f67df6454d5ae01dd852da40fc14b12cc0a4f101656c83d",
+                "prov:4a98b70f838274591600d997276218f81f69a4b74eb00c86",
+                "prov:d0b64f0eadcc08220c96290c2606b16a872320c1ee642fbb",
+                "prov:7ed7b2b8062d56671126e7ffc4b5c424bdca907e548b40e0",
+                "prov:31ccbae78c100d825af889e05f1ce4a264edd0bd5e818c40"
+              ],
+              "quantity": "160",
+              "quantityUnit": "shares",
+              "timestamp": {
+                "epochNanoseconds": "1789738210000000000",
+                "instant": "2026-09-18T13:30:10Z",
+                "precision": "second",
+                "source": {
+                  "fold": null,
+                  "kind": "local",
+                  "local": {
+                    "day": 18,
+                    "hour": 9,
+                    "minute": 30,
+                    "month": 9,
+                    "second": 10,
+                    "year": 2026
+                  },
+                  "offsetMinutes": -240,
+                  "timezone": "America/New_York"
+                }
+              },
+              "version": 1
+            },
+            {
+              "action": {
+                "positionEffect": "unspecified",
+                "side": "sell",
+                "sourceValue": "Sell"
+              },
+              "eventKind": "execution",
+              "eventRef": "event:48ab6f6b352f3ea35233036e33d9df574fcd0ab29843ce7a",
+              "externalIdentifiers": [],
+              "financialObservationRefs": [],
+              "instrument": {
+                "market": "stocks",
+                "securityId": {
+                  "state": "missing"
+                },
+                "settlementCurrency": {
+                  "state": "known",
+                  "value": "USD"
+                },
+                "symbol": "XYZ",
+                "venue": {
+                  "state": "missing"
+                }
+              },
+              "ordering": {
+                "sequence": 2,
+                "sourceOrdinal": 2
+              },
+              "origin": {
+                "kind": "generic"
+              },
+              "price": {
+                "denomination": {
+                  "state": "known",
+                  "value": {
+                    "code": "USD",
+                    "kind": "currency"
+                  }
+                },
+                "value": "15.00"
+              },
+              "provenanceRefs": [
+                "prov:b7501e2e2c87568046364b8b9e44b525c16fc7f97479c824",
+                "prov:ef93530a8381183e355244fa5594b5105ae5a935d08eab18",
+                "prov:abab7c3fa526a2011fbdd138135749dfd576600747590906",
+                "prov:7a67d73a928ab83f82fdf1a98f764943f4a197ba3b3f6fcd",
+                "prov:17f7f3a3b058177194374db59ce2857d9fc477d45f830db7",
+                "prov:f564d4f8499c9a306effc4e10365204596c824f2ad3768ce",
+                "prov:595c68f70bdab0314cb9c6802ca7e23dccc2e49297587bde"
+              ],
+              "quantity": "160",
+              "quantityUnit": "shares",
+              "timestamp": {
+                "epochNanoseconds": "1789738220000000000",
+                "instant": "2026-09-18T13:30:20Z",
+                "precision": "second",
+                "source": {
+                  "fold": null,
+                  "kind": "local",
+                  "local": {
+                    "day": 18,
+                    "hour": 9,
+                    "minute": 30,
+                    "month": 9,
+                    "second": 20,
+                    "year": 2026
+                  },
+                  "offsetMinutes": -240,
+                  "timezone": "America/New_York"
+                }
+              },
+              "version": 1
+            },
+            {
+              "action": {
+                "positionEffect": "unspecified",
+                "side": "buy",
+                "sourceValue": "Buy"
+              },
+              "eventKind": "execution",
+              "eventRef": "event:74b3153a30f441dc6fd91fbcc18ac17a5514d0ef23c4038b",
+              "externalIdentifiers": [],
+              "financialObservationRefs": [],
+              "instrument": {
+                "market": "stocks",
+                "securityId": {
+                  "state": "missing"
+                },
+                "settlementCurrency": {
+                  "state": "known",
+                  "value": "USD"
+                },
+                "symbol": "XYZ",
+                "venue": {
+                  "state": "missing"
+                }
+              },
+              "ordering": {
+                "sequence": 1,
+                "sourceOrdinal": 1
+              },
+              "origin": {
+                "kind": "generic"
+              },
+              "price": {
+                "denomination": {
+                  "state": "known",
+                  "value": {
+                    "code": "USD",
+                    "kind": "currency"
+                  }
+                },
+                "value": "14.00"
+              },
+              "provenanceRefs": [
+                "prov:c7241fd64a67fb09268ab0772acc8c0cd085345e580ddd1e",
+                "prov:3d46389c951b11c219687511ad900b547f447cb4033a9e5e",
+                "prov:bd79cddb6d5bec10642a5cf8b46c65086b9c074204235e82",
+                "prov:7bebae50482cc7fbdd2ba6fa00084b728fc60dfa68b6eb22",
+                "prov:d366ede137990a683a6af3a0f9196056d56815123924bd69",
+                "prov:7b069a3fa2e17b157b93230df30e2d47e498ee51638c08ce",
+                "prov:568f181abca1f97cc1c001a44d8f4fa1ee94e13ce34bb714"
+              ],
+              "quantity": "500",
+              "quantityUnit": "shares",
+              "timestamp": {
+                "epochNanoseconds": "1789738260000000000",
+                "instant": "2026-09-18T13:31:00Z",
+                "precision": "second",
+                "source": {
+                  "fold": null,
+                  "kind": "local",
+                  "local": {
+                    "day": 18,
+                    "hour": 9,
+                    "minute": 31,
+                    "month": 9,
+                    "second": 0,
+                    "year": 2026
+                  },
+                  "offsetMinutes": -240,
+                  "timezone": "America/New_York"
+                }
+              },
+              "version": 1
+            }
+          ],
+          "interpretation": {
+            "accountContext": {
+              "accountId": "account",
+              "capitalKind": "cash",
+              "category": "cash",
+              "currency": "USD",
+              "dayBoundaryMinutes": 0,
+              "markets": [
+                "stocks"
+              ],
+              "status": "active",
+              "timezone": "America/New_York",
+              "version": 1
+            },
+            "accountContextDigest": "7a01b03c0c8e96e8279f61af6472a2c4e8551f41615e3c1da3735c2890f211ce",
+            "confirmations": [
+              {
+                "acceptedValue": "f57036069dc9450e69c8a85b4ca00661253bcc6ccdbae5af57cd70a4b86661ce",
+                "confirmationRef": "draft:action",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "action-semantics",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "action",
+                "version": 1
+              },
+              {
+                "acceptedValue": "stocks",
+                "confirmationRef": "draft:constant:1",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "mapping",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "instrument.market",
+                "version": 1
+              },
+              {
+                "acceptedValue": "USD",
+                "confirmationRef": "draft:constant:3",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "mapping",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "instrument.settlementCurrency",
+                "version": 1
+              },
+              {
+                "acceptedValue": "shares",
+                "confirmationRef": "draft:constant:6",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "mapping",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "quantityUnit",
+                "version": 1
+              },
+              {
+                "acceptedValue": "USD",
+                "confirmationRef": "draft:currency",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "currency",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "currency",
+                "version": 1
+              },
+              {
+                "acceptedValue": "472797825c6cc0eb03b9b60006a20beb93b9f747cea6aabe3385a8e9b3c60dad",
+                "confirmationRef": "draft:fee-semantics",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "fee-semantics",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "financial",
+                "version": 1
+              },
+              {
+                "acceptedValue": "dd.MM.yyyy  HH:mm:ss",
+                "confirmationRef": "draft:timestamp-format",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "date-format",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "timestamp",
+                "version": 1
+              },
+              {
+                "acceptedValue": "America/New_York",
+                "confirmationRef": "draft:timestamp-timezone",
+                "confirmedAt": "2026-10-07T12:00:00.000Z",
+                "context": null,
+                "kind": "timezone",
+                "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "mappingRevision": 1,
+                "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+                "target": "timestamp.timezone",
+                "version": 1
+              }
+            ],
+            "interpretationDigest": "2d8acfb65c9339ed3e0214ab7980df8aedb4a68359980f5105c50c7e8a643bbf",
+            "mappingRevision": 1,
+            "purpose": "historical-import-evidence",
+            "schema": {
+              "columns": [
+                {
+                  "header": "Date/Time",
+                  "ordinal": 0
+                },
+                {
+                  "header": "Symbol",
+                  "ordinal": 1
+                },
+                {
+                  "header": "Side",
+                  "ordinal": 2
+                },
+                {
+                  "header": "Quantity",
+                  "ordinal": 3
+                },
+                {
+                  "header": "Price",
+                  "ordinal": 4
+                },
+                {
+                  "header": "Net P/L",
+                  "ordinal": 5
+                },
+                {
+                  "header": "",
+                  "ordinal": 6
+                }
+              ],
+              "delimiter": ";",
+              "version": 1
+            },
+            "specification": {
+              "action": {
+                "confirmationRef": "draft:action",
+                "contradiction": "block",
+                "mappings": [
+                  {
+                    "positionEffect": "unspecified",
+                    "side": "buy",
+                    "sourceValue": "Buy"
+                  },
+                  {
+                    "positionEffect": "unspecified",
+                    "side": "sell",
+                    "sourceValue": "Sell"
+                  }
+                ],
+                "quantitySign": "unsigned"
+              },
+              "currency": {
+                "allowMixed": false,
+                "confirmationRef": "draft:currency",
+                "fx": "none",
+                "source": "file",
+                "value": "USD"
+              },
+              "entries": [
+                {
+                  "input": {
+                    "header": "Date/Time",
+                    "kind": "column",
+                    "ordinal": 0
+                  },
+                  "optional": false,
+                  "target": "timestamp",
+                  "transforms": []
+                },
+                {
+                  "input": {
+                    "confirmationRef": "draft:constant:1",
+                    "kind": "constant",
+                    "value": "stocks"
+                  },
+                  "optional": false,
+                  "target": "instrument.market",
+                  "transforms": []
+                },
+                {
+                  "input": {
+                    "header": "Symbol",
+                    "kind": "column",
+                    "ordinal": 1
+                  },
+                  "optional": false,
+                  "target": "instrument.symbol",
+                  "transforms": []
+                },
+                {
+                  "input": {
+                    "confirmationRef": "draft:constant:3",
+                    "kind": "constant",
+                    "value": "USD"
+                  },
+                  "optional": false,
+                  "target": "instrument.settlementCurrency",
+                  "transforms": []
+                },
+                {
+                  "input": {
+                    "header": "Side",
+                    "kind": "column",
+                    "ordinal": 2
+                  },
+                  "optional": false,
+                  "target": "action",
+                  "transforms": []
+                },
+                {
+                  "input": {
+                    "header": "Quantity",
+                    "kind": "column",
+                    "ordinal": 3
+                  },
+                  "optional": false,
+                  "target": "quantity",
+                  "transforms": [
+                    {
+                      "decimalSeparator": ".",
+                      "groupingSeparator": ",",
+                      "kind": "canonical-decimal"
+                    }
+                  ]
+                },
+                {
+                  "input": {
+                    "confirmationRef": "draft:constant:6",
+                    "kind": "constant",
+                    "value": "shares"
+                  },
+                  "optional": false,
+                  "target": "quantityUnit",
+                  "transforms": []
+                },
+                {
+                  "input": {
+                    "header": "Price",
+                    "kind": "column",
+                    "ordinal": 4
+                  },
+                  "optional": false,
+                  "target": "price",
+                  "transforms": []
+                },
+                {
+                  "input": {
+                    "header": "Net P/L",
+                    "kind": "column",
+                    "ordinal": 5
+                  },
+                  "optional": false,
+                  "target": "financial.reportedNetPnl",
+                  "transforms": [
+                    {
+                      "currency": "USD",
+                      "decimalSeparator": ".",
+                      "groupingSeparator": ",",
+                      "kind": "canonical-money"
+                    }
+                  ]
+                }
+              ],
+              "feeSemantics": {
+                "confirmationRef": "draft:fee-semantics",
+                "includes": "total-execution-cost",
+                "sign": "cost-positive"
+              },
+              "financialSemantics": [
+                {
+                  "authority": "authoritative",
+                  "basis": "source-reported",
+                  "completeness": "complete",
+                  "scope": "execution",
+                  "target": "financial.reportedNetPnl"
+                }
+              ],
+              "ignoredColumns": [
+                6
+              ],
+              "ordering": {
+                "equalTimestamp": "preserve-source-order",
+                "sourceOrdinal": "row-order"
+              },
+              "origin": {
+                "kind": "generic"
+              },
+              "schemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+              "time": {
+                "dstFold": "require-per-value",
+                "format": "dd.MM.yyyy  HH:mm:ss",
+                "formatConfirmationRef": "draft:timestamp-format",
+                "timezone": {
+                  "confirmationRef": "draft:timestamp-timezone",
+                  "kind": "confirmed",
+                  "value": "America/New_York"
+                }
+              },
+              "version": 1
+            },
+            "version": 1,
+            "workflowContext": {
+              "reportedPnlSplit": "unavailable",
+              "rowGranularity": "execution",
+              "sourcePrecision": {
+                "priceScale": 2,
+                "pricesAreExact": false
+              },
+              "version": 1
+            }
+          },
+          "mappingDigest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+          "observations": [],
+          "provenance": [
+            {
+              "confirmationRefs": [
+                "draft:timestamp-format",
+                "draft:timestamp-timezone"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  0
+                ],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "2026-09-18T13:31:00Z",
+              "preset": null,
+              "provenanceRef": "prov:c7241fd64a67fb09268ab0772acc8c0cd085345e580ddd1e",
+              "sourceLexemes": [
+                "18.09.2026  09:31:00"
+              ],
+              "target": "timestamp",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:1"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "stocks",
+              "preset": null,
+              "provenanceRef": "prov:3d46389c951b11c219687511ad900b547f447cb4033a9e5e",
+              "sourceLexemes": [],
+              "target": "instrument.market",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  1
+                ],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "XYZ",
+              "preset": null,
+              "provenanceRef": "prov:bd79cddb6d5bec10642a5cf8b46c65086b9c074204235e82",
+              "sourceLexemes": [
+                "XYZ"
+              ],
+              "target": "instrument.symbol",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:3",
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:6cfa38dc367e31ef64fce1c3b2330afba95efc0d420eda16",
+              "sourceLexemes": [],
+              "target": "instrument.settlementCurrency",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:action"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  2
+                ],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "buy",
+              "preset": null,
+              "provenanceRef": "prov:7bebae50482cc7fbdd2ba6fa00084b728fc60dfa68b6eb22",
+              "sourceLexemes": [
+                "Buy"
+              ],
+              "target": "action",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  3
+                ],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "500",
+              "preset": null,
+              "provenanceRef": "prov:d366ede137990a683a6af3a0f9196056d56815123924bd69",
+              "sourceLexemes": [
+                "500"
+              ],
+              "target": "quantity",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:6"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "shares",
+              "preset": null,
+              "provenanceRef": "prov:7b069a3fa2e17b157b93230df30e2d47e498ee51638c08ce",
+              "sourceLexemes": [],
+              "target": "quantityUnit",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  4
+                ],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "14.00",
+              "preset": null,
+              "provenanceRef": "prov:568f181abca1f97cc1c001a44d8f4fa1ee94e13ce34bb714",
+              "sourceLexemes": [
+                "14.00"
+              ],
+              "target": "price",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 3,
+                "sourceOrdinal": 1
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:5efe7ce43b4c3adf719aa0d66c7c597432265e5a2e5b2753",
+              "sourceLexemes": [],
+              "target": "currency",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:timestamp-format",
+                "draft:timestamp-timezone"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  0
+                ],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "2026-09-18T13:30:20Z",
+              "preset": null,
+              "provenanceRef": "prov:b7501e2e2c87568046364b8b9e44b525c16fc7f97479c824",
+              "sourceLexemes": [
+                "18.09.2026  09:30:20"
+              ],
+              "target": "timestamp",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:1"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "stocks",
+              "preset": null,
+              "provenanceRef": "prov:ef93530a8381183e355244fa5594b5105ae5a935d08eab18",
+              "sourceLexemes": [],
+              "target": "instrument.market",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  1
+                ],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "XYZ",
+              "preset": null,
+              "provenanceRef": "prov:abab7c3fa526a2011fbdd138135749dfd576600747590906",
+              "sourceLexemes": [
+                "XYZ"
+              ],
+              "target": "instrument.symbol",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:3",
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:86c93a6db8541968628e998b82bae9f28cba1becc29ac12a",
+              "sourceLexemes": [],
+              "target": "instrument.settlementCurrency",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:action"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  2
+                ],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "sell",
+              "preset": null,
+              "provenanceRef": "prov:7a67d73a928ab83f82fdf1a98f764943f4a197ba3b3f6fcd",
+              "sourceLexemes": [
+                "Sell"
+              ],
+              "target": "action",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  3
+                ],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "160",
+              "preset": null,
+              "provenanceRef": "prov:17f7f3a3b058177194374db59ce2857d9fc477d45f830db7",
+              "sourceLexemes": [
+                "160"
+              ],
+              "target": "quantity",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:6"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "shares",
+              "preset": null,
+              "provenanceRef": "prov:f564d4f8499c9a306effc4e10365204596c824f2ad3768ce",
+              "sourceLexemes": [],
+              "target": "quantityUnit",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  4
+                ],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "15.00",
+              "preset": null,
+              "provenanceRef": "prov:595c68f70bdab0314cb9c6802ca7e23dccc2e49297587bde",
+              "sourceLexemes": [
+                "15.00"
+              ],
+              "target": "price",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 4,
+                "sourceOrdinal": 2
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:455528d2ebb3ee17e52170034dab73fcada429dde5b8e619",
+              "sourceLexemes": [],
+              "target": "currency",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:timestamp-format",
+                "draft:timestamp-timezone"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  0
+                ],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "2026-09-18T13:30:10Z",
+              "preset": null,
+              "provenanceRef": "prov:2a3d6962f34e8833a3f565156f987911193afb5407ba1479",
+              "sourceLexemes": [
+                "18.09.2026  09:30:10"
+              ],
+              "target": "timestamp",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:1"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "stocks",
+              "preset": null,
+              "provenanceRef": "prov:1bd5937e9450e0212cea7fc07648546c3488a3fbe93eacf6",
+              "sourceLexemes": [],
+              "target": "instrument.market",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  1
+                ],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "XYZ",
+              "preset": null,
+              "provenanceRef": "prov:2f67df6454d5ae01dd852da40fc14b12cc0a4f101656c83d",
+              "sourceLexemes": [
+                "XYZ"
+              ],
+              "target": "instrument.symbol",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:3",
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:fdf5ef9c98c2385cab1b8d6b7dc5b4e463f6d9ed9c686006",
+              "sourceLexemes": [],
+              "target": "instrument.settlementCurrency",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:action"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  2
+                ],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "sell",
+              "preset": null,
+              "provenanceRef": "prov:4a98b70f838274591600d997276218f81f69a4b74eb00c86",
+              "sourceLexemes": [
+                "Sell"
+              ],
+              "target": "action",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  3
+                ],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "160",
+              "preset": null,
+              "provenanceRef": "prov:d0b64f0eadcc08220c96290c2606b16a872320c1ee642fbb",
+              "sourceLexemes": [
+                "160"
+              ],
+              "target": "quantity",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:6"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "shares",
+              "preset": null,
+              "provenanceRef": "prov:7ed7b2b8062d56671126e7ffc4b5c424bdca907e548b40e0",
+              "sourceLexemes": [],
+              "target": "quantityUnit",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  4
+                ],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "15.00",
+              "preset": null,
+              "provenanceRef": "prov:31ccbae78c100d825af889e05f1ce4a264edd0bd5e818c40",
+              "sourceLexemes": [
+                "15.00"
+              ],
+              "target": "price",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 5,
+                "sourceOrdinal": 3
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:ab653b7fc2082084c4dc4eccc0647144c416ea57b535ad9b",
+              "sourceLexemes": [],
+              "target": "currency",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:timestamp-format",
+                "draft:timestamp-timezone"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  0
+                ],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "2026-09-18T13:30:00Z",
+              "preset": null,
+              "provenanceRef": "prov:74f887708e40cc41401ac8d567b664539ab6cf3690cfcc3d",
+              "sourceLexemes": [
+                "18.09.2026  09:30:00"
+              ],
+              "target": "timestamp",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:1"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "stocks",
+              "preset": null,
+              "provenanceRef": "prov:74a21b6a70acc799e9fbb8e12dabe963723758cbeda9357b",
+              "sourceLexemes": [],
+              "target": "instrument.market",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  1
+                ],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "XYZ",
+              "preset": null,
+              "provenanceRef": "prov:30167dacf3814b808d7f2944a422467c2882b0e91b802607",
+              "sourceLexemes": [
+                "XYZ"
+              ],
+              "target": "instrument.symbol",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:3",
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:8a46d290c167f703bc8f46fb8f8d763b387d1f36741e714b",
+              "sourceLexemes": [],
+              "target": "instrument.settlementCurrency",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:action"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  2
+                ],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "sell",
+              "preset": null,
+              "provenanceRef": "prov:a3924487924768063cb088fa111b2d2bb58bd0cbb652e226",
+              "sourceLexemes": [
+                "Sell"
+              ],
+              "target": "action",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  3
+                ],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "160",
+              "preset": null,
+              "provenanceRef": "prov:86f91e3e1908ab25df938de137d1b50871c7edee6b6dd7c3",
+              "sourceLexemes": [
+                "160"
+              ],
+              "target": "quantity",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:constant:6"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "shares",
+              "preset": null,
+              "provenanceRef": "prov:e0745ef4a03736fef8249962b777b6a8f1cbb3d861a08e48",
+              "sourceLexemes": [],
+              "target": "quantityUnit",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [
+                  4
+                ],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "15.00",
+              "preset": null,
+              "provenanceRef": "prov:533a880669e32493fa13f7db646d7445217d464a9bd0db48",
+              "sourceLexemes": [
+                "15.00"
+              ],
+              "target": "price",
+              "version": 1
+            },
+            {
+              "confirmationRefs": [
+                "draft:currency"
+              ],
+              "location": {
+                "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+                "columns": [],
+                "line": 6,
+                "sourceOrdinal": 4
+              },
+              "mapping": {
+                "digest": "c59ad28454f677e9d2e803b2d9db229f1202818d09d67a53fedafda440fd40e6",
+                "version": 1
+              },
+              "normalizedValue": "USD",
+              "preset": null,
+              "provenanceRef": "prov:d6a4175ca1940bd57cc90a88a23d61364a3577b61890154f",
+              "sourceLexemes": [],
+              "target": "currency",
+              "version": 1
+            }
+          ],
+          "rowGranularity": "execution",
+          "sourceCurrency": "USD",
+          "sourcePrecision": {
+            "priceScale": 2,
+            "pricesAreExact": false
+          },
+          "sourceRows": [
+            {
+              "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+              "canonicalRowIndex": 4,
+              "eventRef": "event:b96de9e72fa45e141245e4a2b9fc3d6e9c20b1623ab209da",
+              "financialCells": [],
+              "sourceLine": 6
+            },
+            {
+              "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+              "canonicalRowIndex": 3,
+              "eventRef": "event:7a847466180ef2c838d1da0587c2a5e103ca35decd7dceae",
+              "financialCells": [],
+              "sourceLine": 5
+            },
+            {
+              "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+              "canonicalRowIndex": 2,
+              "eventRef": "event:48ab6f6b352f3ea35233036e33d9df574fcd0ab29843ce7a",
+              "financialCells": [],
+              "sourceLine": 4
+            },
+            {
+              "artifactDigest": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+              "canonicalRowIndex": 1,
+              "eventRef": "event:74b3153a30f441dc6fd91fbcc18ac17a5514d0ef23c4038b",
+              "financialCells": [],
+              "sourceLine": 3
+            }
+          ],
+          "structuralSchemaFingerprint": "03bbc57bb26dca184bed99285fabf0c8871fcfe16688873c5c5ab050ff87241f",
+          "version": 1,
+          "workflowContextDigest": "28f01df18b3ba30b48804d77c2643ca1e8d6cf196771d0c390dd09df8748e3d6"
+        },
+        "otherFees": {
+          "observationRefs": [],
+          "reason": "not-provided",
+          "state": "unavailable"
+        },
+        "pricePrecision": {
+          "priceScale": 2,
+          "pricesAreExact": true
+        },
+        "reportedGross": {
+          "observationRefs": [],
+          "reason": "invalidated",
+          "state": "unavailable"
+        },
+        "reportedNet": {
+          "observationRefs": [],
+          "reason": "invalidated",
+          "state": "unavailable"
+        },
+        "rowGranularity": "execution",
+        "signature": "7737ffe0b5d553f42216e599097b8e16800232a4980cab760e9a2994d1dbd19d",
+        "sourceEvidence": null,
+        "totalCost": {
+          "observationRefs": [],
+          "reason": "invalidated",
+          "state": "unavailable"
+        },
+        "version": 2
+      }
+    },
+    "group": null,
+    "groupUnavailable": true
+  },
+  "projection_source": "  const financialGroups=trade.financial?.groupRef?await readFinancialGroups(user.uid,[trade]):null;\n  const financialGroup=financialGroups?.status===\"available\"?financialGroups.groups.get(trade.financial!.groupRef!)??null:trade.financial?.originalGroupRef?await readHistoricalFinancialGroup(user.uid,trade):null;\n  const financialGroupUnavailable=financialGroups?.status===\"unavailable\"||Boolean(trade.financial?.originalGroupRef&&!financialGroup);\n\n",
+  "source_bindings": {
+    "lib/firestore/import-financial-groups.ts": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+    "lib/firestore/trades.ts": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+    "app/app/trades/[tradeId]/page.tsx": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+    "components/app/TradeFinancialEvidence.tsx": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a"
+  },
+  "reads": [
+    "users/owner/accounts/account"
+  ],
+  "writes": 0,
+  "job_state": "completed",
+  "original_account_exists": false,
+  "destination_exists": true
+}

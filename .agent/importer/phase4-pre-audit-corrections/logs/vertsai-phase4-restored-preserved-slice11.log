@@ -1,0 +1,424 @@
+TAP version 13
+# (node:55071) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-handoff-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: HA01 exact authenticated action service and repository operation surfaces
+ok 1 - HA01 exact authenticated action service and repository operation surfaces
+  ---
+  duration_ms: 2862.427541
+  type: 'test'
+  ...
+# Subtest: HA02 unauthenticated hostile inputs are never inspected or delegated
+ok 2 - HA02 unauthenticated hostile inputs are never inspected or delegated
+  ---
+  duration_ms: 4.013875
+  type: 'test'
+  ...
+# Subtest: HA03 all actions derive UID server-side and forward exactly one unknown request
+ok 3 - HA03 all actions derive UID server-side and forward exactly one unknown request
+  ---
+  duration_ms: 2.709875
+  type: 'test'
+  ...
+# Subtest: HA04 progress responses expose exact small DTOs and never private work
+ok 4 - HA04 progress responses expose exact small DTOs and never private work
+  ---
+  duration_ms: 1799.152834
+  type: 'test'
+  ...
+# Subtest: HA05 forged approval authority and sensitive storage errors fail closed
+ok 5 - HA05 forged approval authority and sensitive storage errors fail closed
+  ---
+  duration_ms: 1126.0695
+  type: 'test'
+  ...
+# Subtest: HA06 new action and service paths contain no incidental execution
+ok 6 - HA06 new action and service paths contain no incidental execution
+  ---
+  duration_ms: 0.540667
+  type: 'test'
+  ...
+# (node:55072) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-handoff-contract.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: HC01 exact consent requests reject browser authority and unsupported versions
+ok 7 - HC01 exact consent requests reject browser authority and unsupported versions
+  ---
+  duration_ms: 2812.80225
+  type: 'test'
+  ...
+# Subtest: HC02 hostile runtime requests and records do not invoke getters
+ok 8 - HC02 hostile runtime requests and records do not invoke getters
+  ---
+  duration_ms: 0.768375
+  type: 'test'
+  ...
+# Subtest: HC03 actual Phase 1 job identifiers and plan digest namespaces remain distinct
+ok 9 - HC03 actual Phase 1 job identifiers and plan digest namespaces remain distinct
+  ---
+  duration_ms: 1773.672417
+  type: 'test'
+  ...
+# Subtest: HC04 handoff records detach and reject hash-valid contradictory duplicated bindings
+ok 10 - HC04 handoff records detach and reject hash-valid contradictory duplicated bindings
+  ---
+  duration_ms: 1153.744333
+  type: 'test'
+  ...
+# Subtest: HC05 bounded progress DTO exposes only exact public fields and conserved counters
+ok 11 - HC05 bounded progress DTO exposes only exact public fields and conserved counters
+  ---
+  duration_ms: 756.196458
+  type: 'test'
+  ...
+# Subtest: HC06 publication byte and write circuit breakers accept exact bound and reject one over
+ok 12 - HC06 publication byte and write circuit breakers accept exact bound and reject one over
+  ---
+  duration_ms: 179.23375
+  type: 'test'
+  ...
+# Subtest: HC07 unchanged work and shard limits plus exact job counters remain authoritative
+ok 13 - HC07 unchanged work and shard limits plus exact job counters remain authoritative
+  ---
+  duration_ms: 857.741833
+  type: 'test'
+  ...
+# Subtest: HC08 exact record/progress envelope budgets reject one over despite earlier structural ceilings
+ok 14 - HC08 exact record/progress envelope budgets reject one over despite earlier structural ceilings
+  ---
+  duration_ms: 11.164542
+  type: 'test'
+  ...
+# Subtest: HC09 exact unchanged manifest and shard byte boundaries preserve all work
+ok 15 - HC09 exact unchanged manifest and shard byte boundaries preserve all work
+  ---
+  duration_ms: 709.184583
+  type: 'test'
+  ...
+# (node:55073) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-handoff-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: HR01 approval atomically creates exact job plan handoff acknowledgment and session link
+ok 16 - HR01 approval atomically creates exact job plan handoff acknowledgment and session link
+  ---
+  duration_ms: 3179.621292
+  type: 'test'
+  ...
+# Subtest: HR02 identical concurrent approvals converge and same-token lost-response retry is read-only
+ok 17 - HR02 identical concurrent approvals converge and same-token lost-response retry is read-only
+  ---
+  duration_ms: 1837.175333
+  type: 'test'
+  ...
+# Subtest: HR03 before-commit failure publishes nothing and after-commit response loss recovers without file
+ok 18 - HR03 before-commit failure publishes nothing and after-commit response loss recovers without file
+  ---
+  duration_ms: 1847.381416
+  type: 'test'
+  ...
+# Subtest: HR04 two sessions identical work share a job and preserve progressed job bytes
+ok 19 - HR04 two sessions identical work share a job and preserve progressed job bytes
+  ---
+  duration_ms: 918.735916
+  type: 'test'
+  ...
+# Subtest: HR05 current financial blocked and denomination-conflicting previews publish no job
+ok 20 - HR05 current financial blocked and denomination-conflicting previews publish no job
+  ---
+  duration_ms: 1064.207875
+  type: 'test'
+  ...
+# Subtest: HR06 stale context archived initial approval and owner/account spoof refuse zero writes
+ok 21 - HR06 stale context archived initial approval and owner/account spoof refuse zero writes
+  ---
+  duration_ms: 3100.758875
+  type: 'test'
+  ...
+# Subtest: HR07 return-to-review and account mutation races cannot link obsolete work
+ok 22 - HR07 return-to-review and account mutation races cannot link obsolete work
+  ---
+  duration_ms: 1753.029125
+  type: 'test'
+  ...
+# Subtest: HR08 durable recovery tolerates changed account and its own execution claims
+ok 23 - HR08 durable recovery tolerates changed account and its own execution claims
+  ---
+  duration_ms: 597.789041
+  type: 'test'
+  ...
+# Subtest: HR09 linked session reload/list discovers state and all mutations refuse
+ok 24 - HR09 linked session reload/list discovers state and all mutations refuse
+  ---
+  duration_ms: 594.364708
+  type: 'test'
+  ...
+# Subtest: HR10 missing job plan or handoff never rebuilds linked state
+ok 25 - HR10 missing job plan or handoff never rebuilds linked state
+  ---
+  duration_ms: 1755.70725
+  type: 'test'
+  ...
+# Subtest: HR11 corrupt core counters shards handoff or draft refuse without repair
+ok 26 - HR11 corrupt core counters shards handoff or draft refuse without repair
+  ---
+  duration_ms: 5162.470625
+  type: 'test'
+  ...
+# Subtest: HR12 unexpected handoff children block unlinked lifecycle and malformed preview job ID remains refused
+ok 27 - HR12 unexpected handoff children block unlinked lifecycle and malformed preview job ID remains refused
+  ---
+  duration_ms: 993.170125
+  type: 'test'
+  ...
+# Subtest: HR13 existing job conflicts refuse before new link or overwrite
+ok 28 - HR13 existing job conflicts refuse before new link or overwrite
+  ---
+  duration_ms: 712.082542
+  type: 'test'
+  ...
+# Subtest: HR14 handoff digest binds every private field and source integrity remains mandatory
+ok 29 - HR14 handoff digest binds every private field and source integrity remains mandatory
+  ---
+  duration_ms: 550.582
+  type: 'test'
+  ...
+# Subtest: HR15 fresh claim ownership excludes old work and no-work cannot create another job
+ok 30 - HR15 fresh claim ownership excludes old work and no-work cannot create another job
+  ---
+  duration_ms: 723.690417
+  type: 'test'
+  ...
+# Subtest: HR16 mutable claim races invalidate approval while linked recovery ignores later claims
+ok 31 - HR16 mutable claim races invalidate approval while linked recovery ignores later claims
+  ---
+  duration_ms: 763.508291
+  type: 'test'
+  ...
+# Subtest: HR17 failed jobs remain readable and existing completed/progressed jobs are never reset
+ok 32 - HR17 failed jobs remain readable and existing completed/progressed jobs are never reset
+  ---
+  duration_ms: 2370.676
+  type: 'test'
+  ...
+# Subtest: HR18 mixed duplicate/new preview publishes only the new complete plan
+ok 33 - HR18 mixed duplicate/new preview publishes only the new complete plan
+  ---
+  duration_ms: 981.89125
+  type: 'test'
+  ...
+# Subtest: HR19 partial overlap and unavailable coverage cannot create handoff work
+ok 34 - HR19 partial overlap and unavailable coverage cannot create handoff work
+  ---
+  duration_ms: 1155.867
+  type: 'test'
+  ...
+# Subtest: HR20 explicit zero with advisory total authority cannot approve
+ok 35 - HR20 explicit zero with advisory total authority cannot approve
+  ---
+  duration_ms: 530.392083
+  type: 'test'
+  ...
+# Subtest: HR21 recovery is owner/account isolated and retains conservative linked session quota
+ok 36 - HR21 recovery is owner/account isolated and retains conservative linked session quota
+  ---
+  duration_ms: 548.921458
+  type: 'test'
+  ...
+# (node:55074) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-saved-mapping-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SMA01 exact authenticated action service and repository operation surfaces
+ok 37 - SMA01 exact authenticated action service and repository operation surfaces
+  ---
+  duration_ms: 2873.482416
+  type: 'test'
+  ...
+# Subtest: SMA02 unauthenticated hostile inputs are never inspected or delegated
+ok 38 - SMA02 unauthenticated hostile inputs are never inspected or delegated
+  ---
+  duration_ms: 5.211667
+  type: 'test'
+  ...
+# Subtest: SMA03 all actions derive UID server-side and forward exactly one unknown request
+ok 39 - SMA03 all actions derive UID server-side and forward exactly one unknown request
+  ---
+  duration_ms: 6.014625
+  type: 'test'
+  ...
+# Subtest: SMA04 browser mapping operations strip private ownership and require fresh confirmation
+ok 40 - SMA04 browser mapping operations strip private ownership and require fresh confirmation
+  ---
+  duration_ms: 1741.371583
+  type: 'test'
+  ...
+# Subtest: SMA05 forged ownership fields and storage failures return sanitized refusals
+ok 41 - SMA05 forged ownership fields and storage failures return sanitized refusals
+  ---
+  duration_ms: 1074.30575
+  type: 'test'
+  ...
+# Subtest: SMA06 new action and service paths contain no incidental execution
+ok 42 - SMA06 new action and service paths contain no incidental execution
+  ---
+  duration_ms: 0.515292
+  type: 'test'
+  ...
+# (node:55075) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-saved-mapping-contract.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SMC01 all five requests enforce exact versioned shapes and detached data
+ok 43 - SMC01 all five requests enforce exact versioned shapes and detached data
+  ---
+  duration_ms: 2772.603541
+  type: 'test'
+  ...
+# Subtest: SMC02 hostile descriptors prototypes arrays cycles and nonfinite values never execute
+ok 44 - SMC02 hostile descriptors prototypes arrays cycles and nonfinite values never execute
+  ---
+  duration_ms: 0.539625
+  type: 'test'
+  ...
+# Subtest: SMC03 mapping IDs labels and revisions use exact bounds
+ok 45 - SMC03 mapping IDs labels and revisions use exact bounds
+  ---
+  duration_ms: 1659.03875
+  type: 'test'
+  ...
+# Subtest: SMC04 full records bind identity schema ownership and immutable revision
+ok 46 - SMC04 full records bind identity schema ownership and immutable revision
+  ---
+  duration_ms: 1120.760042
+  type: 'test'
+  ...
+# Subtest: SMC05 projected summaries strip drafts and validate ownership path and metadata
+ok 47 - SMC05 projected summaries strip drafts and validate ownership path and metadata
+  ---
+  duration_ms: 700.644833
+  type: 'test'
+  ...
+# Subtest: SMC06 record resource limits refuse without invoking hostile getters or clipping
+ok 48 - SMC06 record resource limits refuse without invoking hostile getters or clipping
+  ---
+  duration_ms: 752.167875
+  type: 'test'
+  ...
+# Subtest: SMC07 full accepted draft representation respects exact 200KB mapping document boundary
+ok 49 - SMC07 full accepted draft representation respects exact 200KB mapping document boundary
+  ---
+  duration_ms: 720.088833
+  type: 'test'
+  ...
+# Subtest: SMC08 exact list response byte circuit breaker rejects one over without clipping
+ok 50 - SMC08 exact list response byte circuit breaker rejects one over without clipping
+  ---
+  duration_ms: 10.376708
+  type: 'test'
+  ...
+# (node:55076) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-saved-mapping-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: SMR01 save is immutable idempotent and changes only mapping plus shared counter
+ok 51 - SMR01 save is immutable idempotent and changes only mapping plus shared counter
+  ---
+  duration_ms: 3029.82225
+  type: 'test'
+  ...
+# Subtest: SMR02 component-only executable interpretations save without creating financial authority
+ok 52 - SMR02 component-only executable interpretations save without creating financial authority
+  ---
+  duration_ms: 1502.326917
+  type: 'test'
+  ...
+# Subtest: SMR03 apply copies into current owner account with zero confirmations and generic origin
+ok 53 - SMR03 apply copies into current owner account with zero confirmations and generic origin
+  ---
+  duration_ms: 1278.165125
+  type: 'test'
+  ...
+# Subtest: SMR04 structural mismatch refuses while normalized header equivalence rebinds ordinals
+ok 54 - SMR04 structural mismatch refuses while normalized header equivalence rebinds ordinals
+  ---
+  duration_ms: 714.953208
+  type: 'test'
+  ...
+# Subtest: SMR05 copied session survives deletion and confirmation edits retain association
+ok 55 - SMR05 copied session survives deletion and confirmation edits retain association
+  ---
+  duration_ms: 754.593083
+  type: 'test'
+  ...
+# Subtest: SMR06 ownership stale and archived mutations refuse before writes
+ok 56 - SMR06 ownership stale and archived mutations refuse before writes
+  ---
+  duration_ms: 2594.908542
+  type: 'test'
+  ...
+# Subtest: SMR07 projected list and full read are detached and expose no owner or source
+ok 57 - SMR07 projected list and full read are detached and expose no owner or source
+  ---
+  duration_ms: 540.654875
+  type: 'test'
+  ...
+# Subtest: SMR08 exact 100 quota boundary preserves session counters and allows duplicate save
+ok 58 - SMR08 exact 100 quota boundary preserves session counters and allows duplicate save
+  ---
+  duration_ms: 569.786334
+  type: 'test'
+  ...
+# Subtest: SMR09 corrupt record projection and counter refuse without repair
+ok 59 - SMR09 corrupt record projection and counter refuse without repair
+  ---
+  duration_ms: 2005.484625
+  type: 'test'
+  ...
+# Subtest: SMR10 concurrent saves and session reservation contend on the same valid quota
+ok 60 - SMR10 concurrent saves and session reservation contend on the same valid quota
+  ---
+  duration_ms: 552.526875
+  type: 'test'
+  ...
+# Subtest: SMR11 deletion versus application serializes without mutating copied sessions
+ok 61 - SMR11 deletion versus application serializes without mutating copied sessions
+  ---
+  duration_ms: 1046.921792
+  type: 'test'
+  ...
+# Subtest: SMR12 stale confirmation replay refuses and no-op edits plus preview return retain association
+ok 62 - SMR12 stale confirmation replay refuses and no-op edits plus preview return retain association
+  ---
+  duration_ms: 613.74825
+  type: 'test'
+  ...
+# Subtest: SMR13 malformed saved association fails closed and list overflow remains bounded
+ok 63 - SMR13 malformed saved association fails closed and list overflow remains bounded
+  ---
+  duration_ms: 1085.53475
+  type: 'test'
+  ...
+# Subtest: SMR14 content-bound but semantically malformed snapshots cannot apply
+ok 64 - SMR14 content-bound but semantically malformed snapshots cannot apply
+  ---
+  duration_ms: 549.858333
+  type: 'test'
+  ...
+# Subtest: SMR15 file currency and explicit total confirmations are freshly required after copy
+ok 65 - SMR15 file currency and explicit total confirmations are freshly required after copy
+  ---
+  duration_ms: 677.612542
+  type: 'test'
+  ...
+1..65
+# tests 65
+# suites 0
+# pass 65
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 32193.320459

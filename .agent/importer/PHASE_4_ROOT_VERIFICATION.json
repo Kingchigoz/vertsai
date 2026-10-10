@@ -1,0 +1,151 @@
+{
+  "at_utc": "2026-10-08T04:16:57.441338+00:00",
+  "status": "PASS",
+  "errors": [],
+  "manifest": {
+    "path": "tests/fixtures/import-phase-4-hashes.json",
+    "sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28"
+  },
+  "verification_sha256": "0698834d5dfde783f0add81862b06cae7eb04ad64adc77ee5d1dc727e597d574",
+  "review_files": 47,
+  "candidate_files": 46,
+  "explicit_supersessions": 17,
+  "accepted_union": 128,
+  "unchanged_accepted": 112,
+  "diff_reproduced_exactly": true,
+  "diff_sha256": "558b32a6ed4a15113aac556101c006ddbdd0812cefa7cd88b5ed1cee7871d57a",
+  "gate_summaries_from_actual_logs": {
+    "phase4-focused": {
+      "tests": 50,
+      "suites": 0,
+      "pass": 50,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "tests": 46,
+      "suites": 0,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "slice11": {
+      "tests": 65,
+      "suites": 0,
+      "pass": 65,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "slice10": {
+      "tests": 120,
+      "suites": 0,
+      "pass": 120,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "accepted": {
+      "tests": 196,
+      "suites": 1,
+      "pass": 196,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "foundations": {
+      "tests": 211,
+      "suites": 26,
+      "pass": 211,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "legacy": {
+      "tests": 179,
+      "suites": 33,
+      "pass": 179,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "ui-calendar": {
+      "tests": 270,
+      "suites": 37,
+      "pass": 270,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "post-authorization-guards": {
+      "tests": 9,
+      "suites": 0,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "engine-security": {
+      "tests": 258,
+      "suites": 39,
+      "pass": 258,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "types-final": {},
+    "lint-final": {},
+    "whitespace": {},
+    "full-final": {
+      "tests": 3295,
+      "suites": 525,
+      "pass": 3294,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "full_failure": {
+    "not_ok": [
+      "not ok 14 - prevents an Account deletion based on stale empty usage",
+      "not ok 1044 - transaction and revision safety"
+    ],
+    "classification": "sole unchanged Account deletion harness leaf"
+  },
+  "browser_source_delta": [],
+  "type_sources_unchanged_during_and_since_full": true,
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "independent_acceptance": "pending Astra final whole-phase acceptance",
+  "audit_correction_source_delta": [
+    "components/app/import/ImportSessionRecovery.tsx",
+    "docs/import-phase-4-operations.md",
+    "docs/import-phase-4.md",
+    "lib/firestore/import-job-progress.ts",
+    "lib/firestore/import-worker-control.ts",
+    "lib/firestore/import-worker-queue.ts",
+    "lib/server/import-worker.ts",
+    "lib/trading/import/import-ui-labels.ts",
+    "tests/fixtures/import-phase-4-ui-preview.tsx",
+    "tests/import-phase-4-progress.test.ts",
+    "tests/import-phase-4-ui.test.ts",
+    "tests/import-phase-4-worker-repository.test.ts"
+  ],
+  "narrow_correction_diff_reproduced_exactly": true,
+  "narrow_correction_diff_sha256": "50629d1351760493c8d743784db382980791e6f037b2d4478d00fdefab70f3e5",
+  "chrome_evidence_sha256": "bf7df0a84954b91ef9f6698239086c02974a73908153e8b66e4c72d20dea0ba0",
+  "correction_iab_evidence_sha256": "f13e76c7f09aa2690d003494fa74c4725daa157557fb7e141db2213c23986d5d"
+}

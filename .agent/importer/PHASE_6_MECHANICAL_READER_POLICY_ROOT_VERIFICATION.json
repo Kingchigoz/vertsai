@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T15:15:07.416380+00:00",
+  "status": "PASS exact P6-M1 reader-policy source patch; full tests/gate pending",
+  "authorization_sha256": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f",
+  "path": "lib/server/import-financial-policy.ts",
+  "old_sha256": "9260dc589b8900a0fffec4162f3ef6b24a99bc41a37f536c1efb9da61dbda801",
+  "new_sha256": "cc627a44eb9ae0782d3ecd9c4d2ba8db460933e6064d77d12a4946699f7186a9",
+  "all_other_bytes_preserved": true,
+  "operator_flag_exact_default_disabled_preserved": true,
+  "architecture_approval_claim": false,
+  "source_mutation_by_root": "none"
+}

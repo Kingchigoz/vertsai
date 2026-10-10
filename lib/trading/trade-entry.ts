@@ -1,12 +1,12 @@
 import type { TradingAccount } from "./accounts.ts";
 import { decimalToString, parseUserDecimal } from "./decimal.ts";
-import type { Execution, ExecutionSide } from "./executions.ts";
+import type { FinancialExecution, Execution, ExecutionSide } from "./executions.ts";
 import { validatePrice, validateQuantity, type Instrument } from "./instruments.ts";
 import { MARKET_SPECS, isMarket, type Market } from "./markets.ts";
 import { minorToString, parseAmountToMinor } from "./money.ts";
 import { isCalendarDate, isClockTime, localFieldsOf, resolveLocalInstant } from "./local-time.ts";
 import { formatPrice, formatQuantity } from "./formatting.ts";
-import { buildTrade, describeTradeFailure, type TradeInput } from "./trades.ts";
+import { buildTrade, describeTradeFailure, type TradeInput, type FinancialTradeEditInput } from "./trades.ts";
 
 /**
  * Manual entry.
@@ -50,6 +50,7 @@ export interface FillInput {
 }
 
 export interface TradeEntryInput {
+  financialMode?:"preserve-unavailable";
   accountId: string;
   market: string;
   symbol: string;
@@ -751,8 +752,9 @@ export function tradeToEntryInput(
     symbol: string;
     instrument: Instrument;
     direction: string;
-    executions: readonly Execution[];
-    otherFeesMinor: number;
+    executions: readonly FinancialExecution[];
+    otherFeesMinor: number|null;
+    financial?:unknown;
     journal: { notes: string | null };
     setup?: { setupId: string } | null;
   },
@@ -769,7 +771,7 @@ export function tradeToEntryInput(
         price: formatPrice(execution.price, trade.market, trade.instrument),
         date: local.date,
         time: local.time,
-        fee: execution.feeMinor === 0 ? "" : minorToString(execution.feeMinor, currency),
+        fee: execution.feeMinor===null || execution.feeMinor===0&&!trade.financial ? "" : minorToString(execution.feeMinor, currency),
       };
     });
 
@@ -777,7 +779,7 @@ export function tradeToEntryInput(
   const closes = fills.filter((fill) => (fill.side === "buy") !== (trade.direction === "long"));
 
   const simple =
-    opens.length === 1 &&
+    !trade.financial && opens.length === 1 &&
     closes.length <= 1 &&
     (closes.length === 0 || closes[0].quantity === opens[0].quantity) &&
     trade.executions.every((execution) => execution.feeMinor === 0);
@@ -803,7 +805,8 @@ export function tradeToEntryInput(
 
     fills,
 
-    fees: trade.otherFeesMinor === 0 ? "" : minorToString(trade.otherFeesMinor, currency),
+    fees: trade.otherFeesMinor===null || trade.otherFeesMinor===0&&!trade.financial ? "" : minorToString(trade.otherFeesMinor, currency),
+    ...(trade.financial?{financialMode:"preserve-unavailable" as const}:{}),
     instrument: instrumentToFields(trade.instrument),
     notes: trade.journal.notes ?? "",
   };
@@ -845,4 +848,13 @@ export function emptyTradeEntry(
     instrument: initialInstrumentFields(market, currency),
     notes: "",
   };
+}
+
+/** Financial edits preserve empty cost fields; the legacy constructor is never the persisted authority. */
+export function buildFinancialTradeEditEntry(raw:TradeEntryInput,account:TradingAccount,now=new Date()):({ok:true;input:FinancialTradeEditInput;notices:string[]}|Extract<TradeEntryResult,{ok:false}>) {
+ if(raw.financialMode!=="preserve-unavailable"||raw.mode!=="fills")return {ok:false,errors:{fills:"Use the fills editor to preserve unavailable source costs."},message:"Financial editing mode is required."};
+ const parsed=buildTradeEntry(raw,account,now);if(!parsed.ok)return parsed;
+ const active=raw.fills.map((fill,row)=>({fill,row,when:resolveLocalInstant(fill.date,fill.time,account.timezone)})).filter(({fill})=>fill.quantity.trim()!==""||fill.price.trim()!==""||fill.date.trim()!==""||fill.time.trim()!=="").sort((a,b)=>!a.when||!b.when?a.row-b.row:Date.parse(a.when.instant)-Date.parse(b.when.instant)||a.row-b.row);
+ const executions=parsed.input.executions.map((e,index)=>({...e,feeMinor:active[index].fill.fee.trim()===""?null:e.feeMinor}));
+ return {...parsed,input:{...parsed.input,executions,otherFeesMinor:raw.fees.trim()===""?null:parsed.input.otherFeesMinor??0,financialMode:"preserve-unavailable"}};
 }

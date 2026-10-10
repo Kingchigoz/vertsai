@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "id": "P5-A2",
+  "status": "COMPLETE NARROW ARCHITECTURE/SCOPE SUPPLEMENT; NOT ACCEPTANCE",
+  "base_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "base_allowlist_sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+  "preserve_P5_A1": {
+    "addendum": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+    "authorization": "e32c8a5e78cb14859235b585bfb55af2d04957f42aa1a2fa3662a5e90e825d42"
+  },
+  "additional_existing_paths": [
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "pre_edit_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "source_baseline_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "accepted_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "accepted_supersession": true,
+      "boundary": "Only conditional 12h hour-width expansion, exact closed canonical-money transform validator/executor, monetary-target restrictions and bounded raw-tag helper; old transforms/digests unchanged."
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "pre_edit_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+      "source_baseline_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+      "accepted_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+      "accepted_supersession": true,
+      "boundary": "Only independent raw monetary tag denomination checks and replay of canonical-money under the existing mapping/confirmation/location binding; do not bypass optional/malformed/advisory records."
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "pre_edit_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "source_baseline_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "accepted_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "accepted_supersession": true,
+      "boundary": "Only expose canonical-money in the existing ordered transform editor with declared currency and decimal/grouping parameters; preserve repeats/order/keyboard and all existing controls."
+    }
+  ],
+  "additional_new_paths": [
+    {
+      "path": "tests/import-phase-5-desktop-interpretation.test.ts",
+      "boundary": "P5-A2 timestamp, tagged-money, independent denomination replay and exact fixture regression matrix"
+    }
+  ],
+  "already_authorized_integration_evidence": [
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "observed_sha256": "a681448a40ec082a1c3c6e7fe8999b34eed139f554c65a9cf779c089a3054bc1",
+      "classification": "Current in-progress Sol implementation, not accepted or immutable candidate"
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "observed_sha256": "8df0c2b56bc75a19a2ea2856b5ef5ae8780d829c664761508e467ffa84c97a46",
+      "classification": "Current in-progress Sol implementation, not accepted or immutable candidate"
+    }
+  ],
+  "no_other_scope_expansion": true,
+  "source_baseline_sha256": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+  "accepted_baseline_sha256": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+  "new_focused_command": [
+    "node",
+    "--experimental-strip-types",
+    "--test",
+    "tests/import-phase-5-desktop-interpretation.test.ts"
+  ]
+}

@@ -1,0 +1,380 @@
+[
+  {
+    "path": "components/app/FinancialCoverage.tsx",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "components/app/FinancialCoverage.tsx"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "components/app/TradeFinancialEvidence.tsx",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "components/app/TradeFinancialEvidence.tsx"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "docs/import-phase-5-operations.md",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "docs/import-phase-5-operations.md"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "docs/import-phase-5.md",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "docs/import-phase-5.md"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "lib/firestore/import-financial-groups.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "lib/firestore/import-financial-groups.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "lib/server/import-financial-policy.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "lib/server/import-financial-policy.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "lib/trading/financial-coverage.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "lib/trading/financial-coverage.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "lib/trading/financial-knowledge.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "lib/trading/financial-knowledge.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "lib/trading/import/financial-plan.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "lib/trading/import/financial-plan.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "lib/trading/import/financial-reconstruction.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "lib/trading/import/financial-reconstruction.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "scripts/import-phase-5-ui-preview.mjs",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "scripts/import-phase-5-ui-preview.mjs"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/fixtures/import-phase-5-desktop.csv",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/fixtures/import-phase-5-desktop.csv"
+    ],
+    "exit_code": 3,
+    "output": "tests/fixtures/import-phase-5-desktop.csv:1: trailing whitespace.\n+\ufeffDate/Time;Symbol;Side;Quantity;Net P/L;Price;\ntests/fixtures/import-phase-5-desktop.csv:2: trailing whitespace.\n+2026-09-18 9:31:00 AM;AAA;Buy;1,100;120.00 USD;4.00;\ntests/fixtures/import-phase-5-desktop.csv:3: trailing whitespace.\n+2026-09-18 9:30:00 AM;AAA;Sell;1,100;-5.50 USD;4.11;\ntests/fixtures/import-phase-5-desktop.csv:4: trailing whitespace.\n+\ntests/fixtures/import-phase-5-desktop.csv:4: new blank line at EOF.\n"
+  },
+  {
+    "path": "tests/fixtures/import-phase-5-reversal.csv",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/fixtures/import-phase-5-reversal.csv"
+    ],
+    "exit_code": 3,
+    "output": "tests/fixtures/import-phase-5-reversal.csv:1: trailing whitespace.\n+Date/Time;Symbol;Side;Quantity;Price;Net P/L;\ntests/fixtures/import-phase-5-reversal.csv:2: trailing whitespace.\n+18.09.2026  09:32:00;XYZ;Sell;20;14.50;9.25 USD;\ntests/fixtures/import-phase-5-reversal.csv:3: trailing whitespace.\n+18.09.2026  09:31:00;XYZ;Buy;500;14.00;477.50 USD;\ntests/fixtures/import-phase-5-reversal.csv:4: trailing whitespace.\n+18.09.2026  09:30:20;XYZ;Sell;160;15.00;-0.80 USD;\ntests/fixtures/import-phase-5-reversal.csv:5: trailing whitespace.\n+18.09.2026  09:30:10;XYZ;Sell;160;15.00;-0.80 USD;\ntests/fixtures/import-phase-5-reversal.csv:6: trailing whitespace.\n+18.09.2026  09:30:00;XYZ;Sell;160;15.00;-0.80 USD;\n"
+  },
+  {
+    "path": "tests/fixtures/import-phase-5-ui-preview.tsx",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/fixtures/import-phase-5-ui-preview.tsx"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/helpers/import-phase-5.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/helpers/import-phase-5.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-desktop-interpretation.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-desktop-interpretation.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-edits.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-edits.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-end-to-end.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-end-to-end.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-financial-knowledge.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-financial-knowledge.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-groups.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-groups.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-hashes.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-hashes.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-persistence.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-persistence.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-preview-approval.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-preview-approval.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-readers.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-readers.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-reconstruction.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-reconstruction.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-security-resources.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-security-resources.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  },
+  {
+    "path": "tests/import-phase-5-ui.test.ts",
+    "command": [
+      "git",
+      "diff",
+      "--no-index",
+      "--check",
+      "--",
+      "/dev/null",
+      "tests/import-phase-5-ui.test.ts"
+    ],
+    "exit_code": 1,
+    "output": ""
+  }
+]

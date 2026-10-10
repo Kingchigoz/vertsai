@@ -1,0 +1,1221 @@
+TAP version 13
+# (node:55277) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-mapping-confirmations.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: decodes valid accept and revoke commands into detached exact DTOs
+ok 1 - decodes valid accept and revoke commands into detached exact DTOs
+  ---
+  duration_ms: 33.571959
+  type: 'test'
+  ...
+# Subtest: command fields are required and authority or timestamp fields are forbidden
+ok 2 - command fields are required and authority or timestamp fields are forbidden
+  ---
+  duration_ms: 3.242583
+  type: 'test'
+  ...
+# Subtest: command version and kind failures preserve exact categories
+ok 3 - command version and kind failures preserve exact categories
+  ---
+  duration_ms: 2.13825
+  type: 'test'
+  ...
+# Subtest: command references digests and revisions use exact grammars
+ok 4 - command references digests and revisions use exact grammars
+  ---
+  duration_ms: 2.557792
+  type: 'test'
+  ...
+# Subtest: null-prototype command and review roots produce ordinary detached outputs
+ok 5 - null-prototype command and review roots produce ordinary detached outputs
+  ---
+  duration_ms: 6.142834
+  type: 'test'
+  ...
+# Subtest: command and review root getters are rejected without invocation
+ok 6 - command and review root getters are rejected without invocation
+  ---
+  duration_ms: 1.47825
+  type: 'test'
+  ...
+# Subtest: hostile command and review structures fail closed
+ok 7 - hostile command and review structures fail closed
+  ---
+  duration_ms: 1.68
+  type: 'test'
+  ...
+# Subtest: command JSON exceeding 300000 UTF-8 bytes is a resource failure
+ok 8 - command JSON exceeding 300000 UTF-8 bytes is a resource failure
+  ---
+  duration_ms: 6.663333
+  type: 'test'
+  ...
+# Subtest: empty draft review matches Slice 5 incomplete evaluation
+ok 9 - empty draft review matches Slice 5 incomplete evaluation
+  ---
+  duration_ms: 1.869291
+  type: 'test'
+  ...
+# Subtest: complete unconfirmed review preserves unresolved evaluation and request order
+ok 10 - complete unconfirmed review preserves unresolved evaluation and request order
+  ---
+  duration_ms: 4.593333
+  type: 'test'
+  ...
+# Subtest: retained sources above 256000 cells remain reviewable
+ok 11 - retained sources above 256000 cells remain reviewable
+  ---
+  duration_ms: 485.906042
+  type: 'test'
+  ...
+# Subtest: source failures propagate unchanged
+ok 12 - source failures propagate unchanged
+  ---
+  duration_ms: 0.253292
+  type: 'test'
+  ...
+# Subtest: confirmation count failure precedes source decoding
+ok 13 - confirmation count failure precedes source decoding
+  ---
+  duration_ms: 0.518292
+  type: 'test'
+  ...
+# Subtest: confirmation JSON exact byte limits preserve strict review
+ok 14 - confirmation JSON exact byte limits preserve strict review
+  ---
+  duration_ms: 29.248709
+  type: 'test'
+  ...
+# Subtest: fully bound confirmations produce executable strict review
+ok 15 - fully bound confirmations produce executable strict review
+  ---
+  duration_ms: 8.571959
+  type: 'test'
+  ...
+# Subtest: strict review orders confirmations by current request order
+ok 16 - strict review orders confirmations by current request order
+  ---
+  duration_ms: 1.764291
+  type: 'test'
+  ...
+# Subtest: duplicate confirmation references fail without deduplication
+ok 17 - duplicate confirmation references fail without deduplication
+  ---
+  duration_ms: 1.254334
+  type: 'test'
+  ...
+# Subtest: stale schema mapping and revision bindings fail without rebinding
+ok 18 - stale schema mapping and revision bindings fail without rebinding
+  ---
+  duration_ms: 2.268667
+  type: 'test'
+  ...
+# Subtest: confirmation semantic fields must match the current request
+ok 19 - confirmation semantic fields must match the current request
+  ---
+  duration_ms: 2.859542
+  type: 'test'
+  ...
+# Subtest: current bindings cannot authorize an unrequested reference
+ok 20 - current bindings cannot authorize an unrequested reference
+  ---
+  duration_ms: 1.0675
+  type: 'test'
+  ...
+# Subtest: accept adds exactly one fully bound confirmation
+ok 21 - accept adds exactly one fully bound confirmation
+  ---
+  duration_ms: 1.954208
+  type: 'test'
+  ...
+# Subtest: sequential acceptance becomes executable only through Slice 5
+ok 22 - sequential acceptance becomes executable only through Slice 5
+  ---
+  duration_ms: 14.812167
+  type: 'test'
+  ...
+# Subtest: identical accept replay preserves original timestamp
+ok 23 - identical accept replay preserves original timestamp
+  ---
+  duration_ms: 5.266541
+  type: 'test'
+  ...
+# Subtest: accept and revoke timestamps follow the exact authority boundary
+ok 24 - accept and revoke timestamps follow the exact authority boundary
+  ---
+  duration_ms: 1.890333
+  type: 'test'
+  ...
+# Subtest: revoking a present confirmation removes only it and reevaluates readiness
+ok 25 - revoking a present confirmation removes only it and reevaluates readiness
+  ---
+  duration_ms: 4.257291
+  type: 'test'
+  ...
+# Subtest: revoking an absent current confirmation is unchanged
+ok 26 - revoking an absent current confirmation is unchanged
+  ---
+  duration_ms: 3.676083
+  type: 'test'
+  ...
+# Subtest: unknown and stale commands fail without mutating inputs
+ok 27 - unknown and stale commands fail without mutating inputs
+  ---
+  duration_ms: 4.866792
+  type: 'test'
+  ...
+# Subtest: accept rejects blocked and structurally incomplete drafts
+ok 28 - accept rejects blocked and structurally incomplete drafts
+  ---
+  duration_ms: 2.37125
+  type: 'test'
+  ...
+# Subtest: revocation remains available while a mapping conflict stays blocked
+ok 29 - revocation remains available while a mapping conflict stays blocked
+  ---
+  duration_ms: 3.809
+  type: 'test'
+  ...
+# Subtest: accepted unsupported format stays unresolved and row currency invents no request
+ok 30 - accepted unsupported format stays unresolved and row currency invents no request
+  ---
+  duration_ms: 2.956417
+  type: 'test'
+  ...
+# Subtest: successful command and review outputs are deeply detached
+ok 31 - successful command and review outputs are deeply detached
+  ---
+  duration_ms: 22.775792
+  type: 'test'
+  ...
+# Subtest: result shapes bounds exports and semantic evidence remain exact
+ok 32 - result shapes bounds exports and semantic evidence remain exact
+  ---
+  duration_ms: 6.314708
+  type: 'test'
+  ...
+# (node:55278) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-mapping-workflow.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: confirmation count limits apply before mapping assembly
+ok 33 - confirmation count limits apply before mapping assembly
+  ---
+  duration_ms: 47.13775
+  type: 'test'
+  ...
+# Subtest: confirmation JSON limits count exact UTF-8 bytes
+ok 34 - confirmation JSON limits count exact UTF-8 bytes
+  ---
+  duration_ms: 40.661375
+  type: 'test'
+  ...
+# Subtest: confirmation accessors are rejected before resource accounting
+ok 35 - confirmation accessors are rejected before resource accounting
+  ---
+  duration_ms: 0.878334
+  type: 'test'
+  ...
+# Subtest: wide edit roots fail within a bounded child process
+ok 36 - wide edit roots fail within a bounded child process
+  ---
+  duration_ms: 955.461541
+  type: 'test'
+  ...
+# Subtest: edit discriminant inspection preserves descriptor safety and failure categories
+ok 37 - edit discriminant inspection preserves descriptor safety and failure categories
+  ---
+  duration_ms: 2.640291
+  type: 'test'
+  ...
+# Subtest: every edit discriminant decodes with exact keys and detached output
+ok 38 - every edit discriminant decodes with exact keys and detached output
+  ---
+  duration_ms: 7.575041
+  type: 'test'
+  ...
+# Subtest: set-entry appends a new target without reordering existing entries
+ok 39 - set-entry appends a new target without reordering existing entries
+  ---
+  duration_ms: 0.964208
+  type: 'test'
+  ...
+# Subtest: set-entry replaces the first matching target and removes later duplicates
+ok 40 - set-entry replaces the first matching target and removes later duplicates
+  ---
+  duration_ms: 0.461333
+  type: 'test'
+  ...
+# Subtest: remove-entry removes all matches and is idempotent when absent
+ok 41 - remove-entry removes all matches and is idempotent when absent
+  ---
+  duration_ms: 1.147417
+  type: 'test'
+  ...
+# Subtest: set-ignored-columns preserves caller order and delegates validity to the draft decoder
+ok 42 - set-ignored-columns preserves caller order and delegates validity to the draft decoder
+  ---
+  duration_ms: 0.960291
+  type: 'test'
+  ...
+# Subtest: action, time, currency, and fee setters replace only their declared field
+ok 43 - action, time, currency, and fee setters replace only their declared field
+  ---
+  duration_ms: 1.480292
+  type: 'test'
+  ...
+# Subtest: external-identifier edits preserve the other two namespaces
+ok 44 - external-identifier edits preserve the other two namespaces
+  ---
+  duration_ms: 0.50275
+  type: 'test'
+  ...
+# Subtest: financial-semantics and workflow-context edits preserve exact values
+ok 45 - financial-semantics and workflow-context edits preserve exact values
+  ---
+  duration_ms: 1.322125
+  type: 'test'
+  ...
+# Subtest: unknown edit kinds, extra and missing keys, and unsupported versions fail exactly
+ok 46 - unknown edit kinds, extra and missing keys, and unsupported versions fail exactly
+  ---
+  duration_ms: 0.22875
+  type: 'test'
+  ...
+# Subtest: null prototypes succeed and hostile runtime structures fail without getter invocation
+ok 47 - null prototypes succeed and hostile runtime structures fail without getter invocation
+  ---
+  duration_ms: 1.340042
+  type: 'test'
+  ...
+# Subtest: oversized edit JSON returns workflow-resource-limit
+ok 48 - oversized edit JSON returns workflow-resource-limit
+  ---
+  duration_ms: 6.491583
+  type: 'test'
+  ...
+# Subtest: draft and edit inputs remain unchanged and repeated results are detached
+ok 49 - draft and edit inputs remain unchanged and repeated results are detached
+  ---
+  duration_ms: 1.562416
+  type: 'test'
+  ...
+# Subtest: empty draft evaluates as incomplete-draft
+ok 50 - empty draft evaluates as incomplete-draft
+  ---
+  duration_ms: 1.156709
+  type: 'test'
+  ...
+# Subtest: a nonempty draft missing assembly context is structurally-valid with ordered diagnostics
+ok 51 - a nonempty draft missing assembly context is structurally-valid with ordered diagnostics
+  ---
+  duration_ms: 0.576875
+  type: 'test'
+  ...
+# Subtest: runtime-invalid assembled semantics are blocked
+ok 52 - runtime-invalid assembled semantics are blocked
+  ---
+  duration_ms: 2.598667
+  type: 'test'
+  ...
+# Subtest: missing required Phase 2 targets are structurally-valid-draft
+ok 53 - missing required Phase 2 targets are structurally-valid-draft
+  ---
+  duration_ms: 1.197875
+  type: 'test'
+  ...
+# Subtest: a complete unconfirmed specification is semantically-unresolved
+ok 54 - a complete unconfirmed specification is semantically-unresolved
+  ---
+  duration_ms: 7.380208
+  type: 'test'
+  ...
+# Subtest: exactly bound confirmations yield executable-mapping
+ok 55 - exactly bound confirmations yield executable-mapping
+  ---
+  duration_ms: 5.357709
+  type: 'test'
+  ...
+# Subtest: changing mapping semantics makes prior confirmations stale
+ok 56 - changing mapping semantics makes prior confirmations stale
+  ---
+  duration_ms: 1.886458
+  type: 'test'
+  ...
+# Subtest: wrong confirmation bindings remain unresolved
+ok 57 - wrong confirmation bindings remain unresolved
+  ---
+  duration_ms: 7.608334
+  type: 'test'
+  ...
+# Subtest: offset timestamps require no invented timezone
+ok 58 - offset timestamps require no invented timezone
+  ---
+  duration_ms: 1.366666
+  type: 'test'
+  ...
+# Subtest: split date and time with a confirmed IANA timezone assembles and validates
+ok 59 - split date and time with a confirmed IANA timezone assembles and validates
+  ---
+  duration_ms: 10.733208
+  type: 'test'
+  ...
+# Subtest: missing timezone, incomplete clock format, and offset plus confirmed zone never default
+ok 60 - missing timezone, incomplete clock format, and offset plus confirmed zone never default
+  ---
+  duration_ms: 2.602917
+  type: 'test'
+  ...
+# Subtest: DST fold policies produce exact confirmation-reference behavior
+ok 61 - DST fold policies produce exact confirmation-reference behavior
+  ---
+  duration_ms: 4.205458
+  type: 'test'
+  ...
+# Subtest: file currency requires uppercase value and confirmation and rejects mixed policy
+ok 62 - file currency requires uppercase value and confirmation and rejects mixed policy
+  ---
+  duration_ms: 1.981917
+  type: 'test'
+  ...
+# Subtest: row currency requires mapped denomination evidence and never gains file currency or FX
+ok 63 - row currency requires mapped denomination evidence and never gains file currency or FX
+  ---
+  duration_ms: 3.499292
+  type: 'test'
+  ...
+# Subtest: action mappings and contradictions defer to Phase 2
+ok 64 - action mappings and contradictions defer to Phase 2
+  ---
+  duration_ms: 1.309541
+  type: 'test'
+  ...
+# Subtest: financial evidence preserves unavailable, zero, unknown, and reported PnL declarations
+ok 65 - financial evidence preserves unavailable, zero, unknown, and reported PnL declarations
+  ---
+  duration_ms: 2.331041
+  type: 'test'
+  ...
+# Subtest: external mappings require exact issuer and scope requests and preserve namespaces
+ok 66 - external mappings require exact issuer and scope requests and preserve namespaces
+  ---
+  duration_ms: 1.592542
+  type: 'test'
+  ...
+# Subtest: constant entries receive index references and caller references never become authority
+ok 67 - constant entries receive index references and caller references never become authority
+  ---
+  duration_ms: 1.057583
+  type: 'test'
+  ...
+# Subtest: diagnostics preserve Phase 2 order, cap, and readiness precedence
+ok 68 - diagnostics preserve Phase 2 order, cap, and readiness precedence
+  ---
+  duration_ms: 8.027917
+  type: 'test'
+  ...
+# Subtest: source failures propagate, large sources work, and output is deterministic and detached
+ok 69 - source failures propagate, large sources work, and output is deterministic and detached
+  ---
+  duration_ms: 682.943875
+  type: 'test'
+  ...
+# (node:55279) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-review-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: exports exactly the four review-state APIs
+ok 70 - exports exactly the four review-state APIs
+  ---
+  duration_ms: 1.373458
+  type: 'test'
+  ...
+# Subtest: creates an empty revision-one review from retained source
+ok 71 - creates an empty revision-one review from retained source
+  ---
+  duration_ms: 6.550125
+  type: 'test'
+  ...
+# Subtest: creation propagates retained-source failures
+ok 72 - creation propagates retained-source failures
+  ---
+  duration_ms: 0.407625
+  type: 'test'
+  ...
+# Subtest: decodes both command kinds into detached data
+ok 73 - decodes both command kinds into detached data
+  ---
+  duration_ms: 37.67075
+  type: 'test'
+  ...
+# Subtest: rejects command authority and extra or missing keys
+ok 74 - rejects command authority and extra or missing keys
+  ---
+  duration_ms: 0.593417
+  type: 'test'
+  ...
+# Subtest: preserves command version and revision failure categories
+ok 75 - preserves command version and revision failure categories
+  ---
+  duration_ms: 0.235083
+  type: 'test'
+  ...
+# Subtest: command decoding rejects hostile graphs without getters
+ok 76 - command decoding rejects hostile graphs without getters
+  ---
+  duration_ms: 0.257125
+  type: 'test'
+  ...
+# Subtest: command decoding accepts null-prototype records
+ok 77 - command decoding accepts null-prototype records
+  ---
+  duration_ms: 0.170125
+  type: 'test'
+  ...
+# Subtest: delegates edit and confirmation-command validation
+ok 78 - delegates edit and confirmation-command validation
+  ---
+  duration_ms: 4.315209
+  type: 'test'
+  ...
+# Subtest: command envelopes enforce encoded byte limits
+ok 79 - command envelopes enforce encoded byte limits
+  ---
+  duration_ms: 8.377875
+  type: 'test'
+  ...
+# Subtest: reviews valid state without changing its revision
+ok 80 - reviews valid state without changing its revision
+  ---
+  duration_ms: 9.524792
+  type: 'test'
+  ...
+# Subtest: rejects malformed review envelopes and state metadata
+ok 81 - rejects malformed review envelopes and state metadata
+  ---
+  duration_ms: 1.704917
+  type: 'test'
+  ...
+# Subtest: review decoding preserves descriptor safety
+ok 82 - review decoding preserves descriptor safety
+  ---
+  duration_ms: 3.870041
+  type: 'test'
+  ...
+# Subtest: rejects structural fingerprint mismatch
+ok 83 - rejects structural fingerprint mismatch
+  ---
+  duration_ms: 2.020958
+  type: 'test'
+  ...
+# Subtest: rejects stale duplicate mismatched and unrequested confirmations
+ok 84 - rejects stale duplicate mismatched and unrequested confirmations
+  ---
+  duration_ms: 12.583875
+  type: 'test'
+  ...
+# Subtest: enforces confirmation count and UTF-8 bytes before source decoding
+ok 85 - enforces confirmation count and UTF-8 bytes before source decoding
+  ---
+  duration_ms: 3.162875
+  type: 'test'
+  ...
+# Subtest: supports retained sources above 256000 cells
+ok 86 - supports retained sources above 256000 cells
+  ---
+  duration_ms: 1932.424084
+  type: 'test'
+  ...
+# Subtest: rejects stale revisions before applying operations
+ok 87 - rejects stale revisions before applying operations
+  ---
+  duration_ms: 4.636875
+  type: 'test'
+  ...
+# Subtest: changed edits clear confirmations and increment once
+ok 88 - changed edits clear confirmations and increment once
+  ---
+  duration_ms: 5.690375
+  type: 'test'
+  ...
+# Subtest: all ten edit kinds delegate and reevaluate
+ok 89 - all ten edit kinds delegate and reevaluate
+  ---
+  duration_ms: 46.24225
+  type: 'test'
+  ...
+# Subtest: no-op edits preserve revision confirmations and timestamps
+ok 90 - no-op edits preserve revision confirmations and timestamps
+  ---
+  duration_ms: 4.373666
+  type: 'test'
+  ...
+# Subtest: draft equality ignores record insertion order and preserves array order
+ok 91 - draft equality ignores record insertion order and preserves array order
+  ---
+  duration_ms: 5.214042
+  type: 'test'
+  ...
+# Subtest: workflow-context edits invalidate confirmations
+ok 92 - workflow-context edits invalidate confirmations
+  ---
+  duration_ms: 3.598125
+  type: 'test'
+  ...
+# Subtest: incomplete and blocked edited drafts remain reviewable
+ok 93 - incomplete and blocked edited drafts remain reviewable
+  ---
+  duration_ms: 5.025125
+  type: 'test'
+  ...
+# Subtest: acceptance adds one confirmation and increments review revision
+ok 94 - acceptance adds one confirmation and increments review revision
+  ---
+  duration_ms: 4.559709
+  type: 'test'
+  ...
+# Subtest: acceptance replay preserves timestamp and revision
+ok 95 - acceptance replay preserves timestamp and revision
+  ---
+  duration_ms: 4.981334
+  type: 'test'
+  ...
+# Subtest: revocation removes only its selected confirmation
+ok 96 - revocation removes only its selected confirmation
+  ---
+  duration_ms: 7.11675
+  type: 'test'
+  ...
+# Subtest: timestamp and stale binding failures propagate
+ok 97 - timestamp and stale binding failures propagate
+  ---
+  duration_ms: 7.187667
+  type: 'test'
+  ...
+# Subtest: revision overflow rejects changes but allows no-ops
+ok 98 - revision overflow rejects changes but allows no-ops
+  ---
+  duration_ms: 13.943958
+  type: 'test'
+  ...
+# Subtest: complete output bounds never return oversized success
+ok 99 - complete output bounds never return oversized success
+  ---
+  duration_ms: 114.971375
+  type: 'test'
+  ...
+# Subtest: all successful paths are deeply detached and immutable
+ok 100 - all successful paths are deeply detached and immutable
+  ---
+  duration_ms: 43.796791
+  type: 'test'
+  ...
+# Subtest: preserves semantic evidence and phase boundaries
+ok 101 - preserves semantic evidence and phase boundaries
+  ---
+  duration_ms: 3.73875
+  type: 'test'
+  ...
+# (node:55280) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-session-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 45 unauthenticated callers never invoke any service
+ok 102 - 45 unauthenticated callers never invoke any service
+  ---
+  duration_ms: 1534.055833
+  type: 'test'
+  ...
+# Subtest: 46-49 and 53 FormData is exact, authenticated UID wins, and each accepted delimiter is used
+ok 103 - 46-49 and 53 FormData is exact, authenticated UID wins, and each accepted delimiter is used
+  ---
+  duration_ms: 676.294209
+  type: 'test'
+  ...
+# Subtest: 50 exact file bytes, empty file and oversized input stop before publication
+ok 104 - 50 exact file bytes, empty file and oversized input stop before publication
+  ---
+  duration_ms: 1006.371125
+  type: 'test'
+  ...
+# Subtest: 51-52 strict UTF-8 rejects malformed bytes and retains the original BOM digest
+ok 105 - 51-52 strict UTF-8 rejects malformed bytes and retains the original BOM digest
+  ---
+  duration_ms: 449.121458
+  type: 'test'
+  ...
+# Subtest: 54 storage failures reveal only safe codes and leave reservation unaccepted
+ok 106 - 54 storage failures reveal only safe codes and leave reservation unaccepted
+  ---
+  duration_ms: 470.27825
+  type: 'test'
+  ...
+# Subtest: 55 compact action responses reopen without raw file, expose no readiness and support removal
+ok 107 - 55 compact action responses reopen without raw file, expose no readiness and support removal
+  ---
+  duration_ms: 451.101042
+  type: 'test'
+  ...
+# Subtest: ownership is checked before reading upload bytes; archived accepted sessions remain readable
+ok 108 - ownership is checked before reading upload bytes; archived accepted sessions remain readable
+  ---
+  duration_ms: 443.602542
+  type: 'test'
+  ...
+# (node:55281) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-session-review-actions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 1 public surface is exact and the action contract has no runtime exports
+ok 109 - 1 public surface is exact and the action contract has no runtime exports
+  ---
+  duration_ms: 2066.121667
+  type: 'test'
+  ...
+# Subtest: 2 unauthenticated review reads never invoke a service or write
+ok 110 - 2 unauthenticated review reads never invoke a service or write
+  ---
+  duration_ms: 536.785875
+  type: 'test'
+  ...
+# Subtest: 3 unauthenticated review mutations do not inspect commands, invoke services, or write
+ok 111 - 3 unauthenticated review mutations do not inspect commands, invoke services, or write
+  ---
+  duration_ms: 464.863
+  type: 'test'
+  ...
+# Subtest: 4 malformed review identifiers return exact failures without writes
+ok 112 - 4 malformed review identifiers return exact failures without writes
+  ---
+  duration_ms: 474.467
+  type: 'test'
+  ...
+# Subtest: 5 authentication UID is authoritative across users
+ok 113 - 5 authentication UID is authoritative across users
+  ---
+  duration_ms: 492.825083
+  type: 'test'
+  ...
+# Subtest: 6 initial review is compact, browser-safe, and equal to the direct repository report
+ok 114 - 6 initial review is compact, browser-safe, and equal to the direct repository report
+  ---
+  duration_ms: 461.213333
+  type: 'test'
+  ...
+# Subtest: 7 upload-once review reopens from identifiers after browser file globals disappear
+ok 115 - 7 upload-once review reopens from identifiers after browser file globals disappear
+  ---
+  duration_ms: 472.532083
+  type: 'test'
+  ...
+# Subtest: 8 a changed edit persists one revision atomically and returns only the compact DTO
+ok 116 - 8 a changed edit persists one revision atomically and returns only the compact DTO
+  ---
+  duration_ms: 436.160667
+  type: 'test'
+  ...
+# Subtest: 9 all ten edit kinds match direct Slice 7 results on fresh sessions
+ok 117 - 9 all ten edit kinds match direct Slice 7 results on fresh sessions
+  ---
+  duration_ms: 4316.9515
+  type: 'test'
+  ...
+# Subtest: 10 no-op mutations preserve the full store, writes, revision, timestamps, and confirmations
+ok 118 - 10 no-op mutations preserve the full store, writes, revision, timestamps, and confirmations
+  ---
+  duration_ms: 433.072041
+  type: 'test'
+  ...
+# Subtest: 11 changed edits invalidate real confirmations in request order in both response locations
+ok 119 - 11 changed edits invalidate real confirmations in request order in both response locations
+  ---
+  duration_ms: 461.523834
+  type: 'test'
+  ...
+# Subtest: 12 accepting a real request uses the repository server timestamp and increments once
+ok 120 - 12 accepting a real request uses the repository server timestamp and increments once
+  ---
+  duration_ms: 438.412792
+  type: 'test'
+  ...
+# Subtest: 13 confirmation replay is unchanged, preserves confirmedAt, and writes nothing
+ok 121 - 13 confirmation replay is unchanged, preserves confirmedAt, and writes nothing
+  ---
+  duration_ms: 438.328709
+  type: 'test'
+  ...
+# Subtest: 14 revoking one of two real confirmations preserves the other unchanged
+ok 122 - 14 revoking one of two real confirmations preserves the other unchanged
+  ---
+  duration_ms: 445.818792
+  type: 'test'
+  ...
+# Subtest: 15 stale mutations return the exact current revision and write nothing
+ok 123 - 15 stale mutations return the exact current revision and write nothing
+  ---
+  duration_ms: 418.781417
+  type: 'test'
+  ...
+# Subtest: 16 semantic confirmation mismatches pass through exactly without writes
+ok 124 - 16 semantic confirmation mismatches pass through exactly without writes
+  ---
+  duration_ms: 866.786834
+  type: 'test'
+  ...
+# Subtest: 17 archived sessions remain readable while mutation is account-inactive and write-free
+ok 125 - 17 archived sessions remain readable while mutation is account-inactive and write-free
+  ---
+  duration_ms: 421.521292
+  type: 'test'
+  ...
+# Subtest: 18 concurrent same-revision changes produce one success, one stale result, and one atomic commit
+ok 126 - 18 concurrent same-revision changes produce one success, one stale result, and one atomic commit
+  ---
+  duration_ms: 417.732042
+  type: 'test'
+  ...
+# Subtest: 19 transaction retries reuse one captured timestamp in both documents and the response
+ok 127 - 19 transaction retries reuse one captured timestamp in both documents and the response
+  ---
+  duration_ms: 415.150666
+  type: 'test'
+  ...
+# Subtest: 20 injected storage secrets map only to session-storage-unavailable
+ok 128 - 20 injected storage secrets map only to session-storage-unavailable
+  ---
+  duration_ms: 428.865875
+  type: 'test'
+  ...
+# Subtest: 21 oversized commands and repository responses preserve exact resource failures without mutation writes
+ok 129 - 21 oversized commands and repository responses preserve exact resource failures without mutation writes
+  ---
+  duration_ms: 491.21275
+  type: 'test'
+  ...
+# Subtest: 22 retained sources above 256000 cells support review reads and edits
+ok 130 - 22 retained sources above 256000 cells support review reads and edits
+  ---
+  duration_ms: 3598.358
+  type: 'test'
+  ...
+# Subtest: 23 repeated reads and no-ops are deeply detached, cloneable, and input-safe
+ok 131 - 23 repeated reads and no-ops are deeply detached, cloneable, and input-safe
+  ---
+  duration_ms: 501.05775
+  type: 'test'
+  ...
+# Subtest: 24 real mutations change only session and draft persistence and never expose source or ownership
+ok 132 - 24 real mutations change only session and draft persistence and never expose source or ownership
+  ---
+  duration_ms: 425.35175
+  type: 'test'
+  ...
+# (node:55282) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-session-review.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 1 public surface is exact
+ok 133 - 1 public surface is exact
+  ---
+  duration_ms: 1471.682208
+  type: 'test'
+  ...
+# Subtest: 2 valid edit and confirmation requests decode detached from ordinary and null prototypes
+ok 134 - 2 valid edit and confirmation requests decode detached from ordinary and null prototypes
+  ---
+  duration_ms: 607.5655
+  type: 'test'
+  ...
+# Subtest: 3 missing and extra authority fields are invalid
+ok 135 - 3 missing and extra authority fields are invalid
+  ---
+  duration_ms: 0.438416
+  type: 'test'
+  ...
+# Subtest: 4 hostile graphs are rejected without getter invocation
+ok 136 - 4 hostile graphs are rejected without getter invocation
+  ---
+  duration_ms: 0.191792
+  type: 'test'
+  ...
+# Subtest: 5 invalid identifiers fail before database access
+ok 137 - 5 invalid identifiers fail before database access
+  ---
+  duration_ms: 490.22025
+  type: 'test'
+  ...
+# Subtest: 6 nested command failures propagate unchanged
+ok 138 - 6 nested command failures propagate unchanged
+  ---
+  duration_ms: 0.409875
+  type: 'test'
+  ...
+# Subtest: 7 request UTF-8 resources fail before database access
+ok 139 - 7 request UTF-8 resources fail before database access
+  ---
+  duration_ms: 456.679208
+  type: 'test'
+  ...
+# Subtest: 8 initial durable review equals direct Slice 7 creation
+ok 140 - 8 initial durable review equals direct Slice 7 creation
+  ---
+  duration_ms: 459.768792
+  type: 'test'
+  ...
+# Subtest: 9 review reopen needs identifiers only and performs no writes
+ok 141 - 9 review reopen needs identifiers only and performs no writes
+  ---
+  duration_ms: 478.721708
+  type: 'test'
+  ...
+# Subtest: 10 all ten edit kinds match direct Slice 7 and reopen
+ok 142 - 10 all ten edit kinds match direct Slice 7 and reopen
+  ---
+  duration_ms: 4347.968
+  type: 'test'
+  ...
+# Subtest: 11 no-op edits preserve store revision timestamps and write count
+ok 143 - 11 no-op edits preserve store revision timestamps and write count
+  ---
+  duration_ms: 422.687
+  type: 'test'
+  ...
+# Subtest: 12 object key order equality is a no-op
+ok 144 - 12 object key order equality is a no-op
+  ---
+  duration_ms: 411.364709
+  type: 'test'
+  ...
+# Subtest: 13 meaningful array order changes persist
+ok 145 - 13 meaningful array order changes persist
+  ---
+  duration_ms: 426.734083
+  type: 'test'
+  ...
+# Subtest: 14 changed edits clear confirmations in request order
+ok 146 - 14 changed edits clear confirmations in request order
+  ---
+  duration_ms: 452.035458
+  type: 'test'
+  ...
+# Subtest: 15 first accepted confirmation stores server time and increments revision
+ok 147 - 15 first accepted confirmation stores server time and increments revision
+  ---
+  duration_ms: 433.026166
+  type: 'test'
+  ...
+# Subtest: 16 second confirmation preserves the first timestamp
+ok 148 - 16 second confirmation preserves the first timestamp
+  ---
+  duration_ms: 445.813584
+  type: 'test'
+  ...
+# Subtest: 17 current confirmation replay is an unchanged no-op
+ok 149 - 17 current confirmation replay is an unchanged no-op
+  ---
+  duration_ms: 427.489958
+  type: 'test'
+  ...
+# Subtest: 18 revoke removes one confirmation and preserves another
+ok 150 - 18 revoke removes one confirmation and preserves another
+  ---
+  duration_ms: 441.32875
+  type: 'test'
+  ...
+# Subtest: 19 stale edits and confirmations return exact current revision without writes
+ok 151 - 19 stale edits and confirmations return exact current revision without writes
+  ---
+  duration_ms: 434.437
+  type: 'test'
+  ...
+# Subtest: 20 mismatched and unrequested confirmations fail without writes
+ok 152 - 20 mismatched and unrequested confirmations fail without writes
+  ---
+  duration_ms: 427.994416
+  type: 'test'
+  ...
+# Subtest: 21 maximum revision rejects real changes but permits no-ops
+ok 153 - 21 maximum revision rejects real changes but permits no-ops
+  ---
+  duration_ms: 420.680959
+  type: 'test'
+  ...
+# Subtest: 22 backward clock rejects real mutations without changes
+ok 154 - 22 backward clock rejects real mutations without changes
+  ---
+  duration_ms: 417.343417
+  type: 'test'
+  ...
+# Subtest: 23 equal and later clocks update both documents and preserve creation
+ok 155 - 23 equal and later clocks update both documents and preserve creation
+  ---
+  duration_ms: 835.325083
+  type: 'test'
+  ...
+# Subtest: 24 backward clock permits no-op edit and accept replay
+ok 156 - 24 backward clock permits no-op edit and accept replay
+  ---
+  duration_ms: 434.206792
+  type: 'test'
+  ...
+# Subtest: 25 transaction retries reuse the one captured timestamp
+ok 157 - 25 transaction retries reuse the one captured timestamp
+  ---
+  duration_ms: 419.520125
+  type: 'test'
+  ...
+# Subtest: 26 concurrent same-revision changes yield one commit and one stale result
+ok 158 - 26 concurrent same-revision changes yield one commit and one stale result
+  ---
+  duration_ms: 413.041542
+  type: 'test'
+  ...
+# Subtest: 27 injected precommit failure is atomic and safe
+ok 159 - 27 injected precommit failure is atomic and safe
+  ---
+  duration_ms: 412.976833
+  type: 'test'
+  ...
+# Subtest: 28 wrong uid account and stored owner fail without writes
+ok 160 - 28 wrong uid account and stored owner fail without writes
+  ---
+  duration_ms: 400.225458
+  type: 'test'
+  ...
+# Subtest: 29 missing account fails while archived accounts remain readable but immutable
+ok 161 - 29 missing account fails while archived accounts remain readable but immutable
+  ---
+  duration_ms: 411.055375
+  type: 'test'
+  ...
+# Subtest: 30 archive during transaction retry refuses the mutation
+ok 162 - 30 archive during transaction retry refuses the mutation
+  ---
+  duration_ms: 411.742583
+  type: 'test'
+  ...
+# Subtest: 31 awaiting and future states conflict while missing sessions stay not found
+ok 163 - 31 awaiting and future states conflict while missing sessions stay not found
+  ---
+  duration_ms: 391.423958
+  type: 'test'
+  ...
+# Subtest: 32 malformed persisted draft metadata fails closed
+ok 164 - 32 malformed persisted draft metadata fails closed
+  ---
+  duration_ms: 2030.0925
+  type: 'test'
+  ...
+# Subtest: 33 malformed persisted confirmations are rejected without repair
+ok 165 - 33 malformed persisted confirmations are rejected without repair
+  ---
+  duration_ms: 425.973333
+  type: 'test'
+  ...
+# Subtest: 34 cached specification acknowledgment and template fields remain forbidden
+ok 166 - 34 cached specification acknowledgment and template fields remain forbidden
+  ---
+  duration_ms: 1220.87625
+  type: 'test'
+  ...
+# Subtest: 35 corrupt missing reordered and extra shards block mutation
+ok 167 - 35 corrupt missing reordered and extra shards block mutation
+  ---
+  duration_ms: 2781.088
+  type: 'test'
+  ...
+# Subtest: 36 large accepted sources review edit and reopen without raw input
+ok 168 - 36 large accepted sources review edit and reopen without raw input
+  ---
+  duration_ms: 2860.925541
+  type: 'test'
+  ...
+# Subtest: 37 persisted draft and confirmation byte ceilings fail without truncation
+ok 169 - 37 persisted draft and confirmation byte ceilings fail without truncation
+  ---
+  duration_ms: 484.642041
+  type: 'test'
+  ...
+# Subtest: 38 successful domain values are bounded by the repository response ceiling
+ok 170 - 38 successful domain values are bounded by the repository response ceiling
+  ---
+  duration_ms: 1086.360208
+  type: 'test'
+  ...
+# Subtest: 39 reads and no-op responses are deeply detached
+ok 171 - 39 reads and no-op responses are deeply detached
+  ---
+  duration_ms: 424.957458
+  type: 'test'
+  ...
+# Subtest: 40 lifecycle APIs preserve edited review source and quota semantics
+ok 172 - 40 lifecycle APIs preserve edited review source and quota semantics
+  ---
+  duration_ms: 432.412666
+  type: 'test'
+  ...
+# (node:55283) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-suggestions.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Phase 3 provider-neutral mapping suggestions
+    # Subtest: suggests an unknown generic schema without provider or readiness authority
+    ok 1 - suggests an unknown generic schema without provider or readiness authority
+      ---
+      duration_ms: 8.602709
+      type: 'test'
+      ...
+    # Subtest: implements every fixed alias and the complete target table exactly
+    ok 2 - implements every fixed alias and the complete target table exactly
+      ---
+      duration_ms: 20.281416
+      type: 'test'
+      ...
+    # Subtest: uses accepted header normalization while preserving the raw header
+    ok 3 - uses accepted header normalization while preserving the raw header
+      ---
+      duration_ms: 1.108458
+      type: 'test'
+      ...
+    # Subtest: does not use substrings or unsupported identity and money shortcuts
+    ok 4 - does not use substrings or unsupported identity and money shortcuts
+      ---
+      duration_ms: 0.434167
+      type: 'test'
+      ...
+    # Subtest: does not create candidates from plausible values or an empty header
+    ok 5 - does not create candidates from plausible values or an empty header
+      ---
+      duration_ms: 1.300625
+      type: 'test'
+      ...
+    # Subtest: preserves deliberate fee and P&L ambiguity without adding financial semantics
+    ok 6 - preserves deliberate fee and P&L ambiguity without adding financial semantics
+      ---
+      duration_ms: 0.667375
+      type: 'test'
+      ...
+    # Subtest: calculates ambiguity from the complete pool before per-target truncation
+    ok 7 - calculates ambiguity from the complete pool before per-target truncation
+      ---
+      duration_ms: 0.43325
+      type: 'test'
+      ...
+    # Subtest: keeps normalized duplicate headers as distinct tentative ordinals
+    ok 8 - keeps normalized duplicate headers as distinct tentative ordinals
+      ---
+      duration_ms: 1.963416
+      type: 'test'
+      ...
+    # Subtest: marks an empty sample tentative and keeps lexical evidence non-authoritative
+    ok 9 - marks an empty sample tentative and keeps lexical evidence non-authoritative
+      ---
+      duration_ms: 2.408125
+      type: 'test'
+      ...
+    # Subtest: samples only the first 100 rows with exact completeness boundaries
+    ok 10 - samples only the first 100 rows with exact completeness boundaries
+      ---
+      duration_ms: 5.691
+      type: 'test'
+      ...
+    # Subtest: is stable across sampled row order and ignores changes after row 100
+    ok 11 - is stable across sampled row order and ignores changes after row 100
+      ---
+      duration_ms: 5.862834
+      type: 'test'
+      ...
+    # Subtest: counts every exact lexical shape without interpreting it
+    ok 12 - counts every exact lexical shape without interpreting it
+      ---
+      duration_ms: 0.515458
+      type: 'test'
+      ...
+    # Subtest: counts quoted decimal-comma evidence without choosing separator semantics
+    ok 13 - counts quoted decimal-comma evidence without choosing separator semantics
+      ---
+      duration_ms: 0.186041
+      type: 'test'
+      ...
+    # Subtest: returns deterministic detached reports and never mutates the source
+    ok 14 - returns deterministic detached reports and never mutates the source
+      ---
+      duration_ms: 0.473875
+      type: 'test'
+      ...
+    # Subtest: reuses the exact accepted structural fingerprint and drift semantics
+    ok 15 - reuses the exact accepted structural fingerprint and drift semantics
+      ---
+      duration_ms: 0.659917
+      type: 'test'
+      ...
+    # Subtest: handles 128 columns and emits the reachable maximum 114 suggestions
+    ok 16 - handles 128 columns and emits the reachable maximum 114 suggestions
+      ---
+      duration_ms: 6.468834
+      type: 'test'
+      ...
+    # Subtest: always respects global, per-target, evidence, and response-byte limits
+    ok 17 - always respects global, per-target, evidence, and response-byte limits
+      ---
+      duration_ms: 2.704916
+      type: 'test'
+      ...
+    # Subtest: propagates accepted decoder failures exactly
+    ok 18 - propagates accepted decoder failures exactly
+      ---
+      duration_ms: 76.473375
+      type: 'test'
+      ...
+    # Subtest: does not reintroduce the obsolete 256,000-edge ceiling
+    ok 19 - does not reintroduce the obsolete 256,000-edge ceiling
+      ---
+      duration_ms: 711.742542
+      type: 'test'
+      ...
+    # Subtest: accepts nested null-prototype records and returns detached output
+    ok 20 - accepts nested null-prototype records and returns detached output
+      ---
+      duration_ms: 0.378916
+      type: 'test'
+      ...
+    # Subtest: rejects accessors without invoking them
+    ok 21 - rejects accessors without invoking them
+      ---
+      duration_ms: 0.293459
+      type: 'test'
+      ...
+    # Subtest: fails closed for hostile JSON-like runtime values
+    ok 22 - fails closed for hostile JSON-like runtime values
+      ---
+      duration_ms: 0.236083
+      type: 'test'
+      ...
+    # Subtest: rejects extra, missing, prototype-key, and unsupported-version shapes
+    ok 23 - rejects extra, missing, prototype-key, and unsupported-version shapes
+      ---
+      duration_ms: 0.229041
+      type: 'test'
+      ...
+    # Subtest: preserves source evidence across both success and failure
+    ok 24 - preserves source evidence across both success and failure
+      ---
+      duration_ms: 0.220958
+      type: 'test'
+      ...
+    1..24
+ok 173 - Phase 3 provider-neutral mapping suggestions
+  ---
+  duration_ms: 851.443333
+  type: 'suite'
+  ...
+1..173
+# tests 196
+# suites 1
+# pass 196
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 30393.24325

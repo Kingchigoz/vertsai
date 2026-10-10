@@ -1,0 +1,341 @@
+{
+  "focused": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-inspection-contract.test.ts",
+      "tests/import-phase-3-inspection-service.test.ts",
+      "tests/import-phase-3-inspection-actions.test.ts",
+      "tests/import-phase-3-preview-recovery.test.ts",
+      "tests/import-phase-3-ui-state.test.ts",
+      "tests/import-phase-3-ui-render.test.ts",
+      "tests/import-phase-3-ui-end-to-end.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 52.508,
+    "summary": {
+      "tests": "39",
+      "suites": "0",
+      "pass": "39",
+      "fail": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "52471.817917"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-gate-focused.log"
+  },
+  "slice11": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-saved-mapping-contract.test.ts",
+      "tests/import-phase-3-saved-mapping-repository.test.ts",
+      "tests/import-phase-3-saved-mapping-actions.test.ts",
+      "tests/import-phase-3-handoff-contract.test.ts",
+      "tests/import-phase-3-handoff-repository.test.ts",
+      "tests/import-phase-3-handoff-actions.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 21.939,
+    "summary": {
+      "tests": "65",
+      "suites": "0",
+      "pass": "65",
+      "fail": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "21908.233209"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-gate-slice11.log"
+  },
+  "slice10": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-generic-provenance.test.ts",
+      "tests/import-phase-3-generic-evaluation.test.ts",
+      "tests/import-phase-3-financial-addendum.test.ts",
+      "tests/import-phase-3-session-preview-contract.test.ts",
+      "tests/import-phase-3-session-preview-repository.test.ts",
+      "tests/import-phase-3-session-preview-actions.test.ts",
+      "tests/import-phase-3-legacy-bridge.test.ts",
+      "tests/import-phase-3-preview-approval.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 39.688,
+    "summary": {
+      "tests": "120",
+      "suites": "0",
+      "pass": "120",
+      "fail": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "39660.210334"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-gate-slice10.log"
+  },
+  "accepted": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-session-review-actions.test.ts",
+      "tests/import-phase-3-session-review.test.ts",
+      "tests/import-phase-3-review-state.test.ts",
+      "tests/import-phase-3-mapping-confirmations.test.ts",
+      "tests/import-phase-3-mapping-workflow.test.ts",
+      "tests/import-phase-3-suggestions.test.ts",
+      "tests/import-phase-3-session-actions.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 26.496,
+    "summary": {
+      "tests": "196",
+      "suites": "1",
+      "pass": "196",
+      "fail": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "26456.05625"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-gate-accepted.log"
+  },
+  "foundations": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-session-repository.test.ts",
+      "tests/import-parser-foundation.test.ts",
+      "tests/import-phase-2.test.ts",
+      "tests/import-phase-2-corrections.test.ts",
+      "tests/import-phase-3-contract.test.ts",
+      "tests/import-phase-3-source.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 19.946,
+    "summary": {
+      "tests": "211",
+      "suites": "26",
+      "pass": "211",
+      "fail": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "19914.366541"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-gate-foundations.log"
+  },
+  "legacy": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-duplicate-repository.test.ts",
+      "tests/trade-import.test.ts",
+      "tests/trade-import-action.test.ts",
+      "tests/trade-import-ux.test.ts",
+      "tests/pnl-reconciliation.test.ts"
+    ],
+    "exit": 0,
+    "seconds": 2.855,
+    "summary": {
+      "tests": "179",
+      "suites": "33",
+      "pass": "179",
+      "fail": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "2821.984584"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-gate-legacy.log"
+  },
+  "ui-calendar": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/calendar-month-repository.test.ts",
+      "tests/calendar-loading-state.test.ts",
+      "tests/calendar-stats.test.ts",
+      "tests/calendar.test.ts",
+      "tests/calendar-entries.test.ts",
+      "tests/calendar-repository.test.ts",
+      "tests/calendar-actions.test.ts",
+      "tests/finance-responsive.test.ts",
+      "tests/auth-ui.test.ts",
+      "tests/screen-loading-state.test.ts"
+    ],
+    "exit": 1,
+    "seconds": 1.186,
+    "summary": {
+      "tests": "270",
+      "suites": "37",
+      "pass": "269",
+      "fail": "1",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "1159.424584"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-gate-ui-calendar.log"
+  },
+  "focused_final": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-inspection-contract.test.ts",
+      "tests/import-phase-3-inspection-service.test.ts",
+      "tests/import-phase-3-inspection-actions.test.ts",
+      "tests/import-phase-3-preview-recovery.test.ts",
+      "tests/import-phase-3-ui-state.test.ts",
+      "tests/import-phase-3-ui-render.test.ts",
+      "tests/import-phase-3-ui-end-to-end.test.ts"
+    ],
+    "exit": 0,
+    "summary": {
+      "tests": "41",
+      "suites": "0",
+      "pass": "41",
+      "fail": "0",
+      "cancelled": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "49188.951875"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-focused-final.log",
+    "note": "Complete focused41 after target-binding fix and direct record.sha256 retired assertion. Exact frozen retired-record equality added subsequently; affected retest and full final follow."
+  },
+  "affected_final": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-ui-render.test.ts",
+      "tests/import-phase-3-ui-state.test.ts"
+    ],
+    "exit": 0,
+    "summary": {
+      "tests": "13",
+      "suites": "0",
+      "pass": "13",
+      "fail": "0",
+      "cancelled": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "6708.1865"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-target-fix-final.log"
+  },
+  "types_final": {
+    "command": [
+      "npx",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "log": "/private/tmp/vertsai-sol-slice12-types-final.log",
+    "output_bytes": 0,
+    "config": "unchanged working-tree tsconfig; no generated-file or command override"
+  },
+  "lint_final": {
+    "command": "npx eslint app/app/trades/import/page.tsx app/app/trades/import/inspection-actions.ts app/app/trades/import/recovery-actions.ts lib/server/import-inspection.ts lib/server/import-preview-recovery.ts lib/firestore/import-preview-recovery.ts lib/trading/import/session-inspection-contract.ts lib/trading/import/session-preview-recovery-contract.ts lib/trading/import/import-ui-state.ts lib/trading/import/import-ui-labels.ts components/app/import/*.ts components/app/import/*.tsx tests/import-phase-3-inspection-*.test.ts tests/import-phase-3-preview-recovery.test.ts tests/import-phase-3-ui-*.test.ts tests/helpers/import-phase-3-slice-12.ts tests/helpers/import-firestore.ts tests/fixtures/import-ui-preview.tsx scripts/import-ui-preview.mjs --max-warnings=0",
+    "exit": 0,
+    "log": "/private/tmp/vertsai-sol-slice12-lint-final.log",
+    "output_bytes": 0
+  },
+  "full_initial": {
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exit": 1,
+    "summary": {
+      "tests": "3205",
+      "suites": "514",
+      "pass": "3202",
+      "fail": "3",
+      "cancelled": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "108790.583625"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-full.log",
+    "classified_leaf_artifacts": [
+      "KNOWN_UNRELATED_FAILURES.md",
+      "SLICE_12_CONCURRENT_CALENDAR_FAILURE.json",
+      "SLICE_12_CONCURRENT_INSIGHTS_FAILURE.json"
+    ]
+  },
+  "whitespace": {
+    "command": [
+      "git",
+      "diff",
+      "--check"
+    ],
+    "exit": 0,
+    "all_candidate_files_and_manifest_trailing_whitespace": []
+  },
+  "full_final": {
+    "command": [
+      "npm",
+      "test"
+    ],
+    "exit": 1,
+    "summary": {
+      "tests": "3206",
+      "suites": "514",
+      "pass": "3205",
+      "fail": "1",
+      "cancelled": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "129048.866625"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-full-final.log",
+    "classified_leaf": "tests/trade-validation.test.ts:768 prevents an Account deletion based on stale empty usage (known missing QuerySnapshot.empty harness)",
+    "unrelated_resolution": "Previously classified Calendar and Insights assertions pass after external changes; root verified current hashes in both classification artifacts."
+  },
+  "types_final_postfull": {
+    "command": [
+      "npx",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "log": "/private/tmp/vertsai-sol-slice12-types-final-postfull.log",
+    "output_bytes": 0,
+    "reason": "Rechecked actual unchanged working-tree configuration/command after unrelated Calendar/Insights resolution; no source/config edited by this check."
+  },
+  "ui_calendar_final": {
+    "command": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/calendar-month-repository.test.ts",
+      "tests/calendar-loading-state.test.ts",
+      "tests/calendar-stats.test.ts",
+      "tests/calendar.test.ts",
+      "tests/calendar-entries.test.ts",
+      "tests/calendar-repository.test.ts",
+      "tests/calendar-actions.test.ts",
+      "tests/finance-responsive.test.ts",
+      "tests/auth-ui.test.ts",
+      "tests/screen-loading-state.test.ts"
+    ],
+    "exit": 0,
+    "summary": {
+      "tests": "270",
+      "suites": "37",
+      "pass": "270",
+      "fail": "0",
+      "cancelled": "0",
+      "skipped": "0",
+      "todo": "0",
+      "duration_ms": "1421.857167"
+    },
+    "log": "/private/tmp/vertsai-sol-slice12-ui-calendar-final.log"
+  }
+}

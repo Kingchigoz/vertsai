@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T16:02:31.144059+00:00",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "accepted_protected_count": 205,
+  "protected_mismatches": [],
+  "history_checked": 143,
+  "history_mismatches": [],
+  "source_baseline_checked": 734,
+  "source_changes": [
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "old_sha256": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+      "current_sha256": "4ffb6a4eb12d013e9df72db2185399f90a566723aca50fdf73258225072f90e4",
+      "allowed_path": true
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "old_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "current_sha256": "53745ecf641c21c1cae4b475f9ade003b0bd1f672a44e4a6232213eb1ae39686",
+      "allowed_path": true
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "old_sha256": "ff64fff7e20a25a38bcb6bf6894a1c7c16e32e187e31ebd24fa43861799d693c",
+      "current_sha256": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "allowed_path": true
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "old_sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "current_sha256": "64db7bb4de7bce13081a3c4926af019a2b8e8d1eb2f4a8fa25110510d4f2c76a",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/account-days.ts",
+      "old_sha256": "b59fba4519b175cdc112eadf7135e548df00a53feeee423dfd67812cdec5fe88",
+      "current_sha256": "69a928a372bb14600c661d960c6a15b4d41864b6c70682742de2f20dbd98c8b8",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-coverage.ts",
+      "old_sha256": "8d8dbae68f437b121227490cbf5487f14f938c5f4b17f7c0c6b78833a0bd5269",
+      "current_sha256": "e2cfa34e0b64ad95f062b44898ba0d8cd1a846ae3fd9db7ccddb4118250ee037",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "old_sha256": "dd20e15419450c7a65bbba62d25251a8467a4f66b331bce19f66af95fbf60436",
+      "current_sha256": "e066439422f4fc0e4ad5c0b655d825e9421ea0483922173db5999930ef0e6d48",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-mappings.ts",
+      "old_sha256": "8e896e8a6c44ef3c4d8afc42d787e680b0352dea7cdf2be812581b4da999c747",
+      "current_sha256": "d100c7108e35fc6c8946509bde11576a22d1fa2f22369f72e0055f01f4e7c5e0",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-session-internals.ts",
+      "old_sha256": "91ec8714b752e0e90e96627508dfdbdb5f93cf2e525393c6aeb9a5131aa8089d",
+      "current_sha256": "3463334b247c74347fc4726613cc12adf5e745ea75cd06a88bdfaa532966c6ba",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "old_sha256": "7fc443d8d7e10383abe75ce5384eb6479defcccf0654208ae6786d7ff29d20dc",
+      "current_sha256": "977a35608bee3dbdf972ec907a3080eea5261e38226dd0608684ed718e4da822",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "old_sha256": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+      "current_sha256": "377bbfd8a076364ad97e0360f9f69031c2dc4cdf1f7271bd0800d986cf8d9445",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/server/import-financial-policy.ts",
+      "old_sha256": "9260dc589b8900a0fffec4162f3ef6b24a99bc41a37f536c1efb9da61dbda801",
+      "current_sha256": "cc627a44eb9ae0782d3ecd9c4d2ba8db460933e6064d77d12a4946699f7186a9",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "old_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "current_sha256": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/financial-plan.ts",
+      "old_sha256": "697baf5a1cd945d3d9eebdf5a840eceded131b4d3816fa8ecce51108aba9228c",
+      "current_sha256": "41a3f73445c7dbbca5be6cb17c07ba28ec447381b01336730dc7f47f2a819342",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/financial-reconstruction.ts",
+      "old_sha256": "c80888380197882fe148a2f8ffd0c826af560e8f6ded9103d1a75bab8767c834",
+      "current_sha256": "1979880aafc811ee45f27c85f81c4e6e92c150bf978eae9f5ff804488383aafa",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "old_sha256": "6bf6fa725c3f0886f02e4461350ad0a0db2463c1ba04047f67dbeafcd1208d3a",
+      "current_sha256": "b3a20790d25fe8b7a47473c67055cf7ab95e8bd8a631c17a5eb984848799b1b0",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "old_sha256": "5d5238b01589bc5baf4e37c338343ef9f656bc0cb0733c5224f145f2d8b2a181",
+      "current_sha256": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/jobs.ts",
+      "old_sha256": "90e01a62cb844468ad7ae98f9e1d9bf40170728355e695790451915d7ae3433b",
+      "current_sha256": "a6c9c56d1c719a1c64107ba494549587fb7a4a07f98c2b18aa3dade414ce9eb1",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/mapping-draft.ts",
+      "old_sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+      "current_sha256": "535a61550a1b42b4edaf47cdf24bfa2ed501e2fac16360cee3061462ee903cd5",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "old_sha256": "91801b4eb57b7e648d314e7a2c86eb6d6385f8d45edc230b4c5cff5e6cad33c0",
+      "current_sha256": "70ceed2f46308a536d1cea6a6bb3d8ad388869298f04f972a34143db7c7e2c11",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/mapping-workflow.ts",
+      "old_sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466",
+      "current_sha256": "491508bad95b0ff2199ab1b39c28c209f5a9d284080d9e735b7bef51d74ff674",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "old_sha256": "65b4e0ccc4e1a2feabdd49741c9b06a5aa670a0ccbc45a4042fd25cf5c50c8ab",
+      "current_sha256": "603971a39a2ba14471c48c795e6048fa17334590da8a5a4ff3a489ee8afcfa16",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "old_sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3",
+      "current_sha256": "24f1decf8cd86880713b21d9b40a2fefc14c3f15ca12167c9968199434763728",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-12.ts",
+      "old_sha256": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+      "current_sha256": "22897cdca08089041aea13b448e17006a4c4d7393d4f957ee1dc10a382003949",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "old_sha256": "64a3822f2b3bc1264e319622910ffd9c09af9ea9d253a7df636e2c83d5986e81",
+      "current_sha256": "25837995118811980139f8c8079686deb9b4af43f1f9e1a38bcfb77177dda3a4",
+      "allowed_path": true
+    }
+  ],
+  "administrative_scope": [
+    {
+      "path": ".agent/importer/PHASE_6_MECHANICAL_READER_POLICY_AUTHORIZATION.json",
+      "sha256": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f"
+    }
+  ],
+  "new_allowed_present": [
+    {
+      "path": "lib/trading/import/provider-presets.ts",
+      "sha256": "ac9d48906a38565f1c60a20794a40dd602765a86f4d7855f94a09e3c9d9e4397"
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "sha256": "b2ec46c640f974a7dc4bd9616716076c01eab01e54f75a360c8f3ca091bd8f9a"
+    },
+    {
+      "path": "lib/trading/import/enrichment.ts",
+      "sha256": "2ef2dc30dd3e84815db8eeddb7e9cd96ce0e774745fba875ecc1cfb135fbd07a"
+    },
+    {
+      "path": "lib/trading/import/enrichment-proof.ts",
+      "sha256": "1e01a5cfd605001efdea6ecb707c2a3800d8ab34c9e2def3bee459987001c9bd"
+    },
+    {
+      "path": "lib/firestore/import-provider-presets.ts",
+      "sha256": "c6d2ad83f773b5e2bfc74ceb8be99589082927b3dabfdc08b15fc42ec334f4eb"
+    },
+    {
+      "path": "lib/firestore/import-enrichment.ts",
+      "sha256": "00872b38c20ab2508f2cc7776b78b856252aa2fffb6e14a3c14879f4718f30aa"
+    },
+    {
+      "path": "lib/firestore/import-enrichment-readers.ts",
+      "sha256": "3591fc685a8c35e66362c6db24082bc367d548ee916e2c6a6d6135ac6dee93d5"
+    },
+    {
+      "path": "lib/server/import-enrichment-policy.ts",
+      "sha256": "ce928775b3d1c6236e14a6e69ee8214f1a6cf5db60755b43532a34a864e9e86d"
+    },
+    {
+      "path": "app/app/trades/import/preset-actions.ts",
+      "sha256": "46b4dea32aec8e19d15e4be90c9d5f48b3ad4705ba0854571f5641d35a12c60d"
+    },
+    {
+      "path": "app/app/trades/import/enrichment-actions.ts",
+      "sha256": "2eb3541872e4c94a1d61f52b16559dce64085c6ddb8bfd9febd105683528e320"
+    },
+    {
+      "path": "components/app/import/ImportProviderPresets.tsx",
+      "sha256": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277"
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "sha256": "da9145bed74c7b6349727b22f199512555abb12b2f6ab057283cd6b95f789ef4"
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "sha256": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee"
+    },
+    {
+      "path": "tests/helpers/import-phase-6.ts",
+      "sha256": "ba00a1554d811f642ec3453b39a261736566dae1b1c30f97a042d1331ec4e3db"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-stock.csv",
+      "sha256": "18e8d742e5a18efb4f4005df95bd3c7fbd74c23f2501a658602f5baeee2fecca"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-commission.csv",
+      "sha256": "f52c23e67d87aa3a0f0f7c330d46f781aa6d5cf65012d6d9cb95f433e93441fc"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ttp-rich.csv",
+      "sha256": "161e2189445f8fa690dbc2cc122fb98fcfa1b5916c19a43bfcf9e49cfd0a9fb7"
+    },
+    {
+      "path": "tests/import-phase-6-presets.test.ts",
+      "sha256": "1e74087e19c6e21757d3da9f4ff5be05925777d6af0c12be2ea4ce4da23a0dfe"
+    },
+    {
+      "path": "tests/import-phase-6-denomination.test.ts",
+      "sha256": "9579cce521faac6c37b14371edcd12ab711974259ae3b545f9b3a6a9d1ea3bc1"
+    },
+    {
+      "path": "tests/import-phase-6-enrichment.test.ts",
+      "sha256": "855843e29ad277fc476be95ae9e0817c1e8ed3f0433a525b5d0b7c961445b2ea"
+    },
+    {
+      "path": "tests/import-phase-6-transactions.test.ts",
+      "sha256": "603dddea404b68b0a68364ec61837365500c0830667e8f616d579e58520f1110"
+    }
+  ],
+  "source_additions": [
+    {
+      "path": "lib/trading/import/enrichment.ts",
+      "sha256": "2ef2dc30dd3e84815db8eeddb7e9cd96ce0e774745fba875ecc1cfb135fbd07a",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "sha256": "b2ec46c640f974a7dc4bd9616716076c01eab01e54f75a360c8f3ca091bd8f9a",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/enrichment-proof.ts",
+      "sha256": "1e01a5cfd605001efdea6ecb707c2a3800d8ab34c9e2def3bee459987001c9bd",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/trading/import/provider-presets.ts",
+      "sha256": "ac9d48906a38565f1c60a20794a40dd602765a86f4d7855f94a09e3c9d9e4397",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/server/import-enrichment-policy.ts",
+      "sha256": "ce928775b3d1c6236e14a6e69ee8214f1a6cf5db60755b43532a34a864e9e86d",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-enrichment-readers.ts",
+      "sha256": "3591fc685a8c35e66362c6db24082bc367d548ee916e2c6a6d6135ac6dee93d5",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-enrichment.ts",
+      "sha256": "00872b38c20ab2508f2cc7776b78b856252aa2fffb6e14a3c14879f4718f30aa",
+      "allowed_path": true
+    },
+    {
+      "path": "lib/firestore/import-provider-presets.ts",
+      "sha256": "c6d2ad83f773b5e2bfc74ceb8be99589082927b3dabfdc08b15fc42ec334f4eb",
+      "allowed_path": true
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "sha256": "da9145bed74c7b6349727b22f199512555abb12b2f6ab057283cd6b95f789ef4",
+      "allowed_path": true
+    },
+    {
+      "path": "components/app/import/ImportProviderPresets.tsx",
+      "sha256": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/import-phase-6-denomination.test.ts",
+      "sha256": "9579cce521faac6c37b14371edcd12ab711974259ae3b545f9b3a6a9d1ea3bc1",
+      "allowed_path": true
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "sha256": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-stock.csv",
+      "sha256": "18e8d742e5a18efb4f4005df95bd3c7fbd74c23f2501a658602f5baeee2fecca",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ttp-rich.csv",
+      "sha256": "161e2189445f8fa690dbc2cc122fb98fcfa1b5916c19a43bfcf9e49cfd0a9fb7",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ibkr-commission.csv",
+      "sha256": "f52c23e67d87aa3a0f0f7c330d46f781aa6d5cf65012d6d9cb95f433e93441fc",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/import-phase-6-presets.test.ts",
+      "sha256": "1e74087e19c6e21757d3da9f4ff5be05925777d6af0c12be2ea4ce4da23a0dfe",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/import-phase-6-transactions.test.ts",
+      "sha256": "603dddea404b68b0a68364ec61837365500c0830667e8f616d579e58520f1110",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/import-phase-6-enrichment.test.ts",
+      "sha256": "855843e29ad277fc476be95ae9e0817c1e8ed3f0433a525b5d0b7c961445b2ea",
+      "allowed_path": true
+    },
+    {
+      "path": "tests/helpers/import-phase-6.ts",
+      "sha256": "ba00a1554d811f642ec3453b39a261736566dae1b1c30f97a042d1331ec4e3db",
+      "allowed_path": true
+    },
+    {
+      "path": "app/app/trades/import/preset-actions.ts",
+      "sha256": "46b4dea32aec8e19d15e4be90c9d5f48b3ad4705ba0854571f5641d35a12c60d",
+      "allowed_path": true
+    },
+    {
+      "path": "app/app/trades/import/enrichment-actions.ts",
+      "sha256": "2eb3541872e4c94a1d61f52b16559dce64085c6ddb8bfd9febd105683528e320",
+      "allowed_path": true
+    }
+  ],
+  "outside_allowed_deltas": [],
+  "note": "Allowed delta does not imply correctness or ownership; external changes require attribution. No source/Git mutation."
+}

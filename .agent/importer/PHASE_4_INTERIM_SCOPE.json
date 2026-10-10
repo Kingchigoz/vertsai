@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "status": "interim-only-not-phase4acceptance",
+  "guarded_count": 129,
+  "allowed_existing_changes": [
+    "lib/firestore/import-jobs.ts",
+    "lib/firestore/import-sessions.ts",
+    "tests/helpers/import-firestore.ts"
+  ],
+  "unexpected_protected_changes": [],
+  "frozen_evidence_exact": [
+    "tests/fixtures/import-phase-3-slice-10-hashes.json",
+    "tests/fixtures/import-phase-3-slice-11-hashes.json",
+    "tests/fixtures/import-phase-3-slice-12-hashes.json",
+    ".agent/importer/PHASE_3_HUMAN_CHECKPOINT.md"
+  ],
+  "contract_exact": true
+}

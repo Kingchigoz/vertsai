@@ -1,0 +1,94 @@
+{
+  "version": 1,
+  "id": "P5-A4",
+  "status": "COMPLETE NARROW SCHEMA CLARIFICATION; NO ACCEPTANCE",
+  "additional_paths": [],
+  "already_allowed_paths": [
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "observed_pre_A4_sha256": "33d9b1b66d72b61e52ec72246b6e7be024d145907515700c11e9b787166e5e8e",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "lib/trading/import/financial-reconstruction.ts",
+      "observed_pre_A4_sha256": "9aba28160d3a60f513168fd903d493888f152191ddd8cd51973a661332891041",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "lib/trading/import/financial-plan.ts",
+      "observed_pre_A4_sha256": "74954f9684ebde7402d4317924c2e374c54e6b4f80c79946ff4bba64aff4e834",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "observed_pre_A4_sha256": "8f1ae8f1864576f7c19b503360b6dc9db27517ed0ab9168e69151e05df5a2123",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "observed_pre_A4_sha256": "e5c999083c5e14343e8c2eda0d9d9c27dad64369747fa1b1863292cc43fc1221",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "lib/firestore/import-job-handoff.ts",
+      "observed_pre_A4_sha256": "3fd0a2119c7fcc100fba3a7fe8c2ac1219c200c041376bd951a6b4f96385a269",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "lib/firestore/import-source-retention.ts",
+      "observed_pre_A4_sha256": "10fd218421e7fc5f62f7252befdb065663a37bffe42dbb7836833c20a3340bab",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "observed_pre_A4_sha256": null,
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "tests/import-phase-5-financial-knowledge.test.ts",
+      "observed_pre_A4_sha256": "a7b1a6506a17b90fb8f8d8657db170577b315cdac1a6aeab7712eaf3928b9d6f",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "tests/import-phase-5-persistence.test.ts",
+      "observed_pre_A4_sha256": null,
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "tests/import-phase-5-groups.test.ts",
+      "observed_pre_A4_sha256": null,
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "tests/import-phase-5-edits.test.ts",
+      "observed_pre_A4_sha256": null,
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "tests/import-phase-5-security-resources.test.ts",
+      "observed_pre_A4_sha256": null,
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    },
+    {
+      "path": "tests/import-phase-5-end-to-end.test.ts",
+      "observed_pre_A4_sha256": "cc3cc48bf2116578a7f1679076048b9e9ae39dc70a6013125b3c95c2a5f78d2f",
+      "classification": "In-progress implementation evidence, not accepted candidate"
+    }
+  ],
+  "base_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "base_allowlist_sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+  "immutable_prior_addenda": {
+    ".agent/importer/PHASE_5_TEST_NARROWING_ADDENDUM.md": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+    ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_ADDENDUM.md": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+    ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_ADDENDUM.md": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db"
+  },
+  "limits": {
+    "interpretationBytes": 80000,
+    "interpretationEdges": 16384,
+    "interpretationDepth": 32,
+    "envelopeBytes": 160000,
+    "financialSnapshotBytes": 160000,
+    "wholeItemBytes": 200000
+  },
+  "scope": "Replayable historical interpretation closure; no archive policy, live authority or financial meaning change"
+}

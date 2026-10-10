@@ -1,0 +1,16 @@
+{
+  "at_utc": "2026-10-08T05:07:37.231565+00:00",
+  "implementation_base_sha256": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+  "existing_count": 167,
+  "external_changes_since_current_base": [
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "base": "8ecf6b2091a140229031dc46e1afd21128948d03e72d8d91e77c4edef0f6f85a",
+      "current": "90a8ea46397727d5909cbee4a763cc2c3abe0b01370914dc9007f34300a24838",
+      "backup": "/private/tmp/vertsai-phase5-sol-external-9x4norec/components/app/insights/InsightCharts.tsx",
+      "classification": "External concurrent change before Sol source edits; latest bytes preserved and used only for narrow allowed financial integration."
+    }
+  ],
+  "new_existing": [],
+  "backup": "/private/tmp/vertsai-phase5-sol-external-9x4norec"
+}

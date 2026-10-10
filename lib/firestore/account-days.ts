@@ -1,4 +1,8 @@
 import "server-only";
+import { decodeStoredTrade } from "@/lib/firestore/trades";
+import { readFinancialGroups } from "@/lib/firestore/import-financial-groups";
+import { FINANCIAL_LIMITS, type FinancialGroupDescriptor } from "@/lib/trading/financial-knowledge";
+import { dayDeltas, groupDayDelta } from "@/lib/trading/account-days";
 
 import { randomUUID } from "node:crypto";
 
@@ -46,6 +50,11 @@ function toTotals(data: FirebaseFirestore.DocumentData | undefined): AccountDayT
   if (!data) return EMPTY_DAY;
   const netPnlMinor = data.netPnlMinor;
   const trades = data.trades;
+  if(data.financialVersion!==undefined) {
+    const fields=[data.knownSubtotalMinor,data.knownIndividualTrades,data.groupCoveredTrades,data.unknownTrades,data.groupCount];
+    if(data.financialVersion!==2 || !Number.isSafeInteger(trades) || trades<0 || !fields.every(v=>Number.isSafeInteger(v)) || fields.slice(1).some(v=>v<0) || data.knownIndividualTrades+data.groupCoveredTrades+data.unknownTrades!==trades || netPnlMinor!==(data.unknownTrades===0?data.knownSubtotalMinor:null))throw new MalformedAccountDayError("account day has invalid financial coverage");
+    return {financialVersion:2,netPnlMinor,trades,knownSubtotalMinor:data.knownSubtotalMinor,knownIndividualTrades:data.knownIndividualTrades,groupCoveredTrades:data.groupCoveredTrades,unknownTrades:data.unknownTrades,groupCount:data.groupCount};
+  }
   if (!Number.isSafeInteger(netPnlMinor) || !Number.isSafeInteger(trades) || trades < 0) {
     throw new MalformedAccountDayError("account day has invalid totals");
   }
@@ -110,8 +119,7 @@ export function commitDays(
       transaction.set(ref, {
         generation,
         tradingDay: delta.tradingDay,
-        netPnlMinor: next.netPnlMinor,
-        trades: next.trades,
+        ...next,
       });
     }
   }
@@ -234,8 +242,7 @@ async function writeGeneration(
     batch.set(days.doc(dayDocumentId(generation, tradingDay)), {
       generation,
       tradingDay,
-      netPnlMinor: day.netPnlMinor,
-      trades: day.trades,
+      ...day,
     });
     if (++pending === BATCH_SIZE) await flush();
   }
@@ -289,6 +296,7 @@ export async function rebuildAccountDays(
     const generation = `r${randomUUID().replaceAll("-", "")}`;
     const totals = new Map<string, AccountDayTotals>();
     let counted = 0;
+    const groups=new Map<string,{descriptor:Pick<FinancialGroupDescriptor,"accountId"|"accountingDay"|"memberTradeIds"|"reportedNet">;revision:number;signature:string;complete:boolean;seen:Set<string>}>();
     let cursor: FirebaseFirestore.QueryDocumentSnapshot | null = null;
     let published = false;
 
@@ -301,6 +309,18 @@ export async function rebuildAccountDays(
         const snapshot = await page.get();
         if (snapshot.empty) break;
 
+        const financialTrades=snapshot.docs.filter(doc=>doc.data().financial!==undefined).map(doc=>decodeStoredTrade(doc.id,doc.data()));
+        await verifyEnrichedTrades(uid,financialTrades);
+        const joined=await readFinancialGroups(uid,financialTrades);
+        if(joined.status!=="available")throw new MalformedAccountDaySourceError("Financial group source is unavailable.");
+        for(const [id,record] of joined.groups) {
+          const held=groups.get(id);
+          if(held && (held.revision!==record.revision || held.signature!==record.descriptor.financialSignature))throw new AccountDayRebuildConflictError("Financial group changed during rebuild.");
+          const g=held??{descriptor:{accountId:record.accountId,accountingDay:record.descriptor.accountingDay,memberTradeIds:record.descriptor.memberTradeIds,reportedNet:record.descriptor.reportedNet},revision:record.revision,signature:record.descriptor.financialSignature,complete:record.state==="complete",seen:new Set<string>()};
+          for(const trade of financialTrades.filter(t=>t.financial?.groupRef===id))g.seen.add(trade.id);
+          groups.set(id,g);
+          if(groups.size>FINANCIAL_LIMITS.rebuildGroups)throw new MalformedAccountDaySourceError("Financial group rebuild exceeds its bounded tracking budget.");
+        }
         for (const doc of snapshot.docs) {
           const data = doc.data();
           if (data.accountId !== accountId) {
@@ -309,15 +329,14 @@ export async function rebuildAccountDays(
           if (!isTradingDay(data.tradingDay)) {
             throw new MalformedAccountDaySourceError(`Trade ${doc.id} has invalid tradingDay`);
           }
-          if (!Number.isSafeInteger(data.netPnlMinor)) {
+          if (!(data.financial!==undefined && data.netPnlMinor===null) && !Number.isSafeInteger(data.netPnlMinor)) {
             throw new MalformedAccountDaySourceError(`Trade ${doc.id} has invalid netPnlMinor`);
           }
 
           const existing = totals.get(data.tradingDay) ?? EMPTY_DAY;
-          totals.set(data.tradingDay, {
-            netPnlMinor: addSafe(existing.netPnlMinor, data.netPnlMinor, "day net P&L"),
-            trades: addSafe(existing.trades, 1, "day trade count"),
-          });
+          const delta=dayDeltas(null,{accountId,tradingDay:data.tradingDay,netPnlMinor:data.netPnlMinor,...(data.financial!==undefined?{financialVersion:2 as const}:{})})[0];
+          const next=applyDayDelta(existing,delta);
+          if(next)totals.set(data.tradingDay,next);
           counted = addSafe(counted, 1, "account trade count");
         }
 
@@ -325,6 +344,14 @@ export async function rebuildAccountDays(
         if (snapshot.docs.length < PAGE_SIZE) break;
       }
 
+      for(const group of groups.values()) {
+        if(!group.complete || group.seen.size!==group.descriptor.memberTradeIds.length || group.descriptor.memberTradeIds.some(id=>!group.seen.has(id)))continue;
+        for(const delta of groupDayDelta(group.descriptor,1)) {
+          const existing=totals.get(delta.tradingDay);
+          if(!existing)throw new MalformedAccountDaySourceError("Financial group day is missing.");
+          const next=applyDayDelta(existing,delta);if(next)totals.set(delta.tradingDay,next);
+        }
+      }
       await writeGeneration(uid, accountId, generation, totals);
 
       await db.runTransaction(async (transaction) => {
@@ -381,4 +408,12 @@ export async function rebuildAccountDays(
   }
 
   throw new AccountDayRebuildConflictError("Account Trades kept changing during rebuild.");
+}
+
+/** Legacy/v2 reads do not load the receipt graph. Every v3 value still awaits the
+ * real bounded proof reader before it can escape this repository. */
+async function verifyEnrichedTrades(uid:string,trades:readonly import("@/lib/trading/trades").Trade[],transaction?:FirebaseFirestore.Transaction):Promise<void>{
+ if(!trades.some(trade=>trade.financial?.version===3))return;
+ const reader=await import("@/lib/firestore/import-enrichment-readers");
+ await reader.verifyEnrichedTrades(uid,trades,transaction);
 }

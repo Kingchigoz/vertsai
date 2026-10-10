@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T09:28:56.317205+00:00",
+  "phase": 5,
+  "purpose": "Single consolidated audit-correction Chrome confirmation for P5-F1 historical-reference-unavailable projection",
+  "scope": "Reuse actual TradeFinancialEvidence component and corrected route projection via safe isolated literal-module fixture with actual repository-derived retained trade evidence and null historical group; no live route/auth/Firebase/AI/credentials/production writes",
+  "bounded_states": [
+    "1280x800 desktop historical unavailable: retained source interpretation visible, accurate unavailable label, zero group member links",
+    "390x844 emulated mobile same historical unavailable state and readable retained evidence"
+  ],
+  "maximum_confirmation_rounds": 1,
+  "static_detector": "No new run; existing Phase5 detector is frozen",
+  "full_UI_polish_or_redesign": false,
+  "first_full_Chrome_proof": "PHASE_5_CHROME_BROWSER_PASS.json unchanged historical evidence",
+  "source_isolation_bindings_required": true,
+  "capture_raw_AX_and_JPEG": true,
+  "Chrome_user_window_preservation": true,
+  "owned_fixture_shutdown_required": true,
+  "physical_hardware_tested": false
+}

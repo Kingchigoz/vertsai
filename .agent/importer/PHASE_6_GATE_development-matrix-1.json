@@ -1,0 +1,497 @@
+{
+  "status": "completed",
+  "records": [
+    {
+      "key": "phase6-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:07:20.899504+00:00",
+      "finished_at": "2026-10-08T17:09:54.319052+00:00",
+      "exit_code": 1,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-phase6-focused.log",
+      "log_sha256": "7737ab362c4adfe4b7bb47d4376f3e5d11afe154ddb2ffc32fddebf9b8e18e52",
+      "summary": {
+        "tests": 44,
+        "suites": 0,
+        "pass": 42,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "phase5-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-financial-knowledge.test.ts",
+        "tests/import-phase-5-reconstruction.test.ts",
+        "tests/import-phase-5-preview-approval.test.ts",
+        "tests/import-phase-5-persistence.test.ts",
+        "tests/import-phase-5-groups.test.ts",
+        "tests/import-phase-5-readers.test.ts",
+        "tests/import-phase-5-edits.test.ts",
+        "tests/import-phase-5-security-resources.test.ts",
+        "tests/import-phase-5-end-to-end.test.ts",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/import-phase-5-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:09:54.320020+00:00",
+      "finished_at": "2026-10-08T17:11:47.962482+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-phase5-focused.log",
+      "log_sha256": "b5faeb74595265545aa60191df2075489abc2a1773e429622d1cfbeae9fbdb94",
+      "summary": {
+        "tests": 73,
+        "suites": 1,
+        "pass": 73,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "desktop-interpretation",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-desktop-interpretation.test.ts"
+      ],
+      "started_at": "2026-10-08T17:11:47.964161+00:00",
+      "finished_at": "2026-10-08T17:11:48.988775+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-desktop-interpretation.log",
+      "log_sha256": "730e807ae6b15dbaf098f158c4804e5607379f8eb5f0c68683c2e25525a52726",
+      "summary": {
+        "tests": 8,
+        "suites": 0,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "phase4-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:11:48.989488+00:00",
+      "finished_at": "2026-10-08T17:14:33.889389+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-phase4-focused.log",
+      "log_sha256": "7f4cb310b79b3ff946b52071af33e7e0e5c4c492e7b9e464e202890655cc9c86",
+      "summary": {
+        "tests": 50,
+        "suites": 0,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "started_at": "2026-10-08T17:14:33.890284+00:00",
+      "finished_at": "2026-10-08T17:16:34.255505+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-focused.log",
+      "log_sha256": "a0680e5f671f1f0be3f479d314e1583fcff4ffe581aa133aa8cd1324c9e21e68",
+      "summary": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "slice11",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-saved-mapping-contract.test.ts",
+        "tests/import-phase-3-saved-mapping-repository.test.ts",
+        "tests/import-phase-3-saved-mapping-actions.test.ts",
+        "tests/import-phase-3-handoff-contract.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-handoff-actions.test.ts"
+      ],
+      "started_at": "2026-10-08T17:16:34.256368+00:00",
+      "finished_at": "2026-10-08T17:17:10.009331+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-slice11.log",
+      "log_sha256": "60e06004867a3b8d529fa64c34d4a02a17a416877efada2fc50c84f8ea4d0064",
+      "summary": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "slice10",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-generic-provenance.test.ts",
+        "tests/import-phase-3-generic-evaluation.test.ts",
+        "tests/import-phase-3-financial-addendum.test.ts",
+        "tests/import-phase-3-session-preview-contract.test.ts",
+        "tests/import-phase-3-session-preview-repository.test.ts",
+        "tests/import-phase-3-session-preview-actions.test.ts",
+        "tests/import-phase-3-legacy-bridge.test.ts",
+        "tests/import-phase-3-preview-approval.test.ts"
+      ],
+      "started_at": "2026-10-08T17:17:10.010242+00:00",
+      "finished_at": "2026-10-08T17:18:45.659019+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-slice10.log",
+      "log_sha256": "7a0635967f8db70c4455bf957d6e058741d3f43fb231be4d47d983b393fc3096",
+      "summary": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "accepted",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-review-actions.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-review-state.test.ts",
+        "tests/import-phase-3-mapping-confirmations.test.ts",
+        "tests/import-phase-3-mapping-workflow.test.ts",
+        "tests/import-phase-3-suggestions.test.ts",
+        "tests/import-phase-3-session-actions.test.ts"
+      ],
+      "started_at": "2026-10-08T17:18:45.660417+00:00",
+      "finished_at": "2026-10-08T17:19:23.886069+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-accepted.log",
+      "log_sha256": "43069cfffacf3da13f6221ca15cac6f952197cd69febd46f81d16792da9dbf3f",
+      "summary": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "foundations",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-repository.test.ts",
+        "tests/import-parser-foundation.test.ts",
+        "tests/import-phase-2.test.ts",
+        "tests/import-phase-2-corrections.test.ts",
+        "tests/import-phase-3-contract.test.ts",
+        "tests/import-phase-3-source.test.ts"
+      ],
+      "started_at": "2026-10-08T17:19:23.887238+00:00",
+      "finished_at": "2026-10-08T17:19:59.995379+00:00",
+      "exit_code": 1,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-foundations.log",
+      "log_sha256": "21f5d252a765f5716470cf16084e8adc0e278b94234792c49bf5901698c76749",
+      "summary": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 210,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "legacy",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import-ux.test.ts",
+        "tests/pnl-reconciliation.test.ts"
+      ],
+      "started_at": "2026-10-08T17:19:59.996338+00:00",
+      "finished_at": "2026-10-08T17:20:12.935206+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-legacy.log",
+      "log_sha256": "094150b572f6db2287b1e971bb3bbc844823b87b4a065b0555ba6377e821052b",
+      "summary": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "ui-calendar",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:12.936215+00:00",
+      "finished_at": "2026-10-08T17:20:15.676329+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-ui-calendar.log",
+      "log_sha256": "5f7a5b54af1dd33ede44c197d6c38f98b38a723bc5b52ef94e15695cfcd44e32",
+      "summary": {
+        "tests": 269,
+        "suites": 37,
+        "pass": 269,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "post-authorization-guards",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:15.677498+00:00",
+      "finished_at": "2026-10-08T17:20:20.912562+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-post-authorization-guards.log",
+      "log_sha256": "a477432e4b29f0a22d66d2b6a12d12eb6875ba709db202480ba8f7f8817fbd25",
+      "summary": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "engine-security",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/auth.test.ts",
+        "tests/trades.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/trade-list-actions.test.ts",
+        "tests/finance-domain.test.ts",
+        "tests/finance-repository.test.ts",
+        "tests/account-days.test.ts",
+        "tests/account-lifecycle.test.ts",
+        "tests/trade-precision.test.ts",
+        "tests/trade-paging.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:20.913489+00:00",
+      "finished_at": "2026-10-08T17:20:23.999475+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-engine-security.log",
+      "log_sha256": "15c8f47405e71d4958f79a1099b2c505d8fdb4428559787c764fbdf6d7add9a5",
+      "summary": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "affected-financial-consumers",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-entry.test.ts",
+        "tests/account-days-repository.test.ts",
+        "tests/account-performance.test.ts",
+        "tests/account-performance-repository.test.ts",
+        "tests/account-analytics.test.ts",
+        "tests/account-equity.test.ts",
+        "tests/account-equity-history.test.ts",
+        "tests/account-daily-loss-level.test.ts",
+        "tests/account-max-loss-line.test.ts",
+        "tests/account-top-setups.test.ts",
+        "tests/playbook-stats.test.ts",
+        "tests/playbook-presentation.test.ts",
+        "tests/insights.test.ts",
+        "tests/insights-trader.test.ts",
+        "tests/insights-synthesis.test.ts",
+        "tests/insights-handoff.test.ts",
+        "tests/coach-facts.test.ts",
+        "tests/coach-finance.test.ts",
+        "tests/coach-memory.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:24.000451+00:00",
+      "finished_at": "2026-10-08T17:20:30.682880+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-affected-financial-consumers.log",
+      "log_sha256": "882a113c71004a9e465c63819373234e8f2103884efbfc8acbfa975ec8e16836",
+      "summary": {
+        "tests": 399,
+        "suites": 95,
+        "pass": 399,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "A1-provenance",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "--test-name-pattern=reads a legacy trade with no provenance fields as derived and unadjusted|round-trips a trade whose figure came from its source",
+        "tests/trade-validation.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:30.683992+00:00",
+      "finished_at": "2026-10-08T17:20:31.870399+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-A1-provenance.log",
+      "log_sha256": "9d91ffc2502197be8574af9ee4ee4e567975f1573bc7dd2fa15cc6813ad17360",
+      "summary": {
+        "tests": 2,
+        "suites": 1,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "final-hash-guards",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:31.871391+00:00",
+      "finished_at": "2026-10-08T17:20:37.339489+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-final-hash-guards.log",
+      "log_sha256": "e80b44e742f09a480b57da51233963a26d9daa23ca2c5020fd766bd98b9dad78",
+      "summary": {
+        "tests": 10,
+        "suites": 0,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    {
+      "key": "full-mechanical-affected",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-playbook-ux.test.ts",
+        "tests/trades-ux.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:37.340716+00:00",
+      "finished_at": "2026-10-08T17:20:41.365027+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-full-mechanical-affected.log",
+      "log_sha256": "ff6314491fcef4e90ea34e743c6bd380cab415edcca53945942baf3db6ee2080",
+      "summary": {
+        "tests": 152,
+        "suites": 34,
+        "pass": 152,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  ]
+}

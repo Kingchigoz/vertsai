@@ -1,4 +1,8 @@
+import { readFinancialGroupInvalidation, commitFinancialGroupInvalidation } from "@/lib/firestore/import-financial-groups";
+import { validateHistoricalFinancialEvidence,validateSourceFinancialMetrics } from "@/lib/trading/import/financial-plan";
 import "server-only";
+import { coverageFromCounts, unavailableCoverage } from "@/lib/trading/financial-coverage";
+import { isTradeFinancialKnowledge, financialNumber, type FinancialGroupDescriptor } from "@/lib/trading/financial-knowledge";
 import { randomUUID } from "node:crypto";
 
 import { AggregateField } from "firebase-admin/firestore";
@@ -17,7 +21,7 @@ import {
 import { setupSuitsTrade, type Setup, type SetupRevision } from "@/lib/trading/playbook";
 import { deleteReviewInTransaction } from "@/lib/firestore/reviews";
 import { commitDays, readDays } from "@/lib/firestore/account-days";
-import { dayDeltas, type DayContribution } from "@/lib/trading/account-days";
+import { dayDeltas, mergeDayDeltas, type DayDelta, type DayContribution } from "@/lib/trading/account-days";
 import {
   NO_TRADES,
   UNAVAILABLE_TOTALS,
@@ -27,15 +31,23 @@ import { isCurrency } from "@/lib/trading/money";
 import { MARKET_SPECS, MARKETS, isMarket, type Market } from "@/lib/trading/markets";
 import { compareDecimal, parseDecimal } from "@/lib/trading/decimal";
 import { isInstrument, validateInstrument, type Instrument } from "@/lib/trading/instruments";
-import { executionFingerprints, isExactInstant, type Execution } from "@/lib/trading/executions";
+import { executionFingerprints, isExactInstant, type FinancialExecution } from "@/lib/trading/executions";
 import { computeTradingDay, isTradingDay } from "@/lib/trading/trading-day";
 import {
   EMPTY_JOURNAL,
   buildTrade,
+  buildFinancialTrade,
+  isFinancialTradeInput,
+  type ImportTradeInput,
   preserveFinancialBasis,
   describeTradeFailure,
   type Trade,
+  type LegacyTrade,
+  type FinancialTrade,
   type TradeInput,
+  type TradeUpdateInput,
+  rebuildFinancialTradeForEdit,
+  validateEditedEnrichedTrade,
   type TradeSetupLink,
   type TradeGrouping,
   type TradeJournal,
@@ -43,7 +55,7 @@ import {
 } from "@/lib/trading/trades";
 import { executionIdentityBasis } from "@/lib/trading/executions";
 import type { CapitalKind } from "@/lib/trading/accounts";
-import { deriveTrade, type Direction, type PnlMethod, type TradeStatus } from "@/lib/trading/trade-derivation";
+import { deriveFinancialTrade, deriveTrade, type Direction, type PnlMethod, type TradeStatus } from "@/lib/trading/trade-derivation";
 import { tradeIdForCreateRequest } from "@/lib/trading/trade-request";
 
 /**
@@ -151,7 +163,7 @@ function reqTradingDay(value: unknown, field: string): string {
   return value;
 }
 
-function toExecution(raw: unknown, index: number): Execution {
+function toExecution(raw: unknown, index: number, nullableFees = false): FinancialExecution {
   if (typeof raw !== "object" || raw === null) bad(`executions[${index}]`);
   const data = raw as Record<string, unknown>;
 
@@ -161,7 +173,7 @@ function toExecution(raw: unknown, index: number): Execution {
     quantity: reqDecimal(data.quantity, `executions[${index}].quantity`),
     price: reqDecimal(data.price, `executions[${index}].price`),
     at: reqInstant(data.at, `executions[${index}].at`),
-    feeMinor: reqInt(data.feeMinor, `executions[${index}].feeMinor`),
+    feeMinor: nullableFees && data.feeMinor === null ? null : reqInt(data.feeMinor, `executions[${index}].feeMinor`),
     externalId: typeof data.externalId === "string" ? data.externalId : null,
     fingerprint: reqText(data.fingerprint, `executions[${index}].fingerprint`),
   };
@@ -187,7 +199,9 @@ function sameNullableDecimal(
 
 /** Recompute every execution-derived field and reject any persisted disagreement. */
 function reconcileDerivedFields(trade: Trade): void {
-  const derived = deriveTrade(trade.executions, {
+  const derived = trade.financial ? deriveFinancialTrade(trade.executions, {
+    market: trade.market, instrument: trade.instrument, currency: trade.currency, pnlMethod: trade.pnlMethod,
+  }) : deriveTrade(trade.executions, {
     market: trade.market,
     instrument: trade.instrument,
     currency: trade.currency,
@@ -201,7 +215,7 @@ function reconcileDerivedFields(trade: Trade): void {
   if (trade.openedAt !== expected.openedAt) bad("openedAt");
   if (trade.closedAt !== expected.closedAt) bad("closedAt");
   if (trade.grossPnlMinor !== expected.grossPnlMinor) bad("grossPnlMinor");
-  if (trade.commissionMinor !== expected.commissionMinor) bad("commissionMinor");
+  if (trade.commissionMinor !== (trade.financial?financialNumber(trade.financial.commission):expected.commissionMinor)) bad("commissionMinor");
   if (trade.pnlMethod !== expected.pnlMethod) bad("pnlMethod");
   if (trade.quantityUnit !== MARKET_SPECS[trade.market].quantityUnit) bad("quantityUnit");
 
@@ -210,6 +224,20 @@ function reconcileDerivedFields(trade: Trade): void {
   sameDecimal(trade.avgEntry, expected.avgEntry, "avgEntry");
   sameNullableDecimal(trade.avgExit, expected.avgExit, "avgExit");
 
+  if (trade.financial) {
+    const f=trade.financial;
+    if(f.version===3&&f.basisState!=="source-valid"&&!validateEditedEnrichedTrade(trade))bad("financial.explicit-edit");
+    if (f.currency!==trade.currency || financialNumber(f.computedGross)!==trade.grossPnlMinor || financialNumber(f.otherFees)!==trade.otherFeesMinor || financialNumber(f.totalCost)!==trade.feesTotalMinor || financialNumber(f.effectiveNet)!==trade.netPnlMinor || financialNumber(f.reportedNet)!==trade.reportedNetPnlMinor) bad("financial.aliases");
+    if (trade.feesTotalMinor===null || trade.netPnlMinor===null&&f.basisState==="invalidated") {
+      if (trade.pnlAdjustmentMinor!==null || trade.pnlBoundMinor!==null || trade.pnlSource!==(trade.netPnlMinor===null?"unavailable":"reported-independent") || trade.netPnlMinor!==null && (trade.netPnlMinor!==trade.reportedNetPnlMinor || f.effectiveNet.state!=="known" || f.effectiveNet.basis!=="source-reported")) bad("financial.effectiveNet");
+    } else {
+      if (trade.pnlAdjustmentMinor===null || trade.netPnlMinor!==trade.grossPnlMinor-trade.feesTotalMinor+trade.pnlAdjustmentMinor || !["derived","reported"].includes(trade.pnlSource)) bad("financial.reconciliation");
+      if(trade.pnlSource==="reported" && (trade.reportedNetPnlMinor!==trade.netPnlMinor || trade.pnlBoundMinor===null || Math.abs(trade.pnlAdjustmentMinor)>trade.pnlBoundMinor))bad("financial.reconciliation");
+    }
+    const prints=executionFingerprints(trade.accountId,trade.symbol,trade.executions);
+    if(trade.executions.some((e,i)=>e.fingerprint!==prints[i]))bad("executions.fingerprint");
+    return;
+  }
   const feesTotalMinor = trade.commissionMinor + trade.otherFeesMinor;
   if (!Number.isSafeInteger(feesTotalMinor) || trade.feesTotalMinor !== feesTotalMinor) {
     bad("feesTotalMinor");
@@ -257,14 +285,17 @@ function reconcileDerivedFields(trade: Trade): void {
   });
 }
 
-function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
+export function decodeStoredTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
   const market = data.market;
   if (!isMarket(market)) bad("market");
 
   if (!Array.isArray(data.executions) || data.executions.length === 0) {
     bad("executions");
   }
-  const executions = data.executions.map(toExecution);
+  const financial=data.financial;
+  if (financial!==undefined && (!isTradeFinancialKnowledge(financial) || financial.version===2&&!validateSourceFinancialMetrics(financial) || financial.sourceEvidence!==null&&!validateHistoricalFinancialEvidence(financial.sourceEvidence) || financial.originalSourceEvidence!==null&&!validateHistoricalFinancialEvidence(financial.originalSourceEvidence))) bad("financial");
+  const executions = data.executions.map((value:unknown,index:number)=>toExecution(value,index,financial!==undefined));
+  const financialInt=(value:unknown,field:string)=>financial!==undefined&&value===null?null:reqInt(value,field);
 
   if (!isInstrument(data.instrument)) bad("instrument");
   const instrument = data.instrument as Instrument;
@@ -287,7 +318,7 @@ function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
   const direction = reqEnum(data.direction, DIRECTIONS, "direction");
   const avgExit = optDecimalOrNull(data.avgExit, "avgExit");
 
-  const trade: Trade = {
+  const decoded = {
     id,
     revision: reqInt(data.revision, "revision"),
     accountId: reqText(data.accountId, "accountId"),
@@ -312,12 +343,12 @@ function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
     openTradingDay: reqTradingDay(data.openTradingDay, "openTradingDay"),
 
     grossPnlMinor: reqInt(data.grossPnlMinor, "grossPnlMinor"),
-    commissionMinor: reqInt(data.commissionMinor, "commissionMinor"),
-    otherFeesMinor: reqInt(data.otherFeesMinor, "otherFeesMinor"),
-    feesTotalMinor: reqInt(data.feesTotalMinor, "feesTotalMinor"),
-    netPnlMinor: reqInt(data.netPnlMinor, "netPnlMinor"),
+    commissionMinor: financialInt(data.commissionMinor, "commissionMinor"),
+    otherFeesMinor: financialInt(data.otherFeesMinor, "otherFeesMinor"),
+    feesTotalMinor: financialInt(data.feesTotalMinor, "feesTotalMinor"),
+    netPnlMinor: financialInt(data.netPnlMinor, "netPnlMinor"),
     reportedNetPnlMinor: optIntOrNull(data.reportedNetPnlMinor, "reportedNetPnlMinor"),
-    pnlSource: reqEnum(data.pnlSource, PNL_SOURCES, "pnlSource"),
+    pnlSource: reqEnum(data.pnlSource, financial!==undefined ? [...PNL_SOURCES,"reported-independent","unavailable"] as const : PNL_SOURCES, "pnlSource"),
     /*
      * Absent on every trade written before provenance existed, which is all of them.
      * Read as "no adjustment, derived", because that is exactly what those trades are —
@@ -326,7 +357,7 @@ function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
      */
     pnlAdjustmentMinor: data.pnlAdjustmentMinor === undefined
       ? 0
-      : reqInt(data.pnlAdjustmentMinor, "pnlAdjustmentMinor"),
+      : financialInt(data.pnlAdjustmentMinor, "pnlAdjustmentMinor"),
     pnlBoundMinor: optIntOrNull(data.pnlBoundMinor, "pnlBoundMinor"),
     pnlMethod: reqEnum(data.pnlMethod, PNL_METHODS, "pnlMethod") as PnlMethod,
 
@@ -349,6 +380,7 @@ function toTrade(id: string, data: FirebaseFirestore.DocumentData): Trade {
     updatedAt: reqInstant(data.updatedAt, "updatedAt"),
   };
 
+  const trade:Trade = financial!==undefined ? {...decoded,financial} as FinancialTrade : decoded as LegacyTrade;
   if (!/^[A-Z0-9._/-]{1,32}$/.test(trade.symbol)) bad("symbol");
   if (trade.setup && !isSafeSetupId(trade.setup.setupId)) bad("setup.setupId");
   if (trade.revision < 1) bad("revision");
@@ -445,12 +477,13 @@ export class TradeSetupError extends Error {}
  * reconciled on every read — so nothing here decides it a second time.
  */
 function contributionOf(
-  trade: { accountId: string; tradingDay: string; netPnlMinor: number },
+  trade: { accountId: string; tradingDay: string; netPnlMinor: number|null; financial?:unknown },
 ): DayContribution {
   return {
     accountId: trade.accountId,
     tradingDay: trade.tradingDay,
     netPnlMinor: trade.netPnlMinor,
+    ...(trade.financial ? {financialVersion:2 as const} : {}),
   };
 }
 
@@ -590,14 +623,20 @@ function commitSetupLink(
 /** Internal server-only transaction extension for durable import accounting. */
 export interface ImportWriteHooks {
   mutationToken: string;
-  prepare(transaction: FirebaseFirestore.Transaction, existing: Trade | null): Promise<{ skip: boolean; commit(): void }>;
+  financialGroup?: FinancialGroupDescriptor;
+  prepare(transaction: FirebaseFirestore.Transaction, existing: Trade | null): Promise<{ skip: boolean; deltas?:DayDelta[]; commit(): void }>;
 }
-export function decodeTradeForImportIndex(id: string, data: FirebaseFirestore.DocumentData): Trade {
-  return toTrade(id, data);
+export function decodeTradeForImportIndex(id:string,data:FirebaseFirestore.DocumentData):Trade;
+export function decodeTradeForImportIndex(id:string,data:FirebaseFirestore.DocumentData,context:{uid:string;transaction:FirebaseFirestore.Transaction}):Promise<Trade>;
+export function decodeTradeForImportIndex(id:string,data:FirebaseFirestore.DocumentData,context?:{uid:string;transaction:FirebaseFirestore.Transaction}):Trade|Promise<Trade>{
+ const trade=decodeStoredTrade(id,data);
+ if(context)return verifyEnrichedTrades(context.uid,[trade],context.transaction).then(()=>trade);
+ if(trade.financial?.version===3)bad("financial.receipt-join-required");
+ return trade;
 }
 export async function createTrade(
   uid: string,
-  input: TradeInput,
+  input: ImportTradeInput,
   requestId?: string,
   /**
    * An id the caller has already derived, for a write that must be idempotent on its
@@ -614,6 +653,7 @@ export async function createTrade(
   if (requestId !== undefined && documentId !== undefined) {
     throw new Error("A trade cannot be identified by both a request and an explicit id.");
   }
+  if(isFinancialTradeInput(input)&&!importHooks)throw new Error("Financial authority requires the validated importer transaction.");
   if (importHooks && !documentId) throw new Error("Import accounting requires a deterministic trade identity.");
 
   const ref = requestId !== undefined
@@ -636,11 +676,13 @@ export async function createTrade(
     if (requestId !== undefined || documentId !== undefined) {
       const existing = await transaction.get(ref);
       if (importHooks) {
-        importWrite = await importHooks.prepare(transaction, existing.exists ? toTrade(existing.id, existing.data() ?? {}) : null);
+        const current=existing.exists?decodeStoredTrade(existing.id,existing.data()??{}):null;
+        if(current)await verifyEnrichedTrades(uid,[current],transaction);
+        importWrite = await importHooks.prepare(transaction,current);
         if (importWrite.skip) { importWrite.commit(); return; }
       }
       if (existing.exists) {
-        toTrade(existing.id, existing.data() ?? {});
+        decodeStoredTrade(existing.id, existing.data() ?? {});
         return;
       }
     }
@@ -650,7 +692,13 @@ export async function createTrade(
      * the trade and its frozen revision in one commit: there is no ordering here that
      * lands a trade naming a revision whose definition was not written beside it.
      */
-    const trade = await buildOwnedTrade(uid, input, transaction);
+    let trade:Omit<Trade,"id"|"setup">;
+    if(isFinancialTradeInput(input)){
+      const account=await getAccount(uid,input.accountId,transaction);
+      if(!account||account.status!=="active")throw new Error("The active destination account is unavailable.");
+      const built=buildFinancialTrade(input,account,new Date(),importHooks?.financialGroup);
+      if(!built.ok)throw new Error(describeTradeFailure(built));trade=built.trade;
+    }else trade=await buildOwnedTrade(uid,input,transaction);
     const resolvedSetup = await readSetupForLink(
       transaction,
       uid,
@@ -660,7 +708,7 @@ export async function createTrade(
     );
 
     // The day this trade lands on, read while reads are still allowed.
-    const deltas = dayDeltas(null, contributionOf(trade));
+    const deltas = mergeDayDeltas([...dayDeltas(null, contributionOf(trade)),...(importWrite?.deltas??[])]);
     const days = await readDays(transaction, uid, deltas);
 
     const setup = commitSetupLink(transaction, uid, resolvedSetup, trade.createdAt);
@@ -723,8 +771,9 @@ export async function getTrade(uid: string, tradeId: string): Promise<Trade | nu
   if (!doc.exists) return null;
 
   try {
-    const trade = toTrade(doc.id, doc.data() ?? {});
+    const trade = decodeStoredTrade(doc.id, doc.data() ?? {});
     await validateAgainstOwnedAccount(uid, trade);
+    await verifyEnrichedTrades(uid,[trade]);
     return trade;
   } catch (error) {
     if (!(error instanceof MalformedTradeError)) throw error;
@@ -773,7 +822,7 @@ export async function resolveTradeReferences(
   for (const doc of docs) {
     if (!doc.exists) continue;
     try {
-      const trade = toTrade(doc.id, doc.data() ?? {});
+      const trade = decodeStoredTrade(doc.id, doc.data() ?? {});
       await validateAgainstOwnedAccount(uid, trade, accounts);
       /*
        * A Calendar Note belongs to one account. New writes already enforce this, but a
@@ -787,6 +836,7 @@ export async function resolveTradeReferences(
       console.error(`[trades] unresolved referenced document ${doc.id}: ${error.message}`);
     }
   }
+  await verifyEnrichedTrades(uid,trades);
   return trades;
 }
 
@@ -883,7 +933,7 @@ async function hydrate(
 
   for (const doc of docs) {
     try {
-      const trade = toTrade(doc.id, doc.data() ?? {});
+      const trade = decodeStoredTrade(doc.id, doc.data() ?? {});
       await validateAgainstOwnedAccount(uid, trade, accounts);
       trades.push(trade);
     } catch (error) {
@@ -893,6 +943,7 @@ async function hydrate(
     }
   }
 
+  await verifyEnrichedTrades(uid,trades);
   return trades;
 }
 
@@ -947,8 +998,9 @@ export async function listTradePage(
       const doc = await tradesCollection(uid).doc(query.cursor).get();
       if (doc.exists) {
         try {
-          const trade = toTrade(doc.id, doc.data() ?? {});
+          const trade = decodeStoredTrade(doc.id, doc.data() ?? {});
           await validateAgainstOwnedAccount(uid, trade);
+          await verifyEnrichedTrades(uid,[trade]);
           if (matchesQuery(trade, query)) after = doc;
           else cursorMissing = true;
         } catch (error) {
@@ -980,7 +1032,7 @@ export async function listTradePage(
 export async function updateTrade(
   uid: string,
   tradeId: string,
-  input: TradeInput,
+  input: TradeUpdateInput,
   expectedRevision: number,
 ): Promise<void> {
   if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 1) {
@@ -990,14 +1042,18 @@ export async function updateTrade(
     const ref = tradesCollection(uid).doc(tradeId);
     const doc = await transaction.get(ref);
     if (!doc.exists) throw new Error("Trade not found.");
-    const existing = toTrade(doc.id, doc.data() ?? {});
+    const existing = decodeStoredTrade(doc.id, doc.data() ?? {});
+    await verifyEnrichedTrades(uid,[existing],transaction);
     if (existing.revision !== expectedRevision) {
       throw new TradeConflictError("Trade changed since it was read. Reload before editing.");
     }
     if (!Number.isSafeInteger(existing.revision + 1)) throw new TradeConflictError("Trade revision exhausted.");
     const accounts = new Map<string, ReturnType<typeof getAccount>>();
     await validateAgainstOwnedAccount(uid, existing, accounts, transaction);
-    const rebuiltInput = await buildOwnedTrade(uid, input, transaction, accounts);
+    let financialEdit:ReturnType<typeof rebuildFinancialTradeForEdit>|null=null;
+    let rebuiltInput:Omit<Trade,"id"|"setup">;
+    if(existing.financial){const destination=await getAccount(uid,input.accountId,transaction);if(!destination||destination.status!=="active")throw new Error("The destination account is unavailable.");financialEdit=rebuildFinancialTradeForEdit(existing,input,destination);rebuiltInput=financialEdit.trade;}else{if("financialMode" in input)throw new Error("Legacy trades require the manual editing mode.");rebuiltInput=await buildOwnedTrade(uid,input,transaction,accounts);}
+    const groupInvalidation=financialEdit?.invalidateGroup?await readFinancialGroupInvalidation(transaction,uid,existing,"economic-edit",rebuiltInput.updatedAt):null;
     // Source provenance is repository-owned after creation. A metadata editor or other
     // caller cannot accidentally detach a modern import from its durable identity job.
     const rebuilt = preserveFinancialBasis(existing, {
@@ -1019,7 +1075,7 @@ export async function updateTrade(
      * deltas net by day, so an edit that stayed put writes nothing, and one that moved
      * takes the trade off the day it left and puts it on the day it joined.
      */
-    const deltas = dayDeltas(contributionOf(existing), contributionOf(rebuilt));
+    const deltas = mergeDayDeltas([...dayDeltas(contributionOf(existing), contributionOf(rebuilt)),...(groupInvalidation?.deltas??[])]);
     const days = await readDays(transaction, uid, deltas);
 
     /*
@@ -1035,11 +1091,12 @@ export async function updateTrade(
       revision: existing.revision + 1,
     });
     commitDays(transaction, uid, days, deltas);
+    commitFinancialGroupInvalidation(transaction,groupInvalidation);
     /* Claim coverage describes execution identity; the day rebuild describes account,
      * trading day and net result. Keep their invalidation boundaries independent. */
     const identityChanged =
       executionIdentityBasis(existing) !== executionIdentityBasis(rebuilt);
-    const financialAccounts = new Set(deltas.map((delta) => delta.accountId));
+    const financialAccounts = new Set([...deltas.map((delta) => delta.accountId),...(financialEdit?.economicsChanged||financialEdit?.invalidateGroup?[existing.accountId,rebuilt.accountId]:[])]);
     for (const accountId of new Set([
       ...(identityChanged ? [existing.accountId, rebuilt.accountId] : []),
       ...financialAccounts,
@@ -1059,10 +1116,12 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
     const ref = tradesCollection(uid).doc(tradeId);
     const doc = await transaction.get(ref);
     if (!doc.exists) return;
-    const existing = toTrade(doc.id, doc.data() ?? {});
+    const existing = decodeStoredTrade(doc.id, doc.data() ?? {});
+    await verifyEnrichedTrades(uid,[existing],transaction);
     const accounts = new Map<string, ReturnType<typeof getAccount>>();
     await validateAgainstOwnedAccount(uid, existing, accounts, transaction);
-    const deltas = dayDeltas(contributionOf(existing), null);
+    const groupInvalidation=await readFinancialGroupInvalidation(transaction,uid,existing,"member-deleted",new Date().toISOString());
+    const deltas = mergeDayDeltas([...dayDeltas(contributionOf(existing), null),...(groupInvalidation?.deltas??[])]);
     const days = await readDays(transaction, uid, deltas);
 
     /*
@@ -1073,6 +1132,7 @@ export async function deleteTrade(uid: string, tradeId: string): Promise<void> {
 
     transaction.delete(ref);
     commitDays(transaction, uid, days, deltas);
+    commitFinancialGroupInvalidation(transaction,groupInvalidation);
     /*
      * The review goes with the trade, in the same commit.
      *
@@ -1169,68 +1229,45 @@ export async function accountPerformanceTotals(
   const { outcomes: wantOutcomes = true } = options;
 
   const scoped = tradesCollection(uid).where("accountId", "==", accountId);
-
-  /*
-   * netPnlMinor is the canonical persisted result produced by buildTrade and reconciled
-   * on every repository Trade read. Aggregation deliberately consumes that field rather
-   * than downloading an unbounded history and implementing P&L again here. All supported
-   * write paths create it as a safe integer; direct administrative corruption remains a
-   * storage-integrity concern rather than something an index aggregation can re-derive.
-   *
-   * A filtered sum may need the same accountId/netPnlMinor composite index as the
-   * outcome counts below. During deployment that index can be absent or building. Fail
-   * closed to an explicit unavailable result: zero would be a financial claim.
-   */
-  let totals: FirebaseFirestore.AggregateQuerySnapshot<{
-    trades: FirebaseFirestore.AggregateField<number>;
-    net: FirebaseFirestore.AggregateField<number>;
-  }>;
-  try {
-    totals = await scoped
-      .aggregate({ trades: AggregateField.count(), net: AggregateField.sum("netPnlMinor") })
-      .get();
-  } catch (error) {
-    console.error(
-      `[trades] account performance totals unavailable: ${
-        error instanceof Error ? error.message : "unknown error"
-      }`,
-    );
-    return UNAVAILABLE_TOTALS;
-  }
-
-  const data = totals.data();
-  if (
-    !Number.isSafeInteger(data.trades) ||
-    data.trades < 0 ||
-    !Number.isSafeInteger(data.net)
-  ) {
-    console.error("[trades] account performance totals returned invalid aggregate data");
-    return UNAVAILABLE_TOTALS;
-  }
-
-  // The core count already proves every outcome count is zero. Besides saving two
-  // queries, this keeps a known-empty account distinct from a secondary-query failure.
-  if (data.trades === 0) return NO_TRADES;
-
-  /*
-   * Skipped where no win rate is drawn. The accounts list wants a balance and a count
-   * per account, so asking for winners and losers would be two queries per account whose
-   * answers are thrown away. "Unavailable" is the honest result of not having asked — it
-   * claims no reason, and the caller that does ask still tells all-breakeven apart from
-   * a failure through WinRateResult.
-   */
-  const outcomes = wantOutcomes ? await countOutcomes(scoped) : { status: "unavailable" as const };
-  const validOutcomes =
-    outcomes.status === "available" && outcomes.winning + outcomes.losing > data.trades
-      ? { status: "unavailable" as const }
-      : outcomes;
-
-  return {
-    status: "available",
-    trades: data.trades,
-    netPnlMinor: data.net,
-    outcomes: validOutcomes,
+  const accountRef=getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId);
+  const groupQuery=getAdminDb().collection("users").doc(uid).collection("importFinancialGroups").where("accountId","==",accountId).where("state","==","complete");
+  const token=(snapshot:FirebaseFirestore.DocumentSnapshot):string|null => {
+    if(!snapshot.exists)throw new Error("Financial account context unavailable");
+    const value=snapshot.data()?.tradeFinancialMutationToken;
+    if(value===undefined)return null;
+    if(typeof value!=="string" || !/^[A-Za-z0-9_-]{1,128}$/.test(value))throw new Error("Invalid financial token");
+    return value;
   };
+  try {
+    for(let attempt=0;attempt<2;attempt++) {
+      const account=await accountRef.get(),before=token(account);
+      const currency=account.data()?.currency;
+      if(!isCurrency(currency))return UNAVAILABLE_TOTALS;
+      const all=await scoped.aggregate({trades:AggregateField.count(),net:AggregateField.sum("netPnlMinor")}).get();
+      const count=all.data().trades;
+      if(!Number.isSafeInteger(count) || count<0 || !Number.isSafeInteger(all.data().net))return UNAVAILABLE_TOTALS;
+      if(count===0) {
+        if(token(await accountRef.get())!==before)continue;
+        return NO_TRADES;
+      }
+      const [individual,combined]=await Promise.all([
+        scoped.where("netPnlMinor","!=",null).aggregate({trades:AggregateField.count(),net:AggregateField.sum("netPnlMinor")}).get(),
+        groupQuery.aggregate({groups:AggregateField.count(),net:AggregateField.sum("activeNetMinor"),members:AggregateField.sum("activeMemberCount")}).get(),
+      ]);
+      const a=individual.data(),g=combined.data();
+      if(all.data().net!==a.net)return {status:"unavailable",coverage:unavailableCoverage(currency,"malformed-financial-evidence",count)};
+      const coverage=coverageFromCounts({currency,totalTrades:count,knownIndividualTrades:a.trades,individualSubtotal:a.net,groupCoveredTrades:g.members,groupSubtotal:g.net,groupCount:g.groups,dataComplete:true});
+      const outcomes=wantOutcomes && a.trades===count?await countOutcomes(scoped):{status:"unavailable" as const};
+      if(token(await accountRef.get())!==before)continue;
+      if(coverage.status!=="complete")return {status:"unavailable",coverage,trades:count};
+      const validOutcomes=outcomes.status==="available" && outcomes.winning+outcomes.losing>count?{status:"unavailable" as const}:outcomes;
+      return {status:"available",trades:count,netPnlMinor:coverage.totalMinor!,outcomes:validOutcomes,...(g.groups?{coverage}: {})};
+    }
+    return UNAVAILABLE_TOTALS;
+  } catch(error) {
+    console.error(`[trades] account performance totals unavailable: ${error instanceof Error?error.message:"unknown error"}`);
+    return UNAVAILABLE_TOTALS;
+  }
 }
 
 /**
@@ -1381,4 +1418,12 @@ export async function marketsUsedByAccount(
   );
 
   return counts.filter(([, count]) => count > 0).map(([market]) => market);
+}
+
+/** Legacy/v2 reads do not load the receipt graph. Every v3 value still awaits the
+ * real bounded proof reader before it can escape this repository. */
+async function verifyEnrichedTrades(uid:string,trades:readonly import("@/lib/trading/trades").Trade[],transaction?:FirebaseFirestore.Transaction):Promise<void>{
+ if(!trades.some(trade=>trade.financial?.version===3))return;
+ const reader=await import("@/lib/firestore/import-enrichment-readers");
+ await reader.verifyEnrichedTrades(uid,trades,transaction);
 }

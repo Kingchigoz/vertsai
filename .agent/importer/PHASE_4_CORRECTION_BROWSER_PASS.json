@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T03:50:01.335891+00:00",
+  "status": "PASS, one bounded combined attention-state browser verification",
+  "packet": {
+    "path": ".agent/importer/PHASE_4_CORRECTION_PACKET.md",
+    "sha256": "5f9ead51739b6518195c0c0d52274afe982abf2db4a588b3740878f8200b166d"
+  },
+  "isolation": {
+    "version": 1,
+    "launcherPid": 61900,
+    "workspace": "/private/tmp/vertsai-import-phase4-ui-jqerxQ",
+    "url": "http://127.0.0.1:4318",
+    "modules": [
+      "components/app/import/GenericTradeImport.tsx",
+      "components/app/import/ImportConfirmationReview.tsx",
+      "components/app/import/ImportContextEditor.tsx",
+      "components/app/import/ImportFields.tsx",
+      "components/app/import/ImportJobHistory.tsx",
+      "components/app/import/ImportMappingEditor.tsx",
+      "components/app/import/ImportPreview.tsx",
+      "components/app/import/ImportSavedMappings.tsx",
+      "components/app/import/ImportSessionRecovery.tsx",
+      "components/app/import/ImportSourceInspection.tsx",
+      "components/app/import/ImportSourceRetention.tsx",
+      "components/app/import/import-job-polling.ts",
+      "components/ui/Button.tsx",
+      "lib/cn.ts",
+      "lib/trading/decimal.ts",
+      "lib/trading/import/import-ui-labels.ts",
+      "lib/trading/import/import-ui-state.ts",
+      "lib/trading/money.ts",
+      "tests/fixtures/import-phase-4-ui-preview.tsx"
+    ],
+    "environment": "explicit safe allowlist, no production environment or credentials",
+    "serverGraph": "fixture-only generated app; no real actions/auth/Firebase/layout/data routes"
+  },
+  "runtime_source_bindings": [
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "copied_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "current_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "copied_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "current_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "copied_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "current_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "copied_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "current_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportJobHistory.tsx",
+      "copied_sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "current_sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "copied_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "current_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "copied_sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b",
+      "current_sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSavedMappings.tsx",
+      "copied_sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "current_sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "copied_sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf",
+      "current_sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSourceInspection.tsx",
+      "copied_sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "current_sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSourceRetention.tsx",
+      "copied_sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "current_sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "same": true
+    },
+    {
+      "path": "components/app/import/import-job-polling.ts",
+      "copied_sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "current_sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "same": true
+    },
+    {
+      "path": "components/ui/Button.tsx",
+      "copied_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "current_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "same": true
+    },
+    {
+      "path": "lib/cn.ts",
+      "copied_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "current_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "same": true
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "copied_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "current_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "same": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "copied_sha256": "03db9bc8611e63b2094b90692abeb929e56c65474ec20176cd479cfa06f53607",
+      "current_sha256": "03db9bc8611e63b2094b90692abeb929e56c65474ec20176cd479cfa06f53607",
+      "same": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "copied_sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+      "current_sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+      "same": true
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "copied_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "current_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "same": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-ui-preview.tsx",
+      "copied_sha256": "a0052c647269ce8c0f559f5b5b7210cdd5ac1fba370b3bb6b8246709852ab48c",
+      "current_sha256": "a0052c647269ce8c0f559f5b5b7210cdd5ac1fba370b3bb6b8246709852ab48c",
+      "same": true
+    }
+  ],
+  "checks": [
+    "Desktop1440 account-context attention direct Enter Continue: only reads before activation, explicit continue-once after, complete120/119committed/1duplicate",
+    "Desktop1440 coverage attention direct Enter Enable: explicit enable-background only after activation, queued original counts0",
+    "Mobile390 account-context attention direct Enter Enable: explicit enable-background only after activation, queued original counts0",
+    "Mobile390 coverage attention direct Enter Continue: explicit continue-once after, complete120/119committed/1duplicate",
+    "Desktop context and mobile coverage keyboard Refresh remain blocked with read-only operation log; polling/reads do not auto-unblock or run",
+    "Both explicit controls enabled in both attention states; explanatory copy requires original approved account settings or explicit coverage maintenance and server revalidation, no restoration claim",
+    "All8captures desktopdocument1429<=1440 and mobiledocument379<=390; actual desktop/mobile captures inspected, no horizontal overflow",
+    "No production auth/storage/Firebase/route/scheduler graph or credentials; all fixture data and actions synthetic"
+  ],
+  "screenshots": [
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-context-before.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Continue once"
+          },
+          {
+            "disabled": false,
+            "name": "Enable background work"
+          },
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 1429,
+        "operations": "Fixture operations: read-only progress, read-only progress, read-only progress",
+        "width": 1440
+      },
+      "sha256": "e432a1d8edadd75fb091c623e58e57ba0aba813ab4587c8494a8f41d2c6e6b64",
+      "bytes": 101217
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-context-after.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 1429,
+        "operations": "Fixture operations: read-only progress, read-only progress, read-only progress, read-only progress, read-only progress, read-only progress, explicit continue-once",
+        "width": 1440
+      },
+      "sha256": "8d95adbe4c8a016d14786b93239085b3d50e7626b1731a03faa55c774b3dd82a",
+      "bytes": 88468
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-coverage-before.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Continue once"
+          },
+          {
+            "disabled": false,
+            "name": "Enable background work"
+          },
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 1429,
+        "operations": "Fixture operations: read-only progress",
+        "width": 1440
+      },
+      "sha256": "3cd96058df7bf9ad7e319e5a5e6a447e1e623ef4b698760ee316c98905acf452",
+      "bytes": 99320
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-desktop-coverage-after.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Continue once"
+          },
+          {
+            "disabled": false,
+            "name": "Enable background work"
+          },
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 1429,
+        "operations": "Fixture operations: read-only progress, read-only progress, explicit enable-background",
+        "width": 1440
+      },
+      "sha256": "16b93ccfb266c3502009fa0d64f7626ea9f96014f1ed458d8c260b0929652daf",
+      "bytes": 94868
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-context-before.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Continue once"
+          },
+          {
+            "disabled": false,
+            "name": "Enable background work"
+          },
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 379,
+        "operations": "Fixture operations: read-only progress",
+        "width": 390
+      },
+      "sha256": "9dc932a78d6389d37a1b83a6b401e4c363d74da5830b918ea41c3c7d416f1102",
+      "bytes": 84745
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-context-after.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Continue once"
+          },
+          {
+            "disabled": false,
+            "name": "Enable background work"
+          },
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 379,
+        "operations": "Fixture operations: read-only progress, read-only progress, read-only progress, read-only progress, explicit enable-background",
+        "width": 390
+      },
+      "sha256": "8b3de6ef458ebfbf6dbc9c7867869178edcec3b2698f022d74c3dd172a46bae6",
+      "bytes": 81383
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-coverage-before.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Continue once"
+          },
+          {
+            "disabled": false,
+            "name": "Enable background work"
+          },
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 379,
+        "operations": "Fixture operations: read-only progress",
+        "width": 390
+      },
+      "sha256": "845572f02ed4ccb6d76ed39e32a66d5f8d148f06bab1f8737841b496afc54ac2",
+      "bytes": 85460
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-correction-mobile-coverage-after.jpg",
+      "state": {
+        "buttons": [
+          {
+            "disabled": false,
+            "name": "Refresh progress"
+          }
+        ],
+        "documentWidth": 379,
+        "operations": "Fixture operations: read-only progress, read-only progress, read-only progress, read-only progress, explicit continue-once",
+        "width": 390
+      },
+      "sha256": "bf5f29274ebc37f3eda75c8481c8cfb6c0738f3b06f3bcea643a2b9eecac6f5b",
+      "bytes": 72588
+    }
+  ],
+  "production_ui_findings": [],
+  "cleanup": {
+    "temporary_tab_closed": true,
+    "viewport_override_reset": true,
+    "fixture_shutdown": "requested from owning Sol agent"
+  },
+  "scope": "Only required packet F2/F3 attention checks; historical20Phase4states remain bound in prior browser evidence. No additional polish/audit loop."
+}

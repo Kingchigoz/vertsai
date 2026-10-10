@@ -22,6 +22,10 @@ import * as review from "../lib/trading/review.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
+import * as financialKnowledge from "../lib/trading/financial-knowledge.ts";
+import * as financialCoverage from "../lib/trading/financial-coverage.ts";
+import * as financialPlan from "../lib/trading/import/financial-plan.ts";
+import * as jobs from "../lib/trading/import/jobs.ts";
 
 /*
  * Phase 3D — an account's running totals, through the real repository with only the
@@ -83,6 +87,9 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
   const writes: { path: string; data: Record<string, unknown> | undefined }[] = [];
   const queries: { path: string; filters: unknown[][] }[] = [];
   const aggregates: { path: string; filters: unknown[][]; spec: Record<string, unknown> }[] = [];
+  // Original core totals queries and the added completeness queries remain separate,
+  // fully recorded telemetry. Tests assert the combined bounded query cost below.
+  const coverageAggregates: typeof aggregates = [];
   const errors: string[] = [];
   let beforeCommit: (() => void) | null = null;
   let aggregateFailure: Error | null = null;
@@ -90,6 +97,8 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
 
   const store = new Map<string, Record<string, unknown>>([
     ["users/owner/accounts/account-1", structuredClone(account) as unknown as Record<string, unknown>],
+    ["users/owner/accounts/account-2", { ...structuredClone(account), id: "account-2" }],
+    ["users/owner/accounts/account-3", { ...structuredClone(account), id: "account-3" }],
     ["users/owner/setups/setup-1", setupDoc()],
     ["users/stranger/setups/setup-9", setupDoc({ name: "Somebody else's" })],
     ...Object.entries(seed).map(
@@ -132,11 +141,13 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
                 data as unknown,
               );
               if (op === "==") return held === value;
-              if (op === ">") return typeof held === "number" && held > (value as number);
+              if (op === "!=") return held !== undefined && held !== null && held !== value;
+            if (op === ">") return typeof held === "number" && held > (value as number);
               if (op === "<") return typeof held === "number" && held < (value as number);
               return false;
             }));
-          aggregates.push({ path, filters, spec });
+          const completeness = path.endsWith("/importFinancialGroups") || filters.some(([, op]) => op === "!=");
+          (completeness ? coverageAggregates : aggregates).push({ path, filters, spec });
           if (aggregateFailure) throw aggregateFailure;
           const answer: Record<string, number> = {};
           for (const [alias, field] of Object.entries(spec)) {
@@ -161,6 +172,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
           key.startsWith(path + "/") && !key.slice(path.length + 1).includes("/") &&
           filters.every(([field, op, value]) => {
             const held = read(data, String(field));
+            if (op === "!=") return held !== undefined && held !== null && held !== value;
             if (op === ">") return typeof held === "number" && held > (value as number);
             if (op === "<") return typeof held === "number" && held < (value as number);
             return held === value;
@@ -191,6 +203,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
 
   const db = {
     collection: (name: string) => ref(name),
+    getAll: async (...targets: Ref[]) => Promise.all(targets.map(target => target.get())),
     runTransaction: async (callback: (transaction: unknown) => Promise<unknown>) => {
       for (let attempt = 0; attempt < 5; attempt++) {
         const observed = new Map<string, number>();
@@ -272,6 +285,10 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     "@/lib/trading/external-ids": externalIds,
     "@/lib/trading/evaluation-rules": evaluationRules,
     "@/lib/trading/timezone": timezone,
+    "@/lib/trading/financial-knowledge": financialKnowledge,
+    "@/lib/trading/financial-coverage": financialCoverage,
+    "@/lib/trading/import/financial-plan": financialPlan,
+    "@/lib/trading/import/jobs": jobs,
   };
   function load(name: string): unknown {
     if (name in modules) return modules[name];
@@ -282,6 +299,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
         "@/lib/firestore/account-days",
+        "@/lib/firestore/import-financial-groups",
       ].includes(name),
       name,
     );
@@ -292,7 +310,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
       compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
     });
     runInNewContext(outputText, {
-      exports, require: load, console: { error: (message: string) => errors.push(message) },
+      exports, require: load, TextEncoder, structuredClone, console: { error: (message: string) => errors.push(message) },
     });
     return exports;
   }
@@ -302,7 +320,7 @@ function harness(seed: Record<string, Record<string, unknown>> = {}) {
     setups: load("@/lib/firestore/setups") as typeof import("../lib/firestore/setups.ts"),
     reviews: load("@/lib/firestore/reviews") as typeof import("../lib/firestore/reviews.ts"),
     days: load("@/lib/firestore/account-days") as typeof import("../lib/firestore/account-days.ts"),
-    aggregates,
+    aggregates, coverageAggregates,
     store, put, reads, writes, queries, errors,
     failInitialAggregate(error = new Error("FAILED_PRECONDITION: The query requires an index.")) {
       aggregateFailure = error;
@@ -420,6 +438,11 @@ describe("totals come from the server, over the whole account", () => {
     // number does not grow with the history.
     assert.equal(h.aggregates.length, 1);
     assert.equal(h.queries.length, 2);
+    assert.equal(h.coverageAggregates.length, 2, "exactly one known-individual and one active-group completeness aggregate");
+    assert.deepEqual(plain(h.coverageAggregates.map(a => ({ path: a.path, filters: a.filters, spec: a.spec }))), [
+      { path: TRADES, filters: [["accountId", "==", "account-1"], ["netPnlMinor", "!=", null]], spec: { trades: { kind: "count" }, net: { kind: "sum", field: "netPnlMinor" } } },
+      { path: "users/owner/importFinancialGroups", filters: [["accountId", "==", "account-1"], ["state", "==", "complete"]], spec: { groups: { kind: "count" }, net: { kind: "sum", field: "activeNetMinor" }, members: { kind: "sum", field: "activeMemberCount" } } },
+    ]);
   });
 
   it("counts winners and losers with range filters, and infers breakeven", async () => {
@@ -652,6 +675,11 @@ describe("totals for a list of accounts", () => {
 
     // Three sum-and-count aggregations, and no winner/loser counts at all.
     assert.equal(h.aggregates.length, 3);
+    assert.equal(h.coverageAggregates.length, 6, "two completeness aggregates per nonempty owned account, independent of history length");
+    for (const issued of h.coverageAggregates) {
+      assert.match(issued.path, /^users\/owner\/(trades|importFinancialGroups)$/);
+      assert.ok(issued.filters.some(([field, op]) => field === "accountId" && op === "=="));
+    }
     assert.equal(
       h.queries.some((q) => q.filters.some(([field]) => field === "netPnlMinor")),
       false,
@@ -722,6 +750,7 @@ describe("the day rollup follows the trades", () => {
     const trade = (await h.trades.getTrade("owner", first))!;
     const stored = day(h, "account-1", trade.tradingDay)!;
     assert.equal(stored.trades, 2);
+    assert.ok(trade.netPnlMinor!==null,"Legacy manual net remains known.");
     assert.equal(stored.netPnlMinor, trade.netPnlMinor * 2);
     assert.equal(daysOf(h, "account-1").length, 1, "one day, not one per trade");
   });

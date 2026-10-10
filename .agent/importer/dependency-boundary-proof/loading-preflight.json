@@ -1,0 +1,182 @@
+{
+  "atUtc": "2026-10-09T01:40:13.738906+00:00",
+  "status": "pass",
+  "scope": "Source-bound loopback HTTP render preflight; native visual/AX/keyboard proof is separate and not claimed here",
+  "isolation": {
+    "version": 1,
+    "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+    "manifestSha256": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+    "workspace": "/private/tmp/vertsai-checkpoint-loading-ui-KBQoRb",
+    "launcherPid": 47686,
+    "url": "http://127.0.0.1:4341",
+    "runtimeHashes": {
+      "app/app/insights/loading.tsx": "2672b70fb0e706b6fa1ebea5cdd0ec2065a45cdc47112805b8c917d065ee6aea",
+      "components/app/InsightsEntryLoading.tsx": "94d549fd60ce78781e7d9e76746dfd8d3c0649367a84725144722713e478bd7f",
+      "app/app/insights/insights-loading.ts": "e465fa1f3e8007c9088bf0540eae511cb6b45821d68deb724265b3fba186c1f0",
+      "components/app/CalendarAccountSelect.tsx": "c1e9c860830f9485f859c1f86b3daa9cb2631c2ffccef373bf80ff075e248eb1",
+      "lib/cn.ts": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "components/ui/Dropdown.tsx": "0f1e730c6f02c28929ea1e05903480c1c87b1e60702aadc63982f83f6e5ada0d",
+      "components/app/InsightsFirstRun.tsx": "2ecd9867d4d20965594188a5be5114d2591cbb6ec8f9e70fedaa138562334e05",
+      "public/brand/insights-desk.png": "db08241829c4057fab73d00670d7c95dbec3187f71dc9a6a86645e1add79c46c",
+      "public/brand/insights-desk-light.png": "d2ad5ee27c46908ecad05658b3890823585486c101f9849c28398deaaccdd734",
+      "lib/presence.ts": "6dfb313e672e9e08e735b1a9d291f31cee9fcce86998304d0951ab24419797d3",
+      "components/app/WorkspaceLoadingBackdrop.tsx": "f13dc6a35fa12c73d764027fae735f6ecc96fa003c91e9b9896053f9dbf6282d",
+      "lib/theme.ts": "d5455507f7df0af7c67d1e7d6543f9cdd18f19862d5365f1ae4cfe1e0b412b5f",
+      "components/app/WorkspaceMountain.tsx": "a0d13a1bfc4c681bb6ed59b1fa852a5bc3a3f433ce34fcbba702675b101058d8",
+      "public/brand/mountain.png": "9c638fd4ecfda4e9da3a44f803812b5f8a23072c6eec655bd751bb0b0e5a69ec",
+      "public/brand/mountain-light.png": "812d8d5fec2d23803d07817ef0af8136424082d265801917e738ee68132fbe9f",
+      "components/layout/AppPage.tsx": "a0b12101ac8948f6a9e8ee88f959c2435bb42376cadd0f2fb498847b036b412c",
+      "lib/auth/constants.ts": "3384dd08c65fcc6eaa7f6e87c1049c79688b4ef7bc988287c8996f53e922ef9c",
+      "lib/presence-identity.ts": "2ce05c34e166e8e71bfc44dd23ae077c7510bb6f7dd791b5bdc5555d557a2d99",
+      "tests/fixtures/import-checkpoint-loading-ui-preview.tsx": "f8aa0a343615e7cbf59cc42422a72d64a2ae173d5c5a139e9ce0b97aded6feb0"
+    },
+    "infrastructureOriginalSourceHashes": {
+      "components/app/PresenceStamp.tsx": "a5231190998943fdc3bd990532b0a0068acfaccca0a39b51020a48bf98a3662b"
+    },
+    "styleSha256": "c6cbff07a3b18ebc0ff9aef4b18fc543c4d42965e03d0dc493203a38015f2e62",
+    "inputSha256": "dfb4ac6eb8bb7c0579e21c6410db35fdd32e187e4dfa7d2e20d898d9c1a5a220",
+    "launcherSha256": "bc4146599da972e4cea3406b51cd8c07708035698bafa592c3e1e4e976251173",
+    "cookieInfrastructureSha256": "96112abe503165da4d93c3fe4b72dda0c66d5f61b05b2e8dca5a94be1dda8c03",
+    "generatedPageSha256": "be0b98e9cc2ebc9b4934f116fdaff07d91d3ed2a3e0b1e364fb52882b6d78f33",
+    "infrastructureDoubles": {
+      "components/app/PresenceStamp.tsx": "\"use client\";export function usePresenceRaw(serverRaw:string|null){return serverRaw;}"
+    },
+    "limits": "Loopback synthetic inputs only; no credentials, .env, auth verification, database, API, AI, production data or writes; not a cold paint or production E2E claim"
+  },
+  "cases": [
+    {
+      "scenario": "owned",
+      "theme": "dark",
+      "url": "http://127.0.0.1:4341/?case=owned&theme=dark",
+      "httpStatus": 200,
+      "responseSha256": "aa9161881c086e306362e2ff89eb0c3cfed072d87d0a2d951812dc12c658c86a",
+      "renderedImages": [
+        "/brand/mountain.png"
+      ],
+      "statusNodes": [
+        {
+          "role": "status",
+          "aria-live": "polite",
+          "class": "sr-only"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  owned  \u00b7  dark Loading Insights\u2026 Insights Patterns Vertsai finds in your trading. \u00a0 \u00a0"
+    },
+    {
+      "scenario": "owned",
+      "theme": "light",
+      "url": "http://127.0.0.1:4341/?case=owned&theme=light",
+      "httpStatus": 200,
+      "responseSha256": "411ec8925ff134d7406655cd443796b68d4e6b0a793686c60109d396fdc882be",
+      "renderedImages": [
+        "/brand/mountain-light.png"
+      ],
+      "statusNodes": [
+        {
+          "role": "status",
+          "aria-live": "polite",
+          "class": "sr-only"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  owned  \u00b7  light Loading Insights\u2026 Insights Patterns Vertsai finds in your trading. \u00a0 \u00a0"
+    },
+    {
+      "scenario": "none",
+      "theme": "dark",
+      "url": "http://127.0.0.1:4341/?case=none&theme=dark",
+      "httpStatus": 200,
+      "responseSha256": "02ee77977c86a479e0ea968aa21cf9840949d4b091a1f41edd4a887243c7fd73",
+      "renderedImages": [
+        "/brand/insights-desk.png"
+      ],
+      "statusNodes": [
+        {
+          "role": "status",
+          "aria-live": "polite",
+          "class": "sr-only"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  none  \u00b7  dark Loading Insights\u2026 Insights Turn Your Data Into Insights Discover patterns, spot opportunities, and make smarter trading decisions. Start trading to see insights \u2014 not available yet Small insights. Big progress."
+    },
+    {
+      "scenario": "unknown",
+      "theme": "dark",
+      "url": "http://127.0.0.1:4341/?case=unknown&theme=dark",
+      "httpStatus": 200,
+      "responseSha256": "9d019e31c2f96fa689e146261efad160b2200332305b59f6cb991db7489f1d75",
+      "renderedImages": [],
+      "statusNodes": [
+        {
+          "data-route-loading": "Insights",
+          "role": "status",
+          "aria-live": "polite"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  unknown  \u00b7  dark Loading Insights\u2026"
+    },
+    {
+      "scenario": "malformed",
+      "theme": "dark",
+      "url": "http://127.0.0.1:4341/?case=malformed&theme=dark",
+      "httpStatus": 200,
+      "responseSha256": "c52e844ed4412dd8e55841ad471ddfc3002c1e8f37b1c257e28e389140efd01f",
+      "renderedImages": [],
+      "statusNodes": [
+        {
+          "data-route-loading": "Insights",
+          "role": "status",
+          "aria-live": "polite"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  malformed  \u00b7  dark Loading Insights\u2026"
+    },
+    {
+      "scenario": "foreign",
+      "theme": "dark",
+      "url": "http://127.0.0.1:4341/?case=foreign&theme=dark",
+      "httpStatus": 200,
+      "responseSha256": "e8f22fba622341d8baad8996f9ca4f16ac8d9d19889e789e21fa9581721f8349",
+      "renderedImages": [],
+      "statusNodes": [
+        {
+          "data-route-loading": "Insights",
+          "role": "status",
+          "aria-live": "polite"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  foreign  \u00b7  dark Loading Insights\u2026"
+    },
+    {
+      "scenario": "missing-session",
+      "theme": "dark",
+      "url": "http://127.0.0.1:4341/?case=missing-session&theme=dark",
+      "httpStatus": 200,
+      "responseSha256": "f6fc99f8b71cfc39c560fff2e5d2d20764128971b65acb812572f26fa8b561f0",
+      "renderedImages": [],
+      "statusNodes": [
+        {
+          "data-route-loading": "Insights",
+          "role": "status",
+          "aria-live": "polite"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  missing-session  \u00b7  dark Loading Insights\u2026"
+    },
+    {
+      "scenario": "no-theme",
+      "theme": "dark",
+      "url": "http://127.0.0.1:4341/?case=no-theme&theme=dark",
+      "httpStatus": 200,
+      "responseSha256": "4995d3d9a91137660e0bc430f54e761fcd7d91e1b62b9b010aee9e0accbf1223",
+      "renderedImages": [],
+      "statusNodes": [
+        {
+          "data-route-loading": "Insights",
+          "role": "status",
+          "aria-live": "polite"
+        }
+      ],
+      "visibleText": "owned none unknown malformed foreign missing-session no-theme Switch theme Isolated loading fixture \u00b7  no-theme  \u00b7  dark Loading Insights\u2026"
+    }
+  ]
+}

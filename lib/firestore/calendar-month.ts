@@ -1,4 +1,6 @@
 import "server-only";
+import {readFinancialGroups,readFinancialMutationToken} from "@/lib/firestore/import-financial-groups";
+import type {FinancialGroupRecord} from "@/lib/trading/financial-knowledge";
 
 import { accountTradedSpan, listTradePage } from "@/lib/firestore/trades";
 import type { Trade } from "@/lib/trading/trades";
@@ -32,7 +34,7 @@ export const CALENDAR_TRADE_MAX_PAGES = 40;
 export const CALENDAR_TRADE_PAGE_SIZE = 200;
 
 export type MonthTrades =
-  | { status: "complete"; trades: Trade[] }
+  | { status: "complete"; trades: Trade[]; groups?:Map<string,FinancialGroupRecord>; groupReadUnavailable?:boolean }
   | { status: "unavailable"; reason: "limit" | "cursor-changed" | "read-failed" };
 
 export type AccountTradedSpanRead =
@@ -67,7 +69,7 @@ export async function readAccountTradedSpan(
   }
 }
 
-export async function readMonthTrades(
+async function readMonthTradesOnce(
   uid: string,
   accountId: string,
   fromTradingDay: string,
@@ -107,7 +109,11 @@ export async function readMonthTrades(
 
     trades.push(...result.trades);
 
-    if (!result.nextCursor) return { status: "complete", trades };
+    if (!result.nextCursor) {
+      if(!trades.some(t=>t.financial?.groupRef))return {status:"complete",trades};
+      const joined=await readFinancialGroups(uid,trades);
+      return joined.status==="available"?{status:"complete",trades,groups:joined.groups}:{status:"complete",trades,groupReadUnavailable:true};
+    }
     cursor = result.nextCursor;
   }
 
@@ -140,4 +146,9 @@ export async function readCalendarTrades(
   ]);
 
   return { month, leadingEdge, trailingEdge };
+}
+
+/** Keep query completeness separate from a changing trade/group financial snapshot. */
+export async function readMonthTrades(uid:string,accountId:string,fromTradingDay:string,toTradingDay:string):Promise<MonthTrades>{
+ try{for(let attempt=0;attempt<2;attempt++){const before=await readFinancialMutationToken(uid,accountId),result=await readMonthTradesOnce(uid,accountId,fromTradingDay,toTradingDay);if(result.status!=="complete")return result;if(await readFinancialMutationToken(uid,accountId)===before)return result;}return {status:"unavailable",reason:"read-failed"};}catch{return {status:"unavailable",reason:"read-failed"};}
 }

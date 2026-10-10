@@ -1,0 +1,47 @@
+{
+  "HEAD": "b9b5ba2bf2952983e29457bf59d3ac1655d05c56",
+  "initial_HEAD": "b9b5ba2bf2952983e29457bf59d3ac1655d05c56",
+  "staged": [],
+  "new_or_changed_unrelated_work": [
+    {
+      "path": "lib/coach-ai.ts",
+      "status": " M",
+      "sha256": "fb680948e5f0c9a353573b2e23a204776bbdc1063c9ec9a928eab0bf4bde7410"
+    },
+    {
+      "path": "lib/coach-memory-intent.ts",
+      "status": " M",
+      "sha256": "1c7baa226a851276e4c905a21e2053f0977f14f9585b0a6ad5412d32de1f6807"
+    },
+    {
+      "path": "lib/coach-memory.ts",
+      "status": " M",
+      "sha256": "8f1b800c4e97ce2a872df6a39fe13ecac661e87eb23c7c8695f4ddecd7f5fb71"
+    },
+    {
+      "path": "lib/coach-room.ts",
+      "status": " M",
+      "sha256": "5cdd14ac050d9f21feb7f69126e0dd1430a1c3884d22cd8dd0c169f2b1b0a97b"
+    },
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "status": " M",
+      "sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd"
+    },
+    {
+      "path": "tests/coach-memory-intent.test.ts",
+      "status": " M",
+      "sha256": "8c846e0c7a847e85d2adf024f439b09890f508e2116f5b0a3991cbc0698226e4"
+    },
+    {
+      "path": "tests/coach-memory.test.ts",
+      "status": " M",
+      "sha256": "f5a7603c53ea8a3e20680ad738e793a384858fda4d0398c73bfa27cbff45e59a"
+    },
+    {
+      "path": ".claude/launch.json",
+      "status": "??",
+      "sha256": "d85a5bf7af400e09919f326bd2ef9c21f0c725f74db7a0ed1a890953f41708eb"
+    }
+  ]
+}

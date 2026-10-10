@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "status": "PASS",
+  "at_utc": "2026-10-08T14:00:03.440779+00:00",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "accepted_phase": 5,
+  "last_astra_verdict": "PHASE5ACCEPTED",
+  "accepted_source_union": 256,
+  "independent_binding_count": 25,
+  "independent_logs": 2,
+  "baseline": {
+    "path": ".agent/importer/PHASE_6_BASELINE.json",
+    "sha256": "5eae7785af5214f7952e40dfc9e54855e0e3f8a37637a9709a83fdf7377f45e2"
+  },
+  "source_baseline": {
+    "path": ".agent/importer/PHASE_6_SOURCE_BASELINE.json",
+    "sha256": "5ca489bed7b9662eef04be107b599a57b556304ce20b66ca0c73aea819ad5cb8"
+  },
+  "roadmap_phase6": "provider accelerators/additional providers/conflict-checked enrichment",
+  "implementation_started": false,
+  "writes": "Coordination and private source backups only; no Git or production writes"
+}

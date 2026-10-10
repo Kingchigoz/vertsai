@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "status": "correction fixture stopped",
+  "fixture_session": 92288,
+  "fixture_exit": 0,
+  "fixture_workspace": "/private/tmp/vertsai-import-phase4-ui-S0Y9FC",
+  "port": 4318,
+  "listener_probe_command": [
+    "lsof",
+    "-nP",
+    "-iTCP:4318",
+    "-sTCP:LISTEN"
+  ],
+  "listener_probe_exit": 1,
+  "listener_probe_output": "",
+  "root_browser_cleanup": "User-requested native Chrome separate fixture window closed; original Insights window preserved; mobile override restored/off, devtools closed. Prior IAB tab closed/viewport reset. Both PASS artifacts bound.",
+  "prior_fixture_evidence": ".agent/importer/PHASE_4_CORRECTION_IAB_BROWSER_SHUTDOWN.json"
+}

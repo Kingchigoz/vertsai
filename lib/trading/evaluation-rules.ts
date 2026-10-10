@@ -241,7 +241,7 @@ export interface RuleStanding {
    * Absent when no day has been counted, which is not the same as a day that made nothing —
    * so the rule says nothing at all rather than reporting nought used.
    */
-  latestDay?: { tradingDay: string; netPnlMinor: number } | null;
+  latestDay?: { tradingDay: string; netPnlMinor: number | null } | null;
 }
 
 /** Said once, wherever a rule needs an equity curve Vertsai does not keep. */
@@ -342,12 +342,13 @@ export function ruleDetailRows(
      * it said before any of this and is still true.
      */
     const latest = standing?.latestDay ?? null;
-    const realisedLoss = latest && latest.netPnlMinor < 0 ? -latest.netPnlMinor : 0;
+    const dailyKnown = latest !== null && latest.netPnlMinor !== null;
+    const realisedLoss = dailyKnown && latest.netPnlMinor! < 0 ? -latest.netPnlMinor! : 0;
 
     rows.push(
       row("Daily loss limit", money(rules.dailyLossLimitMinor), {
-        progress: latest ? `${money(realisedLoss)} realised on ${latest.tradingDay}` : undefined,
-        pending: latest ? undefined : TRACKING_NEEDS_BALANCE_HISTORY,
+        progress: dailyKnown ? `${money(realisedLoss)} realised on ${latest.tradingDay}` : undefined,
+        pending: latest && !dailyKnown ? "Daily financial result unavailable" : latest ? undefined : TRACKING_NEEDS_BALANCE_HISTORY,
       }),
     );
   }

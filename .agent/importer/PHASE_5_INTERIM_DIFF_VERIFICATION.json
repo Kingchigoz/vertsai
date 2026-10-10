@@ -1,0 +1,501 @@
+{
+  "at_utc": "2026-10-08T08:19:40.595579+00:00",
+  "status": "Root interim mechanical candidate/diff validation, gate still pending",
+  "files_sha256": "aea4fd0527abfa5776ac8c4290adafcb407f7edb1a8f7e0a1afd8c7d1c3768e4",
+  "diff_sha256": "1b0c31e2de79d25392232bc7aad4977cfe509892ba0b0c9027d2a8073187a18b",
+  "review_files": 122,
+  "patch_sections": 122,
+  "all_scope_hashes_and_patch_reconstruction_match": true,
+  "failures": [],
+  "patches": [
+    {
+      "path": ".env.example",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/accounts/[accountId]/daily-loss-line.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/accounts/[accountId]/page.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/accounts/[accountId]/top-setups.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/calendar/page.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/insights/page.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/playbook/[setupId]/page.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "app/app/trades/actions.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/AccountPro.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/AccountProPanels.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/AccountRecentTrades.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/AccountsWorkspace.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/CalendarMonthGrid.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/CalendarMonthStats.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/CalendarStats.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/PlaybookParts.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/TradeImport.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/TradeTable.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "docs/import-phase-5-operations.md",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "docs/import-phase-5.md",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "firestore.indexes.json",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/coach-facts.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/coach-finance.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/coach-memory.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/account-analytics.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/account-days.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/calendar-month.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/coach-context.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/import-coverage.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/import-financial-groups.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/import-preview-recovery.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/import-session-internals.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/import-worker-control.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/dataset.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/detectors/behaviour.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/detectors/consistency.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/detectors/instrument.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/detectors/performance-shift.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/detectors/setup.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/detectors/shared.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/detectors/timing.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/directive.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/orchestrator.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/stored.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/trader.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/types.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/insights/version.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/server/import-financial-policy.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trade-draft.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/account-analytics.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/account-days.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/account-equity.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/calendar-stats.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/calendar.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/evaluation-rules.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/executions.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/financial-coverage.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/adapters/trade-the-pool.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/financial-plan.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/financial-reconstruction.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/jobs.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/preview-approval.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/session-handoff-contract.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/session-preview-contract.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/source.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/import/worker-contract.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/performance.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/playbook-stats.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/trade-derivation.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "scripts/import-phase-5-ui-preview.mjs",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/account-performance-repository.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/calendar-month-repository.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/coach-memory.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-desktop.csv",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-hashes.json",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-reversal.csv",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-ui-preview.tsx",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/helpers/import-firestore.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/helpers/import-phase-5.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-duplicate-repository.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-4-hashes.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-desktop-interpretation.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-edits.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-end-to-end.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-financial-knowledge.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-groups.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-hashes.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-persistence.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-preview-approval.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-readers.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-reconstruction.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-security-resources.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/import-phase-5-ui.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/insights-handoff.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/insights-synthesis.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/insights-trader.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/insights.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/trade-import.test.ts",
+      "patch_reconstructs_current_exact": true
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "patch_reconstructs_current_exact": true
+    }
+  ],
+  "no_repo_source_write": true
+}

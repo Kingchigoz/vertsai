@@ -1,0 +1,120 @@
+{
+  "at_utc": "2026-10-08T07:16:34.917481+00:00",
+  "items": [
+    {
+      "path": "app/app/development/development-loading.ts",
+      "sha256": "f108ce1418c6f0ba8464e036bdb49aa139f932a0db6191c8c0155e6b2ad0aff8",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/app/app/development/development-loading.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "app/app/development/loading.tsx",
+      "sha256": "46f8b8cd8dc90fd02819d6d4ad089d08c0c1f66fecad726e9fad56a31bda031d",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/app/app/development/loading.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "app/app/development/page.tsx",
+      "sha256": "ad6e28fc7304673d77f03f96204403db1d719dc2839fe2c2665190e1730f83ca",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/app/app/development/page.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "app/app/insights/actions.ts",
+      "sha256": "cbb9456faf9a5a074f560adae6a1fdb8aa5f0b50850f7feb96c68db13c4aa3ee",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/app/app/insights/actions.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "components/app/DevelopmentEntryLoading.tsx",
+      "sha256": "340307ac20b93ecfd09a637d9783cdd702a6414fd74e2d7d4ef69b398d034bf0",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/components/app/DevelopmentEntryLoading.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "components/app/DevelopmentFirstRun.tsx",
+      "sha256": "5057f6ddf7532800925c83224fd5a9a82fd9b72dea18cacdba422500bcd10187",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/components/app/DevelopmentFirstRun.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "components/app/DevelopmentScreen.tsx",
+      "sha256": "cdc0163a034ea00577f4284b47815796489e71bbf4071399bc0d429c30b00669",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/components/app/DevelopmentScreen.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "components/app/PresenceStamp.tsx",
+      "sha256": "382d6c042bf3d397b69a7f647cc28b8699e0c31cc6df66c6c7107671a4e0c7ef",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/components/app/PresenceStamp.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "components/app/coach/room/parts.tsx",
+      "sha256": "753393cdcf6af2f934242ec7bd11fa75bd397f3bd83720669fd0370446169f62",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/components/app/coach/room/parts.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "components/app/insights/InsightsSkeleton.tsx",
+      "sha256": "96f7401137c6771777902175a35c73897fde18a71147c3643269481f4906698d",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/components/app/insights/InsightsSkeleton.tsx",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "lib/coach-ai.ts",
+      "sha256": "d7d98a7a61f172e2d70fff7ea8ca14ebcea26535702e242fecb2d1154266c8cf",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/lib/coach-ai.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "lib/coach-room.ts",
+      "sha256": "9be3191baf323ac856fd9a4c00b592c58bb5f2229174fad4e39e3f2449618773",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/lib/coach-room.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "lib/firestore/coach-conversations.ts",
+      "sha256": "debe22b5c035a9a29f1454f418e0aa6f1e5a6cd29a6acd5ead94e9475d7dc895",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/lib/firestore/coach-conversations.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "lib/firestore/coach-handoff.ts",
+      "sha256": "9d37390c5db58bd3c5b39191b2f570c31f3c7039b75ef5ce43ad2a60b3d3ee0f",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/lib/firestore/coach-handoff.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "lib/insights/interpret.ts",
+      "sha256": "2f84b2728c036a182f3ffbcab6c78378dce18696c78e1019c7621f80636b7ca4",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/lib/insights/interpret.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "lib/presence.ts",
+      "sha256": "b7caf906ab4b7cb45266b660d2932be4c78c417fedaf636768f4c0632371f539",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/lib/presence.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "lib/trading/import/mapping-suggestions.ts",
+      "sha256": "af263642d2c5be610c866d112b57c02d3b705824ba36641fdb24a2b54ff96325",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/lib/trading/import/mapping-suggestions.ts",
+      "attribution": "Sol two advisory alias insertions removed byte-exact to accepted baseline; not concurrent work"
+    },
+    {
+      "path": "tests/finance-loading-state.test.ts",
+      "sha256": "b454d34410d72b34fa584ee76fd37c943e2029d38e77d6d42bca99964bb5fe3f",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/tests/finance-loading-state.test.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    },
+    {
+      "path": "tests/screen-loading-state.test.ts",
+      "sha256": "dd4be1f674a5f38037a9878b26ae815693c9eefce9faff41a1be261e0e23c006",
+      "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw/tests/screen-loading-state.test.ts",
+      "attribution": "Unrelated concurrent work: Sol has never edited this path during Phase5; preserve current bytes"
+    }
+  ],
+  "backup": "/private/tmp/vertsai-phase5-outside-scope-oikvf0nw"
+}

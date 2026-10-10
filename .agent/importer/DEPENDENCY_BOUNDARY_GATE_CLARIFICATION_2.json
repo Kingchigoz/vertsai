@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "id": "DB-C2",
+  "status": "PROSPECTIVE_CONSOLIDATED_NARROW_GATE_AND_LOADING_SCOPE_AUTHORIZED_NOT_FINAL_ACCEPTANCE",
+  "strategy": "OPTION 3 \u2014 DECOUPLE INSIGHTS DEPENDENCY",
+  "author": "GPT-6 Astra Medium dependency architect",
+  "immutableAuthorityPins": {
+    ".agent/importer/DEPENDENCY_BOUNDARY_CONTRACT.md": "5a0bd7a62afd99d3a78d7cfa4e65d4b3fb8ef7dee843489fb3c97535adc8fb31",
+    ".agent/importer/DEPENDENCY_BOUNDARY_CLASSIFICATION.json": "cdbc4f3f2eb6a376ddefd257817c783632fc1d3a30c7825c8aff00291170375e",
+    ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION.json": "363b15194f6876fb2dd01c788c3c0393ee86af8a04f965c9392ee01f4e93baf6",
+    ".agent/importer/PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37"
+  },
+  "input": {
+    "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CONFLICT_2.json",
+    "sha256": "88db59d9b46abbe5ae05810ec7f04c5907e541ae6ed55f98a6b24f37a36a1867",
+    "testedIndexTree": "ce72927520d8142f53d5259cae49b16bcdfd6b13"
+  },
+  "decision": "Authorize the exact three HEAD-based Coach compatibility test projections and exact two HEAD-based loading prerequisites. Preserve the entire workspace-mountain test, financial assertions, DB-C1, original285 inventory, exact seven historical supersessions and original47-of65 boundary. These five separately authorized paths repair assumptions/dependencies introduced by that boundary; none retroactively changes P5/P6 acceptance.",
+  "fixedAdditionalExistingSourcePaths": [
+    {
+      "path": "tests/coach-account-scope.test.ts",
+      "HEADSha256": "c29d9358ce88f172d1ea8eaf7bc0fe06845136d1c201b559b1c5d1675346666d",
+      "indexSha256": "c29d9358ce88f172d1ea8eaf7bc0fe06845136d1c201b559b1c5d1675346666d",
+      "normalWorktreeSha256MustRemain": "710a3c776ab9ffec2a32d37aa77a0631f1b5b029dfa350f81509fbe6ff99456d",
+      "prospectiveSha256": "9fdf270b05b256dcdb50d500ab66dc1b4ac219dbfc8488070fd638cfd928a4df",
+      "mode": "100644",
+      "patchSha256": "e84318065ebecf51eb08198194f2b3780794b8b3fb8b25dc3ea03825a9933130"
+    },
+    {
+      "path": "tests/coach-room.test.ts",
+      "HEADSha256": "63cb0d335e9a90a8fe6c468b726b9bb17d779c5cb3ec02aa16bcc507b33a12c3",
+      "indexSha256": "63cb0d335e9a90a8fe6c468b726b9bb17d779c5cb3ec02aa16bcc507b33a12c3",
+      "normalWorktreeSha256MustRemain": "50cf32b5f3cac0564f4f713a2b35e426e58dd42edf1f9b75e53c473db64380b8",
+      "prospectiveSha256": "5018516c5118e5440259ae160b93a56f906c4affb04a9ea2aee177eb3d34f65f",
+      "mode": "100644",
+      "patchSha256": "3e40c11db471822e89d28eb4b2a86ec9df5b7a094b017abac528b5a07f7e44af"
+    },
+    {
+      "path": "tests/coach-reply-pipeline.test.ts",
+      "HEADSha256": "88a5b2c828c6a1557fa286b90d6419c461a333a2c279800e85afc4b3f0530b94",
+      "indexSha256": "88a5b2c828c6a1557fa286b90d6419c461a333a2c279800e85afc4b3f0530b94",
+      "normalWorktreeSha256MustRemain": "35124cb099a0c59bceda499964c261ec1761977b04c1fb2483448e6e40288043",
+      "prospectiveSha256": "d1073345f9e1cfb28da77d82e4eba32a69ef407359bd87d1ee6bbb3df6d64aa6",
+      "mode": "100644",
+      "patchSha256": "9f9326476f474b41c3d60b5e17d922d6fc773611ab2809818110d14d8201cff0"
+    },
+    {
+      "path": "app/app/insights/loading.tsx",
+      "HEADSha256": "6ffc8ee51e5fdb80e22b1ea81c2786989ed3ffcb4b94ab545f5b866c1364c6c1",
+      "indexSha256": "6ffc8ee51e5fdb80e22b1ea81c2786989ed3ffcb4b94ab545f5b866c1364c6c1",
+      "normalWorktreeSha256MustRemain": "53e2cc7777cd098577babc1c73eb6cbe297d6ba8dabb117354f067b793b3183a",
+      "prospectiveSha256": "2672b70fb0e706b6fa1ebea5cdd0ec2065a45cdc47112805b8c917d065ee6aea",
+      "mode": "100644",
+      "patchSha256": "da8069599f7a5bae5ba3eb6e05f59bda377c040656336c38743abec60a06ce4c"
+    },
+    {
+      "path": "components/app/InsightsEntryLoading.tsx",
+      "HEADSha256": "838005f47eaa3d17fa948f0cf118996ef5056bdd318fa4555c350c0280383b45",
+      "indexSha256": "838005f47eaa3d17fa948f0cf118996ef5056bdd318fa4555c350c0280383b45",
+      "normalWorktreeSha256MustRemain": "2dc584a66ae8f1ecd0706c0edff689c7fd2869709dc58598dd20bf20e064547b",
+      "prospectiveSha256": "94d549fd60ce78781e7d9e76746dfd8d3c0649367a84725144722713e478bd7f",
+      "mode": "100644",
+      "patchSha256": "15ff2a58534392e4588150ac7a02be947b0c41a87c9d932709c17b73ed40e664"
+    }
+  ],
+  "fixedAdditionalNewBrowserPaths": [
+    "scripts/import-checkpoint-loading-ui-preview.mjs",
+    "tests/fixtures/import-checkpoint-loading-ui-preview.tsx"
+  ],
+  "excludedDirtySkeleton": {
+    "path": "components/app/insights/InsightsSkeleton.tsx",
+    "normalWorktreeSha256": "96f7401137c6771777902175a35c73897fde18a71147c3643269481f4906698d",
+    "HEADExists": false,
+    "indexExists": false,
+    "excludedAndPreservedUnstaged": true,
+    "reason": "Do not absorb the discovery-grid/chart/pulse-layout redesign. The proposed loading source reuses only existing indexed AppPage/WorkspaceLoadingBackdrop/AccountSelectPlaceholder and the exact existing heading classes/copy."
+  },
+  "unchangedWorkspaceMountainGuard": {
+    "path": "tests/workspace-mountain.test.ts",
+    "HEADSha256": "9b184043a5e457277c9127ca6c6f37c88d47bb5bab57c9e39a12e122c55038bb",
+    "indexSha256": "9b184043a5e457277c9127ca6c6f37c88d47bb5bab57c9e39a12e122c55038bb",
+    "normalWorktreeSha256": "9b184043a5e457277c9127ca6c6f37c88d47bb5bab57c9e39a12e122c55038bb",
+    "allAssertionsPreserved": true,
+    "prospectiveTargetedResult": "5/5 original guard cases pass; removing only the proposed workspace backdrop makes the original late-mountain assertion fail again"
+  },
+  "reasonsByPath": {
+    "tests/coach-account-scope.test.ts": "Load actual new handoff dependency graph rather than an empty behavior stub; keep original repository controls and every original assertion, with two additional loader confinement assertions. No financial behavior is changed.",
+    "tests/coach-room.test.ts": "The original contract explicitly adds only Insight to six existing subject kinds. Update only exact closed catalog expectation and title to seven; Development and any eighth kind remain rejected by the exact list.",
+    "tests/coach-reply-pipeline.test.ts": "The required full-byte Insights model module has a feature-specific Gemini configuration. Update only exact model-name-bearing file list and title to these two files. Coach model literal/config and every generation/session/App Check/ordering/resource assertion remain unchanged; a third model location still fails.",
+    "app/app/insights/loading.tsx": "Use existing indexed backdrop, AppPage, title/copy and chooser placeholder for the now-analyzed route, composed server-side from cookies only. No finding, financial figure, account data, authentication or persistence work is introduced.",
+    "components/app/InsightsEntryLoading.tsx": "Use actual existing owner-hint parser/frame selector: owned known-account with readable theme displays supplied real workspace; known-none displays literal HEAD first-run without chooser; unknown, mismatched owner, missing session tag or missing theme stays neutral. Account presentation hint is not evidence of sufficient history or authority."
+  },
+  "implementationAndHashRules": [
+    "Stage five exact prospective hashes as100644 via private candidates; verify HEAD/index base hashes before mutation and preserve every normal-worktree SHA listed. Do not git-add whole dirty files.",
+    "Bind this immutable DB-C2 authority and the immutable input packet. Add exactly these five current-source compatibility rows to separately named checkpoint authority/manifest/evidence; test fixed path-set equality, mode, literal new/old hashes and exact inverse-to-HEAD reconstruction from pinned packet. No directory wildcard, optional environment switch or arbitrary override.",
+    "Keep P5/P6 historical currentCheckpointHash override set exactly seven; none of these five is in original285 accepted inventory. Keep DB-C1 exact projection and authority unchanged. No modification of historical manifest, contract, gate vector or accepted source claim.",
+    "Keep original36 full prerequisites,11 projections,18 exclusions and47-of65 boundary unchanged; disclose DB-C1 one test and DB-C2 five source paths outside that65 separately.",
+    "Extend already-authorized tests/import-checkpoint-boundary.test.ts and new boundary manifest/authority mechanics only to assert DB-C2 closed sets/inverses and meaningful seven loading branches, while preserving all existing assertions. Bind exact post-change hashes in final evidence. No other existing source scope is enlarged.",
+    "Keep tests/workspace-mountain.test.ts exact SHA9b184043a5e457277c9127ca6c6f37c88d47bb5bab57c9e39a12e122c55038bb. Keep dirty InsightsSkeleton absent from index and unchanged in worktree. Keep all original Coach assertions except the two exact closed catalog expectations, with unchanged test cases and all financial/security/account-scope behavior.",
+    "Rebuild final HEAD+index export and record complete source identity. Rerun all immutable24 gate vectors, extended boundary checks, targeted lint including these five files and new supplement, unchanged full npm test without heavy competition, then both actual post-full TypeScript vectors. Preserve prior r5 logs rather than overwriting. Only frozen Account failure may remain; no new cancels/skips/todos.",
+    "Run positive104 test group and semantic loading branches on final index. Repeat five packet negative controls (unexpected context import, handoff path escape, eighth kind, third model location, missing loading backdrop) in clearly labeled private clones. Each must fail for the intended invariant, never contaminate final source.",
+    "No commit, push, deployment, live model/API/auth/Firestore operation, worker activation or production write. Root automatically routes completion and performs Chrome before final independent acceptance."
+  ],
+  "browserSupplement": {
+    "separatePlumbingRequired": true,
+    "existingFinancialFixtureFilesMustRemainExact": [
+      "scripts/import-checkpoint-ui-preview.mjs",
+      "tests/fixtures/import-checkpoint-ui-preview.tsx"
+    ],
+    "reason": "The original40 captured runtime bindings include the existing financial fixture itself. Editing it would invalidate an all40 equality claim. Use two new named supplement files above; never modify the old fixture just to add scenarios.",
+    "actualSourceRule": "Render actual final-index InsightsEntryLoading, owner-hint/frame modules and HEAD FirstRun. Build its workspace node by executing the actual final-index loading.tsx composition with deterministic cookie infrastructure double; resolve actual WorkspaceLoadingBackdrop/WorkspaceBackdrop, AppPage and AccountSelectPlaceholder. No hand-drawn alternative loader or copied product JSX presented as literal runtime. Cookie/service infrastructure may be doubled only inside safe fixture. Server/module boundaries may be evaluated in fixture tooling; original product files remain exact.",
+    "scenarios": [
+      "Owned with-account and readable dark/light theme uses actual supplied workspace/backdrop/title/held chooser at desktop1280x800 and mobile390x844.",
+      "Owned known-no-account uses literal HEAD InsightsFirstRun, no chooser or mountain workspace.",
+      "Unknown account hint, malformed hint, mismatched owner, missing session tag and absent readable theme each remain neutral loading status, no guessed picture/financial content."
+    ],
+    "nativeProof": "Root runs one bounded supplemental native Chrome batch: eight representative screenshots (owned workspace dark/light at both sizes, no-account both sizes, and neutral desktop/mobile), plus AX/branch evidence for every neutral condition. Check labels/status, overflow, legibility and existing viewport/preferences; stop only owned loopback fixture. No claim of cold-paint timing, full production-route E2E, physical mobile or sufficient-history inference.",
+    "bindings": "Record new index tree, exact two loading sources, separate fixture/launcher and full rendered module/style hashes, model/input bytes, native screenshot/AX hashes and owned shutdown. Bind old23 financial captures/model and original40 modules to current index through explicit exact equality proof; preserve their original timestamp/tree and label applicability reuse, never call them newly captured. State that the TWO product loading sources changed: whole product runtime is not unchanged. If any original40/model/style differs, do not claim all40 equality; explain changed closure and refresh affected financial visual evidence before final acceptance.",
+    "dependencyLimit": "Use only final index code and shared toolchain node_modules; no dirty source/skeleton, secrets or .env copied. New supplement outputs are evidence, not additional product feature source."
+  },
+  "independentEvidence": {
+    "verificationSha256": "146d61e6f846df6adb55ec55fa4c7a9131e4a86a8b0501eee1aed071b939538c",
+    "targeted": {
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/coach-account-scope.test.ts",
+        "tests/coach-room.test.ts",
+        "tests/coach-reply-pipeline.test.ts",
+        "tests/screen-loading-state.test.ts",
+        "tests/workspace-mountain.test.ts"
+      ],
+      "cwd": "/private/tmp/vertsai-boundary-astra-clarification-2/isolated-check",
+      "sourceTree": "ce72927520d8142f53d5259cae49b16bcdfd6b13",
+      "overlay": "exact five proposed files only",
+      "exit": 0,
+      "tests": 104,
+      "suites": 24,
+      "pass": 104,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "logSha256": "63c2ae0081f647410aba12e8ecd5e36bc44e629ea23b76a8d63db6bbc6ef8284"
+    },
+    "semantic": {
+      "sha256": "0f8bac81648e5471f67ff7a39ef6562fcf4a4cecf31850a12e34b6fa04333d17",
+      "result": {
+        "assertionResults": [
+          {
+            "path": "tests/coach-account-scope.test.ts",
+            "oldAssertions": 54,
+            "newAssertions": 56,
+            "originalAssertionsPreservedExceptExactTwoAllowedCatalogLists": true,
+            "testCases": 22
+          },
+          {
+            "path": "tests/coach-room.test.ts",
+            "oldAssertions": 63,
+            "newAssertions": 63,
+            "originalAssertionsPreservedExceptExactTwoAllowedCatalogLists": true,
+            "testCases": 17
+          },
+          {
+            "path": "tests/coach-reply-pipeline.test.ts",
+            "oldAssertions": 166,
+            "newAssertions": 166,
+            "originalAssertionsPreservedExceptExactTwoAllowedCatalogLists": true,
+            "testCases": 43
+          }
+        ],
+        "loadingBranches": {
+          "ownedWorkspace": true,
+          "noAccountHEADFirstRun": true,
+          "unknownNeutral": true,
+          "mismatchedOwnerNeutral": true,
+          "missingSessionNeutral": true,
+          "missingThemeNeutral": true,
+          "malformedHintNeutral": true
+        },
+        "infrastructureDoublesOnly": [
+          "JSX construction",
+          "presence subscription",
+          "leaf component identities"
+        ],
+        "realModules": [
+          "lib/presence.ts",
+          "app/app/insights/insights-loading.ts",
+          "components/app/InsightsEntryLoading.tsx"
+        ]
+      }
+    },
+    "inputLogHashesVerified": true,
+    "fiveExactForwardAndReverseProjectionsVerified": true
+  },
+  "disposition": "Prospective scope authorization only. No final checkpoint acceptance is granted until complete refreshed isolated gate and root source-bound native Chrome supplement are independently reviewed."
+}

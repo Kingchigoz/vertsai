@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "status": "CODE_GATE_COMPLETE_CHROME_PENDING",
+  "audited_baseline": {
+    "path": ".agent/importer/PHASE_5_AUDITED_BASELINE.json",
+    "sha256": "0d9b635fd89393f4f4c4fdc2c1d8ec3a104ce61d4e840c6080c963e5eb7ab750"
+  },
+  "packet": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_PACKET.md",
+    "sha256": "d14e04b76d4a4ed6967d91d24abb8cc88c2181e725400d1c07ea414289604f27"
+  },
+  "manifest_sha256": "f311d6992c7c2d82a0d09bcb02544f0b13585ccfd9f517a149365956275ac0df",
+  "review_files": 7,
+  "actual_corrected_sources": 6,
+  "files": [
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "audited_sha256": "3c5095bc529df01b4ba9b9c7a91ad204996c4fcb5e4a860eabf9971a498329b0",
+      "corrected_sha256": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+      "audit_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/app/app/trades/[tradeId]/page.tsx",
+      "reason": "P5-F1 explicit unavailable historical projection retaining evidence without links"
+    },
+    {
+      "path": "lib/firestore/import-financial-groups.ts",
+      "audited_sha256": "80081c353e19460d54a2554e7437f8e8e0fb4e082603855987697b264d93a76f",
+      "corrected_sha256": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+      "audit_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/import-financial-groups.ts",
+      "reason": "P5-F1 consistent original owned-account existence and bounded read-only group transaction"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "audited_sha256": "4928854bfd7f9c56955286fcba816ae9b994f05c480eb6521bb19fedb01b544a",
+      "corrected_sha256": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+      "audit_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/lib/firestore/trades.ts",
+      "reason": "P5-F2 account existence and valid token at every bounded aggregate fence"
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-hashes.json",
+      "audited_sha256": "699aa570e03d62268ed32ef0886a385bf369b7315671aca499fddc8a3a89326b",
+      "corrected_sha256": "f311d6992c7c2d82a0d09bcb02544f0b13585ccfd9f517a149365956275ac0df",
+      "audit_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-5-hashes.json",
+      "reason": "Closed correction manifest binds original baseline and packet; self excluded"
+    },
+    {
+      "path": "tests/import-phase-5-edits.test.ts",
+      "audited_sha256": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
+      "corrected_sha256": "371484c9e4369544a45c460b2afc5a3f9e9d86d9ce27e467be23f2f50efce110",
+      "audit_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-edits.test.ts",
+      "reason": "P5-F1 actual owner/archived/deletion/race/failure/bound controls"
+    },
+    {
+      "path": "tests/import-phase-5-readers.test.ts",
+      "audited_sha256": "99f589e9336ee63d2b7973399b440eafc427ed9b78411456a9ba06f0ce528dc9",
+      "corrected_sha256": "bcbd3c15f40e58929550eae7bbb59fd7b001a12fb4577efda6f24e0177caf28b",
+      "audit_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-readers.test.ts",
+      "reason": "P5-F2 actual initial/final account deletion/malformed/failure/legacy positive and retry/read-bound controls"
+    },
+    {
+      "path": "tests/import-phase-5-ui.test.ts",
+      "audited_sha256": "0ebeb779787d57761c03cf9c037f4932a4a489c4daa7bd30c624c40096a22dcf",
+      "corrected_sha256": "66346c2e83caaaa65291444d6935f183ae78e58694b0bf8154bb36538fdb8fd3",
+      "audit_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/import-phase-5-ui.test.ts",
+      "reason": "P5-F1 actual route projection and retained evidence/no-member SSR controls"
+    }
+  ],
+  "diff_sha256": "12bf20adf1766d06d3f5081a5c57d65d293a66527fbc8b9c0e2054f3ef5fe5e0",
+  "exact_temporary_patch_replay": {
+    "workspace": "/private/tmp/vertsai-phase5-correction-diff-g7arl6n5",
+    "command": [
+      "git",
+      "apply",
+      "--whitespace=nowarn",
+      "/Users/king/Documents/vertsai/.agent/importer/PHASE_5_CORRECTION_FILES.diff"
+    ],
+    "exit_code": 0,
+    "all_hashes_exact": true
+  }
+}

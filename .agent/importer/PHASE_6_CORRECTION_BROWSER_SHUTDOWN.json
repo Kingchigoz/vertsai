@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T18:47:09.958653+00:00",
+  "status": "OWNED_CORRECTION_FIXTURE_STOPPED_EXIT0_PORT_CLOSED",
+  "session_id": 33393,
+  "stop": "write_stdin owned33393 Ctrl-C; actual tool returned exit_code0",
+  "exit_code": 0,
+  "workspace": "/private/tmp/vertsai-import-phase6-ui-avnJvW",
+  "isolation": {
+    "path": ".agent/importer/PHASE_6_CORRECTION_BROWSER_ISOLATION.json",
+    "sha256": "806b78bccf3dba5392a3d2bb52b61f381b704ccfb19460613e3051f5e5302c4d"
+  },
+  "model": {
+    "path": "/private/tmp/vertsai-phase6-correction-model-20261008T1845.json",
+    "sha256": "38b97302ebca5309a96236a6797b2e1aa10f3ab3415e8b0ae21dadf2233931ce"
+  },
+  "launcher": {
+    "path": ".agent/importer/phase6_correction_ui_launcher.mjs",
+    "sha256": "b951917d746ee7549821bbe270e413c3f6ff4a4fb515827b525efb9198fbe6ce"
+  },
+  "launcher_log": {
+    "path": "/private/tmp/vertsai-phase6-correction-browser-launcher-2.log",
+    "sha256": "163f715ada66823466e578042f575c3cf950273bdfb0e4a0f98d918a755d7c6a"
+  },
+  "port_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "historical_launcher_processes_logs_models_isolations_and_browser_proofs_unchanged": true
+}

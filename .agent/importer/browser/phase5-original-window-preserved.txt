@@ -1,0 +1,104 @@
+Window: "Development · Vertsai", App: Google Chrome.
+0 standard window Development · Vertsai - Part of group ✅Vertsai Development system - Google Chrome - Curious, URL: localhost:3000/app/development, Secondary Actions: Raise
+	1 container Development · Vertsai - Part of group ✅Vertsai Development system - Google Chrome - Curious, URL: localhost:3000/app/development
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: localhost:3000/app/development, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Extensions
+				14 button Curious
+				15 pop up button Chrome
+			16 toolbar Bookmarks
+				17 toolbar Saved Tab Groups
+					18 saved tab group button  ✅Vertsai Development system group - Opened
+					19 button Tab groups
+				20 splitter Separator
+				21 bookmark button stonk ↓ $3.08K | Axiom SOL
+				22 pop up button Menu containing hidden bookmarks
+				23 bookmark folder button All Bookmarks
+				24 splitter Separator
+			25 container
+				26 scroll area
+					27 HTML content Development · Vertsai, URL: localhost:3000/app/development
+						28 container
+							29 link Vertsai home, Value: localhost:3000/app
+							30 button Open navigation
+						31 container
+							32 heading Development, Value: 1
+								33 text Development
+							34 text What you are working on, and whether it is changing.
+							35 container Your focus
+								36 container
+									37 text Gathering evidence Since  8 Oct All accounts (9)
+									38 heading Finish within 3 trades, Value: 2
+										39 text Finish within 3 trades
+									40 text End each session by your 3rd trade. No sessions since you started yet. The next session is where this begins. Vertsai needs 6 before it says anything about change.
+									41 button Ask Coach about this
+									42 button Pause
+									43 button Close focus
+									44 definition list
+										45 container At the start
+											46 text At the start
+										47 text 67%
+										48 text 20 of 30 sessions
+										49 container Since you started
+											50 text Since you started
+										51 text None yet
+										52 text No sessions yet
+									53 text How often you followed it, in the situations where it mattered.
+									54 container
+										55 image Before you started: 20 of 30 sessions followed. No sessions since you started yet.
+										56 text 3 or fewer More than 3
+							57 container About this focus
+								58 container
+									59 heading What changed, Value: 3
+										60 text What changed
+									61 text Nothing yet. This updates when your next session is in your trades.
+								62 disclosure triangle How Vertsai measures this
+									63 text How Vertsai measures this
+								64 link See what else Insights found, Value: localhost:3000/app/insights
+							65 container Past focuses
+								66 heading What you have worked on, Value: 2
+									67 text What you have worked on
+								68 content list
+									69 container
+										70 text Reset after a loss Set aside 8 Oct to 8 Oct ,  2 accounts No losses counted
+						71 button Open Next.js Dev Tools
+			72 container Infobar Container
+				73 container Infobar
+					74 container
+						75 text "Claude" started debugging this browser
+						76 button Cancel
+					77 button Close
+			78 pop up button Tab search
+			79 container
+				80 tab group
+					81 tab group  group Vertsai Insights agentic foundation - 1 Tab, •  localhost - Expanded
+					82 tab (settable, boolean) localhost - Part of group Vertsai Insights agentic foundation - Network error, Value: off
+					83 tab (settable, boolean) Credentials - n8n - Memory usage - 283 MB, Value: off
+			84 button New Tab
+			85 button Open Gemini in Chrome
+	86 close button
+	87 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	88 minimize button
+89 menu bar
+	90 Chrome
+	91 File
+	92 Edit
+	93 View
+	94 History
+	95 Bookmarks
+	96 Profiles
+	97 Tab
+	98 Window
+	99 Help
+
+The focused UI element is 27 HTML content Development · Vertsai, URL: localhost:3000/app/development

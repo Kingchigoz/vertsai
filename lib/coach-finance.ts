@@ -212,9 +212,10 @@ function tradeTally(trades: AroundEvent["before"], currency: string): string {
   if (trades.length === 0) return "no trades";
   const closed = trades.filter((trade) => trade.status === "closed" && trade.currency === currency);
   const open = trades.length - closed.length;
-  const net = closed.reduce((sum, trade) => sum + trade.netPnlMinor, 0);
+  let net:number|null=0;
+  for(const trade of closed){if(trade.netPnlMinor === null){net=null;break;} net+=trade.netPnlMinor;if(!Number.isSafeInteger(net)){net=null;break;}}
   const parts = [plural(trades.length, "trade")];
-  if (closed.length) parts.push(`net ${formatPnl(money(net, currency))}`);
+  if (closed.length) parts.push(net === null ? `${closed.filter(t=>t.netPnlMinor !== null).length} of ${closed.length} outcomes known; trade-based comparison unavailable` : `net ${formatPnl(money(net, currency))}`);
   if (open) parts.push(`${open} not closed`);
   return parts.join(", ");
 }

@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "status": "EXACT MECHANICAL TEST-ONLY AUTHORIZATION \u2014 no phase acceptance",
+  "id": "P5-A1",
+  "path": "tests/trade-validation.test.ts",
+  "pre_edit_sha256": "d55a23eace35e9f192293618c8ef9889e1c54c7dcbdd7173b9fe86236a6c2f72",
+  "expected_post_edit_sha256": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5",
+  "base_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "base_allowlist_sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+  "edits": [
+    {
+      "operation": "insert-before-exact-unique-anchor",
+      "anchor": "    assert.equal(read!.netPnlMinor, read!.grossPnlMinor - read!.feesTotalMinor);",
+      "insert": "    assert.ok(read!.feesTotalMinor !== null, \"Legacy fees remain known.\");\n"
+    },
+    {
+      "operation": "insert-before-exact-unique-anchor",
+      "anchor": "    assert.equal(\n      read!.netPnlMinor,\n      read!.grossPnlMinor - read!.feesTotalMinor + read!.pnlAdjustmentMinor,\n      \"and the identity still closes\",\n    );",
+      "insert": "    assert.ok(read!.feesTotalMinor !== null && read!.pnlAdjustmentMinor !== null, \"Legacy fees and reconciliation adjustment remain known.\");\n"
+    }
+  ],
+  "all_other_bytes": "MUST REMAIN EXACT; derive expected result from immutable baseline using exactly these insertions",
+  "frozen_account_case": {
+    "name": "prevents an Account deletion based on stale empty usage",
+    "baseline_start_line": 768,
+    "baseline_end_line": 778,
+    "utf8_bytes": 507,
+    "sha256": "311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700",
+    "exact_text": "  it(\"prevents an Account deletion based on stale empty usage\", async () => {\n    const h = harness({ ...account }, built(), () => {\n      h.put(tradePath, built());\n      h.put(accountPath, { ...account, tradeMutationToken: \"concurrent-create\" });\n    });\n    h.put(tradePath);\n    await assert.rejects(h.accountsRepo.deleteAccount(\"owner\", \"account-1\"), /owns trades/);\n    assert.equal(h.attempts(), 2);\n    assert.equal(h.store.has(accountPath), true);\n    assert.equal(h.accountWrites.length, 0);\n  });"
+  },
+  "baseline_backup_file": "/private/tmp/vertsai-phase5-source-baseline-bf5_uqys/tests/trade-validation.test.ts",
+  "source_baseline_sha256": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+  "current_trade_type_evidence": {
+    "path": "lib/trading/trades.ts",
+    "sha256": "d4d52de8ec4da203eaeea28e438abd49fbecbd37a04d71fbba20640513f625d8",
+    "scope": "Read-only dependency evidence, not audited or accepted"
+  },
+  "gates": [
+    "exact expected post-edit file SHA256",
+    "unchanged frozen Account case and all other file bytes",
+    "focused two legacy provenance cases",
+    "unchanged npx tsc --noEmit",
+    "targeted zero-warning ESLint",
+    "complete Phase5 existing gate including full npm test; known Account failure classification unchanged"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "at_utc": "2026-10-08T09:57:12.584789+00:00",
+  "status": "CODE_GATE_COMPLETE_CHROME_PENDING; owned fixture stopped/current sources stable",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staged_paths": [],
+  "verification_sha256": "99cb1e486a0f36bcd6d8c9a321f611b8ad379be340af4a41d73375d2d1bf1e0a",
+  "shutdown_sha256": "eaa3dd7b4929b2f932d996e94c753b3f1bbeef4415ba7fd444c4d2a7eadd3f6a",
+  "root_independent_port_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "current_typed_sources_unchanged": 784,
+  "Mac_locked_CUA_observations": 3,
+  "Chrome_new_correction_visual_test": "PENDING, no captures/UIactions/newwindow claimed",
+  "human_unlock_request": "pending",
+  "resume_instructions": ".agent/importer/PHASE_5_UNLOCK_RESUME.md",
+  "source_Git_production_mutation": "none"
+}

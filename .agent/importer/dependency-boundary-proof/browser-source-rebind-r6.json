@@ -1,0 +1,257 @@
+{
+  "version": 2,
+  "status": "EXACT_ORIGINAL_40_FINANCIAL_RUNTIME_SOURCE_EQUALITY_REUSE_WITH_SEPARATE_CHANGED_LOADING_RUNTIME",
+  "atUtc": "2026-10-09T01:32:14.562624+00:00",
+  "captureParentIndexTree": "fe7b4c0f54269ac3dbc954d37532053b286b0437",
+  "captureParentManifestSha256": "444d27d886a7fcc8fa04f7c5a4c471aa32482a69b7c2a55cfe6b6305cc07b737",
+  "refreshedTestedIndexTree": "5892c2f92ba27b555b3f284a3b3526cf8e7aeb75",
+  "refreshedTestedManifestSha256": "08817fd9b7b684f9d08bef669c09072d395824d2087f4a6c673c9a7fd6ae442b",
+  "originalCompleteIndexEntryCount": 871,
+  "refreshedCompleteIndexEntryCount": 879,
+  "unchangedOriginalEntries": 862,
+  "changedEntriesExactly": {
+    ".agent/importer/DEPENDENCY_BOUNDARY_AUTHORITY.json": {
+      "before": {
+        "path": ".agent/importer/DEPENDENCY_BOUNDARY_AUTHORITY.json",
+        "mode": "100644",
+        "blob": "3c08896e344895c445d77dd882d16571d024e74f",
+        "sha256": "69346635a19d60d11837f3ea832fb021cdbaa674eaf27e2fd9fa17cbfb9b54ee"
+      },
+      "after": {
+        "path": ".agent/importer/DEPENDENCY_BOUNDARY_AUTHORITY.json",
+        "mode": "100644",
+        "blob": "ff44212f114192c43f5f6566ea12beb5db146869",
+        "sha256": "db86c474a84ea48db0b1d8655ceae62d1b7964773c232c5a5ad06b36142fb90a"
+      }
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_HISTORY.json": {
+      "before": {
+        "path": ".agent/importer/DEPENDENCY_BOUNDARY_HISTORY.json",
+        "mode": "100644",
+        "blob": "4f98e6add7537bd67c032af733d60986e83b8073",
+        "sha256": "e4de751790015bfa43b4cede45695819b2f9bd4483db12e1e1855ee953681bcc"
+      },
+      "after": {
+        "path": ".agent/importer/DEPENDENCY_BOUNDARY_HISTORY.json",
+        "mode": "100644",
+        "blob": "c129a6d69608577ff3aa97dfa410e65b52d10cb7",
+        "sha256": "6ecefe7be5fe081bcf2169617ed23b0406138a88b7f6668a6722c8cb32ed1810"
+      }
+    },
+    "app/app/insights/loading.tsx": {
+      "before": {
+        "path": "app/app/insights/loading.tsx",
+        "mode": "100644",
+        "blob": "b6eada7e9ea09bc1e39b5aecaa3a726214534203",
+        "sha256": "6ffc8ee51e5fdb80e22b1ea81c2786989ed3ffcb4b94ab545f5b866c1364c6c1"
+      },
+      "after": {
+        "path": "app/app/insights/loading.tsx",
+        "mode": "100644",
+        "blob": "f2664eb0ca788fb38754044f0ffb27a2643fbef7",
+        "sha256": "2672b70fb0e706b6fa1ebea5cdd0ec2065a45cdc47112805b8c917d065ee6aea"
+      }
+    },
+    "components/app/InsightsEntryLoading.tsx": {
+      "before": {
+        "path": "components/app/InsightsEntryLoading.tsx",
+        "mode": "100644",
+        "blob": "a899cdc5f67e1aa70d6a350bb2b2084d5e3a1ea7",
+        "sha256": "838005f47eaa3d17fa948f0cf118996ef5056bdd318fa4555c350c0280383b45"
+      },
+      "after": {
+        "path": "components/app/InsightsEntryLoading.tsx",
+        "mode": "100644",
+        "blob": "468184edbaa78e850416c41963ad9d4866a7cdd4",
+        "sha256": "94d549fd60ce78781e7d9e76746dfd8d3c0649367a84725144722713e478bd7f"
+      }
+    },
+    "tests/coach-account-scope.test.ts": {
+      "before": {
+        "path": "tests/coach-account-scope.test.ts",
+        "mode": "100644",
+        "blob": "2425c477b97bbadcce3c1ffb15bb665edc00d0fa",
+        "sha256": "c29d9358ce88f172d1ea8eaf7bc0fe06845136d1c201b559b1c5d1675346666d"
+      },
+      "after": {
+        "path": "tests/coach-account-scope.test.ts",
+        "mode": "100644",
+        "blob": "3ebbf317cdcacf220f17d2e681e22a2e816a242e",
+        "sha256": "9fdf270b05b256dcdb50d500ab66dc1b4ac219dbfc8488070fd638cfd928a4df"
+      }
+    },
+    "tests/coach-reply-pipeline.test.ts": {
+      "before": {
+        "path": "tests/coach-reply-pipeline.test.ts",
+        "mode": "100644",
+        "blob": "67a060aced7261a21e5fea7f54dc599cddfe8836",
+        "sha256": "88a5b2c828c6a1557fa286b90d6419c461a333a2c279800e85afc4b3f0530b94"
+      },
+      "after": {
+        "path": "tests/coach-reply-pipeline.test.ts",
+        "mode": "100644",
+        "blob": "2458f409fadc4adb1a19cf1cf3bc3b66830448e4",
+        "sha256": "d1073345f9e1cfb28da77d82e4eba32a69ef407359bd87d1ee6bbb3df6d64aa6"
+      }
+    },
+    "tests/coach-room.test.ts": {
+      "before": {
+        "path": "tests/coach-room.test.ts",
+        "mode": "100644",
+        "blob": "b7a9e6da409e42d937f83c2340766a598898fc6a",
+        "sha256": "63cb0d335e9a90a8fe6c468b726b9bb17d779c5cb3ec02aa16bcc507b33a12c3"
+      },
+      "after": {
+        "path": "tests/coach-room.test.ts",
+        "mode": "100644",
+        "blob": "345a7612da15487d30bcd5738a82f3bc9b375956",
+        "sha256": "5018516c5118e5440259ae160b93a56f906c4affb04a9ea2aee177eb3d34f65f"
+      }
+    },
+    "tests/import-checkpoint-boundary.test.ts": {
+      "before": {
+        "path": "tests/import-checkpoint-boundary.test.ts",
+        "mode": "100644",
+        "blob": "4268188dc32f4823d755d778ef7142e60d3ff28a",
+        "sha256": "b1df8bd61d83b0fb7e902a7c4bed6115ac2a629343846a185c6970e2723de0c3"
+      },
+      "after": {
+        "path": "tests/import-checkpoint-boundary.test.ts",
+        "mode": "100644",
+        "blob": "19c40f4fb3df294a80c95a73c44dea52c45fa8a5",
+        "sha256": "34eebcc8cf41b4b98754d26769e7921624d1d3e3f6e299f9e060809408e37e81"
+      }
+    },
+    "tests/screen-loading-state.test.ts": {
+      "before": {
+        "path": "tests/screen-loading-state.test.ts",
+        "mode": "100644",
+        "blob": "196cb252441d7e3442a1e12034708716983c57ba",
+        "sha256": "f02ebfbdd270f1b77d71b6384052cc0c7fc83f2e70c42386c99292c1875d1c7b"
+      },
+      "after": {
+        "path": "tests/screen-loading-state.test.ts",
+        "mode": "100644",
+        "blob": "9ad848f19c792a6a6a5523ab645a6dc4bd751234",
+        "sha256": "c5e5242d986b53ab7879488e9986f678fbb2424633293b3d0ebc80d1a342a713"
+      }
+    }
+  },
+  "addedEntriesExactly": {
+    ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CONFLICT_2.json": {
+      "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CONFLICT_2.json",
+      "mode": "100644",
+      "blob": "ed43bbbab4da1742dfb69e4540b1874cac4608f5",
+      "sha256": "88db59d9b46abbe5ae05810ec7f04c5907e541ae6ed55f98a6b24f37a36a1867"
+    },
+    "scripts/import-checkpoint-loading-ui-preview.mjs": {
+      "path": "scripts/import-checkpoint-loading-ui-preview.mjs",
+      "mode": "100644",
+      "blob": "05e36a62faabc67b5e3b47b988ec7ef875f131d1",
+      "sha256": "bc4146599da972e4cea3406b51cd8c07708035698bafa592c3e1e4e976251173"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION_2.json": {
+      "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION_2.json",
+      "mode": "100644",
+      "blob": "f65c9db2e43d4c18088f8fe7cacfc0cb36617e41",
+      "sha256": "d2e25ca68b9f07ea98357a56412c01f4497a95948c085bb88714a19cab26fe11"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION.md": {
+      "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION.md",
+      "mode": "100644",
+      "blob": "f0f7a388541b0cf48906366e140e820203a51f12",
+      "sha256": "808d43ee95c64856e509c5676aac1bc62cb18ff12d3eef064f85a63db98543a6"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION_2.md": {
+      "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION_2.md",
+      "mode": "100644",
+      "blob": "f5f5afad67b7819a44496db6fa0cd949a26ac571",
+      "sha256": "18b21dac110a0376b8a9c5b3c584e63b914841e60c1dda45b26f22fb9c12e1a5"
+    },
+    "tests/fixtures/import-checkpoint-loading-ui-preview.tsx": {
+      "path": "tests/fixtures/import-checkpoint-loading-ui-preview.tsx",
+      "mode": "100644",
+      "blob": "92da64f861c37f891b8be505bc9ab11f60a77045",
+      "sha256": "3cd1f13c8da090d76c15f496136d348949326e62924dfa7eee3e31f0acc2202c"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION.json": {
+      "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CLARIFICATION.json",
+      "mode": "100644",
+      "blob": "9459a7c6232621bb6496e5314f908f2fc720d430",
+      "sha256": "363b15194f6876fb2dd01c788c3c0393ee86af8a04f965c9392ee01f4e93baf6"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CONFLICT.json": {
+      "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CONFLICT.json",
+      "mode": "100644",
+      "blob": "789b6d1ed64bb2b590754fa0beae6516c0e1a6ee",
+      "sha256": "1e6daf6f063cb899068f01bcf5afdb6bc27c5a03dfe6421a698b3bb5a227c4b9"
+    }
+  },
+  "wholeProductRuntimeUnchanged": false,
+  "changedProductLoadingRuntimePaths": [
+    "app/app/insights/loading.tsx",
+    "components/app/InsightsEntryLoading.tsx"
+  ],
+  "original40CapturedRuntimeUnchanged": true,
+  "runtimeModuleCount": 40,
+  "runtimeHashes": {
+    "components/app/CalendarAccountSelect.tsx": "c1e9c860830f9485f859c1f86b3daa9cb2631c2ffccef373bf80ff075e248eb1",
+    "components/app/FinancialCoverage.tsx": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+    "components/app/InsightsFirstRun.tsx": "2ecd9867d4d20965594188a5be5114d2591cbb6ec8f9e70fedaa138562334e05",
+    "components/app/TradeEnrichmentHistory.tsx": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+    "components/app/TradeFinancialEvidence.tsx": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+    "components/app/coach/room/StartForm.tsx": "3d5af3e44fa44cdce153e4398976ec5ad0ca07e8b02446339a976976c7536b9b",
+    "components/app/import/ImportConfirmationReview.tsx": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+    "components/app/import/ImportContextEditor.tsx": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+    "components/app/import/ImportEnrichment.tsx": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786",
+    "components/app/import/ImportFields.tsx": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+    "components/app/import/ImportPreview.tsx": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+    "components/app/import/ImportProviderPresets.tsx": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+    "components/app/insights/InsightCharts.tsx": "63f0ad261e689b559b7f8267bdf5ccda4735d0404df5f140b6665a043bb66a69",
+    "components/app/insights/InsightsScreen.tsx": "f0a20a9336dfbc1b4eeec431ad74d4e96489cbf1be532a0cd03c2511d5927419",
+    "components/ui/Button.tsx": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+    "components/ui/Dropdown.tsx": "0f1e730c6f02c28929ea1e05903480c1c87b1e60702aadc63982f83f6e5ada0d",
+    "lib/cn.ts": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+    "lib/insights/detectors/shared.ts": "2ff51be45fdca5b56d5f3ab8de47c49b27fc7d0e1fa665c8702d479280db1dfb",
+    "lib/insights/directive.ts": "1a819a9ed5a1ab7f2deacc427d796f258ff75319899ebc520165cc66fa3b0808",
+    "lib/insights/handoff-ref.ts": "1e9d21d483a4c43afff994f579baed3c807e622ed71a9b393dd0a180058cb3aa",
+    "lib/insights/stats.ts": "b39e1cfaca0a5f61dd26c18ffd2e045213c7d70ff5ff3a13816766cfe07715e8",
+    "lib/insights/types.ts": "4f22fdbce0cac25c1dbeb3c4b0d60689e5c0b921b787825acf502310d2a7745e",
+    "lib/insights/view.ts": "a4096a55648faeeac1b1296e3bae2bdce541aebfb99886bcf831dc3ee9bf670f",
+    "lib/trading/decimal.ts": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+    "lib/trading/financial-knowledge.ts": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261",
+    "lib/trading/import/canonical.ts": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+    "lib/trading/import/contract-runtime.ts": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+    "lib/trading/import/enrichment-contract.ts": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d",
+    "lib/trading/import/financial-observations.ts": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+    "lib/trading/import/import-ui-labels.ts": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+    "lib/trading/import/import-ui-state.ts": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227",
+    "lib/trading/instruments.ts": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+    "lib/trading/markets.ts": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+    "lib/trading/money.ts": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+    "lib/trading/performance.ts": "4a895f0d8224d7698e9ee8a6cc31fade59e197f96df2030064027ac114fb7b0a",
+    "lib/trading/pnl-reconciliation.ts": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+    "public/brand/insights-desk-light.png": "d2ad5ee27c46908ecad05658b3890823585486c101f9849c28398deaaccdd734",
+    "public/brand/insights-desk.png": "db08241829c4057fab73d00670d7c95dbec3187f71dc9a6a86645e1add79c46c",
+    "tests/fixtures/import-checkpoint-ui-preview.tsx": "c8ad3301d5df41609b58a4513ea722e193c680b65ddd3d96c15790ce7dcfcf83",
+    "tests/fixtures/import-phase-6-ui-preview.tsx": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4"
+  },
+  "styleSha256": "c6cbff07a3b18ebc0ff9aef4b18fc543c4d42965e03d0dc493203a38015f2e62",
+  "modelSha256": "beb82f318fd108b77a6057c7065c916af483d2b24488b8468e84e6eb91c3f23b",
+  "originalIsolationSha256": "f090d0282d5458b6563df66a0bde2edc42ae1cdb86fcfec822e06303498f289c",
+  "unchangedModelGenerationEntryAndHarnessPaths": [
+    "scripts/import-checkpoint-ui-preview.mjs",
+    "tests/fixtures/import-checkpoint-ui-preview.tsx",
+    "tests/helpers/import-phase-6.ts",
+    "tests/helpers/import-phase-5.ts",
+    "tests/helpers/import-firestore.ts",
+    "tests/helpers/insights-data.ts"
+  ],
+  "basis": "The exact original 40 browser runtime modules including both original financial preview files, styles and model-generation/backend closure remain byte-identical. Nine existing entries changed: two product loading sources, four gate-only tests, one boundary test, and two coordination inventories. No other original entry changed. The two loading sources are separately reviewed through the DB-C2 loading supplement; original captures preserve original r4 provenance and are reused only for unchanged financial closure.",
+  "originalFinancialCapturePath": ".agent/importer/DEPENDENCY_BOUNDARY_CHROME_BROWSER_PASS.json",
+  "originalModelAndIsolationRemainPreserved": true,
+  "noNewFinancialCaptureClaim": true,
+  "wholeCheckpointBindingChanged": true,
+  "loadingSupplementWorkspace": "/private/tmp/vertsai-checkpoint-loading-ui-C7ZtAj",
+  "finalProofRequirement": "Bind original23 captures/model to their actual r4 parent plus this exact equality proof; bind supplemental loading captures to actual r6 source; final coordination inventory reconciles additions without changing tested non-coordination source."
+}

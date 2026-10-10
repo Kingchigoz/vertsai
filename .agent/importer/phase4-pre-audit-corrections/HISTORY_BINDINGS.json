@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "original_manifest_sha256": "b57a6cee526402397f6d6b777e4ccec6451b60fccb9e0c81ae825d933b171b1b",
+  "original_verification_sha256": "ae35e0dbdd9a6d92c3d23972cfdecfe2a0342262ad4b12939efdd4f6a815c91c",
+  "source": {
+    ".env.example": {
+      "sha256": "a9bd840ecf5f31d7bfe23049ebfe1e978d7b3e4d29306267ab0e186c2edf5376",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/.env.example"
+    },
+    "app/api/internal/import-worker/route.ts": {
+      "sha256": "67f3f7bbeaae5fa8b711552377e58dd7119fcf1cddaac305f2ad95ab5a671faf",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/app/api/internal/import-worker/route.ts"
+    },
+    "app/app/trades/import/job-actions.ts": {
+      "sha256": "814449ed0a1d472d78f991e944bc3a8c9b271abc7028c39198932eb9f95b14bd",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/app/app/trades/import/job-actions.ts"
+    },
+    "app/app/trades/import/page.tsx": {
+      "sha256": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/app/app/trades/import/page.tsx"
+    },
+    "components/app/import/GenericTradeImport.tsx": {
+      "sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/components/app/import/GenericTradeImport.tsx"
+    },
+    "components/app/import/ImportJobHistory.tsx": {
+      "sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/components/app/import/ImportJobHistory.tsx"
+    },
+    "components/app/import/ImportSessionRecovery.tsx": {
+      "sha256": "34a7f79dba515989f1f8bbe758d74131ce27a7d566b3d74b3d8453d6befc3e62",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/components/app/import/ImportSessionRecovery.tsx"
+    },
+    "components/app/import/ImportSourceRetention.tsx": {
+      "sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/components/app/import/ImportSourceRetention.tsx"
+    },
+    "components/app/import/TradeImportEntry.tsx": {
+      "sha256": "ec9d27edcf6b4346ea66b7481df9e003b56835e2b2961817745009ba1aa29df6",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/components/app/import/TradeImportEntry.tsx"
+    },
+    "components/app/import/import-client-port.ts": {
+      "sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/components/app/import/import-client-port.ts"
+    },
+    "components/app/import/import-job-polling.ts": {
+      "sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/components/app/import/import-job-polling.ts"
+    },
+    "docs/import-phase-4-operations.md": {
+      "sha256": "a903f78ab7d30bd6526b07deb893aaab3e3b9627790b64564cbd4428dacaf8ff",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/docs/import-phase-4-operations.md"
+    },
+    "docs/import-phase-4.md": {
+      "sha256": "e4337c07a8675750adfb1fd4fdc4402298f84ae4144cc6a6a74519efd32516fe",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/docs/import-phase-4.md"
+    },
+    "firestore.indexes.json": {
+      "sha256": "47e681a6cc51530faa753a707331db150655cea440179169766ee88ffb0caf05",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/firestore.indexes.json"
+    },
+    "lib/firestore/import-job-progress.ts": {
+      "sha256": "38af94ac98c4c24bba206318ab1df2daf4a2ba722b0575facc1cd76923c217da",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/firestore/import-job-progress.ts"
+    },
+    "lib/firestore/import-jobs.ts": {
+      "sha256": "ef31783c3eaf4782a9f83efcca5060f5d20b9bebf4ff9aa1c9dede3413be1754",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/firestore/import-jobs.ts"
+    },
+    "lib/firestore/import-sessions.ts": {
+      "sha256": "c544d479b0a8ec3aa7301d0b9c7019c3425290b6c4d8c4773ae0a0ae023a2f96",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/firestore/import-sessions.ts"
+    },
+    "lib/firestore/import-source-retention.ts": {
+      "sha256": "10fd218421e7fc5f62f7252befdb065663a37bffe42dbb7836833c20a3340bab",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/firestore/import-source-retention.ts"
+    },
+    "lib/firestore/import-worker-control.ts": {
+      "sha256": "a5e7aea8091694f41b38d16e006ab407a5b506caed5e12916dfd324bdab12ab2",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/firestore/import-worker-control.ts"
+    },
+    "lib/firestore/import-worker-queue.ts": {
+      "sha256": "b33b096afc43efea9edd96a1dc3dfa8bee4cebb54d4d713be9b7a5bb70c84ccc",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/firestore/import-worker-queue.ts"
+    },
+    "lib/firestore/imports.ts": {
+      "sha256": "b2f51a2659a0c7b7fdac81e251a9facc98c05e4c5c96c5a15ddb881299cd0728",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/firestore/imports.ts"
+    },
+    "lib/server/import-job-progress.ts": {
+      "sha256": "f08985ff1484bc638c94255a3a7a6891c5e78f88ab58e36dcd2a23b329ba1550",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/server/import-job-progress.ts"
+    },
+    "lib/server/import-source-retention.ts": {
+      "sha256": "7a58e8035a015a1181da16fdc3808988cb1185533b6feed00af7df3d91a3e976",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/server/import-source-retention.ts"
+    },
+    "lib/server/import-worker.ts": {
+      "sha256": "9b6ada77a595c7c4530e5fb0fcb58229277a5e861973f7ed90d13841ec3d7af8",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/server/import-worker.ts"
+    },
+    "lib/trading/import/import-ui-labels.ts": {
+      "sha256": "c62ff22decb724a0402c74d12662da4f12af9ba0bc3f4166b324d5393dbecc79",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/trading/import/import-ui-labels.ts"
+    },
+    "lib/trading/import/import-ui-state.ts": {
+      "sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/trading/import/import-ui-state.ts"
+    },
+    "lib/trading/import/job-progress-contract.ts": {
+      "sha256": "40051849ec33968b7585431ea29a3aa9919afbd16f862841afe0201e3661aaec",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/trading/import/job-progress-contract.ts"
+    },
+    "lib/trading/import/session-archive-contract.ts": {
+      "sha256": "7724daed90c329962c0c6a31e1df380e72ce97898205ebf7a5225528617ea024",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/trading/import/session-archive-contract.ts"
+    },
+    "lib/trading/import/worker-contract.ts": {
+      "sha256": "3c52a175357a00aa70a39cd800cdf51a3ec78bce6393935549f83e5bcfc71c6b",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/lib/trading/import/worker-contract.ts"
+    },
+    "scripts/import-phase-4-ui-preview.mjs": {
+      "sha256": "141b0a108d1da1d9c715bec6ac337b14c5921af3aabe35fd6b777fed1e0d10e8",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/scripts/import-phase-4-ui-preview.mjs"
+    },
+    "scripts/import-worker-schedule.example.json": {
+      "sha256": "8a50a409e641f5756178b2597c8ae8b4e30036b432781eff651fb2038c8faa2b",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/scripts/import-worker-schedule.example.json"
+    },
+    "tests/fixtures/import-phase-4-ui-preview.tsx": {
+      "sha256": "2d77ae4fd5de3f0922a18732891485efeab018658494991eda10be6e3815e76a",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/fixtures/import-phase-4-ui-preview.tsx"
+    },
+    "tests/helpers/import-firestore.ts": {
+      "sha256": "f484e44285303ffd03b592cf3c273907afd4a7b9696510ee64fda63af6fdcd0a",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/helpers/import-firestore.ts"
+    },
+    "tests/helpers/import-phase-4.ts": {
+      "sha256": "68a8e5881926af645449f25e70d1b9ee6cfe4b9f7d9256c8678c732710aff26e",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/helpers/import-phase-4.ts"
+    },
+    "tests/import-duplicate-repository.test.ts": {
+      "sha256": "f7b20012cb494dafa9c502e6167d6c4b67c5d7f483421a5a21b407eaeeb6f6dd",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-duplicate-repository.test.ts"
+    },
+    "tests/import-phase-3-handoff-repository.test.ts": {
+      "sha256": "c047cbc59065025de899234eb2c32d3a3918a03d9c07bf99829d8763b921bad2",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-3-handoff-repository.test.ts"
+    },
+    "tests/import-phase-3-session-review.test.ts": {
+      "sha256": "5fc1efca382b1526c39afc2a8f5b30ba0770e0a39ee09d07de77e6ed8471a53a",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-3-session-review.test.ts"
+    },
+    "tests/import-phase-3-ui-state.test.ts": {
+      "sha256": "aeb3faaa78c5075cdd508460f0583f91ee524962fb130d1f289ba146d3be4e18",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-3-ui-state.test.ts"
+    },
+    "tests/import-phase-4-end-to-end.test.ts": {
+      "sha256": "993e5446526ff3a53508d03a2b964ed2e23cd1378a96f4d38532f33cae786d6e",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-end-to-end.test.ts"
+    },
+    "tests/import-phase-4-hashes.test.ts": {
+      "sha256": "6628ecf23ed1cdb0e7a9bbe9050c62389aafb302c7aaa968451f4907d42aca7a",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-hashes.test.ts"
+    },
+    "tests/import-phase-4-progress.test.ts": {
+      "sha256": "77c4315aae8dde1b67fbcf61f95b08f7cd814f46ab190e21b8900803131c9f4e",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-progress.test.ts"
+    },
+    "tests/import-phase-4-retention.test.ts": {
+      "sha256": "327b66ed0de1dace86728028daf949adf640c0405c8bfaf1d4e89d3bdea78b48",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-retention.test.ts"
+    },
+    "tests/import-phase-4-ui.test.ts": {
+      "sha256": "2f3c5bb5cdb4676a000670239101c2c68074d19bbf6dbb1b830e09518d5ec6f7",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-ui.test.ts"
+    },
+    "tests/import-phase-4-worker-contract.test.ts": {
+      "sha256": "fd2f4399782007856216a1a8bb6020a7bd3890f7d2c8e6929a05ffb8c4eaeaa1",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-worker-contract.test.ts"
+    },
+    "tests/import-phase-4-worker-repository.test.ts": {
+      "sha256": "3392ee744c2faf0dc746bd58ff030cd27263269df7dcb6e6c6616d3eaa38c78b",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-worker-repository.test.ts"
+    },
+    "tests/import-phase-4-worker-route.test.ts": {
+      "sha256": "4dda510f9ae73a22f85c3f770009036c509955791cf81bf73e8bd0b05310023c",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/import-phase-4-worker-route.test.ts"
+    },
+    "tests/fixtures/import-phase-4-hashes.json": {
+      "sha256": "b57a6cee526402397f6d6b777e4ccec6451b60fccb9e0c81ae825d933b171b1b",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/source/tests/fixtures/import-phase-4-hashes.json"
+    }
+  },
+  "evidence": {
+    ".agent/importer/CURRENT_WORK.md": {
+      "sha256": "521a871397e51b45686bb97b0f8ce69db9dca705b3d4a5c72a2ab25194477828",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/CURRENT_WORK.md"
+    },
+    ".agent/importer/HASHES.json": {
+      "sha256": "36357498971db2bd6ec9a30a563d732d7bc3d763ea4af7477d1c3d78c4f53549",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/HASHES.json"
+    },
+    ".agent/importer/PHASE_4_AUDIT_CONTROLS.log": {
+      "sha256": "54a512005a973c8fbcc4b1b74793b77b3387aa91a01aba02fceac79015d6aafc",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_AUDIT_CONTROLS.log"
+    },
+    ".agent/importer/PHASE_4_AUDIT_CONTROLS.mts": {
+      "sha256": "73b279428242de4804fa5892d4aba199399fca31875bb85ea3145874b3b83b5c",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_AUDIT_CONTROLS.mts"
+    },
+    ".agent/importer/PHASE_4_AUDIT_EVIDENCE.json": {
+      "sha256": "2867604bc99b0e1705568eae400372325fe5f383f1dcfc682aaa0d5492234125",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_AUDIT_EVIDENCE.json"
+    },
+    ".agent/importer/PHASE_4_AUDIT_EXISTING_CONTROLS.log": {
+      "sha256": "ad3cf13e800275c426d1d595b8c6188de8623ccd9ae188070129eeab712474cd",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_AUDIT_EXISTING_CONTROLS.log"
+    },
+    ".agent/importer/PHASE_4_AUDIT_REQUEST.md": {
+      "sha256": "622eb4a96f34c10f52711c6fc9e330fd19440bcd95fd955c9a176a33e973f364",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_AUDIT_REQUEST.md"
+    },
+    ".agent/importer/PHASE_4_BASELINE.json": {
+      "sha256": "a7ec87781639555a309b37ab028e212ae9d2e4aa6f92a835ec1f0567440d2ff9",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_BASELINE.json"
+    },
+    ".agent/importer/PHASE_4_BROWSER_FINAL_PASS.json": {
+      "sha256": "035f6ea6bd0d2700cb5511d2cedf10156b98ccccf559e037512502cae5b5a36b",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_BROWSER_FINAL_PASS.json"
+    },
+    ".agent/importer/PHASE_4_BROWSER_FIRST_PASS.json": {
+      "sha256": "11e8be3e4a098b242647d023bd60cf6560f48c07e81d74b2631648739acc3b40",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_BROWSER_FIRST_PASS.json"
+    },
+    ".agent/importer/PHASE_4_BROWSER_ISOLATION.json": {
+      "sha256": "c9719da32a981ace11a983ed01914ff149c39fead561e9ca3b18c0548bc35cb7",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_BROWSER_ISOLATION.json"
+    },
+    ".agent/importer/PHASE_4_BROWSER_SHUTDOWN.json": {
+      "sha256": "79d4207eb455d957e866b140b239d4ab0d9e9254969214309b6865881f4cccbe",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_BROWSER_SHUTDOWN.json"
+    },
+    ".agent/importer/PHASE_4_CANDIDATE.diff": {
+      "sha256": "3ad4455058921e34d58cb44c0699af88c1a88543da29ed79e286ba2f6d556550",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_CANDIDATE.diff"
+    },
+    ".agent/importer/PHASE_4_CANDIDATE_FILES.json": {
+      "sha256": "bdcb7c08d0a6e01eda98da6a426667a1c8dcdfd61724e2b22daeceb5e96321ea",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_CANDIDATE_FILES.json"
+    },
+    ".agent/importer/PHASE_4_CONTINUATION_INTEGRITY.json": {
+      "sha256": "87aac6bcb9c2928aa63f97cd556302064a16b22e844a9007fa9ef3d4194c326e",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_CONTINUATION_INTEGRITY.json"
+    },
+    ".agent/importer/PHASE_4_CONTRACT.md": {
+      "sha256": "d78d0c35fd22f488f1f1205cd64e21ece91ad885ce4461f368e870ef38cdaa5d",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_CONTRACT.md"
+    },
+    ".agent/importer/PHASE_4_CORRECTION_PACKET.md": {
+      "sha256": "5f9ead51739b6518195c0c0d52274afe982abf2db4a588b3740878f8200b166d",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_CORRECTION_PACKET.md"
+    },
+    ".agent/importer/PHASE_4_GATES.json": {
+      "sha256": "e2752bbe314da4b0fe00b74b5abe99438f165cd12cb80d5d890f8f245e5ccbe1",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_GATES.json"
+    },
+    ".agent/importer/PHASE_4_GENERATED_TYPES_BACKUP.json": {
+      "sha256": "62bb717138fbf7de44b0597eeb8832dd206474461f98b306cb050dbb14d1c830",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_GENERATED_TYPES_BACKUP.json"
+    },
+    ".agent/importer/PHASE_4_INTERIM_SCOPE.json": {
+      "sha256": "3165ebc80933d525b7096dd6bbbf60751c5ca21220c5d195592d3b6306d0d40b",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_INTERIM_SCOPE.json"
+    },
+    ".agent/importer/PHASE_4_MECHANICAL_TEST_AUTHORIZATIONS.json": {
+      "sha256": "ba2230c833010b361fb2cb994628b370cb82033779e79eba7ce8ae6332861e76",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_MECHANICAL_TEST_AUTHORIZATIONS.json"
+    },
+    ".agent/importer/PHASE_4_PROGRESS.md": {
+      "sha256": "5793496d96c136e8e4965f1e706e199dd090955e99c78eefe25663c7d0e50975",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_PROGRESS.md"
+    },
+    ".agent/importer/PHASE_4_ROOT_CONFIG_CHECK.json": {
+      "sha256": "eb48814934afb268e1b7fc2e991994cb462ea26160ede21af9d1c5ae9d359b3e",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_ROOT_CONFIG_CHECK.json"
+    },
+    ".agent/importer/PHASE_4_ROOT_PREAUDIT_SCOPE.json": {
+      "sha256": "4dd9a5e2b572c12cf3c73d990a69357ab55c1093c8acc87cd95b10d2b89b52a8",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_ROOT_PREAUDIT_SCOPE.json"
+    },
+    ".agent/importer/PHASE_4_ROOT_VERIFICATION.json": {
+      "sha256": "2d4cb61c4ad644d3751ec607709ef0dcf10fd9c5fc841d10531ebab566fefd5c",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_ROOT_VERIFICATION.json"
+    },
+    ".agent/importer/PHASE_4_TYPE_SOURCES.json": {
+      "sha256": "bc0755547b44e489b5ce10b4062853526f76cd99df5f052087561cf5220b5afb",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_TYPE_SOURCES.json"
+    },
+    ".agent/importer/PHASE_4_VERIFICATION.json": {
+      "sha256": "ae35e0dbdd9a6d92c3d23972cfdecfe2a0342262ad4b12939efdd4f6a815c91c",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/PHASE_4_VERIFICATION.json"
+    },
+    ".agent/importer/VALIDATION.md": {
+      "sha256": "61bda2929caab4a6ff2a83cfd939fd002e3768c9cade4655da7f31f6f0ba7b99",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/VALIDATION.md"
+    },
+    ".agent/importer/browser/phase4-desktop-archive-consent.jpg": {
+      "sha256": "8d615945ec6f160719ff5a64fa9a0186e254b0320fb589c3f2a501ecc25dc3b7",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-archive-consent.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-archived.jpg": {
+      "sha256": "bb62c4ab0b6271ba239f1feb8f55a04453aba368f8374852c2fab0a93c388c27",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-archived.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-completed.jpg": {
+      "sha256": "2191e75f241ecec683571501e5fd2593609b4fd3393ca443558d186c05998ca3",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-completed.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-history-first.jpg": {
+      "sha256": "2caed13c9869b286f2c9e098b42cc009b8b12b3b2d50fed6f14edb399ee28969",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-history-first.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-history-next.jpg": {
+      "sha256": "bff62e9da14a4590337de6617437aa35b2852d3f2d17ad6bc43b95ca0dd9fea3",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-history-next.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-paused.jpg": {
+      "sha256": "f248d57c8c564146cfc4c5e0e46707cb54e7ea978f63e1b6e122631ec82cc076",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-paused.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-queued.jpg": {
+      "sha256": "079b9fc2b214be7173a77f80333deca49edbd10b4dffeeacad28e04fbc61b61f",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-queued.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-retry-blocked.jpg": {
+      "sha256": "8225f22c5b82b86ad5b6efc2281e74dde07ed5018ba563eeabe56353ca5cbf11",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-retry-blocked.jpg"
+    },
+    ".agent/importer/browser/phase4-desktop-running.jpg": {
+      "sha256": "963bd880def1e88d16530dde4b8928c21751adae57a42aa2635b0763cf199c76",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-desktop-running.jpg"
+    },
+    ".agent/importer/browser/phase4-final-desktop-terminal-history.jpg": {
+      "sha256": "96bc204dab3c393df5cb192a76da1c9d618d24757b583d2b8c9b5f03b09ed8bd",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-final-desktop-terminal-history.jpg"
+    },
+    ".agent/importer/browser/phase4-final-mobile-active-history.jpg": {
+      "sha256": "13e19e93b6f1defde58aa3de710a03ca907150bf0d67a67fcf33ba5300c76f81",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-final-mobile-active-history.jpg"
+    },
+    ".agent/importer/browser/phase4-final-mobile-history-next.jpg": {
+      "sha256": "323e94b83200213712d0306d8ccce5a49f71226de50648f31abd0c9ba42be07d",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-final-mobile-history-next.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-archive-consent.jpg": {
+      "sha256": "d921756182a5caa7e6be96b7b27ef19d74a95f3216181d97faeed878bdb60884",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-archive-consent.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-archived.jpg": {
+      "sha256": "5a017520d655d606d41cef3e768893f7d021f9e14f3785334f3dc0ae5502e14d",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-archived.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-completed.jpg": {
+      "sha256": "16f111205b2348e25e209f6608272b4faa1714ed3d0bc87dafaa30b86a5682bf",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-completed.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-history-next.jpg": {
+      "sha256": "e8c7aad0ea97406e9372be9beaae41e769707db23bc024bce5018141907b8160",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-history-next.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-paused.jpg": {
+      "sha256": "7614900c892a18138dd25abcc31974cb27221dd45db73807176e4a1ddbac2211",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-paused.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-queued.jpg": {
+      "sha256": "4f51154b78ead56429334ad4065b7f4a07adbc39ee0049a8a088eddcb28563f3",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-queued.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-retry-blocked.jpg": {
+      "sha256": "95db7816a2ca38669dfee860db936dda39482ec74dea556b09d16f53a12c76b9",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-retry-blocked.jpg"
+    },
+    ".agent/importer/browser/phase4-mobile-running.jpg": {
+      "sha256": "838b6a55ed97b744f025d456d246b4f059fcc48c27dcf1197a83206bb0c15925",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/browser/phase4-mobile-running.jpg"
+    },
+    ".agent/importer/phase4-pre-restored-context/HISTORY_BINDINGS.json": {
+      "sha256": "2bb330181b1a631f1fbb7136b728316a9f3da991f95ce818a9502e7801b05a93",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/phase4-pre-restored-context/HISTORY_BINDINGS.json"
+    },
+    ".agent/importer/phase4-pre-restored-context/import-phase-4-hashes.json": {
+      "sha256": "cd320532fd5b0962198d571bd1434e793d849f033fe6ae083d866aea17023de9",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/evidence/.agent/importer/phase4-pre-restored-context/import-phase-4-hashes.json"
+    }
+  },
+  "logs": {
+    "/private/tmp/vertsai-phase4-restored-preserved-phase4-focused.log": {
+      "sha256": "ea6a387bfb17b4e6e3657503fdf1555ae8c9e36104cb310da2d77fccd3a1a460",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-phase4-focused.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-preserved-focused.log": {
+      "sha256": "82754c5d179d9f9bf1e212f9e53ff02add2158c7bdc2f16ab9a5737e0a1c1ebe",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-focused.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-preserved-slice11.log": {
+      "sha256": "f48839a432a02bbc82f8b9b0a7a73d35107c2cb0a28576514b863844c82523e8",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-slice11.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-preserved-slice10.log": {
+      "sha256": "152b0ffe935337fe6b5dfe8e28d8350cdd04f157f207d7aa6604207eb4d73e1d",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-slice10.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-preserved-accepted.log": {
+      "sha256": "fce856cceaead68827ffe60e0d3e3293d0058c89596c1429322eeb47f6174ec4",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-accepted.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-preserved-foundations.log": {
+      "sha256": "00e180d897fff1fc9b00954540f07ef64d64cf2188eef2fa4c17eaa9735b4784",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-foundations.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-preserved-legacy.log": {
+      "sha256": "df369c9e1737dd0a9fdb35029a0df2549792fa1a0a69eae34a78813249cb4104",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-legacy.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-preserved-ui-calendar.log": {
+      "sha256": "97915ba6aa71262019d32fe2d522d318679534820aa25f2f9abd8d569f717c11",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-preserved-ui-calendar.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-final-guards.log": {
+      "sha256": "55d915b57736f6d8f285ac760e236331997e08ed3726cf6e003080dd024780de",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-final-guards.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-engine-security.log": {
+      "sha256": "ea3c0cc6000f9420841f96d2d7a7f6557fd71fcecd19d3de2862eadcf636e7c1",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-engine-security.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-types-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-types-final.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-lint-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-lint-final.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-whitespace.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-whitespace.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-full-final.log": {
+      "sha256": "46760e76f63f282c600d2c289e3f05f69844220c15e71ec46ac0391da1bf1d70",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-full-final.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-context-repro.log": {
+      "sha256": "01fad91363aaf56244874aa6603780811a068040fceab76804c0db57f8615d43",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-context-repro.log"
+    },
+    "/private/tmp/vertsai-phase4-restored-context-controls.log": {
+      "sha256": "bb40093de4d0f64cc7379e977a8c02213ed4595e5780d73a0fb4f26840c32664",
+      "history_path": ".agent/importer/phase4-pre-audit-corrections/logs/vertsai-phase4-restored-context-controls.log"
+    }
+  }
+}

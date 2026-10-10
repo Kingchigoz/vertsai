@@ -1,0 +1,390 @@
+{
+  "at_utc": "2026-10-08T16:41:58.911370+00:00",
+  "status": "INITIAL_ROUND_COMPLETE_CONSOLIDATED_FIXTURE_CORRECTIONS_PENDING",
+  "browser": "actual native Google Chrome",
+  "viewports": [
+    "1280x800 verified desktop",
+    "390x844 verified responsive mobile, no physical hardware"
+  ],
+  "screenshots": [
+    {
+      "path": ".agent/importer/phase6-chrome/01-desktop-provider.jpg",
+      "sha256": "49f7afbe401b25f1d26aada2ded1687f8e495908ca79b0d4709bf21317ce6cd1",
+      "bytes": 207753
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/02-desktop-provider-expanded.jpg",
+      "sha256": "0af6a67e9e1ab8e62ceca4e6481784d6210696102f70ed8505d65f38019ef8be",
+      "bytes": 243159
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/03-desktop-blank-denomination.jpg",
+      "sha256": "6295246c402d4897c84feb66619326382b528929be7447de80edb901c92ad9f6",
+      "bytes": 225805
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/04-desktop-ibkr-unknown.jpg",
+      "sha256": "e5fcc3cf61f0802bdf31718f80cd1ef35f9811392bc570b1fc2a54f6d9d45628",
+      "bytes": 233407
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/05-desktop-enrichment-before.jpg",
+      "sha256": "43d57b5525eb440c470524b260a955c36babc8d4a6437ae74eeb49c28105d0b9",
+      "bytes": 224362
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/06-desktop-enrichment-receipt.jpg",
+      "sha256": "2217eb0838902a7cd9145bdef0f515169f603fe962ff118b8bcc38d4b74e6982",
+      "bytes": 238181
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/07-desktop-reversal-combined.jpg",
+      "sha256": "66fd33566e70644e0424ca6446cca0635f0506325fb5400fe279c0b72d89bd02",
+      "bytes": 230746
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/08-desktop-reversal-individual.jpg",
+      "sha256": "004caf5e9a98da58d00ba251e9622cc23d4376b8806644384f2217fca19aa30e",
+      "bytes": 246880
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/09-desktop-conflict.jpg",
+      "sha256": "923c4bc5904a6efe5b0b94646fc5be04d87571318a43e18c09fe8025dfef64d4",
+      "bytes": 220711
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/10-desktop-receipt-recovery.jpg",
+      "sha256": "1d8ad0756661e593d44af567eada33b8bf8d97cc20f1815c240edc40710b9b5d",
+      "bytes": 240631
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/11-desktop-history-unavailable.jpg",
+      "sha256": "7197404da827d41c6e585dc1fdcdf27b7773fa87ed3b6adba4f6846afabb430d",
+      "bytes": 193313
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/12-viewport-control-check.jpg",
+      "sha256": "e92e45374cc393fb0a7c47588cdddaf82c34500d767a0769eb9c28d50376cf73",
+      "bytes": 208811
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/13-mobile-unavailable.jpg",
+      "sha256": "97a34964e2c870d3ede3b5b3d730b535ee74daec17052789470a3611392d5581",
+      "bytes": 216608
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/14-mobile-provider.jpg",
+      "sha256": "77a95cb9d4c43c62956479e1585ec2d94f88e147e1c449256c05d7c5213f0776",
+      "bytes": 239160
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/15-mobile-provider-expanded.jpg",
+      "sha256": "5b3eeb73e61dd6bd5ad9baf68b98d5196923e5653d72be675ba6f1fc3c8d59a3",
+      "bytes": 239399
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/16-mobile-ibkr-financial-table.jpg",
+      "sha256": "6740d21aed4cb17b78b649865531aa08858c6baee8cb06ef3df9ad14b21dd0bf",
+      "bytes": 235810
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/17-mobile-desktop-comparison.jpg",
+      "sha256": "9661e1a8e5603bde9e5b656259fcb84040a84c073f133253e6a5f1b12d200ed7",
+      "bytes": 206147
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/18-mobile-reversal-comparison.jpg",
+      "sha256": "ccf188f31532fcfac3a43a057c282296af00b873969ab65754d128d532cdea5c",
+      "bytes": 225047
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/19-mobile-conflict.jpg",
+      "sha256": "fc5995c4a17644205ac992ae70a0430c427787f9025666ba8667c6b75cf88ebc",
+      "bytes": 198007
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/20-mobile-receipt.jpg",
+      "sha256": "f4039bd9c189e5afc9486bb06286c1b00561cb2dd8abb43d56b803c5ac3b5f8d",
+      "bytes": 223174
+    }
+  ],
+  "accessibility": [
+    {
+      "path": ".agent/importer/phase6-chrome/01-desktop-provider.txt",
+      "sha256": "fdd29bb8ed6419d8c3ad2e264fde95677ef7c2afdd3bae50da6c2ab82ff9934c"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/02-desktop-provider-expanded.txt",
+      "sha256": "42e2414a52e424eba085cc5931a0935516bd9df6488f833b5c9e11b3c28576cc"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/03-desktop-blank-denomination.txt",
+      "sha256": "c5bf3e36869596b6a47e7bb5c010afba75e7a2eb52e30f94fdaa115b6c09ee37"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/04-desktop-ibkr-unknown.txt",
+      "sha256": "e6cc8bbb8a95e8a5f80b40ab0c25017a31c0ee64017b4cef1e623fb48c95dc72"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/05-desktop-enrichment-before.txt",
+      "sha256": "5217a17de6713706be0c5d61ee6c922b786b0bd653be139b1b9d7ac6e73a59d7"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/06-desktop-enrichment-receipt.txt",
+      "sha256": "5904b2fdc8cd61ab9732554034552129480a73f1f04d368b061e0bb34f03b9ac"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/07-desktop-reversal-combined.txt",
+      "sha256": "a58d66abe0610c1f2869af45f89fda82ec713f39243a2f0d717984319751bc05"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/08-desktop-reversal-individual.txt",
+      "sha256": "6727914d6fa313b93f4b4688f2a2dde3e5aa5767ecbaac731ad3e1d914560826"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/09-desktop-conflict.txt",
+      "sha256": "dc3195c8cd319b91ce24c8873d04439876ab6a651763cf5a7e2b56b14853c1dd"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/10-desktop-receipt-recovery.txt",
+      "sha256": "fd35c336a3286b9386f5cd1dc366132f9ee942b2cbd9e7caefa8ceafe740058f"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/11-desktop-history-unavailable.txt",
+      "sha256": "5cb1e3c7541c49d90bffb6cb094777ee00a8d02ecf18be588c3f9e4b1fe572b3"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/12-viewport-control-check.txt",
+      "sha256": "ee9ed249d76ea06c4e5b4c75e8c7514635f53db9366feabcc369b64c592c6c2b"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/13-mobile-unavailable.txt",
+      "sha256": "de2b746941e2b46972deca9e16c910281837714098e9ce1b4265ed4f60edeec0"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/14-mobile-provider.txt",
+      "sha256": "eabfdc741b692f6eb7db5684c0e055fbeb6efc66c14e023a52ea64f2be7437a1"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/15-mobile-provider-expanded.txt",
+      "sha256": "2278e250b23e8dbf4b32177019c6ebfe72f3996004dce002fa2ab62253c51b69"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/16-mobile-ibkr-financial-table.txt",
+      "sha256": "ef46c2b19d0e938cdc5698d65fac41a8014ae017514f15c4e5566f1d4588666c"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/17-mobile-desktop-comparison.txt",
+      "sha256": "fc8ac0b0fceccc6c3db1852493bd41afcb3971673d709101962595d4ada3bbe8"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/18-mobile-reversal-comparison.txt",
+      "sha256": "033c4a1a0569c9f4ec37fa5a724d7d8d5c8ec72670ac53669b3f69f5efb62553"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/19-mobile-conflict.txt",
+      "sha256": "fbb1988f8dc25965ff48bc45eadb3546c9a91fcdfb03e6d6106f6955864b4316"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/20-mobile-receipt.txt",
+      "sha256": "24b58fc9d7358375c252013769049f33cea4b326e1b0260c395e14b2d164f88a"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/before-owned-tab-close.txt",
+      "sha256": "deacb83c9c37ce3791a3ecf5a3b11702ea508c43f14fc680ecd0ade5e4c0de57"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/browser-issues-classification.txt",
+      "sha256": "225027a114ef47139292604207788f4e1eed3672f27870b12ddde9c634340ee7"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/desktop-provider-applied.txt",
+      "sha256": "05c273e351a014a0b831ac57aeb6bc42c07eada1c7cc15043fc9c6df80d9934f"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/original-responsive.txt",
+      "sha256": "92173035c563cab0c7ac6baf87caa3cca0f861134022b8450d0ea12bd10803df"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/owned-tab-closed-unrelated-tab-preserved.txt",
+      "sha256": "5d80edeb15d640af302a3e474d7ac7a61a767417e615ba21b747af337d4c2e05"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/restored-responsive.txt",
+      "sha256": "9c1c08ae753005425d0a8fac640e215fd45e4a546c5e86678f305abef69edc4a"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/reversal-both-ack-enabled.txt",
+      "sha256": "5e7c8621d7a507084cf4effa276c7cf347a4e17a1d91ab4a38a32f1d0ae1d586"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/reversal-financial-only-disabled.txt",
+      "sha256": "dde3f4f74b1602f34acc4652bb01b067f1a80732ecd9418d7b5d04ce9170ec91"
+    },
+    {
+      "path": ".agent/importer/phase6-chrome/reversal-refresh-clears.txt",
+      "sha256": "ed497767c7c3e42402a56e91e43d3dbd551acfd5e46b82e12b15dad46fffc5b8"
+    }
+  ],
+  "post_browser_modules": [
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "declared": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "current": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "copy": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2"
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "declared": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "current": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "copy": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee"
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "declared": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "current": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "copy": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a"
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "declared": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+      "current": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+      "copy": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4"
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "declared": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "current": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "copy": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096"
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "declared": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17",
+      "current": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17",
+      "copy": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17"
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "declared": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "current": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "copy": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef"
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "declared": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "current": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "copy": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3"
+    },
+    {
+      "path": "components/app/import/ImportProviderPresets.tsx",
+      "declared": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "current": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "copy": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277"
+    },
+    {
+      "path": "components/ui/Button.tsx",
+      "declared": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "current": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "copy": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d"
+    },
+    {
+      "path": "lib/cn.ts",
+      "declared": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "current": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "copy": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10"
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "declared": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "current": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "copy": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05"
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "declared": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b",
+      "current": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b",
+      "copy": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b"
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "declared": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "current": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "copy": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a"
+    },
+    {
+      "path": "lib/trading/import/contract-runtime.ts",
+      "declared": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "current": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "copy": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd"
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "declared": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9",
+      "current": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9",
+      "copy": "bb39ba808d34a5904473bd94979e6ed06872b29f22d9001c7254f0af6306dee9"
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "declared": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "current": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "copy": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207"
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "declared": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+      "current": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+      "copy": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "declared": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee",
+      "current": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee",
+      "copy": "fbe76b252ff7b6c71baefb46118b32684f112b76b750d69a7580456a1ca9c3ee"
+    },
+    {
+      "path": "lib/trading/instruments.ts",
+      "declared": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "current": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "copy": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2"
+    },
+    {
+      "path": "lib/trading/markets.ts",
+      "declared": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "current": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "copy": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6"
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "declared": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "current": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "copy": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a"
+    },
+    {
+      "path": "lib/trading/pnl-reconciliation.ts",
+      "declared": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "current": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "copy": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+      "declared": "a4ae62a9aec782241e577d50ded657dded5a716698198e0ed5c8d1944513ce5a",
+      "current": "a4ae62a9aec782241e577d50ded657dded5a716698198e0ed5c8d1944513ce5a",
+      "copy": "a4ae62a9aec782241e577d50ded657dded5a716698198e0ed5c8d1944513ce5a"
+    }
+  ],
+  "runtime_drift": [],
+  "model_sha256": "60f0cda144e950eb17fb92274f29e7930cfb37bee0c428a431331471a36eb796",
+  "style_sha256": "fc93fc93d15cb3c04fc6eb1ad5561b59fdc7a8db92d2c6f4c38bf3252987b787",
+  "static_detector_runs": 1,
+  "static_detector_findings": 0,
+  "correction_packet": ".agent/importer/PHASE_6_UI_CORRECTION_PACKET.md",
+  "console": "Only ReactDevTools suggestion and HMR observed, no runtime errors or React warnings; repeated form id/name autofill improvement notices separately classified",
+  "restoration": "400width/emptyheight/Fit/deviceoff,Elements restored,DevTools closed; ONLY fixture tab CmdW because concurrent unrelated tab moved into samewindow, preserved",
+  "limitations": [
+    "isolation local ports return actual in-memory repository-derived models; Chrome does not perform real Firebase/auth/production writes",
+    "01 capture accidentally400wide before verifieddesktop and12 controlinspection do not establishdesktop gate",
+    "some early mobile captures retain textselection from native input attempts; later17\u201320 clearselection",
+    "full independent Phase6 acceptance pending"
+  ],
+  "acceptance": false
+}

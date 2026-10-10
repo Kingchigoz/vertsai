@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "launcherPid": 36345,
+  "workspace": "/private/tmp/vertsai-import-ui-4Tf3jU",
+  "url": "http://127.0.0.1:4319",
+  "modules": [
+    "components/app/import/GenericTradeImport.tsx",
+    "components/app/import/ImportConfirmationReview.tsx",
+    "components/app/import/ImportContextEditor.tsx",
+    "components/app/import/ImportFields.tsx",
+    "components/app/import/ImportMappingEditor.tsx",
+    "components/app/import/ImportPreview.tsx",
+    "components/app/import/ImportSavedMappings.tsx",
+    "components/app/import/ImportSessionRecovery.tsx",
+    "components/app/import/ImportSourceInspection.tsx",
+    "components/ui/Button.tsx",
+    "lib/cn.ts",
+    "lib/trading/decimal.ts",
+    "lib/trading/import/import-ui-labels.ts",
+    "lib/trading/import/import-ui-state.ts",
+    "lib/trading/money.ts",
+    "tests/fixtures/import-ui-preview.tsx"
+  ],
+  "environment": "explicit safe allowlist, no production environment or credentials",
+  "serverGraph": "fixture-only generated app; no real actions/auth/Firebase/layout/data routes"
+}

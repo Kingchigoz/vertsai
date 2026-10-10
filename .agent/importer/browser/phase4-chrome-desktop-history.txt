@@ -1,0 +1,273 @@
+Window: "127.0.0.1:4318", App: Google Chrome.
+0 standard window 127.0.0.1:4318 - Google Chrome - Curious, URL: 127.0.0.1:4318/, Secondary Actions: Raise
+	1 container 127.0.0.1:4318 - Google Chrome - Curious, URL: 127.0.0.1:4318/
+		2 container
+			3 container
+				4 scroll area
+					5 HTML content 127.0.0.1:4318/
+						6 container
+							7 heading Import trades, Value: 1
+								8 text Import trades
+							9 text Isolated Phase 4 fixture. All data is synthetic; no authentication, storage, scheduler or production service is connected.
+							10 container Fixture scenarios
+								11 toggle button queued, Value: 0
+								12 toggle button running, Value: 0
+								13 toggle button retry blocked, Value: 0
+								14 toggle button context attention, Value: 0
+								15 toggle button coverage attention, Value: 0
+								16 toggle button paused, Value: 0
+								17 toggle button completed, Value: 0
+								18 toggle button history, Value: 1
+								19 toggle button archived, Value: 0
+							20 text Fixture operations:  read-only progress, read-only history
+							21 container
+								22 text Destination account
+								23 pop up button Destination account, Value: Synthetic trading account
+									24 (selected) Synthetic trading account
+							25 button Start a new CSV import
+							26 disclosure triangle Saved imports (1)
+								27 text Saved imports (
+								28 text 1
+								29 text )
+							30 heading 4. Import progress, Value: 2
+								31 text 4. Import progress
+							32 container Durable import progress
+								33 heading Durable import progress, Value: 2
+									34 text Durable import progress
+								35 container
+									36 text ready  ·  queued
+								37 definition list
+									38 container Expected
+										39 text Expected
+									40 text 120
+									41 container Prepared
+										42 text Prepared
+									43 text 120
+									44 container Processed
+										45 text Processed
+									46 text 0
+									47 container Committed
+										48 text Committed
+									49 text 0
+									50 container Duplicates
+										51 text Duplicates
+									52 text 0
+								53 text These counts come from the durable job. Automatic processing runs independently after approval. Refresh and background progress checks only read status.
+								54 container
+									55 text Next attempt:  2026-10-07 12:01:00  UTC .
+								56 button Continue once
+								57 button Enable background work
+								58 button Pause background work
+								59 button Refresh progress
+								60 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+								61 link View trades, Value: 127.0.0.1:4318/app/trades
+							62 container Retained source
+								63 heading Retained source, Value: 2
+									64 text Retained source
+								65 text Source inspection is retained until 30 days after the job completes or fails. Paused and unfinished jobs retain their source. You can remove a linked source now to free a saved-import slot.
+								66 disclosure triangle Remove this source now
+									67 text Remove this source now
+							68 container Import history
+								69 heading Import history, Value: 2
+									70 text Import history
+								71 text Approved jobs stay available after their source is removed. History shows 20 jobs at a time for this account.
+								72 container
+									73 text History filter
+									74 pop up button History filter, Value: All imports
+										75 (selected) All imports
+								76 button Refresh history
+								77 content list
+									78 container
+										79 text Completed import ·  120  of  120  processed
+										80 container
+											81 text 2026-10-07 12:00  UTC
+										82 text  ·  119  imported ·  1  duplicates
+										83 button View job
+										84 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000000
+									85 container
+										86 text ready ·  0  of  120  processed
+										87 container
+											88 text 2026-10-07 12:00  UTC
+										89 text  ·  0  imported ·  0  duplicates
+										90 button View job
+										91 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000001
+									92 container
+										93 text ready ·  0  of  120  processed
+										94 container
+											95 text 2026-10-07 12:00  UTC
+										96 text  ·  0  imported ·  0  duplicates
+										97 button View job
+										98 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000002
+									99 container
+										100 text Completed import ·  120  of  120  processed
+										101 container
+											102 text 2026-10-07 12:00  UTC
+										103 text  ·  119  imported ·  1  duplicates
+										104 button View job
+										105 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000003
+									106 container
+										107 text ready ·  0  of  120  processed
+										108 container
+											109 text 2026-10-07 12:00  UTC
+										110 text  ·  0  imported ·  0  duplicates
+										111 button View job
+										112 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000004
+									113 container
+										114 text ready ·  0  of  120  processed
+										115 container
+											116 text 2026-10-07 12:00  UTC
+										117 text  ·  0  imported ·  0  duplicates
+										118 button View job
+										119 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000005
+									120 container
+										121 text Completed import ·  120  of  120  processed
+										122 container
+											123 text 2026-10-07 12:00  UTC
+										124 text  ·  119  imported ·  1  duplicates
+										125 button View job
+										126 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000006
+									127 container
+										128 text ready ·  0  of  120  processed
+										129 container
+											130 text 2026-10-07 12:00  UTC
+										131 text  ·  0  imported ·  0  duplicates
+										132 button View job
+										133 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000007
+									134 container
+										135 text ready ·  0  of  120  processed
+										136 container
+											137 text 2026-10-07 12:00  UTC
+										138 text  ·  0  imported ·  0  duplicates
+										139 button View job
+										140 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000008
+									141 container
+										142 text Completed import ·  120  of  120  processed
+										143 container
+											144 text 2026-10-07 12:00  UTC
+										145 text  ·  119  imported ·  1  duplicates
+										146 button View job
+										147 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000009
+									148 container
+										149 text ready ·  0  of  120  processed
+										150 container
+											151 text 2026-10-07 12:00  UTC
+										152 text  ·  0  imported ·  0  duplicates
+										153 button View job
+										154 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-000000000000000000000000000000000000000000000000000000000000000a
+									155 container
+										156 text ready ·  0  of  120  processed
+										157 container
+											158 text 2026-10-07 12:00  UTC
+										159 text  ·  0  imported ·  0  duplicates
+										160 button View job
+										161 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-000000000000000000000000000000000000000000000000000000000000000b
+									162 container
+										163 text Completed import ·  120  of  120  processed
+										164 container
+											165 text 2026-10-07 12:00  UTC
+										166 text  ·  119  imported ·  1  duplicates
+										167 button View job
+										168 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-000000000000000000000000000000000000000000000000000000000000000c
+									169 container
+										170 text ready ·  0  of  120  processed
+										171 container
+											172 text 2026-10-07 12:00  UTC
+										173 text  ·  0  imported ·  0  duplicates
+										174 button View job
+										175 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-000000000000000000000000000000000000000000000000000000000000000d
+									176 container
+										177 text ready ·  0  of  120  processed
+										178 container
+											179 text 2026-10-07 12:00  UTC
+										180 text  ·  0  imported ·  0  duplicates
+										181 button View job
+										182 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-000000000000000000000000000000000000000000000000000000000000000e
+									183 container
+										184 text Completed import ·  120  of  120  processed
+										185 container
+											186 text 2026-10-07 12:00  UTC
+										187 text  ·  119  imported ·  1  duplicates
+										188 button View job
+										189 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-000000000000000000000000000000000000000000000000000000000000000f
+									190 container
+										191 text ready ·  0  of  120  processed
+										192 container
+											193 text 2026-10-07 12:00  UTC
+										194 text  ·  0  imported ·  0  duplicates
+										195 button View job
+										196 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000010
+									197 container
+										198 text ready ·  0  of  120  processed
+										199 container
+											200 text 2026-10-07 12:00  UTC
+										201 text  ·  0  imported ·  0  duplicates
+										202 button View job
+										203 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000011
+									204 container
+										205 text Completed import ·  120  of  120  processed
+										206 container
+											207 text 2026-10-07 12:00  UTC
+										208 text  ·  119  imported ·  1  duplicates
+										209 button View job
+										210 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000012
+									211 container
+										212 text ready ·  0  of  120  processed
+										213 container
+											214 text 2026-10-07 12:00  UTC
+										215 text  ·  0  imported ·  0  duplicates
+										216 button View job
+										217 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-0000000000000000000000000000000000000000000000000000000000000013
+								218 button (disabled) Previous 20
+								219 button Next 20
+		220 container
+			221 container
+				222 toolbar
+					223 button Back
+					224 button (disabled) Forward
+					225 button Reload
+					226 container
+						227 pop up button View site information
+						228 text field (settable) Address and search bar, Value: 127.0.0.1:4318, Placeholder: Ask Google or type a URL
+						229 button Bookmark this tab
+					230 container
+						231 pop up button Phantom
+Has access to this site
+						232 pop up button Open Claude
+Has access to this site
+						233 pop up button Llama Logic
+Wants access to this site
+						234 pop up button Extensions
+					235 button Curious
+					236 pop up button Chrome
+				237 toolbar Bookmarks
+					238 toolbar Saved Tab Groups
+						239 saved tab group button  Vertsai Insights agentic foundation group - Opened
+						240 button Tab groups
+					241 splitter Separator
+					242 bookmark button stonk ↓ $3.08K | Axiom SOL
+					243 bookmark button LAKEWAR $2.89K | Pump
+					244 bookmark folder button All Bookmarks
+					245 splitter Separator
+			246 container
+				247 pop up button Tab search
+				248 tab group
+					249 tab (selected, settable, boolean) 127.0.0.1:4318 - Memory usage - 282 MB, Value: on
+						250 button Close
+				251 button New Tab
+				252 button Open Gemini in Chrome
+	253 container
+		254 close button
+		255 zoom button
+256 menu bar
+	257 Chrome
+	258 File
+	259 Edit
+	260 View
+	261 History
+	262 Bookmarks
+	263 Profiles
+	264 Tab
+	265 Window
+	266 Help
+
+The focused UI element is 76 button Refresh history

@@ -159,7 +159,7 @@ export default async function AccountOverviewPage({
   const curve = full === null ? null : withinRange(full, range);
 
   /* Said rather than drawn, where there is nothing honest to draw. */
-  const curveNote = equityCurveNote(history.status, full !== null && full.points.length > 0);
+  const curveNote = full?.financialComplete===false?`The curve stops at ${full.unavailableFrom}: financial coverage is incomplete. Later values are not connected across this gap.`:equityCurveNote(history.status, full !== null && full.points.length > 0);
 
   /* ── the figures ──────────────────────────────────────────────────────────── */
 
@@ -168,7 +168,7 @@ export default async function AccountOverviewPage({
 
   /* Said once, plainly, rather than left for a row of dashes to imply. */
   const metricsNote =
-    summary.totalsStatus === "unavailable"
+    summary.coverage?.status==="incomplete"?`${summary.coverage.knownIndividualTrades+summary.coverage.groupCoveredTrades} of ${summary.coverage.totalTrades} trades have financial coverage. Known subtotal: ${summary.coverage.knownSubtotalMinor===null?"unavailable":formatPnl({minor:summary.coverage.knownSubtotalMinor,currency:account.currency})}. Full net and current balance are unavailable.`:summary.coverage?.groupCount?`Lifetime net includes ${summary.coverage.groupCount} combined results. Individual outcome comparisons remain unavailable when their allocation is unknown.`:summary.totalsStatus === "unavailable"
       ? "Performance is unavailable right now — no Trade totals or current balance have been assumed."
       : null;
 
@@ -580,7 +580,7 @@ export default async function AccountOverviewPage({
         setups={{
           rows: top,
           other: null,
-          unavailable: setupTotals.status === "unavailable",
+          unavailable: setupTotals.status === "unavailable"||setupRows.some(row=>row.netPnlMinor===null),
         }}
         rules={rulesPresentation ? rules : []}
         rulesTitle={rulesPresentation?.title ?? ""}

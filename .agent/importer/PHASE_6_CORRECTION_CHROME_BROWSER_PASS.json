@@ -1,0 +1,279 @@
+{
+  "at_utc": "2026-10-08T18:48:06.522005+00:00",
+  "status": "ROOT_NATIVE_CHROME_PASS",
+  "phase_acceptance": false,
+  "plan_path": ".agent/importer/PHASE_6_CORRECTION_CHROME_PLAN.json",
+  "plan_sha256": "a0d6bbdb3b1f9c86023eec446332d4b5da8dac391eebee2ecfff0f556b2b2cdb",
+  "packet_sha256": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1",
+  "preflight_path": ".agent/importer/PHASE_6_CORRECTION_BROWSER_PREFLIGHT_ROOT.json",
+  "preflight_sha256": "2a615011d693f839a327946d7dc662fb21842ec74583a2db79fdc22537ec8124",
+  "runtime_pre_post_verified": [
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "source_sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "copied_sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2"
+    },
+    {
+      "path": "components/app/TradeEnrichmentHistory.tsx",
+      "source_sha256": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+      "copied_sha256": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee"
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "source_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "copied_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a"
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "source_sha256": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+      "copied_sha256": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4"
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "source_sha256": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+      "copied_sha256": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096"
+    },
+    {
+      "path": "components/app/import/ImportEnrichment.tsx",
+      "source_sha256": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786",
+      "copied_sha256": "86e8541ae1385f7c1643b2a14542f7cb6a6f72b4c612ae8057215816734b9786"
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "source_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "copied_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef"
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "source_sha256": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "copied_sha256": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3"
+    },
+    {
+      "path": "components/app/import/ImportProviderPresets.tsx",
+      "source_sha256": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+      "copied_sha256": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277"
+    },
+    {
+      "path": "components/ui/Button.tsx",
+      "source_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "copied_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d"
+    },
+    {
+      "path": "lib/cn.ts",
+      "source_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "copied_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10"
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "source_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "copied_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05"
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "source_sha256": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261",
+      "copied_sha256": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261"
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "source_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "copied_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a"
+    },
+    {
+      "path": "lib/trading/import/contract-runtime.ts",
+      "source_sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "copied_sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd"
+    },
+    {
+      "path": "lib/trading/import/enrichment-contract.ts",
+      "source_sha256": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d",
+      "copied_sha256": "9c627eb522dccb83fb2684cd08258e7b950b2a073bf2e5c799e51dd534e6fe4d"
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "source_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "copied_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207"
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "source_sha256": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+      "copied_sha256": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "source_sha256": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227",
+      "copied_sha256": "fe5eef82c2808dc8ea4cf53b8d9a3bcd6a21685b71eb51a7fe6a162820cf5227"
+    },
+    {
+      "path": "lib/trading/instruments.ts",
+      "source_sha256": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "copied_sha256": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2"
+    },
+    {
+      "path": "lib/trading/markets.ts",
+      "source_sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "copied_sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6"
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "source_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "copied_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a"
+    },
+    {
+      "path": "lib/trading/pnl-reconciliation.ts",
+      "source_sha256": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "copied_sha256": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c"
+    },
+    {
+      "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+      "source_sha256": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4",
+      "copied_sha256": "29328e423bbbe824e39818b2a35607545611a93c42c433d0b10c8ddbd4761ad4"
+    }
+  ],
+  "modelPath": "/private/tmp/vertsai-phase6-correction-model-20261008T1845.json",
+  "modelSha256": "38b97302ebca5309a96236a6797b2e1aa10f3ab3415e8b0ae21dadf2233931ce",
+  "styleSha256": "fc93fc93d15cb3c04fc6eb1ad5561b59fdc7a8db92d2c6f4c38bf3252987b787",
+  "generation_path": ".agent/importer/PHASE_6_CORRECTION_MODEL_GENERATION.json",
+  "generation_sha256": "ec04fc48c42f0e9e542068f98985ad486a24f499f2ee76355d3c840eb554bf9b",
+  "source_generation_before_after_equal": true,
+  "actual_typed_inventory_current_count": 814,
+  "current_source_deltas_since_generation": {
+    "project_sources": [
+      "tests/fixtures/import-phase-6-hashes.json"
+    ],
+    "project_typed_sources": []
+  },
+  "stale_candidate_declarations_at_generation": [
+    "tests/import-phase-6-readers.test.ts",
+    "tests/import-phase-6-ui.test.ts"
+  ],
+  "candidate_metadata_disclosure": "Generation snapshots candidate_sources used then-current manifest declarations, two test declarations were already stale. Their actual BEFORE/AFTER project and typed hashes equal current bytes. Only actual project drift since generation is later regenerated manifest, separately bound by Sol; no backend/UI/test/typed source change.",
+  "captures": [
+    {
+      "path": ".agent/importer/phase6-chrome-correction/01-component-desktop.jpg",
+      "sha256": "11c522c25731a72330bc4db478cc2d37fdd1e720fe320aad4ad12592f4af83e7",
+      "accessibility_path": ".agent/importer/phase6-chrome-correction/01-component-desktop.txt",
+      "accessibility_sha256": "00aab0f0acdc3304844463bd903c3a66f1d1903cf30e850ffb08b35aeb58b312",
+      "CSS_viewport": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": ".agent/importer/phase6-chrome-correction/02-component-mobile.jpg",
+      "sha256": "0c5d8480f421f60201962c2e218f88777770ebf0fb2b7a87eec0f0443c4b306c",
+      "accessibility_path": ".agent/importer/phase6-chrome-correction/02-component-mobile.txt",
+      "accessibility_sha256": "7b92d538a2c093d08bd9a280eb6e1b01e46e8176c04bf5a5b93171603d5a957d",
+      "CSS_viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": ".agent/importer/phase6-chrome-correction/03-group-mobile.jpg",
+      "sha256": "2a666806118b9d462165ec935b7ef01c9bfe9882710f3d83d3a634f8518a96b2",
+      "accessibility_path": ".agent/importer/phase6-chrome-correction/03-group-mobile.txt",
+      "accessibility_sha256": "705f356086f6509607d379179e2dcfa64451f52baf419510473602b00c2b9ead",
+      "CSS_viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": ".agent/importer/phase6-chrome-correction/04-group-desktop.jpg",
+      "sha256": "427f80a6df8ce62a884e997253d0f31e165b7cbc5eb14a0c9c28386029ed6b5c",
+      "accessibility_path": ".agent/importer/phase6-chrome-correction/04-group-desktop.txt",
+      "accessibility_sha256": "09e35746f6eff1ad6071cf58d7f1e0289661222d00a740817f5df72fb06c6c2d",
+      "CSS_viewport": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": ".agent/importer/phase6-chrome-correction/05-allocation-desktop.jpg",
+      "sha256": "d295eba0d1119fcb6dfa169b1aff9eb8cad63d8e8a3f45e0cb7b09971158c338",
+      "accessibility_path": ".agent/importer/phase6-chrome-correction/05-allocation-desktop.txt",
+      "accessibility_sha256": "599c3cdbc0c5ecdea7e272295b5444f093a45da4b425c9613aa60555d7630865",
+      "CSS_viewport": [
+        1280,
+        800
+      ]
+    },
+    {
+      "path": ".agent/importer/phase6-chrome-correction/06-allocation-mobile.jpg",
+      "sha256": "8b21d2353f6d1e0aa8a5524474acdab634d97d11633f2cf3c5cf8b206c3a4c04",
+      "accessibility_path": ".agent/importer/phase6-chrome-correction/06-allocation-mobile.txt",
+      "accessibility_sha256": "9c2d0071bb7e2049143353515d0d9d8f98f792ab49a366b1676bfb3189f35803",
+      "CSS_viewport": [
+        390,
+        844
+      ]
+    },
+    {
+      "path": ".agent/importer/phase6-chrome-correction/07-allocation-mobile-ack-reset.jpg",
+      "sha256": "2252f9a5023fba28c13e8d0f045095240287c3f58944b9961790618d1344690a",
+      "accessibility_path": ".agent/importer/phase6-chrome-correction/07-allocation-mobile-ack-reset.txt",
+      "accessibility_sha256": "9c2d0071bb7e2049143353515d0d9d8f98f792ab49a366b1676bfb3189f35803",
+      "CSS_viewport": [
+        390,
+        844
+      ]
+    }
+  ],
+  "raw_accessibility_files": {
+    ".agent/importer/phase6-chrome-correction/01-component-desktop.txt": "00aab0f0acdc3304844463bd903c3a66f1d1903cf30e850ffb08b35aeb58b312",
+    ".agent/importer/phase6-chrome-correction/02-component-mobile.txt": "7b92d538a2c093d08bd9a280eb6e1b01e46e8176c04bf5a5b93171603d5a957d",
+    ".agent/importer/phase6-chrome-correction/03-group-mobile.txt": "705f356086f6509607d379179e2dcfa64451f52baf419510473602b00c2b9ead",
+    ".agent/importer/phase6-chrome-correction/04-group-desktop.txt": "09e35746f6eff1ad6071cf58d7f1e0289661222d00a740817f5df72fb06c6c2d",
+    ".agent/importer/phase6-chrome-correction/05-allocation-desktop.txt": "599c3cdbc0c5ecdea7e272295b5444f093a45da4b425c9613aa60555d7630865",
+    ".agent/importer/phase6-chrome-correction/06-allocation-mobile.txt": "9c2d0071bb7e2049143353515d0d9d8f98f792ab49a366b1676bfb3189f35803",
+    ".agent/importer/phase6-chrome-correction/07-allocation-mobile-ack-reset.txt": "9c2d0071bb7e2049143353515d0d9d8f98f792ab49a366b1676bfb3189f35803",
+    ".agent/importer/phase6-chrome-correction/allocation-desktop-discovery.txt": "4329b8ec5d34c5ba9511b8b8350d35bd6d2fc6776cfc901e11c23bda507221b9",
+    ".agent/importer/phase6-chrome-correction/allocation-desktop-explicit-review.txt": "1fbea8e04aa1c12cda821b71620b71ef6ecf74a8ffd59231b5190581a3584225",
+    ".agent/importer/phase6-chrome-correction/allocation-desktop-financial-ack-only.txt": "bc9fc18b01cacdb60e0d214254257f7181469e8d299c5477600d6663f4969ab9",
+    ".agent/importer/phase6-chrome-correction/allocation-desktop-rediscovery.txt": "001dcabb8000624a67329a043e591dad86fff212d68308177dca01c7d844d37a",
+    ".agent/importer/phase6-chrome-correction/allocation-desktop-refresh-reset.txt": "fa54b418dbaa7df9bb623d3af923c8cfa535fcdb8035f6d8079fe25d329383be",
+    ".agent/importer/phase6-chrome-correction/allocation-desktop-two-acks.txt": "d51503819de7da3385e2cba984aebd0ef77a299227bfc90361ad17e5ed9eab3e",
+    ".agent/importer/phase6-chrome-correction/allocation-mobile-discovery.txt": "acb8890e88dc4b808b4ede3eb0f3e6fcd3ff2dd4707128f9cebaa4de682e7ece",
+    ".agent/importer/phase6-chrome-correction/allocation-mobile-review-reset.txt": "a3e8d2e6b0578cd7ee59daabdb698fa588f18b7591513b099b56f7114c191166",
+    ".agent/importer/phase6-chrome-correction/allocation-operations-no-apply.txt": "b55342335b9ad09a1ce07c10f3bb41f0f71c778e012efff331d3699a8ebb7784",
+    ".agent/importer/phase6-chrome-correction/component-desktop-initial.txt": "00aab0f0acdc3304844463bd903c3a66f1d1903cf30e850ffb08b35aeb58b312",
+    ".agent/importer/phase6-chrome-correction/console-final.txt": "b55342335b9ad09a1ce07c10f3bb41f0f71c778e012efff331d3699a8ebb7784",
+    ".agent/importer/phase6-chrome-correction/group-mobile-initial.txt": "7e2ef9ada18c01d1d17290a66e1ba2222a77c17d97013abc51bacb09eb762c74",
+    ".agent/importer/phase6-chrome-correction/initial-device-preferences.txt": "ef66035c789f5d35c88eb9c9eb41ff8d90335105a9e7a98cae2996b9673ce561",
+    ".agent/importer/phase6-chrome-correction/restored-device-off.txt": "8519e6b49484c284ebebaec29074d71544e3c8dd4f89da7047c7ebc829556095",
+    ".agent/importer/phase6-chrome-correction/restored-device-values.txt": "1c84ffeb6768586f3e3c96d8a86a23ee8f3105969b971bc5f7e7743e2a56c7d8",
+    ".agent/importer/phase6-chrome-correction/restored-devtools-closed.txt": "a08e32db4579cbf7f0c15ae0dcd62ba109281dbaacab10a6923c88409ecf4ea1"
+  },
+  "native_app": "/Applications/Google Chrome.app",
+  "browser": "Chrome native UI via cua_repl",
+  "initial_setup_visual": "One unsaved setup screenshot inspected to activate responsive toolbar, not gate evidence; seven saved correction proof captures within max8.",
+  "actual_checks": [
+    "Component650 visible current unavailable -> proposed6.50/source reported with totalcostunavailable and net11450 unchanged before uncheckedack desktop/mobile",
+    "Combinedcost565 shown once at group scope; bothmember fees/netunavailable; original/combined48435 equal desktop/mobile",
+    "Actual postcombinedsource discovered allocation-available; explicitReview allocation option current47520/915 nets480/85fees; bothacks0 and Applydisabled",
+    "Desktop oneack leavesApplydisabled; bothacksenableApply; noApply clicked",
+    "Refresh clears preview/acks; rediscovery/reviewmobile resetsboth0 Applydisabled",
+    "Mobile secondmember9.15/0.85 readable, historicalcombinedexplanation andackrulesclear",
+    "Allchangedfacts visible before financialack; remaining metrics collapsed bydefault",
+    "No fixture error alert or observedruntime/React error; consoleReactDevTools/HMRinfo; nativeIssues30possibleimprovements disclosed",
+    "Restore400width/emptyheight/Fit/deviceoff/Elements/DevToolsclosed, closeONLYownedtab; existinguserChromeLinkedInwindowreturned"
+  ],
+  "operations_disclosure": "Displayed count14: initial5reads+units+preview, refresh5reads+units+preview. NativeAX truncates long pre text500 characters; record exact visible raw text and operation counts. No nativeApply action, financial committed panel never appeared. No fulloperationlog extraction claim.",
+  "detector_additional_runs": 0,
+  "limitations": [
+    "CSS responsive emulation, no physicalmobilehardware",
+    "Synthetic in-memory repository model and isolated fixture; no liveproductionE2E",
+    "No additional broadreview/redesign",
+    "Some nativeAX text values truncated; literalboundfixture source/model and meaningful actualcontrols supplied separately"
+  ],
+  "owned_session": 33393,
+  "url": "http://127.0.0.1:4319",
+  "workspace": "/private/tmp/vertsai-import-phase6-ui-avnJvW",
+  "production_writes": false,
+  "shutdown": {
+    "path": ".agent/importer/PHASE_6_CORRECTION_BROWSER_SHUTDOWN.json",
+    "sha256": "6fe559c9a471a13cd38223795f949caf0218698e814a90d4808dd985b5aec29e",
+    "root_verification": ".agent/importer/PHASE_6_CORRECTION_CHROME_SHUTDOWN_ROOT_VERIFICATION.json",
+    "root_verification_sha256": "c6a15bfd49444fbee42f88317ccd982547780b36786a5ff5aacd369ff9ae10b0"
+  }
+}

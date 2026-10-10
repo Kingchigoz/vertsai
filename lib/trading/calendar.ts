@@ -1,3 +1,5 @@
+import { coverageFromCounts, unavailableCoverage, tradeFinancialCoverage, type FinancialCoverage } from "./financial-coverage.ts";
+import type { FinancialGroupRecord } from "./financial-knowledge.ts";
 import { isTradingDay } from "./trading-day.ts";
 import { addMoney, money } from "./money.ts";
 import type { Trade } from "./trades.ts";
@@ -172,11 +174,13 @@ export function calendarTradeRanges(month: MonthKey): CalendarTradeRanges | null
 /* ──────────────────────────────────────────────────────── what a day came to ───── */
 
 export interface DayAggregate {
+  coverage?:FinancialCoverage;
+  individualOutcomesComplete?:boolean;
   tradingDay: string;
   /** The one account currency represented by this aggregate. */
   currency: string;
   /** Minor units of the account's currency. Canonical: summed from Trade.netPnlMinor. */
-  netPnlMinor: number;
+  netPnlMinor: number | null;
   trades: number;
   winning: number;
   losing: number;
@@ -191,8 +195,8 @@ export interface DayAggregate {
    * Gross loss is a positive magnitude, because every caller wants the size of the hole
    * rather than its sign.
    */
-  grossProfitMinor: number;
-  grossLossMinor: number;
+  grossProfitMinor: number | null;
+  grossLossMinor: number | null;
 }
 
 export type DayOutcome = "profit" | "loss" | "scratch";
@@ -203,7 +207,8 @@ export type DayOutcome = "profit" | "loss" | "scratch";
  * Exactly zero is its own outcome rather than a loss. A day that netted nothing is a real
  * result a trader recognises, and colouring it red would be a lie about what happened.
  */
-export function dayOutcome(netPnlMinor: number): DayOutcome {
+export function dayOutcome(netPnlMinor: number|null): DayOutcome|"unavailable" {
+  if(netPnlMinor===null)return "unavailable";
   if (netPnlMinor > 0) return "profit";
   if (netPnlMinor < 0) return "loss";
   return "scratch";
@@ -220,63 +225,35 @@ export function dayOutcome(netPnlMinor: number): DayOutcome {
  * a newly opened position can already have fees. Account Performance consumes that same
  * canonical number; Calendar must not invent a second definition by throwing it away.
  */
-export function aggregateDays(trades: readonly Trade[]): Map<string, DayAggregate> {
-  const days = new Map<string, DayAggregate>();
-
-  for (const trade of trades) {
-    if (!isTradingDay(trade.tradingDay)) continue;
-
-    const day = days.get(trade.tradingDay) ?? {
-      tradingDay: trade.tradingDay,
-      currency: trade.currency,
-      netPnlMinor: 0,
-      trades: 0,
-      winning: 0,
-      losing: 0,
-      open: 0,
-      grossProfitMinor: 0,
-      grossLossMinor: 0,
-    };
-
-    day.trades += 1;
-    day.netPnlMinor = addMoney(
-      money(day.netPnlMinor, day.currency),
-      money(trade.netPnlMinor, trade.currency),
-    ).minor;
-    /*
-     * Sign decides the side, on every trade including an open one — the realised money is
-     * already in the net above, so leaving it out of the gross pair would make profit
-     * factor disagree with the P&L printed beside it.
-     */
-    if (trade.netPnlMinor > 0) day.grossProfitMinor += trade.netPnlMinor;
-    else if (trade.netPnlMinor < 0) day.grossLossMinor += Math.abs(trade.netPnlMinor);
-
-    if (trade.status === "closed") {
-      if (trade.netPnlMinor > 0) day.winning += 1;
-      else if (trade.netPnlMinor < 0) day.losing += 1;
-    } else {
-      /*
-       * Its realised money and fees belong in P&L above, but an unfinished position is
-       * not yet a winning or losing Trade. The separate open count states what is known.
-       */
-      day.open += 1;
+export function aggregateDays(trades: readonly Trade[], options:{groups?:ReadonlyMap<string,FinancialGroupRecord>;dataComplete?:boolean;groupReadUnavailable?:boolean}={}): Map<string, DayAggregate> {
+  const buckets=new Map<string,Trade[]>();
+  for(const trade of trades){if(!isTradingDay(trade.tradingDay))continue;const list=buckets.get(trade.tradingDay)??[];list.push(trade);buckets.set(trade.tradingDay,list);}
+  const days=new Map<string,DayAggregate>();
+  for(const [tradingDay,list] of buckets){
+    const currency=list[0].currency;
+    let net=0,winning=0,losing=0,grossProfit=0,grossLoss=0,open=0;
+    for(const t of list){
+      if(t.netPnlMinor!==null){net=addMoney(money(net,currency),money(t.netPnlMinor,t.currency)).minor;if(t.netPnlMinor>0)grossProfit+=t.netPnlMinor;else if(t.netPnlMinor<0)grossLoss+=Math.abs(t.netPnlMinor);}
+      if(t.status==="open")open++;else if(t.netPnlMinor!==null){if(t.netPnlMinor>0)winning++;else if(t.netPnlMinor<0)losing++;}
     }
-
-    days.set(trade.tradingDay, day);
+    const financial=list.some(t=>!!t.financial),outcomesComplete=list.every(t=>t.netPnlMinor!==null);
+    const coverage=financial?tradeFinancialCoverage(list,{currency,accountId:list[0].accountId,dataComplete:options.dataComplete??true,scope:"day",day:tradingDay,groups:options.groups,groupReadUnavailable:options.groupReadUnavailable}):null;
+    days.set(tradingDay,{tradingDay,currency,netPnlMinor:coverage?coverage.totalMinor:net,trades:list.length,winning,losing,open,grossProfitMinor:outcomesComplete?grossProfit:null,grossLossMinor:outcomesComplete?grossLoss:null,...(coverage?{coverage,individualOutcomesComplete:outcomesComplete}:{})});
   }
-
   return days;
 }
 
 /** The month's own totals, from the days it contains. */
 export interface MonthTotals {
-  netPnlMinor: number;
+  coverage?:FinancialCoverage;
+  individualOutcomesComplete?:boolean;
+  netPnlMinor: number | null;
   trades: number;
   tradedDays: number;
   winning: number;
   losing: number;
-  grossProfitMinor: number;
-  grossLossMinor: number;
+  grossProfitMinor: number | null;
+  grossLossMinor: number | null;
 }
 
 export function monthTotals(
@@ -297,18 +274,23 @@ export function monthTotals(
   for (const day of days.values()) {
     if (day.tradingDay.slice(0, 7) !== month) continue;
     currency ??= day.currency;
-    totals.netPnlMinor = addMoney(
-      money(totals.netPnlMinor, currency),
-      money(day.netPnlMinor, day.currency),
-    ).minor;
+    totals.netPnlMinor = totals.netPnlMinor===null || day.netPnlMinor===null ? null : addMoney(money(totals.netPnlMinor,currency),money(day.netPnlMinor,day.currency)).minor;
+    if(day.individualOutcomesComplete===false)totals.individualOutcomesComplete=false;
     totals.trades += day.trades;
     totals.winning += day.winning;
     totals.losing += day.losing;
-    totals.grossProfitMinor += day.grossProfitMinor;
-    totals.grossLossMinor += day.grossLossMinor;
+    totals.grossProfitMinor = totals.grossProfitMinor===null || day.grossProfitMinor===null ? null : totals.grossProfitMinor+day.grossProfitMinor;
+    totals.grossLossMinor = totals.grossLossMinor===null || day.grossLossMinor===null ? null : totals.grossLossMinor+day.grossLossMinor;
     totals.tradedDays += 1;
   }
 
+  const scoped=[...days.values()].filter(day=>day.tradingDay.slice(0,7)===month);
+  if(scoped.some(day=>!!day.coverage)) {
+    const currency=scoped[0]?.currency??"USD";
+    if(scoped.some(day=>day.coverage?.knownSubtotalMinor===null))totals.coverage=unavailableCoverage(currency,"read-unavailable",totals.trades);
+    else totals.coverage=coverageFromCounts({currency,totalTrades:totals.trades,knownIndividualTrades:scoped.reduce((n,d)=>n+(d.coverage?.knownIndividualTrades??d.trades),0),groupCoveredTrades:scoped.reduce((n,d)=>n+(d.coverage?.groupCoveredTrades??0),0),groupCount:scoped.reduce((n,d)=>n+(d.coverage?.groupCount??0),0),individualSubtotal:scoped.reduce((n,d)=>n+(d.coverage?d.coverage.knownSubtotalMinor!:d.netPnlMinor!),0),groupSubtotal:0,dataComplete:scoped.every(d=>d.coverage?.dataComplete!==false)});
+    totals.netPnlMinor=totals.coverage.totalMinor;
+  }
   return totals;
 }
 
@@ -321,7 +303,7 @@ export interface WeekSummary {
   /** Civil dates, inclusive. The row's own first and last cell. */
   from: string;
   to: string;
-  netPnlMinor: number;
+  netPnlMinor: number | null;
   trades: number;
   /** Days in this row that have any trade on them. */
   tradedDays: number;
@@ -350,10 +332,7 @@ function summarizeWeek(
     const day = days.get(cell.tradingDay);
     if (!day) continue;
     currency ??= day.currency;
-    week.netPnlMinor = addMoney(
-      money(week.netPnlMinor, currency),
-      money(day.netPnlMinor, day.currency),
-    ).minor;
+    week.netPnlMinor = week.netPnlMinor===null || day.netPnlMinor===null ? null : addMoney(money(week.netPnlMinor,currency),money(day.netPnlMinor,day.currency)).minor;
     week.trades += day.trades;
     week.tradedDays += 1;
   }
@@ -386,7 +365,7 @@ export function weekSummaries(
 }
 
 export type CalendarTradeSlice =
-  | { status: "complete"; trades: readonly Trade[] }
+  | { status: "complete"; trades: readonly Trade[]; groups?:ReadonlyMap<string,FinancialGroupRecord>; groupReadUnavailable?:boolean }
   | { status: "unavailable" };
 
 export interface CalendarTradeSlices {
@@ -432,7 +411,7 @@ export function buildCalendarFinancials(
 
   if (slices.month.status === "complete") {
     try {
-      days = aggregateDays(slices.month.trades);
+      days = aggregateDays(slices.month.trades,{groups:slices.month.groups,groupReadUnavailable:slices.month.groupReadUnavailable});
       totals = monthTotals(month, days);
     } catch {
       monthAvailable = false;
@@ -466,7 +445,7 @@ export function buildCalendarFinancials(
     ): void => {
       if (slice.status !== "complete") return;
       try {
-        for (const [tradingDay, day] of aggregateDays(slice.trades)) {
+        for (const [tradingDay, day] of aggregateDays(slice.trades,{groups:slice.groups,groupReadUnavailable:slice.groupReadUnavailable})) {
           weeklyDays.set(tradingDay, day);
         }
       } catch {

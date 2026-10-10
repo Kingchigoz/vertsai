@@ -1,0 +1,34 @@
+{
+  "at_utc": "2026-10-08T09:09:33.729991+00:00",
+  "owned_fixture_shutdown": {
+    "path": ".agent/importer/PHASE_5_BROWSER_SHUTDOWN.json",
+    "sha256": "1ba85f6863005077035d5ec71a625aebcbb827192bf785a35fba1b0704403230",
+    "bytes": 474
+  },
+  "listener_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "process_snapshot": {
+    "command": [
+      "ps",
+      "-axo",
+      "pid,ppid,etime,command"
+    ],
+    "exit_code": 0,
+    "actual_saved_output": {
+      "path": "/private/tmp/vertsai-phase5-final-process-list.log",
+      "sha256": "ca56eef58683036bdc9421afc54d17170d9d08215e559615f07d7bac2d145f1d",
+      "bytes": 144477
+    }
+  },
+  "test_or_owned_fixture_processes": [],
+  "no_unrelated_processes_stopped": true
+}

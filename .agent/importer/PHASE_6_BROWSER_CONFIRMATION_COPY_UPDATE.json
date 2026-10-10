@@ -1,0 +1,9 @@
+{
+  "reason": "Same IBKR correction: delay actual ImportPreview rendering until asynchronous current state contains preview; preserve errors and current recovery authority",
+  "path": "tests/fixtures/import-phase-6-ui-preview.tsx",
+  "old": "f639ba7db09ebcb3c01aeb2918b78b2f3bf5dff7794760cff641f6ec18f5fa12",
+  "new": "78e3777484df0f6fe9600b0cd23524a87d4bf4d4aa6f9e6b399986a4d227f8c1",
+  "workspace": "/private/tmp/vertsai-import-phase6-ui-VpcvBU",
+  "change": "one guarded conditional; exported surface additionally permits actual SSR initialization regression",
+  "source_equals_copy": true
+}

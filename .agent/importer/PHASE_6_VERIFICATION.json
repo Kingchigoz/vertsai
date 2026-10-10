@@ -1,0 +1,1516 @@
+{
+  "version": 1,
+  "phase": 6,
+  "status": "COMPLETE_FROZEN_CANDIDATE_READY_FOR_INDEPENDENT_WHOLE_PHASE_AUDIT",
+  "independent_acceptance": "Pending Astra; Root owns transition",
+  "completed_at_utc": "2026-10-08T17:49:46.849111+00:00",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "Git_stage_commit_push_deploy": "none",
+  "authority": {
+    ".agent/importer/PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    ".agent/importer/PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    ".agent/importer/PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    ".agent/importer/PHASE_6_DEFINITION_EVIDENCE.json": "0b7f47e323e27dc553052f4112d463847676f7bfcdf7f419e0ac0b82e11fb6ec",
+    ".agent/importer/PHASE_6_IMPLEMENTATION_BASE.json": "d2a763d2257890c9f51237ae46e7edd6d86262cf409cadf6038c0ba3f47330f2",
+    ".agent/importer/PHASE_6_BASELINE.json": "5eae7785af5214f7952e40dfc9e54855e0e3f8a37637a9709a83fdf7377f45e2",
+    ".agent/importer/PHASE_6_MECHANICAL_READER_POLICY_AUTHORIZATION.json": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f",
+    ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json": "2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53",
+    ".agent/importer/PHASE_6_CACHE_CLARIFICATION.md": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5"
+  },
+  "candidate_manifest": {
+    "path": "tests/fixtures/import-phase-6-hashes.json",
+    "sha256": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853"
+  },
+  "files": {
+    "path": ".agent/importer/PHASE_6_FILES.json",
+    "sha256": "7e9926cac420d09b24e6a30e23a3bbe8de04dc9f3a079899e4f26663a55f30f9"
+  },
+  "literal_diff": {
+    "path": ".agent/importer/PHASE_6_FILES.diff",
+    "sha256": "6022f46b5df491a77dd461e29133cd73a24d683fa6fc821f09ed2cd079403373"
+  },
+  "scope": {
+    "review_files": 57,
+    "candidate_hashes": 56,
+    "accepted_union": 256,
+    "actual_supersessions": 28,
+    "unchanged_accepted": 228,
+    "effective_existing": 53,
+    "new": 29,
+    "effective_paths": 82,
+    "outside_source_baseline_deltas": [],
+    "immutable_history": 143,
+    "retired_exact": 10,
+    "administrative_scope_exceptions": [
+      {
+        "authorization": {
+          "path": ".agent/importer/PHASE_6_MECHANICAL_READER_POLICY_AUTHORIZATION.json",
+          "sha256": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f"
+        }
+      },
+      {
+        "authorization": {
+          "path": ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json",
+          "sha256": "2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53"
+        }
+      }
+    ],
+    "original51_29_contract_allowlist_immutable": true
+  },
+  "gates": {
+    "phase5-focused": {
+      "key": "phase5-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-financial-knowledge.test.ts",
+        "tests/import-phase-5-reconstruction.test.ts",
+        "tests/import-phase-5-preview-approval.test.ts",
+        "tests/import-phase-5-persistence.test.ts",
+        "tests/import-phase-5-groups.test.ts",
+        "tests/import-phase-5-readers.test.ts",
+        "tests/import-phase-5-edits.test.ts",
+        "tests/import-phase-5-security-resources.test.ts",
+        "tests/import-phase-5-end-to-end.test.ts",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/import-phase-5-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:09:54.320020+00:00",
+      "finished_at": "2026-10-08T17:11:47.962482+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-phase5-focused.log",
+      "log_sha256": "b5faeb74595265545aa60191df2075489abc2a1773e429622d1cfbeae9fbdb94",
+      "summary": {
+        "tests": 73,
+        "suites": 1,
+        "pass": 73,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "desktop-interpretation": {
+      "key": "desktop-interpretation",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-desktop-interpretation.test.ts"
+      ],
+      "started_at": "2026-10-08T17:11:47.964161+00:00",
+      "finished_at": "2026-10-08T17:11:48.988775+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-desktop-interpretation.log",
+      "log_sha256": "730e807ae6b15dbaf098f158c4804e5607379f8eb5f0c68683c2e25525a52726",
+      "summary": {
+        "tests": 8,
+        "suites": 0,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "phase4-focused": {
+      "key": "phase4-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:11:48.989488+00:00",
+      "finished_at": "2026-10-08T17:14:33.889389+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-phase4-focused.log",
+      "log_sha256": "7f4cb310b79b3ff946b52071af33e7e0e5c4c492e7b9e464e202890655cc9c86",
+      "summary": {
+        "tests": 50,
+        "suites": 0,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "focused": {
+      "key": "focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "started_at": "2026-10-08T17:14:33.890284+00:00",
+      "finished_at": "2026-10-08T17:16:34.255505+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-focused.log",
+      "log_sha256": "a0680e5f671f1f0be3f479d314e1583fcff4ffe581aa133aa8cd1324c9e21e68",
+      "summary": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "slice11": {
+      "key": "slice11",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-saved-mapping-contract.test.ts",
+        "tests/import-phase-3-saved-mapping-repository.test.ts",
+        "tests/import-phase-3-saved-mapping-actions.test.ts",
+        "tests/import-phase-3-handoff-contract.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-handoff-actions.test.ts"
+      ],
+      "started_at": "2026-10-08T17:16:34.256368+00:00",
+      "finished_at": "2026-10-08T17:17:10.009331+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-slice11.log",
+      "log_sha256": "60e06004867a3b8d529fa64c34d4a02a17a416877efada2fc50c84f8ea4d0064",
+      "summary": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "slice10": {
+      "key": "slice10",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-generic-provenance.test.ts",
+        "tests/import-phase-3-generic-evaluation.test.ts",
+        "tests/import-phase-3-financial-addendum.test.ts",
+        "tests/import-phase-3-session-preview-contract.test.ts",
+        "tests/import-phase-3-session-preview-repository.test.ts",
+        "tests/import-phase-3-session-preview-actions.test.ts",
+        "tests/import-phase-3-legacy-bridge.test.ts",
+        "tests/import-phase-3-preview-approval.test.ts"
+      ],
+      "started_at": "2026-10-08T17:17:10.010242+00:00",
+      "finished_at": "2026-10-08T17:18:45.659019+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-slice10.log",
+      "log_sha256": "7a0635967f8db70c4455bf957d6e058741d3f43fb231be4d47d983b393fc3096",
+      "summary": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "types": {
+      "key": "types",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "started_at": "2026-10-08T17:33:23.211396+00:00",
+      "finished_at": "2026-10-08T17:33:27.477944+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-final-candidate-2-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-types-BEFORE.json",
+        "sha256": "e9215d21d9850358a4d3f2e5c0d21c5b42565b8e64b5847d26969875dadcfb30"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-types-AFTER.json",
+        "sha256": "9aeb93606059da1c9a83a95bf0d33ddce4592f0af54ec72aff2c327b18a4850b"
+      }
+    },
+    "lint": {
+      "key": "lint",
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "app/app/accounts/[accountId]/daily-loss-line.ts",
+        "app/app/accounts/[accountId]/page.tsx",
+        "app/app/accounts/[accountId]/top-setups.ts",
+        "app/app/calendar/page.tsx",
+        "app/app/insights/page.tsx",
+        "app/app/playbook/[setupId]/page.tsx",
+        "app/app/trades/[tradeId]/page.tsx",
+        "app/app/trades/actions.ts",
+        "components/app/AccountPro.tsx",
+        "components/app/AccountProPanels.tsx",
+        "components/app/AccountRecentTrades.tsx",
+        "components/app/AccountsWorkspace.tsx",
+        "components/app/CalendarMonthGrid.tsx",
+        "components/app/CalendarMonthStats.tsx",
+        "components/app/CalendarStats.tsx",
+        "components/app/FinancialCoverage.tsx",
+        "components/app/PlaybookParts.tsx",
+        "components/app/TradeFinancialEvidence.tsx",
+        "components/app/TradeForm.tsx",
+        "components/app/TradeImport.tsx",
+        "components/app/TradeTable.tsx",
+        "components/app/import/ImportConfirmationReview.tsx",
+        "components/app/import/ImportContextEditor.tsx",
+        "components/app/import/ImportMappingEditor.tsx",
+        "components/app/import/ImportPreview.tsx",
+        "lib/coach-facts.ts",
+        "lib/coach-finance.ts",
+        "lib/coach-memory.ts",
+        "lib/firestore/account-analytics.ts",
+        "lib/firestore/account-days.ts",
+        "lib/firestore/calendar-month.ts",
+        "lib/firestore/coach-context.ts",
+        "lib/firestore/coach-memory.ts",
+        "lib/firestore/import-coverage.ts",
+        "lib/firestore/import-financial-groups.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/firestore/import-preview-recovery.ts",
+        "lib/firestore/import-session-internals.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/firestore/import-worker-control.ts",
+        "lib/firestore/trades.ts",
+        "lib/insights/dataset.ts",
+        "lib/insights/detectors/behaviour.ts",
+        "lib/insights/detectors/consistency.ts",
+        "lib/insights/detectors/instrument.ts",
+        "lib/insights/detectors/performance-shift.ts",
+        "lib/insights/detectors/setup.ts",
+        "lib/insights/detectors/shared.ts",
+        "lib/insights/detectors/timing.ts",
+        "lib/insights/directive.ts",
+        "lib/insights/orchestrator.ts",
+        "lib/insights/store.ts",
+        "lib/insights/stored.ts",
+        "lib/insights/trader.ts",
+        "lib/insights/types.ts",
+        "lib/insights/version.ts",
+        "lib/server/import-financial-policy.ts",
+        "lib/trade-draft.ts",
+        "lib/trading/account-analytics.ts",
+        "lib/trading/account-days.ts",
+        "lib/trading/account-equity.ts",
+        "lib/trading/calendar-stats.ts",
+        "lib/trading/calendar.ts",
+        "lib/trading/evaluation-rules.ts",
+        "lib/trading/executions.ts",
+        "lib/trading/financial-coverage.ts",
+        "lib/trading/financial-knowledge.ts",
+        "lib/trading/import/adapters/trade-the-pool.ts",
+        "lib/trading/import/financial-plan.ts",
+        "lib/trading/import/financial-reconstruction.ts",
+        "lib/trading/import/generic-evaluation.ts",
+        "lib/trading/import/generic-provenance.ts",
+        "lib/trading/import/import-ui-labels.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "lib/trading/import/jobs.ts",
+        "lib/trading/import/mapping-spec.ts",
+        "lib/trading/import/preview-approval.ts",
+        "lib/trading/import/provenance.ts",
+        "lib/trading/import/session-handoff-contract.ts",
+        "lib/trading/import/session-preview-contract.ts",
+        "lib/trading/import/source.ts",
+        "lib/trading/import/worker-contract.ts",
+        "lib/trading/performance.ts",
+        "lib/trading/playbook-stats.ts",
+        "lib/trading/trade-derivation.ts",
+        "lib/trading/trade-entry.ts",
+        "lib/trading/trades.ts",
+        "scripts/import-phase-5-ui-preview.mjs",
+        "tests/account-days-repository.test.ts",
+        "tests/account-performance-repository.test.ts",
+        "tests/calendar-month-repository.test.ts",
+        "tests/coach-memory.test.ts",
+        "tests/fixtures/import-phase-5-ui-preview.tsx",
+        "tests/helpers/import-firestore.ts",
+        "tests/helpers/import-phase-5.ts",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-5-desktop-interpretation.test.ts",
+        "tests/import-phase-5-edits.test.ts",
+        "tests/import-phase-5-end-to-end.test.ts",
+        "tests/import-phase-5-financial-knowledge.test.ts",
+        "tests/import-phase-5-groups.test.ts",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-5-persistence.test.ts",
+        "tests/import-phase-5-preview-approval.test.ts",
+        "tests/import-phase-5-readers.test.ts",
+        "tests/import-phase-5-reconstruction.test.ts",
+        "tests/import-phase-5-security-resources.test.ts",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/insights-handoff.test.ts",
+        "tests/insights-synthesis.test.ts",
+        "tests/insights-trader.test.ts",
+        "tests/insights.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-paging.test.ts",
+        "tests/trade-playbook-ux.test.ts",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-validation.test.ts",
+        "tests/trades-ux.test.ts"
+      ],
+      "started_at": "2026-10-08T17:33:33.904476+00:00",
+      "finished_at": "2026-10-08T17:33:43.920625+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-final-candidate-2-lint.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-lint-BEFORE.json",
+        "sha256": "bc6ecc5e3a133e307ef41cc1bff9b85c9b97a02de9df49da5efb2816be13dde7"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-lint-AFTER.json",
+        "sha256": "e469bd882fa146d3762efd1da8262b70554b6416df735a70369087b8d16387d8"
+      }
+    },
+    "whitespace": {
+      "key": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "started_at": "2026-10-08T17:33:47.203380+00:00",
+      "finished_at": "2026-10-08T17:33:47.498927+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-final-candidate-2-whitespace.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-whitespace-BEFORE.json",
+        "sha256": "0160630d9cc436195c5d98ef1a60bd189c3e77c3cb8163d738c0a767b2ce226c"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-whitespace-AFTER.json",
+        "sha256": "f406d41ba56e140b7ee1e3558184b619deeea2bc0236c86ae4c43d1fedbd6b9b"
+      }
+    },
+    "accepted": {
+      "key": "accepted",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-review-actions.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-review-state.test.ts",
+        "tests/import-phase-3-mapping-confirmations.test.ts",
+        "tests/import-phase-3-mapping-workflow.test.ts",
+        "tests/import-phase-3-suggestions.test.ts",
+        "tests/import-phase-3-session-actions.test.ts"
+      ],
+      "started_at": "2026-10-08T17:18:45.660417+00:00",
+      "finished_at": "2026-10-08T17:19:23.886069+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-accepted.log",
+      "log_sha256": "43069cfffacf3da13f6221ca15cac6f952197cd69febd46f81d16792da9dbf3f",
+      "summary": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "foundations": {
+      "key": "foundations",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-repository.test.ts",
+        "tests/import-parser-foundation.test.ts",
+        "tests/import-phase-2.test.ts",
+        "tests/import-phase-2-corrections.test.ts",
+        "tests/import-phase-3-contract.test.ts",
+        "tests/import-phase-3-source.test.ts"
+      ],
+      "started_at": "2026-10-08T17:29:55.601632+00:00",
+      "finished_at": "2026-10-08T17:30:35.347148+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-final-candidate-1-foundations.log",
+      "log_sha256": "bf9fb20e7f731627950391a4a7ff07bb0f422637d8be2d83e9bec25bb22734f3",
+      "summary": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 211,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-1-foundations-BEFORE.json",
+        "sha256": "1cd9f3ffabd4ba02ee1ffae6d72a6941b73b16e14edbd23c8cf64cbf45040ff0"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-1-foundations-AFTER.json",
+        "sha256": "128f7de7ec30d6e62b0bdae950ef787097bcf2d0df733e5253a868e65f3d954d"
+      }
+    },
+    "legacy": {
+      "key": "legacy",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import-ux.test.ts",
+        "tests/pnl-reconciliation.test.ts"
+      ],
+      "started_at": "2026-10-08T17:19:59.996338+00:00",
+      "finished_at": "2026-10-08T17:20:12.935206+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-legacy.log",
+      "log_sha256": "094150b572f6db2287b1e971bb3bbc844823b87b4a065b0555ba6377e821052b",
+      "summary": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "ui-calendar": {
+      "key": "ui-calendar",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:12.936215+00:00",
+      "finished_at": "2026-10-08T17:20:15.676329+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-ui-calendar.log",
+      "log_sha256": "5f7a5b54af1dd33ede44c197d6c38f98b38a723bc5b52ef94e15695cfcd44e32",
+      "summary": {
+        "tests": 269,
+        "suites": 37,
+        "pass": 269,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "post-authorization-guards": {
+      "key": "post-authorization-guards",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:15.677498+00:00",
+      "finished_at": "2026-10-08T17:20:20.912562+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-post-authorization-guards.log",
+      "log_sha256": "a477432e4b29f0a22d66d2b6a12d12eb6875ba709db202480ba8f7f8817fbd25",
+      "summary": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "engine-security": {
+      "key": "engine-security",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/auth.test.ts",
+        "tests/trades.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/trade-list-actions.test.ts",
+        "tests/finance-domain.test.ts",
+        "tests/finance-repository.test.ts",
+        "tests/account-days.test.ts",
+        "tests/account-lifecycle.test.ts",
+        "tests/trade-precision.test.ts",
+        "tests/trade-paging.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:20.913489+00:00",
+      "finished_at": "2026-10-08T17:20:23.999475+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-engine-security.log",
+      "log_sha256": "15c8f47405e71d4958f79a1099b2c505d8fdb4428559787c764fbdf6d7add9a5",
+      "summary": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "affected-financial-consumers": {
+      "key": "affected-financial-consumers",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-entry.test.ts",
+        "tests/account-days-repository.test.ts",
+        "tests/account-performance.test.ts",
+        "tests/account-performance-repository.test.ts",
+        "tests/account-analytics.test.ts",
+        "tests/account-equity.test.ts",
+        "tests/account-equity-history.test.ts",
+        "tests/account-daily-loss-level.test.ts",
+        "tests/account-max-loss-line.test.ts",
+        "tests/account-top-setups.test.ts",
+        "tests/playbook-stats.test.ts",
+        "tests/playbook-presentation.test.ts",
+        "tests/insights.test.ts",
+        "tests/insights-trader.test.ts",
+        "tests/insights-synthesis.test.ts",
+        "tests/insights-handoff.test.ts",
+        "tests/coach-facts.test.ts",
+        "tests/coach-finance.test.ts",
+        "tests/coach-memory.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:24.000451+00:00",
+      "finished_at": "2026-10-08T17:20:30.682880+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-affected-financial-consumers.log",
+      "log_sha256": "882a113c71004a9e465c63819373234e8f2103884efbfc8acbfa975ec8e16836",
+      "summary": {
+        "tests": 399,
+        "suites": 95,
+        "pass": 399,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "A1-provenance": {
+      "key": "A1-provenance",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "--test-name-pattern=reads a legacy trade with no provenance fields as derived and unadjusted|round-trips a trade whose figure came from its source",
+        "tests/trade-validation.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:30.683992+00:00",
+      "finished_at": "2026-10-08T17:20:31.870399+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-A1-provenance.log",
+      "log_sha256": "9d91ffc2502197be8574af9ee4ee4e567975f1573bc7dd2fa15cc6813ad17360",
+      "summary": {
+        "tests": 2,
+        "suites": 1,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "final-hash-guards": {
+      "key": "final-hash-guards",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:38:06.906205+00:00",
+      "finished_at": "2026-10-08T17:38:12.410458+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-frozen-final-guards-final-hash-guards.log",
+      "log_sha256": "8efe98f47b1dd02350375a0083a240a77736de273d3ecd0dccde25b4bf4d6b1c",
+      "summary": {
+        "tests": 10,
+        "suites": 0,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-guards-final-hash-guards-BEFORE.json",
+        "sha256": "d3d82e5b129f5f1af8544c59270a86765d99afc139273632b764980a7fc354e5"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-guards-final-hash-guards-AFTER.json",
+        "sha256": "64c091297b53fc91902bb7414b83774cfb53606a1ab2898aa64d0892614a3baa"
+      }
+    },
+    "full": {
+      "key": "full",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "started_at": "2026-10-08T17:38:51.796389+00:00",
+      "finished_at": "2026-10-08T17:45:12.577209+00:00",
+      "exit_code": 1,
+      "log": "/private/tmp/vertsai-phase6-frozen-final-full-full.log",
+      "log_sha256": "00f0b42f27ddabcaefe010c246e4c31a4a198f202b38047749231e82f0992e1e",
+      "summary": {
+        "tests": 3472,
+        "suites": 542,
+        "pass": 3471,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-BEFORE.json",
+        "sha256": "260b9e0f5dc645f0622c79a13b1609d61eaf6322aa27c43b9241b7a492e9b823"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-AFTER.json",
+        "sha256": "df02c5d463e86e0b08f67deae7748bc5da36fd84ed723cb3cf198a4c073bc5f3"
+      }
+    },
+    "full-mechanical-affected": {
+      "key": "full-mechanical-affected",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-playbook-ux.test.ts",
+        "tests/trades-ux.test.ts"
+      ],
+      "started_at": "2026-10-08T17:20:37.340716+00:00",
+      "finished_at": "2026-10-08T17:20:41.365027+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-development-matrix-1-full-mechanical-affected.log",
+      "log_sha256": "ff6314491fcef4e90ea34e743c6bd380cab415edcca53945942baf3db6ee2080",
+      "summary": {
+        "tests": 152,
+        "suites": 34,
+        "pass": 152,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "post-full-types": {
+      "key": "post-full-types",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "started_at": "2026-10-08T17:45:12.747347+00:00",
+      "finished_at": "2026-10-08T17:45:16.360106+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-frozen-final-full-post-full-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-BEFORE.json",
+        "sha256": "976d68c350d6cd3a79c1db67531541be8093d2019c2f693ff0d6ffc42e2370db"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-AFTER.json",
+        "sha256": "291d72e37d3356223941d50b7c6b2cdd02b5e5c9ac77af9b08c895e53b899ee7"
+      }
+    },
+    "phase6-focused": {
+      "key": "phase6-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:33:47.814508+00:00",
+      "finished_at": "2026-10-08T17:36:47.615353+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-final-candidate-2-phase6-focused.log",
+      "log_sha256": "68ab24e2a5e6844bc377c05f588aed5c0f4cfb3189096041eb6b8ff042994953",
+      "summary": {
+        "tests": 47,
+        "suites": 0,
+        "pass": 47,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-focused-BEFORE.json",
+        "sha256": "0d6aaf0df4446859e85c4f0275ed4b157d1de275e6abdf0ed7700326954a147b"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-focused-AFTER.json",
+        "sha256": "afbe9ca31de5e083efb2feb00c5c7e4dea55a050abd66e12e0149fc428613ebd"
+      }
+    },
+    "phase6-lint": {
+      "key": "phase6-lint",
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "lib/trading/import/mapping-draft.ts",
+        "lib/trading/import/mapping-spec.ts",
+        "lib/trading/import/mapping-confirmations.ts",
+        "lib/trading/import/mapping-workflow.ts",
+        "lib/trading/import/generic-provenance.ts",
+        "lib/trading/import/provenance.ts",
+        "lib/trading/import/financial-plan.ts",
+        "lib/trading/import/financial-observations.ts",
+        "lib/trading/import/financial-reconstruction.ts",
+        "lib/trading/import/generic-evaluation.ts",
+        "lib/trading/import/canonical.ts",
+        "lib/trading/import/mapping-review-state.ts",
+        "lib/trading/import/saved-mapping-contract.ts",
+        "lib/firestore/import-mappings.ts",
+        "lib/server/import-mappings.ts",
+        "lib/trading/financial-knowledge.ts",
+        "lib/trading/financial-coverage.ts",
+        "lib/trading/trades.ts",
+        "lib/trading/account-days.ts",
+        "lib/firestore/trades.ts",
+        "lib/firestore/import-financial-groups.ts",
+        "lib/firestore/account-days.ts",
+        "lib/firestore/import-coverage.ts",
+        "lib/trading/import/financial-groups.ts",
+        "lib/firestore/execution-claims.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/trading/import/jobs.ts",
+        "lib/firestore/import-session-internals.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/trading/import/session-contract.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "components/app/import/GenericTradeImport.tsx",
+        "components/app/import/import-client-port.ts",
+        "components/app/import/ImportMappingEditor.tsx",
+        "components/app/import/ImportContextEditor.tsx",
+        "components/app/TradeFinancialEvidence.tsx",
+        "app/app/trades/[tradeId]/page.tsx",
+        "app/app/trades/import/page.tsx",
+        "app/app/trades/import/workflow-actions.ts",
+        "app/app/trades/import/mapping-actions.ts",
+        "tests/helpers/import-phase-5.ts",
+        "tests/helpers/import-phase-4.ts",
+        "tests/helpers/import-phase-3-slice-12.ts",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/trade-validation.test.ts",
+        "tests/trade-import.test.ts",
+        "lib/trading/import/provider-presets.ts",
+        "lib/trading/import/enrichment-contract.ts",
+        "lib/trading/import/enrichment.ts",
+        "lib/trading/import/enrichment-proof.ts",
+        "lib/firestore/import-provider-presets.ts",
+        "lib/firestore/import-enrichment.ts",
+        "lib/firestore/import-enrichment-readers.ts",
+        "lib/server/import-enrichment-policy.ts",
+        "app/app/trades/import/preset-actions.ts",
+        "app/app/trades/import/enrichment-actions.ts",
+        "components/app/import/ImportProviderPresets.tsx",
+        "components/app/import/ImportEnrichment.tsx",
+        "components/app/TradeEnrichmentHistory.tsx",
+        "tests/helpers/import-phase-6.ts",
+        "tests/fixtures/import-phase-6-ui-preview.tsx",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:33:27.647775+00:00",
+      "finished_at": "2026-10-08T17:33:33.684010+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-final-candidate-2-phase6-lint.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-lint-BEFORE.json",
+        "sha256": "e2646093f5d645c743f6aea0144c3e9096224624a07fd584bebca9a57acfe8db"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-lint-AFTER.json",
+        "sha256": "bd628c0a0fb35953cd5600918de497de20e1e30fe8bd53c83a0417957c966554"
+      }
+    },
+    "phase6-post-full-types": {
+      "key": "post-full-types",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "started_at": "2026-10-08T17:45:12.747347+00:00",
+      "finished_at": "2026-10-08T17:45:16.360106+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-frozen-final-full-post-full-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-BEFORE.json",
+        "sha256": "976d68c350d6cd3a79c1db67531541be8093d2019c2f693ff0d6ffc42e2370db"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-AFTER.json",
+        "sha256": "291d72e37d3356223941d50b7c6b2cdd02b5e5c9ac77af9b08c895e53b899ee7"
+      },
+      "same_actual_run_as": "post-full-types",
+      "reason": "Both architect-defined entries are the identical unchanged npx tsc --noEmit after final full. One actual run binds both; no redundant invocation."
+    }
+  },
+  "supplemental_admin_lint": {
+    "key": "phase6-admin-lint",
+    "command": [
+      "npx",
+      "eslint",
+      "--max-warnings=0",
+      "lib/server/import-financial-policy.ts",
+      "tests/import-phase-3-session-repository.test.ts"
+    ],
+    "started_at": "2026-10-08T17:33:44.126706+00:00",
+    "finished_at": "2026-10-08T17:33:46.935173+00:00",
+    "exit_code": 0,
+    "log": "/private/tmp/vertsai-phase6-final-candidate-2-phase6-admin-lint.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "summary": {},
+    "source_before": {
+      "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-admin-lint-BEFORE.json",
+      "sha256": "c70cdfffaa985962faa222b1c8f26de95ff317b1c3c3d6aade03eaf815a6391a"
+    },
+    "source_after": {
+      "path": ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-admin-lint-AFTER.json",
+      "sha256": "45ebab3da96c8b35d3301212f9305843cddada38128d30fa040eeb3469a20192"
+    }
+  },
+  "passed_development_gate_reuse": {
+    "phase5-focused": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "desktop-interpretation": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "phase4-focused": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "focused": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "slice11": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "slice10": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "accepted": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "legacy": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "ui-calendar": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "post-authorization-guards": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "engine-security": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "affected-financial-consumers": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "A1-provenance": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    },
+    "full-mechanical-affected": {
+      "command_unchanged": true,
+      "development_source_snapshot": "No per-command inventory existed for development-matrix-1; no retrospective exact-byte claim.",
+      "later_changes": "New v3-only receipt approval/context/request-budget and claim completeness checks; generic/provider equivalence and move controls; unused import/type cleanup; M2 individual hash-chain supplement. Legacy/v2 financial semantics unchanged. Stable Phase6 focused47 controls, foundations211, hash guards10 and final complete full suite cover the final candidate.",
+      "why_not_repeat": "Passed unchanged legacy/value assertions are retained; no gratuitous repeated heavy suites per contract. All current-source assertions also execute in final npmtest."
+    }
+  },
+  "full_suite": {
+    "summary": {
+      "tests": 3472,
+      "suites": 542,
+      "pass": 3471,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "known_failure_subtests": [
+      "prevents an Account deletion based on stale empty usage",
+      "transaction and revision safety"
+    ],
+    "only_known_Account_leaf": true,
+    "Account_source_sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+    "Account_507B_case_sha256": "311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700",
+    "Account_validation_whole_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+    "test_count_growth": {
+      "accepted_phase5_summary": {
+        "tests": 3425,
+        "suites": 542,
+        "pass": 3424,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "current_summary": {
+        "tests": 3472,
+        "suites": 542,
+        "pass": 3471,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "added_subtests": {
+        "F6-02.01 commission denomination is a current confirmed exact raw relation, while component never invents total": 1,
+        "F6-02.02 denomination refuses invalid/empty/conflicting currency before advisory partial malformed or unavailable commission": 1,
+        "F6-02.03 binding changes semantic digest and invalidates old confirmations; old specification omission remains literal": 1,
+        "F6-02.04 positive, negative and exact zero commission preserve raw sign and independently checked normalized ISO denomination": 1,
+        "F6-10.01 actual provider-started current-confirmation source\u2192durable engine\u2192richer source\u2192explicit enrichment\u2192receipt\u2192source removal\u2192metadata/economic edit": 1,
+        "F6-10.01 actual generic current-confirmation source\u2192durable engine\u2192richer source\u2192explicit enrichment\u2192receipt\u2192source removal\u2192metadata/economic edit": 1,
+        "F6-04.01 actual desktop unchanged unknown-cost evidence is no-change without changing known report or identity": 1,
+        "F6-03.01 full claimed economics and membership refuse price, quantity, currency, new/missing events, manual and moved targets without creating trades": 1,
+        "F6-03.02 singleton permutation remains matching; repeated identical families in a different source stream remain ambiguous": 1,
+        "F6-04.02 UNKNOWN to explicit ZERO is additive; independently missing old report can become known; contradictory known net never repairs": 1,
+        "F6-04.03 known legacy numeric projections and execution fees remain exact, equal advisory/partial total cannot upgrade authority": 1,
+        "F6-09.07 actual unit pages retain global classifications and bounded 50-row slices; 2001 units refuse before target reads or writes": 1,
+        "F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards": 1,
+        "F6-01.01 closed immutable catalog recognizes supported actual structure only and leaves every acknowledgment blank": 1,
+        "F6-01.02 configured IBKR omission retains unknown costs/net, commission is a component and signed contradiction blocks": 1,
+        "F6-01.03 reordering binds actual ordinals; meaningful extras, duplicate normalized names and incomplete commission profile refuse": 1,
+        "F6-01.04 customized starting origin persists but stale schema and forged request never authorize": 1,
+        "F6-01.05 actual provider apply is atomic current revision edit, clears all current acknowledgments and sidecars, keeps source once; saved copy strips provider origin": 1,
+        "F6-01.06 actual TTP desktop configured preset gives accepted stock identity and independent report parity without default timezone or fee authority": 1,
+        "F6-07.01 immutable proof closes owner/member/source/before/after/unit/authority and every numeric projection; tampered replay never becomes authority": 1,
+        "F6-07.04 real bounded receipt joins deduplicate complete group members, refuse 257 roots before I/O, cap serialized joins and recheck cached ancestry admission": 1,
+        "F6-09.03 oversized transaction metadata and invalid preview/shard shapes refuse before any publication, with exact 250/8MB limits": 1,
+        "F6-07.05 financial publication preserves arbitrary stored metadata and journal bytes by updating only authorized fields": 1,
+        "F6-07.02 reader-first v2 and v3 exact flag policy plus independent enrichment flag default fail closed": 1,
+        "F6-07.03 every public trade join rejects missing/corrupt immutable proof without nullable/numeric fallback and fresh calls revalidate": 1,
+        "F6-08.01 committed group resolution conserves account lifetime while enabling exact individual outcomes and same-day rollups": 1,
+        "F6-08.02 actual aggregate, rollup, Calendar, setup and equity consumers change unknown outcomes only after full group transaction": 1,
+        "F6-08.03 actual Coach and Insights cached unknown results invalidate on financial token even when net remains equal; current failed proof cannot return a stale known subset": 1,
+        "F6-08.04 mixed legacy/v2/v3 bounded Calendar includes exactly 8000 and fails closed at 8001 without fabricated v3 member clones": 1,
+        "F6-07.06 original v3 and unresolved group account context remains a fence even when a timezone change leaves execution days and net equal": 1,
+        "F6-07.07 actual enriched same-currency move keeps only historical receipt authority; cross-currency and stale revision refuse atomically": 1,
+        "F6-06.01 actual original desktop import, explicit current enrichment, immutable retry and bounded day write preserve identity and metadata": 1,
+        "F6-06.02 concurrent exact requests commit one receipt once; failed-before-commit remains atomic and lost-after-commit retry only reads": 1,
+        "F6-06.03 every current target/account/coverage/day/context fence is rechecked before publication; stale controls preserve source and finances": 1,
+        "F6-06.04 immutable retry survives source removal and disabled writes; a changed acknowledgment/preview never replays mutation": 1,
+        "F6-05.01 original combined XYZ becomes two individual outcomes only through exact separately retained allocation authority": 1,
+        "F6-05.02 combined-only richer evidence learns group costs without inventing individuals; pending, invalidated and missing complete member sets refuse": 1,
+        "F6-05.03 zero, losing and cross-day DST/month-boundary reversal allocations conserve source reports and costs under the exact frozen day policy": 1,
+        "F6-06.05 conflicting worker lease, concurrent lease takeover, group invalidation and competing previews fence apply; expired lock is never stolen": 1,
+        "F6-05.04 explicit total-fee/report allocation never silently allocates a shared-row commission component or duplicates its source observations": 1,
+        "F6-03.03 missing, corrupt, partial and oversized claim owner sets never publish or backfill": 1,
+        "F6-09.01 strict authenticated actions deny before reads and closed requests reject forged values/getters/acknowledgments": 1,
+        "F6-09.02 actual controller starts unchecked, resets both current acknowledgments on refresh/page/rule and refuses late account responses": 1,
+        "F6-09.04 lost apply response uses one explicit mutation then read-only receipt recovery; precommit failure never restores acknowledgment or automatically retries": 1,
+        "F6-09.05 rule, listing, ordinary preview and page operations reset both acknowledgments; provider unauthenticated requests perform no storage I/O": 1,
+        "F6-09.06 production effect cleanup cancels stale initialization without an idle busy error; actual historical detail uses an owned validated group without current double counting": 1,
+        "F6-09.08 actual browser surface waits for an asynchronously recovered IBKR preview instead of dereferencing null": 1
+      },
+      "removed_subtests": {},
+      "exact_added_names_equal_current47focused_controls": true
+    }
+  },
+  "source_stability": {
+    "before_full": {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-BEFORE.json",
+      "sha256": "260b9e0f5dc645f0622c79a13b1609d61eaf6322aa27c43b9241b7a492e9b823"
+    },
+    "after_full": {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-AFTER.json",
+      "sha256": "df02c5d463e86e0b08f67deae7748bc5da36fd84ed723cb3cf198a4c073bc5f3"
+    },
+    "before_post_full_types": {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-BEFORE.json",
+      "sha256": "976d68c350d6cd3a79c1db67531541be8093d2019c2f693ff0d6ffc42e2370db"
+    },
+    "after_post_full_types": {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-AFTER.json",
+      "sha256": "291d72e37d3356223941d50b7c6b2cdd02b5e5c9ac77af9b08c895e53b899ee7"
+    },
+    "actual_typed_count": 813,
+    "typed_inventory_includes_agent_historical_and_current_sources": true,
+    "all_project_typed_bytes_exact_before_full_through_post_types_and_now": true,
+    "all_project_runtime_and_candidate_bytes_exact_before_full_through_post_types": true,
+    "tsconfig_unchanged": "d3a6a09b261ce0a750d67496933faa0158f99d798d7277e440d3799260cc7c59",
+    "generated_types": {
+      ".next/dev/types/app/api/auth/session/route.ts": "a4e684fb2dc6026b78f301dd0aa6fb4850bf85d612d1889470e33ad7582009be",
+      ".next/dev/types/app/app/development/page.ts": "95a968cf9167c9e2b3807cb0a68b0819745740c0561565be59f9ee7098fb6c90",
+      ".next/dev/types/app/app/insights/page.ts": "109fdadcbd6ff56224f1d48d76de6e8c8efa5f1de24e6b80c6208b9533e8e692",
+      ".next/dev/types/app/app/layout.ts": "ffaccc4e1f0b594f7be0bb391dad2f2e1809b7582b0cd211d883e4dec2a691cc",
+      ".next/dev/types/app/layout.ts": "faa3c7d99576705bca54e23c00debff7b11abfad7b5ba14d1d940e356d9c577e",
+      ".next/dev/types/cache-life.d.ts": "4f984436b10cfb43ccf7fc3114dcb851cbefa4d58b7d8ae741aaae0f6e330129",
+      ".next/dev/types/root-params.d.ts": "f3387dd7800eec3c34273f7a8efad13e864598c7e8f788d321e407390989bb59",
+      ".next/dev/types/routes.d.ts": "5e2385687ff85a11dbeb1104ee84df704cc4150ec0a2f9efe97d7391d6d9bd78",
+      ".next/dev/types/validator.ts": "073376eed505359bf989ea820ca18ae733a605d6f350e46065bf24f59f8775ba"
+    },
+    "remaining_duplicate_generated_paths": []
+  },
+  "type_environment": {
+    "authorized_root_cleanup": {
+      "path": ".agent/importer/PHASE_6_GENERATED_TYPES_BACKUP.json",
+      "sha256": "5c1bd6739be32b083dc33f0a9d93fd8df0e45ba40410be6176e5ed5b400e90f1"
+    },
+    "cleanup_recheck": {
+      "path": ".agent/importer/PHASE_6_GENERATED_TYPES_RECHECK.json",
+      "sha256": "5cc0209d9fd404898f12a91bf19bc46b1fe3aa74bc2ef344d28f22cf98db6047"
+    },
+    "no_tsconfig_or_source_workaround": true,
+    "earlier_development_failures_preserved": "Missing planned repository initially, later one test union narrowing; final unchanged command passes both before and after full."
+  },
+  "meaningful_matrix": {
+    "F6-01": {
+      "files": [
+        "tests/import-phase-6-presets.test.ts"
+      ],
+      "controls": "Three closed profiles, structural/reorder/duplicate/extra refusal, no implicit meanings, atomic apply and saved origin semantics, real TTP parity.",
+      "sources": {
+        "tests/import-phase-6-presets.test.ts": "a91b2221b3b0dc30371ffac107512f2c01569266230004c7d91f3d79b401eb9f"
+      }
+    },
+    "F6-02": {
+      "files": [
+        "tests/import-phase-6-denomination.test.ts"
+      ],
+      "controls": "Positive/negative/zero raw sign, explicit source denomination, partial/advisory/malformed/empty/mismatch refusal, semantic digest/current confirmations and old omissions.",
+      "sources": {
+        "tests/import-phase-6-denomination.test.ts": "55c51144cd09ca28fbe898aea07d03db67790eb00636aeec99c946ff94ed9bf0"
+      }
+    },
+    "F6-03": {
+      "files": [
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts"
+      ],
+      "controls": "Actual complete canonical event/claim owner binding, singleton permutation and repeated stream ambiguity, corrupt/partial/oversized/missing claims, no target scan/creation.",
+      "sources": {
+        "tests/import-phase-6-enrichment.test.ts": "d981d62cbc94a2df8f1ef9b855fa15dd4ff0c9f47ce391db740b6a6415ae0c3a",
+        "tests/import-phase-6-transactions.test.ts": "4eab2c3660b1833b19d281a5186330cfef99ea296b1466f47b640041a3bd6abb"
+      }
+    },
+    "F6-04": {
+      "files": [
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts"
+      ],
+      "controls": "Desktop12100/11450 learns650 cost; UNKNOWN\u2192ZERO, missing independent report, known legacy aliases/fees exact; advisory/partial/conflicting known totals refused.",
+      "sources": {
+        "tests/import-phase-6-enrichment.test.ts": "d981d62cbc94a2df8f1ef9b855fa15dd4ff0c9f47ce391db740b6a6415ae0c3a",
+        "tests/import-phase-6-transactions.test.ts": "4eab2c3660b1833b19d281a5186330cfef99ea296b1466f47b640041a3bd6abb"
+      }
+    },
+    "F6-05": {
+      "files": [
+        "tests/import-phase-6-transactions.test.ts"
+      ],
+      "controls": "XYZ48435 combined\u219247520+915/480+85 with distinct current acknowledgment, combined-only learning, invalid/pending/partial groups, losing/zero/cross-day/DST/month deltas, shared commission stays group-only.",
+      "sources": {
+        "tests/import-phase-6-transactions.test.ts": "4eab2c3660b1833b19d281a5186330cfef99ea296b1466f47b640041a3bd6abb"
+      }
+    },
+    "F6-06": {
+      "files": [
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts"
+      ],
+      "controls": "Atomic pre/post failure and lost response/exact concurrent retry, target/account/context/generation/token/coverage/draft fences, worker takeover/expired lock/competing preview, source gone flags disabled, metadata preservation and8MB refusal.",
+      "sources": {
+        "tests/import-phase-6-transactions.test.ts": "4eab2c3660b1833b19d281a5186330cfef99ea296b1466f47b640041a3bd6abb",
+        "tests/import-phase-6-proofs.test.ts": "319a569c766c941f8965e697119ab188bc9218c21e03d96c187face11dbf58d6"
+      }
+    },
+    "F6-07": {
+      "files": [
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts"
+      ],
+      "controls": "Closed replay tamper/before/after/allocation/source/unit/schema/shard, actual approval digest tamper refusal,256/2MB request budgets/shared partitions, ancestry/cycle bounds, current public get/list/page failure, archive ownership, actual move/economic edit history.",
+      "sources": {
+        "tests/import-phase-6-proofs.test.ts": "319a569c766c941f8965e697119ab188bc9218c21e03d96c187face11dbf58d6",
+        "tests/import-phase-6-readers.test.ts": "fe91da36b6306f409c81d623299c37eb7bca674b39da5b9c917eb7d786f7037a"
+      }
+    },
+    "F6-08": {
+      "files": [
+        "tests/import-phase-6-readers.test.ts"
+      ],
+      "controls": "Actual lifetime/day/rebuild/Calendar8000vs8001/setup/equity/unknown outcomes, equal-net actual Coach+Insights caches invalidate token, failed proof cannot return stale known subset.",
+      "sources": {
+        "tests/import-phase-6-readers.test.ts": "fe91da36b6306f409c81d623299c37eb7bca674b39da5b9c917eb7d786f7037a"
+      }
+    },
+    "F6-09": {
+      "files": [
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-enrichment.test.ts"
+      ],
+      "controls": "Auth before storage, closed forged/getter/version/ack inputs, global51 units/50-page and2001 refusal, generation drift/reset/busy/late response, explicit read-only receipt recovery, current lifecycle/SSR/browser keyboard/mobile.",
+      "sources": {
+        "tests/import-phase-6-ui.test.ts": "3a39c51c80a22dc5449de29551d33896f5f1a309ed09603899501de026527282",
+        "tests/import-phase-6-enrichment.test.ts": "d981d62cbc94a2df8f1ef9b855fa15dd4ff0c9f47ce391db740b6a6415ae0c3a"
+      }
+    },
+    "F6-10": {
+      "files": [
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ],
+      "controls": "Both actual provider-started and generic full source\u2192current confirmation\u2192engine\u2192richer source\u2192explicit enrichment\u2192receipt\u2192source removal\u2192read\u2192metadata/economic edit; all preserved literal arrays and256/53/29 individual history hash chain.",
+      "sources": {
+        "tests/import-phase-6-end-to-end.test.ts": "600320d3f3c5f60e818ea458c95859d55151bde1bc4f39e01e63396627c445eb",
+        "tests/import-phase-6-hashes.test.ts": "72df58e6b94ffad61d157bce3541b504a47bd56eb8d990126e23a6f78e911e9a"
+      }
+    }
+  },
+  "consumer_audit": {
+    "path": ".agent/importer/PHASE_6_CONSUMER_AUDIT.json",
+    "sha256": "d49ad48ae081787d5049b724c9ef0a22705c630810cb7a464ca39eda30ddcb1e"
+  },
+  "browser": {
+    "proof": {
+      "path": ".agent/importer/PHASE_6_CHROME_BROWSER_PASS.json",
+      "sha256": "e9d60b3e529e6d250f94856115e8d8a4c643302a546d9ee0f50b2a89df68ed68"
+    },
+    "initial": {
+      "path": ".agent/importer/PHASE_6_CHROME_INITIAL_REVIEW.json",
+      "sha256": "01b537a281e6ee7a330ae43ad4902ebff1af74bfae7e08b38679ad7ec00123f3"
+    },
+    "copied_runtime24_current": true,
+    "post_browser_backend_model_disclosure": {
+      "path": ".agent/importer/PHASE_6_POST_BROWSER_MODEL_VERIFICATION.json",
+      "sha256": "a6a141c228341a82f9fe44c977a58faf9aaf1510ae860e994f650b76b23399e7"
+    },
+    "root_model_verification": {
+      "path": ".agent/importer/PHASE_6_POST_BROWSER_MODEL_ROOT_VERIFICATION.json",
+      "sha256": "3d29484d6fda2a64052fbca4d91aa85eb2a76bf061db33e1f602dc661129bd1c"
+    },
+    "original_tested_model_is_immutable": true,
+    "new_model_NOT_Chrome_tested": true,
+    "old_synthetic_proofs_rejected_current2accepted": true,
+    "shutdown": {
+      "path": ".agent/importer/PHASE_6_BROWSER_SHUTDOWN.json",
+      "sha256": "fbe030806a6c1214b4736de8fd92ac5bd41ba8a1b10d2d326510274cdebb79a7"
+    },
+    "root_shutdown": {
+      "path": ".agent/importer/PHASE_6_CHROME_SHUTDOWN_ROOT_VERIFICATION.json",
+      "sha256": "c9394bef9ad1e451dd63f23a9ee4e64fbe9b05804dd03bd151fd7344a773f3a2"
+    },
+    "no_UI_changes_after_final_Chrome": true,
+    "no_live_auth_credentials_Firebase_API_AI_or_physical_device_claim": true
+  },
+  "evidence_bindings": {
+    ".agent/importer/PHASE_6_SOL_DISPATCH.md": "93e8ebce2b55ea436281159158f4be469bd2f79e229dc7ddcbf172ebfa2b99e3",
+    ".agent/importer/PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    ".agent/importer/PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    ".agent/importer/PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    ".agent/importer/PHASE_6_DEFINITION_EVIDENCE.json": "0b7f47e323e27dc553052f4112d463847676f7bfcdf7f419e0ac0b82e11fb6ec",
+    ".agent/importer/PHASE_6_DEFINITION_ROOT_VERIFICATION.json": "75deeaf11b73fd4a6c2e2b12f072cb86cce8c9cd9af21d5f4a5af23b04580b48",
+    ".agent/importer/PHASE_6_IMPLEMENTATION_BASE.json": "d2a763d2257890c9f51237ae46e7edd6d86262cf409cadf6038c0ba3f47330f2",
+    ".agent/importer/PHASE_6_SOURCE_BASELINE.json": "5ca489bed7b9662eef04be107b599a57b556304ce20b66ca0c73aea819ad5cb8",
+    ".agent/importer/PHASE_6_BASELINE.json": "5eae7785af5214f7952e40dfc9e54855e0e3f8a37637a9709a83fdf7377f45e2",
+    ".agent/importer/PHASE_6_HISTORY_BASELINE.json": "1fd8b28af5f702b1c33e9636aa3b083235921f545cf56eacc58ad8c2c7763743",
+    ".agent/importer/PHASE_6_MECHANICAL_READER_POLICY_AUTHORIZATION.json": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f",
+    ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json": "2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53",
+    ".agent/importer/PHASE_6_CACHE_CLARIFICATION.md": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5",
+    ".agent/importer/PHASE_6_CONSUMER_AUDIT.json": "d49ad48ae081787d5049b724c9ef0a22705c630810cb7a464ca39eda30ddcb1e",
+    ".agent/importer/PHASE_6_CHROME_INITIAL_REVIEW.json": "01b537a281e6ee7a330ae43ad4902ebff1af74bfae7e08b38679ad7ec00123f3",
+    ".agent/importer/PHASE_6_CHROME_BROWSER_PASS.json": "e9d60b3e529e6d250f94856115e8d8a4c643302a546d9ee0f50b2a89df68ed68",
+    ".agent/importer/PHASE_6_UI_CORRECTION_PACKET.md": "f9b9a3281ea6a5ca3cd7532c924b8287056fd27163c651a91782a8ff74f1567f",
+    ".agent/importer/PHASE_6_BROWSER_ISOLATION.json": "699b0627ff29df9bc3cf65a1f053cab76e9de3ce1d4468b3d1ee9088fef85fac",
+    ".agent/importer/PHASE_6_BROWSER_FIRST_ISOLATION.json": "e46829c5e7e1a3ab0769da35ccdce354d709f72af4369c8b92eeb78849833c23",
+    ".agent/importer/PHASE_6_BROWSER_FIRST_SHUTDOWN.json": "9005cf01040c940d631d22126613a3efc42c68cd8329bd72f7e08a9ec8d91ab9",
+    ".agent/importer/PHASE_6_BROWSER_SHUTDOWN.json": "fbe030806a6c1214b4736de8fd92ac5bd41ba8a1b10d2d326510274cdebb79a7",
+    ".agent/importer/PHASE_6_CHROME_SHUTDOWN_ROOT_VERIFICATION.json": "c9394bef9ad1e451dd63f23a9ee4e64fbe9b05804dd03bd151fd7344a773f3a2",
+    ".agent/importer/PHASE_6_BROWSER_CONFIRMATION_COPY_UPDATE.json": "1e8c99d13abae48b400267c166c4625158a0586fa412084d1fd853c724d62da4",
+    ".agent/importer/PHASE_6_POST_BROWSER_MODEL_VERIFICATION.json": "a6a141c228341a82f9fe44c977a58faf9aaf1510ae860e994f650b76b23399e7",
+    ".agent/importer/PHASE_6_GENERATED_TYPES_BACKUP.json": "5c1bd6739be32b083dc33f0a9d93fd8df0e45ba40410be6176e5ed5b400e90f1",
+    ".agent/importer/PHASE_6_GENERATED_TYPES_RECHECK.json": "5cc0209d9fd404898f12a91bf19bc46b1fe3aa74bc2ef344d28f22cf98db6047",
+    ".agent/importer/PHASE_6_POST_BROWSER_MODEL_ROOT_VERIFICATION.json": "3d29484d6fda2a64052fbca4d91aa85eb2a76bf061db33e1f602dc661129bd1c",
+    ".agent/importer/PHASE_6_FROZEN_BROWSER_BINDINGS_ROOT_VERIFICATION.json": "7e8364dea649a83fc8d24c1f5932da2ea2e7b64eac9bdb9a390dea0ce2069fc5",
+    ".agent/importer/PHASE_6_FROZEN_CONSUMER_ROOT_VERIFICATION.json": "882b6c60cbe381ff8d2fc71893bf185bbc7c0c79a7c30cbe4037b5f909cfd276",
+    ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_ROOT_VERIFICATION.json": "dab6f095b486baf06d539366de901b2d43d810b777855ce5dcb20b66616fc12c",
+    ".agent/importer/PHASE_6_ROOT_PACKET_VERIFICATION_20261008T173908141371Z.json": "a74f43c1474cd6fc3875ff8b072e4a8429b5ec916fb824985958b2e4dac1dcb3",
+    ".agent/importer/phase6-chrome/01-desktop-provider.jpg": "49f7afbe401b25f1d26aada2ded1687f8e495908ca79b0d4709bf21317ce6cd1",
+    ".agent/importer/phase6-chrome/01-desktop-provider.txt": "fdd29bb8ed6419d8c3ad2e264fde95677ef7c2afdd3bae50da6c2ab82ff9934c",
+    ".agent/importer/phase6-chrome/02-desktop-provider-expanded.jpg": "0af6a67e9e1ab8e62ceca4e6481784d6210696102f70ed8505d65f38019ef8be",
+    ".agent/importer/phase6-chrome/02-desktop-provider-expanded.txt": "42e2414a52e424eba085cc5931a0935516bd9df6488f833b5c9e11b3c28576cc",
+    ".agent/importer/phase6-chrome/03-desktop-blank-denomination.jpg": "6295246c402d4897c84feb66619326382b528929be7447de80edb901c92ad9f6",
+    ".agent/importer/phase6-chrome/03-desktop-blank-denomination.txt": "c5bf3e36869596b6a47e7bb5c010afba75e7a2eb52e30f94fdaa115b6c09ee37",
+    ".agent/importer/phase6-chrome/04-desktop-ibkr-unknown.jpg": "e5fcc3cf61f0802bdf31718f80cd1ef35f9811392bc570b1fc2a54f6d9d45628",
+    ".agent/importer/phase6-chrome/04-desktop-ibkr-unknown.txt": "e6cc8bbb8a95e8a5f80b40ab0c25017a31c0ee64017b4cef1e623fb48c95dc72",
+    ".agent/importer/phase6-chrome/05-desktop-enrichment-before.jpg": "43d57b5525eb440c470524b260a955c36babc8d4a6437ae74eeb49c28105d0b9",
+    ".agent/importer/phase6-chrome/05-desktop-enrichment-before.txt": "5217a17de6713706be0c5d61ee6c922b786b0bd653be139b1b9d7ac6e73a59d7",
+    ".agent/importer/phase6-chrome/06-desktop-enrichment-receipt.jpg": "2217eb0838902a7cd9145bdef0f515169f603fe962ff118b8bcc38d4b74e6982",
+    ".agent/importer/phase6-chrome/06-desktop-enrichment-receipt.txt": "5904b2fdc8cd61ab9732554034552129480a73f1f04d368b061e0bb34f03b9ac",
+    ".agent/importer/phase6-chrome/07-desktop-reversal-combined.jpg": "66fd33566e70644e0424ca6446cca0635f0506325fb5400fe279c0b72d89bd02",
+    ".agent/importer/phase6-chrome/07-desktop-reversal-combined.txt": "a58d66abe0610c1f2869af45f89fda82ec713f39243a2f0d717984319751bc05",
+    ".agent/importer/phase6-chrome/08-desktop-reversal-individual.jpg": "004caf5e9a98da58d00ba251e9622cc23d4376b8806644384f2217fca19aa30e",
+    ".agent/importer/phase6-chrome/08-desktop-reversal-individual.txt": "6727914d6fa313b93f4b4688f2a2dde3e5aa5767ecbaac731ad3e1d914560826",
+    ".agent/importer/phase6-chrome/09-desktop-conflict.jpg": "923c4bc5904a6efe5b0b94646fc5be04d87571318a43e18c09fe8025dfef64d4",
+    ".agent/importer/phase6-chrome/09-desktop-conflict.txt": "dc3195c8cd319b91ce24c8873d04439876ab6a651763cf5a7e2b56b14853c1dd",
+    ".agent/importer/phase6-chrome/10-desktop-receipt-recovery.jpg": "1d8ad0756661e593d44af567eada33b8bf8d97cc20f1815c240edc40710b9b5d",
+    ".agent/importer/phase6-chrome/10-desktop-receipt-recovery.txt": "fd35c336a3286b9386f5cd1dc366132f9ee942b2cbd9e7caefa8ceafe740058f",
+    ".agent/importer/phase6-chrome/11-desktop-history-unavailable.jpg": "7197404da827d41c6e585dc1fdcdf27b7773fa87ed3b6adba4f6846afabb430d",
+    ".agent/importer/phase6-chrome/11-desktop-history-unavailable.txt": "5cb1e3c7541c49d90bffb6cb094777ee00a8d02ecf18be588c3f9e4b1fe572b3",
+    ".agent/importer/phase6-chrome/12-viewport-control-check.jpg": "e92e45374cc393fb0a7c47588cdddaf82c34500d767a0769eb9c28d50376cf73",
+    ".agent/importer/phase6-chrome/12-viewport-control-check.txt": "ee9ed249d76ea06c4e5b4c75e8c7514635f53db9366feabcc369b64c592c6c2b",
+    ".agent/importer/phase6-chrome/13-mobile-unavailable.jpg": "97a34964e2c870d3ede3b5b3d730b535ee74daec17052789470a3611392d5581",
+    ".agent/importer/phase6-chrome/13-mobile-unavailable.txt": "de2b746941e2b46972deca9e16c910281837714098e9ce1b4265ed4f60edeec0",
+    ".agent/importer/phase6-chrome/14-mobile-provider.jpg": "77a95cb9d4c43c62956479e1585ec2d94f88e147e1c449256c05d7c5213f0776",
+    ".agent/importer/phase6-chrome/14-mobile-provider.txt": "eabfdc741b692f6eb7db5684c0e055fbeb6efc66c14e023a52ea64f2be7437a1",
+    ".agent/importer/phase6-chrome/15-mobile-provider-expanded.jpg": "5b3eeb73e61dd6bd5ad9baf68b98d5196923e5653d72be675ba6f1fc3c8d59a3",
+    ".agent/importer/phase6-chrome/15-mobile-provider-expanded.txt": "2278e250b23e8dbf4b32177019c6ebfe72f3996004dce002fa2ab62253c51b69",
+    ".agent/importer/phase6-chrome/16-mobile-ibkr-financial-table.jpg": "6740d21aed4cb17b78b649865531aa08858c6baee8cb06ef3df9ad14b21dd0bf",
+    ".agent/importer/phase6-chrome/16-mobile-ibkr-financial-table.txt": "ef46c2b19d0e938cdc5698d65fac41a8014ae017514f15c4e5566f1d4588666c",
+    ".agent/importer/phase6-chrome/17-mobile-desktop-comparison.jpg": "9661e1a8e5603bde9e5b656259fcb84040a84c073f133253e6a5f1b12d200ed7",
+    ".agent/importer/phase6-chrome/17-mobile-desktop-comparison.txt": "fc8ac0b0fceccc6c3db1852493bd41afcb3971673d709101962595d4ada3bbe8",
+    ".agent/importer/phase6-chrome/18-mobile-reversal-comparison.jpg": "ccf188f31532fcfac3a43a057c282296af00b873969ab65754d128d532cdea5c",
+    ".agent/importer/phase6-chrome/18-mobile-reversal-comparison.txt": "033c4a1a0569c9f4ec37fa5a724d7d8d5c8ec72670ac53669b3f69f5efb62553",
+    ".agent/importer/phase6-chrome/19-mobile-conflict.jpg": "fc5995c4a17644205ac992ae70a0430c427787f9025666ba8667c6b75cf88ebc",
+    ".agent/importer/phase6-chrome/19-mobile-conflict.txt": "fbb1988f8dc25965ff48bc45eadb3546c9a91fcdfb03e6d6106f6955864b4316",
+    ".agent/importer/phase6-chrome/20-mobile-receipt.jpg": "f4039bd9c189e5afc9486bb06286c1b00561cb2dd8abb43d56b803c5ac3b5f8d",
+    ".agent/importer/phase6-chrome/20-mobile-receipt.txt": "24b58fc9d7358375c252013769049f33cea4b326e1b0260c395e14b2d164f88a",
+    ".agent/importer/phase6-chrome/before-owned-tab-close.txt": "deacb83c9c37ce3791a3ecf5a3b11702ea508c43f14fc680ecd0ade5e4c0de57",
+    ".agent/importer/phase6-chrome/browser-issues-classification.txt": "225027a114ef47139292604207788f4e1eed3672f27870b12ddde9c634340ee7",
+    ".agent/importer/phase6-chrome/desktop-provider-applied.txt": "05c273e351a014a0b831ac57aeb6bc42c07eada1c7cc15043fc9c6df80d9934f",
+    ".agent/importer/phase6-chrome/original-responsive.txt": "92173035c563cab0c7ac6baf87caa3cca0f861134022b8450d0ea12bd10803df",
+    ".agent/importer/phase6-chrome/owned-tab-closed-unrelated-tab-preserved.txt": "5d80edeb15d640af302a3e474d7ac7a61a767417e615ba21b747af337d4c2e05",
+    ".agent/importer/phase6-chrome/restored-responsive.txt": "9c1c08ae753005425d0a8fac640e215fd45e4a546c5e86678f305abef69edc4a",
+    ".agent/importer/phase6-chrome/reversal-both-ack-enabled.txt": "5e7c8621d7a507084cf4effa276c7cf347a4e17a1d91ab4a38a32f1d0ae1d586",
+    ".agent/importer/phase6-chrome/reversal-financial-only-disabled.txt": "dde3f4f74b1602f34acc4652bb01b067f1a80732ecd9418d7b5d04ce9170ec91",
+    ".agent/importer/phase6-chrome/reversal-refresh-clears.txt": "ed497767c7c3e42402a56e91e43d3dbd551acfd5e46b82e12b15dad46fffc5b8",
+    ".agent/importer/phase6-chrome-confirmation/01-desktop-ibkr-corrected.jpg": "73d5f25ed092103c93c8044d0d26e2d7a4ae8fa8407b8110a097aa2d3b690f3c",
+    ".agent/importer/phase6-chrome-confirmation/01-desktop-ibkr-corrected.txt": "28f42d4e4f8c0acef9b196df3aeb653880bfaf98a5f24dc538c87e31ba36a4dc",
+    ".agent/importer/phase6-chrome-confirmation/02-desktop-ibkr-resolved.jpg": "4923cf8b6c83b18983fbe744c24521e1f4bf79d14a75762f2041486c2bdb3f45",
+    ".agent/importer/phase6-chrome-confirmation/02-desktop-ibkr-resolved.txt": "1c52eaf98b06e2f26c5dc494ad75e810b2b338a724ce5c3cb15526b2076c099f",
+    ".agent/importer/phase6-chrome-confirmation/03-mobile-ibkr-resolved.jpg": "0c333111586de7310a5df9bc32bbb54c8a2cb1cfe7802c07e72c0412fc5f7e45",
+    ".agent/importer/phase6-chrome-confirmation/03-mobile-ibkr-resolved.txt": "e99389fac5a0eaadc60cdf2337e2bf5df6429fea8e846ae7b58951c4d6d01320",
+    ".agent/importer/phase6-chrome-confirmation/04-mobile-receipt-history-resolved.jpg": "bf4c216e4a3dbc88553ecba76165a53cc000ab652ad1dfecf0755702b992ae01",
+    ".agent/importer/phase6-chrome-confirmation/04-mobile-receipt-history-resolved.txt": "3a7ef9e3d5e7fa91cd78ff0a108c986c34017688ab231d314357f75c0cd9f05b",
+    ".agent/importer/phase6-chrome-confirmation/before-owned-tab-close.txt": "626fb34112bb41c4bd635489b9849eb0f187042480000f3bae37ff991f36429d",
+    ".agent/importer/phase6-chrome-confirmation/historical-unavailable-no-false-alert-no-links.txt": "1dc41a2192136af86a99fae329450184e7370a3da431f95fec224ad76546de1c",
+    ".agent/importer/phase6-chrome-confirmation/ibkr-actual-operation-log.txt": "f25ff6fdfae3f9d1b2baf2624ae75e8e9d5ace38251a50a9ced0a230ada312ce",
+    ".agent/importer/phase6-chrome-confirmation/original-responsive.txt": "a2d6f997b7a5e25a42143222ae91b26875a867d639ebc4d4ba2c2c4721ca4869",
+    ".agent/importer/phase6-chrome-confirmation/owned-tab-closed-original-preserved.txt": "01e3dc4192b5c05eed60064e7c7447ef0212dc3c6c5e68eb8481a9c4374cfffa",
+    ".agent/importer/phase6-chrome-confirmation/provider-initial-no-false-alert.txt": "efd46129ecb66d62da0fa2a880777ba3171eae45187a7b5885209f1477088fc1",
+    ".agent/importer/phase6-chrome-confirmation/receipt-read-only-operation-log.txt": "423acc0357bb0dc59592fddda733b0cac9d4685d0a56cd330c58964e46585941",
+    ".agent/importer/phase6-chrome-confirmation/reload-no-false-alert.txt": "2c04c095610926aaec9e906d87c7765e09c9f584bbe19ef3b5517e906da7f664",
+    ".agent/importer/phase6-chrome-confirmation/restored-responsive.txt": "a40d1d038d5d33774bd3624743c33f0bc1fad6de37ea31d2675bdc3bef67681d",
+    ".agent/importer/PHASE_6_GATE_development-matrix-1.json": "969e0e07b90651c198cabeb55006c1cd9ed05dcf3fba8913a61d1f8daa085726",
+    "/private/tmp/vertsai-phase6-development-matrix-1-phase6-focused.log": "7737ab362c4adfe4b7bb47d4376f3e5d11afe154ddb2ffc32fddebf9b8e18e52",
+    "/private/tmp/vertsai-phase6-development-matrix-1-phase5-focused.log": "b5faeb74595265545aa60191df2075489abc2a1773e429622d1cfbeae9fbdb94",
+    "/private/tmp/vertsai-phase6-development-matrix-1-desktop-interpretation.log": "730e807ae6b15dbaf098f158c4804e5607379f8eb5f0c68683c2e25525a52726",
+    "/private/tmp/vertsai-phase6-development-matrix-1-phase4-focused.log": "7f4cb310b79b3ff946b52071af33e7e0e5c4c492e7b9e464e202890655cc9c86",
+    "/private/tmp/vertsai-phase6-development-matrix-1-focused.log": "a0680e5f671f1f0be3f479d314e1583fcff4ffe581aa133aa8cd1324c9e21e68",
+    "/private/tmp/vertsai-phase6-development-matrix-1-slice11.log": "60e06004867a3b8d529fa64c34d4a02a17a416877efada2fc50c84f8ea4d0064",
+    "/private/tmp/vertsai-phase6-development-matrix-1-slice10.log": "7a0635967f8db70c4455bf957d6e058741d3f43fb231be4d47d983b393fc3096",
+    "/private/tmp/vertsai-phase6-development-matrix-1-accepted.log": "43069cfffacf3da13f6221ca15cac6f952197cd69febd46f81d16792da9dbf3f",
+    "/private/tmp/vertsai-phase6-development-matrix-1-foundations.log": "21f5d252a765f5716470cf16084e8adc0e278b94234792c49bf5901698c76749",
+    "/private/tmp/vertsai-phase6-development-matrix-1-legacy.log": "094150b572f6db2287b1e971bb3bbc844823b87b4a065b0555ba6377e821052b",
+    "/private/tmp/vertsai-phase6-development-matrix-1-ui-calendar.log": "5f7a5b54af1dd33ede44c197d6c38f98b38a723bc5b52ef94e15695cfcd44e32",
+    "/private/tmp/vertsai-phase6-development-matrix-1-post-authorization-guards.log": "a477432e4b29f0a22d66d2b6a12d12eb6875ba709db202480ba8f7f8817fbd25",
+    "/private/tmp/vertsai-phase6-development-matrix-1-engine-security.log": "15c8f47405e71d4958f79a1099b2c505d8fdb4428559787c764fbdf6d7add9a5",
+    "/private/tmp/vertsai-phase6-development-matrix-1-affected-financial-consumers.log": "882a113c71004a9e465c63819373234e8f2103884efbfc8acbfa975ec8e16836",
+    "/private/tmp/vertsai-phase6-development-matrix-1-A1-provenance.log": "9d91ffc2502197be8574af9ee4ee4e567975f1573bc7dd2fa15cc6813ad17360",
+    "/private/tmp/vertsai-phase6-development-matrix-1-final-hash-guards.log": "e80b44e742f09a480b57da51233963a26d9daa23ca2c5020fd766bd98b9dad78",
+    "/private/tmp/vertsai-phase6-development-matrix-1-full-mechanical-affected.log": "ff6314491fcef4e90ea34e743c6bd380cab415edcca53945942baf3db6ee2080",
+    ".agent/importer/PHASE_6_GATE_affected-focused-2.json": "494ed45ce56c8cd0587f2c42b4356230645809f283b61b42d0982316bc79e2c3",
+    "/private/tmp/vertsai-phase6-affected-focused-2-phase6-focused.log": "e8cd42250febae8c1628ce38bf93be90105ef0b8d1ceaa769bc7adf0a0cf5f97",
+    ".agent/importer/PHASE_6_SOURCES_affected-focused-2-phase6-focused-BEFORE.json": "24a39df0c3f8d3eeedca189acdf8af4ba8a7cb03905358734a7a1adca634910a",
+    ".agent/importer/PHASE_6_SOURCES_affected-focused-2-phase6-focused-AFTER.json": "df1c07679b039996c546ce945fb11256934c2d29e6bf5961c6d350b9b6ea6a83",
+    ".agent/importer/PHASE_6_GATE_final-candidate-1.json": "8377e98193284f768cb9a4162d162059d738d9784c953a4cc75900f0e1aaa24f",
+    "/private/tmp/vertsai-phase6-final-candidate-1-types.log": "c815000a0c03d42e5029afcce4517ba3975822f6f58ac26e2db5dfe1c25eee9f",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-types-BEFORE.json": "2e0532218487030422872d208b2066e0433b38cfbcc05b0bd8af12267b3df6c1",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-types-AFTER.json": "9bacd72f5f1a9dc29c7616a8e284d0f3f1c2634e1feeac0c2326778ef97f5277",
+    "/private/tmp/vertsai-phase6-final-candidate-1-phase6-lint.log": "9ecb590e6d2198d95f6770be375690944f6c12b0bc4488688fead5d636f07d13",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-phase6-lint-BEFORE.json": "aad2d0d72c0b610db2d19ef4ace139ff387af9aa22131ba3e8274d88f58d1b38",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-phase6-lint-AFTER.json": "478f95eb63684f2b316a0c7b31886adec93fb28b18e6a32c3d0b7d7516d05e26",
+    "/private/tmp/vertsai-phase6-final-candidate-1-lint.log": "a1576422c3e9151e9641f874f9fdf9b9ab908d8145bc88bb62a377fc4c045186",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-lint-BEFORE.json": "473cb1a4e478e7eb91ceb665d38aa0b7338615e3d9daa175bb515ba3266801dc",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-lint-AFTER.json": "a589fe0c841acadb46054be5042c638995a148754d1f0f46f54e5cdff7afd46f",
+    "/private/tmp/vertsai-phase6-final-candidate-1-phase6-admin-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-phase6-admin-lint-BEFORE.json": "cf02b4055f5dd9791906baf4f4dc0b7d9e08c659e761ecc5f4366cf9c480d833",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-phase6-admin-lint-AFTER.json": "69d0c8ebeb0862c269fcf8c45a277722cc19aa0b91055f47bfa426bcdb758848",
+    "/private/tmp/vertsai-phase6-final-candidate-1-whitespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-whitespace-BEFORE.json": "6bd098b2862eb7bdbdc65a64a37ed1c5640e194ff38518097e020bf51ea0e509",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-whitespace-AFTER.json": "81c49150b97eda20c32c94a99fe7ac768a83c4dc33bef357909ac8c37ff995b1",
+    "/private/tmp/vertsai-phase6-final-candidate-1-phase6-focused.log": "e7e5ed166c1e356472e70a5fa6a20577cd4764b298890de4323e78bdf49e0fa4",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-phase6-focused-BEFORE.json": "ea48f8294b4d5ac2ef8561965de91a6e74ef77bb3e9c3f2e90f7189abc1278ee",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-phase6-focused-AFTER.json": "ed84b6a997cfaf66920c704197eb393036c9d9bea3ff41b49d6a8b2bf60cf09f",
+    "/private/tmp/vertsai-phase6-final-candidate-1-foundations.log": "bf9fb20e7f731627950391a4a7ff07bb0f422637d8be2d83e9bec25bb22734f3",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-foundations-BEFORE.json": "1cd9f3ffabd4ba02ee1ffae6d72a6941b73b16e14edbd23c8cf64cbf45040ff0",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-foundations-AFTER.json": "128f7de7ec30d6e62b0bdae950ef787097bcf2d0df733e5253a868e65f3d954d",
+    "/private/tmp/vertsai-phase6-final-candidate-1-final-hash-guards.log": "6a24fec22c79abbaf43f7bbcecd57ace9fd8bd63e86ec4ef5af5da2acb3e3e5e",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-final-hash-guards-BEFORE.json": "86c66a706c488a6a9619aaf0cca46d06b307e1a1b9b7e485ec6697260e51fa10",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-1-final-hash-guards-AFTER.json": "fe5f92e615d70758b1ad697528b086faa05cbf6b14ccd2eda41a6e2aed716cb9",
+    ".agent/importer/PHASE_6_GATE_final-candidate-2.json": "728ce0184e6eebad3498687fa4d285626a84967d27345169dd35a73f471226c8",
+    "/private/tmp/vertsai-phase6-final-candidate-2-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-types-BEFORE.json": "e9215d21d9850358a4d3f2e5c0d21c5b42565b8e64b5847d26969875dadcfb30",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-types-AFTER.json": "9aeb93606059da1c9a83a95bf0d33ddce4592f0af54ec72aff2c327b18a4850b",
+    "/private/tmp/vertsai-phase6-final-candidate-2-phase6-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-lint-BEFORE.json": "e2646093f5d645c743f6aea0144c3e9096224624a07fd584bebca9a57acfe8db",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-lint-AFTER.json": "bd628c0a0fb35953cd5600918de497de20e1e30fe8bd53c83a0417957c966554",
+    "/private/tmp/vertsai-phase6-final-candidate-2-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-lint-BEFORE.json": "bc6ecc5e3a133e307ef41cc1bff9b85c9b97a02de9df49da5efb2816be13dde7",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-lint-AFTER.json": "e469bd882fa146d3762efd1da8262b70554b6416df735a70369087b8d16387d8",
+    "/private/tmp/vertsai-phase6-final-candidate-2-phase6-admin-lint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-admin-lint-BEFORE.json": "c70cdfffaa985962faa222b1c8f26de95ff317b1c3c3d6aade03eaf815a6391a",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-admin-lint-AFTER.json": "45ebab3da96c8b35d3301212f9305843cddada38128d30fa040eeb3469a20192",
+    "/private/tmp/vertsai-phase6-final-candidate-2-whitespace.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-whitespace-BEFORE.json": "0160630d9cc436195c5d98ef1a60bd189c3e77c3cb8163d738c0a767b2ce226c",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-whitespace-AFTER.json": "f406d41ba56e140b7ee1e3558184b619deeea2bc0236c86ae4c43d1fedbd6b9b",
+    "/private/tmp/vertsai-phase6-final-candidate-2-phase6-focused.log": "68ab24e2a5e6844bc377c05f588aed5c0f4cfb3189096041eb6b8ff042994953",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-focused-BEFORE.json": "0d6aaf0df4446859e85c4f0275ed4b157d1de275e6abdf0ed7700326954a147b",
+    ".agent/importer/PHASE_6_SOURCES_final-candidate-2-phase6-focused-AFTER.json": "afbe9ca31de5e083efb2feb00c5c7e4dea55a050abd66e12e0149fc428613ebd",
+    ".agent/importer/PHASE_6_GATE_frozen-final-guards.json": "d863203771f7ec3114b6b3844bf7a635775f21705a6aebc6afd11a004ae982aa",
+    "/private/tmp/vertsai-phase6-frozen-final-guards-final-hash-guards.log": "8efe98f47b1dd02350375a0083a240a77736de273d3ecd0dccde25b4bf4d6b1c",
+    ".agent/importer/PHASE_6_SOURCES_frozen-final-guards-final-hash-guards-BEFORE.json": "d3d82e5b129f5f1af8544c59270a86765d99afc139273632b764980a7fc354e5",
+    ".agent/importer/PHASE_6_SOURCES_frozen-final-guards-final-hash-guards-AFTER.json": "64c091297b53fc91902bb7414b83774cfb53606a1ab2898aa64d0892614a3baa",
+    ".agent/importer/PHASE_6_GATE_frozen-final-full.json": "915fdda0da396ddc0ad5802adccb8ee7dde1719c135a08faa75ef0d89c225d23",
+    "/private/tmp/vertsai-phase6-frozen-final-full-full.log": "00f0b42f27ddabcaefe010c246e4c31a4a198f202b38047749231e82f0992e1e",
+    ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-BEFORE.json": "260b9e0f5dc645f0622c79a13b1609d61eaf6322aa27c43b9241b7a492e9b823",
+    ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-AFTER.json": "df02c5d463e86e0b08f67deae7748bc5da36fd84ed723cb3cf198a4c073bc5f3",
+    "/private/tmp/vertsai-phase6-frozen-final-full-post-full-types.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-BEFORE.json": "976d68c350d6cd3a79c1db67531541be8093d2019c2f693ff0d6ffc42e2370db",
+    ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-AFTER.json": "291d72e37d3356223941d50b7c6b2cdd02b5e5c9ac77af9b08c895e53b899ee7",
+    ".agent/importer/PHASE_6_COMBINED_ALLOCATION_SELFREVIEW.json": "600ca8a493ce87887c37212abdcfcc1011b892f8ebd67ec8490116492117d98f",
+    ".agent/importer/PHASE_6_FINAL_PROCESS_VERIFICATION.json": "6b58d908fb6e5cf92f55ce1e504f0aa0c4646d0023a146facc224823665ba649",
+    ".agent/importer/phase6_combined_allocation_selfreview.mjs": "a0326c44ffa37d9869ff38d339b644b9c7bdcf3426a293c1d8536c440287e40a",
+    "/private/tmp/vertsai-phase6-postgate-combined-allocation-selfreview.log": "3771a3ef8ad428c0071de33455ea691e44f78dd37b368443973258463e5b2cf3",
+    "/private/tmp/vertsai-phase6-postgate-combined-allocation-selfreview-result.json": "ff9556169451f50d8dabf003a0f795404a2edfaea1f10088d06ec57e8714e961"
+  },
+  "preserved_failed_development_evidence": "Every unique log and source boundary retained; initial focused42/44, then45/47 resource/move fixtures, then46/47 concurrent hash snapshot drift, test union type and unused import lints transparently superseded by stable47/47/clean final checks. No assertion deletion/harness timeout/config/security relaxation.",
+  "process": "Owned fixtures79413 and59556 exited0; root independent4319 no listener. Final validation runner ended after actual full and postfull types; process proof recorded separately.",
+  "defaults_and_deployment": "Both financial write and enrichment flags require exact1; no flag activation/deployment/index/scheduler/migration/production write. No extra phase.",
+  "selfreview_contract_interpretation": {
+    "path": ".agent/importer/PHASE_6_COMBINED_ALLOCATION_SELFREVIEW.json",
+    "sha256": "600ca8a493ce87887c37212abdcfcc1011b892f8ebd67ec8490116492117d98f",
+    "resolution": "Pending independent whole-phase audit; no acceptance claim."
+  },
+  "process_verification": {
+    "path": ".agent/importer/PHASE_6_FINAL_PROCESS_VERIFICATION.json",
+    "sha256": "6b58d908fb6e5cf92f55ce1e504f0aa0c4646d0023a146facc224823665ba649"
+  }
+}

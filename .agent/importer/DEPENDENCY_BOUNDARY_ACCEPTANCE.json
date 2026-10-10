@@ -1,0 +1,91 @@
+{
+  "decision": "IMPORTER + INSIGHTS CHECKPOINT BOUNDARY ACCEPTED",
+  "reviewer": "GPT-6 Astra Medium independent final milestone review",
+  "atUtc": "2026-10-09T02:21:24.107393+00:00",
+  "correctionPacketRequired": false,
+  "humanCheckpointReady": true,
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "reviewedIndexTree": "fbf3c4e1e84d401a2c817dd2e53d40d2a5d667b8",
+  "reviewedEntries": 971,
+  "changedPaths": 499,
+  "testedTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+  "testedCanonicalManifestSha256": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+  "testedManifestFileSha256": "131659c2917fefbc7e3f6b016c3bcfd1e7c5cda141bd0903b5181744016a97e9",
+  "executionSha256": "fcb6495fe0d95c611d4e75b5e9af5b22bcef908bd4fb826531f2650cfd063f4e",
+  "finalAddendumSha256": "f258f7978bed455cd2ba1af82a6fdf644f78b8e05ad3fef9b8fe2be8be84f13a",
+  "fullSuite": {
+    "pass": 3439,
+    "total": 3440,
+    "soleFrozenAccountFailure": true,
+    "skip": 0,
+    "cancel": 0,
+    "todo": 0
+  },
+  "independentCurrentTests": 109,
+  "independentHistoricalTests": 11,
+  "wholeProductRuntimeUnchanged": false,
+  "proofLimits": "See ACCEPTANCE.md; native source-bound synthetic fixtures, no production E2E/cold-paint/physical-mobile claim. Worktree is concurrently edited; preservation claims are timestamped.",
+  "acceptedScope": "Immutable Option3 contract plus exact DB-C1 and DB-C2; no extension of original seven historical supersessions.",
+  "artifacts": {
+    ".agent/importer/DEPENDENCY_BOUNDARY_ACCEPTANCE.md": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/ACCEPTANCE.md",
+      "sha256": "68f452dc99f57121d560e3f6a774aa3c26f3230314b82323b0ad672dd004ce3d"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_VERIFICATION.json": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/verification.json",
+      "sha256": "6a7a2c7de51b2a1ce5ee4485e6a8a768fb93cda606b1a26b7bf086dd91021583"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_SUPPLEMENTAL_VERIFICATION.json": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/supplemental-verification.json",
+      "sha256": "980566a55c350f026ea44359e522eec8f73f5404e011b4ba9301171693870fb6"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_FINAL_AUDIT_INDEX.json": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/actual-index-manifest.json",
+      "sha256": "9ebfcbed8faf88b9744eeda742504ea9a051990c9e875f59a11210304995f3e1"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_LATEST_WORKTREE_OBSERVATION.json": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/latest-remaining-worktree.json",
+      "sha256": "44a6282c787e227adcccb49b581d64ee0168c406f23fb3dc6e883bd0675552a1"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_CURRENT_TESTS.log": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/independent-tests.log",
+      "sha256": "369e5d453515a475d140f52e33ca47f70d520d3bd38e115a3da3b5089d91695b"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_HISTORICAL_TESTS.log": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/independent-historical.log",
+      "sha256": "cca5e4d0aab4c27f9c54544fa99da7b8d6fb4cf5117d77a52499f27d3fbd9fa4"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_DEFAULT_WHITESPACE.log": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/default-whitespace.log",
+      "sha256": "03ddfcfbe15ca4702f27a8b4aa5b565181811dc4e6a246c2c480982589ece52a"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_FULL_FAILURE.txt": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/full-failure-excerpt.txt",
+      "sha256": "c53ab4c068e8f3312da29ef9a026bb12992be05534e14ec1c3450bba1d0868d1"
+    },
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_VERIFY.py": {
+      "privateSource": "/private/tmp/vertsai-boundary-astra-final/verify.py",
+      "sha256": "11d8b397695cede7165e32bc102fca8a6060ceb50b6df27c0e9ecdd6ccc5ca17"
+    }
+  },
+  "permittedCoordinationDestinations": [
+    ".agent/importer/DEPENDENCY_BOUNDARY_ACCEPTANCE.md",
+    ".agent/importer/DEPENDENCY_BOUNDARY_ACCEPTANCE.json",
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_VERIFICATION.json",
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_SUPPLEMENTAL_VERIFICATION.json",
+    ".agent/importer/DEPENDENCY_BOUNDARY_FINAL_AUDIT_INDEX.json",
+    ".agent/importer/DEPENDENCY_BOUNDARY_LATEST_WORKTREE_OBSERVATION.json",
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_CURRENT_TESTS.log",
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_HISTORICAL_TESTS.log",
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_DEFAULT_WHITESPACE.log",
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_FULL_FAILURE.txt",
+    ".agent/importer/DEPENDENCY_BOUNDARY_INDEPENDENT_VERIFY.py",
+    ".agent/importer/DEPENDENCY_BOUNDARY_HUMAN_CHECKPOINT.md",
+    ".agent/importer/DEPENDENCY_BOUNDARY_POST_ACCEPTANCE_COORDINATION.json",
+    ".agent/importer/STATE.json"
+  ],
+  "postAcceptanceCondition": "Only named new evidence and STATE transition. All other971 reviewed entries remain byte/mode-identical. Bind exact final index entries and evidence hashes separately; never substitute normal worktree bytes.",
+  "sourceWritesByReviewer": false,
+  "indexWritesByReviewer": false,
+  "commitPushDeployWorkerActivationProductionWritesAuthorized": false
+}

@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-10-08T14:40:52.019480+00:00",
+  "path": "lib/server/import-financial-policy.ts",
+  "before_sha256": "9260dc589b8900a0fffec4162f3ef6b24a99bc41a37f536c1efb9da61dbda801",
+  "proposed_after_sha256": "c96e56af2a1d472c5a0c95fa40354f68f6a383d21994893371d115c44817fdfb",
+  "reason": "Contract section5 requires financial reader/cache schema advancement while existing v2 writes must remain enabled only by the existing server flag. Current exact reader===2 condition would disable v2 after advancement.",
+  "proposed_change": "FINANCIAL_READER_SCHEMA_VERSION===2 \u2192 FINANCIAL_READER_SCHEMA_VERSION>=2",
+  "edited": false
+}

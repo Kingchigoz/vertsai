@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "reason": "Restore exact frozen workflow-contract bytes and relocate only financial receipt types to already-authorized preview module. Foundation assertion untouched.",
+  "prior_source_workspace": "/private/tmp/vertsai-phase5-diff-replay-i89pqhli",
+  "checks": [
+    {
+      "path": "lib/trading/import/workflow-contract.ts",
+      "before_emitted_sha256": "2f59e8ff64287c7c3e556f880ce7d419f356c2bfb691f06b688171bf0c3992dd",
+      "after_emitted_sha256": "2f59e8ff64287c7c3e556f880ce7d419f356c2bfb691f06b688171bf0c3992dd",
+      "runtime_equal": true
+    },
+    {
+      "path": "lib/trading/import/session-preview-contract.ts",
+      "before_emitted_sha256": "b38f5130f68209a5370d32fe5840056f3e80acaa32cdeb947a74a5f27707b843",
+      "after_emitted_sha256": "b38f5130f68209a5370d32fe5840056f3e80acaa32cdeb947a74a5f27707b843",
+      "runtime_equal": true
+    },
+    {
+      "path": "lib/trading/import/session-handoff-contract.ts",
+      "before_emitted_sha256": "d99f40940451a282cfc5e49b8ec51684973b2370d170544c6ba50b0351384db1",
+      "after_emitted_sha256": "d99f40940451a282cfc5e49b8ec51684973b2370d170544c6ba50b0351384db1",
+      "runtime_equal": true
+    }
+  ]
+}

@@ -1,3 +1,4 @@
+import {readFinancialMutationToken} from "@/lib/firestore/import-financial-groups";
 import "server-only";
 
 import { AggregateField } from "firebase-admin/firestore";
@@ -47,11 +48,17 @@ export async function accountGrossPnl(uid: string, accountId: string): Promise<G
   const scoped = tradesCollection(uid).where("accountId", "==", accountId);
 
   try {
-    const [wins, losses] = await Promise.all([
+    for(let attempt=0;attempt<2;attempt++){
+    const before=await readFinancialMutationToken(uid,accountId);
+    const [wins, losses,all,known] = await Promise.all([
       scoped.where("netPnlMinor", ">", 0).aggregate({ sum: AggregateField.sum("netPnlMinor") }).get(),
       scoped.where("netPnlMinor", "<", 0).aggregate({ sum: AggregateField.sum("netPnlMinor") }).get(),
+      scoped.count().get(),
+      scoped.where("netPnlMinor","!=",null).count().get(),
     ]);
 
+    if(await readFinancialMutationToken(uid,accountId)!==before)continue;
+    if(!Number.isSafeInteger(all.data().count)||all.data().count<0||known.data().count!==all.data().count)return {status:"unavailable"};
     const profit = wins.data().sum;
     const loss = losses.data().sum;
     if (!Number.isSafeInteger(profit) || !Number.isSafeInteger(loss)) {
@@ -60,6 +67,8 @@ export async function accountGrossPnl(uid: string, accountId: string): Promise<G
     }
 
     return { status: "available", grossProfitMinor: profit, grossLossMinor: Math.abs(loss) };
+    }
+    return {status:"unavailable"};
   } catch (error) {
     /* Field names only — never a uid, never a figure. */
     console.error(
@@ -72,7 +81,7 @@ export async function accountGrossPnl(uid: string, accountId: string): Promise<G
 }
 
 export type SetupPnl =
-  | { status: "available"; rows: { setupId: string; netPnlMinor: number; trades: number }[] }
+  | { status: "available"; rows: { setupId: string; netPnlMinor: number|null; trades: number }[] }
   | { status: "unavailable" };
 
 /**
@@ -105,6 +114,8 @@ export async function accountSetupPnl(
   const wanted = setupIds.slice(0, MAX_SETUPS_QUERIED);
 
   try {
+    for(let attempt=0;attempt<2;attempt++){
+    const before=await readFinancialMutationToken(uid,accountId);
     const rows = await Promise.all(
       wanted.map(async (setupId) => {
         const snapshot = await tradesCollection(uid)
@@ -120,11 +131,16 @@ export async function accountSetupPnl(
         if (!Number.isSafeInteger(trades) || trades < 0 || !Number.isSafeInteger(net)) {
           throw new Error("setup aggregate returned invalid data");
         }
-        return { setupId, netPnlMinor: net, trades };
+        const known=await tradesCollection(uid).where("accountId","==",accountId).where("setup.setupId","==",setupId).where("netPnlMinor","!=",null).count().get();
+        if(!Number.isSafeInteger(known.data().count)||known.data().count<0||known.data().count>trades)throw new Error("Invalid known outcome count.");
+        return { setupId, netPnlMinor: known.data().count===trades?net:null, trades };
       }),
     );
 
+    if(await readFinancialMutationToken(uid,accountId)!==before)continue;
     return { status: "available", rows };
+    }
+    return {status:"unavailable"};
   } catch (error) {
     console.error(
       `[analytics] setup performance unavailable: ${

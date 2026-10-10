@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-10-08T06:22:32.129068+00:00",
+  "backup": "/private/tmp/vertsai-phase5-coach-concurrent-k3ptec5c",
+  "path": "lib/firestore/coach-memory.ts",
+  "baseline_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+  "current_sha256": "717977e91e0ec3ee93c052e102a948f05879351301fc92693fd9eb63959d4d21",
+  "bytes": 19167,
+  "classification": "Additional outside-scope existing delta; preserve current bytes and await Sol attribution; no blanket scope expansion"
+}

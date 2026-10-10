@@ -1,0 +1,58 @@
+TAP version 13
+# (node:57412) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-ui-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+ok 1 - U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+  ---
+  duration_ms: 12.923125
+  type: 'test'
+  ...
+# (node:57413) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-hashes.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+ok 2 - W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+  ---
+  duration_ms: 37.278791
+  type: 'test'
+  ...
+# (node:57414) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-worker-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W3.06 mutation transaction conflicts with pause before commit and publishes no stale item/outcome
+ok 3 - W3.06 mutation transaction conflicts with pause before commit and publishes no stale item/outcome
+  ---
+  duration_ms: 1075.427375
+  type: 'test'
+  ...
+# Subtest: W3.07 pause after attempt transition fences trade hook and avoids stale failure status
+ok 4 - W3.07 pause after attempt transition fences trade hook and avoids stale failure status
+  ---
+  duration_ms: 551.065292
+  type: 'test'
+  ...
+# Subtest: W4.05 malformed immutable plan blocks only its trusted queue as aggregate safety outcome
+ok 5 - W4.05 malformed immutable plan blocks only its trusted queue as aggregate safety outcome
+  ---
+  duration_ms: 602.734167
+  type: 'test'
+  ...
+# Subtest: W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+ok 6 - W3.09 original context restoration admits explicit Continue/Enable only after exact context and full-plan checks
+  ---
+  duration_ms: 1293.200333
+  type: 'test'
+  ...
+1..6
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4355.088

@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "status": "COMPLETE IMPLEMENTABLE CONTRACT",
+  "role": "Astra architecture only; not acceptance",
+  "inputs": {
+    "PHASE_6_DEFINE_REQUEST.md": "af93f093f34b4b241d5cfb8e27aad1aa4a1994352f5f2e0ebc9b57f90734086d",
+    "PHASE_6_CONTINUATION_DIRECTIVE.md": "3c1f2395d25b97bf814807db6a7c4a4d20840b501ff744665df5513d0cfdef72",
+    "PHASE_6_CONTINUATION_VERIFICATION.json": "c15b67e7a532a40ef79a4d9408f440abe78ed36144543b34ebc7b334c85a5d07",
+    "PHASE_6_BASELINE.json": "5eae7785af5214f7952e40dfc9e54855e0e3f8a37637a9709a83fdf7377f45e2",
+    "PHASE_6_SOURCE_BASELINE.json": "5ca489bed7b9662eef04be107b599a57b556304ce20b66ca0c73aea819ad5cb8",
+    "PHASE_6_HISTORY_BASELINE.json": "1fd8b28af5f702b1c33e9636aa3b083235921f545cf56eacc58ad8c2c7763743",
+    "PHASE_6_ACCEPTED_GATE_PRESERVATION.json": "c37166e06a95c77fefbab15d3ddcbe1dc8fb30400970256ee818037269cb1933",
+    "PHASE_5_ACCEPTANCE.md": "37a5065a68dbdf4c07c8e72d9bfcba371b109aea159b2fe5ebde4ee00a679e88",
+    "PHASE_5_FINAL_AUDIT_EVIDENCE.json": "431ab008de9bc3805924c080062cc116024e0597cc8863edd46e618eb973e4d9"
+  },
+  "outputs": {
+    "PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    "PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    "PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37"
+  },
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staged": [],
+  "existing_paths": 51,
+  "new_paths": 29,
+  "accepted_supersessions": 50,
+  "source_baseline_all_exact": true,
+  "accepted_baseline_all_exact": true,
+  "essential_unresolved_architecture": [],
+  "provider_documentation": [
+    "https://www.ibkrguides.com/brokerportal/performanceandstatements/tradeflex.htm",
+    "https://institutions.interactivebrokers.com.hk/en/software/reportguide/reportguide/trade_confirmation_configuration.htm"
+  ],
+  "constraints": "No source/test changes or implementation performed. Root verifies and dispatches Sol. Final independent audit required.",
+  "installed_next_guide": {
+    "path": "node_modules/next/dist/docs/01-app/02-guides/server-actions.md",
+    "sha256": "8063a28cde0495a61c5ac195b0b769d86a10740a673facdc5f3e2f80f0e59b77"
+  }
+}

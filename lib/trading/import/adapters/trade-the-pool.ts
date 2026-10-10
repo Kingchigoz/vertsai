@@ -256,15 +256,18 @@ export const tradeThePool: ImportAdapter = {
 function requireFees(header: readonly string[]): ParseResult | null {
   const hasIdentity = TTP_IDENTITY.every((name) => header.includes(name));
   if (!hasIdentity || header.includes(TTP_FEE)) return null;
+  const named=header.filter(name=>name!=="");
+  const desktop=named.length===TTP_DESKTOP_WITHOUT_FEES.length&&TTP_DESKTOP_WITHOUT_FEES.every((name,index)=>named[index]===name);
+  if(!desktop)return {ok:false,reason:"unreadable",code:"missing-fee",message:"This unverified Trade The Pool export has no Execution fee column. Use a verified web export or explicitly map an unknown CSV in generic review."};
 
   return {
     ok: false,
     reason: "unreadable",
-    code: "missing-fee",
+    code: "generic-review-required",
+    genericRouting:{version:1,mode:"generic",provider:"trade-the-pool",variant:"desktop-without-fees"},
     message:
-      "This Trade The Pool export has no Execution fee column, so it doesn't say what each fill cost. " +
-      "Vertsai won't import trades with unknown fees as if they were free. " +
-      "Export your Filled orders from Trade The Pool's web platform instead — that export includes fees.",
+      "This Trade The Pool export has no Execution fee column. Use Generic CSV to save the source once, review its mapping and financial meanings, and explicitly acknowledge unavailable costs. " +
+      "Fees remain unavailable; they are never treated as zero.",
   };
 }
 

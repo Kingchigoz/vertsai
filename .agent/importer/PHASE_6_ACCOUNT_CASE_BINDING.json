@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T15:22:05.467837+00:00",
+  "status": "PASS frozen Account507byte leaf retained once in current allowed loader test",
+  "original_backup": "/private/tmp/vertsai-phase5-source-baseline-bf5_uqys/tests/trade-validation.test.ts",
+  "case_extraction": "LF split lines767:778 joined with LF, no stripping",
+  "case_bytes": 507,
+  "case_sha256": "311e98991256caafea9c86ba086071125323528ebb882db048c393d460c15700",
+  "current_source": "tests/trade-validation.test.ts",
+  "current_source_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+  "current_exact_occurrences": 1,
+  "Account_production_sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+  "source_or_test_changes_by_root": "none"
+}

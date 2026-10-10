@@ -1,0 +1,40 @@
+from pathlib import Path
+p=Path('lib/trading/import/mapping-spec.ts'); s=p.read_text()
+s=s.replace('export interface GenericMappingSpecification {','export interface MoneyDenominationBinding { target: "financial.commission"; column: { ordinal: number; header: string } }\nexport const COMMISSION_DENOMINATION_TARGET = "financial.commission.denomination";\nexport const COMMISSION_DENOMINATION_CONFIRMATION_REF = "draft:commission-denomination";\nexport function moneyDenominationConfirmationValue(binding: MoneyDenominationBinding): string { return digest(["vertsai.mapping.money-denomination", 1, binding]); }\nexport function isMoneyDenominationBindings(value: unknown): value is readonly MoneyDenominationBinding[] {\n  return Array.isArray(value) && value.length <= 1 && value.every(binding => hasOnlyKeys(binding, ["target", "column"]) && binding.target === "financial.commission" && hasOnlyKeys(binding.column, ["ordinal", "header"]) && nonNegativeSafeInteger(binding.column.ordinal) && binding.column.ordinal < 128 && typeof binding.column.header === "string" && binding.column.header.length <= 512);\n}\nexport interface GenericMappingSpecification {')
+s=s.replace('  financialSemantics?: readonly FinancialMappingSemantics[];','  financialSemantics?: readonly FinancialMappingSemantics[];\n  moneyDenominations?: readonly MoneyDenominationBinding[];')
+s=s.replace('"externalIdentifiers", "financialSemantics"]','"externalIdentifiers", "financialSemantics", "moneyDenominations"]')
+s=s.replace('  return true;\n}\n\nexport function isMappingSpecificationRuntimeValid', '  if (specification.moneyDenominations !== undefined && (!isMoneyDenominationBindings(specification.moneyDenominations) || specification.moneyDenominations.length > 0 && !specification.entries.some(entry => entry.target === "financial.commission"))) return false;\n  return true;\n}\n\nexport function isMappingSpecificationRuntimeValid')
+s=s.replace('  return true;\n}\n\nfunction canonicalDecimalLexeme', '  if (specification.moneyDenominations !== undefined && (!isMoneyDenominationBindings(specification.moneyDenominations) || specification.moneyDenominations.length > 0 && !specification.entries.some(entry => entry.target === "financial.commission"))) return false;\n  return true;\n}\n\nfunction canonicalDecimalLexeme')
+s=s.replace('  const entriesByTarget = new Map(specification.entries.map((entry) => [entry.target, entry]));','''  for (const binding of specification.moneyDenominations ?? []) {
+    if (!isMoneyDenominationBindings(specification.moneyDenominations) || !specification.entries.some(entry => entry.target === binding.target) || !columnValid(binding.column.ordinal, binding.column.header) || ignored.has(binding.column.ordinal)) output.push({ code: "mapping-column-invalid", target: COMMISSION_DENOMINATION_TARGET, message: "Commission denomination must bind one current, non-ignored source column and a mapped commission." });
+    if (!expectedConfirmation(confirmations, COMMISSION_DENOMINATION_CONFIRMATION_REF, { kind: "currency", target: COMMISSION_DENOMINATION_TARGET, acceptedValue: moneyDenominationConfirmationValue(binding) })) output.push({ code: "mapping-confirmation-required", target: COMMISSION_DENOMINATION_TARGET, message: "Commission denomination column requires exact current confirmation." });
+  }
+  const entriesByTarget = new Map(specification.entries.map((entry) => [entry.target, entry]));''')
+s=s.replace('    financialSemantics,\n  });','    financialSemantics,\n    ...(specification.moneyDenominations !== undefined ? { moneyDenominations: specification.moneyDenominations.map(binding => ({target: binding.target, column: {...binding.column}})) } : {}),\n  });')
+p.write_text(s)
+p=Path('lib/trading/import/mapping-draft.ts'); s=p.read_text().replace('  MAPPING_SPEC_LIMITS,','  MAPPING_SPEC_LIMITS,\n  isMoneyDenominationBindings,\n  type MoneyDenominationBinding,')
+s=s.replace('  workflowContext: ImportWorkflowContext | null;','  workflowContext: ImportWorkflowContext | null;\n  providerPreset?: { presetId: string; presetVersion: 1; structuralSchemaFingerprint: string };\n  moneyDenominations?: readonly MoneyDenominationBinding[];')
+s=s.replace('  if (!hasExactKeys(input, DRAFT_KEYS)) return runtimeFailure();','''  if (!hasOnlyKeys(input, [...DRAFT_KEYS, "providerPreset", "moneyDenominations"]) || !DRAFT_KEYS.every(key => Object.hasOwn(input, key))) return runtimeFailure();
+  if (input.providerPreset !== undefined && (!hasExactKeys(input.providerPreset, ["presetId", "presetVersion", "structuralSchemaFingerprint"]) || !["ttp/desktop-executions", "ttp/web-executions", "ibkr/flex-stock-executions"].includes(String(input.providerPreset.presetId)) || input.providerPreset.presetVersion !== 1 || typeof input.providerPreset.structuralSchemaFingerprint !== "string" || !/^[a-f0-9]{64}$/.test(input.providerPreset.structuralSchemaFingerprint))) return runtimeFailure();
+  if (input.moneyDenominations !== undefined && (!isMoneyDenominationBindings(input.moneyDenominations) || input.moneyDenominations.length > 0 && (!Array.isArray(input.entries) || !input.entries.some(entry => isPlainRecord(entry) && entry.target === "financial.commission")))) return runtimeFailure();''')
+p.write_text(s)
+p=Path('lib/trading/import/mapping-workflow.ts');s=p.read_text().replace('  actionSemanticsDigest,','  actionSemanticsDigest,\n  COMMISSION_DENOMINATION_TARGET,\n  COMMISSION_DENOMINATION_CONFIRMATION_REF,\n  moneyDenominationConfirmationValue,')
+s=s.replace('  | { version: 1; kind: "set-workflow-context";', '  | { version: 1; kind: "set-money-denominations"; value: NonNullable<ImportMappingDraft["moneyDenominations"]> }\n  | { version: 1; kind: "set-workflow-context";')
+s=s.replace('  "set-workflow-context": [','  "set-money-denominations": ["version", "kind", "value"],\n  "set-workflow-context": [')
+# Validate relation against existing draft on apply; edit decoder checks standalone shape only.
+s=s.replace('    if (values.value === null) {','''    if (kind === "set-money-denominations") {
+      const decoded = decodeImportMappingDraft({ ...createEmptyImportMappingDraft(), entries: [{ target: "financial.commission", input: {kind: "unavailable", state: "unknown", reason: "Edit validation"}, transforms: [], optional: true }], moneyDenominations: values.value });
+      if (!decoded.ok) return decoded;
+      return { ok: true, value: {version: 1, kind, value: decoded.value.moneyDenominations!} };
+    }
+    if (values.value === null) {''')
+s=s.replace('    case "set-workflow-context":','    case "set-money-denominations":\n      return decodeImportMappingDraft({ ...next, moneyDenominations: operation.value });\n    case "set-workflow-context":')
+s=s.replace('        entries: next.entries.filter((entry) => entry.target !== operation.target),','        entries: next.entries.filter((entry) => entry.target !== operation.target),\n        ...(operation.target === "financial.commission" && next.moneyDenominations !== undefined ? { moneyDenominations: [] } : {}),')
+s=s.replace('    origin: { kind: "generic" },','    origin: draft.providerPreset ? {kind: "provider-preset", presetId: draft.providerPreset.presetId, presetVersion: draft.providerPreset.presetVersion} : { kind: "generic" },')
+s=s.replace('    entries,\n    ignoredColumns:', '    entries,\n    ...(draft.moneyDenominations !== undefined ? { moneyDenominations: structuredClone(draft.moneyDenominations) } : {}),\n    ignoredColumns:')
+s=s.replace('  const requests: ImportMappingConfirmationRequest[] = [];','''  const requests: ImportMappingConfirmationRequest[] = [];
+  for (const binding of specification.moneyDenominations ?? []) requests.push({...common, confirmationRef: COMMISSION_DENOMINATION_CONFIRMATION_REF, kind: "currency", target: COMMISSION_DENOMINATION_TARGET, acceptedValue: moneyDenominationConfirmationValue(binding)});''')
+# fingerprint mismatch must refuse before assembly
+needle='  const specification = assembleSpecification('
+if needle not in s: print('inspect assembly invocation')
+p.write_text(s)

@@ -1,0 +1,865 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T07:50:11.497377+00:00",
+  "status": "PASS actual native Chrome visual and keyboard bounded review; owned fixture stopped",
+  "milestone_acceptance": false,
+  "browser": "Installed /Applications/Google Chrome.app via native CUA, separate temporary window",
+  "url": "http://127.0.0.1:4319",
+  "viewports": [
+    "1280x800 desktop",
+    "390x844 emulated mobile; physical hardware not tested"
+  ],
+  "rounds": {
+    "initial": 1,
+    "initial_logged_captures": 22,
+    "consolidated_correction_packet": ".agent/importer/PHASE_5_BROWSER_CORRECTION_PACKET.json",
+    "confirmation": 1,
+    "confirmation_logged_captures": 10,
+    "same_confirmation_literal_calendar_hmr": true,
+    "fixture_refreshes": 1,
+    "static_detector_runs": 1,
+    "static_detector_findings": 0
+  },
+  "closed_findings": {
+    "C1": "Desktop/mobile cross-day Calendar renders without runtime crash, curve stops at financial gap, full net/outcomes unavailable; final BestDay/WorstDay captions Daily financial results unavailable. Existing mobile detail ellipsis retained; AX full text verified.",
+    "C2": "390x844 Fee1\u2192Tab Remove keeps whole form aligned; fixed fill ledger scroll stays local; Notes\u2192Tab Save visible/reachable.",
+    "C3": "Desktop/mobile actual Coach shows combined48435 once,2 retained members/1 group,0of2 individual outcomes known, same-day green1of1; no invented individual attribution."
+  },
+  "preserved_insights": "Actual current external Insights sources rendered desktop/mobile with missing financial results and withheld outcome conclusions. Sol explicitly did not edit InsightsScreen, InsightCharts or lib/insights/view.",
+  "initial_coverage": [
+    "Exact desktop fee-less fixture gross12100/net11450/feesunknown with two current acknowledgements; unchecked/source-only approval disabled, keyboard financial acknowledgement enables local approval",
+    "Two-member reversal gross48000/1000 with combined48435 counted once and individual costs/net unavailable",
+    "New canonical-money transform currency unselected, update disabled; ordered controls keyboard reachable",
+    "Literal two-space datetime context; saved current confirmation; archived interpretation evidence and digests wrap/scroll locally",
+    "Economic edit4.12 refused without current acknowledgement, acknowledged edit invalidates active evidence and retains historical evidence",
+    "Return to mapping/rebuild resets both acknowledgements",
+    "Persisted source/group/member evidence and account coverage; Insights and Coach unknown outcome wording"
+  ],
+  "superseded_observations": [
+    "Initial Calendar runtime crash and initial Coach missing group coverage are defect evidence, not passes",
+    "Pre-caption-fix confirmation Calendar images are superseded for captions by phase5-confirm-desktop-calendar-final-unavailable-captions and phase5-confirm-mobile-calendar-final-unavailable-captions",
+    "Previously misnamed mobile Coach image accurately renamed phase5-confirm-mobile-notes-save-reachable before final proof"
+  ],
+  "runtime_bindings": [
+    {
+      "path": "app/app/accounts/[accountId]/top-setups.ts",
+      "sha256": "8bde1c7f00e81fdf59005f17a50e481b4f035be64f7476a099816eb1e59069fa",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/AccountMicroCharts.tsx",
+      "sha256": "c664b52636f1b3aecc3623b9b61a0d5579a00d0e1c9ac6841b04a1f0bd7d2473",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/AccountProPanels.tsx",
+      "sha256": "19dffb0d0411afd8738d092d2ffecd0dcf0b053b8de680febc461b1a29652cf9",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/CalendarMonthStats.tsx",
+      "sha256": "abd60a2158cb903f149315a12f85afaddad8b790054ddde17b6d7c3378515170",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/CalendarStats.tsx",
+      "sha256": "dd78988b4baa28c8e06afcec13dc07e4d376ee9782e932c8844bddcee42e8459",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "2ce3b4c76015de2526ad81e315e7bee9f531ba643a4cc639cdcaa5f6752fc169",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/coach/room/StartForm.tsx",
+      "sha256": "3d5af3e44fa44cdce153e4398976ec5ad0ca07e8b02446339a976976c7536b9b",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "sha256": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "sha256": "ff64fff7e20a25a38bcb6bf6894a1c7c16e32e187e31ebd24fa43861799d693c",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportJobHistory.tsx",
+      "sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "sha256": "2a00dbb73780f453335c1d5d62ee5e1013620128feaa43b5f6ec7d95733ffbad",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "sha256": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportSavedMappings.tsx",
+      "sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportSourceInspection.tsx",
+      "sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/ImportSourceRetention.tsx",
+      "sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/import/import-job-polling.ts",
+      "sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "sha256": "63f0ad261e689b559b7f8267bdf5ccda4735d0404df5f140b6665a043bb66a69",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "sha256": "83fceefca33f860db66d9f7ef1009c133c4ec97d86f8d3506b66c8de57d8b419",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/ui/Button.tsx",
+      "sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/ui/Checkbox.tsx",
+      "sha256": "7613c4bf879022e775f11e632e109b1d0377b09526f55cec9ab22be5444b0275",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/ui/Field.tsx",
+      "sha256": "7cdb4bb70b24bc0744fe18502546d9402aa26fa44b83ded83cb0631b6277145c",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "components/ui/SectionLabel.tsx",
+      "sha256": "87de99203594226145ee1545ec781ce5ef97eda975efbbefb8f246355f237fa6",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/cn.ts",
+      "sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/insights/detectors/shared.ts",
+      "sha256": "2ff51be45fdca5b56d5f3ab8de47c49b27fc7d0e1fa665c8702d479280db1dfb",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/insights/directive.ts",
+      "sha256": "1a819a9ed5a1ab7f2deacc427d796f258ff75319899ebc520165cc66fa3b0808",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/insights/handoff-ref.ts",
+      "sha256": "1e9d21d483a4c43afff994f579baed3c807e622ed71a9b393dd0a180058cb3aa",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/insights/stats.ts",
+      "sha256": "b39e1cfaca0a5f61dd26c18ffd2e045213c7d70ff5ff3a13816766cfe07715e8",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/insights/types.ts",
+      "sha256": "4f22fdbce0cac25c1dbeb3c4b0d60689e5c0b921b787825acf502310d2a7745e",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "sha256": "a4096a55648faeeac1b1296e3bae2bdce541aebfb99886bcf831dc3ee9bf670f",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trade-draft.ts",
+      "sha256": "e2d105aef69c54edbebd6a60c53d694a52ee422990d79fceeed2677c8b5c34fd",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/account-analytics.ts",
+      "sha256": "61d739956434de3501cc0453903ee3f4de05665d9f3522b261f964484a317265",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/accounts.ts",
+      "sha256": "080ba26b82a9d3967ee7245a4c4b7ba3b4a466050c38371f59430b45a7441910",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/calendar-stats.ts",
+      "sha256": "e32d17647b4523e15e97fea335c5d1a43ab0fd39945b796c91253acaa79a954b",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/calendar.ts",
+      "sha256": "872412fd0242ae369f89f7a881372103453b4df01f6ed1708154c67bbec4f358",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/evaluation-rules.ts",
+      "sha256": "dae109b7e0f675ecb0dd52ac92b64416da189224b56be241dfa60251e51db1d6",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/execution-language.ts",
+      "sha256": "58935a08d2916b4b4cbe7c5101ee09b90c8c73254eb736dd38ab6270369c964f",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/executions.ts",
+      "sha256": "4219ecb7a98ace80e47fb5beecaefdd9388b3405ecfe9ab5711316cd529bf19a",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/external-ids.ts",
+      "sha256": "4d2a938613cae949bd9f89aa6e846dfa1a41988d740649ef80750055f6258e16",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/financial-coverage.ts",
+      "sha256": "b9054292a8d7b5a6d3449e1940185e511f52bf878b282110b9ef184fdf702821",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/formatting.ts",
+      "sha256": "fcd3ea24824b1d38a15621cb2df3e6e4fb8788321731b6bcba4ddb9047987c0c",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/import/contract-runtime.ts",
+      "sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "sha256": "a220c50bdec8bd1a23eeabca2288e9cb43bdefeef11a20a0e71dc10638b9d91e",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "sha256": "5d5238b01589bc5baf4e37c338343ef9f656bc0cb0733c5224f145f2d8b2a181",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/instruments.ts",
+      "sha256": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/local-time.ts",
+      "sha256": "8a10a82959d0b7c726d18e78b82fa34b83f4b439a77c2c7be97f49a4b4403d1e",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/markets.ts",
+      "sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/onboarding.ts",
+      "sha256": "614e720170afa51e322ff5998964d46feef646a65231a763646da1fe6e17e68d",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/performance.ts",
+      "sha256": "4a895f0d8224d7698e9ee8a6cc31fade59e197f96df2030064027ac114fb7b0a",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/playbook.ts",
+      "sha256": "94bf6c29b63d770aad59cf31820d03d173396ef80f8d98960edd3de408a2ce15",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/pnl-reconciliation.ts",
+      "sha256": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/screenshots.ts",
+      "sha256": "bdccf439f6d9f58b7c97746a1e11d115b580ac26ba925974005475646de08867",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/timezone.ts",
+      "sha256": "00468f1fdd42b527401dfef531cbbea15642afb5372c14321e6a08e08967136b",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/trade-derivation.ts",
+      "sha256": "90fcb4066bed5dd2822ee1eeacb787b12014f0de08dc5156d3ac586862f2d804",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "90b44d163db0a846560f8807cbcbf80ce27ccae93b59592344c5f5545af818d4",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/trade-request.ts",
+      "sha256": "3905701271e1a41a53ba9a8e3bb62779388095281db16d552c5cc8edd6989353",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "c783ccd1c125811311039fb3a695c7959b9a33b583490918d2e6ea08e2fd8bf5",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "lib/trading/trading-day.ts",
+      "sha256": "9736a3156859f3ad7345845444074669f3cd990f221dacc91684951885ff7648",
+      "repo_and_copy_equal": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-5-ui-preview.tsx",
+      "sha256": "c46fec8ddb41614038f152621a7e26842f326e688aaa805c967a95c916519215",
+      "repo_and_copy_equal": true
+    }
+  ],
+  "stylesheet": {
+    "path": "app/globals.css",
+    "sha256": "fc93fc93d15cb3c04fc6eb1ad5561b59fdc7a8db92d2c6f4c38bf3252987b787",
+    "repo_and_copy_equal": true
+  },
+  "models": {
+    "path": ".agent/importer/PHASE_5_BROWSER_MODELS.json",
+    "sha256": "bdb0d9dae71f39e8ed35c6be3fd451266a08ec426c288aa30df2b3eb28a8cae0"
+  },
+  "isolation": {
+    "path": ".agent/importer/PHASE_5_BROWSER_ISOLATION.json",
+    "sha256": "ddd5c63bd773fb7249eb924bef46f250137ee672b17102bbb933bde7e2d0779e",
+    "workspace": "/private/tmp/vertsai-import-phase5-ui-Vyj2Zv",
+    "fixture_fakes": {
+      "app/app/insights/actions.ts": "\"use server\";export async function wordInsightsAction(){return {ok:false,error:\"Isolated fixture has no AI service\"};}",
+      "app/app/ai-coach/conversation-actions.ts": "\"use server\";export async function startConversationAction(){return {error:\"Isolated fixture has no conversation service\"};}",
+      "lib/insights/app-check-client.ts": "export async function insightsAppCheckToken(){return null;}"
+    },
+    "environment": "explicit safe allowlist, no production environment or credentials",
+    "server_graph": "fixture-only generated app; no real actions/auth/Firebase/layout/data routes"
+  },
+  "limitations": [
+    "Isolated literal-module fixture with local callback fakes; does not assert production end-to-end writes",
+    "Physical mobile hardware not tested",
+    "Initial favicon404 and Chrome DevTools autofill issues observed; corrected final UI showed no RuntimeError/Uncaught app error",
+    "Chrome blocked attempted read-only console paste via self-XSS protection; no bypass or execution, no DOM metrics claimed"
+  ],
+  "cleanup": {
+    "device_settings_restored": "400 width, empty auto height, Fit to window, device toolbar OFF; right dock/Console drawer preserved",
+    "temporary_window_closed": true,
+    "original_current_window_preserved": "Development \u00b7 Vertsai localhost3000/app/development; user navigated original window concurrently, no restoration of their page/bookmarks/debugging settings attempted",
+    "fixture_shutdown": {
+      "path": ".agent/importer/PHASE_5_BROWSER_SHUTDOWN.json",
+      "sha256": "1ba85f6863005077035d5ec71a625aebcbb827192bf785a35fba1b0704403230",
+      "status": "Sol exit0; root independently verified4319 no listener"
+    }
+  },
+  "artifacts": [
+    {
+      "path": ".agent/importer/browser/phase5-capture-log.json",
+      "sha256": "84412a92e768ee421194fe677b7d7116b8dab5d32ff286a7e365fc81240c6ecb",
+      "bytes": 3976,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-chrome-desktop-preview-initial.jpg",
+      "sha256": "501b86f2ca02cc69aa79425fdd598ab89751231908f9e418ebcd7dd439e49685",
+      "bytes": 239566,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-chrome-desktop-viewport.txt",
+      "sha256": "5587263756bd3f86e63bd4b16ac7c89453299284bec0987952e281ef58dfbad5",
+      "bytes": 83013,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-calendar-final-unavailable-captions.jpg",
+      "sha256": "80e1dacf5f454d2ac333cce723819f0cf99ddc339d6aa89eb80ad6ac96432e64",
+      "bytes": 417015,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-calendar-final-unavailable-captions.txt",
+      "sha256": "42d335000c850545eabaf28c15ea686046d4a2ef112dd85d321695201e0c9f05",
+      "bytes": 78361,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-coach-combined-once.jpg",
+      "sha256": "66abd665eac363dcd1937a3040b15ec52e5bc5c60fc9e62df12185d02000f73e",
+      "bytes": 382214,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-coach-combined-once.txt",
+      "sha256": "4855092ac00c7dd85b6ba16dea525ff1530a1fc441596247fb01206eb8488189",
+      "bytes": 77289,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-cross-day-gap.jpg",
+      "sha256": "98aa576bcdbf0351dba7c2cdec6e78797f9eaa8c0993c8ce93e7face45a05864",
+      "bytes": 406927,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-cross-day-gap.txt",
+      "sha256": "8b0514b751bbf8c4b4ac0a2185773e28e5fa0782107a7b76ce8f93c2854de1fc",
+      "bytes": 77511,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-current-insights.jpg",
+      "sha256": "2474cfc8c742334ad30732e25ac750e776f8af059555ad7de6734ed3ff7d1f36",
+      "bytes": 406254,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-desktop-current-insights.txt",
+      "sha256": "f21adfa277aaab84dbf484b84773447f404b38546adc89861c8e3f912908f7ce",
+      "bytes": 75855,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-calendar-final-unavailable-captions.jpg",
+      "sha256": "2c02c0a72ec208b5f79a8ca3ef1e5a5725d445750c89e959239462bc40c77076",
+      "bytes": 371855,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-calendar-final-unavailable-captions.txt",
+      "sha256": "e0079829cc05b0edf399ed2dd9fe69407b7062721e914da5577e9ca97a41ed1f",
+      "bytes": 78542,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-coach-combined-once.jpg",
+      "sha256": "1fef563ae42118708879d8446975141e4a653712081d370bc8a55d4dd8e1b97e",
+      "bytes": 357476,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-coach-combined-once.txt",
+      "sha256": "6e2c98cb354c89660575d225544814b53aacaa0d5f5d5b5b87f5817724bda6a5",
+      "bytes": 77287,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-cross-day-gap.jpg",
+      "sha256": "c590614eda7541fa8ec21bf245c0dc52d77fdfc72cf6cec7dcf1efe20415e7ed",
+      "bytes": 355411,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-cross-day-gap.txt",
+      "sha256": "774fa5036d4997448f2c11ecb8cda27fd31976a8dfd9ee765a359331729fabb5",
+      "bytes": 77513,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-current-insights.jpg",
+      "sha256": "89a50a6efa2567d230f11a1ab4a4e14afc4dc2e9719d6cda7c357dbaf592485e",
+      "bytes": 362388,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-current-insights.txt",
+      "sha256": "a6f02cc8afe6a62389a558f0cbab1ec3988bd0dc5f2c59c6a85cf5b31caef85d",
+      "bytes": 75854,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-fill-scroll-contained.jpg",
+      "sha256": "cbc7d982dca6830716f0b670448001e4e803c48758cbf1c05777a86c7b9972e5",
+      "bytes": 369197,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-fill-scroll-contained.txt",
+      "sha256": "28e81802f4dfe3c894bc96839447c67991a4318f2f015231a469834778dbf53d",
+      "bytes": 82138,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-notes-save-keyboard.txt",
+      "sha256": "b1c4618a4f27abd7735a5a1401f332da6909abbf1bab9f4801983ee6c0a822cd",
+      "bytes": 82135,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-notes-save-reachable.jpg",
+      "sha256": "654032e4bdd60fd460879285df67c327e2a4924fb557815757ef4b2920325e86",
+      "bytes": 349443,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-confirm-mobile-notes-save-reachable.txt",
+      "sha256": "af9c53ed4106cb48e3d418e3046aa7c188249b27ab2003883b3d615b3920814f",
+      "bytes": 82141,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-account-coverage.jpg",
+      "sha256": "623e5beae5405c654c8fee867b420a7f16e6196f2e857e0a29251c266d594c0e",
+      "bytes": 410066,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-account-coverage.txt",
+      "sha256": "cc6094fcfbcda27de8bd086118acf6ffbbe7a938033f740182c2b8a50c9c9337",
+      "bytes": 77219,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-coach-coverage.jpg",
+      "sha256": "b601ba98d9c85565e54da9f037f04ef34d06924b490ece49f0262043d79f2a12",
+      "bytes": 408881,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-coach-coverage.txt",
+      "sha256": "7b8f174ee68f0ad622312b3ff4d3f963a5523b902cbf803e3e2b128f40fb2ccc",
+      "bytes": 77425,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-cross-day-calendar-runtime-defect.jpg",
+      "sha256": "23be37d51287183e5fb64f0186d035c69a43bc9fe0abf5b2bb8158c679915adb",
+      "bytes": 420052,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-cross-day-calendar-runtime-defect.txt",
+      "sha256": "c76299d580b5f9397d1c05dd772862b8bf4273faf8816194a334fa54929decec",
+      "bytes": 91369,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-current-approval-completed.jpg",
+      "sha256": "00a8de711cadcc2e934af78d03dbb2e926472f2aa5a1eab52a69d3d7dfa5e093",
+      "bytes": 414924,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-current-approval-completed.txt",
+      "sha256": "b065db09700fd153610d4a2dc33a40e329aff909d3a9978d337d212064f45d2e",
+      "bytes": 79905,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-economic-edit-requires-ack.jpg",
+      "sha256": "3468054542cbf2e15292e0a991fbb2545e593d71a47b063ab2988b82679fdfa7",
+      "bytes": 407768,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-economic-edit-requires-ack.txt",
+      "sha256": "07a42af6e4fde770d4e787f2c87a40a67656a64ae64082a115a2310ea9fd355e",
+      "bytes": 82459,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-group-preview.jpg",
+      "sha256": "28a7d19250ce2cea5a09dec9cd0eba83313939d8c52e4b37ce3081e21b397573",
+      "bytes": 443252,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-group-preview.txt",
+      "sha256": "d2eb4c14007dd6b3a37fc9d2d64dfe7d8b4a8eaa16c730f796a54747e0a5c67a",
+      "bytes": 86243,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-insights-withheld.jpg",
+      "sha256": "3fa06274514187668049f09a816e99d0ae0288a040e6756cc4f862619e2847fc",
+      "bytes": 410263,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-insights-withheld.txt",
+      "sha256": "a403a485172d2692c1b6acba8693bd0c5ecbbc7df07f2b9a20879df48438fa42",
+      "bytes": 76194,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-money-transform-explicit-currency.jpg",
+      "sha256": "9da9b25df6b9f720820fa31d1bdd3230053ef71a03f22de26ff2556082d0a95b",
+      "bytes": 431429,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-money-transform-explicit-currency.txt",
+      "sha256": "52b2bb8e9f609b8392edcf4bce3b27144db1550c22631c0fec2494f13e1ec92a",
+      "bytes": 90852,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-persisted-group-evidence.jpg",
+      "sha256": "a7e6e69868a89173af117b7e1ce071bd3f6528b34cc842c6f9c42c253e541df9",
+      "bytes": 424390,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-persisted-group-evidence.txt",
+      "sha256": "e67db560df514fda841e040fdc332eeb780dc48b1ff01d3de873159b038b59c4",
+      "bytes": 78173,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-preview-keyboard-acknowledged.jpg",
+      "sha256": "bd5aeb59368f1da6454ba5e12cc28bdf535cf83e61ffa9ab35a379d3d5c30bb0",
+      "bytes": 443655,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-preview-keyboard-acknowledged.txt",
+      "sha256": "c2f9cb504f97682fa8b2c359c78959e6b0da422ee11e2255a82947d953ec8775",
+      "bytes": 83970,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-preview-unchecked.jpg",
+      "sha256": "8defbe7d1771290fa19fde620284d41f37688c5f4b9f6385c4b9d6f320862fb0",
+      "bytes": 423081,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-preview-unchecked.txt",
+      "sha256": "8cc1efdde4b4fe4084d165bfd7646b389dad6ce6e36e85c0bbbdb270386f4e8d",
+      "bytes": 83985,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-retained-source-evidence.jpg",
+      "sha256": "78e03819c4749da8e42720122b75f8b88f9f9557240dd272a4be0060169051a3",
+      "bytes": 422127,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-retained-source-evidence.txt",
+      "sha256": "f51f0c5da47b56bb8fd0bd4be561542aaa81f451b83b8076d628ec6cfadf157d",
+      "bytes": 77363,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-two-space-context.jpg",
+      "sha256": "ff6469476cd11fa6d47a1b28b6577defe2281c18c7e3da3517372a1081fd3c3d",
+      "bytes": 407572,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-desktop-two-space-context.txt",
+      "sha256": "c09f21543d2273d85cd0f2386e722b74461adf0144ab9c8a4ab2eeb7f26ca228",
+      "bytes": 90461,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-device-settings-restored.txt",
+      "sha256": "3d46c96515c7bb0d72827b8ab164e355230db3bd63bb11dbebb1db11905b786a",
+      "bytes": 78542,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-device-toolbar-off.txt",
+      "sha256": "04eebb2950eef2cfe13e0245b42391472aac42ba593347d50d02299ca8f398be",
+      "bytes": 77796,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-coach-coverage.jpg",
+      "sha256": "62dfcacf224d9085cb4f5874ebeeab6f7c11f4eb1bc1f25bcd25e897ae29f030",
+      "bytes": 361689,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-coach-coverage.txt",
+      "sha256": "9b1611aaf6c0130d18e2a003545a72bba8c1fb6c094c5e8a8a70e61db1e3e022",
+      "bytes": 77423,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-economic-overflow-console.txt",
+      "sha256": "46be32916b03d6a6e937c9fbdb45be1c2d6cc02d4ff18c7090d4331f43ae6492",
+      "bytes": 83450,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-historical-interpretation.jpg",
+      "sha256": "22e4b83fc03dc44682c078993707ebfe6915067facb731d7af802b947f39fd15",
+      "bytes": 394403,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-historical-interpretation.txt",
+      "sha256": "b2905465b331ac3409eb93653ecdb80c7a2a6ce7a34591e3f71a99c738ea05d4",
+      "bytes": 77311,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-insights-withheld.jpg",
+      "sha256": "9d43de0c2fb1796ef99fce0289258ac25569ead6d00e22972f36b54c2f078bb0",
+      "bytes": 361520,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-insights-withheld.txt",
+      "sha256": "e1984f3f7430ea55e54e6ea92fae68370602f65df3a6401829b81c58fa7774eb",
+      "bytes": 76190,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-money-transform.jpg",
+      "sha256": "8731bf27b942b2ed4766f2ea407a69efa05b1068b4e491bccc32ec05e7360538",
+      "bytes": 366551,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-money-transform.txt",
+      "sha256": "1b6eca8124b2c17c25f9f4aa240321478b7f1b1b6abaf7c3cf2ce16846a54092",
+      "bytes": 86430,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-nullable-economic-edit.jpg",
+      "sha256": "e224dae18507c99135562d20e334477d2f08bb0b602fe2154ff4592c52342f77",
+      "bytes": 330465,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-nullable-economic-edit.txt",
+      "sha256": "d033d087d8b1cf8602c8f8d7d832f67946bfa3621d1ebfccc20cb8cf3093f420",
+      "bytes": 82367,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-persisted-group-evidence.jpg",
+      "sha256": "b089c18481749f3ce39c81563c25091644aa8dd4dfdbd4755debc5444142fdd7",
+      "bytes": 386151,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-persisted-group-evidence.txt",
+      "sha256": "5c10272592bd7ab1fd21f9fb3618b260f37817b861b2e756b1747357932514f1",
+      "bytes": 76343,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-preview-current-unchecked.jpg",
+      "sha256": "77f687831655043bd530d1af7f62ff645a9dff8e03cf79098e429ecef2928525",
+      "bytes": 384524,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-preview-current-unchecked.txt",
+      "sha256": "28a6c0b054bf14c5848793b8f4bd97aa2b6b387d8d3f7f9c85bb4bf6c5419342",
+      "bytes": 83241,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-recovered-durable-job.jpg",
+      "sha256": "3eb70eff5f1b2ac30230c8a3652828bd3ac5a71bca3d2acd5d14bacba4b55699",
+      "bytes": 357454,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-recovered-durable-job.txt",
+      "sha256": "b5bc66eb93bc9e8494231d59202254d931a8365fec4c433e8c141230a1ff8321",
+      "bytes": 76681,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-two-space-context.jpg",
+      "sha256": "8aff105f0cd78afd1aacb439ee1a44e9e17c6389a4937ab3d5bcbbbde5414d5d",
+      "bytes": 375341,
+      "jpeg_magic_valid": true
+    },
+    {
+      "path": ".agent/importer/browser/phase5-mobile-two-space-context.txt",
+      "sha256": "83ef547722e112b0dd90c2e3d7c8eb45085078f9cdfc93062b2aadc0a721871c",
+      "bytes": 87549,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-original-window-preserved.txt",
+      "sha256": "101994a1a7a74ce2bc61b20357efed8b2baf7e4d042cca58e229db996d34a391",
+      "bytes": 4289,
+      "jpeg_magic_valid": null
+    },
+    {
+      "path": ".agent/importer/browser/phase5-test-window-before-close.txt",
+      "sha256": "2372983a392d316528ed2f77603852c01af5c8349470e3895881566570eac7b3",
+      "bytes": 5510,
+      "jpeg_magic_valid": null
+    }
+  ],
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty verified",
+  "production_writes": "none"
+}

@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "P5-A5",
+  "at_utc": "2026-10-08T06:24:04.031144+00:00",
+  "path": "lib/firestore/coach-memory.ts",
+  "baseline_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+  "current_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+  "restoration_verified": true,
+  "prior_backup": ".agent/importer/PHASE_5_COACH_CONCURRENT_WORK.json",
+  "classification_correction": "Sol confirms earlier outside-allowlist deltas were importer cache-freshness edits, not concurrent work; only its additions removed and original source baseline restored byte-exact before requesting narrow authorization",
+  "issue": "Repository memory requestKey and closed-period MemoryEntry reuse/coveredByFacts shortcut need owned current financial-mutation identity; pure allowlisted modules alone do not receive this identity",
+  "decision_requested": "Astra precise bounded one-path authorization and cache/fact/evidence freshness contract; no schema/public API or broad scope changes",
+  "status": "Pending Astra; no edits to this protected path until precise scope; Sol continues independent work"
+}

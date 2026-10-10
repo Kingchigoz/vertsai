@@ -1,0 +1,44 @@
+{
+  "status": "completed",
+  "records": [
+    {
+      "key": "phase6-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:21:57.350872+00:00",
+      "finished_at": "2026-10-08T17:25:22.870817+00:00",
+      "exit_code": 1,
+      "log": "/private/tmp/vertsai-phase6-affected-focused-2-phase6-focused.log",
+      "log_sha256": "e8cd42250febae8c1628ce38bf93be90105ef0b8d1ceaa769bc7adf0a0cf5f97",
+      "summary": {
+        "tests": 47,
+        "suites": 0,
+        "pass": 45,
+        "fail": 2,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_affected-focused-2-phase6-focused-BEFORE.json",
+        "sha256": "24a39df0c3f8d3eeedca189acdf8af4ba8a7cb03905358734a7a1adca634910a"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_affected-focused-2-phase6-focused-AFTER.json",
+        "sha256": "df1c07679b039996c546ce945fb11256934c2d29e6bf5961c6d350b9b6ea6a83"
+      }
+    }
+  ]
+}

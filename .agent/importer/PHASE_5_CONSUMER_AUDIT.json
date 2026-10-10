@@ -1,0 +1,2223 @@
+{
+  "version": 1,
+  "captured_at": "2026-10-08T09:39:03.642345+00:00",
+  "actual_command": [
+    "rg",
+    "-n",
+    "netPnlMinor|feesTotalMinor|commissionMinor|pnlAdjustmentMinor|pnlBoundMinor|FinancialCoverage|groupCoveredTrades|financialOutcomes|tradeFinancialMutationToken",
+    "app",
+    "components",
+    "lib",
+    "--glob",
+    "*.ts",
+    "--glob",
+    "*.tsx"
+  ],
+  "exit_code": 0,
+  "source_hits_log": "/private/tmp/vertsai-phase5-consumer-source-hits.log",
+  "source_hits_sha256": "d1f30a107c31c01b7d21eff0ee5b83bc8262400bbf9844cd2e7f4cee9d8a0734",
+  "paths": 58,
+  "hits": 443,
+  "consumer_table": [
+    {
+      "path": "lib/trading/import/session-preview-contract.ts",
+      "sha256": "ac6927e50cf945f050150fe10018b152414b62c03c9b06b25c9a2849a538467f",
+      "handling": "Versioned v1/v2 import boundary: preserve evaluator1 numeric semantics; v2 strict aliases/authority/closure, global current summary/acknowledgment and bounded plan/ownership joins. Refusal precedes mutation.",
+      "hits": [
+        {
+          "line": 20,
+          "source": "  feesTotalMinor: number | null; netPnlMinor: number | null;"
+        },
+        {
+          "line": 141,
+          "source": "  if (!exactPreviewRecord(input,[\"symbol\",\"direction\",\"status\",\"quantity\",\"fills\",\"openedAt\",\"closedAt\",\"feesTotalMinor\",\"feesAvailability\",\"feesReason\",\"netPnlMinor\",\"netPnlAvailability\",\"netPnlReason\",\"classification\",\"problem\",...(isPlainRecord(input) && Object.hasOwn(input,\"financial\") ? [\"financial\"] : [])])) return failure;"
+        },
+        {
+          "line": 148,
+          "source": "    || !availability(input.feesTotalMinor,input.feesAvailability,input.feesReason)"
+        },
+        {
+          "line": 149,
+          "source": "    || input.feesAvailability === \"known\" && (input.feesTotalMinor as number) < 0"
+        },
+        {
+          "line": 150,
+          "source": "    || !availability(input.netPnlMinor,input.netPnlAvailability,input.netPnlReason)"
+        },
+        {
+          "line": 155,
+          "source": "    if(f.group !== null && (!exactPreviewRecord(f.group,[\"groupId\",\"memberCount\",\"reportedNetMinor\",\"currency\",\"accountingDay\"]) || typeof f.group.groupId !== \"string\" || !/^fg-[a-f0-9]{64}$/.test(f.group.groupId) || !Number.isSafeInteger(f.group.memberCount) || (f.group.memberCount as number)<2 || (f.group.memberCount as number)>128 || f.group.reportedNetMinor !== null && !Number.isSafeInteger(f.group.reportedNetMinor) || !isCurrency(f.group.currency) || f.group.accountingDay !== null && (typeof f.group.accountingDay !== \"string\" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(f.group.accountingDay)) || input.netPnlMinor !== null || f.netBasis !== null))return failure;"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/import/preview.ts",
+      "sha256": "3a68f90ed1dabdf3f4f2e1a51ecc3e2b6bf90d2d01cbd0fb8deaea47ed8acebe",
+      "handling": "Versioned v1/v2 import boundary: preserve evaluator1 numeric semantics; v2 strict aliases/authority/closure, global current summary/acknowledgment and bounded plan/ownership joins. Refusal precedes mutation.",
+      "hits": [
+        {
+          "line": 74,
+          "source": "  feesTotalMinor: number | null;"
+        },
+        {
+          "line": 75,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 81,
+          "source": "  /** Which figure `netPnlMinor` was taken from, and why. */"
+        },
+        {
+          "line": 83,
+          "source": "  pnlAdjustmentMinor: number;"
+        },
+        {
+          "line": 84,
+          "source": "  pnlBoundMinor: number | null;"
+        },
+        {
+          "line": 243,
+          "source": "      feesTotalMinor: null, netPnlMinor: null, derivedNetPnlMinor: null,"
+        },
+        {
+          "line": 245,
+          "source": "      pnlSource: \"derived\", pnlAdjustmentMinor: 0, pnlBoundMinor: null,"
+        },
+        {
+          "line": 256,
+          "source": "  const derivedNetPnlMinor = derived.netPnlMinor - derived.pnlAdjustmentMinor;"
+        },
+        {
+          "line": 276,
+          "source": "    pnlAdjustmentMinor: derived.pnlAdjustmentMinor,"
+        },
+        {
+          "line": 277,
+          "source": "    pnlBoundMinor: derived.pnlBoundMinor,"
+        },
+        {
+          "line": 289,
+          "source": "    feesTotalMinor: derived.feesTotalMinor,"
+        },
+        {
+          "line": 290,
+          "source": "    netPnlMinor: derived.netPnlMinor,"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/evaluation-rules.ts",
+      "sha256": "dae109b7e0f675ecb0dd52ac92b64416da189224b56be241dfa60251e51db1d6",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 234,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 244,
+          "source": "  latestDay?: { tradingDay: string; netPnlMinor: number | null } | null;"
+        },
+        {
+          "line": 299,
+          "source": "    const net = standing?.netPnlMinor ?? null;"
+        },
+        {
+          "line": 315,
+          "source": "    const net = standing?.netPnlMinor ?? null;"
+        },
+        {
+          "line": 345,
+          "source": "    const dailyKnown = latest !== null && latest.netPnlMinor !== null;"
+        },
+        {
+          "line": 346,
+          "source": "    const realisedLoss = dailyKnown && latest.netPnlMinor! < 0 ? -latest.netPnlMinor! : 0;"
+        }
+      ]
+    },
+    {
+      "path": "lib/coach-facts.ts",
+      "sha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+      "handling": "Preserve usage and journal facts; null-aware tally and bounded owned group membership/day joins withhold outcomes/streaks and subset net. fm2 token+request basis is current-checked atomically; historical messages unchanged.",
+      "hits": [
+        {
+          "line": 33,
+          "source": "import {tradeFinancialCoverage, type FinancialCoverage} from \"./trading/financial-coverage.ts\";"
+        },
+        {
+          "line": 56,
+          "source": "  | \"netPnlMinor\""
+        },
+        {
+          "line": 57,
+          "source": "  | \"feesTotalMinor\""
+        },
+        {
+          "line": 115,
+          "source": "  const complete = closed.every(t => t.netPnlMinor !== null && Number.isSafeInteger(t.netPnlMinor));"
+        },
+        {
+          "line": 119,
+          "source": "    if (t.netPnlMinor === null) continue;"
+        },
+        {
+          "line": 120,
+          "source": "    if (t.netPnlMinor > 0 && (!best || t.netPnlMinor > best.netPnlMinor!)) best = t;"
+        },
+        {
+          "line": 121,
+          "source": "    if (t.netPnlMinor < 0 && (!worst || t.netPnlMinor < worst.netPnlMinor!)) worst = t;"
+        },
+        {
+          "line": 126,
+          "source": "    wins: complete ? closed.filter((t) => t.netPnlMinor! > 0).length : null,"
+        },
+        {
+          "line": 127,
+          "source": "    losses: complete ? closed.filter((t) => t.netPnlMinor! < 0).length : null,"
+        },
+        {
+          "line": 128,
+          "source": "    flat: complete ? closed.filter((t) => t.netPnlMinor === 0).length : null,"
+        },
+        {
+          "line": 130,
+          "source": "    knownOutcomes: closed.filter(t => t.netPnlMinor !== null).length,"
+        },
+        {
+          "line": 137,
+          "source": "  let net=0; for(const t of trades){if(t.netPnlMinor === null)return null; net+=t.netPnlMinor;if(!Number.isSafeInteger(net))return null;} return net;"
+        },
+        {
+          "line": 177,
+          "source": "export function resultRows(t: Tally, currency: string, coverage?: FinancialCoverage): FactRow[] {"
+        },
+        {
+          "line": 182,
+          "source": "    if(coverage?.groupCount)rows.push(computed(\"Combined result basis\", `${coverage.groupCoveredTrades} trades covered by ${coverage.groupCount} combined result${coverage.groupCount===1?\"\":\"s\"}, counted once. Individual outcomes remain unavailable.`));"
+        },
+        {
+          "line": 191,
+          "source": "    if (t.best) rows.push(computed(\"Largest win\", `${tradeName(t.best)}, ${pnl(t.best.netPnlMinor, currency)}`, \"gain\"));"
+        },
+        {
+          "line": 192,
+          "source": "    if (t.worst) rows.push(computed(\"Largest loss\", `${tradeName(t.worst)}, ${pnl(t.worst.netPnlMinor, currency)}`, \"loss\"));"
+        },
+        {
+          "line": 239,
+          "source": "    rows.push(computed(\"Net result\", pnl(trade.netPnlMinor, trade.currency), tone(trade.netPnlMinor)));"
+        },
+        {
+          "line": 240,
+          "source": "    if (trade.feesTotalMinor === null) rows.push(record(\"Fees\", \"Unavailable; do not infer as zero\"));"
+        },
+        {
+          "line": 242,
+          "source": "    if (trade.feesTotalMinor) rows.push(computed(\"Fees\", formatPnl(money(trade.feesTotalMinor, trade.currency)).replace(/^\\+/u, \"\")));"
+        },
+        {
+          "line": 283,
+          "source": "function boundedFinancialCoverage(trades:readonly FactTrade[],account:FactAccount,read:FinancialFactRead|undefined,day?:string){"
+        },
+        {
+          "line": 284,
+          "source": " return read?tradeFinancialCoverage(trades,{currency:account.currency,accountId:account.id,scope:day?\"day\":\"bounded\",day,groups:read.groups,dataComplete:read.dataComplete,groupReadUnavailable:read.groupReadUnavailable}):undefined;"
+        },
+        {
+          "line": 314,
+          "source": "      trade.status === \"closed\" ? [`${tradeName(trade)}, ${pnl(trade.netPnlMinor, trade.currency)}`, ...marks].join(\", \") : `${tradeName(trade)}, still open`,"
+        },
+        {
+          "line": 322,
+          "source": "      { title: \"The day\", rows: [computed(\"Trades\", plural(day.length, \"trade\")), ...resultRows(t, account.currency,boundedFinancialCoverage(day,account,financialRead,tradingDay))] },"
+        },
+        {
+          "line": 345,
+          "source": "    const coverage=boundedFinancialCoverage(own,account,financialRead,day);if(coverage)d.netMinor=coverage.totalMinor;"
+        },
+        {
+          "line": 359,
+          "source": "          ...resultRows(t, account.currency,boundedFinancialCoverage(week,account,financialRead)),"
+        },
+        {
+          "line": 427,
+          "source": "        ...resultRows(t, lastDay.account.currency,boundedFinancialCoverage(lastDay.trades,lastDay.account,lastDay.financialRead,lastDay.tradingDay)),"
+        },
+        {
+          "line": 462,
+          "source": "        rows: [computed(\"Trades\", plural(own.length, \"trade\")), ...resultRows(tally(own), account.currency,boundedFinancialCoverage(own,account,financialRead))],"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "sha256": "eedc2d70588622be632493f133aa3c577b8e489b0c17d4196cb624a2c7dfa529",
+      "handling": "Versioned v1/v2 import boundary: preserve evaluator1 numeric semantics; v2 strict aliases/authority/closure, global current summary/acknowledgment and bounded plan/ownership joins. Refusal precedes mutation.",
+      "hits": [
+        {
+          "line": 70,
+          "source": "    openedAt: trade.openedAt, closedAt: trade.closedAt, feesTotalMinor: trade.feesTotalMinor,"
+        },
+        {
+          "line": 71,
+          "source": "    feesAvailability: trade.feesTotalMinor === null ? \"unavailable\" : \"known\","
+        },
+        {
+          "line": 72,
+          "source": "    feesReason: trade.feesTotalMinor === null ? trade.problem ?? \"Execution costs are unavailable.\" : null,"
+        },
+        {
+          "line": 73,
+          "source": "    netPnlMinor: trade.netPnlMinor, netPnlAvailability: trade.netPnlMinor === null ? \"unavailable\" : \"known\","
+        },
+        {
+          "line": 74,
+          "source": "    netPnlReason: trade.netPnlMinor === null ? trade.problem ?? \"Net P&L is unavailable.\" : null,"
+        },
+        {
+          "line": 180,
+          "source": " const finish=()=>{financialSummary.knownIndividualNet=result.trades.filter(t=>t.netPnlMinor !== null).length;financialSummary.unknownIndividualNet=result.counts.reconstructedTrades-financialSummary.knownIndividualNet;financialSummary.knownTotalCost=result.trades.filter(t=>t.feesTotalMinor !== null).length;financialSummary.unknownTotalCost=result.counts.reconstructedTrades-financialSummary.knownTotalCost;financialSummary.individualOutcomeCoverage=financialSummary.unknownIndividualNet?\"incomplete\":\"complete\";result.financialSummaryDigest=financialSummaryDigest(result.financialSummary);result.previewResultDigest=genericPreviewResultDigest(result);return structuredClone(result);};"
+        },
+        {
+          "line": 200,
+          "source": "   return {symbol:trade.symbol,direction:trade.direction,status:trade.status,quantity:trade.quantity,fills:trade.executions.length,openedAt:trade.openedAt,closedAt:trade.closedAt,feesTotalMinor:trade.feesTotalMinor,feesAvailability:trade.feesTotalMinor===null?\"unavailable\":\"known\",feesReason:trade.feesTotalMinor===null?(f.totalCost.state === \"unavailable\"?f.totalCost.reason:\"unavailable\"):null,netPnlMinor:trade.netPnlMinor,netPnlAvailability:trade.netPnlMinor===null?\"unavailable\":\"known\",netPnlReason:trade.netPnlMinor===null?(f.effectiveNet.state === \"unavailable\"?f.effectiveNet.reason:\"unavailable\"):null,classification:input.knownFingerprints?.some(([key])=>key===`trade:${t.tradeId}`)?\"already-imported\":\"new\",problem:null,financial:{version:2,computedGrossMinor:trade.grossPnlMinor,netBasis:f.effectiveNet.state === \"known\"?f.effectiveNet.basis:null,costBasis:f.totalCost.state === \"known\"?f.totalCost.basis:null,group:g?{groupId:g.groupId,memberCount:g.memberTradeIds.length,reportedNetMinor:financialNumber(g.reportedNet),currency:g.currency,accountingDay:g.accountingDay.state === \"known\"?g.accountingDay.day:null}:null}};"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/playbook-stats.ts",
+      "sha256": "6dba2147135dbe75601ce46313265c13817076e8648a55998ee372adb5973b44",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 29,
+          "source": "  \"id\" | \"status\" | \"netPnlMinor\" | \"currency\" | \"tradingDay\" | \"closedAt\" | \"openedAt\""
+        },
+        {
+          "line": 35,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 46,
+          "source": "  financialOutcomes?: OutcomeCoverage;"
+        },
+        {
+          "line": 59,
+          "source": "  const winners = trades.filter((trade) => trade.status === \"closed\" && trade.netPnlMinor !== null && trade.netPnlMinor > 0);"
+        },
+        {
+          "line": 60,
+          "source": "  const losers = trades.filter((trade) => trade.status === \"closed\" && trade.netPnlMinor !== null && trade.netPnlMinor < 0);"
+        },
+        {
+          "line": 63,
+          "source": "  const complete = trades.every(t => t.netPnlMinor !== null);"
+        },
+        {
+          "line": 81,
+          "source": "    ...(!complete ? {financialOutcomes:outcomes} : {}),"
+        },
+        {
+          "line": 89,
+          "source": "  if (trades.some(t => t.netPnlMinor === null)) return {currency, trades:trades.length, netPnlMinor:null, avgTradeMinor:null, avgWinMinor:null, avgLossMinor:null, profitFactor:{status:\"unavailable\"}, curve:[]};"
+        },
+        {
+          "line": 90,
+          "source": "  const ordered: (StatTrade & {netPnlMinor:number})[] = [];"
+        },
+        {
+          "line": 91,
+          "source": "  for (const t of [...trades].sort(chronological)) {if(t.netPnlMinor === null) return null; ordered.push({...t,netPnlMinor:t.netPnlMinor});}"
+        },
+        {
+          "line": 98,
+          "source": "    net += trade.netPnlMinor;"
+        },
+        {
+          "line": 99,
+          "source": "    if (trade.netPnlMinor > 0) grossProfit += trade.netPnlMinor;"
+        },
+        {
+          "line": 100,
+          "source": "    else if (trade.netPnlMinor < 0) grossLoss += Math.abs(trade.netPnlMinor);"
+        },
+        {
+          "line": 111,
+          "source": "    netPnlMinor: net,"
+        },
+        {
+          "line": 113,
+          "source": "    avgWinMinor: mean(closed.filter((t) => t.netPnlMinor > 0).map((t) => t.netPnlMinor)),"
+        },
+        {
+          "line": 114,
+          "source": "    avgLossMinor: mean(closed.filter((t) => t.netPnlMinor < 0).map((t) => t.netPnlMinor)),"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/calendar-stats.ts",
+      "sha256": "e32d17647b4523e15e97fea335c5d1a43ab0fd39945b796c91253acaa79a954b",
+      "handling": "Unknown propagates through day/week/month/comparison/weekday totals and gap-stopping equity. Same-day complete groups counted once; cross-day groups unallocated. Calendar8000 cap unchanged. Unknown descriptions never imply no-profit/no-loss.",
+      "hits": [
+        {
+          "line": 55,
+          "source": "  const winners = inMonth.filter((trade) => trade.status === \"closed\" && trade.netPnlMinor !== null && trade.netPnlMinor > 0);"
+        },
+        {
+          "line": 56,
+          "source": "  const losers = inMonth.filter((trade) => trade.status === \"closed\" && trade.netPnlMinor !== null && trade.netPnlMinor < 0);"
+        },
+        {
+          "line": 59,
+          "source": "  const financialComplete=traded.every(day=>day.netPnlMinor!==null);"
+        },
+        {
+          "line": 60,
+          "source": "  const outcomesComplete=inMonth.every(t=>t.netPnlMinor!==null);"
+        },
+        {
+          "line": 61,
+          "source": "  const best = traded.filter(day=>day.netPnlMinor!==null).reduce<DayAggregate | null>("
+        },
+        {
+          "line": 62,
+          "source": "    (top, day) => (top === null || day.netPnlMinor! > top.netPnlMinor! ? day : top),"
+        },
+        {
+          "line": 65,
+          "source": "  const worst = traded.filter(day=>day.netPnlMinor!==null).reduce<DayAggregate | null>("
+        },
+        {
+          "line": 66,
+          "source": "    (low, day) => (low === null || day.netPnlMinor! < low.netPnlMinor! ? day : low),"
+        },
+        {
+          "line": 78,
+          "source": "    avgWinMinor: outcomesComplete?average(winners.map((trade)=>trade.netPnlMinor!)):null,"
+        },
+        {
+          "line": 79,
+          "source": "    avgLossMinor: outcomesComplete?average(losers.map((trade)=>trade.netPnlMinor!)):null,"
+        },
+        {
+          "line": 82,
+          "source": "    bestDay: financialComplete && best && best.netPnlMinor! > 0 ? best : null,"
+        },
+        {
+          "line": 83,
+          "source": "    worstDay: financialComplete && worst && worst.netPnlMinor! < 0 ? worst : null,"
+        },
+        {
+          "line": 85,
+          "source": "    greenDays: financialComplete?traded.filter((day) => day.netPnlMinor! > 0).length:null,"
+        },
+        {
+          "line": 120,
+          "source": "  const pnl = current.totals.netPnlMinor === null || previous.totals.netPnlMinor === null ? null : current.totals.netPnlMinor - previous.totals.netPnlMinor;"
+        },
+        {
+          "line": 142,
+          "source": "  | { month: MonthKey; status: \"traded\"; netPnlMinor: number }"
+        },
+        {
+          "line": 157,
+          "source": "  history: { days: readonly { tradingDay: string; netPnlMinor: number | null }[]; truncated: boolean },"
+        },
+        {
+          "line": 163,
+          "source": "    if (key) {const previous=sums.get(key); const next=day.netPnlMinor === null || previous === null ? null : (previous ?? 0) + day.netPnlMinor; sums.set(key,next !== null && !Number.isSafeInteger(next) ? null : next);}"
+        },
+        {
+          "line": 169,
+          "source": "    if (sums.has(key)) {const net=sums.get(key); return net === null || net === undefined ? {month:key,status:\"unknown\"} : {month:key,status:\"traded\",netPnlMinor:net};}"
+        },
+        {
+          "line": 197,
+          "source": "    if (day.netPnlMinor === null) break;"
+        },
+        {
+          "line": 198,
+          "source": "    running += day.netPnlMinor;"
+        },
+        {
+          "line": 200,
+          "source": "    points.push({tradingDay:day.tradingDay, day:Number(day.tradingDay.slice(8,10)), cumulativeMinor:running, dayNetMinor:day.netPnlMinor});"
+        },
+        {
+          "line": 230,
+          "source": "  const bySetup = new Map<string, { netPnlMinor: number | null; trades: number }>();"
+        },
+        {
+          "line": 235,
+          "source": "    const entry = bySetup.get(setupId) ?? { netPnlMinor: 0, trades: 0 };"
+        },
+        {
+          "line": 236,
+          "source": "    entry.netPnlMinor = entry.netPnlMinor === null || trade.netPnlMinor === null ? null : entry.netPnlMinor + trade.netPnlMinor;"
+        },
+        {
+          "line": 243,
+          "source": "    netPnlMinor: entry.netPnlMinor,"
+        }
+      ]
+    },
+    {
+      "path": "components/app/AccountProPanels.tsx",
+      "sha256": "19dffb0d0411afd8738d092d2ffecd0dcf0b053b8de680febc461b1a29652cf9",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 24,
+          "source": "  if(days.some(day=>day.netPnlMinor===null))return <Vacant>Individual financial outcomes are incomplete; weekday comparisons are unavailable.</Vacant>;"
+        },
+        {
+          "line": 25,
+          "source": "  const knownDays=days.filter((day):day is WeekdayResult&{netPnlMinor:number}=>day.netPnlMinor!==null);"
+        },
+        {
+          "line": 26,
+          "source": "  const traded = knownDays.filter((day):day is WeekdayResult&{netPnlMinor:number} => !day.untraded&&day.netPnlMinor!==null);"
+        },
+        {
+          "line": 35,
+          "source": "  const top = niceCeiling(widestMagnitude(traded.map((day) => day.netPnlMinor)));"
+        },
+        {
+          "line": 60,
+          "source": "              const share = top === 0 ? 0 : Math.min(Math.abs(day.netPnlMinor) / top, 1);"
+        },
+        {
+          "line": 62,
+          "source": "              const gain = day.netPnlMinor > 0;"
+        },
+        {
+          "line": 63,
+          "source": "              const loss = day.netPnlMinor < 0;"
+        },
+        {
+          "line": 65,
+          "source": "              const value = day.untraded ? \"No trades\" : formatPnl({ minor: day.netPnlMinor, currency });"
+        },
+        {
+          "line": 277,
+          "source": "  if(combined.some(row=>row.netPnlMinor===null))return <Vacant>Individual financial outcomes are incomplete; setup rankings are unavailable.</Vacant>;"
+        },
+        {
+          "line": 278,
+          "source": "  const all=combined.filter((row):row is SetupResult&{netPnlMinor:number}=>row.netPnlMinor!==null);"
+        },
+        {
+          "line": 283,
+          "source": "  const widest = widestMagnitude(all.map((row) => row.netPnlMinor));"
+        },
+        {
+          "line": 304,
+          "source": "        const gain = row.netPnlMinor > 0;"
+        },
+        {
+          "line": 305,
+          "source": "        const loss = row.netPnlMinor < 0;"
+        },
+        {
+          "line": 306,
+          "source": "        const share = widest === 0 ? 0 : Math.abs(row.netPnlMinor) / widest;"
+        },
+        {
+          "line": 352,
+          "source": "              {formatPnl({ minor: row.netPnlMinor, currency })}"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/account-days.ts",
+      "sha256": "1303d8a6970a5a5c79ce364b0a8a32409522e11138e5df05b09e5b6bd460d06e",
+      "handling": "Nullable complete-net/individual/group coverage rollups; 500-source pages, unique10k group cap, generation and financial token publication fences. Group contribution atomically removed once on invalidation.",
+      "hits": [
+        {
+          "line": 30,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 36,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 41,
+          "source": "  groupCoveredTrades?: number;"
+        },
+        {
+          "line": 46,
+          "source": "export const EMPTY_DAY: AccountDayTotals = { netPnlMinor: 0, trades: 0 };"
+        },
+        {
+          "line": 50,
+          "source": "  accountId: string; tradingDay: string; netPnlMinor: number; trades: number;"
+        },
+        {
+          "line": 51,
+          "source": "  financialVersion?: 2; knownIndividualTrades?:number; groupCoveredTrades?:number; unknownTrades?:number; groupCount?:number;"
+        },
+        {
+          "line": 83,
+          "source": "      netPnlMinor: 0,"
+        },
+        {
+          "line": 86,
+          "source": "    const netPnlMinor = existing.netPnlMinor + sign * (contribution.netPnlMinor === null ? 0 : contribution.netPnlMinor);"
+        },
+        {
+          "line": 88,
+          "source": "      if(existing.financialVersion!==2) {existing.financialVersion=2;existing.knownIndividualTrades=existing.trades;existing.groupCoveredTrades=0;existing.unknownTrades=0;existing.groupCount=0;}"
+        },
+        {
+          "line": 89,
+          "source": "      existing.knownIndividualTrades=(existing.knownIndividualTrades??0)+(contribution.netPnlMinor===null?0:sign);"
+        },
+        {
+          "line": 90,
+          "source": "      existing.unknownTrades=(existing.unknownTrades??0)+(contribution.netPnlMinor===null?sign:0);"
+        },
+        {
+          "line": 93,
+          "source": "    if (!Number.isSafeInteger(netPnlMinor) || !Number.isSafeInteger(trades)) {"
+        },
+        {
+          "line": 96,
+          "source": "    existing.netPnlMinor = netPnlMinor;"
+        },
+        {
+          "line": 107,
+          "source": "    (delta) => delta.netPnlMinor !== 0 || delta.trades !== 0 || !!delta.knownIndividualTrades || !!delta.unknownTrades,"
+        },
+        {
+          "line": 124,
+          "source": "  const netPnlMinor = (current.financialVersion===2 ? current.knownSubtotalMinor! : current.netPnlMinor!) + delta.netPnlMinor;"
+        },
+        {
+          "line": 125,
+          "source": "  if (!Number.isSafeInteger(netPnlMinor)) {"
+        },
+        {
+          "line": 134,
+          "source": "  if(!financial)return {netPnlMinor,trades};"
+        },
+        {
+          "line": 136,
+          "source": "  const groupCoveredTrades=(current.groupCoveredTrades??0)+(delta.groupCoveredTrades??0);"
+        },
+        {
+          "line": 139,
+          "source": "  if(![knownIndividualTrades,groupCoveredTrades,unknownTrades,groupCount].every(v=>Number.isSafeInteger(v)&&v>=0) || knownIndividualTrades+groupCoveredTrades+unknownTrades!==trades)throw new RangeError(\"account day coverage would become invalid\");"
+        },
+        {
+          "line": 140,
+          "source": "  return {financialVersion:2,netPnlMinor:unknownTrades===0?netPnlMinor:null,knownSubtotalMinor:netPnlMinor,trades,knownIndividualTrades,groupCoveredTrades,unknownTrades,groupCount};"
+        },
+        {
+          "line": 193,
+          "source": "  return [{accountId:group.accountId,tradingDay:group.accountingDay.day,financialVersion:2,netPnlMinor:sign*group.reportedNet.amountMinor,trades:0,knownIndividualTrades:0,groupCoveredTrades:sign*group.memberTradeIds.length,unknownTrades:-sign*group.memberTradeIds.length,groupCount:sign}];"
+        },
+        {
+          "line": 204,
+          "source": "  const value:DayDelta={accountId:delta.accountId,tradingDay:delta.tradingDay,netPnlMinor:sum(prior.netPnlMinor,delta.netPnlMinor),trades:sum(prior.trades,delta.trades)};"
+        },
+        {
+          "line": 205,
+          "source": "  if(financial){value.financialVersion=2;value.knownIndividualTrades=sum(prior.knownIndividualTrades??(prior.financialVersion===2?0:prior.trades),delta.knownIndividualTrades??(delta.financialVersion===2?0:delta.trades));value.groupCoveredTrades=sum(prior.groupCoveredTrades??0,delta.groupCoveredTrades??0);value.unknownTrades=sum(prior.unknownTrades??0,delta.unknownTrades??0);value.groupCount=sum(prior.groupCount??0,delta.groupCount??0);}"
+        },
+        {
+          "line": 208,
+          "source": " return [...map.values()].filter(d=>d.netPnlMinor!==0||d.trades!==0||d.knownIndividualTrades||d.groupCoveredTrades||d.unknownTrades||d.groupCount);"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/store.ts",
+      "sha256": "1820e31d38e757afe1013be1b2dbb61f47fa63abccacafe059bf5fcee27e9c00",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 53,
+          "source": "    trades.aggregate({ value: AggregateField.sum(\"netPnlMinor\") }).get(),"
+        },
+        {
+          "line": 55,
+          "source": "    trades.where(\"netPnlMinor\", \"!=\", null).count().get(),"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "b331698c4bec91f29b19180b469566d0d8d5123a41c60d2f54897175c114dec3",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 100,
+          "source": "  commissionMinor: number;"
+        },
+        {
+          "line": 102,
+          "source": "  feesTotalMinor: number;"
+        },
+        {
+          "line": 103,
+          "source": "  netPnlMinor: number;"
+        },
+        {
+          "line": 107,
+          "source": "   * Which figure `netPnlMinor` was taken from."
+        },
+        {
+          "line": 127,
+          "source": "  pnlAdjustmentMinor: number;"
+        },
+        {
+          "line": 135,
+          "source": "  pnlBoundMinor: number | null;"
+        },
+        {
+          "line": 159,
+          "source": "export type FinancialTrade = Omit<LegacyTrade,\"financial\"|\"commissionMinor\"|\"otherFeesMinor\"|\"feesTotalMinor\"|\"netPnlMinor\"|\"reportedNetPnlMinor\"|\"pnlSource\"|\"pnlAdjustmentMinor\"|\"executions\"> & {"
+        },
+        {
+          "line": 160,
+          "source": "  financial: TradeFinancialKnowledge; commissionMinor:number|null; otherFeesMinor:number|null;"
+        },
+        {
+          "line": 161,
+          "source": "  feesTotalMinor:number|null; netPnlMinor:number|null; reportedNetPnlMinor:number|null;"
+        },
+        {
+          "line": 162,
+          "source": "  pnlSource:PnlSource|\"reported-independent\"|\"unavailable\"; pnlAdjustmentMinor:number|null;"
+        },
+        {
+          "line": 274,
+          "source": "    netPnlMinor: existing.netPnlMinor,"
+        },
+        {
+          "line": 276,
+          "source": "    pnlAdjustmentMinor: existing.pnlAdjustmentMinor,"
+        },
+        {
+          "line": 277,
+          "source": "    pnlBoundMinor: existing.pnlBoundMinor,"
+        },
+        {
+          "line": 355,
+          "source": "  const feesTotalMinor = trade.commissionMinor + otherFeesMinor;"
+        },
+        {
+          "line": 356,
+          "source": "  const derivedNetMinor = trade.grossPnlMinor - feesTotalMinor;"
+        },
+        {
+          "line": 357,
+          "source": "  if (!Number.isSafeInteger(feesTotalMinor) || !Number.isSafeInteger(derivedNetMinor)) {"
+        },
+        {
+          "line": 379,
+          "source": "  const netPnlMinor = derivedNetMinor + reconciliation.adjustmentMinor;"
+        },
+        {
+          "line": 380,
+          "source": "  if (!Number.isSafeInteger(netPnlMinor)) return { ok: false, reason: \"invalid-money\" };"
+        },
+        {
+          "line": 424,
+          "source": "      commissionMinor: trade.commissionMinor,"
+        },
+        {
+          "line": 426,
+          "source": "      feesTotalMinor,"
+        },
+        {
+          "line": 427,
+          "source": "      netPnlMinor,"
+        },
+        {
+          "line": 430,
+          "source": "      pnlAdjustmentMinor: reconciliation.adjustmentMinor,"
+        },
+        {
+          "line": 431,
+          "source": "      pnlBoundMinor: reconciliation.boundMinor,"
+        },
+        {
+          "line": 529,
+          "source": "  return {ok:true,trade:{revision:1,accountId:account.id,capitalKind:account.capitalKind,currency:account.currency,market:input.market,symbol,instrument:input.instrument,direction:t.direction,status:t.status,quantity:t.quantity,quantityUnit:MARKET_SPECS[input.market].quantityUnit,remainingQuantity:t.remainingQuantity,avgEntry:t.avgEntry,avgExit:t.avgExit,openedAt:t.openedAt,closedAt:t.closedAt,tradingDay,openTradingDay,grossPnlMinor:t.grossPnlMinor,commissionMinor:financialNumber(f.commission),otherFeesMinor:input.otherFeesMinor,feesTotalMinor:total,netPnlMinor:net,reportedNetPnlMinor:reported,pnlSource:source,pnlAdjustmentMinor:adjustment,pnlBoundMinor:bound,pnlMethod:t.pnlMethod,executions:input.executions.map((e,i)=>({...e,fingerprint:prints[i]})),journal:{...EMPTY_JOURNAL,...input.journal},source:input.source??\"import\",importId:input.importId??null,grouping:input.grouping??{strategy:\"flat-to-flat\",version:1},financial:structuredClone(f),createdAt:timestamp,updatedAt:timestamp}};"
+        }
+      ]
+    },
+    {
+      "path": "lib/coach-memory.ts",
+      "sha256": "370d75a6d2d8865fc05fbe94c01e26ad2153e51cf01b491bae3dc622c4ccd1ec",
+      "handling": "Preserve usage and journal facts; null-aware tally and bounded owned group membership/day joins withhold outcomes/streaks and subset net. fm2 token+request basis is current-checked atomically; historical messages unchanged.",
+      "hits": [
+        {
+          "line": 36,
+          "source": "import { tradeFinancialCoverage } from \"./trading/financial-coverage.ts\";"
+        },
+        {
+          "line": 120,
+          "source": "    trade.status === \"closed\" ? `${tradeName(trade)}, ${pnl(trade.netPnlMinor, trade.currency)}` : `${tradeName(trade)}, still open`,"
+        },
+        {
+          "line": 136,
+          "source": "    if (coverage.groupCount) rows.push(computed(\"Combined result basis\", `${coverage.groupCoveredTrades} trades covered by ${coverage.groupCount} combined result${coverage.groupCount === 1 ? \"\" : \"s\"}, counted once. Individual outcomes remain unavailable.`));"
+        },
+        {
+          "line": 156,
+          "source": "  return tradeFinancialCoverage(trades, {currency, accountId: trades[0]?.accountId, scope: day ? \"day\" : \"bounded\", day, groups: read?.groups, groupReadUnavailable: read?.groupReadUnavailable, dataComplete: read?.complete ?? true});"
+        },
+        {
+          "line": 166,
+          "source": "      d.netMinor = d.netMinor === null || trade.netPnlMinor === null ? null : d.netMinor + trade.netPnlMinor;"
+        },
+        {
+          "line": 342,
+          "source": "  if(trades.some(t=>t.status === \"closed\" && t.netPnlMinor === null)) return [];"
+        },
+        {
+          "line": 348,
+          "source": "    run = trade.netPnlMinor !== null && trade.netPnlMinor < 0 ? (continues ? run : 0) + 1 : 0;"
+        },
+        {
+          "line": 372,
+          "source": "  if(trades.some(t=>t.status === \"closed\" && t.netPnlMinor === null)) return {headline:`${MEMORY_HEADLINE}: ${account.name}, after ${runWords}`, sections:[...sections,{title:\"Retained trading records\",rows:totalsRows(trades,account.currency,read)}],gaps:[...gaps,\"Loss-streak analysis unavailable because individual financial outcomes are incomplete; no outcome is inferred.\"]};"
+        },
+        {
+          "line": 381,
+          "source": "  const nextWon = nexts.filter((t) => t.netPnlMinor !== null && t.netPnlMinor > 0).length;"
+        },
+        {
+          "line": 382,
+          "source": "  const nextLost = nexts.filter((t) => t.netPnlMinor !== null && t.netPnlMinor < 0).length;"
+        },
+        {
+          "line": 406,
+          "source": "      ? `next: ${tradeName(o.next)}, ${pnl(o.next.netPnlMinor, o.next.currency)}${o.next.tradingDay === last.tradingDay ? \" the same day\" : ` on ${shortDay(o.next.tradingDay)}`}`"
+        },
+        {
+          "line": 411,
+          "source": "    const losses = o.streak.map((t) => `${tradeName(t)} ${pnl(t.netPnlMinor, t.currency)}${crossesDays ? ` (${shortDay(t.tradingDay)})` : \"\"}`).join(\", \");"
+        },
+        {
+          "line": 436,
+          "source": "  const byWeekday = weekdayPerformance(days.map((d) => ({ tradingDay: d.day, trades: d.trades, netPnlMinor: d.netMinor })));"
+        },
+        {
+          "line": 446,
+          "source": "        `${plural(traded, \"day\")} traded, ${plural(w.trades, \"trade\")}${t.closed.length ? (t.wins === null || t.losses === null ? `; ${t.knownOutcomes} of ${t.closed.length} outcomes known, financial comparisons unavailable` : ` (${t.wins} won, ${t.losses} lost${r !== null ? `, ${r}% win rate` : \"\"}), ${pnl(w.netPnlMinor, account.currency)}`) : \"\"}`,"
+        },
+        {
+          "line": 447,
+          "source": "        t.closed.length ? tone(w.netPnlMinor) : null,"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/performance.ts",
+      "sha256": "4a895f0d8224d7698e9ee8a6cc31fade59e197f96df2030064027ac114fb7b0a",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 1,
+          "source": "import type { FinancialCoverage } from \"./financial-coverage.ts\";"
+        },
+        {
+          "line": 17,
+          "source": " * netPnlMinor is the trade engine's own figure: gross less every fee, computed from the"
+        },
+        {
+          "line": 35,
+          "source": "  coverage?: FinancialCoverage;"
+        },
+        {
+          "line": 38,
+          "source": "  /** The sum of the trades' own netPnlMinor, in the account's minor units. */"
+        },
+        {
+          "line": 39,
+          "source": "  netPnlMinor: number;"
+        },
+        {
+          "line": 47,
+          "source": "  status: \"unavailable\"; coverage?:FinancialCoverage; trades?:number;"
+        },
+        {
+          "line": 55,
+          "source": "  netPnlMinor: 0,"
+        },
+        {
+          "line": 68,
+          "source": "  coverage?:FinancialCoverage;"
+        },
+        {
+          "line": 178,
+          "source": "  const netPnl = money(totals.netPnlMinor, currency);"
+        }
+      ]
+    },
+    {
+      "path": "lib/coach-finance.ts",
+      "sha256": "c9caa59573cd96e4f35f5ee600567aca6be258419a607ccb80c854875f439d28",
+      "handling": "Finance ledger inputs are separate known-entry arithmetic; no trade-net substitution or v2 authority is introduced.",
+      "hits": [
+        {
+          "line": 54,
+          "source": "  before: readonly Pick<Trade, \"status\" | \"netPnlMinor\" | \"currency\">[];"
+        },
+        {
+          "line": 55,
+          "source": "  after: readonly Pick<Trade, \"status\" | \"netPnlMinor\" | \"currency\">[];"
+        },
+        {
+          "line": 216,
+          "source": "  for(const trade of closed){if(trade.netPnlMinor === null){net=null;break;} net+=trade.netPnlMinor;if(!Number.isSafeInteger(net)){net=null;break;}}"
+        },
+        {
+          "line": 218,
+          "source": "  if (closed.length) parts.push(net === null ? `${closed.filter(t=>t.netPnlMinor !== null).length} of ${closed.length} outcomes known; trade-based comparison unavailable` : `net ${formatPnl(money(net, currency))}`);"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/calendar.ts",
+      "sha256": "872412fd0242ae369f89f7a881372103453b4df01f6ed1708154c67bbec4f358",
+      "handling": "Unknown propagates through day/week/month/comparison/weekday totals and gap-stopping equity. Same-day complete groups counted once; cross-day groups unallocated. Calendar8000 cap unchanged. Unknown descriptions never imply no-profit/no-loss.",
+      "hits": [
+        {
+          "line": 1,
+          "source": "import { coverageFromCounts, unavailableCoverage, tradeFinancialCoverage, type FinancialCoverage } from \"./financial-coverage.ts\";"
+        },
+        {
+          "line": 177,
+          "source": "  coverage?:FinancialCoverage;"
+        },
+        {
+          "line": 182,
+          "source": "  /** Minor units of the account's currency. Canonical: summed from Trade.netPnlMinor. */"
+        },
+        {
+          "line": 183,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 193,
+          "source": "   * Both are sums over the same canonical `Trade.netPnlMinor` this file groups by \u2014 the"
+        },
+        {
+          "line": 210,
+          "source": "export function dayOutcome(netPnlMinor: number|null): DayOutcome|\"unavailable\" {"
+        },
+        {
+          "line": 211,
+          "source": "  if(netPnlMinor===null)return \"unavailable\";"
+        },
+        {
+          "line": 212,
+          "source": "  if (netPnlMinor > 0) return \"profit\";"
+        },
+        {
+          "line": 213,
+          "source": "  if (netPnlMinor < 0) return \"loss\";"
+        },
+        {
+          "line": 222,
+          "source": " * `netPnlMinor` never contains mark-to-market P&L. On an open Trade it contains only what"
+        },
+        {
+          "line": 236,
+          "source": "      if(t.netPnlMinor!==null){net=addMoney(money(net,currency),money(t.netPnlMinor,t.currency)).minor;if(t.netPnlMinor>0)grossProfit+=t.netPnlMinor;else if(t.netPnlMinor<0)grossLoss+=Math.abs(t.netPnlMinor);}"
+        },
+        {
+          "line": 237,
+          "source": "      if(t.status===\"open\")open++;else if(t.netPnlMinor!==null){if(t.netPnlMinor>0)winning++;else if(t.netPnlMinor<0)losing++;}"
+        },
+        {
+          "line": 239,
+          "source": "    const financial=list.some(t=>!!t.financial),outcomesComplete=list.every(t=>t.netPnlMinor!==null);"
+        },
+        {
+          "line": 240,
+          "source": "    const coverage=financial?tradeFinancialCoverage(list,{currency,accountId:list[0].accountId,dataComplete:options.dataComplete??true,scope:\"day\",day:tradingDay,groups:options.groups,groupReadUnavailable:options.groupReadUnavailable}):null;"
+        },
+        {
+          "line": 241,
+          "source": "    days.set(tradingDay,{tradingDay,currency,netPnlMinor:coverage?coverage.totalMinor:net,trades:list.length,winning,losing,open,grossProfitMinor:outcomesComplete?grossProfit:null,grossLossMinor:outcomesComplete?grossLoss:null,...(coverage?{coverage,individualOutcomesComplete:outcomesComplete}:{})});"
+        },
+        {
+          "line": 248,
+          "source": "  coverage?:FinancialCoverage;"
+        },
+        {
+          "line": 250,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 264,
+          "source": "    netPnlMinor: 0,"
+        },
+        {
+          "line": 277,
+          "source": "    totals.netPnlMinor = totals.netPnlMinor===null || day.netPnlMinor===null ? null : addMoney(money(totals.netPnlMinor,currency),money(day.netPnlMinor,day.currency)).minor;"
+        },
+        {
+          "line": 291,
+          "source": "    else totals.coverage=coverageFromCounts({currency,totalTrades:totals.trades,knownIndividualTrades:scoped.reduce((n,d)=>n+(d.coverage?.knownIndividualTrades??d.trades),0),groupCoveredTrades:scoped.reduce((n,d)=>n+(d.coverage?.groupCoveredTrades??0),0),groupCount:scoped.reduce((n,d)=>n+(d.coverage?.groupCount??0),0),individualSubtotal:scoped.reduce((n,d)=>n+(d.coverage?d.coverage.knownSubtotalMinor!:d.netPnlMinor!),0),groupSubtotal:0,dataComplete:scoped.every(d=>d.coverage?.dataComplete!==false)});"
+        },
+        {
+          "line": 292,
+          "source": "    totals.netPnlMinor=totals.coverage.totalMinor;"
+        },
+        {
+          "line": 306,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 317,
+          "source": "    netPnlMinor: 0,"
+        },
+        {
+          "line": 335,
+          "source": "    week.netPnlMinor = week.netPnlMinor===null || day.netPnlMinor===null ? null : addMoney(money(week.netPnlMinor,currency),money(day.netPnlMinor,day.currency)).minor;"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/evaluators/post-loss-reset.ts",
+      "sha256": "4676dd88dbbaad357a3b64adfd0df3181cd7dabaab0016faba20deefe15a2e84",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 50,
+          "source": "        if (loss.netPnlMinor === null) {"
+        },
+        {
+          "line": 54,
+          "source": "        if (loss.netPnlMinor >= 0) continue;"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/trade-derivation.ts",
+      "sha256": "90fcb4066bed5dd2822ee1eeacb787b12014f0de08dc5156d3ac586862f2d804",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 83,
+          "source": "  commissionMinor: number;"
+        },
+        {
+          "line": 154,
+          "source": "export type FinancialDerivationResult = { ok: true; trade: Omit<DerivedTrade,\"commissionMinor\"> & {commissionMinor:number|null} } | ({ok:false} & DerivationFailure);"
+        },
+        {
+          "line": 201,
+          "source": "  let commissionMinor: number | null = 0;"
+        },
+        {
+          "line": 210,
+          "source": "    commissionMinor = commissionMinor === null || fill.feeMinor === null ? null : commissionMinor + fill.feeMinor;"
+        },
+        {
+          "line": 211,
+          "source": "    if (commissionMinor !== null && !Number.isSafeInteger(commissionMinor)) {"
+        },
+        {
+          "line": 314,
+          "source": "      commissionMinor,"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/financial-coverage.ts",
+      "sha256": "b9054292a8d7b5a6d3449e1940185e511f52bf878b282110b9ef184fdf702821",
+      "handling": "Additive complete membership/day scope contribution once; independent closed-outcome coverage retains unknowns; partial queries never expose full totals.",
+      "hits": [
+        {
+          "line": 4,
+          "source": "export type FinancialCoverageReason = \"unknown-financial-values\" | \"group-attribution-unavailable\" | \"partial-query\" | \"malformed-financial-evidence\" | \"read-unavailable\" | \"currency-mismatch\" | \"unsafe-total\" | \"resource-limit\" | \"changed-financial-context\" | null;"
+        },
+        {
+          "line": 5,
+          "source": "export interface FinancialCoverage {"
+        },
+        {
+          "line": 6,
+          "source": "  status: \"complete\" | \"incomplete\" | \"unavailable\"; currency: string; reason: FinancialCoverageReason;"
+        },
+        {
+          "line": 8,
+          "source": "  knownIndividualTrades: number; groupCoveredTrades: number; unknownTrades: number; groupCount: number;"
+        },
+        {
+          "line": 15,
+          "source": "export interface FinancialCoverageTrade {"
+        },
+        {
+          "line": 16,
+          "source": "  id: string; accountId: string; currency: string; netPnlMinor: number | null; status: \"open\" | \"closed\";"
+        },
+        {
+          "line": 19,
+          "source": "export function unavailableCoverage(currency: string, reason: FinancialCoverageReason = \"read-unavailable\", totalTrades = 0, dataComplete = false): FinancialCoverage {"
+        },
+        {
+          "line": 20,
+          "source": "  return {status:\"unavailable\",currency,reason,totalMinor:null,knownSubtotalMinor:null,totalTrades,knownIndividualTrades:0,groupCoveredTrades:0,unknownTrades:totalTrades,groupCount:0,financialComplete:false,dataComplete};"
+        },
+        {
+          "line": 22,
+          "source": "export function coverageFromCounts(input: {currency:string; totalTrades:number; knownIndividualTrades:number; individualSubtotal:number; groupCoveredTrades:number; groupSubtotal:number; groupCount:number; dataComplete:boolean; reason?:FinancialCoverageReason}): FinancialCoverage {"
+        },
+        {
+          "line": 23,
+          "source": "  const {currency,totalTrades,knownIndividualTrades,groupCoveredTrades,groupCount,dataComplete}=input;"
+        },
+        {
+          "line": 24,
+          "source": "  if (!isCurrency(currency) || ![totalTrades,knownIndividualTrades,groupCoveredTrades,groupCount].every(v=>Number.isSafeInteger(v)&&v>=0) || !Number.isSafeInteger(input.individualSubtotal) || !Number.isSafeInteger(input.groupSubtotal)) return unavailableCoverage(currency,\"unsafe-total\");"
+        },
+        {
+          "line": 25,
+          "source": "  const unknownTrades=totalTrades-knownIndividualTrades-groupCoveredTrades;"
+        },
+        {
+          "line": 27,
+          "source": "  if (unknownTrades<0 || !Number.isSafeInteger(unknownTrades) || !Number.isSafeInteger(knownSubtotalMinor) || groupCount>groupCoveredTrades || (groupCoveredTrades===0 && (groupSubtotalNonzero(input.groupSubtotal) || groupCount!==0))) return unavailableCoverage(currency,\"malformed-financial-evidence\",totalTrades,dataComplete);"
+        },
+        {
+          "line": 30,
+          "source": "  return {status:complete?\"complete\":\"incomplete\",currency,reason:complete?null:input.reason??(!dataComplete?\"partial-query\":\"unknown-financial-values\"),totalMinor:complete?knownSubtotalMinor:null,knownSubtotalMinor,totalTrades,knownIndividualTrades,groupCoveredTrades,unknownTrades,groupCount,financialComplete,dataComplete};"
+        },
+        {
+          "line": 34,
+          "source": "export function tradeFinancialCoverage(trades: readonly FinancialCoverageTrade[], options: {currency:string; accountId?:string; dataComplete?:boolean; scope?:\"lifetime\"|\"bounded\"|\"day\"; day?:string; groups?:ReadonlyMap<string,FinancialGroupRecord>; groupReadUnavailable?:boolean}): FinancialCoverage {"
+        },
+        {
+          "line": 38,
+          "source": "  let knownIndividualTrades=0, individualSubtotal=0, groupSubtotal=0, groupCoveredTrades=0, groupCount=0;"
+        },
+        {
+          "line": 39,
+          "source": "  const grouped=new Map<string,FinancialCoverageTrade[]>();"
+        },
+        {
+          "line": 42,
+          "source": "    if (trade.netPnlMinor!==null) {"
+        },
+        {
+          "line": 43,
+          "source": "      if (!Number.isSafeInteger(trade.netPnlMinor) || trade.financial?.groupRef) return unavailableCoverage(options.currency,\"malformed-financial-evidence\",trades.length,dataComplete);"
+        },
+        {
+          "line": 44,
+          "source": "      knownIndividualTrades++; individualSubtotal+=trade.netPnlMinor;"
+        },
+        {
+          "line": 58,
+          "source": "    groupSubtotal+=group.activeNetMinor;groupCoveredTrades+=members.length;groupCount++;"
+        },
+        {
+          "line": 61,
+          "source": "  return coverageFromCounts({currency:options.currency,totalTrades:trades.length,knownIndividualTrades,individualSubtotal,groupCoveredTrades,groupSubtotal,groupCount,dataComplete,reason:attributionUnknown?\"group-attribution-unavailable\":undefined});"
+        },
+        {
+          "line": 63,
+          "source": "export function tradeOutcomeCoverage(trades: readonly Pick<FinancialCoverageTrade,\"status\"|\"netPnlMinor\">[], dataComplete=true): OutcomeCoverage {"
+        },
+        {
+          "line": 65,
+          "source": "  if (closed.some(t=>t.netPnlMinor!==null&&!Number.isSafeInteger(t.netPnlMinor))) return {status:\"unavailable\",closedTrades:closed.length,knownIndividualOutcomes:0,unknownIndividualOutcomes:closed.length,dataComplete};"
+        },
+        {
+          "line": 66,
+          "source": "  const known=closed.filter(t=>t.netPnlMinor!==null).length;"
+        },
+        {
+          "line": 69,
+          "source": "export function financialCoverageText(coverage:FinancialCoverage):string {"
+        },
+        {
+          "line": 72,
+          "source": "  return `${coverage.knownIndividualTrades} of ${coverage.totalTrades} individual results known${coverage.groupCoveredTrades?`; ${coverage.groupCoveredTrades} trades covered by combined results`:\"\"}. Full total unavailable${!coverage.dataComplete?\" because the query is incomplete\":\"\"}.`;"
+        },
+        {
+          "line": 74,
+          "source": "export function hasCompleteIndividualFinancialInputs(trades:readonly Pick<FinancialCoverageTrade,\"netPnlMinor\">[]):boolean { return trades.every(t=>t.netPnlMinor!==null&&Number.isSafeInteger(t.netPnlMinor)); }"
+        }
+      ]
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "sha256": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3",
+      "handling": "Versioned v1/v2 import boundary: preserve evaluator1 numeric semantics; v2 strict aliases/authority/closure, global current summary/acknowledgment and bounded plan/ownership joins. Refusal precedes mutation.",
+      "hits": [
+        {
+          "line": 20,
+          "source": "    {state.previewPage && <div className=\"space-y-3\"><div role=\"region\" aria-label=\"Preview trades, horizontally scrollable\" tabIndex={0} className=\"max-w-full overflow-x-auto rounded-lg border border-line focus-visible:outline-2 focus-visible:outline-accent\"><table className=\"w-full min-w-[760px] text-left text-small\"><caption className=\"sr-only\">Server preview trade page {state.previewPage.pageIndex + 1}</caption><thead className=\"bg-bg text-muted\"><tr>{[\"Symbol\", \"Direction / status\", \"Quantity / fills\", \"Opened / closed\", \"Total costs\", \"Net P&L\", \"Classification\"].map(label => <th key={label} scope=\"col\" className=\"px-3 py-3 font-medium\">{label}</th>)}</tr></thead><tbody className=\"divide-y divide-line\">{state.previewPage.trades.map((trade, i) => <tr key={i}><th scope=\"row\" className=\"max-w-40 break-all px-3 py-3 font-medium\">{trade.symbol}</th><td className=\"px-3 py-3\">{trade.direction ?? \"Unavailable\"}<br />{trade.status ?? \"Unavailable\"}</td><td className=\"px-3 py-3\">{trade.quantity ?? \"Unavailable\"}<br />{trade.fills} fills</td><td className=\"px-3 py-3\">{trade.openedAt ?? \"Unavailable\"}<br />{trade.closedAt ?? \"Unavailable\"}</td><td className=\"max-w-52 px-3 py-3\">{money(trade.feesTotalMinor, trade.feesAvailability, trade.feesReason)}</td><td className=\"max-w-52 px-3 py-3\">{money(trade.netPnlMinor, trade.netPnlAvailability, trade.netPnlReason)}{trade.financial&&<p className=\"mt-1 text-small text-muted\">Gross: {money(trade.financial.computedGrossMinor,\"known\",null)} \u00b7 basis: {trade.financial.netBasis?.replaceAll(\"-\",\" \")??\"unavailable\"}</p>}{trade.financial?.group&&<p className=\"mt-2 text-small text-muted\">Combined result for {trade.financial.group.memberCount} trades. See the group summary below.</p>}</td><td className=\"max-w-48 break-words px-3 py-3\">{trade.classification.replaceAll(\"-\", \" \")}{trade.problem && <p className=\"mt-1 text-muted\">{trade.problem}</p>}</td></tr>)}</tbody></table></div><nav aria-label=\"Preview trade pages\" className=\"flex flex-wrap items-center gap-3\"><Button type=\"button\" size=\"sm\" disabled={disabled || !state.previewCurrent || state.previewPage.pageIndex === 0} onClick={() => void controller.previewPage(state.previewPage!.pageIndex - 1)}>Previous trades</Button><span className=\"text-small text-muted\">Page {state.previewPage.pageIndex + 1} of {preview.pageCount} \u00b7 up to 100 trades per page</span><Button type=\"button\" size=\"sm\" disabled={disabled || !state.previewCurrent || state.previewPage.pageIndex + 1 >= preview.pageCount} onClick={() => void controller.previewPage(state.previewPage!.pageIndex + 1)}>Next trades</Button></nav></div>}"
+        }
+      ]
+    },
+    {
+      "path": "components/app/CalendarStats.tsx",
+      "sha256": "dd78988b4baa28c8e06afcec13dc07e4d376ee9782e932c8844bddcee42e8459",
+      "handling": "Unknown propagates through day/week/month/comparison/weekday totals and gap-stopping equity. Same-day complete groups counted once; cross-day groups unallocated. Calendar8000 cap unchanged. Unknown descriptions never imply no-profit/no-loss.",
+      "hits": [
+        {
+          "line": 90,
+          "source": "  history: EquityHistoryRead<{ days: { tradingDay: string; netPnlMinor: number|null }[]; truncated: boolean }>;"
+        },
+        {
+          "line": 113,
+          "source": "              value={pnl(stats.totals.netPnlMinor, currency)}"
+        },
+        {
+          "line": 114,
+          "source": "              valueTone={tone(stats.totals.netPnlMinor)}"
+        },
+        {
+          "line": 186,
+          "source": "              value={stats.bestDay ? pnl(stats.bestDay.netPnlMinor, currency) : \"\u2014\"}"
+        },
+        {
+          "line": 188,
+          "source": "              note={stats.bestDay ? shortDate(stats.bestDay.tradingDay) : stats.tradedDays > 0 ? stats.totals.netPnlMinor === null ? \"Daily financial results unavailable\" : \"No profitable day\" : null}"
+        },
+        {
+          "line": 193,
+          "source": "              value={stats.worstDay ? pnl(stats.worstDay.netPnlMinor, currency) : \"\u2014\"}"
+        },
+        {
+          "line": 195,
+          "source": "              note={stats.worstDay ? shortDate(stats.worstDay.tradingDay) : stats.tradedDays > 0 ? stats.totals.netPnlMinor === null ? \"Daily financial results unavailable\" : \"No losing day\" : null}"
+        },
+        {
+          "line": 404,
+          "source": "  const values = months.flatMap((m) => (m.status === \"traded\" ? [Math.abs(m.netPnlMinor)] : []));"
+        },
+        {
+          "line": 419,
+          "source": "              const value = m.status === \"traded\" ? pnl(m.netPnlMinor, currency) : m.status === \"empty\" ? \"No trades\" : \"Not counted\";"
+        },
+        {
+          "line": 420,
+          "source": "              const share = m.status === \"traded\" && top > 0 ? Math.min(Math.abs(m.netPnlMinor) / top, 1) : 0;"
+        },
+        {
+          "line": 421,
+          "source": "              const gain = m.status === \"traded\" && m.netPnlMinor > 0;"
+        },
+        {
+          "line": 422,
+          "source": "              const loss = m.status === \"traded\" && m.netPnlMinor < 0;"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/evaluators/shared.ts",
+      "sha256": "c44cbf2dbf846bbf02e461ff5246081a9633e43cf68adc7a83101e30378f59c4",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 42,
+          "source": "  if (trade.status !== \"closed\" || trade.netPnlMinor === null) return false;"
+        },
+        {
+          "line": 44,
+          "source": "  if (trade.netPnlMinor > 0) group.wins += 1;"
+        },
+        {
+          "line": 45,
+          "source": "  else if (trade.netPnlMinor < 0) group.losses += 1;"
+        },
+        {
+          "line": 46,
+          "source": "  group.net[trade.currency] = (group.net[trade.currency] ?? 0) + trade.netPnlMinor;"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/account-equity.ts",
+      "sha256": "d9754031bf20d34c146b249968c10bcba9440d7e58ce4be14a8eaf81f0b07400",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 56,
+          "source": "  netPnlMinor: number|null;"
+        },
+        {
+          "line": 80,
+          "source": "    if (day.netPnlMinor===null || !Number.isSafeInteger(day.netPnlMinor)) break;"
+        },
+        {
+          "line": 81,
+          "source": "    running += day.netPnlMinor;"
+        },
+        {
+          "line": 86,
+          "source": "      changeMinor: day.netPnlMinor,"
+        },
+        {
+          "line": 100,
+          "source": "    ...(ordered.some(day=>day.netPnlMinor===null)?{financialComplete:false,unavailableFrom:ordered.find(day=>day.netPnlMinor===null)!.tradingDay}:{}),"
+        }
+      ]
+    },
+    {
+      "path": "components/app/AccountsWorkspace.tsx",
+      "sha256": "f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 255,
+          "source": "      <span className=\"tabular-nums\">{balance}{performance?.coverage?.status===\"incomplete\"?<span className=\"mt-1 block text-xs text-muted\">Financial coverage incomplete ({performance.coverage.knownIndividualTrades+performance.coverage.groupCoveredTrades}/{performance.coverage.totalTrades})</span>:null}</span>"
+        }
+      ]
+    },
+    {
+      "path": "lib/trading/account-analytics.ts",
+      "sha256": "61d739956434de3501cc0453903ee3f4de05665d9f3522b261f964484a317265",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 38,
+          "source": "  netPnlMinor: number|null;"
+        },
+        {
+          "line": 57,
+          "source": "  const buckets = new Map<Weekday, { netPnlMinor: number|null; trades: number; seen: boolean }>("
+        },
+        {
+          "line": 58,
+          "source": "    WEEKDAYS.map((day) => [day, { netPnlMinor: 0, trades: 0, seen: false }]),"
+        },
+        {
+          "line": 65,
+          "source": "    bucket.netPnlMinor=bucket.netPnlMinor===null||day.netPnlMinor===null?null:bucket.netPnlMinor+day.netPnlMinor;"
+        },
+        {
+          "line": 75,
+          "source": "      netPnlMinor: bucket.netPnlMinor,"
+        },
+        {
+          "line": 126,
+          "source": "  for(const day of days){if(day.netPnlMinor===null)break;running+=day.netPnlMinor;if(!Number.isSafeInteger(running))break;series.push(running);}"
+        },
+        {
+          "line": 181,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 197,
+          "source": "  if (rows.some(row => row.trades > 0 && row.netPnlMinor === null)) return {shown:[],other:null};"
+        },
+        {
+          "line": 200,
+          "source": "    (a, b) => Math.abs(b.netPnlMinor!) - Math.abs(a.netPnlMinor!) || a.name.localeCompare(b.name),"
+        },
+        {
+          "line": 211,
+          "source": "      netPnlMinor: rest.reduce((total, row) => total + row.netPnlMinor!, 0),"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/trades.ts",
+      "sha256": "53f8e47b329103660cae2a4265671b2d8f4dfec650e5a06f8f253fc66b309043",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 27,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 46,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 78,
+          "source": "      netPnlMinor: closed && trade.netPnlMinor !== null && Number.isSafeInteger(trade.netPnlMinor) ? trade.netPnlMinor : null,"
+        }
+      ]
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "sha256": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+      "handling": "Nullable formatted values with explicit unavailable labels, independent gross/report/fees and bounded group/source/historical evidence. No zero or individual allocation presentation.",
+      "hits": [
+        {
+          "line": 1,
+          "source": "import {financialMoney,financialPnl} from \"@/components/app/FinancialCoverage\";"
+        },
+        {
+          "line": 313,
+          "source": "                {trade.feesTotalMinor !== 0 ? ("
+        },
+        {
+          "line": 315,
+          "source": "                    <Row term=\"Fees charged so far\" value={money(trade.feesTotalMinor)} />"
+        },
+        {
+          "line": 324,
+          "source": "                    trade.netPnlMinor!==null&&trade.netPnlMinor > 0 && \"text-accent\","
+        },
+        {
+          "line": 327,
+          "source": "                  {pnl(trade.netPnlMinor)}"
+        },
+        {
+          "line": 330,
+          "source": "                  {trade.netPnlMinor===null?\"Individual result unavailable\":trade.pnlSource===\"reported-independent\"?\"Net P&L: Reported by broker\":\"Net realised P&L\"}, in {trade.currency}."
+        },
+        {
+          "line": 335,
+          "source": "                  <Row term=\"Commission (from fills)\" value={money(trade.commissionMinor)} />"
+        },
+        {
+          "line": 337,
+          "source": "                  <Row term=\"Total fees\" value={money(trade.feesTotalMinor)} />"
+        },
+        {
+          "line": 349,
+          "source": "                  {trade.pnlAdjustmentMinor !== null&&trade.pnlAdjustmentMinor !== 0 ? ("
+        },
+        {
+          "line": 352,
+          "source": "                      value={pnl(trade.pnlAdjustmentMinor)}"
+        },
+        {
+          "line": 358,
+          "source": "                  {trade.pnlSource === \"reported\"&&trade.netPnlMinor!==null&&trade.pnlAdjustmentMinor!==null ? ("
+        },
+        {
+          "line": 362,
+          "source": "                      {pnl(trade.netPnlMinor - trade.pnlAdjustmentMinor)} \u2014 a difference small"
+        },
+        {
+          "line": 367,
+          "source": "                      {trade.pnlSource===\"reported-independent\"?\"The broker\u2019s authoritative report is independent of calculated gross; missing costs are not inferred.\":trade.netPnlMinor===null?\"The available fills establish gross P&L. Individual net requires complete costs or an authoritative individual report.\":`Derived from the fills below by ${trade.pnlMethod.replace(\"-\", \" \")}.`}{\" \"}"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/stored.ts",
+      "sha256": "6be428d2761d1c42ee088f16f4acba46694d51ab2e2bb3e7884f479c0ab3eca0",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 56,
+          "source": "  if (coverage.financialOutcomes !== undefined) {"
+        },
+        {
+          "line": 57,
+          "source": "    const f = coverage.financialOutcomes;"
+        }
+      ]
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "handling": "Nullable formatted values with explicit unavailable labels, independent gross/report/fees and bounded group/source/historical evidence. No zero or individual allocation presentation.",
+      "hits": [
+        {
+          "line": 2,
+          "source": "import {financialMoney,financialPnl} from \"./FinancialCoverage\";"
+        },
+        {
+          "line": 7,
+          "source": " return <section className=\"mt-6 text-small\" aria-label=\"Financial source evidence\"><dl className=\"divide-line divide-y\"><div className=\"flex justify-between gap-4 py-3\"><dt className=\"text-muted\">Fees</dt><dd>{trade.feesTotalMinor===null?f.totalCost.state===\"unavailable\"?({\"not-provided\":\"Not provided by broker\",partial:\"Unavailable \u2014 partial source costs\",unresolved:\"Unavailable \u2014 unresolved source costs\",\"group-only\":\"Individual costs unavailable \u2014 combined group\",invalidated:\"Unavailable \u2014 source basis invalidated\"}[f.totalCost.reason]):\"Unavailable\":financialMoney(trade.feesTotalMinor,trade.currency)}</dd></div><div className=\"flex justify-between gap-4 py-3\"><dt className=\"text-muted\">Net P&amp;L basis</dt><dd>{f.groupRef?\"Individual result unavailable\":f.effectiveNet.state===\"known\"?f.effectiveNet.basis===\"source-reported\"?\"Reported by broker\":f.effectiveNet.basis===\"calculated\"?\"Calculated from known costs\":\"User confirmed\":\"Unavailable\"}</dd></div><div className=\"flex justify-between gap-4 py-3\"><dt className=\"text-muted\">Calculated gross{f.pricePrecision.pricesAreExact?\"\":\" (rounded source prices)\"}</dt><dd>{financialPnl(financialNumber(f.computedGross),trade.currency)}</dd></div></dl>"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "sha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 57,
+          "source": "    trades.aggregate({ value: AggregateField.sum(\"netPnlMinor\") }).get(),"
+        },
+        {
+          "line": 59,
+          "source": "    trades.where(\"netPnlMinor\", \"!=\", null).count().get(),"
+        },
+        {
+          "line": 133,
+          "source": "    for(const [id,token]of basis){const account=await tx.get(getAdminDb().collection(\"users\").doc(uid).collection(\"accounts\").doc(id));const held=account.data()?.tradeFinancialMutationToken;if(!account.exists||held!==undefined&&(typeof held!==\"string\"||!/^[A-Za-z0-9_-]{1,128}$/.test(held)))throw new Error(\"financial-basis-unavailable\");if((held??null)!==token)throw new FinancialBasisChanged();}"
+        }
+      ]
+    },
+    {
+      "path": "components/app/TradeTable.tsx",
+      "sha256": "de2fe0211a420b6d7d8057ba44abf62e53a510b5790a817adbc6d5ef05de401d",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 2,
+          "source": "import {financialPnl} from \"./FinancialCoverage\";"
+        },
+        {
+          "line": 294,
+          "source": "                        trade.netPnlMinor!==null && trade.netPnlMinor > 0 && \"text-accent\","
+        },
+        {
+          "line": 295,
+          "source": "                        trade.netPnlMinor!==null && trade.netPnlMinor < 0 && \"text-text\","
+        },
+        {
+          "line": 298,
+          "source": "                      {financialPnl(trade.netPnlMinor,trade.currency)}"
+        }
+      ]
+    },
+    {
+      "path": "components/app/FinancialCoverage.tsx",
+      "sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 2,
+          "source": "import type {FinancialCoverage as Coverage} from \"@/lib/trading/financial-coverage\";"
+        },
+        {
+          "line": 5,
+          "source": "export function FinancialCoverage({coverage,label=\"Net P&L\"}:{coverage:Coverage;label?:string}){"
+        },
+        {
+          "line": 6,
+          "source": " return <div className=\"text-small text-muted\"><p>{label}: {financialPnl(coverage.totalMinor,coverage.currency)}</p>{coverage.status!==\"complete\"?<p className=\"mt-1\">{coverage.status===\"incomplete\"?`${coverage.knownIndividualTrades+coverage.groupCoveredTrades} of ${coverage.totalTrades} trades covered. Known subtotal: ${financialPnl(coverage.knownSubtotalMinor,coverage.currency)}.`:\"Financial coverage unavailable.\"}</p>:coverage.groupCount>0?<p className=\"mt-1\">Includes {coverage.groupCount} combined {coverage.groupCount===1?\"result\":\"results\"}; individual outcome statistics remain separate.</p>:null}</div>;"
+        }
+      ]
+    },
+    {
+      "path": "components/app/CalendarMonthStats.tsx",
+      "sha256": "abd60a2158cb903f149315a12f85afaddad8b790054ddde17b6d7c3378515170",
+      "handling": "Unknown propagates through day/week/month/comparison/weekday totals and gap-stopping equity. Same-day complete groups counted once; cross-day groups unallocated. Calendar8000 cap unchanged. Unknown descriptions never imply no-profit/no-loss.",
+      "hits": [
+        {
+          "line": 11,
+          "source": " * each trade's canonical `netPnlMinor` by its stored `tradingDay`. The first and last weekly"
+        },
+        {
+          "line": 26,
+          "source": "function tone(netPnlMinor: number): string {"
+        },
+        {
+          "line": 27,
+          "source": "  const outcome = dayOutcome(netPnlMinor);"
+        },
+        {
+          "line": 45,
+          "source": "      {monthAvailable&&totals.netPnlMinor!==null ? ("
+        },
+        {
+          "line": 46,
+          "source": "        <span className={cn(\"text-[1.125rem] leading-none font-semibold tracking-[-0.01em] tabular-nums\", tone(totals.netPnlMinor))}>"
+        },
+        {
+          "line": 47,
+          "source": "          {totals.trades === 0 ? formatMoney(money(0, currency)) : formatPnl(money(totals.netPnlMinor, currency))}"
+        },
+        {
+          "line": 105,
+          "source": "          available&&week.netPnlMinor!==null ? tone(week.netPnlMinor) : \"text-muted\","
+        },
+        {
+          "line": 108,
+          "source": "        {!available||week.netPnlMinor===null ? \"\u2014\" : week.trades === 0 ? formatMoney(money(0, currency)) : formatPnl(money(week.netPnlMinor, currency))}"
+        }
+      ]
+    },
+    {
+      "path": "app/app/playbook/[setupId]/page.tsx",
+      "sha256": "0f47c043cad393486522bb56787a86d8dcd1cdf7fee61dc1f24db0e6c219dd2b",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 1,
+          "source": "import {financialPnl} from \"@/components/app/FinancialCoverage\";"
+        },
+        {
+          "line": 402,
+          "source": "              <td className={cn(\"py-2\", toneText(tone(entry.netPnlMinor)))}>{financialPnl(entry.netPnlMinor,entry.currency)}</td>"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/consistency.ts",
+      "sha256": "4e8443bf5946342eb6b46e22fe69325b7820ea4120a5d6e3f69ad269b8d6e5fc",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 23,
+          "source": "    .map(([day, list]) => ({ day, net: list.reduce((s, t) => s + t.netPnlMinor, 0), trades: list }));"
+        },
+        {
+          "line": 57,
+          "source": "            subject: { label: \"Two largest losing days\", trades: worst.length, wins: worst.filter((t) => t.netPnlMinor > 0).length, losses: worst.filter((t) => t.netPnlMinor < 0).length, winRate: null, netMinor: first.net + second.net, avgMinor: null },"
+        },
+        {
+          "line": 119,
+          "source": "            subject: { label: \"Current green run\", trades: trades.length, wins: trades.filter((t) => t.netPnlMinor > 0).length, losses: trades.filter((t) => t.netPnlMinor < 0).length, winRate: null, netMinor: null, avgMinor: null },"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/shared.ts",
+      "sha256": "2ff51be45fdca5b56d5f3ab8de47c49b27fc7d0e1fa665c8702d479280db1dfb",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 87,
+          "source": "export function financialInputsComplete(ctx: Pick<InsightDataset, \"trades\" | \"financialOutcomes\">): boolean {"
+        },
+        {
+          "line": 88,
+          "source": "  return ctx.financialOutcomes?.status !== \"unavailable\" && (ctx.financialOutcomes?.unknownIndividualOutcomes ?? 0) === 0 && ctx.trades.every(t => t.netPnlMinor !== null && Number.isSafeInteger(t.netPnlMinor));"
+        },
+        {
+          "line": 99,
+          "source": "  for (const t of dataset.trades) { if (t.netPnlMinor === null) return null; trades.push({...t, netPnlMinor: t.netPnlMinor}); }"
+        },
+        {
+          "line": 107,
+          "source": "    typicalAbsMinor: dataset.money ? median(trades.map((t) => Math.abs(t.netPnlMinor))) : null,"
+        },
+        {
+          "line": 200,
+          "source": "  const a = subject.map((t) => t.netPnlMinor);"
+        },
+        {
+          "line": 201,
+          "source": "  const b = rest.map((t) => t.netPnlMinor);"
+        },
+        {
+          "line": 294,
+          "source": "  const values = trades.map((t) => (money ? t.netPnlMinor : Math.sign(t.netPnlMinor)));"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/behaviour.ts",
+      "sha256": "bd4a2a862b247fd6f08709d572d218225eb904c6ac23315aedda47c8fce21787",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 25,
+          "source": "        if (before.netPnlMinor < 0 && before.closedAt <= trade.openedAt) {"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/performance-shift.ts",
+      "sha256": "9ccb945165c5f4816996c56faba3d023f254e21033bc57c302716b08270c0e61",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 32,
+          "source": "    const points = [...rest, ...subject].map((t) => (running += ctx.money ? t.netPnlMinor : Math.sign(t.netPnlMinor)));"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/coach-context.ts",
+      "sha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+      "handling": "Preserve usage and journal facts; null-aware tally and bounded owned group membership/day joins withhold outcomes/streaks and subset net. fm2 token+request basis is current-checked atomically; historical messages unchanged.",
+      "hits": [
+        {
+          "line": 199,
+          "source": "  const result = latest.status === \"closed\" ? (latest.netPnlMinor === null ? \"individual result unavailable\" : formatPnl(money(latest.netPnlMinor, latest.currency))) : \"still open\";"
+        },
+        {
+          "line": 245,
+          "source": "      flag: t.status === \"closed\" ? (t.netPnlMinor === null ? \"individual result unavailable\" : formatPnl(money(t.netPnlMinor, t.currency))) : \"Open\","
+        },
+        {
+          "line": 246,
+          "source": "      tone: t.status === \"closed\" && t.netPnlMinor !== null ? (t.netPnlMinor > 0 ? \"gain\" : t.netPnlMinor < 0 ? \"loss\" : null) : null,"
+        },
+        {
+          "line": 265,
+          "source": "      const known = closed.every(t=>t.netPnlMinor !== null);"
+        },
+        {
+          "line": 266,
+          "source": "      const sum = known ? closed.reduce((s,t)=>s+t.netPnlMinor!,0) : null;"
+        }
+      ]
+    },
+    {
+      "path": "components/app/TradeImport.tsx",
+      "sha256": "97fca4873a8d6b2ccb545c1917eb1dbe7c98a598ff501a7b399848a70d049080",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 797,
+          "source": "        <td className={`py-3 pr-3 text-right tabular-nums ${tone(trade.netPnlMinor)}`}>"
+        },
+        {
+          "line": 798,
+          "source": "          {money(trade.netPnlMinor, currency)}"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/types.ts",
+      "sha256": "4f22fdbce0cac25c1dbeb3c4b0d60689e5c0b921b787825acf502310d2a7745e",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 229,
+          "source": "    financialOutcomes?: OutcomeCoverage;"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/dataset.ts",
+      "sha256": "9db8e98cfa25ca16600f4b6f7b86c01d2cebb865c289ece8c929077cc443c3ce",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 30,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 33,
+          "source": "export type KnownInsightTrade = Omit<InsightTrade, \"netPnlMinor\"> & { netPnlMinor: number };"
+        },
+        {
+          "line": 36,
+          "source": "  financialOutcomes?: OutcomeCoverage;"
+        },
+        {
+          "line": 61,
+          "source": "  netPnlMinor: number | null;"
+        },
+        {
+          "line": 110,
+          "source": "      netPnlMinor: trade.netPnlMinor !== null && Number.isSafeInteger(trade.netPnlMinor) ? trade.netPnlMinor : null,"
+        },
+        {
+          "line": 121,
+          "source": "    ...(closed.some(t => t.netPnlMinor === null) || trades.some(t => zones.has(t.accountId) && (t.financial || t.netPnlMinor === null)) ? { financialOutcomes: tradeOutcomeCoverage(closed.map(t => ({status: \"closed\" as const, netPnlMinor: t.netPnlMinor})), !options.truncated) } : {}),"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/trader.ts",
+      "sha256": "5337236e16a22fc95e163c4a0aa6a4e859eaf70fd0cbd33102a8a4677c6ce2d7",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 263,
+          "source": "    .map((a) => ({ accountId: a.accountId, trades: a.report.coverage.financialOutcomes?.unknownIndividualOutcomes ?? 0 }))"
+        }
+      ]
+    },
+    {
+      "path": "app/app/development/dev-preview.ts",
+      "sha256": "bcef52bd5634938bd8d672497919bdcd631f80260e1c91a7902c3f8085974926",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 50,
+          "source": "      netPnlMinor: net,"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/account-analytics.ts",
+      "sha256": "f1c203fdabacc3f44b8bccb40236c87e240cd75946112fd3e2e6ef2d6a25eb6c",
+      "handling": "Strict persisted aliases/replay and owned account/context. Count/sum and bounded group aggregates use completeness counts plus two-attempt financial token brackets; read/index failures unavailable. Legacy numeric branches retain accepted arithmetic.",
+      "hits": [
+        {
+          "line": 14,
+          "source": " * sum the canonical persisted netPnlMinor that buildTrade produced and that every Trade"
+        },
+        {
+          "line": 39,
+          "source": " * apart. Two sums over the same (accountId, netPnlMinor) index the outcome counts already"
+        },
+        {
+          "line": 54,
+          "source": "      scoped.where(\"netPnlMinor\", \">\", 0).aggregate({ sum: AggregateField.sum(\"netPnlMinor\") }).get(),"
+        },
+        {
+          "line": 55,
+          "source": "      scoped.where(\"netPnlMinor\", \"<\", 0).aggregate({ sum: AggregateField.sum(\"netPnlMinor\") }).get(),"
+        },
+        {
+          "line": 57,
+          "source": "      scoped.where(\"netPnlMinor\",\"!=\",null).count().get(),"
+        },
+        {
+          "line": 84,
+          "source": "  | { status: \"available\"; rows: { setupId: string; netPnlMinor: number|null; trades: number }[] }"
+        },
+        {
+          "line": 126,
+          "source": "            net: AggregateField.sum(\"netPnlMinor\"),"
+        },
+        {
+          "line": 134,
+          "source": "        const known=await tradesCollection(uid).where(\"accountId\",\"==\",accountId).where(\"setup.setupId\",\"==\",setupId).where(\"netPnlMinor\",\"!=\",null).count().get();"
+        },
+        {
+          "line": 136,
+          "source": "        return { setupId, netPnlMinor: known.data().count===trades?net:null, trades };"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "sha256": "a4096a55648faeeac1b1296e3bae2bdce541aebfb99886bcf831dc3ee9bf670f",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 362,
+          "source": "  const missing = coverage.financialOutcomes?.unknownIndividualOutcomes ?? 0;"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/orchestrator.ts",
+      "sha256": "220a5ad0e3e11ac4c4f45c1be0354cc6a278f5c6ee6cbe812642d3ebaf176c2f",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 93,
+          "source": "      ...(dataset.financialOutcomes ? {financialOutcomes: dataset.financialOutcomes} : {}),"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "sha256": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+      "handling": "Preserve usage and journal facts; null-aware tally and bounded owned group membership/day joins withhold outcomes/streaks and subset net. fm2 token+request basis is current-checked atomically; historical messages unchanged.",
+      "hits": [
+        {
+          "line": 231,
+          "source": "      const token = account.data()?.tradeFinancialMutationToken;"
+        }
+      ]
+    },
+    {
+      "path": "app/app/calendar/page.tsx",
+      "sha256": "f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f",
+      "handling": "Unknown propagates through day/week/month/comparison/weekday totals and gap-stopping equity. Same-day complete groups counted once; cross-day groups unallocated. Calendar8000 cap unchanged. Unknown descriptions never imply no-profit/no-loss.",
+      "hits": [
+        {
+          "line": 88,
+          "source": " * canonical `netPnlMinor`, through the paged reader rather than a capped one: a month that"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/stats.ts",
+      "sha256": "b39e1cfaca0a5f61dd26c18ffd2e045213c7d70ff5ff3a13816766cfe07715e8",
+      "handling": "Retain unknown closed records/usage and explicit outcome coverage. Every11 detector independently requires complete individual outcomes. Cache keys and owned financial token fences invalidate former claims; no known subset ranking.",
+      "hits": [
+        {
+          "line": 23,
+          "source": "  netPnlMinor: number;"
+        },
+        {
+          "line": 42,
+          "source": "    if (trade.netPnlMinor > 0) wins += 1;"
+        },
+        {
+          "line": 43,
+          "source": "    else if (trade.netPnlMinor < 0) losses += 1;"
+        },
+        {
+          "line": 44,
+          "source": "    netMinor += trade.netPnlMinor;"
+        }
+      ]
+    },
+    {
+      "path": "components/app/PlaybookParts.tsx",
+      "sha256": "12b9f57247fb41c91b51dfad7255cb99e6cdc375078f0fc38c92acc8af2c4f6f",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 1,
+          "source": "import {financialPnl} from \"./FinancialCoverage\";"
+        },
+        {
+          "line": 114,
+          "source": "    netPnl: financialPnl(one.netPnlMinor,one.currency),"
+        },
+        {
+          "line": 115,
+          "source": "    netTone: tone(one.netPnlMinor),"
+        },
+        {
+          "line": 117,
+          "source": "    ...(one.netPnlMinor===null?{moneyNote:\"Individual outcome coverage is incomplete; financial comparisons are unavailable.\",shortNote:\"Financial outcomes incomplete.\"}:{}),"
+        },
+        {
+          "line": 367,
+          "source": "          const result = trade.status !== \"closed\" ? \"Open\" : trade.netPnlMinor===null?\"Unavailable\":trade.netPnlMinor > 0 ? \"Win\" : trade.netPnlMinor < 0 ? \"Loss\" : \"Flat\";"
+        },
+        {
+          "line": 387,
+          "source": "                <span className={cn(\"shrink-0 text-body font-semibold tabular-nums\", toneText(tone(trade.netPnlMinor)))}>"
+        },
+        {
+          "line": 388,
+          "source": "                  {financialPnl(trade.netPnlMinor,trade.currency)}"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/import-financial-groups.ts",
+      "sha256": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+      "handling": "Versioned v1/v2 import boundary: preserve evaluator1 numeric semantics; v2 strict aliases/authority/closure, global current summary/acknowledgment and bounded plan/ownership joins. Refusal precedes mutation.",
+      "hits": [
+        {
+          "line": 77,
+          "source": " const token=doc.data()?.tradeFinancialMutationToken;"
+        }
+      ]
+    },
+    {
+      "path": "components/app/AccountRecentTrades.tsx",
+      "sha256": "d96d9fd2969f9bb5baed80acfbaa9aadd5049190973212e1a5117094ec3a007e",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 1,
+          "source": "import {financialPnl} from \"./FinancialCoverage\";"
+        },
+        {
+          "line": 76,
+          "source": "            const gain = trade.netPnlMinor!==null && trade.netPnlMinor > 0;"
+        },
+        {
+          "line": 77,
+          "source": "            const flat = trade.netPnlMinor === 0;"
+        },
+        {
+          "line": 113,
+          "source": "                    trade.netPnlMinor===null || flat ? \"text-muted\" : gain ? \"text-accent\" : \"text-error\","
+        },
+        {
+          "line": 116,
+          "source": "                  {financialPnl(trade.netPnlMinor,trade.currency)}"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/account-days.ts",
+      "sha256": "b59fba4519b175cdc112eadf7135e548df00a53feeee423dfd67812cdec5fe88",
+      "handling": "Nullable complete-net/individual/group coverage rollups; 500-source pages, unique10k group cap, generation and financial token publication fences. Group contribution atomically removed once on invalidation.",
+      "hits": [
+        {
+          "line": 51,
+          "source": "  const netPnlMinor = data.netPnlMinor;"
+        },
+        {
+          "line": 54,
+          "source": "    const fields=[data.knownSubtotalMinor,data.knownIndividualTrades,data.groupCoveredTrades,data.unknownTrades,data.groupCount];"
+        },
+        {
+          "line": 55,
+          "source": "    if(data.financialVersion!==2 || !Number.isSafeInteger(trades) || trades<0 || !fields.every(v=>Number.isSafeInteger(v)) || fields.slice(1).some(v=>v<0) || data.knownIndividualTrades+data.groupCoveredTrades+data.unknownTrades!==trades || netPnlMinor!==(data.unknownTrades===0?data.knownSubtotalMinor:null))throw new MalformedAccountDayError(\"account day has invalid financial coverage\");"
+        },
+        {
+          "line": 56,
+          "source": "    return {financialVersion:2,netPnlMinor,trades,knownSubtotalMinor:data.knownSubtotalMinor,knownIndividualTrades:data.knownIndividualTrades,groupCoveredTrades:data.groupCoveredTrades,unknownTrades:data.unknownTrades,groupCount:data.groupCount};"
+        },
+        {
+          "line": 58,
+          "source": "  if (!Number.isSafeInteger(netPnlMinor) || !Number.isSafeInteger(trades) || trades < 0) {"
+        },
+        {
+          "line": 61,
+          "source": "  return { netPnlMinor, trades };"
+        },
+        {
+          "line": 276,
+          "source": "  if (typeof data.tradeFinancialMutationToken === \"string\") {"
+        },
+        {
+          "line": 277,
+          "source": "    return data.tradeFinancialMutationToken;"
+        },
+        {
+          "line": 331,
+          "source": "          if (!(data.financial!==undefined && data.netPnlMinor===null) && !Number.isSafeInteger(data.netPnlMinor)) {"
+        },
+        {
+          "line": 332,
+          "source": "            throw new MalformedAccountDaySourceError(`Trade ${doc.id} has invalid netPnlMinor`);"
+        },
+        {
+          "line": 336,
+          "source": "          const delta=dayDeltas(null,{accountId,tradingDay:data.tradingDay,netPnlMinor:data.netPnlMinor,...(data.financial!==undefined?{financialVersion:2 as const}:{})})[0];"
+        },
+        {
+          "line": 371,
+          "source": "          tradeFinancialMutationToken: sourceToken ?? randomUUID(),"
+        }
+      ]
+    },
+    {
+      "path": "app/app/accounts/[accountId]/page.tsx",
+      "sha256": "6cccd320f6459e89d808184adbb71bff37aa85acd877d449ca0452f8cc3301aa",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 152,
+          "source": "            netPnlMinor: day.netPnlMinor,"
+        },
+        {
+          "line": 171,
+          "source": "    summary.coverage?.status===\"incomplete\"?`${summary.coverage.knownIndividualTrades+summary.coverage.groupCoveredTrades} of ${summary.coverage.totalTrades} trades have financial coverage. Known subtotal: ${summary.coverage.knownSubtotalMinor===null?\"unavailable\":formatPnl({minor:summary.coverage.knownSubtotalMinor,currency:account.currency})}. Full net and current balance are unavailable.`:summary.coverage?.groupCount?`Lifetime net includes ${summary.coverage.groupCount} combined results. Individual outcome comparisons remain unavailable when their allocation is unknown.`:summary.totalsStatus === \"unavailable\""
+        },
+        {
+          "line": 219,
+          "source": "    netPnlMinor: available && summary.netPnl ? summary.netPnl.minor : null,"
+        },
+        {
+          "line": 470,
+          "source": "            netPnlMinor: row.netPnlMinor,"
+        },
+        {
+          "line": 583,
+          "source": "          unavailable: setupTotals.status === \"unavailable\"||setupRows.some(row=>row.netPnlMinor===null),"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "sha256": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+      "handling": "Strict persisted aliases/replay and owned account/context. Count/sum and bounded group aggregates use completeness counts plus two-attempt financial token brackets; read/index failures unavailable. Legacy numeric branches retain accepted arithmetic.",
+      "hits": [
+        {
+          "line": 217,
+          "source": "  if (trade.commissionMinor !== (trade.financial?financialNumber(trade.financial.commission):expected.commissionMinor)) bad(\"commissionMinor\");"
+        },
+        {
+          "line": 228,
+          "source": "    if (f.currency!==trade.currency || financialNumber(f.computedGross)!==trade.grossPnlMinor || financialNumber(f.otherFees)!==trade.otherFeesMinor || financialNumber(f.totalCost)!==trade.feesTotalMinor || financialNumber(f.effectiveNet)!==trade.netPnlMinor || financialNumber(f.reportedNet)!==trade.reportedNetPnlMinor) bad(\"financial.aliases\");"
+        },
+        {
+          "line": 229,
+          "source": "    if (trade.feesTotalMinor===null || trade.netPnlMinor===null&&f.basisState===\"invalidated\") {"
+        },
+        {
+          "line": 230,
+          "source": "      if (trade.pnlAdjustmentMinor!==null || trade.pnlBoundMinor!==null || trade.pnlSource!==(trade.netPnlMinor===null?\"unavailable\":\"reported-independent\") || trade.netPnlMinor!==null && (trade.netPnlMinor!==trade.reportedNetPnlMinor || f.effectiveNet.state!==\"known\" || f.effectiveNet.basis!==\"source-reported\")) bad(\"financial.effectiveNet\");"
+        },
+        {
+          "line": 232,
+          "source": "      if (trade.pnlAdjustmentMinor===null || trade.netPnlMinor!==trade.grossPnlMinor-trade.feesTotalMinor+trade.pnlAdjustmentMinor || ![\"derived\",\"reported\"].includes(trade.pnlSource)) bad(\"financial.reconciliation\");"
+        },
+        {
+          "line": 233,
+          "source": "      if(trade.pnlSource===\"reported\" && (trade.reportedNetPnlMinor!==trade.netPnlMinor || trade.pnlBoundMinor===null || Math.abs(trade.pnlAdjustmentMinor)>trade.pnlBoundMinor))bad(\"financial.reconciliation\");"
+        },
+        {
+          "line": 239,
+          "source": "  const feesTotalMinor = trade.commissionMinor + trade.otherFeesMinor;"
+        },
+        {
+          "line": 240,
+          "source": "  if (!Number.isSafeInteger(feesTotalMinor) || trade.feesTotalMinor !== feesTotalMinor) {"
+        },
+        {
+          "line": 241,
+          "source": "    bad(\"feesTotalMinor\");"
+        },
+        {
+          "line": 251,
+          "source": "  const netPnlMinor = trade.grossPnlMinor - feesTotalMinor + trade.pnlAdjustmentMinor;"
+        },
+        {
+          "line": 252,
+          "source": "  if (!Number.isSafeInteger(netPnlMinor) || trade.netPnlMinor !== netPnlMinor) {"
+        },
+        {
+          "line": 253,
+          "source": "    bad(\"netPnlMinor\");"
+        },
+        {
+          "line": 256,
+          "source": "  if (trade.pnlSource === \"derived\" && trade.pnlAdjustmentMinor !== 0) {"
+        },
+        {
+          "line": 257,
+          "source": "    bad(\"pnlAdjustmentMinor\");"
+        },
+        {
+          "line": 266,
+          "source": "    if (trade.netPnlMinor !== trade.reportedNetPnlMinor) bad(\"netPnlMinor\");"
+        },
+        {
+          "line": 267,
+          "source": "    if (trade.pnlBoundMinor === null || trade.pnlBoundMinor < 0) bad(\"pnlBoundMinor\");"
+        },
+        {
+          "line": 268,
+          "source": "    if (Math.abs(trade.pnlAdjustmentMinor) > trade.pnlBoundMinor) bad(\"pnlAdjustmentMinor\");"
+        },
+        {
+          "line": 344,
+          "source": "    commissionMinor: financialInt(data.commissionMinor, \"commissionMinor\"),"
+        },
+        {
+          "line": 346,
+          "source": "    feesTotalMinor: financialInt(data.feesTotalMinor, \"feesTotalMinor\"),"
+        },
+        {
+          "line": 347,
+          "source": "    netPnlMinor: financialInt(data.netPnlMinor, \"netPnlMinor\"),"
+        },
+        {
+          "line": 356,
+          "source": "    pnlAdjustmentMinor: data.pnlAdjustmentMinor === undefined"
+        },
+        {
+          "line": 358,
+          "source": "      : financialInt(data.pnlAdjustmentMinor, \"pnlAdjustmentMinor\"),"
+        },
+        {
+          "line": 359,
+          "source": "    pnlBoundMinor: optIntOrNull(data.pnlBoundMinor, \"pnlBoundMinor\"),"
+        },
+        {
+          "line": 478,
+          "source": "  trade: { accountId: string; tradingDay: string; netPnlMinor: number|null; financial?:unknown },"
+        },
+        {
+          "line": 483,
+          "source": "    netPnlMinor: trade.netPnlMinor,"
+        },
+        {
+          "line": 732,
+          "source": " * - tradeFinancialMutationToken protects a full account-day rebuild. It changes when a"
+        },
+        {
+          "line": 750,
+          "source": "  if (mutation.financialRollup) fields.tradeFinancialMutationToken = token;"
+        },
+        {
+          "line": 1221,
+          "source": "    const value=snapshot.data()?.tradeFinancialMutationToken;"
+        },
+        {
+          "line": 1231,
+          "source": "      const all=await scoped.aggregate({trades:AggregateField.count(),net:AggregateField.sum(\"netPnlMinor\")}).get();"
+        },
+        {
+          "line": 1239,
+          "source": "        scoped.where(\"netPnlMinor\",\"!=\",null).aggregate({trades:AggregateField.count(),net:AggregateField.sum(\"netPnlMinor\")}).get(),"
+        },
+        {
+          "line": 1244,
+          "source": "      const coverage=coverageFromCounts({currency,totalTrades:count,knownIndividualTrades:a.trades,individualSubtotal:a.net,groupCoveredTrades:g.members,groupSubtotal:g.net,groupCount:g.groups,dataComplete:true});"
+        },
+        {
+          "line": 1249,
+          "source": "      return {status:\"available\",trades:count,netPnlMinor:coverage.totalMinor!,outcomes:validOutcomes,...(g.groups?{coverage}: {})};"
+        },
+        {
+          "line": 1289,
+          "source": " * These use the accountId/netPnlMinor composite index. If the core aggregate succeeded"
+        },
+        {
+          "line": 1302,
+          "source": "      scoped.where(\"netPnlMinor\", \">\", 0).count().get(),"
+        },
+        {
+          "line": 1303,
+          "source": "      scoped.where(\"netPnlMinor\", \"<\", 0).count().get(),"
+        }
+      ]
+    },
+    {
+      "path": "app/app/accounts/[accountId]/daily-loss-line.ts",
+      "sha256": "08a8542a83f79a309ac1d2b1021a221d1060302bd427cf2c8fd6f3290971f8b3",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 25,
+          "source": "  days: readonly { tradingDay: string; netPnlMinor: number|null }[] | null;"
+        },
+        {
+          "line": 35,
+          "source": "  if(current?.netPnlMinor===null)return null;"
+        },
+        {
+          "line": 36,
+          "source": "  const lossMinor = current && current.netPnlMinor < 0 ? -current.netPnlMinor : 0;"
+        }
+      ]
+    },
+    {
+      "path": "components/app/CalendarMonthGrid.tsx",
+      "sha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+      "handling": "Unknown propagates through day/week/month/comparison/weekday totals and gap-stopping equity. Same-day complete groups counted once; cross-day groups unallocated. Calendar8000 cap unchanged. Unknown descriptions never imply no-profit/no-loss.",
+      "hits": [
+        {
+          "line": 115,
+          "source": "              const outcome = totals ? dayOutcome(totals.netPnlMinor) : null;"
+        },
+        {
+          "line": 187,
+          "source": "                        {totals.netPnlMinor===null?<span aria-label=\"Financial result unavailable\">\u2014</span>:formatPnl(money(totals.netPnlMinor, currency))}"
+        }
+      ]
+    },
+    {
+      "path": "app/app/accounts/[accountId]/top-setups.ts",
+      "sha256": "8bde1c7f00e81fdf59005f17a50e481b4f035be64f7476a099816eb1e59069fa",
+      "handling": "Financial consumer: complete totals and independent outcomes guarded separately; unknown renders neutral/unavailable, counted usage retained, balance/targets/equity/PF/setup ranks withheld as appropriate. Known-only formulas preserved.",
+      "hits": [
+        {
+          "line": 19,
+          "source": "  if(rows.some(row=>row.netPnlMinor===null))return [];"
+        },
+        {
+          "line": 21,
+          "source": "    .filter((row):row is SetupResult&{netPnlMinor:number} => row.trades > 0&&row.netPnlMinor!==null)"
+        },
+        {
+          "line": 22,
+          "source": "    .sort((a, b) => b.netPnlMinor - a.netPnlMinor || a.name.localeCompare(b.name))"
+        }
+      ]
+    }
+  ],
+  "specific_exclusions": [
+    {
+      "path": "lib/trading/calendar-stats.ts",
+      "handling": "previous??0 initializes an unseen temporal bucket only; day.netPnlMinor===null or held===null propagates null before addition."
+    },
+    {
+      "path": "lib/trading/import/jobs.ts",
+      "handling": "otherFeesMinor??0 belongs only to unchanged legacy financial signature; v2 signature has its own explicit tagged snapshot branch."
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "handling": "otherFeesMinor??0 belongs to unchanged legacy numeric constructor; v2 build and explicit edit branch preserve null."
+    },
+    {
+      "path": "lib/trading/evaluation-rules.ts",
+      "handling": "standing?.netPnlMinor??null preserves unavailable; current/daily claims are withheld when null."
+    }
+  ],
+  "nullable_coalescing_log": "/private/tmp/vertsai-phase5-nullable-coalescing-audit.log",
+  "nullable_coalescing_sha256": "0deaf71e971fc78cfbe4bc810043730fb2544e30f6257361002b4f952d29d7f9",
+  "financial_values_in_execution_identity": false,
+  "review_note": "Actual source-hit ledger with per-consumer handling; runtime behavioral proof is separately bound to F5 matrix and preserved/affected gates, not inferred from this scan."
+}

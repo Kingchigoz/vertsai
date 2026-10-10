@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T03:05:24.886763+00:00",
+  "fixture_session": 72062,
+  "fixture_shutdown": "Ctrl-C exit0 after final browser pass",
+  "listener_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4318",
+      "-sTCP:LISTEN"
+    ],
+    "exit": 1,
+    "stdout_bytes": 0,
+    "stderr_bytes": 0,
+    "no_listener": true
+  },
+  "browser_cleanup": "Root closed tab and reset viewport in PHASE_4_BROWSER_FINAL_PASS.json"
+}

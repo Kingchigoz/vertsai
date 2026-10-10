@@ -1,0 +1,26 @@
+{
+  "at_utc": "2026-10-08T09:53:29.523894+00:00",
+  "status": "ROOT byte-exact narrow7correction scope/replay/history proof PASS; required Chrome/final independent acceptance pending",
+  "corrected_sources": 6,
+  "review_files": 7,
+  "audited_inventory": 256,
+  "actual_changes": [
+    "app/app/trades/[tradeId]/page.tsx",
+    "lib/firestore/import-financial-groups.ts",
+    "lib/firestore/trades.ts",
+    "tests/fixtures/import-phase-5-hashes.json",
+    "tests/import-phase-5-edits.test.ts",
+    "tests/import-phase-5-readers.test.ts",
+    "tests/import-phase-5-ui.test.ts"
+  ],
+  "packet_sha256": "d14e04b76d4a4ed6967d91d24abb8cc88c2181e725400d1c07ea414289604f27",
+  "correction_files_sha256": "28665ee5c0479b1e9ba3f9317c7b8c835cef542678d295f62728c0c7d95b8f44",
+  "correction_diff_sha256": "12bf20adf1766d06d3f5081a5c57d65d293a66527fbc8b9c0e2054f3ef5fe5e0",
+  "original256source_backups_exact": true,
+  "original14artifact_backups_exact": true,
+  "original_supersession_reason_and_old_hashes_preserved": true,
+  "unchanged_old159union_and127protected_and10retired": true,
+  "historical_evidence_gap": "One separately disclosed ancillary raw ps trace overwritten, original metadata preserved and old hash verified by root before overwrite; no recreation claimed.",
+  "source_test_Git_mutation": "none",
+  "all_match": true
+}

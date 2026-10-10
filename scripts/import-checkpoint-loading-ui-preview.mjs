@@ -1,0 +1,48 @@
+import {readFile,writeFile,mkdir,mkdtemp,copyFile,symlink,realpath} from 'node:fs/promises';
+import {resolve,dirname,relative} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {spawn} from 'node:child_process';
+import ts from 'typescript';
+const root=resolve(dirname(fileURLToPath(import.meta.url)),'..'),port=Number(process.argv[2]??4340),manifestPath=process.argv[3];
+if(!Number.isInteger(port)||port<1024||port>65535||!manifestPath)throw Error('Explicit owned loopback port and final-index manifest required');
+const manifest=JSON.parse(await readFile(manifestPath,'utf8')),indexed=new Map(manifest.entries.map(row=>[row.path,row])),hash=b=>createHash('sha256').update(b).digest('hex');
+const fakes={'components/app/PresenceStamp.tsx':'"use client";export function usePresenceRaw(serverRaw:string|null){return serverRaw;}'};
+const packages=new Set(['react','react/jsx-runtime','next/link','next/navigation','next/image','next/headers','lucide-react','node:crypto']);
+const modules=new Map();
+async function graph(file){const name=relative(root,file);if(modules.has(name))return;if(!indexed.has(name)||await realpath(file)!==file)throw Error(`Unindexed supplement source ${name}`);const bytes=await readFile(file);if(hash(bytes)!==indexed.get(name).sha256)throw Error(`Source differs from index ${name}`);modules.set(name,hash(bytes));if(Object.hasOwn(fakes,name)||name.endsWith('.png'))return;const ast=ts.createSourceFile(name,bytes.toString(),ts.ScriptTarget.Latest,true);function dynamic(node){if(ts.isCallExpression(node)&&(node.expression.kind===ts.SyntaxKind.ImportKeyword||ts.isIdentifier(node.expression)&&node.expression.text==='require'))throw Error(`Dynamic module refused ${name}`);ts.forEachChild(node,dynamic);}dynamic(ast);for(const n of ast.statements){if(!(ts.isImportDeclaration(n)||ts.isExportDeclaration(n))||!n.moduleSpecifier)continue;if(ts.isImportDeclaration(n)&&(n.importClause?.isTypeOnly||n.importClause&&!n.importClause.name&&n.importClause.namedBindings&&ts.isNamedImports(n.importClause.namedBindings)&&n.importClause.namedBindings.elements.every(e=>e.isTypeOnly))||ts.isExportDeclaration(n)&&n.isTypeOnly)continue;const spec=n.moduleSpecifier.text;if(packages.has(spec))continue;if(!spec.startsWith('@/')&&!spec.startsWith('.'))throw Error(`External supplement module refused ${spec}`);const base=spec.startsWith('@/')?resolve(root,spec.slice(2)):resolve(dirname(file),spec);let target;for(const q of [base,base+'.ts',base+'.tsx']){try{await readFile(q);target=q;break;}catch{}}if(!target)throw Error(`Unresolved ${spec}`);await graph(target);}}
+await graph(resolve(root,'app/app/insights/loading.tsx'));await graph(resolve(root,'tests/fixtures/import-checkpoint-loading-ui-preview.tsx'));
+const workspace=await mkdtemp('/private/tmp/vertsai-checkpoint-loading-ui-');
+for(const [name] of modules){await mkdir(dirname(resolve(workspace,name)),{recursive:true});if(Object.hasOwn(fakes,name))await writeFile(resolve(workspace,name),fakes[name]);else await copyFile(resolve(root,name),resolve(workspace,name));}
+await symlink(resolve(root,'node_modules'),resolve(workspace,'node_modules'));
+await mkdir(resolve(workspace,'app'),{recursive:true});await mkdir(resolve(workspace,'fixture'),{recursive:true});await mkdir(resolve(workspace,'public/brand'),{recursive:true});
+for(const name of ['insights-desk.png','insights-desk-light.png','mountain.png','mountain-light.png'])await copyFile(resolve(root,'public/brand',name),resolve(workspace,'public/brand',name));
+await copyFile(resolve(root,'app/globals.css'),resolve(workspace,'app/globals.css'));
+await writeFile(resolve(workspace,'fixture/cookies.ts'),'import {AsyncLocalStorage} from "node:async_hooks";const request=new AsyncLocalStorage<Record<string,string>>();export const withFixtureCookies=<T>(values:Record<string,string>,action:()=>Promise<T>)=>request.run(values,action);export async function cookies(){const values=request.getStore();if(!values)throw Error("Missing isolated cookie context");return {get:(name:string)=>values[name]===undefined?undefined:{name,value:values[name]}};}');
+await writeFile(resolve(workspace,'app/layout.tsx'),'import "./globals.css";export default function Layout({children}:{children:React.ReactNode}){return <html lang="en"><body>{children}</body></html>}');
+const page=`import {cloneElement,type ReactElement,type ReactNode} from 'react';
+import ActualLoading from './app/insights/loading';
+import {withFixtureCookies} from '../fixture/cookies';
+import Supplement from '../tests/fixtures/import-checkpoint-loading-ui-preview';
+import {PRESENCE_COOKIE,serializePresence} from '../lib/presence';
+import {SESSION_COOKIE} from '../lib/auth/constants';
+import {presenceTag} from '../lib/presence-identity';
+import {THEME_COOKIE} from '../lib/theme';
+export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|undefined>>}){
+ const p=await searchParams,choices=['owned','none','unknown','malformed','foreign','missing-session','no-theme'];const scenario=choices.includes(p.case??'')?p.case!:'owned',theme=p.theme==='light'?'light':'dark';
+ const owner='loading-fixture-owner',header=Buffer.from(JSON.stringify({alg:'none'})).toString('base64url'),payload=Buffer.from(JSON.stringify({sub:owner})).toString('base64url');
+ const values:Record<string,string>={[SESSION_COOKIE]:header+'.'+payload+'.fixture',[THEME_COOKIE]:theme,[PRESENCE_COOKIE]:serializePresence({tag:presenceTag(scenario==='foreign'?'loading-other-owner':owner),accounts:scenario==='none'?false:scenario==='unknown'?null:true,finance:null,setups:null,financeWrites:0})};
+ if(scenario==='malformed')values[PRESENCE_COOKIE]='malformed-fixture-hint';if(scenario==='missing-session')delete values[SESSION_COOKIE];if(scenario==='no-theme')delete values[THEME_COOKIE];
+ const content=await withFixtureCookies(values,async()=>{const entry=await ActualLoading() as ReactElement<{workspace:ReactElement<{children:ReactNode}>}>;const serverWorkspace=entry.props.workspace;const compose=serverWorkspace.type as (props:{children:ReactNode})=>Promise<ReactNode>;const workspace=await compose(serverWorkspace.props);return cloneElement(entry,{workspace:workspace as ReactElement<{children:ReactNode}>});});
+ return <Supplement scenario={scenario} theme={theme}>{content}</Supplement>;
+}`;
+await writeFile(resolve(workspace,'app/page.tsx'),page);
+await writeFile(resolve(workspace,'package.json'),JSON.stringify({private:true,dependencies:{next:'16.3.4',react:'19.2.8','react-dom':'19.2.8'}}));
+await writeFile(resolve(workspace,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',lib:['dom','esnext'],module:'esnext',moduleResolution:'bundler',jsx:'react-jsx',esModuleInterop:true,skipLibCheck:true,baseUrl:'.',paths:{'@/*':['./*']},noEmit:true},include:['**/*.ts','**/*.tsx']}));
+await writeFile(resolve(workspace,'postcss.config.mjs'),'export default {plugins:{"@tailwindcss/postcss":{}}};');
+await writeFile(resolve(workspace,'next.config.mjs'),`export default {devIndicators:false,outputFileTracingRoot:${JSON.stringify(workspace)},webpack(config){config.resolve.alias['next/headers']=${JSON.stringify(resolve(workspace,'fixture/cookies.ts'))};return config;}};`);
+const inputs={cases:['owned','none','unknown','malformed','foreign','missing-session','no-theme'],themes:['dark','light'],owner:'loading-fixture-owner',differentOwner:'loading-other-owner',cookies:'Per-request AsyncLocalStorage doubles only, no browser cookie writes',derivation:'Actual indexed loading.tsx invokes deterministic cookies; its actual WorkspaceLoadingBackdrop server component is resolved inside the same request context; actual EntryLoading/frame/owner parser and HEAD FirstRun render.'};
+await writeFile(resolve(workspace,'inputs.json'),JSON.stringify(inputs,null,2)+'\n');
+const isolation={version:1,indexTree:manifest.indexTree,manifestSha256:manifest.manifestSha256,workspace,launcherPid:process.pid,url:`http://127.0.0.1:${port}`,runtimeHashes:Object.fromEntries([...modules].filter(([name])=>!Object.hasOwn(fakes,name))),infrastructureOriginalSourceHashes:Object.fromEntries([...modules].filter(([name])=>Object.hasOwn(fakes,name))),styleSha256:hash(await readFile(resolve(root,'app/globals.css'))),inputSha256:hash(await readFile(resolve(workspace,'inputs.json'))),launcherSha256:hash(await readFile(fileURLToPath(import.meta.url))),cookieInfrastructureSha256:hash(await readFile(resolve(workspace,'fixture/cookies.ts'))),generatedPageSha256:hash(Buffer.from(page)),infrastructureDoubles:fakes,limits:'Loopback synthetic inputs only; no credentials, .env, auth verification, database, API, AI, production data or writes; not a cold paint or production E2E claim'};
+await writeFile(resolve(workspace,'isolation.json'),JSON.stringify(isolation,null,2)+'\n');console.log(JSON.stringify(isolation));
+const child=spawn(process.execPath,[resolve(root,'node_modules/next/dist/bin/next'),'dev','--webpack','--hostname','127.0.0.1','--port',String(port)],{cwd:workspace,stdio:'inherit',env:{PATH:process.env.PATH,TMPDIR:'/private/tmp',NODE_ENV:'development',NEXT_TELEMETRY_DISABLED:'1',CI:'1'}});for(const signal of ['SIGINT','SIGTERM'])process.on(signal,()=>child.kill(signal));child.on('exit',code=>{process.exitCode=code??1;});

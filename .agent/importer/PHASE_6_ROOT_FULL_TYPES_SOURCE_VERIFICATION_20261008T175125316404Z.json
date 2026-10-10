@@ -1,0 +1,56 @@
+{
+  "at_utc": "2026-10-08T17:51:25.316404+00:00",
+  "status": "PASS",
+  "snapshots": [
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-BEFORE.json",
+      "sha256": "260b9e0f5dc645f0622c79a13b1609d61eaf6322aa27c43b9241b7a492e9b823",
+      "at_utc": "2026-10-08T17:38:51.789336+00:00",
+      "label": "frozen-final-full-full-BEFORE"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-AFTER.json",
+      "sha256": "df02c5d463e86e0b08f67deae7748bc5da36fd84ed723cb3cf198a4c073bc5f3",
+      "at_utc": "2026-10-08T17:45:12.559402+00:00",
+      "label": "frozen-final-full-full-AFTER"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-BEFORE.json",
+      "sha256": "976d68c350d6cd3a79c1db67531541be8093d2019c2f693ff0d6ffc42e2370db",
+      "at_utc": "2026-10-08T17:45:12.740068+00:00",
+      "label": "frozen-final-full-post-full-types-BEFORE"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-AFTER.json",
+      "sha256": "291d72e37d3356223941d50b7c6b2cdd02b5e5c9ac77af9b08c895e53b899ee7",
+      "at_utc": "2026-10-08T17:45:16.352683+00:00",
+      "label": "frozen-final-full-post-full-types-AFTER"
+    }
+  ],
+  "actual_typed_inventory_command": [
+    "rg",
+    "--files",
+    "--hidden",
+    "-g",
+    "*.ts",
+    "-g",
+    "*.tsx",
+    "-g",
+    "*.mts",
+    "-g",
+    "!node_modules/**",
+    "-g",
+    "!.next/**",
+    "-g",
+    "!.git/**"
+  ],
+  "actual_typed_count": 813,
+  "project_count": 747,
+  "candidate_count": 56,
+  "generated_count": 9,
+  "tsconfig_sha256": "d3a6a09b261ce0a750d67496933faa0158f99d798d7277e440d3799260cc7c59",
+  "candidate_manifest_sha256": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853",
+  "errors": [],
+  "root_source_or_git_mutation": false,
+  "note": "Actual rg inventory includes .agent typed files under the unchanged compiler configuration, and generated declarations are bound separately. Snapshot source maps are equal across full/post-full boundaries and to current actual bytes. Command success is verified separately; this is not independent acceptance."
+}

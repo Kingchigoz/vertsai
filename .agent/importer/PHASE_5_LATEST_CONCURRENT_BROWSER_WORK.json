@@ -1,0 +1,21 @@
+{
+  "at_utc": "2026-10-08T07:15:08.493329+00:00",
+  "items": [
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "runtime_snapshot_sha256": "237b770eb1a20d74b759bacd8314f47dd2a8896e3f1e644bc6ccf28f83af7b4e",
+      "current_sha256": "63f0ad261e689b559b7f8267bdf5ccda4735d0404df5f140b6665a043bb66a69",
+      "backup": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-phase5-concurrent-browser-_755vh9w/components/app/insights/InsightCharts.tsx",
+      "attribution": "Sol explicitly confirms external changes after fixture snapshot; preserve full current bytes; importer changes already present in runtime snapshot remain in final importer diff"
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "runtime_snapshot_sha256": "794f98804f06c159fcf6537cdba13cddcdafd024ff5ad13fdedc94d7e4962b13",
+      "current_sha256": "83fceefca33f860db66d9f7ef1009c133c4ec97d86f8d3506b66c8de57d8b419",
+      "backup": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-phase5-concurrent-browser-_755vh9w/components/app/insights/InsightsScreen.tsx",
+      "attribution": "Sol explicitly confirms external changes after fixture snapshot; preserve full current bytes; importer changes already present in runtime snapshot remain in final importer diff"
+    }
+  ],
+  "backup": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-phase5-concurrent-browser-_755vh9w",
+  "mutated_source": false
+}

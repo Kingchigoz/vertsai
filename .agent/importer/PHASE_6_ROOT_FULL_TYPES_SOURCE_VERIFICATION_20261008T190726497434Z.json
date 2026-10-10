@@ -1,0 +1,68 @@
+{
+  "at_utc": "2026-10-08T19:07:26.497434+00:00",
+  "status": "PASS",
+  "snapshots": [
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-full-BEFORE.json",
+      "sha256": "b8b59a59c986c7d768965f017a2e05133c42d68bf92615934238c533e438565b",
+      "at_utc": "2026-10-08T18:54:32.705145+00:00",
+      "label": "correction-frozen-full-1-full-BEFORE"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-full-AFTER.json",
+      "sha256": "f763237adf6196f970d49f9947c3be3e98527a60c2ac8f8d897db328803f039c",
+      "at_utc": "2026-10-08T19:04:00.665176+00:00",
+      "label": "correction-frozen-full-1-full-AFTER"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-post-full-types-BEFORE.json",
+      "sha256": "af336f82599996d637a19715412a83ddb3453015cfe032935229993842e59158",
+      "at_utc": "2026-10-08T19:04:00.865478+00:00",
+      "label": "correction-frozen-full-1-post-full-types-BEFORE"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-post-full-types-AFTER.json",
+      "sha256": "56dadb73f0e1634cec242d29f827b3db039d6564008de82c1dd926a33c9f24d9",
+      "at_utc": "2026-10-08T19:04:05.361312+00:00",
+      "label": "correction-frozen-full-1-post-full-types-AFTER"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-phase6-post-full-types-BEFORE.json",
+      "sha256": "39def42c0aa9a9f79b78fad17d1e897e1fd720ecc99d1f30c9840c7ab934b416",
+      "at_utc": "2026-10-08T19:04:05.581057+00:00",
+      "label": "correction-frozen-full-1-phase6-post-full-types-BEFORE"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-phase6-post-full-types-AFTER.json",
+      "sha256": "0d009c52d7f387313e55023807f30527e2f4320dba19a80610d0dd1748121e63",
+      "at_utc": "2026-10-08T19:04:09.001426+00:00",
+      "label": "correction-frozen-full-1-phase6-post-full-types-AFTER"
+    }
+  ],
+  "actual_typed_inventory_command": [
+    "rg",
+    "--files",
+    "--hidden",
+    "-g",
+    "*.ts",
+    "-g",
+    "*.tsx",
+    "-g",
+    "*.mts",
+    "-g",
+    "!node_modules/**",
+    "-g",
+    "!.next/**",
+    "-g",
+    "!.git/**"
+  ],
+  "actual_typed_count": 814,
+  "project_count": 747,
+  "candidate_count": 56,
+  "generated_count": 11,
+  "tsconfig_sha256": "d3a6a09b261ce0a750d67496933faa0158f99d798d7277e440d3799260cc7c59",
+  "candidate_manifest_sha256": "efd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098",
+  "errors": [],
+  "root_source_or_git_mutation": false,
+  "note": "Actual rg inventory includes .agent typed files under the unchanged compiler configuration, and generated declarations are bound separately. Snapshot source maps are equal across full/post-full boundaries and to current actual bytes. Command success is verified separately; this is not independent acceptance."
+}

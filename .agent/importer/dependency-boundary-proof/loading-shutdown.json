@@ -1,0 +1,22 @@
+{
+  "atUtc": "2026-10-09T02:03:03.784684+00:00",
+  "status": "OWNED_LOADING_PREVIEW_STOPPED_PORT_NO_LISTENER",
+  "port": 4341,
+  "workspace": "/private/tmp/vertsai-checkpoint-loading-ui-KBQoRb",
+  "launcherPid": 47686,
+  "launcherCommand": "node scripts/import-checkpoint-loading-ui-preview.mjs 4341 /var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7-manifest.json",
+  "ownedListenersBefore": [
+    {
+      "pid": 47701,
+      "cwdEvidence": "p47701\nfcwd\nn/private/tmp/vertsai-checkpoint-loading-ui-KBQoRb\n",
+      "command": "next-server (v16.3.4)"
+    }
+  ],
+  "listenerAfter": false,
+  "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+  "isolationSha256": "fd979ae1be013fe6a21bf318d45e952a0277050aff316c17f2e52c597efdba69",
+  "onlyOwnedProcessesStopped": true,
+  "supersededLoadingPreviewPort4340AlreadyStopped": true,
+  "noOtherUserServerTouched": true,
+  "nativeRestorationEvidence": "Root separately reports owned windows/tabs closed and user-observed485x740/Fit/toolbar1 restored; user Claude debugger left untouched. This is not a claim of original r4 restoration values."
+}

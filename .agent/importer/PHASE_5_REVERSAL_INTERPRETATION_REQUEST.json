@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "id": "P5-A3",
+  "at_utc": "2026-10-08T05:53:52.625878+00:00",
+  "scope": "Exact existing five-row XYZ fee-less source: generic declared parser refuses original two-space date/time connector; no source normalization shortcut or parser edits until Astra explicit decision",
+  "base_contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+  "prior_A2_authorization_sha256": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+  "status": "Astra narrowly defining; Sol continues independent Phase5 work; no interim audit",
+  "backup": "/private/tmp/vertsai-phase5-reversal-interpretation-a3mpsk3q",
+  "files": [
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "current_before_A3_sha256": "96ce4e3d9434fe3ff2f054c9244a39d37a7c8b2ca7f5f0b2cc5bc45b445632b8",
+      "bytes": 75124
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "current_before_A3_sha256": "7c4915ed388405871f59be0a63d94225b960d695410d4cdf0ae347eef3ba6231",
+      "bytes": 34003
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "current_before_A3_sha256": "2a00dbb73780f453335c1d5d62ee5e1013620128feaa43b5f6ec7d95733ffbad",
+      "bytes": 13840
+    }
+  ]
+}

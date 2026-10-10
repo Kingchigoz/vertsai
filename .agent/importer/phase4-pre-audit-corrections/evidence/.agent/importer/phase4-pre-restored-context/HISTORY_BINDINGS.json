@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "original_manifest_sha256": "cd320532fd5b0962198d571bd1434e793d849f033fe6ae083d866aea17023de9",
+  "rebased_evidence_bindings": {
+    ".agent/importer/PHASE_4_BASELINE.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_BASELINE.json",
+      "sha256": "a7ec87781639555a309b37ab028e212ae9d2e4aa6f92a835ec1f0567440d2ff9"
+    },
+    ".agent/importer/PHASE_4_BROWSER_FINAL_PASS.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_BROWSER_FINAL_PASS.json",
+      "sha256": "035f6ea6bd0d2700cb5511d2cedf10156b98ccccf559e037512502cae5b5a36b"
+    },
+    ".agent/importer/PHASE_4_BROWSER_FIRST_PASS.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_BROWSER_FIRST_PASS.json",
+      "sha256": "11e8be3e4a098b242647d023bd60cf6560f48c07e81d74b2631648739acc3b40"
+    },
+    ".agent/importer/PHASE_4_BROWSER_ISOLATION.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_BROWSER_ISOLATION.json",
+      "sha256": "c9719da32a981ace11a983ed01914ff149c39fead561e9ca3b18c0548bc35cb7"
+    },
+    ".agent/importer/PHASE_4_BROWSER_SHUTDOWN.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_BROWSER_SHUTDOWN.json",
+      "sha256": "79d4207eb455d957e866b140b239d4ab0d9e9254969214309b6865881f4cccbe"
+    },
+    ".agent/importer/PHASE_4_CANDIDATE.diff": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_CANDIDATE.diff",
+      "sha256": "5d8c808a04db7631991beba9250a4300f64f1cd95693a596c5887176a020431f"
+    },
+    ".agent/importer/PHASE_4_CANDIDATE_FILES.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_CANDIDATE_FILES.json",
+      "sha256": "f1e61778b0c89e1e1993212342dc3ad99ca42cb27570f8e89c737e3f4317b0bd"
+    },
+    ".agent/importer/PHASE_4_CONTRACT.md": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_CONTRACT.md",
+      "sha256": "d78d0c35fd22f488f1f1205cd64e21ece91ad885ce4461f368e870ef38cdaa5d"
+    },
+    ".agent/importer/PHASE_4_GATES.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_GATES.json",
+      "sha256": "75cb611d6ca9e9f5d7016bd6ca12c0a4dc33e59e8a3747e5590769481dc381b7"
+    },
+    ".agent/importer/PHASE_4_GENERATED_TYPES_BACKUP.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_GENERATED_TYPES_BACKUP.json",
+      "sha256": "62bb717138fbf7de44b0597eeb8832dd206474461f98b306cb050dbb14d1c830"
+    },
+    ".agent/importer/PHASE_4_MECHANICAL_TEST_AUTHORIZATIONS.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_MECHANICAL_TEST_AUTHORIZATIONS.json",
+      "sha256": "ba2230c833010b361fb2cb994628b370cb82033779e79eba7ce8ae6332861e76"
+    },
+    ".agent/importer/PHASE_4_TYPE_SOURCES.json": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/PHASE_4_TYPE_SOURCES.json",
+      "sha256": "1f2aa0e054201960a762f1341e488ef51a191c32a3a301fc30c866b66cc6a3d2"
+    },
+    ".agent/importer/browser/phase4-desktop-archive-consent.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-archive-consent.jpg",
+      "sha256": "8d615945ec6f160719ff5a64fa9a0186e254b0320fb589c3f2a501ecc25dc3b7"
+    },
+    ".agent/importer/browser/phase4-desktop-archived.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-archived.jpg",
+      "sha256": "bb62c4ab0b6271ba239f1feb8f55a04453aba368f8374852c2fab0a93c388c27"
+    },
+    ".agent/importer/browser/phase4-desktop-completed.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-completed.jpg",
+      "sha256": "2191e75f241ecec683571501e5fd2593609b4fd3393ca443558d186c05998ca3"
+    },
+    ".agent/importer/browser/phase4-desktop-history-first.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-history-first.jpg",
+      "sha256": "2caed13c9869b286f2c9e098b42cc009b8b12b3b2d50fed6f14edb399ee28969"
+    },
+    ".agent/importer/browser/phase4-desktop-history-next.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-history-next.jpg",
+      "sha256": "bff62e9da14a4590337de6617437aa35b2852d3f2d17ad6bc43b95ca0dd9fea3"
+    },
+    ".agent/importer/browser/phase4-desktop-paused.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-paused.jpg",
+      "sha256": "f248d57c8c564146cfc4c5e0e46707cb54e7ea978f63e1b6e122631ec82cc076"
+    },
+    ".agent/importer/browser/phase4-desktop-queued.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-queued.jpg",
+      "sha256": "079b9fc2b214be7173a77f80333deca49edbd10b4dffeeacad28e04fbc61b61f"
+    },
+    ".agent/importer/browser/phase4-desktop-retry-blocked.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-retry-blocked.jpg",
+      "sha256": "8225f22c5b82b86ad5b6efc2281e74dde07ed5018ba563eeabe56353ca5cbf11"
+    },
+    ".agent/importer/browser/phase4-desktop-running.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-desktop-running.jpg",
+      "sha256": "963bd880def1e88d16530dde4b8928c21751adae57a42aa2635b0763cf199c76"
+    },
+    ".agent/importer/browser/phase4-final-desktop-terminal-history.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-final-desktop-terminal-history.jpg",
+      "sha256": "96bc204dab3c393df5cb192a76da1c9d618d24757b583d2b8c9b5f03b09ed8bd"
+    },
+    ".agent/importer/browser/phase4-final-mobile-active-history.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-final-mobile-active-history.jpg",
+      "sha256": "13e19e93b6f1defde58aa3de710a03ca907150bf0d67a67fcf33ba5300c76f81"
+    },
+    ".agent/importer/browser/phase4-final-mobile-history-next.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-final-mobile-history-next.jpg",
+      "sha256": "323e94b83200213712d0306d8ccce5a49f71226de50648f31abd0c9ba42be07d"
+    },
+    ".agent/importer/browser/phase4-mobile-archive-consent.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-archive-consent.jpg",
+      "sha256": "d921756182a5caa7e6be96b7b27ef19d74a95f3216181d97faeed878bdb60884"
+    },
+    ".agent/importer/browser/phase4-mobile-archived.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-archived.jpg",
+      "sha256": "5a017520d655d606d41cef3e768893f7d021f9e14f3785334f3dc0ae5502e14d"
+    },
+    ".agent/importer/browser/phase4-mobile-completed.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-completed.jpg",
+      "sha256": "16f111205b2348e25e209f6608272b4faa1714ed3d0bc87dafaa30b86a5682bf"
+    },
+    ".agent/importer/browser/phase4-mobile-history-next.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-history-next.jpg",
+      "sha256": "e8c7aad0ea97406e9372be9beaae41e769707db23bc024bce5018141907b8160"
+    },
+    ".agent/importer/browser/phase4-mobile-paused.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-paused.jpg",
+      "sha256": "7614900c892a18138dd25abcc31974cb27221dd45db73807176e4a1ddbac2211"
+    },
+    ".agent/importer/browser/phase4-mobile-queued.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-queued.jpg",
+      "sha256": "4f51154b78ead56429334ad4065b7f4a07adbc39ee0049a8a088eddcb28563f3"
+    },
+    ".agent/importer/browser/phase4-mobile-retry-blocked.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-retry-blocked.jpg",
+      "sha256": "95db7816a2ca38669dfee860db936dda39482ec74dea556b09d16f53a12c76b9"
+    },
+    ".agent/importer/browser/phase4-mobile-running.jpg": {
+      "path": ".agent/importer/phase4-pre-restored-context/evidence/.agent/importer/browser/phase4-mobile-running.jpg",
+      "sha256": "838b6a55ed97b744f025d456d246b4f059fcc48c27dcf1197a83206bb0c15925"
+    }
+  },
+  "original_absolute_logs_unchanged": {
+    "/private/tmp/vertsai-phase4-preserved-phase4-focused.log": {
+      "sha256": "48d6d2c6f6e2d1a05f004cfbf7b7b93b76dc8f05c97512344a25e751c4819a26",
+      "bytes": 15278
+    },
+    "/private/tmp/vertsai-phase4-preserved-focused.log": {
+      "sha256": "3d8a849597a1c28ee4aa1e048b4a89a9b004dcd7bf070f0de1bc2466761c69f0",
+      "bytes": 16485
+    },
+    "/private/tmp/vertsai-phase4-preserved-slice11.log": {
+      "sha256": "0db558209a768d3893c0439f93eb13a871d93300f1b48f48307a9d74f48e10ca",
+      "bytes": 17902
+    },
+    "/private/tmp/vertsai-phase4-preserved-slice10.log": {
+      "sha256": "c88837fe63e3eeb709f5f0b443b010bd735c13eae1eb61de09b29cbd472d6d52",
+      "bytes": 28217
+    },
+    "/private/tmp/vertsai-phase4-preserved-accepted.log": {
+      "sha256": "96e0a20f1a9e3464d1a41e80f37843a901397df6615d111c6be611410e8f7631",
+      "bytes": 43268
+    },
+    "/private/tmp/vertsai-phase4-preserved-foundations.log": {
+      "sha256": "9debb32fa0feba5adac466ba179b630bca87aa95c61ef759e4d793e3b14da064",
+      "bytes": 54143
+    },
+    "/private/tmp/vertsai-phase4-preserved-legacy.log": {
+      "sha256": "3ca0144e0bd02ef55851d67e4cfba6005375765acb4a8f3dff7a1eabdb0e6e71",
+      "bytes": 45592
+    },
+    "/private/tmp/vertsai-phase4-preserved-ui-calendar.log": {
+      "sha256": "9a038cfb088af9279ae88ce4d92e31a6adccf87134ec4f877f951b555ba4d756",
+      "bytes": 67872
+    },
+    "/private/tmp/vertsai-phase4-final-guards.log": {
+      "sha256": "7b6617275c577ffa2f07e913fbdfebd218f5a9bed07dde35fdfa4c1a0d21ddea",
+      "bytes": 3524
+    },
+    "/private/tmp/vertsai-phase4-engine-security.log": {
+      "sha256": "110ef770b0b7ce1ef08ee7fb409c5502c3d2513ff18969ab6b489112817626be",
+      "bytes": 61607
+    },
+    "/private/tmp/vertsai-phase4-types-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/private/tmp/vertsai-phase4-lint-final.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/private/tmp/vertsai-phase4-whitespace.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    "/private/tmp/vertsai-phase4-full-final.log": {
+      "sha256": "84f8c2fea79ae79f5a5c8319429146e687789404ef001f587e1dd1e5f3f06923",
+      "bytes": 832345
+    },
+    "/private/tmp/vertsai-phase4-types-post-full.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  },
+  "source_capture": "source/ (all47original review files)"
+}

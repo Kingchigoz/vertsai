@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T04:51:45.280680+00:00",
+  "backup": "/private/tmp/vertsai-phase5-concurrent-33t4eb_v",
+  "changes": [
+    {
+      "path": "components/app/InsightsFirstRun.tsx",
+      "baseline_sha256": "7b6199b31e50cb59be0ac262d948bfa2bc34cbdfac8c4b35399b7d055ca9d8e8",
+      "current_sha256": "40226104b7e1d7cc859dbace99a9900af4f6b9d6ab648c30d065ff28144c1e10",
+      "bytes": 19389,
+      "classification": "External concurrent change during Astra definition; root has made no production/test edits; must preserve."
+    },
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "baseline_sha256": "96915440e3226130266eba455dfdc77a05049ebdbb123cd863638a165d577822",
+      "current_sha256": "44da1fc469e08a68e63dc1ac747fac941695f7cacde8fe3e8e62d539cb6b2c5c",
+      "bytes": 25778,
+      "classification": "External concurrent change during Astra definition; root has made no production/test edits; must preserve."
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "baseline_sha256": "f999e8511241abe94f20c4e396ad30007458e2371e0b87d5145ab3aa34b12025",
+      "current_sha256": "bc04dc5d1c02551f0f391656f28c773849d86fc1bd9fb7cf5ba3bb478eabb976",
+      "bytes": 37954,
+      "classification": "External concurrent change during Astra definition; root has made no production/test edits; must preserve."
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "baseline_sha256": "3e141d575b9386408a478f4792b1eed6b4aa8336b6362efa866ff934dc708862",
+      "current_sha256": "8d7e79b960205cadaf1ce25ecb0a5de9278792177404234b5cb35003a4572518",
+      "bytes": 21603,
+      "classification": "External concurrent change during Astra definition; root has made no production/test edits; must preserve."
+    }
+  ]
+}

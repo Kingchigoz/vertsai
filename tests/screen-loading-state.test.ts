@@ -43,8 +43,11 @@ describe("Insights and Development: the screen, with the chooser only for a trad
     const firstRun = src("components/app/InsightsFirstRun.tsx");
     assert.match(entry, /<InsightsFirstRun[\s\S]*?chooser=\{frame === "with-account" \? <AccountSelectPlaceholder \/> : undefined\}/);
     assert.match(firstRun, /\{chooser \?\? \(account \? \(\s*<CalendarAccountSelect accounts=\{accounts\} account=\{account\} href=\{accountHref\} \/>\s*\) : null\)\}/, "the page's real chooser is unchanged");
-    assert.doesNotMatch(src("app/app/insights/page.tsx"), /chooser=/, "the page never passes a stand-in");
-    assert.match(src("app/app/insights/page.tsx"), /<InsightsFirstRun theme=\{theme\} accounts=\{accounts\} account=\{account\} accountHref=\{href\} \/>/);
+    const page = src("app/app/insights/page.tsx");
+    assert.doesNotMatch(page, /AccountSelectPlaceholder/, "the page never passes a stand-in");
+    assert.match(page, /<InsightsFirstRun theme=\{theme\} accounts=\{accounts\} account=\{undefined\} accountHref=\{firstRunHref\} \/>/);
+    assert.match(page, /const chooser = <InsightsScopeSelect options=\{options\} current=\{scopeParam\(scope\)\} \/>;/, "the analyzed route resolves its real scope chooser");
+    assert.match(page, /<InsightsScreen[\s\S]*?chooser=\{chooser\}/, "the populated screen receives the real scope chooser");
   });
 
   it("Development's page and loading screen are one component, differing only in the chooser", () => {

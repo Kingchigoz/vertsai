@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T15:31:59.043834+00:00",
+  "authorization": "Explicit human: Back up duplicate generated files and rerun TypeScript; authorization persists across turns",
+  "scope": "ONLY four byte-identical generated * 2.ts; originals and other generated files preserved",
+  "action": "Copied exact bytes to fresh private backup, verified, then removed only duplicate generated paths",
+  "backup": "/private/tmp/vertsai-phase6-generated-types-backup-ef96hqxp",
+  "count": 4,
+  "files": [
+    {
+      "path": ".next/dev/types/cache-life.d 2.ts",
+      "original": ".next/dev/types/cache-life.d.ts",
+      "sha256": "4f984436b10cfb43ccf7fc3114dcb851cbefa4d58b7d8ae741aaae0f6e330129",
+      "bytes": 5905,
+      "backup": "/private/tmp/vertsai-phase6-generated-types-backup-ef96hqxp/cache-life.d 2.ts"
+    },
+    {
+      "path": ".next/dev/types/root-params.d 2.ts",
+      "original": ".next/dev/types/root-params.d.ts",
+      "sha256": "f3387dd7800eec3c34273f7a8efad13e864598c7e8f788d321e407390989bb59",
+      "bytes": 101,
+      "backup": "/private/tmp/vertsai-phase6-generated-types-backup-ef96hqxp/root-params.d 2.ts"
+    },
+    {
+      "path": ".next/dev/types/routes.d 2.ts",
+      "original": ".next/dev/types/routes.d.ts",
+      "sha256": "5e2385687ff85a11dbeb1104ee84df704cc4150ec0a2f9efe97d7391d6d9bd78",
+      "bytes": 4912,
+      "backup": "/private/tmp/vertsai-phase6-generated-types-backup-ef96hqxp/routes.d 2.ts"
+    },
+    {
+      "path": ".next/dev/types/validator 2.ts",
+      "original": ".next/dev/types/validator.ts",
+      "sha256": "073376eed505359bf989ea820ca18ae733a605d6f350e46065bf24f59f8775ba",
+      "bytes": 22621,
+      "backup": "/private/tmp/vertsai-phase6-generated-types-backup-ef96hqxp/validator 2.ts"
+    }
+  ],
+  "post_cleanup_duplicate_ts_count": 0,
+  "typecheck_status": "Pending unchanged npx tsc --noEmit development check; not final milestone gate",
+  "production_source_Git_changes": "none"
+}

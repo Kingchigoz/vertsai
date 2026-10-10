@@ -1,0 +1,102 @@
+{
+  "at_utc": "2026-10-08T19:20:39.286513+00:00",
+  "status": "PASS_FINAL_INDEPENDENT_ACCEPTANCE_ACTUAL_BINDINGS",
+  "acceptance_pins": {
+    ".agent/importer/PHASE_6_ACCEPTANCE.md": "4231b560fbe212523f2ffeb054f0cc1e76f0d62c081f835a5774b1c4f67b03ed",
+    ".agent/importer/PHASE_6_FINAL_AUDIT_EVIDENCE.json": "49f7b76b2352e1e84b607c59644456d72d183d676148ac1dfebcd9f1c63be7fd",
+    ".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json": "e242c8164a25a309ce7d0b8598deb746874dbf15a944a3a5dfdb0c91f350aae6"
+  },
+  "accepted_inventory_matches_pre_audit_root_expected_union": true,
+  "accepted_current_hashes_verified": 285,
+  "final_audit_bound_inputs_verified": 13,
+  "independent_controls_actual_bindings": [
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-controls-2-FINAL.mjs"
+      ],
+      "script_sha256": "478053eb47496f4bc4f093d23a5e8ecee1c36b4999d436d3cfcd3a4f85f64681",
+      "log": "/private/tmp/phase6-astra-controls-2-FINAL.log",
+      "log_sha256": "bcec88e5d9a1cb33d3dc4ccc8f68d5c6afcea6c772a81e0e334400dedeb9b999",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-invalidated-FINAL.mjs"
+      ],
+      "script_sha256": "671bf0beda67690d4c06ede46330b8a7b733a6257325ee40aeb5ba50e8fda7f6",
+      "log": "/private/tmp/phase6-astra-invalidated-FINAL.log",
+      "log_sha256": "a8dcd084c567767e53a5d3457c67099c847b99d02e05bbaba6f4c1dac8792383",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-repeat-FINAL.mjs"
+      ],
+      "script_sha256": "55484a4038a1e2a5b808a8555e536b34f63bf7d30b305f9419046e54d9ee781a",
+      "log": "/private/tmp/phase6-astra-repeat-FINAL.log",
+      "log_sha256": "93e72c905d2bb9e31de0a0a545e20593976c3e775130b2c9678eef42614cc171",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "/private/tmp/phase6-astra-component-FINAL.mjs"
+      ],
+      "script_sha256": "3fb4873da5c33e77ed32ecb55b0274a546c0558d4bac5f2699344d3a62449986",
+      "log": "/private/tmp/phase6-astra-component-FINAL.log",
+      "log_sha256": "d9d1f9f9141a6d072691ec519bbcf3eefc175ebb3fc2066b2845b732e8b37d3b",
+      "exit_code": 0
+    },
+    {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "--test-name-pattern=P6-F",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts"
+      ],
+      "log": "/private/tmp/phase6-astra-correction-tests-FINAL.log",
+      "log_sha256": "cf562fc14a8118e6b2567d8b51fe1839fbffdcd25456294cf7f805293170b4a3",
+      "exit_code": 0,
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  ],
+  "current_corrected_evidence_hashes_verified": 334,
+  "findings": {
+    "P6-F1": {
+      "status": "CLOSED",
+      "evidence": "Actual \u00b12-minor changed combined reports refuse enrichment-conflict, writes remain49\u219249. Closed controls also preserve complete historical group cost and canonical row facts, including cancelling changes and coherently rehashed proof attacks. Proposed allocation is checked against actual individual results, never the retired descriptor."
+    },
+    "P6-F2": {
+      "status": "CLOSED",
+      "evidence": "Actual same-source combined-only receipt lists allocation-available; separately explicit allocation succeeds with net [915,47520], linked previous receipt and retired active group. Current source/revision/account/claim/ancestry checks and fresh two acknowledgments remain; no-list preview recovery is tested."
+    },
+    "P6-F3": {
+      "status": "CLOSED",
+      "evidence": "Original re-signed invalidated99999 attack now rejects financial. Eleven correction controls include22 corrupted manual/invalidated variants through get/list/page/index/update/rebuild and decoded Coach/Insights paths, plus legitimate edits. Exact execution-derived gross, allowed cost/net semantics, aliases and historical receipt links are bound."
+    },
+    "P6-F4": {
+      "status": "CLOSED",
+      "evidence": "Actual component-only DTO exposes proposed commission650 with totalCost unavailable. Closed8metrics and group facts retain basis/reasons, zero and negative signs. Changed member/group facts visible before acknowledgment; native mobile commission and desktop group565 captures reviewed; refreshed mobile allocation has both boxes unchecked."
+    }
+  },
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "EMPTY",
+  "root_implementation_or_Git_mutation": false,
+  "next_action": "Record PHASE 6 ACCEPTED \u2014 HUMAN CHECKPOINT; stop noPhase7"
+}

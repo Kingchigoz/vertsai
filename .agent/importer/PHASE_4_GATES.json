@@ -1,0 +1,362 @@
+{
+  "version": 1,
+  "gates": {
+    "phase4-focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 55.019,
+      "summary": {
+        "tests": 50,
+        "suites": 0,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-focused-final.log",
+      "output_bytes": 17320
+    },
+    "focused": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 107.607,
+      "summary": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-preserved-focused.log"
+    },
+    "slice11": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-saved-mapping-contract.test.ts",
+        "tests/import-phase-3-saved-mapping-repository.test.ts",
+        "tests/import-phase-3-saved-mapping-actions.test.ts",
+        "tests/import-phase-3-handoff-contract.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-handoff-actions.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 35.989,
+      "summary": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-preserved-slice11.log"
+    },
+    "slice10": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-generic-provenance.test.ts",
+        "tests/import-phase-3-generic-evaluation.test.ts",
+        "tests/import-phase-3-financial-addendum.test.ts",
+        "tests/import-phase-3-session-preview-contract.test.ts",
+        "tests/import-phase-3-session-preview-repository.test.ts",
+        "tests/import-phase-3-session-preview-actions.test.ts",
+        "tests/import-phase-3-legacy-bridge.test.ts",
+        "tests/import-phase-3-preview-approval.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 93.83,
+      "summary": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-preserved-slice10.log"
+    },
+    "accepted": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-review-actions.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-review-state.test.ts",
+        "tests/import-phase-3-mapping-confirmations.test.ts",
+        "tests/import-phase-3-mapping-workflow.test.ts",
+        "tests/import-phase-3-suggestions.test.ts",
+        "tests/import-phase-3-session-actions.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 60.064,
+      "summary": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-preserved-accepted.log"
+    },
+    "foundations": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-repository.test.ts",
+        "tests/import-parser-foundation.test.ts",
+        "tests/import-phase-2.test.ts",
+        "tests/import-phase-2-corrections.test.ts",
+        "tests/import-phase-3-contract.test.ts",
+        "tests/import-phase-3-source.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 45.985,
+      "summary": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 211,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-preserved-foundations.log"
+    },
+    "legacy": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import-ux.test.ts",
+        "tests/pnl-reconciliation.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 14.207,
+      "summary": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-preserved-legacy.log"
+    },
+    "ui-calendar": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 2.539,
+      "summary": {
+        "tests": 270,
+        "suites": 37,
+        "pass": 270,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-preserved-ui-calendar.log"
+    },
+    "post-authorization-guards": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "exit": 0,
+      "summary": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-final-guards.log",
+      "output_bytes": 3530
+    },
+    "engine-security": {
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/auth.test.ts",
+        "tests/trades.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/trade-list-actions.test.ts",
+        "tests/finance-domain.test.ts",
+        "tests/finance-repository.test.ts",
+        "tests/account-days.test.ts",
+        "tests/account-lifecycle.test.ts",
+        "tests/trade-precision.test.ts",
+        "tests/trade-paging.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 3.925,
+      "summary": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-engine-security.log",
+      "output_bytes": 61637
+    },
+    "types-final": {
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "exit": 0,
+      "seconds": 5.182,
+      "summary": {},
+      "log": "/private/tmp/vertsai-phase4-correction-clean-types-final.log",
+      "output_bytes": 0
+    },
+    "lint-final": {
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "app/api/internal/import-worker/route.ts",
+        "app/app/trades/import/job-actions.ts",
+        "app/app/trades/import/page.tsx",
+        "components/app/import/GenericTradeImport.tsx",
+        "components/app/import/ImportJobHistory.tsx",
+        "components/app/import/ImportSessionRecovery.tsx",
+        "components/app/import/ImportSourceRetention.tsx",
+        "components/app/import/TradeImportEntry.tsx",
+        "components/app/import/import-client-port.ts",
+        "components/app/import/import-job-polling.ts",
+        "lib/firestore/import-job-progress.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/firestore/import-source-retention.ts",
+        "lib/firestore/import-worker-control.ts",
+        "lib/firestore/import-worker-queue.ts",
+        "lib/firestore/imports.ts",
+        "lib/server/import-job-progress.ts",
+        "lib/server/import-source-retention.ts",
+        "lib/server/import-worker.ts",
+        "lib/trading/import/import-ui-labels.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "lib/trading/import/job-progress-contract.ts",
+        "lib/trading/import/session-archive-contract.ts",
+        "lib/trading/import/worker-contract.ts",
+        "scripts/import-phase-4-ui-preview.mjs",
+        "tests/fixtures/import-phase-4-ui-preview.tsx",
+        "tests/helpers/import-firestore.ts",
+        "tests/helpers/import-phase-4.ts",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts"
+      ],
+      "exit": 0,
+      "seconds": 6.004,
+      "summary": {},
+      "log": "/private/tmp/vertsai-phase4-correction-clean-lint-final.log",
+      "output_bytes": 0
+    },
+    "whitespace": {
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit": 0,
+      "seconds": 0.035,
+      "summary": {},
+      "log": "/private/tmp/vertsai-phase4-correction-clean-whitespace.log",
+      "output_bytes": 0
+    },
+    "full-final": {
+      "command": [
+        "npm",
+        "test"
+      ],
+      "exit": 1,
+      "seconds": 206.623,
+      "summary": {
+        "tests": 3295,
+        "suites": 525,
+        "pass": 3294,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "log": "/private/tmp/vertsai-phase4-correction-clean-full-final.log",
+      "output_bytes": 841183
+    }
+  }
+}

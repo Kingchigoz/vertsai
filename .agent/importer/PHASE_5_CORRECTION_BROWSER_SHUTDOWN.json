@@ -1,0 +1,97 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T09:55:21.934051+00:00",
+  "status": "OWNED_FIXTURE_STOPPED_CODE_GATE_COMPLETE_CHROME_PENDING",
+  "owned_exec_session": 69832,
+  "shutdown_control": {
+    "tool": "write_stdin",
+    "session_id": 69832,
+    "chars": "Ctrl-C",
+    "exit_code": 0,
+    "combined_output": ""
+  },
+  "port_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "combined_output": ""
+  },
+  "workspace_preserved": "/private/tmp/vertsai-phase5-correction-ui-HUlJTq",
+  "literal_module_bindings": {
+    "components/app/FinancialCoverage.tsx": {
+      "source_sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "copied_sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+      "declared_sha256": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2"
+    },
+    "components/app/TradeFinancialEvidence.tsx": {
+      "source_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "copied_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+      "declared_sha256": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a"
+    },
+    "lib/trading/decimal.ts": {
+      "source_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "copied_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "declared_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05"
+    },
+    "lib/trading/financial-knowledge.ts": {
+      "source_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "copied_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "declared_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391"
+    },
+    "lib/trading/import/canonical.ts": {
+      "source_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "copied_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "declared_sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a"
+    },
+    "lib/trading/import/contract-runtime.ts": {
+      "source_sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "copied_sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "declared_sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd"
+    },
+    "lib/trading/import/financial-observations.ts": {
+      "source_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "copied_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "declared_sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207"
+    },
+    "lib/trading/instruments.ts": {
+      "source_sha256": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "copied_sha256": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "declared_sha256": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2"
+    },
+    "lib/trading/markets.ts": {
+      "source_sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "copied_sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "declared_sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6"
+    },
+    "lib/trading/money.ts": {
+      "source_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "copied_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "declared_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a"
+    },
+    "lib/trading/pnl-reconciliation.ts": {
+      "source_sha256": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "copied_sha256": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "declared_sha256": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c"
+    }
+  },
+  "model": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_MODEL.json",
+    "sha256": "de2a6399398a5077516d629dff8abb58dfbffe9a98b8c2b150330f281bbae6c1"
+  },
+  "isolation": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_ISOLATION.json",
+    "sha256": "cd3d6ba8d3f8abf52fef1e5089232bbd0bfa0d7b7ddb2cb037833d890f1421f8"
+  },
+  "code_gate_verification_untouched": {
+    "path": ".agent/importer/PHASE_5_VERIFICATION.json",
+    "sha256": "99cb1e486a0f36bcd6d8c9a321f611b8ad379be340af4a41d73375d2d1bf1e0a"
+  },
+  "Chrome": "Not performed: Mac locked on all root availability attempts. No user Chrome windows touched. Required narrow confirmation remains pending human unlock.",
+  "resume": "Root can restart only this preserved exact isolated workspace on loopback with the same explicit safe env and perform one desktop/mobile historical-unavailable Chrome capture. No source/test/gate redo required if source/module/model hashes remain exact.",
+  "no_unrelated_process_stopped": true,
+  "no_old_raw_process_trace_or_verification_rewritten": true
+}

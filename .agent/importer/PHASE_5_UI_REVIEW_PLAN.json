@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "status": "Planned; no Phase5 visual verification performed yet",
+  "skill": {
+    "path": "/Users/king/.agents/skills/impeccable/SKILL.md",
+    "context_run_once": true,
+    "target": "components/app/import/ImportPreview.tsx",
+    "result": "SCOPED_EXISTING_ALLOWED; incumbent implementation is visual authority; no PRODUCT/DESIGN, no redesign/init",
+    "references_read": [
+      "reference/audit.md",
+      "reference/operate.md"
+    ],
+    "root_ui_edits": "none; Sol owns all UI edits",
+    "detector": "One run only after actual UI candidate finished; not yet run"
+  },
+  "contract": ".agent/importer/PHASE_5_CONTRACT.md",
+  "browser": "Actual installed Chrome, isolated loopback actual candidate modules and local fake services, no credentials/live routes",
+  "rounds": "One batched desktop/mobile round, one batch of material fixes and at most one confirmatory round",
+  "viewports": {
+    "desktop_minimum": [
+      1280,
+      800
+    ],
+    "mobile": [
+      390,
+      844
+    ]
+  },
+  "cases": [
+    "desktop CSV mapping/current explicit currency",
+    "known reported net/unavailable fees preview",
+    "unchecked and keyboard-current acknowledgments",
+    "group preview",
+    "completed/recovered durable job",
+    "persisted source/financial evidence",
+    "account lifetime known/individual outcomes unavailable",
+    "Calendar cross-day incompleteness",
+    "economic edit invalidation acknowledgment",
+    "Insights/coach financial coverage text"
+  ],
+  "evidence": "12\u201324 readable captures, AX/operation logs, exact current runtime hashes, overflow/focus/labels/error/loading checks and cleanup",
+  "ready_signal": "Sol will provide safe actual-module fixture when implementation ready",
+  "supplementary_cases": [
+    "P5-A2 canonical-money editor has explicit initially unselected required currency, ordered transforms and preserved raw monetary lexemes",
+    "P5-A3 exact two-space timestamp format entry/save/reload; ContextEditor and ConfirmationReview expose accessible separator count"
+  ],
+  "Chrome_preflight": ".agent/importer/PHASE_5_CHROME_PREFLIGHT.json",
+  "concurrent_window_policy": "Separate temporary native Chrome window; existing Insights tabs and debugging preserved"
+}

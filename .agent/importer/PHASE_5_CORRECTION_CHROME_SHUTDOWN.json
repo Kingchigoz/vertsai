@@ -1,0 +1,22 @@
+{
+  "at_utc": "2026-10-08T13:46:33.943299+00:00",
+  "status": "STOPPED_EXIT0_AFTER_NATIVE_CHROME_PASS",
+  "owned_session": 72244,
+  "root_signal": "write_stdin CtrlC returned exit0",
+  "root_port_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "only_owned_fixture_stopped": true,
+  "original_user_Chrome_window_preserved": "localhost:3000/app/development network error already present before test",
+  "temporary_Chrome_window_closed": true,
+  "device_settings_restored": "Responsive400/autoheight/Fit;devicetoolbaroff;Elements+ConsoleDrawer restored;DevToolsclosed",
+  "earlier_shutdown_unchanged": "PHASE_5_CORRECTION_BROWSER_SHUTDOWN.json"
+}

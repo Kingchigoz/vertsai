@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "phase": 5,
+  "round": 1,
+  "status": "CONSOLIDATED_CORRECTION_PACKET",
+  "at_utc": "2026-10-08T07:15:08.493329+00:00",
+  "review": "Actual native Chrome1280x800 and390x844 copied current production module graph;22 bounded captured states; static detector once23 files no findings",
+  "findings": [
+    {
+      "id": "C1",
+      "path": "components/app/CalendarStats.tsx",
+      "severity": "blocking runtime",
+      "observed": "cross-day Calendar toggled: TypeError at PnlCurve line524 reading first.day when gap-stopping points empty; whole scenario crashes",
+      "evidence": [
+        ".agent/importer/browser/phase5-desktop-cross-day-calendar-runtime-defect.jpg",
+        ".agent/importer/browser/phase5-desktop-cross-day-calendar-runtime-defect.txt"
+      ],
+      "required": "Handle zero retained equity points honestly; show unavailable/gap coverage rather than fabricated zero or reading first/last. Add meaningful render regression empty/cross-day-gap and preserve known-only controls."
+    },
+    {
+      "id": "C2",
+      "path": "components/app/TradeForm.tsx",
+      "severity": "material mobile usability",
+      "observed": "390x844 economic edit: keyboard focus on Fee execution1 then Tab remove shifts entire document horizontally; other form content disappears left with large blank viewport. The fill table has own overflow wrapper but fieldset/form intrinsic width permits document overflow. Native screenshot shows whole-form focus border/content clipped, not only table. Read-only console measurement declined by browser paste protection; no protection bypassed.",
+      "evidence": [
+        ".agent/importer/browser/phase5-mobile-nullable-economic-edit.jpg",
+        ".agent/importer/browser/phase5-mobile-nullable-economic-edit.txt"
+      ],
+      "required": "Contain fill table horizontal overflow locally at mobile width, constrain form/fieldset intrinsic sizing as appropriate; keyboard reach fee/removal/notes/submit without horizontal document motion. Retain fixed ledger columns/nullable blank fees."
+    },
+    {
+      "id": "C3",
+      "path": "lib/coach-memory.ts and tests/helpers/import-phase-5.ts",
+      "severity": "financial completeness verification defect",
+      "observed": "Model reversal coverage is complete48435 for2group-covered trades/1group, while generated coachSheet Net result says financial result unavailable, Days green unavailable for same-day complete group. Chrome confirms this output. Determine whether fixture omitted actual aggregate/group coverage or production Coach drops provided completeness; correct concrete integration without granting individual outcomes. Actual phase5BrowserModel helper calls memorySheet with reads [{trades,complete:true,total:trades.length}] and omits its existing financialCoverage/group-aware read, despite having joined.groups and computed coverage.",
+      "evidence": [
+        ".agent/importer/PHASE_5_BROWSER_MODELS.json",
+        ".agent/importer/browser/phase5-desktop-coach-coverage.txt",
+        ".agent/importer/browser/phase5-mobile-coach-coverage.jpg"
+      ],
+      "required": "Use actual owned-history aggregate/group coverage in fixture and production Coach as defined by contract; display known combined total once with explicit group basis, retain unavailable individual win/rate/averages and cross-day unavailable days; never inject finished fake financial totals."
+    }
+  ],
+  "preserved_external_work": ".agent/importer/PHASE_5_LATEST_CONCURRENT_BROWSER_WORK.json",
+  "next": "Sol fixes full packet continuously, meaningful regressions and final gates; rebuild safe fixture once on current source including preserved external Insights. Root one confirmatory desktop/mobile round for corrected views/current Insights. No Astra escalation for mechanical defects."
+}

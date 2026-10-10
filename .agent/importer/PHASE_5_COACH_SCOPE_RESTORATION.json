@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "path": "lib/firestore/coach-memory.ts",
+  "at_utc": "2026-10-08T06:23:25.336669+00:00",
+  "attribution": "Sol importer attempted cache-token integration outside base allowlist; exact own patch reversed before authorization",
+  "current_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+  "baseline_restored": true,
+  "necessary_scope_request": "bind current owned financial mutation token into held memory identity and before/after evidence reads; parent notified"
+}

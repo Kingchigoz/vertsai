@@ -1,11 +1,17 @@
+import { COMMISSION_DENOMINATION_TARGET, COMMISSION_DENOMINATION_CONFIRMATION_REF, moneyDenominationConfirmationValue } from "./mapping-spec.ts";
 import { CANONICAL_IMPORT_LIMITS } from "./canonical.ts";
 import { BoundedDiagnostics, hasOnlyKeys, inspectBoundedJson, inspectBoundedMap, inspectBoundedSet, nonNegativeSafeInteger, PHASE_2_RUNTIME_LIMITS, positiveSafeInteger } from "./contract-runtime.ts";
 import { parseCanonicalInstant } from "./time-contract.ts";
 import { isCurrency } from "../money.ts";
-import { actionSemanticsDigest, interpretMappedValue, isMappingSpecificationRuntimeValid, isValidExternalIdentifierNamespace, mappingSpecificationDigest, type GenericMappingSpecification, type MappingEntry } from "./mapping-spec.ts";
+import { isMappedMoneyTarget, readMappedMoneyTag, actionSemanticsDigest, interpretMappedValue, isMappingSpecificationRuntimeValid, isValidExternalIdentifierNamespace, mappingSpecificationDigest, type GenericMappingSpecification, type MappingEntry } from "./mapping-spec.ts";
 import { compareDecimal, parseDecimal } from "../decimal.ts";
 import { digest } from "./event-identity.ts";
 import { isProviderPresetId } from "./origin-contract.ts";
+import {
+  EXECUTION_COST_TOTAL_CONFIRMATION_REF,
+  EXECUTION_COST_TOTAL_TARGET,
+  executionCostTotalConfirmationValue,
+} from "./execution-cost-contract.ts";
 
 export interface SourceLocation { artifactDigest: string; sourceOrdinal: number; line: number | null; columns: readonly number[] }
 export interface CanonicalValueProvenance {
@@ -76,10 +82,15 @@ export function confirmationMatches(confirmation: MappingConfirmation | undefine
 }
 
 function confirmationCanAuthorizeCanonicalTarget(confirmation: MappingConfirmation, canonicalTarget: string): boolean {
+  if (canonicalTarget === COMMISSION_DENOMINATION_TARGET) return confirmation.kind === "currency" && confirmation.target === COMMISSION_DENOMINATION_TARGET;
   if (confirmation.kind === "mapping" && confirmation.target === canonicalTarget) return true;
   if (canonicalTarget === "timestamp" || canonicalTarget.startsWith("timestamp.")) return (confirmation.kind === "date-format" && confirmation.target === "timestamp") || (confirmation.kind === "timezone" && (confirmation.target === "timestamp.timezone" || confirmation.target === "timestamp.dstFold"));
   if (canonicalTarget === "currency" || canonicalTarget === "price.denomination" || canonicalTarget === "instrument.settlementCurrency") return confirmation.kind === "currency" && confirmation.target === "currency";
   if (canonicalTarget === "action") return confirmation.kind === "action-semantics" && confirmation.target === "action";
+  if (canonicalTarget === EXECUTION_COST_TOTAL_TARGET) {
+    return confirmation.kind === "fee-semantics"
+      && (confirmation.target === "financial" || confirmation.target === EXECUTION_COST_TOTAL_TARGET);
+  }
   if (canonicalTarget.startsWith("financial.")) return confirmation.kind === "fee-semantics" && confirmation.target === "financial";
   if (canonicalTarget.startsWith("external.")) return confirmation.kind === "external-identifier" && confirmation.target === canonicalTarget;
   return false;
@@ -134,11 +145,24 @@ function requiredConfirmations(specification: GenericMappingSpecification, entry
     if (specification.currency.confirmationRef && specification.currency.value) required.push({ ref: specification.currency.confirmationRef, kind: "currency", target: "currency", acceptedValue: specification.currency.value });
     else missing.push("file-currency semantics are incomplete");
   }
-  if (target.startsWith("financial.")) {
+  if (target === COMMISSION_DENOMINATION_TARGET) {
+    const binding = specification.moneyDenominations?.[0];
+    if (!binding) missing.push("commission denomination lacks its declared column binding");
+    else required.push({ref: COMMISSION_DENOMINATION_CONFIRMATION_REF, kind: "currency", target: COMMISSION_DENOMINATION_TARGET, acceptedValue: moneyDenominationConfirmationValue(binding)});
+  }
+  if (target.startsWith("financial.") && target !== COMMISSION_DENOMINATION_TARGET) {
     if (specification.feeSemantics.confirmationRef) required.push({ ref: specification.feeSemantics.confirmationRef, kind: "fee-semantics", target: "financial", acceptedValue: digest({ sign: specification.feeSemantics.sign, includes: specification.feeSemantics.includes }) });
     else missing.push("financial fee semantics lack a confirmation reference");
     const matching = specification.financialSemantics?.filter((item) => item.target === target) ?? [];
     if (matching.length !== 1) missing.push("financial scope, authority, and completeness semantics are not declared exactly once");
+    if (target === EXECUTION_COST_TOTAL_TARGET) {
+      required.push({
+        ref: EXECUTION_COST_TOTAL_CONFIRMATION_REF,
+        kind: "fee-semantics",
+        target: EXECUTION_COST_TOTAL_TARGET,
+        acceptedValue: executionCostTotalConfirmationValue(mappingSpecificationDigest(specification)),
+      });
+    }
   }
   const externalKind = target === "external.executionId" ? "execution" : target === "external.orderId" ? "order" : target === "external.accountRef" ? "provider-account" : null;
   if (externalKind) {
@@ -226,7 +250,23 @@ export function validateProvenance(args: {
     }
     const entry = valid ? specification.entries.find((item) => item.target === value.target) : undefined;
     const fileCurrency = valid && value.target === "currency" && specification.currency.source === "file";
-    if (valid && !entry && !fileCurrency && !value.target.startsWith("financial-allocation:")) output.push({ code: "provenance-invalid", ref: value.provenanceRef, message: "Provenance target has no corresponding declarative mapping interpretation." });
+    if(entry && isMappedMoneyTarget(entry.target) && entry.input.kind !== "unavailable") {
+      const exact=entry.input.kind === "constant" ? entry.input.value : entry.input.kind === "compose" ? value.sourceLexemes.join(entry.input.separator) : value.sourceLexemes[0] ?? "";
+      const tags=[...value.sourceLexemes,exact].map(readMappedMoneyTag);
+      const currencies=new Set<string>();
+      if(specification.currency.source === "file" && specification.currency.value)currencies.add(specification.currency.value);
+      for(const record of args.provenance){if(isRuntimeProvenanceRecord(record) && record.location.sourceOrdinal === value.location.sourceOrdinal && ["currency","price.denomination","instrument.settlementCurrency"].includes(record.target) && record.normalizedValue !== null)currencies.add(record.normalizedValue);}
+      for(const transform of entry.transforms)if(transform.kind === "canonical-money")currencies.add(transform.currency);
+      if(tags.some(tag=>tag.kind === "malformed" || tag.kind === "explicit" && [...currencies].some(code=>code !== tag.currency)))output.push({code:"provenance-invalid",ref:value.provenanceRef,message:"Original mapped monetary denomination contradicts its bound currency interpretation or is malformed."});
+    }
+    const denominationBinding = value.target === COMMISSION_DENOMINATION_TARGET ? specification.moneyDenominations?.[0] : undefined;
+    if (denominationBinding) {
+      const code = typeof lexemes[0] === "string" ? lexemes[0].trim().toUpperCase() : null;
+      const currencies = args.provenance.filter(record => record.location.sourceOrdinal === value.location.sourceOrdinal && ["currency", "price.denomination", "instrument.settlementCurrency"].includes(record.target)).map(record => record.normalizedValue).filter(currency => currency !== null);
+      if (specification.currency.source === "file") currencies.push(specification.currency.value!);
+      if (columns.length !== 1 || columns[0] !== denominationBinding.column.ordinal || lexemes.length !== 1 || !code || !/^[A-Z]{3}$/.test(code) || !isCurrency(code) || value.normalizedValue !== code || currencies.length === 0 || currencies.some(currency => currency !== code)) output.push({code: "provenance-invalid", ref: value.provenanceRef, message: "Commission currency does not follow its exact bound source column or contradicts current denomination."});
+    }
+    if (valid && !entry && !fileCurrency && !denominationBinding && !value.target.startsWith("financial-allocation:")) output.push({ code: "provenance-invalid", ref: value.provenanceRef, message: "Provenance target has no corresponding declarative mapping interpretation." });
     if (valid && (entry || fileCurrency)) {
       const expectedColumns = entry?.input.kind === "column" ? [entry.input.ordinal] : entry?.input.kind === "compose" ? entry.input.inputs.map((part: { ordinal: number }) => part.ordinal) : [];
       if (columns.length !== expectedColumns.length || columns.some((column, index) => column !== expectedColumns[index])) {
@@ -238,7 +278,8 @@ export function validateProvenance(args: {
         const decimalTarget = ["quantity", "price", "instrument.strike", "instrument.multiplier", "instrument.tickSize", "instrument.tickValue", "instrument.lotSize", "instrument.contractSize"].includes(entry.target) || entry.target.startsWith("financial.");
         const actualDecimal = decimalTarget && typeof value.normalizedValue === "string" && value.normalizedValue.length <= PHASE_2_RUNTIME_LIMITS.decimalLength ? parseDecimal(value.normalizedValue) : null;
         const expectedDecimal = decimalTarget && expected !== null ? parseDecimal(expected) : null;
-        if (expected === null || (decimalTarget ? !actualDecimal || !expectedDecimal || compareDecimal(actualDecimal, expectedDecimal) !== 0 : expected !== value.normalizedValue)) output.push({ code: "provenance-invalid", ref: value.provenanceRef, message: "Canonical value does not follow from the declared source lexeme and mapping interpretation." });
+        const optionalMissingFinancial = entry.optional && entry.target.startsWith("financial.") && value.normalizedValue === null && lexemes.every(lexeme=>typeof lexeme==="string" && lexeme.trim()==="");
+        if (!optionalMissingFinancial && (entry.transforms.some(t=>t.kind === "canonical-money") && expected !== value.normalizedValue || expected === null || (decimalTarget ? !actualDecimal || !expectedDecimal || compareDecimal(actualDecimal, expectedDecimal) !== 0 : expected !== value.normalizedValue))) output.push({ code: "provenance-invalid", ref: value.provenanceRef, message: "Canonical value does not follow from the declared source lexeme and mapping interpretation." });
       } else if (fileCurrency && (value.normalizedValue !== specification.currency.value || lexemes.length !== 0)) {
         output.push({ code: "provenance-invalid", ref: value.provenanceRef, message: "File currency provenance must follow the confirmed file-level interpretation without fabricated row evidence." });
       }
@@ -261,7 +302,7 @@ export function validateProvenance(args: {
     const requirements = requiredConfirmations(specification, entry, value.target, fileCurrency);
     for (const reason of requirements.missing) output.push({ code: "reference-missing", ref: value.provenanceRef, message: `Provenance cannot authorize ${value.target}: ${reason}.` });
     const derivedByRef = new Map(requirements.required.map((expectation) => [expectation.ref, expectation]));
-    const mappingIndependentlyAuthorizesValue = requirements.missing.length === 0 && !!(entry || fileCurrency) && entry?.input.kind !== "unavailable";
+    const mappingIndependentlyAuthorizesValue = requirements.missing.length === 0 && !!(entry || fileCurrency || denominationBinding) && entry?.input.kind !== "unavailable";
     for (const ref of confirmationRefs) {
       const confirmation = typeof ref === "string" ? confirmationResult.byRef.get(ref) : undefined;
       const derivedExpectation = typeof ref === "string" ? derivedByRef.get(ref) : undefined;

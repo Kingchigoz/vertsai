@@ -30,6 +30,8 @@ import {
 } from "./coach-room.ts";
 import { CAPITAL_KIND_LABELS, CAPITAL_KIND_MEANING, type TradingAccount } from "./trading/accounts.ts";
 import { formatPrice, formatQuantity } from "./trading/formatting.ts";
+import {tradeFinancialCoverage, type FinancialCoverage} from "./trading/financial-coverage.ts";
+import type {FinancialGroupRecord} from "./trading/financial-knowledge.ts";
 import { formatPnl, money } from "./trading/money.ts";
 import { ADHERENCE_LABELS, EXECUTION_LABELS, REVIEW_FACTOR_LABELS, type TradeReview } from "./trading/review.ts";
 import { civilTimeAt } from "./trading/trading-day.ts";
@@ -58,15 +60,16 @@ export type FactTrade = Pick<
   | "instrument"
   | "journal"
   | "setup"
+  | "financial"
 >;
 
-const tone = (minor: number): FactRow["tone"] => (minor > 0 ? "gain" : minor < 0 ? "loss" : null);
+const tone = (minor: number | null): FactRow["tone"] => (minor === null ? null : minor > 0 ? "gain" : minor < 0 ? "loss" : null);
 
 /* Every row says where it comes from (lib/coach-room EvidenceSource): what Vertsai computed, one record, or the trader's own words. */
 const computed = (label: string, value: string, rowTone: FactRow["tone"] = null): FactRow => ({ label, value, tone: rowTone, source: "computed" });
 const record = (label: string, value: string, rowTone: FactRow["tone"] = null): FactRow => ({ label, value, tone: rowTone, source: "record" });
 const said = (label: string, value: string): FactRow => ({ label, value, source: "trader" });
-const pnl = (minor: number, currency: string) => formatPnl(money(minor, currency));
+const pnl = (minor: number | null, currency: string) => minor === null ? "financial result unavailable" : formatPnl(money(minor, currency));
 const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
 
 /** "Apex 50K (Evaluation)". */
@@ -97,10 +100,11 @@ export function tradeName(trade: Pick<FactTrade, "symbol" | "direction">): strin
 export interface Tally {
   closed: FactTrade[];
   open: number;
-  wins: number;
-  losses: number;
-  flat: number;
-  netMinor: number;
+  wins: number | null;
+  losses: number | null;
+  flat: number | null;
+  netMinor: number | null;
+  knownOutcomes: number;
   best: FactTrade | null;
   worst: FactTrade | null;
 }
@@ -108,22 +112,29 @@ export interface Tally {
 /** Closed trades only carry a result; one account, so one currency. */
 export function tally(trades: readonly FactTrade[]): Tally {
   const closed = trades.filter((t) => t.status === "closed");
+  const complete = closed.every(t => t.netPnlMinor !== null && Number.isSafeInteger(t.netPnlMinor));
   let best: FactTrade | null = null;
   let worst: FactTrade | null = null;
-  for (const t of closed) {
-    if (t.netPnlMinor > 0 && (!best || t.netPnlMinor > best.netPnlMinor)) best = t;
-    if (t.netPnlMinor < 0 && (!worst || t.netPnlMinor < worst.netPnlMinor)) worst = t;
+  for (const t of complete ? closed : []) {
+    if (t.netPnlMinor === null) continue;
+    if (t.netPnlMinor > 0 && (!best || t.netPnlMinor > best.netPnlMinor!)) best = t;
+    if (t.netPnlMinor < 0 && (!worst || t.netPnlMinor < worst.netPnlMinor!)) worst = t;
   }
   return {
     closed,
     open: trades.length - closed.length,
-    wins: closed.filter((t) => t.netPnlMinor > 0).length,
-    losses: closed.filter((t) => t.netPnlMinor < 0).length,
-    flat: closed.filter((t) => t.netPnlMinor === 0).length,
-    netMinor: closed.reduce((sum, t) => sum + t.netPnlMinor, 0),
+    wins: complete ? closed.filter((t) => t.netPnlMinor! > 0).length : null,
+    losses: complete ? closed.filter((t) => t.netPnlMinor! < 0).length : null,
+    flat: complete ? closed.filter((t) => t.netPnlMinor === 0).length : null,
+    netMinor: complete ? safeNet(closed) : null,
+    knownOutcomes: closed.filter(t => t.netPnlMinor !== null).length,
     best,
     worst,
   };
+}
+
+function safeNet(trades: readonly FactTrade[]): number | null {
+  let net=0; for(const t of trades){if(t.netPnlMinor === null)return null; net+=t.netPnlMinor;if(!Number.isSafeInteger(net))return null;} return net;
 }
 
 /** How the trader answered their reviews: adherence and the factors they recorded, counted. */
@@ -163,10 +174,17 @@ export function factorCounts(reviews: readonly Pick<TradeReview, "factors">[]): 
     .map(([factor, n]) => [REVIEW_FACTOR_LABELS[factor as keyof typeof REVIEW_FACTOR_LABELS], n]);
 }
 
-export function resultRows(t: Tally, currency: string): FactRow[] {
+export function resultRows(t: Tally, currency: string, coverage?: FinancialCoverage): FactRow[] {
   const rows: FactRow[] = [];
   if (t.closed.length) {
-    rows.push(computed("Net result", pnl(t.netMinor, currency), tone(t.netMinor)));
+    const net=coverage?coverage.totalMinor:t.netMinor;
+    rows.push(computed("Net result", pnl(net, currency), tone(net)));
+    if(coverage?.groupCount)rows.push(computed("Combined result basis", `${coverage.groupCoveredTrades} trades covered by ${coverage.groupCount} combined result${coverage.groupCount===1?"":"s"}, counted once. Individual outcomes remain unavailable.`));
+    if (t.wins === null || t.losses === null) {
+      rows.push(computed("Closed trades", String(t.closed.length)), computed("Financial coverage", `${t.knownOutcomes} of ${t.closed.length} individual outcomes known. Full outcome metrics unavailable. Do not infer missing costs or allocate combined results.`));
+      if (t.open) rows.push(computed("Still open", plural(t.open, "trade")));
+      return rows;
+    }
     const split = [`${t.wins} won`, `${t.losses} lost`];
     if (t.flat) split.push(`${t.flat} flat`);
     rows.push(computed("Closed trades", `${t.closed.length} (${split.join(", ")})`));
@@ -219,6 +237,8 @@ export function tradeSheet(trade: FactTrade, account: FactAccount, review: Trade
   if (trade.status === "closed") {
     /* The trade engine's own result: gross less every fee, computed from the fills (lib/trading/performance). */
     rows.push(computed("Net result", pnl(trade.netPnlMinor, trade.currency), tone(trade.netPnlMinor)));
+    if (trade.feesTotalMinor === null) rows.push(record("Fees", "Unavailable; do not infer as zero"));
+    if (trade.financial) rows.push(record("Financial basis", trade.financial.effectiveNet.state === "known" ? trade.financial.effectiveNet.basis : `${trade.financial.effectiveNet.reason}; individual result unavailable`), record("Combined result", trade.financial.groupRef ? "Group-only evidence; no individual allocation" : trade.financial.originalGroupRef ? "Historical invalidated combined result" : "No active combined result"));
     if (trade.feesTotalMinor) rows.push(computed("Fees", formatPnl(money(trade.feesTotalMinor, trade.currency)).replace(/^\+/u, "")));
   } else {
     rows.push(record("Status", "Still open"));
@@ -259,7 +279,12 @@ export function tradeSheet(trade: FactTrade, account: FactAccount, review: Trade
  */
 export type SetupNames = ReadonlyMap<string, string>;
 
-export function daySheet(account: FactAccount, tradingDay: string, trades: readonly FactTrade[], reviews: ReviewLookup, setupNames: SetupNames = new Map()): FactSheet {
+export interface FinancialFactRead {groups?: ReadonlyMap<string,FinancialGroupRecord>;dataComplete?:boolean;groupReadUnavailable?:boolean}
+function boundedFinancialCoverage(trades:readonly FactTrade[],account:FactAccount,read:FinancialFactRead|undefined,day?:string){
+ return read?tradeFinancialCoverage(trades,{currency:account.currency,accountId:account.id,scope:day?"day":"bounded",day,groups:read.groups,dataComplete:read.dataComplete,groupReadUnavailable:read.groupReadUnavailable}):undefined;
+}
+
+export function daySheet(account: FactAccount, tradingDay: string, trades: readonly FactTrade[], reviews: ReviewLookup, setupNames: SetupNames = new Map(), financialRead?:FinancialFactRead): FactSheet {
   const day = trades.filter((t) => t.accountId === account.id && t.tradingDay === tradingDay);
   const headline = `${longDay(tradingDay)}, ${account.name}`;
   if (day.length === 0) {
@@ -294,7 +319,7 @@ export function daySheet(account: FactAccount, tradingDay: string, trades: reado
   return {
     headline,
     sections: [
-      { title: "The day", rows: [computed("Trades", plural(day.length, "trade")), ...resultRows(t, account.currency)] },
+      { title: "The day", rows: [computed("Trades", plural(day.length, "trade")), ...resultRows(t, account.currency,boundedFinancialCoverage(day,account,financialRead,tradingDay))] },
       ...(byPlan.length ? [{ title: "Result by their plan answers", rows: byPlan }] : []),
       { title: "In order", rows: log },
       { title: "Their reviews", rows: reviewed.rows },
@@ -306,7 +331,7 @@ export function daySheet(account: FactAccount, tradingDay: string, trades: reado
 
 /* ──────────────────────────────────────────────────────────────── a week ───── */
 
-export function weekSheet(account: FactAccount, weekStart: string, trades: readonly FactTrade[], reviews: ReviewLookup): FactSheet {
+export function weekSheet(account: FactAccount, weekStart: string, trades: readonly FactTrade[], reviews: ReviewLookup, financialRead?:FinancialFactRead): FactSheet {
   const weekEnd = addDays(weekStart, 6);
   const week = trades.filter((t) => t.accountId === account.id && t.tradingDay >= weekStart && t.tradingDay <= weekEnd);
   const headline = `Week of ${dayMonth(weekStart)}, ${account.name}`;
@@ -316,7 +341,8 @@ export function weekSheet(account: FactAccount, weekStart: string, trades: reado
   const t = tally(week);
   const days = [...new Set(week.map((trade) => trade.tradingDay))].sort();
   const byDay: FactRow[] = days.map((day) => {
-    const d = tally(week.filter((trade) => trade.tradingDay === day));
+    const own=week.filter((trade)=>trade.tradingDay===day), d={...tally(own)};
+    const coverage=boundedFinancialCoverage(own,account,financialRead,day);if(coverage)d.netMinor=coverage.totalMinor;
     return computed(shortDay(day), `${plural(d.closed.length + d.open, "trade")}${d.closed.length ? `, ${pnl(d.netMinor, account.currency)}` : ""}`, d.closed.length ? tone(d.netMinor) : null);
   });
   const reviewed = reviewRows(week, reviews);
@@ -330,7 +356,7 @@ export function weekSheet(account: FactAccount, weekStart: string, trades: reado
           record("Dates", `${shortDay(weekStart)} to ${shortDay(weekEnd)}`),
           computed("Days traded", String(days.length)),
           computed("Trades", plural(week.length, "trade")),
-          ...resultRows(t, account.currency),
+          ...resultRows(t, account.currency,boundedFinancialCoverage(week,account,financialRead)),
         ],
       },
       ...(byPlan.length ? [{ title: "Result by their plan answers", rows: byPlan }] : []),
@@ -374,6 +400,7 @@ export interface LastDay {
   account: FactAccount;
   tradingDay: string;
   trades: readonly FactTrade[];
+  financialRead?:FinancialFactRead;
 }
 
 export function prepareSheet(
@@ -397,7 +424,7 @@ export function prepareSheet(
       rows: [
         record("Day", longDay(lastDay.tradingDay)),
         computed("Trades", plural(lastDay.trades.length, "trade")),
-        ...resultRows(t, lastDay.account.currency),
+        ...resultRows(t, lastDay.account.currency,boundedFinancialCoverage(lastDay.trades,lastDay.account,lastDay.financialRead,lastDay.tradingDay)),
         record("Account", accountLabel(lastDay.account)),
       ],
     });
@@ -418,6 +445,7 @@ export function recentSheet(
   trades: readonly FactTrade[],
   accounts: ReadonlyMap<string, FactAccount>,
   reviews: ReviewLookup,
+  financialRead?:FinancialFactRead,
 ): FactSheet {
   const sections: FactSection[] = [];
   const gaps: string[] = [];
@@ -431,7 +459,7 @@ export function recentSheet(
       const own = trades.filter((t) => t.accountId === accountId);
       sections.push({
         title: accountLabel(account),
-        rows: [computed("Trades", plural(own.length, "trade")), ...resultRows(tally(own), account.currency)],
+        rows: [computed("Trades", plural(own.length, "trade")), ...resultRows(tally(own), account.currency,boundedFinancialCoverage(own,account,financialRead))],
       });
     }
     sections.unshift({
@@ -461,7 +489,7 @@ function scopeAccount(account: ScopeSource): ScopeAccount {
  * SCOPE_ACCOUNTS_MAX, the rest counted.
  */
 export function accountScopeFor(subject: Subject, subjectAccount: ScopeSource | null, accounts: readonly ScopeSource[]): AccountScope {
-  if ((subject.kind === "trade" || subject.kind === "day" || subject.kind === "week") && subjectAccount) {
+  if ((subject.kind === "trade" || subject.kind === "day" || subject.kind === "week" || subject.kind === "insight") && subjectAccount) {
     return { kind: "account", basis: subject.kind, account: scopeAccount(subjectAccount) };
   }
   if (accounts.length === 1) return { kind: "account", basis: "only", account: scopeAccount(accounts[0]) };

@@ -1,0 +1,57 @@
+{
+  "status": "Independent TAP name multiset corroboration; final clean capture pending",
+  "audited_full": {
+    "path": "/private/tmp/vertsai-phase4-restored-full-final.log",
+    "sha256": "46760e76f63f282c600d2c289e3f05f69844220c15e71ec46ac0391da1bf1d70",
+    "tests": 3268,
+    "suites": 519
+  },
+  "first_correction_full": {
+    "path": "/private/tmp/vertsai-phase4-correction-full-final.log",
+    "sha256": "ab79edb3588296f569e1d9e182c933e40242214b20bd323332781ef8c4f55895",
+    "tests": 3295,
+    "suites": 525
+  },
+  "added_subtest_occurrences": 33,
+  "removed_subtest_occurrences": 0,
+  "added": {
+    "P4-F3.01 explicit real coverage repair admits direct Continue/Enable with immutable plan and exact duplicate outcome": 1,
+    "P4-F3.02 coverage token racing explicit admission retries safely; token changed after admission prevents engine outcome": 1,
+    "P4-F2.01 actual attention component and controller request server revalidation directly; reads never recover": 1,
+    "P4-F1.01 valid-shape digest/count corruption quarantines original bytes without owner writes": 1,
+    "P4-F1.02 twenty poison heads leave bounded selection and healthy twenty-first completes next drain": 1,
+    "P4-F1.03 exact-read CAS preserves repaired queue and shared lock corruption never quarantines valid queue": 1,
+    "What Vertsai sees: when it is asked for": 1,
+    "never with no findings: there is no request at all": 1,
+    "never with one finding: it already explains itself, and a summary sent anyway is ignored": 1,
+    "with two or more, in the same request as the per-finding wording": 1,
+    "What Vertsai sees: it only ever sees published findings": 1,
+    "carries the published findings and nothing else: no trade, no account name": 1,
+    "What Vertsai sees: checked before it is kept": 1,
+    "keeps a grounded, figure-free summary that keeps every finding to its scope": 1,
+    "refuses any figure": 1,
+    "refuses causation, however it is phrased": 1,
+    "refuses psychology, prediction and advice": 1,
+    "refuses findings it was not given, and a summary resting on fewer than two": 1,
+    "never lets one account's finding pass for the whole of the trader's trading": 1,
+    "never turns a finding into a different quality: consistency only from a consistency finding": 1,
+    "is too long, or shouts, and it is refused": 1,
+    "a refused summary never costs the per-finding wording": 1,
+    "What Vertsai sees: on screen, and over time": 1,
+    "puts the account names back, and is not shown at all if an account is gone": 1,
+    "an unchanged report returns the stored summary; nothing is generated again": 1,
+    "a changed report (new history, or a new prompt) gets one fresh attempt": 1,
+    "without a summary (failed, refused, limit or no model) the page is exactly as before": 1,
+    "All accounts: \"Across your trading\" is never mostly one account": 1,
+    "a whole-trading finding resting mostly on one account's trades is not published as the trader's": 1,
+    "one resting on several accounts' trades is published, labelled across your trading": 1,
+    "All accounts: ranking": 1,
+    "breaks a tie by account, so one account's equally strong findings do not crowd another out": 1,
+    "never lifts a weaker finding above a stronger one for the sake of diversity": 1
+  },
+  "removed": {},
+  "external_tests_preserved": [
+    "tests/insights-synthesis.test.ts",
+    "tests/insights-trader.test.ts"
+  ]
+}

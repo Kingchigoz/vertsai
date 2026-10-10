@@ -1,0 +1,19 @@
+{
+  "cases": [
+    "owned",
+    "none",
+    "unknown",
+    "malformed",
+    "foreign",
+    "missing-session",
+    "no-theme"
+  ],
+  "themes": [
+    "dark",
+    "light"
+  ],
+  "owner": "loading-fixture-owner",
+  "differentOwner": "loading-other-owner",
+  "cookies": "Per-request AsyncLocalStorage doubles only, no browser cookie writes",
+  "derivation": "Actual indexed loading.tsx invokes deterministic cookies; its actual WorkspaceLoadingBackdrop server component is resolved inside the same request context; actual EntryLoading/frame/owner parser and HEAD FirstRun render."
+}

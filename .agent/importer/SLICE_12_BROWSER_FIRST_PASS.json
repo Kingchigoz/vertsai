@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "url": "http://127.0.0.1:4317/",
+  "round": 1,
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "metrics": [
+    {
+      "scenario": "mobile-upload",
+      "height": 1131,
+      "scrollWidth": 379,
+      "viewport": 390
+    },
+    {
+      "scenario": "mobile-mapping",
+      "height": 9721,
+      "scrollWidth": 379,
+      "sourceImages": 0,
+      "viewport": 390
+    },
+    {
+      "scenario": "mobile-blocked",
+      "height": 2340,
+      "scrollWidth": 379,
+      "viewport": 390
+    },
+    {
+      "scenario": "mobile-confirmable",
+      "height": 2496,
+      "scrollWidth": 379,
+      "viewport": 390
+    },
+    {
+      "scenario": "mobile-progress",
+      "height": 1079,
+      "scrollWidth": 379,
+      "viewport": 390
+    }
+  ],
+  "checks": [
+    "blocked approval disabled",
+    "confirmable approval initially unchecked/disabled",
+    "Space toggles acknowledgment; Tab reaches approve; Enter explicitly calls approval and one execution step",
+    "mobile refresh leaves fixture operations none; explicit Continue performs one step",
+    "source table malicious img/script strings inert; zero source table img elements",
+    "mobile page scrollWidth379 <= viewport390 in all five states"
+  ],
+  "captureNote": "Mobile progress full-page capture did not paint below viewport; replaced with verified scrolled viewport showing all counts and Continue/Refresh actions.",
+  "findings": [
+    {
+      "id": "UI12-V1",
+      "issue": "Mapping step default full height7626px desktop and9721px mobile; full suggestions, all current mappings/ignored controls, three advanced panels and JSON confirmations push Build preview far below task.",
+      "fix": "Use progressive disclosure for suggestions/current mappings/ignored/advanced contexts while retaining reachable controls; concise human-readable confirmation values with optional exact-value detail."
+    },
+    {
+      "id": "UI12-V2",
+      "issue": "Financial total semantics confirmation is incorrectly labeled as fee sign/included cost kind; JSON-only value is difficult to review.",
+      "fix": "Give each accepted request kind its accurate human-readable heading and current semantic summary including target/scope/basis/authority/completeness/exact included components; raw JSON optional."
+    }
+  ]
+}

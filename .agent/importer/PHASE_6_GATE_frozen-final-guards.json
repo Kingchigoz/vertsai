@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "records": [
+    {
+      "key": "final-hash-guards",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T17:38:06.906205+00:00",
+      "finished_at": "2026-10-08T17:38:12.410458+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-frozen-final-guards-final-hash-guards.log",
+      "log_sha256": "8efe98f47b1dd02350375a0083a240a77736de273d3ecd0dccde25b4bf4d6b1c",
+      "summary": {
+        "tests": 10,
+        "suites": 0,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-guards-final-hash-guards-BEFORE.json",
+        "sha256": "d3d82e5b129f5f1af8544c59270a86765d99afc139273632b764980a7fc354e5"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-guards-final-hash-guards-AFTER.json",
+        "sha256": "64c091297b53fc91902bb7414b83774cfb53606a1ab2898aa64d0892614a3baa"
+      }
+    }
+  ]
+}

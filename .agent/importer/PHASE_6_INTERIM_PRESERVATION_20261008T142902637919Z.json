@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T14:29:02.637919+00:00",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "accepted_protected_count": 206,
+  "protected_mismatches": [],
+  "history_checked": 143,
+  "history_mismatches": [],
+  "source_baseline_checked": 734,
+  "source_changes": [],
+  "outside_allowed_deltas": [],
+  "note": "Allowed delta does not imply correctness or ownership; external changes require attribution. No source/Git mutation."
+}

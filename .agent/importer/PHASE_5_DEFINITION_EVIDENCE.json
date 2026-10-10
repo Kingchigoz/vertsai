@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "status": "COMPLETE IMPLEMENTABLE CONTRACT",
+  "at_utc": "2026-10-08T05:03:16.384034+00:00",
+  "phase": 5,
+  "actor": "GPT-6 Astra Medium",
+  "definition_only": true,
+  "essential_unresolved_architecture": [],
+  "bindings": {
+    ".agent/importer/PHASE_5_DEFINE_REQUEST.md": "dc56c11e203dca770d5631714fe5ee60839de0de1df0fc1f35644ebff406303d",
+    ".agent/importer/PHASE_5_CONTRACT.md": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+    ".agent/importer/PHASE_5_ALLOWLIST.json": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+    ".agent/importer/PHASE_5_GATES.json": "5c7d8881856a144a36b08f11a909a21d83df547bd9bbb1a6a98bf6a3ec8748c3",
+    ".agent/importer/PHASE_5_BASELINE.json": "afad991822e2e12ffca7deba2aa68be3854b2ecd092fcf9d758b3cdd17005c5a",
+    ".agent/importer/PHASE_5_SOURCE_BASELINE.json": "7e1dbe051b62b1b9d43fdf1c97065260c4170e7dd28d0631802e08a42b5f3c74",
+    ".agent/importer/PHASE_5_CONCURRENT_WORK.json": "7ec3a35a7504449e649354919c8284cf5ecee14ff8f3c4c4fad4397f929f5ad1",
+    ".agent/importer/PHASE_4_ACCEPTANCE.md": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+    "docs/import-financial-contract.md": "8f7057335ea9cc1afb4f4d587eafaaa5f0075f83de35af5a450224dcb9447e79",
+    "docs/import-phase-1.md": "0f46e5bad32314b0a516a2f581199c77514d2ab2b66ef9ce37d4e61dd2777ef5",
+    "docs/import-phase-2.md": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2",
+    "tests/trade-import.test.ts": "5f54210e6e2c58e21ff26fb6b502007b9accc1831447edabae5c19f989dd0193",
+    "lib/firestore/accounts.ts": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+    "tests/trade-validation.test.ts": "d55a23eace35e9f192293618c8ef9889e1c54c7dcbdd7173b9fe86236a6c2f72",
+    "node_modules/next/dist/docs/01-app/02-guides/server-actions.md": "8063a28cde0495a61c5ac195b0b769d86a10740a673facdc5f3e2f80f0e59b77"
+  },
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "",
+  "accepted159_mismatches": [],
+  "allowlist_existing": 167,
+  "allowlist_new": 27,
+  "conditional_accepted_supersessions": 78,
+  "observed_external_deltas": [
+    {
+      "path": "components/app/InsightsFirstRun.tsx",
+      "baseline": "7b6199b31e50cb59be0ac262d948bfa2bc34cbdfac8c4b35399b7d055ca9d8e8",
+      "current": "40226104b7e1d7cc859dbace99a9900af4f6b9d6ab648c30d065ff28144c1e10"
+    },
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "baseline": "96915440e3226130266eba455dfdc77a05049ebdbb123cd863638a165d577822",
+      "current": "c8be5975be4612fba00b638233b35a9df45afb877cb7e76bebc5ad19ad0ad92f"
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "baseline": "f999e8511241abe94f20c4e396ad30007458e2371e0b87d5145ab3aa34b12025",
+      "current": "003eafb35f725766c47fabfa409230d48961d459e99da5fe8676999b45961425"
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "baseline": "3e141d575b9386408a478f4792b1eed6b4aa8336b6362efa866ff934dc708862",
+      "current": "6d401b7914b86caf1cdf122fb95dbfa719979f72c2b7054192311d84c1c1881c"
+    }
+  ],
+  "new_unclassified_external_deltas": [
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "baseline": "96915440e3226130266eba455dfdc77a05049ebdbb123cd863638a165d577822",
+      "current": "c8be5975be4612fba00b638233b35a9df45afb877cb7e76bebc5ad19ad0ad92f"
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "baseline": "f999e8511241abe94f20c4e396ad30007458e2371e0b87d5145ab3aa34b12025",
+      "current": "003eafb35f725766c47fabfa409230d48961d459e99da5fe8676999b45961425"
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "baseline": "3e141d575b9386408a478f4792b1eed6b4aa8336b6362efa866ff934dc708862",
+      "current": "6d401b7914b86caf1cdf122fb95dbfa719979f72c2b7054192311d84c1c1881c"
+    }
+  ],
+  "desktop_fixture": {
+    "source": "tests/trade-import.test.ts inline desktop literal",
+    "source_sha256": "5f54210e6e2c58e21ff26fb6b502007b9accc1831447edabae5c19f989dd0193",
+    "exact_expected_csv_sha256": "1dd2c500ae2472b8a3add2eee6b2b999e7fa3af71c201f98f6ed775671e3e001",
+    "exact_csv_utf8_bytes": 160,
+    "expected_minor": {
+      "computedGross": 12100,
+      "reportedNet": 11450,
+      "effectiveNet": 11450,
+      "totalCost": null
+    },
+    "reversal_control": {
+      "source": "existing five-row XYZ crossing fixture, omit fee column only",
+      "computedGross": [
+        48000,
+        1000
+      ],
+      "combinedReportedNet": 48435,
+      "individualNet": [
+        null,
+        null
+      ]
+    }
+  },
+  "no_production_test_git_deploy_writes": true,
+  "next_actor_transition": "Root only, after independent binding verification; Sol full implementation then one Astra whole-phase acceptance",
+  "known_unrelated_failure": "Only prior Account fake QuerySnapshot.empty harness leaf; source/test hashes bound above; no repair authorized"
+}

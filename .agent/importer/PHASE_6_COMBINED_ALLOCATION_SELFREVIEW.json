@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "status": "CONTRACT_INTERPRETATION_FOR_SINGLE_WHOLE_PHASE_AUDIT",
+  "created_at_utc": "2026-10-08T17:51:22.630770+00:00",
+  "candidate_unchanged": true,
+  "candidate_manifest_sha256": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853",
+  "source": {
+    "path": ".agent/importer/phase6_combined_allocation_selfreview.mjs",
+    "sha256": "a0326c44ffa37d9869ff38d339b644b9c7bdcf3426a293c1d8536c440287e40a"
+  },
+  "command": [
+    "node",
+    "--experimental-strip-types",
+    ".agent/importer/phase6_combined_allocation_selfreview.mjs"
+  ],
+  "session": 10569,
+  "exit_code": 0,
+  "log": {
+    "path": "/private/tmp/vertsai-phase6-postgate-combined-allocation-selfreview.log",
+    "sha256": "3771a3ef8ad428c0071de33455ea691e44f78dd37b368443973258463e5b2cf3"
+  },
+  "result": {
+    "path": "/private/tmp/vertsai-phase6-postgate-combined-allocation-selfreview-result.json",
+    "sha256": "ff9556169451f50d8dabf003a0f795404a2edfaea1f10088d06ec57e8714e961"
+  },
+  "observed": {
+    "writes_before": 59,
+    "writes_after": 59,
+    "store_byte_equal": true,
+    "financial_projection_equal": true,
+    "group_state": "complete",
+    "group_active_net_minor": 48435,
+    "individual_net_minor": [
+      null,
+      null
+    ],
+    "listing_counts": {
+      "eligible": 0,
+      "no-change": 1,
+      "conflict": 0,
+      "unsupported": 0,
+      "resource-limit": 0
+    },
+    "explicit_allocation_preview": {
+      "ok": false,
+      "code": "enrichment-no-change"
+    }
+  },
+  "question": "After explicit combined-only enrichment, does \u00a73 repeating accepted richer evidence no-change intentionally bar a later same-source separately confirmed allocation proposal, or do \u00a74 and \u00a77 require new discovery/proposal semantics? Current shortcut returns no-change; no authority or UI/API semantics were invented. Root instructed this question enter the ONE complete whole Phase6 acceptance audit alongside all independent findings.",
+  "no_live_write": true,
+  "no_candidate_edits_after_final_full": true
+}

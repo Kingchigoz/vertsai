@@ -1,9 +1,9 @@
+import {financialPnl} from "./FinancialCoverage";
 import Link from "next/link";
 import { ChartCandlestick, ChevronRight, Info, Star } from "lucide-react";
 
 import { SetupCover } from "@/components/app/SetupCover";
 import { formatProfitFactor } from "@/lib/trading/account-analytics";
-import { formatPnl } from "@/lib/trading/money";
 import { cn } from "@/lib/cn";
 import type { SetupPerformanceRead } from "@/lib/firestore/playbook-performance";
 import { detailsOf, type Setup } from "@/lib/trading/playbook";
@@ -108,17 +108,18 @@ export function figuresFor(read: SetupPerformanceRead | undefined): SetupFigures
 
   return {
     ...figures,
-    avgTrade: formatPnl({ minor: one.avgTradeMinor, currency: one.currency }),
+    avgTrade: financialPnl(one.avgTradeMinor,one.currency),
     avgTradeTone: tone(one.avgTradeMinor),
     profitFactor: formatProfitFactor(one.profitFactor),
-    netPnl: formatPnl({ minor: one.netPnlMinor, currency: one.currency }),
+    netPnl: financialPnl(one.netPnlMinor,one.currency),
     netTone: tone(one.netPnlMinor),
     curve: one.curve.length >= 2 ? one.curve : null,
+    ...(one.netPnlMinor===null?{moneyNote:"Individual outcome coverage is incomplete; financial comparisons are unavailable.",shortNote:"Financial outcomes incomplete."}:{}),
   };
 }
 
-export function tone(minor: number): "gain" | "loss" | "plain" {
-  return minor > 0 ? "gain" : minor < 0 ? "loss" : "plain";
+export function tone(minor: number|null): "gain" | "loss" | "plain" {
+  return minor!==null&&minor > 0 ? "gain" : minor!==null&&minor < 0 ? "loss" : "plain";
 }
 
 /**
@@ -363,7 +364,7 @@ export function ExampleTrades({
     <div>
       <ul className="divide-line -my-1 divide-y">
         {trades.map((trade) => {
-          const result = trade.status !== "closed" ? "Open" : trade.netPnlMinor > 0 ? "Win" : trade.netPnlMinor < 0 ? "Loss" : "Flat";
+          const result = trade.status !== "closed" ? "Open" : trade.netPnlMinor===null?"Unavailable":trade.netPnlMinor > 0 ? "Win" : trade.netPnlMinor < 0 ? "Loss" : "Flat";
           const thumb = thumbnails.get(trade.id) ?? null;
           return (
             <li key={trade.id}>
@@ -384,7 +385,7 @@ export function ExampleTrades({
                   </span>
                 </span>
                 <span className={cn("shrink-0 text-body font-semibold tabular-nums", toneText(tone(trade.netPnlMinor)))}>
-                  {formatPnl({ minor: trade.netPnlMinor, currency: trade.currency })}
+                  {financialPnl(trade.netPnlMinor,trade.currency)}
                 </span>
                 <ChevronRight className="text-faint group-hover:text-text size-4 shrink-0 transition-colors duration-150" strokeWidth={1.75} aria-hidden="true" />
               </Link>

@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-10-09T02:03:49.665697+00:00",
+  "owned_port": 4341,
+  "root_lsof_exit": 1,
+  "root_lsof_stdout": "",
+  "status": "PASS_NO_OWNED_LISTENER_AFTER_SOL_SHUTDOWN",
+  "user_debugger_cancel_untouched": true,
+  "acceptance": false
+}

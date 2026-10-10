@@ -1,0 +1,56 @@
+{
+  "status": "completed",
+  "records": [
+    {
+      "key": "full",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "started_at": "2026-10-08T17:38:51.796389+00:00",
+      "finished_at": "2026-10-08T17:45:12.577209+00:00",
+      "exit_code": 1,
+      "log": "/private/tmp/vertsai-phase6-frozen-final-full-full.log",
+      "log_sha256": "00f0b42f27ddabcaefe010c246e4c31a4a198f202b38047749231e82f0992e1e",
+      "summary": {
+        "tests": 3472,
+        "suites": 542,
+        "pass": 3471,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-BEFORE.json",
+        "sha256": "260b9e0f5dc645f0622c79a13b1609d61eaf6322aa27c43b9241b7a492e9b823"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-full-AFTER.json",
+        "sha256": "df02c5d463e86e0b08f67deae7748bc5da36fd84ed723cb3cf198a4c073bc5f3"
+      }
+    },
+    {
+      "key": "post-full-types",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "started_at": "2026-10-08T17:45:12.747347+00:00",
+      "finished_at": "2026-10-08T17:45:16.360106+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-frozen-final-full-post-full-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-BEFORE.json",
+        "sha256": "976d68c350d6cd3a79c1db67531541be8093d2019c2f693ff0d6ffc42e2370db"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_frozen-final-full-post-full-types-AFTER.json",
+        "sha256": "291d72e37d3356223941d50b7c6b2cdd02b5e5c9ac77af9b08c895e53b899ee7"
+      }
+    }
+  ]
+}

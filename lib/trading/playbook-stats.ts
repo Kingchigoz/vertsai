@@ -1,3 +1,4 @@
+import { tradeOutcomeCoverage, type OutcomeCoverage } from "./financial-coverage.ts";
 import { profitFactor, type ProfitFactor } from "./account-analytics.ts";
 import { winRate } from "./performance.ts";
 import type { Trade } from "./trades.ts";
@@ -31,9 +32,9 @@ type StatTrade = Pick<
 export interface CurrencyPerformance {
   currency: string;
   trades: number;
-  netPnlMinor: number;
+  netPnlMinor: number | null;
   /** Mean net result per trade, in whole minor units. */
-  avgTradeMinor: number;
+  avgTradeMinor: number | null;
   avgWinMinor: number | null;
   avgLossMinor: number | null;
   profitFactor: ProfitFactor;
@@ -42,9 +43,10 @@ export interface CurrencyPerformance {
 }
 
 export interface SetupPerformanceStats {
+  financialOutcomes?: OutcomeCoverage;
   trades: number;
-  winning: number;
-  losing: number;
+  winning: number | null;
+  losing: number | null;
   /** Closed winners over closed winners plus losers; null while no trade has decided. */
   winRate: number | null;
   /** One entry per currency, the most-traded first. */
@@ -54,9 +56,11 @@ export interface SetupPerformanceStats {
 }
 
 export function setupPerformance(trades: readonly StatTrade[]): SetupPerformanceStats {
-  const winners = trades.filter((trade) => trade.status === "closed" && trade.netPnlMinor > 0);
-  const losers = trades.filter((trade) => trade.status === "closed" && trade.netPnlMinor < 0);
+  const winners = trades.filter((trade) => trade.status === "closed" && trade.netPnlMinor !== null && trade.netPnlMinor > 0);
+  const losers = trades.filter((trade) => trade.status === "closed" && trade.netPnlMinor !== null && trade.netPnlMinor < 0);
 
+  const outcomes = tradeOutcomeCoverage(trades);
+  const complete = trades.every(t => t.netPnlMinor !== null);
   const byCurrency = new Map<string, StatTrade[]>();
   for (const trade of trades) {
     const list = byCurrency.get(trade.currency) ?? [];
@@ -71,9 +75,10 @@ export function setupPerformance(trades: readonly StatTrade[]): SetupPerformance
 
   return {
     trades: trades.length,
-    winning: winners.length,
-    losing: losers.length,
-    winRate: winRate(winners.length, losers.length),
+    winning: complete ? winners.length : null,
+    losing: complete ? losers.length : null,
+    winRate: complete ? winRate(winners.length, losers.length) : null,
+    ...(!complete ? {financialOutcomes:outcomes} : {}),
     currencies,
     single: currencies.length === 1 ? currencies[0]! : null,
   };
@@ -81,7 +86,9 @@ export function setupPerformance(trades: readonly StatTrade[]): SetupPerformance
 
 /** Null when a sum leaves the safe-integer range: an unrepresentable total is not shown. */
 function perCurrency(currency: string, trades: readonly StatTrade[]): CurrencyPerformance | null {
-  const ordered = [...trades].sort(chronological);
+  if (trades.some(t => t.netPnlMinor === null)) return {currency, trades:trades.length, netPnlMinor:null, avgTradeMinor:null, avgWinMinor:null, avgLossMinor:null, profitFactor:{status:"unavailable"}, curve:[]};
+  const ordered: (StatTrade & {netPnlMinor:number})[] = [];
+  for (const t of [...trades].sort(chronological)) {if(t.netPnlMinor === null) return null; ordered.push({...t,netPnlMinor:t.netPnlMinor});}
 
   let net = 0;
   let grossProfit = 0;

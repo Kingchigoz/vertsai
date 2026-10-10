@@ -1,0 +1,125 @@
+Window: "127.0.0.1:4318", App: Google Chrome.
+0 standard window 127.0.0.1:4318 - Google Chrome - Curious, URL: 127.0.0.1:4318/, Secondary Actions: Raise
+	1 container 127.0.0.1:4318 - Google Chrome - Curious, URL: 127.0.0.1:4318/
+		2 container
+			3 container
+				4 scroll area
+					5 HTML content 127.0.0.1:4318/
+						6 container
+							7 heading Import trades, Value: 1
+								8 text Import trades
+							9 text Isolated Phase 4 fixture. All data is synthetic; no authentication, storage, scheduler or production service is connected.
+							10 container Fixture scenarios
+								11 toggle button queued, Value: 0
+								12 toggle button running, Value: 0
+								13 toggle button retry blocked, Value: 0
+								14 toggle button context attention, Value: 0
+								15 toggle button coverage attention, Value: 0
+								16 toggle button paused, Value: 0
+								17 toggle button completed, Value: 1
+								18 toggle button history, Value: 0
+								19 toggle button archived, Value: 0
+							20 text Fixture operations:  read-only progress
+							21 container
+								22 text Destination account
+								23 pop up button Destination account, Value: Synthetic trading account
+									24 (selected) Synthetic trading account
+							25 button Start a new CSV import
+							26 disclosure triangle Saved imports (1)
+								27 text Saved imports (
+								28 text 1
+								29 text )
+							30 heading 4. Import progress, Value: 2
+								31 text 4. Import progress
+							32 container Durable import progress
+								33 heading Durable import progress, Value: 2
+									34 text Durable import progress
+								35 container
+									36 text Import completed  ·  completed
+								37 definition list
+									38 container Expected
+										39 text Expected
+									40 text 120
+									41 container Prepared
+										42 text Prepared
+									43 text 120
+									44 container Processed
+										45 text Processed
+									46 text 120
+									47 container Committed
+										48 text Committed
+									49 text 119
+									50 container Duplicates
+										51 text Duplicates
+									52 text 1
+								53 text These counts come from the durable job. Automatic processing runs independently after approval. Refresh and background progress checks only read status.
+								54 button Refresh progress
+								55 link Job link, Value: 127.0.0.1:4318/app/trades/import?account=account&job=job-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+								56 link View trades, Value: 127.0.0.1:4318/app/trades
+							57 container Retained source
+								58 heading Retained source, Value: 2
+									59 text Retained source
+								60 text Source inspection is retained until 30 days after the job completes or fails. Paused and unfinished jobs retain their source. You can remove a linked source now to free a saved-import slot.
+								61 disclosure triangle Remove this source now
+									62 text Remove this source now
+							63 container Import history
+								64 heading Import history, Value: 2
+									65 text Import history
+								66 text Approved jobs stay available after their source is removed. History shows 20 jobs at a time for this account.
+								67 container
+									68 text History filter
+									69 pop up button History filter, Value: All imports
+										70 (selected) All imports
+								71 button Load import history
+		72 container
+			73 container
+				74 toolbar
+					75 button Back
+					76 button (disabled) Forward
+					77 button Reload
+					78 container
+						79 pop up button View site information
+						80 text field (settable) Address and search bar, Value: 127.0.0.1:4318, Placeholder: Ask Google or type a URL
+						81 button Bookmark this tab
+					82 container
+						83 pop up button Phantom
+Has access to this site
+						84 pop up button Open Claude
+Has access to this site
+						85 pop up button Llama Logic
+Wants access to this site
+						86 pop up button Extensions
+					87 button Curious
+					88 pop up button Chrome
+				89 toolbar Bookmarks
+					90 toolbar Saved Tab Groups
+						91 saved tab group button  Vertsai Insights agentic foundation group - Opened
+						92 button Tab groups
+					93 splitter Separator
+					94 bookmark button stonk ↓ $3.08K | Axiom SOL
+					95 bookmark button LAKEWAR $2.89K | Pump
+					96 bookmark folder button All Bookmarks
+					97 splitter Separator
+			98 container
+				99 pop up button Tab search
+				100 tab group
+					101 tab (selected, settable, boolean) 127.0.0.1:4318 - Memory usage - 230 MB, Value: on
+						102 button Close
+				103 button New Tab
+				104 button Open Gemini in Chrome
+	105 container
+		106 close button
+		107 zoom button
+108 menu bar
+	109 Chrome
+	110 File
+	111 Edit
+	112 View
+	113 History
+	114 Bookmarks
+	115 Profiles
+	116 Tab
+	117 Window
+	118 Help
+
+The focused UI element is 30 heading 4. Import progress, Value: 2

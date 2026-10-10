@@ -1,0 +1,14 @@
+{
+  "status": "STOPPED",
+  "session_id": 79413,
+  "session_exit_code": 0,
+  "method": "Ctrl-C through owned exec session; actual tool result exit0",
+  "port": 4319,
+  "root_independent_port_check": ".agent/importer/PHASE_6_BROWSER_INITIAL_SHUTDOWN_ROOT.json",
+  "workspace": "/private/tmp/vertsai-import-phase6-ui-b6GVb2",
+  "isolation": {
+    "path": ".agent/importer/PHASE_6_BROWSER_FIRST_ISOLATION.json",
+    "sha256": "e46829c5e7e1a3ab0769da35ccdce354d709f72af4369c8b92eeb78849833c23"
+  },
+  "at": "2026-10-08T16:49:46.264449+00:00"
+}

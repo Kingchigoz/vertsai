@@ -1,0 +1,98 @@
+{
+  "at_utc": "2026-10-08T06:01:40.837521+00:00",
+  "bindings": {
+    "PHASE_5_INTERPRETATION_CLOSURE_ADDENDUM.md": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+    "PHASE_5_INTERPRETATION_CLOSURE_AUTHORIZATION.json": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345",
+    "PHASE_5_INTERPRETATION_CLOSURE_DEFINITION.json": "8626c05bb32a007966495e8afcd8882cfb7c951c137691db698ed64100ae81e2"
+  },
+  "additional_paths": [],
+  "all_paths_already_allowed": true,
+  "prior_addenda_unchanged": true,
+  "backup": "/private/tmp/vertsai-phase5-A4-dependency-ie5c7igl",
+  "current_dependencies": [
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "current_sha256": "33d9b1b66d72b61e52ec72246b6e7be024d145907515700c11e9b787166e5e8e",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "lib/trading/import/financial-reconstruction.ts",
+      "current_sha256": "9aba28160d3a60f513168fd903d493888f152191ddd8cd51973a661332891041",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "lib/trading/import/financial-plan.ts",
+      "current_sha256": "74954f9684ebde7402d4317924c2e374c54e6b4f80c79946ff4bba64aff4e834",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "current_sha256": "8f1ae8f1864576f7c19b503360b6dc9db27517ed0ab9168e69151e05df5a2123",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "current_sha256": "e5c999083c5e14343e8c2eda0d9d9c27dad64369747fa1b1863292cc43fc1221",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "lib/firestore/import-job-handoff.ts",
+      "current_sha256": "3fd0a2119c7fcc100fba3a7fe8c2ac1219c200c041376bd951a6b4f96385a269",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "lib/firestore/import-source-retention.ts",
+      "current_sha256": "10fd218421e7fc5f62f7252befdb065663a37bffe42dbb7836833c20a3340bab",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "components/app/TradeFinancialEvidence.tsx",
+      "current_sha256": null,
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "tests/import-phase-5-financial-knowledge.test.ts",
+      "current_sha256": "a7b1a6506a17b90fb8f8d8657db170577b315cdac1a6aeab7712eaf3928b9d6f",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "tests/import-phase-5-persistence.test.ts",
+      "current_sha256": null,
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "tests/import-phase-5-groups.test.ts",
+      "current_sha256": null,
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "tests/import-phase-5-edits.test.ts",
+      "current_sha256": null,
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "tests/import-phase-5-security-resources.test.ts",
+      "current_sha256": null,
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    },
+    {
+      "path": "tests/import-phase-5-end-to-end.test.ts",
+      "current_sha256": "cc3cc48bf2116578a7f1679076048b9e9ae39dc70a6013125b3c95c2a5f78d2f",
+      "matches_observed_pre_A4": true,
+      "classification": "In-progress dependency backup; does not replace original implementation/accepted baselines"
+    }
+  ]
+}

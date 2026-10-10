@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-08T07:50:11.497377+00:00",
+  "status": "STOPPED",
+  "session": 76226,
+  "url": "http://127.0.0.1:4319",
+  "Sol_report": "Sol stopped owned fixture session76226 clean exit0; root attempted same session earlier and got Unknown process id, no root signal action",
+  "root_verification": "lsof -nP -iTCP:4319 -sTCP:LISTEN exit1 empty output; no listener",
+  "window_closed": true,
+  "device_settings_restored": true,
+  "original_window_preserved": true
+}

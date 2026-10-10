@@ -10,6 +10,7 @@ import type { Trade } from "@/lib/trading/trades";
 import { accountRef, addClaims, assertPath, coverageRef, readClaimDocuments, writeClaims, type Coverage } from "./execution-claims";
 
 function legacyIdentities(trade: Trade): SourceEventIdentity[] {
+  if(trade.financial)throw new ImportSafetyError("legacy-review-required","Versioned financial records require their immutable source identities.");
   return [...sourceEventIdentities(trade.executions.map((e, i) => ({
     ...e,
     symbol: trade.symbol,
@@ -48,7 +49,7 @@ async function identitiesForTrade(
   if (item.state !== "committed" || item.resolvedTradeId !== trade.id || item.digest !== digest(item.work)) {
     throw new ImportSafetyError("legacy-review-required", "A modern imported trade has inconsistent source identity evidence.");
   }
-  validateWork([item.work], accountId);
+  if(trade.financial){const {readHandoffJobPlan}=await import("./import-job-handoff");const full=await readHandoffJobPlan(tx,uid,accountId,trade.importId);if(full.work.filter(work=>work.tradeId===item.work.tradeId&&digest(work)===item.digest).length!==1)throw new ImportSafetyError("legacy-review-required","Source item does not match its verified full plan.");}else validateWork([item.work], accountId);
   if (item.work.tradeId !== trade.id || executionIdentityBasis(item.work.input) !== executionIdentityBasis(trade)) {
     // The original evidence remains durable, but it no longer describes this edited
     // execution. Publishing guessed replacement claims would make coverage falsely valid.
@@ -78,7 +79,7 @@ export async function backfillImportCoveragePage(uid: string, accountId: string,
     const page = await tx.get(query.limit(2));
     const doc = page.docs[0];
     if (doc) {
-      const trade = decodeTradeForImportIndex(doc.id, doc.data());
+      const trade = await decodeTradeForImportIndex(doc.id,doc.data(),{uid,transaction:tx});
       if (trade.accountId !== accountId || trade.executions.length > IMPORT_BUDGET.claimsPerItem) throw new ImportSafetyError("legacy-review-required", "A historical trade requires bounded manual index review.");
       const evidence = await identitiesForTrade(tx, uid, accountId, trade);
       const identities = evidence.identities;

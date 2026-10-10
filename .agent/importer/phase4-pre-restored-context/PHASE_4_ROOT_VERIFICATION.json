@@ -1,0 +1,147 @@
+{
+  "at_utc": "2026-10-08T03:09:40.518756+00:00",
+  "status": "PASS complete mechanical gate/scope verification",
+  "errors": [],
+  "manifest": {
+    "path": "tests/fixtures/import-phase-4-hashes.json",
+    "sha256": "cd320532fd5b0962198d571bd1434e793d849f033fe6ae083d866aea17023de9",
+    "self_hash_excluded": true
+  },
+  "verification_sha256": "44f92f95c7c98a55fb866ffd8242ffcde6adca52b9cd6a307bdfebf01f07c2c2",
+  "review_files": 47,
+  "candidate_files": 46,
+  "explicit_supersessions": 17,
+  "accepted_union": 128,
+  "unchanged_accepted": 112,
+  "diff_reproduced_exactly": true,
+  "diff_sha256": "5d8c808a04db7631991beba9250a4300f64f1cd95693a596c5887176a020431f",
+  "gate_summaries_from_actual_logs": {
+    "phase4-focused": {
+      "tests": 43,
+      "suites": 0,
+      "pass": 43,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "focused": {
+      "tests": 46,
+      "suites": 0,
+      "pass": 46,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "slice11": {
+      "tests": 65,
+      "suites": 0,
+      "pass": 65,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "slice10": {
+      "tests": 120,
+      "suites": 0,
+      "pass": 120,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "accepted": {
+      "tests": 196,
+      "suites": 1,
+      "pass": 196,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "foundations": {
+      "tests": 211,
+      "suites": 26,
+      "pass": 211,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "legacy": {
+      "tests": 179,
+      "suites": 33,
+      "pass": 179,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "ui-calendar": {
+      "tests": 270,
+      "suites": 37,
+      "pass": 270,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "post-authorization-guards": {
+      "tests": 9,
+      "suites": 0,
+      "pass": 9,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "engine-security": {
+      "tests": 258,
+      "suites": 39,
+      "pass": 258,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "types-final": {},
+    "lint-final": {},
+    "whitespace": {},
+    "full-final": {
+      "tests": 3266,
+      "suites": 519,
+      "pass": 3265,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "types-post-full": {}
+  },
+  "full_failure": "sole unchanged Account stale-empty QuerySnapshot.empty harness leaf; suite parent is aggregate",
+  "concurrent_unrelated_changes_during_full": [
+    "lib/insights/directive.ts",
+    "lib/insights/trader.ts",
+    "tests/insights-trader.test.ts"
+  ],
+  "source_changes_since_final_type": [
+    "components/app/insights/InsightCharts.tsx",
+    "components/app/insights/InsightsScreen.tsx"
+  ],
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "",
+  "independent_acceptance": "pending Astra whole-phase audit",
+  "types_after_classified_insights_changes": {
+    "command": [
+      "npx",
+      "tsc",
+      "--noEmit"
+    ],
+    "exit": 0,
+    "log": "/private/tmp/vertsai-phase4-root-preaudit-types.log",
+    "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "output_bytes": 0
+  }
+}

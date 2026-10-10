@@ -1,0 +1,3877 @@
+{
+  "head": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "files": [
+    {
+      "path": "lib/insights/dataset.ts",
+      "worktreeSha256": "9db8e98cfa25ca16600f4b6f7b86c01d2cebb865c289ece8c929077cc443c3ce",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 129,
+      "edges": [
+        {
+          "specifier": "../trading/trading-day.ts",
+          "target": "lib/trading/trading-day.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "../trading/financial-coverage.ts",
+          "target": "lib/trading/financial-coverage.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "../trading/financial-knowledge.ts",
+          "target": "lib/trading/financial-knowledge.ts",
+          "kind": "compile-time/type",
+          "line": 13
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Dataset keeps unknown outcomes and exposes coverage; P5 reader imports runtime, no HEAD module.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/directive.ts",
+      "worktreeSha256": "1a819a9ed5a1ab7f2deacc427d796f258ff75319899ebc520165cc66fa3b0808",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 140,
+      "edges": [
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 20
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Financial schema version 8 and retained detector judgments; P5 authorizes version change only.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/orchestrator.ts",
+      "worktreeSha256": "220a5ad0e3e11ac4c4f45c1be0354cc6a278f5c6ee6cbe812642d3ebaf176c2f",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 240,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 25
+        },
+        {
+          "specifier": "./dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "compile-time/type",
+          "line": 26
+        },
+        {
+          "specifier": "./detectors/index.ts",
+          "target": "lib/insights/detectors/index.ts",
+          "kind": "runtime",
+          "line": 27
+        },
+        {
+          "specifier": "./detectors/shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 28
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 29
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Actual detector completeness gating/publication, exercised by P5 reader and real store.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "worktreeSha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 204,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "firebase-admin/firestore",
+          "target": "firebase-admin/firestore",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/firestore/admin",
+          "target": "lib/firestore/admin.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/firestore/import-financial-groups",
+          "target": "lib/firestore/import-financial-groups.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/trading/import/event-identity",
+          "target": "lib/trading/import/event-identity.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/firestore/setups",
+          "target": "lib/firestore/setups.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/firestore/trades",
+          "target": "lib/firestore/trades.ts",
+          "kind": "runtime",
+          "line": 9
+        },
+        {
+          "specifier": "@/lib/trading/trades",
+          "target": "lib/trading/trades.ts",
+          "kind": "compile-time/type",
+          "line": 10
+        },
+        {
+          "specifier": "@/lib/trading/accounts",
+          "target": "lib/trading/accounts.ts",
+          "kind": "compile-time/type",
+          "line": 11
+        },
+        {
+          "specifier": "@/lib/insights/dataset",
+          "target": "lib/insights/dataset.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "@/lib/insights/directive",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "@/lib/insights/orchestrator",
+          "target": "lib/insights/orchestrator.ts",
+          "kind": "runtime",
+          "line": 14
+        },
+        {
+          "specifier": "@/lib/insights/stored",
+          "target": "lib/insights/stored.ts",
+          "kind": "runtime",
+          "line": 15
+        },
+        {
+          "specifier": "@/lib/insights/trader",
+          "target": "lib/insights/trader.ts",
+          "kind": "runtime",
+          "line": 16
+        },
+        {
+          "specifier": "@/lib/insights/types",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 17
+        },
+        {
+          "specifier": "@/lib/insights/version",
+          "target": "lib/insights/version.ts",
+          "kind": "runtime",
+          "line": 18
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Actual authenticated-uid repository cache/token fence, exercised by P5/P6 real-module harness.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/stored.ts",
+      "worktreeSha256": "6be428d2761d1c42ee088f16f4acba46694d51ab2e2bb3e7884f479c0ab3eca0",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 76,
+      "edges": [
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 7
+        },
+        {
+          "specifier": "./detectors/index.ts",
+          "target": "lib/insights/detectors/index.ts",
+          "kind": "runtime",
+          "line": 8
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Strict stored financial coverage and retired-result refusal; real cache decode.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/trader.ts",
+      "worktreeSha256": "5337236e16a22fc95e163c4a0aa6a4e859eaf70fd0cbd33102a8a4677c6ce2d7",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 268,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 34
+        },
+        {
+          "specifier": "./dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "compile-time/type",
+          "line": 35
+        },
+        {
+          "specifier": "./detectors/shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "compile-time/type",
+          "line": 36
+        },
+        {
+          "specifier": "./orchestrator.ts",
+          "target": "lib/insights/orchestrator.ts",
+          "kind": "runtime",
+          "line": 37
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 38
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Trader-wide completeness and per-account selection used by all-account real store.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/types.ts",
+      "worktreeSha256": "4f22fdbce0cac25c1dbeb3c4b0d60689e5c0b921b787825acf502310d2a7745e",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 281,
+      "edges": [
+        {
+          "specifier": "../trading/financial-coverage.ts",
+          "target": "lib/trading/financial-coverage.ts",
+          "kind": "compile-time/type",
+          "line": 1
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Financial outcome types plus wider report shape required by actual detector/store signatures.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/version.ts",
+      "worktreeSha256": "a317cf192c5c340fd3dac46ed7644f6fb827b454cbfd3c5b3cde5b000fd5cc1e",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 50,
+      "edges": [
+        {
+          "specifier": "node:crypto",
+          "target": "node:crypto",
+          "kind": "runtime",
+          "line": 15
+        },
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 17
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 18
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Financial fingerprint/version invalidation used by real store; crypto runtime.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/behaviour.ts",
+      "worktreeSha256": "bd4a2a862b247fd6f08709d572d218225eb904c6ac23315aedda47c8fce21787",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 95,
+      "edges": [
+        {
+          "specifier": "../directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 9
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "After-loss/session checks guarded with financialDetector; P5 gate.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/consistency.ts",
+      "worktreeSha256": "4e8443bf5946342eb6b46e22fe69325b7820ea4120a5d6e3f69ad269b8d6e5fc",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 186,
+      "edges": [
+        {
+          "specifier": "../directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "../dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 15
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Consistency checks guarded with financialDetector; P5 gate.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/instrument.ts",
+      "worktreeSha256": "5af1474d812741de4d789c79c01b537a914c7d2541686c88468b2786720127d4",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 78,
+      "edges": [
+        {
+          "specifier": "../directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 8
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Instrument checks guarded with financialDetector; P5 gate.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/performance-shift.ts",
+      "worktreeSha256": "9ccb945165c5f4816996c56faba3d023f254e21033bc57c302716b08270c0e61",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 58,
+      "edges": [
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 10
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Performance-shift check guarded with financialDetector; P5 gate.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/setup.ts",
+      "worktreeSha256": "60feb4854e6f0bc3d87bfd5795e5b5acd8fed0ef1f684cb4b7176f0eb190b69a",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 53,
+      "edges": [
+        {
+          "specifier": "../directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 8
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Setup comparison guarded with financialDetector; P5 gate.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/shared.ts",
+      "worktreeSha256": "2ff51be45fdca5b56d5f3ab8de47c49b27fc7d0e1fa665c8702d479280db1dfb",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 335,
+      "edges": [
+        {
+          "specifier": "../../trading/money.ts",
+          "target": "lib/trading/money.ts",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "../directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "../dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "compile-time/type",
+          "line": 12
+        },
+        {
+          "specifier": "../stats.ts",
+          "target": "lib/insights/stats.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "../types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Shared financialInputsComplete/public detector entry guard plus unchanged arithmetic support.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/timing.ts",
+      "worktreeSha256": "a61debd347eef5b8c49dc838804737d8ef515ef84ab0e297300f4ff73dbf6a2e",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 88,
+      "edges": [
+        {
+          "specifier": "../directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 8
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Timing checks guarded with financialDetector; P5 gate.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "tests/insights-trader.test.ts",
+      "worktreeSha256": "7d1ec5fb540cd0d2a8ff6e3203b07a94e9717b799a44f845abfafba7d000ab31",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 289,
+      "edges": [
+        {
+          "specifier": "node:assert/strict",
+          "target": "node:assert/strict",
+          "kind": "test-only",
+          "line": 1
+        },
+        {
+          "specifier": "node:fs",
+          "target": "node:fs",
+          "kind": "test-only",
+          "line": 2
+        },
+        {
+          "specifier": "node:test",
+          "target": "node:test",
+          "kind": "test-only",
+          "line": 3
+        },
+        {
+          "specifier": "../lib/insights/dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "test-only",
+          "line": 5
+        },
+        {
+          "specifier": "../lib/insights/directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "test-only",
+          "line": 6
+        },
+        {
+          "specifier": "../lib/insights/detectors/shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "compile-time/type",
+          "line": 7
+        },
+        {
+          "specifier": "../lib/insights/orchestrator.ts",
+          "target": "lib/insights/orchestrator.ts",
+          "kind": "test-only",
+          "line": 8
+        },
+        {
+          "specifier": "../lib/insights/trader.ts",
+          "target": "lib/insights/trader.ts",
+          "kind": "test-only",
+          "line": 9
+        },
+        {
+          "specifier": "../lib/insights/types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 10
+        },
+        {
+          "specifier": "../lib/insights/view.ts",
+          "target": "lib/insights/view.ts",
+          "kind": "test-only",
+          "line": 11
+        },
+        {
+          "specifier": "./helpers/insights-data.ts",
+          "target": "tests/helpers/insights-data.ts",
+          "kind": "test-only",
+          "line": 12
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Exact mandatory affected-consumer regression file; tests actual engine/trader/view and source handoff.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "tests/insights.test.ts",
+      "worktreeSha256": "c6324ec50b00611b478cf68fe5ea2b1bf5b414266148954b940934d7ac8b9d54",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 344,
+      "edges": [
+        {
+          "specifier": "node:assert/strict",
+          "target": "node:assert/strict",
+          "kind": "test-only",
+          "line": 1
+        },
+        {
+          "specifier": "node:fs",
+          "target": "node:fs",
+          "kind": "test-only",
+          "line": 2
+        },
+        {
+          "specifier": "node:test",
+          "target": "node:test",
+          "kind": "test-only",
+          "line": 3
+        },
+        {
+          "specifier": "../lib/insights/dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "test-only",
+          "line": 5
+        },
+        {
+          "specifier": "../lib/insights/directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "test-only",
+          "line": 6
+        },
+        {
+          "specifier": "../lib/insights/detectors/index.ts",
+          "target": "lib/insights/detectors/index.ts",
+          "kind": "test-only",
+          "line": 7
+        },
+        {
+          "specifier": "../lib/insights/interpret.ts",
+          "target": "lib/insights/interpret.ts",
+          "kind": "test-only",
+          "line": 8
+        },
+        {
+          "specifier": "../lib/insights/model.ts",
+          "target": "lib/insights/model.ts",
+          "kind": "test-only",
+          "line": 9
+        },
+        {
+          "specifier": "../lib/insights/orchestrator.ts",
+          "target": "lib/insights/orchestrator.ts",
+          "kind": "test-only",
+          "line": 10
+        },
+        {
+          "specifier": "../lib/insights/reservation.ts",
+          "target": "lib/insights/reservation.ts",
+          "kind": "test-only",
+          "line": 11
+        },
+        {
+          "specifier": "../lib/insights/scope.ts",
+          "target": "lib/insights/scope.ts",
+          "kind": "test-only",
+          "line": 12
+        },
+        {
+          "specifier": "../lib/insights/stats.ts",
+          "target": "lib/insights/stats.ts",
+          "kind": "test-only",
+          "line": 13
+        },
+        {
+          "specifier": "../lib/insights/stored.ts",
+          "target": "lib/insights/stored.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        },
+        {
+          "specifier": "../lib/insights/stored.ts",
+          "target": "lib/insights/stored.ts",
+          "kind": "test-only",
+          "line": 15
+        },
+        {
+          "specifier": "../lib/insights/types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 16
+        },
+        {
+          "specifier": "../lib/insights/version.ts",
+          "target": "lib/insights/version.ts",
+          "kind": "test-only",
+          "line": 17
+        },
+        {
+          "specifier": "../lib/insights/view.ts",
+          "target": "lib/insights/view.ts",
+          "kind": "test-only",
+          "line": 18
+        },
+        {
+          "specifier": "./helpers/insights-data.ts",
+          "target": "tests/helpers/insights-data.ts",
+          "kind": "test-only",
+          "line": 19
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Exact mandatory affected-consumer regression file; engine/storage/view plus action security source guards.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "insights17Classification": "D",
+      "authorizedFinancialPart": "P5 \u00a76/\u00a78 and F5-08; preserved P6 F6-08, actual acceptance reader controls; not whole feature acceptance",
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "tests/insights-handoff.test.ts",
+      "worktreeSha256": "0b288f1f33fcd7a2e2a4834389461ffb4c066110b705612da43ac39a9921eaed",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 68,
+      "edges": [
+        {
+          "specifier": "node:assert/strict",
+          "target": "node:assert/strict",
+          "kind": "test-only",
+          "line": 1
+        },
+        {
+          "specifier": "node:fs",
+          "target": "node:fs",
+          "kind": "test-only",
+          "line": 2
+        },
+        {
+          "specifier": "node:test",
+          "target": "node:test",
+          "kind": "test-only",
+          "line": 3
+        },
+        {
+          "specifier": "../lib/calendar-focus.ts",
+          "target": "lib/calendar-focus.ts",
+          "kind": "test-only",
+          "line": 5
+        },
+        {
+          "specifier": "../lib/coach-room.ts",
+          "target": "lib/coach-room.ts",
+          "kind": "test-only",
+          "line": 6
+        },
+        {
+          "specifier": "../lib/insights/handoff-ref.ts",
+          "target": "lib/insights/handoff-ref.ts",
+          "kind": "test-only",
+          "line": 7
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Exact mandatory affected-consumer regression file; source guards force narrow real Insight handoff, not Development.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "tests/insights-synthesis.test.ts",
+      "worktreeSha256": "3aba2d165d08167ed9f0404025d50ae927fff74de0331c1144908e9fba5c8317",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 197,
+      "edges": [
+        {
+          "specifier": "node:assert/strict",
+          "target": "node:assert/strict",
+          "kind": "test-only",
+          "line": 1
+        },
+        {
+          "specifier": "node:test",
+          "target": "node:test",
+          "kind": "test-only",
+          "line": 2
+        },
+        {
+          "specifier": "../lib/insights/dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "test-only",
+          "line": 4
+        },
+        {
+          "specifier": "../lib/insights/interpret.ts",
+          "target": "lib/insights/interpret.ts",
+          "kind": "test-only",
+          "line": 5
+        },
+        {
+          "specifier": "../lib/insights/orchestrator.ts",
+          "target": "lib/insights/orchestrator.ts",
+          "kind": "test-only",
+          "line": 6
+        },
+        {
+          "specifier": "../lib/insights/reservation.ts",
+          "target": "lib/insights/reservation.ts",
+          "kind": "test-only",
+          "line": 7
+        },
+        {
+          "specifier": "../lib/insights/stored.ts",
+          "target": "lib/insights/stored.ts",
+          "kind": "compile-time/type",
+          "line": 8
+        },
+        {
+          "specifier": "../lib/insights/stored.ts",
+          "target": "lib/insights/stored.ts",
+          "kind": "test-only",
+          "line": 9
+        },
+        {
+          "specifier": "../lib/insights/trader.ts",
+          "target": "lib/insights/trader.ts",
+          "kind": "test-only",
+          "line": 10
+        },
+        {
+          "specifier": "../lib/insights/types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 11
+        },
+        {
+          "specifier": "../lib/insights/view.ts",
+          "target": "lib/insights/view.ts",
+          "kind": "test-only",
+          "line": 12
+        },
+        {
+          "specifier": "./helpers/insights-data.ts",
+          "target": "tests/helpers/insights-data.ts",
+          "kind": "test-only",
+          "line": 13
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Exact mandatory affected-consumer regression file; pure synthesis/reservation/view behavior.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "app/app/calendar/page.tsx",
+      "worktreeSha256": "f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f",
+      "proposalMatches": true,
+      "headSha256": "35cb1e833a913cec763ef1824c5cc7e3e5126dfba1e6cad47b4d439f3c0b16a9",
+      "indexSha256": "b479a35433dc8543f259726140f99343e5c4c67d7526d1130e0e3768922e4d24",
+      "lines": 340,
+      "edges": [
+        {
+          "specifier": "next/link",
+          "target": "next/link",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "next/navigation",
+          "target": "next/navigation",
+          "kind": "runtime",
+          "line": 2
+        },
+        {
+          "specifier": "@/lib/auth/session",
+          "target": "lib/auth/session.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/firestore/accounts",
+          "target": "lib/firestore/accounts.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/firestore/account-days",
+          "target": "lib/firestore/account-days.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/firestore/calendar-month",
+          "target": "lib/firestore/calendar-month.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/firestore/setups",
+          "target": "lib/firestore/setups.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "@/lib/trading/trading-day",
+          "target": "lib/trading/trading-day.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "@/lib/trading/calendar",
+          "target": "lib/trading/calendar.ts",
+          "kind": "runtime",
+          "line": 14
+        },
+        {
+          "specifier": "@/lib/trading/calendar-stats",
+          "target": "lib/trading/calendar-stats.ts",
+          "kind": "runtime",
+          "line": 23
+        },
+        {
+          "specifier": "@/app/app/accounts/[accountId]/equity-history",
+          "target": "app/app/accounts/[accountId]/equity-history.ts",
+          "kind": "runtime",
+          "line": 24
+        },
+        {
+          "specifier": "@/components/app/CalendarMonthGrid",
+          "target": "components/app/CalendarMonthGrid.tsx",
+          "kind": "runtime",
+          "line": 25
+        },
+        {
+          "specifier": "@/components/app/CalendarMonthStats",
+          "target": "components/app/CalendarMonthStats.tsx",
+          "kind": "runtime",
+          "line": 26
+        },
+        {
+          "specifier": "@/components/app/CalendarChrome",
+          "target": "components/app/CalendarChrome.tsx",
+          "kind": "runtime",
+          "line": 27
+        },
+        {
+          "specifier": "@/components/app/PresenceStamp",
+          "target": "components/app/PresenceStamp.tsx",
+          "kind": "runtime",
+          "line": 28
+        },
+        {
+          "specifier": "@/lib/presence-server",
+          "target": "lib/presence-server.ts",
+          "kind": "runtime",
+          "line": 29
+        },
+        {
+          "specifier": "@/lib/calendar-account",
+          "target": "lib/calendar-account.ts",
+          "kind": "runtime",
+          "line": 30
+        },
+        {
+          "specifier": "@/components/app/CalendarLayout",
+          "target": "components/app/CalendarLayout.tsx",
+          "kind": "runtime",
+          "line": 31
+        },
+        {
+          "specifier": "@/components/app/CalendarToolbar",
+          "target": "components/app/CalendarToolbar.tsx",
+          "kind": "runtime",
+          "line": 32
+        },
+        {
+          "specifier": "@/components/app/CalendarStats",
+          "target": "components/app/CalendarStats.tsx",
+          "kind": "runtime",
+          "line": 33
+        },
+        {
+          "specifier": "@/lib/calendar-focus",
+          "target": "lib/calendar-focus.ts",
+          "kind": "runtime",
+          "line": 34
+        },
+        {
+          "specifier": "@/components/layout/AppPage",
+          "target": "components/layout/AppPage.tsx",
+          "kind": "runtime",
+          "line": 35
+        },
+        {
+          "specifier": "@/components/app/WorkspaceMountain",
+          "target": "components/app/WorkspaceMountain.tsx",
+          "kind": "runtime",
+          "line": 36
+        },
+        {
+          "specifier": "@/components/app/workspace-theme",
+          "target": "components/app/workspace-theme.ts",
+          "kind": "runtime",
+          "line": 37
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed financial Calendar integration accepted; unstaged focus outline/backlink is optional unrelated UI.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "components/app/CalendarMonthGrid.tsx",
+      "worktreeSha256": "2882b24d168c1b1dd9bb864c0f7ecc70ccac8055b62ab2badb8adacfc1b48c3a",
+      "proposalMatches": true,
+      "headSha256": "2e6fe8c00591962cf1672609143067b04e5b84b81cb4da5dd2e2e475e1cf7442",
+      "indexSha256": "ddef055155db6097fb668eca74a3924bc228d90fe39d19de8bff4c44364c86d1",
+      "lines": 215,
+      "edges": [
+        {
+          "specifier": "@/lib/cn",
+          "target": "lib/cn.ts",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/trading/money",
+          "target": "lib/trading/money.ts",
+          "kind": "runtime",
+          "line": 2
+        },
+        {
+          "specifier": "@/lib/trading/calendar",
+          "target": "lib/trading/calendar.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "./CalendarMonthStats",
+          "target": "components/app/CalendarMonthStats.tsx",
+          "kind": "runtime",
+          "line": 12
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed financial week-availability integration accepted; unstaged focusDays outline is optional UI.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/coach-facts.ts",
+      "worktreeSha256": "97528bdd7e69c659a222d1b670268ead68d31a2c47e40371b2eaf89b88c54b1b",
+      "proposalMatches": true,
+      "headSha256": "215811c631d306d72ddb6c05f7784f60865f2ccbe699b7c56dcef6efa6790092",
+      "indexSha256": "424b9e04698d1d50b70572c773840b29dd3f58f7abc9f778d1f720ed1c42f736",
+      "lines": 499,
+      "edges": [
+        {
+          "specifier": "./coach.ts",
+          "target": "lib/coach.ts",
+          "kind": "runtime",
+          "line": 16
+        },
+        {
+          "specifier": "./coach-room.ts",
+          "target": "lib/coach-room.ts",
+          "kind": "runtime",
+          "line": 17
+        },
+        {
+          "specifier": "./trading/accounts.ts",
+          "target": "lib/trading/accounts.ts",
+          "kind": "runtime",
+          "line": 31
+        },
+        {
+          "specifier": "./trading/formatting.ts",
+          "target": "lib/trading/formatting.ts",
+          "kind": "runtime",
+          "line": 32
+        },
+        {
+          "specifier": "./trading/financial-coverage.ts",
+          "target": "lib/trading/financial-coverage.ts",
+          "kind": "runtime",
+          "line": 33
+        },
+        {
+          "specifier": "./trading/financial-knowledge.ts",
+          "target": "lib/trading/financial-knowledge.ts",
+          "kind": "compile-time/type",
+          "line": 34
+        },
+        {
+          "specifier": "./trading/money.ts",
+          "target": "lib/trading/money.ts",
+          "kind": "runtime",
+          "line": 35
+        },
+        {
+          "specifier": "./trading/review.ts",
+          "target": "lib/trading/review.ts",
+          "kind": "runtime",
+          "line": 36
+        },
+        {
+          "specifier": "./trading/trading-day.ts",
+          "target": "lib/trading/trading-day.ts",
+          "kind": "runtime",
+          "line": 37
+        },
+        {
+          "specifier": "./trading/trades.ts",
+          "target": "lib/trading/trades.ts",
+          "kind": "compile-time/type",
+          "line": 38
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed accepted financial facts plus Insight/Development account-basis cases; add Insight-only gate prerequisite.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/coach-context.ts",
+      "worktreeSha256": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+      "proposalMatches": true,
+      "headSha256": "31673200a61bee60d7db2be7d8565c980d17b4182fef11d01e8da56c6b192c20",
+      "indexSha256": "b0356aaa3bd5834e4164db1f9cb77086f27bfed63b84a390edef24320881b5c3",
+      "lines": 279,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/firestore/admin",
+          "target": "lib/firestore/admin.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/firestore/accounts",
+          "target": "lib/firestore/accounts.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/firestore/reviews",
+          "target": "lib/firestore/reviews.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/firestore/setups",
+          "target": "lib/firestore/setups.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/firestore/trades",
+          "target": "lib/firestore/trades.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/coach",
+          "target": "lib/coach.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/firestore/coach-handoff",
+          "target": "lib/firestore/coach-handoff.ts",
+          "kind": "runtime",
+          "line": 9
+        },
+        {
+          "specifier": "@/lib/coach-facts",
+          "target": "lib/coach-facts.ts",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "@/lib/coach-room",
+          "target": "lib/coach-room.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "@/lib/trading/accounts",
+          "target": "lib/trading/accounts.ts",
+          "kind": "compile-time/type",
+          "line": 12
+        },
+        {
+          "specifier": "@/lib/trading/money",
+          "target": "lib/trading/money.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "@/lib/trading/review",
+          "target": "lib/trading/review.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        },
+        {
+          "specifier": "@/lib/trading/trades",
+          "target": "lib/trading/trades.ts",
+          "kind": "compile-time/type",
+          "line": 15
+        },
+        {
+          "specifier": "@/lib/trading/trading-day",
+          "target": "lib/trading/trading-day.ts",
+          "kind": "runtime",
+          "line": 16
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed accepted financial reader plus dispatch to shared Insight/Development router; project Insight-only.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "app/app/insights/page.tsx",
+      "worktreeSha256": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+      "proposalMatches": true,
+      "headSha256": "626af432d50dd1a863c30667dba6a47c3e34276908c4ac70ad2cc75da82f0df2",
+      "indexSha256": "626af432d50dd1a863c30667dba6a47c3e34276908c4ac70ad2cc75da82f0df2",
+      "lines": 205,
+      "edges": [
+        {
+          "specifier": "next/headers",
+          "target": "next/headers",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "lucide-react",
+          "target": "lucide-react",
+          "kind": "runtime",
+          "line": 2
+        },
+        {
+          "specifier": "@/lib/auth/session",
+          "target": "lib/auth/session.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/firestore/accounts",
+          "target": "lib/firestore/accounts.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/firestore/preferences",
+          "target": "lib/firestore/preferences.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/theme",
+          "target": "lib/theme.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/trading/accounts",
+          "target": "lib/trading/accounts.ts",
+          "kind": "compile-time/type",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/insights/types",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 9
+        },
+        {
+          "specifier": "@/components/layout/AppPage",
+          "target": "components/layout/AppPage.tsx",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "@/components/ui/Button",
+          "target": "components/ui/Button.tsx",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "@/components/app/WorkspaceMountain",
+          "target": "components/app/WorkspaceMountain.tsx",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "@/lib/insights/handoff-ref",
+          "target": "lib/insights/handoff-ref.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "@/components/app/InsightsFirstRun",
+          "target": "components/app/InsightsFirstRun.tsx",
+          "kind": "runtime",
+          "line": 14
+        },
+        {
+          "specifier": "@/components/app/insights/InsightsScreen",
+          "target": "components/app/insights/InsightsScreen.tsx",
+          "kind": "runtime",
+          "line": 15
+        },
+        {
+          "specifier": "@/components/app/insights/InsightsScopeSelect",
+          "target": "components/app/insights/InsightsScopeSelect.tsx",
+          "kind": "runtime",
+          "line": 16
+        },
+        {
+          "specifier": "@/components/app/PresenceStamp",
+          "target": "components/app/PresenceStamp.tsx",
+          "kind": "runtime",
+          "line": 17
+        },
+        {
+          "specifier": "@/lib/insights/directive",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 18
+        },
+        {
+          "specifier": "@/lib/insights/interpret",
+          "target": "lib/insights/interpret.ts",
+          "kind": "runtime",
+          "line": 19
+        },
+        {
+          "specifier": "@/lib/insights/provider",
+          "target": "lib/insights/provider.ts",
+          "kind": "runtime",
+          "line": 20
+        },
+        {
+          "specifier": "@/lib/insights/scope",
+          "target": "lib/insights/scope.ts",
+          "kind": "runtime",
+          "line": 21
+        },
+        {
+          "specifier": "@/lib/insights/store",
+          "target": "lib/insights/store.ts",
+          "kind": "runtime",
+          "line": 22
+        },
+        {
+          "specifier": "@/lib/insights/usage",
+          "target": "lib/insights/usage.ts",
+          "kind": "runtime",
+          "line": 23
+        },
+        {
+          "specifier": "@/lib/presence-server",
+          "target": "lib/presence-server.ts",
+          "kind": "runtime",
+          "line": 24
+        },
+        {
+          "specifier": "@/lib/insights/handoff-ref",
+          "target": "lib/insights/handoff-ref.ts",
+          "kind": "runtime",
+          "line": 25
+        },
+        {
+          "specifier": "@/lib/insights/version",
+          "target": "lib/insights/version.ts",
+          "kind": "runtime",
+          "line": 26
+        },
+        {
+          "specifier": "@/lib/development/eligibility",
+          "target": "lib/development/eligibility.ts",
+          "kind": "runtime",
+          "line": 27
+        },
+        {
+          "specifier": "@/lib/development/insight-source",
+          "target": "lib/development/insight-source.ts",
+          "kind": "runtime",
+          "line": 28
+        },
+        {
+          "specifier": "@/lib/development/scope",
+          "target": "lib/development/scope.ts",
+          "kind": "runtime",
+          "line": 29
+        },
+        {
+          "specifier": "@/lib/development/store",
+          "target": "lib/development/store.ts",
+          "kind": "runtime",
+          "line": 30
+        },
+        {
+          "specifier": "@/lib/insights/types",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 31
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed financial coverage UI and whole Insights activation plus optional Development bridge; project route.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "acceptance-gate",
+          "target": ".agent/importer/PHASE_6_GATES.json",
+          "reason": "Gate lint and/or affected-financial-consumers"
+        },
+        {
+          "kind": "hash-manifest",
+          "target": "tests/fixtures/import-phase-6-hashes.json",
+          "reason": "Whole-byte historical pin; cannot grant independent feature ownership"
+        },
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "app/app/insights/actions.ts",
+      "worktreeSha256": "cbb9456faf9a5a074f560adae6a1fdb8aa5f0b50850f7feb96c68db13c4aa3ee",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 110,
+      "edges": [
+        {
+          "specifier": "node:crypto",
+          "target": "node:crypto",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/auth/session",
+          "target": "lib/auth/session.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/firestore/admin",
+          "target": "lib/firestore/admin.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/firestore/accounts",
+          "target": "lib/firestore/accounts.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/insights/interpret",
+          "target": "lib/insights/interpret.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/insights/model",
+          "target": "lib/insights/model.ts",
+          "kind": "runtime",
+          "line": 9
+        },
+        {
+          "specifier": "@/lib/insights/provider",
+          "target": "lib/insights/provider.ts",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "@/lib/insights/reservation",
+          "target": "lib/insights/reservation.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "@/lib/insights/scope",
+          "target": "lib/insights/scope.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "@/lib/insights/stored",
+          "target": "lib/insights/stored.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "@/lib/insights/store",
+          "target": "lib/insights/store.ts",
+          "kind": "runtime",
+          "line": 14
+        },
+        {
+          "specifier": "@/lib/insights/usage",
+          "target": "lib/insights/usage.ts",
+          "kind": "runtime",
+          "line": 15
+        },
+        {
+          "specifier": "@/lib/insights/types",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 16
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Mandatory Insights source security regression names action; real bounded wording action dependency.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "worktreeSha256": "63f0ad261e689b559b7f8267bdf5ccda4735d0404df5f140b6665a043bb66a69",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 509,
+      "edges": [
+        {
+          "specifier": "@/lib/cn",
+          "target": "lib/cn.ts",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/trading/money",
+          "target": "lib/trading/money.ts",
+          "kind": "runtime",
+          "line": 2
+        },
+        {
+          "specifier": "@/lib/insights/detectors/shared",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/insights/types",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/insights/view",
+          "target": "lib/insights/view.ts",
+          "kind": "compile-time/type",
+          "line": 5
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Actual financial coverage/findings screen charts; view and money runtime, no Development imports.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "components/app/insights/InsightsScopeSelect.tsx",
+      "worktreeSha256": "c851d974341a64dadbc368d142970146cfcec1244b73c49ded591096cb796592",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 76,
+      "edges": [
+        {
+          "specifier": "next/link",
+          "target": "next/link",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "lucide-react",
+          "target": "lucide-react",
+          "kind": "runtime",
+          "line": 2
+        },
+        {
+          "specifier": "@/lib/cn",
+          "target": "lib/cn.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/components/ui/Dropdown",
+          "target": "components/ui/Dropdown.tsx",
+          "kind": "runtime",
+          "line": 5
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Owned-account scope UI used by projected route; no Development dependencies.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "worktreeSha256": "83fceefca33f860db66d9f7ef1009c133c4ec97d86f8d3506b66c8de57d8b419",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 902,
+      "edges": [
+        {
+          "specifier": "next/link",
+          "target": "next/link",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "next/navigation",
+          "target": "next/navigation",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "react",
+          "target": "react",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "lucide-react",
+          "target": "lucide-react",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/app/app/insights/actions",
+          "target": "app/app/insights/actions.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/components/app/coach/room/StartForm",
+          "target": "components/app/coach/room/StartForm.tsx",
+          "kind": "runtime",
+          "line": 9
+        },
+        {
+          "specifier": "@/components/ui/Button",
+          "target": "components/ui/Button.tsx",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "@/lib/cn",
+          "target": "lib/cn.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "@/lib/insights/app-check-client",
+          "target": "lib/insights/app-check-client.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "@/lib/insights/handoff-ref",
+          "target": "lib/insights/handoff-ref.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "@/lib/insights/types",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        },
+        {
+          "specifier": "@/lib/insights/view",
+          "target": "lib/insights/view.ts",
+          "kind": "runtime",
+          "line": 15
+        },
+        {
+          "specifier": "./InsightCharts",
+          "target": "components/app/insights/InsightCharts.tsx",
+          "kind": "runtime",
+          "line": 17
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Financial coverage UI and mandatory source assertion; optional Development actions must be removed.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/calendar-focus.ts",
+      "worktreeSha256": "1213b818b54d97e031248ff33015c68925f35091c21759e370f3b57c31601dd9",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 24,
+      "edges": [
+        {
+          "specifier": "./trading/trading-day.ts",
+          "target": "lib/trading/trading-day.ts",
+          "kind": "runtime",
+          "line": 1
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Mandatory handoff regression parser; independent dates-only helper (test-only in checkpoint Calendar projection).",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/coach-handoff.ts",
+      "worktreeSha256": "e41d41a9b52244e2bbe65a0dc9a5357cf3db9794bd63a70ba0d1f3640ab20b14",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 93,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/firestore/accounts",
+          "target": "lib/firestore/accounts.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/trading/money",
+          "target": "lib/trading/money.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/development/store",
+          "target": "lib/development/store.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/development/stored",
+          "target": "lib/development/stored.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/development/view",
+          "target": "lib/development/view.ts",
+          "kind": "runtime",
+          "line": 7
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: coach-handoff.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/directive.ts",
+      "worktreeSha256": "5d267381086435c3d9e47f2ad27dc3374966283b3900d12f48b8075627783f90",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 103,
+      "edges": [
+        {
+          "specifier": "./types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 31
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: directive.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/eligibility.ts",
+      "worktreeSha256": "65d2f0609ec6ed1dc34709c0041a74eeccb80c4c4eaaae74449222be6ddfea4d",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 75,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 20
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 21
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: eligibility.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/evaluators/index.ts",
+      "worktreeSha256": "7000156212cd26c19d112f485f09e14dd0eae4c0b4011a42b94a4041caa3d956",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 35,
+      "edges": [
+        {
+          "specifier": "../types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 6
+        },
+        {
+          "specifier": "./post-loss-reset.ts",
+          "target": "lib/development/evaluators/post-loss-reset.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "./sessions.ts",
+          "target": "lib/development/evaluators/sessions.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/development/evaluators/shared.ts",
+          "kind": "compile-time/type",
+          "line": 9
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/development/evaluators/shared.ts",
+          "kind": "compile-time/type",
+          "line": 33
+        },
+        {
+          "specifier": "./sessions.ts",
+          "target": "lib/development/evaluators/sessions.ts",
+          "kind": "runtime",
+          "line": 34
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: index.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/evaluators/post-loss-reset.ts",
+      "worktreeSha256": "4676dd88dbbaad357a3b64adfd0df3181cd7dabaab0016faba20deefe15a2e84",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 91,
+      "edges": [
+        {
+          "specifier": "../trades.ts",
+          "target": "lib/development/trades.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        },
+        {
+          "specifier": "../types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 15
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/development/evaluators/shared.ts",
+          "kind": "runtime",
+          "line": 16
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: post-loss-reset.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/evaluators/sessions.ts",
+      "worktreeSha256": "35566665e2fee9970b27d1f402878decdeb4c4a9c4e8ee55affe82da136e03c8",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 96,
+      "edges": [
+        {
+          "specifier": "../trades.ts",
+          "target": "lib/development/trades.ts",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "../directive.ts",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "../types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 12
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/development/evaluators/shared.ts",
+          "kind": "runtime",
+          "line": 13
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: sessions.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/evaluators/shared.ts",
+      "worktreeSha256": "c44cbf2dbf846bbf02e461ff5246081a9633e43cf68adc7a83101e30378f59c4",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 62,
+      "edges": [
+        {
+          "specifier": "../trades.ts",
+          "target": "lib/development/trades.ts",
+          "kind": "compile-time/type",
+          "line": 10
+        },
+        {
+          "specifier": "../types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 11
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: shared.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/insight-source.ts",
+      "worktreeSha256": "70d683f93f9f1dc06b7da9a6be07826e4e72cf008b9153fae162187f198a6b2e",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 96,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/insights/handoff-ref",
+          "target": "lib/insights/handoff-ref.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/insights/store",
+          "target": "lib/insights/store.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/insights/stored",
+          "target": "lib/insights/stored.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/trading/accounts",
+          "target": "lib/trading/accounts.ts",
+          "kind": "compile-time/type",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/development/eligibility",
+          "target": "lib/development/eligibility.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/development/scope",
+          "target": "lib/development/scope.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/development/types",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 9
+        },
+        {
+          "specifier": "@/lib/development/view",
+          "target": "lib/development/view.ts",
+          "kind": "runtime",
+          "line": 10
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: insight-source.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/orchestrator.ts",
+      "worktreeSha256": "7d962bddfa7976a11a9e30db968c08bda72dcac5d00640b68c5f65de0e92058d",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 243,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 19
+        },
+        {
+          "specifier": "./evaluators/index.ts",
+          "target": "lib/development/evaluators/index.ts",
+          "kind": "runtime",
+          "line": 20
+        },
+        {
+          "specifier": "./stats.ts",
+          "target": "lib/development/stats.ts",
+          "kind": "runtime",
+          "line": 21
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 22
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: orchestrator.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/scope.ts",
+      "worktreeSha256": "32ca6934ee8f5924f9a652639fe3a70eef294ded1fcc74393005d56299396aa8",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 68,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 8
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: scope.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/stats.ts",
+      "worktreeSha256": "01a0188058428d3d2326f260fee32c6ac0a7b2db344324fedc19dce8bbbccb43",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 27,
+      "edges": [],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: stats.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/store.ts",
+      "worktreeSha256": "1820e31d38e757afe1013be1b2dbb61f47fa63abccacafe059bf5fcee27e9c00",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 338,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "firebase-admin/firestore",
+          "target": "firebase-admin/firestore",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/firestore/admin",
+          "target": "lib/firestore/admin.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/firestore/trades",
+          "target": "lib/firestore/trades.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/trading/accounts",
+          "target": "lib/trading/accounts.ts",
+          "kind": "compile-time/type",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/development/directive",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/development/evaluators",
+          "target": "lib/development/evaluators",
+          "kind": "runtime",
+          "line": 9
+        },
+        {
+          "specifier": "@/lib/development/orchestrator",
+          "target": "lib/development/orchestrator.ts",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "@/lib/development/stored",
+          "target": "lib/development/stored.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "@/lib/development/scope",
+          "target": "lib/development/scope.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "@/lib/development/trades",
+          "target": "lib/development/trades.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "@/lib/development/types",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        },
+        {
+          "specifier": "@/lib/development/version",
+          "target": "lib/development/version.ts",
+          "kind": "runtime",
+          "line": 15
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: store.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/stored.ts",
+      "worktreeSha256": "c508919da4ad42cf91b4decce2e2625884ee7724f476fdc5d5cc1c2cff110b7a",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 162,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "runtime",
+          "line": 9
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: stored.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/trades.ts",
+      "worktreeSha256": "53f8e47b329103660cae2a4265671b2d8f4dfec650e5a06f8f253fc66b309043",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 101,
+      "edges": [
+        {
+          "specifier": "../trading/trading-day.ts",
+          "target": "lib/trading/trading-day.ts",
+          "kind": "runtime",
+          "line": 10
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: trades.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/types.ts",
+      "worktreeSha256": "51a46013b7ecdc45a75e0872d209db6bc148d7782471f1815e85d093cabb4ebe",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 243,
+      "edges": [],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: types.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/version.ts",
+      "worktreeSha256": "22b7de3b6b98a998095db7a22fc90adc51777b0b6e6fe6cb93a974279e551143",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 60,
+      "edges": [
+        {
+          "specifier": "node:crypto",
+          "target": "node:crypto",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 14
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 15
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: version.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/development/view.ts",
+      "worktreeSha256": "ba3edb5f28063a80e5c398600e28a6904c6a36d0a60f5bbe5d0a20a48d21900c",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 442,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/development/directive.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "./evaluators/index.ts",
+          "target": "lib/development/evaluators/index.ts",
+          "kind": "runtime",
+          "line": 13
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/development/types.ts",
+          "kind": "compile-time/type",
+          "line": 14
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated Development focus feature: view.ts; reachable only via optional page/handoff Development branches, excluded.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/coach-handoff.ts",
+      "worktreeSha256": "9d37390c5db58bd3c5b39191b2f570c31f3c7039b75ef5ce43ad2a60b3d3ee0f",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 50,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/development/coach-handoff",
+          "target": "lib/development/coach-handoff.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/insights/coach-handoff",
+          "target": "lib/insights/coach-handoff.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/coach-room",
+          "target": "lib/coach-room.ts",
+          "kind": "compile-time/type",
+          "line": 5
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed generic handoff adapter; preserve neutral sheet and Insight resolver only, remove Development import/case.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/app-check-client.ts",
+      "worktreeSha256": "4a38ef00351474a8e9de064eb601a6e8ea162c893cf9aad994d6dcc164d51add",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 18,
+      "edges": [
+        {
+          "specifier": "firebase/app-check",
+          "target": "firebase/app-check",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/firebase-app-check",
+          "target": "lib/firebase-app-check.ts",
+          "kind": "runtime",
+          "line": 3
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Client App Check token for actual preserved wording screen/action contract.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/coach-handoff.ts",
+      "worktreeSha256": "05100139998ef7a94a04317175340db2a0df2ab7dd3a3c65c34fb12b2558cfdc",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 102,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/firestore/accounts",
+          "target": "lib/firestore/accounts.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/insights/handoff-ref",
+          "target": "lib/insights/handoff-ref.ts",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/insights/store",
+          "target": "lib/insights/store.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/insights/stored",
+          "target": "lib/insights/stored.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/insights/types",
+          "target": "lib/insights/types.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/insights/detectors/shared",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/insights/view",
+          "target": "lib/insights/view.ts",
+          "kind": "runtime",
+          "line": 9
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Mandatory Insight handoff regression and Coach adapter: stored report only, no recomputation/model.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/detectors/index.ts",
+      "worktreeSha256": "ef6462290566a7cb9dfac5b04c300d6f199b2cf0aabb84545dd7723dbe00e295",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 27,
+      "edges": [
+        {
+          "specifier": "./behaviour.ts",
+          "target": "lib/insights/detectors/behaviour.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "./consistency.ts",
+          "target": "lib/insights/detectors/consistency.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "./instrument.ts",
+          "target": "lib/insights/detectors/instrument.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "./performance-shift.ts",
+          "target": "lib/insights/detectors/performance-shift.ts",
+          "kind": "runtime",
+          "line": 9
+        },
+        {
+          "specifier": "./setup.ts",
+          "target": "lib/insights/detectors/setup.ts",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "./shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "compile-time/type",
+          "line": 11
+        },
+        {
+          "specifier": "./timing.ts",
+          "target": "lib/insights/detectors/timing.ts",
+          "kind": "runtime",
+          "line": 12
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Registry required by actual orchestrator and stored result-validation; runtime detector imports.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/handoff-ref.ts",
+      "worktreeSha256": "1e9d21d483a4c43afff994f579baed3c807e622ed71a9b393dd0a180058cb3aa",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 29,
+      "edges": [],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Reference encoder/decoder used by view, route and mandatory handoff tests.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/interpret.ts",
+      "worktreeSha256": "2f84b2728c036a182f3ffbcab6c78378dce18696c78e1019c7621f80636b7ca4",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 301,
+      "edges": [
+        {
+          "specifier": "./directive.ts",
+          "target": "lib/insights/directive.ts",
+          "kind": "runtime",
+          "line": 34
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 35
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Pure interpretation validation required by unchanged mandatory Insights tests and actual action.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/model.ts",
+      "worktreeSha256": "a2e994bfa9fe043a5ef4386cd0c92e658ad96019dbf591ebc80a2e75e741f277",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 34,
+      "edges": [],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Model constant/config contract required by reservation/action and immutable tests.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/provider.ts",
+      "worktreeSha256": "f7e2aff49f84181f42c0c75c9d5e78eb8ebc8e064ae2dd52d9c43bdcc5b0788f",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 71,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "firebase/app",
+          "target": "firebase/app",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "firebase/ai",
+          "target": "firebase/ai",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "firebase-admin/app-check",
+          "target": "firebase-admin/app-check",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/auth/admin",
+          "target": "lib/auth/admin.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/firebase-app-check",
+          "target": "lib/firebase-app-check.ts",
+          "kind": "runtime",
+          "line": 8
+        },
+        {
+          "specifier": "@/lib/insights/interpret",
+          "target": "lib/insights/interpret.ts",
+          "kind": "compile-time/type",
+          "line": 9
+        },
+        {
+          "specifier": "@/lib/insights/model",
+          "target": "lib/insights/model.ts",
+          "kind": "runtime",
+          "line": 10
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Actual model dispatcher/source security guard required by unchanged Insights gate; remains dev-only, never invoked in audit/browser.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/reservation.ts",
+      "worktreeSha256": "3c0d4c06fea481eaa20760f2eafd9d347814acc0dfc9a7b1536792c908f15acd",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 43,
+      "edges": [
+        {
+          "specifier": "./interpret.ts",
+          "target": "lib/insights/interpret.ts",
+          "kind": "runtime",
+          "line": 16
+        },
+        {
+          "specifier": "./model.ts",
+          "target": "lib/insights/model.ts",
+          "kind": "runtime",
+          "line": 17
+        },
+        {
+          "specifier": "./stored.ts",
+          "target": "lib/insights/stored.ts",
+          "kind": "compile-time/type",
+          "line": 18
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 19
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Pure wording reservation state machine required by mandatory Insights regression/action.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/scope.ts",
+      "worktreeSha256": "a3ffe9a944eaebb516f84f4c232460bc586214e8cd2a044b3fadb0fadc83768c",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 23,
+      "edges": [
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "compile-time/type",
+          "line": 12
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Owned-account scope parsing for projected real route/action.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/stats.ts",
+      "worktreeSha256": "b39e1cfaca0a5f61dd26c18ffd2e045213c7d70ff5ff3a13816766cfe07715e8",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 197,
+      "edges": [
+        {
+          "specifier": "../trading/performance.ts",
+          "target": "lib/trading/performance.ts",
+          "kind": "runtime",
+          "line": 18
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Deterministic statistics required by actual detectors; no feature expansion.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/usage.ts",
+      "worktreeSha256": "d93524a92c4675725d0a2d27382551e82e53b74b5f0910b37adcb8cbe12e6f6f",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 21,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "@/lib/firestore/admin",
+          "target": "lib/firestore/admin.ts",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/insights/model",
+          "target": "lib/insights/model.ts",
+          "kind": "runtime",
+          "line": 4
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Owned quota lookup required by projected real route/action.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "worktreeSha256": "a4096a55648faeeac1b1296e3bae2bdce541aebfb99886bcf831dc3ee9bf670f",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 389,
+      "edges": [
+        {
+          "specifier": "../trading/money.ts",
+          "target": "lib/trading/money.ts",
+          "kind": "runtime",
+          "line": 10
+        },
+        {
+          "specifier": "./detectors/shared.ts",
+          "target": "lib/insights/detectors/shared.ts",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "./handoff-ref.ts",
+          "target": "lib/insights/handoff-ref.ts",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "./types.ts",
+          "target": "lib/insights/types.ts",
+          "kind": "runtime",
+          "line": 13
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Deterministic financial withholding/display adapter and handoff references; mandatory regression runtime.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "tests/helpers/insights-data.ts",
+      "worktreeSha256": "58160b0cf0b0ca7ec9541fd72774d9ad8485dc836551593b3fa49407de69cab7",
+      "proposalMatches": true,
+      "headSha256": null,
+      "indexSha256": null,
+      "lines": 87,
+      "edges": [
+        {
+          "specifier": "../../lib/insights/dataset.ts",
+          "target": "lib/insights/dataset.ts",
+          "kind": "compile-time/type",
+          "line": 6
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "include-exact-proposal-bytes",
+      "reason": "Deterministic synthetic test records used by all required Insights engine regressions.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "components/app/InsightsFirstRun.tsx",
+      "worktreeSha256": "40226104b7e1d7cc859dbace99a9900af4f6b9d6ab648c30d065ff28144c1e10",
+      "proposalMatches": true,
+      "headSha256": "2ecd9867d4d20965594188a5be5114d2591cbb6ec8f9e70fedaa138562334e05",
+      "indexSha256": "2ecd9867d4d20965594188a5be5114d2591cbb6ec8f9e70fedaa138562334e05",
+      "lines": 363,
+      "edges": [
+        {
+          "specifier": "next/image",
+          "target": "next/image",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "next/link",
+          "target": "next/link",
+          "kind": "runtime",
+          "line": 2
+        },
+        {
+          "specifier": "@/components/ui/Button",
+          "target": "components/ui/Button.tsx",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "lucide-react",
+          "target": "lucide-react",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/cn",
+          "target": "lib/cn.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/theme",
+          "target": "lib/theme.ts",
+          "kind": "compile-time/type",
+          "line": 9
+        },
+        {
+          "specifier": "@/lib/trading/accounts",
+          "target": "lib/trading/accounts.ts",
+          "kind": "compile-time/type",
+          "line": 10
+        },
+        {
+          "specifier": "@/components/app/CalendarAccountSelect",
+          "target": "components/app/CalendarAccountSelect.tsx",
+          "kind": "runtime",
+          "line": 11
+        },
+        {
+          "specifier": "@/public/brand/insights-desk.png",
+          "target": "public/brand/insights-desk.png",
+          "kind": "runtime",
+          "line": 12
+        },
+        {
+          "specifier": "@/public/brand/insights-desk-light.png",
+          "target": "public/brand/insights-desk-light.png",
+          "kind": "runtime",
+          "line": 13
+        }
+      ],
+      "bundleClassification": 3,
+      "classificationMeaning": "unrelated concurrent feature work",
+      "decision": "exclude-current-change",
+      "reason": "Unrelated first-run redesign; existing HEAD already supports chooser, avoid new progress/action props.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/coach-room.ts",
+      "worktreeSha256": "9be3191baf323ac856fd9a4c00b592c58bb5f2229174fad4e39e3f2449618773",
+      "proposalMatches": true,
+      "headSha256": "5cdd14ac050d9f21feb7f69126e0dd1430a1c3884d22cd8dd0c169f2b1b0a97b",
+      "indexSha256": "5cdd14ac050d9f21feb7f69126e0dd1430a1c3884d22cd8dd0c169f2b1b0a97b",
+      "lines": 788,
+      "edges": [
+        {
+          "specifier": "./coach.ts",
+          "target": "lib/coach.ts",
+          "kind": "runtime",
+          "line": 24
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed Insight and Development subject additions; HEAD plus only Insight kind/validation/scope/opening.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/coach-ai.ts",
+      "worktreeSha256": "d7d98a7a61f172e2d70fff7ea8ca14ebcea26535702e242fecb2d1154266c8cf",
+      "proposalMatches": true,
+      "headSha256": "fb680948e5f0c9a353573b2e23a204776bbdc1063c9ec9a928eab0bf4bde7410",
+      "indexSha256": "fb680948e5f0c9a353573b2e23a204776bbdc1063c9ec9a928eab0bf4bde7410",
+      "lines": 625,
+      "edges": [
+        {
+          "specifier": "./coach.ts",
+          "target": "lib/coach.ts",
+          "kind": "runtime",
+          "line": 44
+        },
+        {
+          "specifier": "./coach-model.ts",
+          "target": "lib/coach-model.ts",
+          "kind": "runtime",
+          "line": 45
+        },
+        {
+          "specifier": "./coach-room.ts",
+          "target": "lib/coach-room.ts",
+          "kind": "runtime",
+          "line": 46
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed exhaustive scope-basis additions; HEAD plus only Insight explanation.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "lib/firestore/coach-conversations.ts",
+      "worktreeSha256": "debe22b5c035a9a29f1454f418e0aa6f1e5a6cd29a6acd5ead94e9475d7dc895",
+      "proposalMatches": true,
+      "headSha256": "38a87b8c27843e6d9e39a9606e6a3baf11ccd8861d5afee9ea099a455801b77f",
+      "indexSha256": "38a87b8c27843e6d9e39a9606e6a3baf11ccd8861d5afee9ea099a455801b77f",
+      "lines": 435,
+      "edges": [
+        {
+          "specifier": "server-only",
+          "target": "server-only",
+          "kind": "runtime",
+          "line": 1
+        },
+        {
+          "specifier": "node:crypto",
+          "target": "node:crypto",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "@/lib/firestore/admin",
+          "target": "lib/firestore/admin.ts",
+          "kind": "runtime",
+          "line": 5
+        },
+        {
+          "specifier": "@/lib/coach-model",
+          "target": "lib/coach-model.ts",
+          "kind": "runtime",
+          "line": 6
+        },
+        {
+          "specifier": "@/lib/coach-room",
+          "target": "lib/coach-room.ts",
+          "kind": "runtime",
+          "line": 7
+        },
+        {
+          "specifier": "@/lib/coach",
+          "target": "lib/coach.ts",
+          "kind": "compile-time/type",
+          "line": 30
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed subject query additions; HEAD plus only Insight scope/ref query.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    },
+    {
+      "path": "components/app/coach/room/parts.tsx",
+      "worktreeSha256": "753393cdcf6af2f934242ec7bd11fa75bd397f3bd83720669fd0370446169f62",
+      "proposalMatches": true,
+      "headSha256": "7e05d04cda4d62b1f92f9e43c0cc1984e62b88af03455d396732bb23c5ecd6c0",
+      "indexSha256": "7e05d04cda4d62b1f92f9e43c0cc1984e62b88af03455d396732bb23c5ecd6c0",
+      "lines": 70,
+      "edges": [
+        {
+          "specifier": "lucide-react",
+          "target": "lucide-react",
+          "kind": "runtime",
+          "line": 3
+        },
+        {
+          "specifier": "react",
+          "target": "react",
+          "kind": "runtime",
+          "line": 4
+        },
+        {
+          "specifier": "@/lib/coach-room",
+          "target": "lib/coach-room.ts",
+          "kind": "compile-time/type",
+          "line": 6
+        }
+      ],
+      "bundleClassification": 5,
+      "classificationMeaning": "ambiguous historical whole-feature acceptance; specifically scoped below for new checkpoint review",
+      "decision": "explicit-index-projection",
+      "reason": "Mixed exhaustive icon additions; HEAD plus only Sparkles/Insight icon.",
+      "priorWholeInsightsAcceptanceProven": false,
+      "evidenceEdges": [
+        {
+          "kind": "documentation/state-only",
+          "target": ".agent/importer/DEPENDENCY_BOUNDARY_PROPOSAL_INPUT.json",
+          "reason": "Prior65 proposal path; historical private proof unavailable"
+        }
+      ]
+    }
+  ],
+  "selectedStrategy": "OPTION 3 \u2014 DECOUPLE INSIGHTS DEPENDENCY",
+  "fullBytes": [
+    "lib/insights/dataset.ts",
+    "lib/insights/directive.ts",
+    "lib/insights/orchestrator.ts",
+    "lib/insights/store.ts",
+    "lib/insights/stored.ts",
+    "lib/insights/trader.ts",
+    "lib/insights/types.ts",
+    "lib/insights/version.ts",
+    "lib/insights/detectors/behaviour.ts",
+    "lib/insights/detectors/consistency.ts",
+    "lib/insights/detectors/instrument.ts",
+    "lib/insights/detectors/performance-shift.ts",
+    "lib/insights/detectors/setup.ts",
+    "lib/insights/detectors/shared.ts",
+    "lib/insights/detectors/timing.ts",
+    "tests/insights-trader.test.ts",
+    "tests/insights.test.ts",
+    "tests/insights-handoff.test.ts",
+    "tests/insights-synthesis.test.ts",
+    "app/app/insights/actions.ts",
+    "components/app/insights/InsightCharts.tsx",
+    "components/app/insights/InsightsScopeSelect.tsx",
+    "lib/calendar-focus.ts",
+    "lib/insights/app-check-client.ts",
+    "lib/insights/coach-handoff.ts",
+    "lib/insights/detectors/index.ts",
+    "lib/insights/handoff-ref.ts",
+    "lib/insights/interpret.ts",
+    "lib/insights/model.ts",
+    "lib/insights/provider.ts",
+    "lib/insights/reservation.ts",
+    "lib/insights/scope.ts",
+    "lib/insights/stats.ts",
+    "lib/insights/usage.ts",
+    "lib/insights/view.ts",
+    "tests/helpers/insights-data.ts"
+  ],
+  "projections": [
+    "app/app/calendar/page.tsx",
+    "components/app/CalendarMonthGrid.tsx",
+    "lib/coach-facts.ts",
+    "lib/firestore/coach-context.ts",
+    "app/app/insights/page.tsx",
+    "components/app/insights/InsightsScreen.tsx",
+    "lib/firestore/coach-handoff.ts",
+    "lib/coach-room.ts",
+    "lib/coach-ai.ts",
+    "lib/firestore/coach-conversations.ts",
+    "components/app/coach/room/parts.tsx"
+  ],
+  "excludeCurrentChange": [
+    "lib/development/coach-handoff.ts",
+    "lib/development/directive.ts",
+    "lib/development/eligibility.ts",
+    "lib/development/evaluators/index.ts",
+    "lib/development/evaluators/post-loss-reset.ts",
+    "lib/development/evaluators/sessions.ts",
+    "lib/development/evaluators/shared.ts",
+    "lib/development/insight-source.ts",
+    "lib/development/orchestrator.ts",
+    "lib/development/scope.ts",
+    "lib/development/stats.ts",
+    "lib/development/store.ts",
+    "lib/development/stored.ts",
+    "lib/development/trades.ts",
+    "lib/development/types.ts",
+    "lib/development/version.ts",
+    "lib/development/view.ts",
+    "components/app/InsightsFirstRun.tsx"
+  ],
+  "counts": {
+    "full": 36,
+    "projections": 11,
+    "excluded": 18
+  },
+  "classificationCaveat": "No class2 accepted earlier Insights prerequisites established. Class5 unresolved historical ownership is resolved prospectively only for named executable boundary; this audit does not retroactively accept prior whole Insights or Development feature."
+}

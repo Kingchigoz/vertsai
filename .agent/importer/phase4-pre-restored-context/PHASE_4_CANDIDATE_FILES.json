@@ -1,0 +1,337 @@
+{
+  "version": 1,
+  "file_count": 47,
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "a9bd840ecf5f31d7bfe23049ebfe1e978d7b3e4d29306267ab0e186c2edf5376",
+      "bytes": 1485,
+      "kind": "explicit-supersession",
+      "old_sha256": "b529027f3a825467bb1b622a93cc2454b564e560e04ff129ef64f75520557617"
+    },
+    {
+      "path": "app/api/internal/import-worker/route.ts",
+      "sha256": "67f3f7bbeaae5fa8b711552377e58dd7119fcf1cddaac305f2ad95ab5a671faf",
+      "bytes": 250,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "app/app/trades/import/job-actions.ts",
+      "sha256": "814449ed0a1d472d78f991e944bc3a8c9b271abc7028c39198932eb9f95b14bd",
+      "bytes": 1358,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "app/app/trades/import/page.tsx",
+      "sha256": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "bytes": 2992,
+      "kind": "explicit-supersession",
+      "old_sha256": "978bf041b52907c1e13aea854845a4c8a37df8f4478f0b43e6b924a65c380886"
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "bytes": 9489,
+      "kind": "explicit-supersession",
+      "old_sha256": "ee811cfbbbc2e02b74006115ec5ed09403ef270dd63afaa77cd5c877adb18c4c"
+    },
+    {
+      "path": "components/app/import/ImportJobHistory.tsx",
+      "sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "bytes": 2844,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "sha256": "34a7f79dba515989f1f8bbe758d74131ce27a7d566b3d74b3d8453d6befc3e62",
+      "bytes": 5340,
+      "kind": "explicit-supersession",
+      "old_sha256": "922dbd41f45f4a3c1a86662ef112e9a14783079afdf0a36d8176c327183b8fea"
+    },
+    {
+      "path": "components/app/import/ImportSourceRetention.tsx",
+      "sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "bytes": 2611,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "components/app/import/TradeImportEntry.tsx",
+      "sha256": "ec9d27edcf6b4346ea66b7481df9e003b56835e2b2961817745009ba1aa29df6",
+      "bytes": 3662,
+      "kind": "explicit-supersession",
+      "old_sha256": "29bf87075dd9b40071ec67c54bdd92417b57eae42737b0753c0bfa7c7f27c6d1"
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "bytes": 5799,
+      "kind": "explicit-supersession",
+      "old_sha256": "36495ec1c46d5552d89e8665191e94ac4dc7b5112f7a160f28f512db19d1c409"
+    },
+    {
+      "path": "components/app/import/import-job-polling.ts",
+      "sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "bytes": 2160,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "docs/import-phase-4-operations.md",
+      "sha256": "a903f78ab7d30bd6526b07deb893aaab3e3b9627790b64564cbd4428dacaf8ff",
+      "bytes": 5526,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "docs/import-phase-4.md",
+      "sha256": "e4337c07a8675750adfb1fd4fdc4402298f84ae4144cc6a6a74519efd32516fe",
+      "bytes": 4476,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "firestore.indexes.json",
+      "sha256": "47e681a6cc51530faa753a707331db150655cea440179169766ee88ffb0caf05",
+      "bytes": 8278,
+      "kind": "explicit-supersession",
+      "old_sha256": "90b970271d37b90516b9a745fe367445abe00d11be6c41fba6745248f5259f7c"
+    },
+    {
+      "path": "lib/firestore/import-job-progress.ts",
+      "sha256": "8b02d1b3388b244ade1e6c33bd75529e020c3d047df34a382386f99586b709bf",
+      "bytes": 7637,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "sha256": "ef31783c3eaf4782a9f83efcca5060f5d20b9bebf4ff9aa1c9dede3413be1754",
+      "bytes": 15975,
+      "kind": "explicit-supersession",
+      "old_sha256": "686ef1e0dd5b3132a9d65bc7456b8fe22cc2a0fe0adfa3dd5b262db7f7c809f4"
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "sha256": "c544d479b0a8ec3aa7301d0b9c7019c3425290b6c4d8c4773ae0a0ae023a2f96",
+      "bytes": 33324,
+      "kind": "explicit-supersession",
+      "old_sha256": "8edd79628dbf6d1620cd337ae50d978cb672ae2772502f7d1413017c5660740f"
+    },
+    {
+      "path": "lib/firestore/import-source-retention.ts",
+      "sha256": "10fd218421e7fc5f62f7252befdb065663a37bffe42dbb7836833c20a3340bab",
+      "bytes": 8451,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/firestore/import-worker-control.ts",
+      "sha256": "b3830288abd95758c4e00e4b86a6e37ba750f8f3ac9ac9b75eb2c49cb7f3b899",
+      "bytes": 10466,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/firestore/import-worker-queue.ts",
+      "sha256": "b33b096afc43efea9edd96a1dc3dfa8bee4cebb54d4d713be9b7a5bb70c84ccc",
+      "bytes": 3585,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/firestore/imports.ts",
+      "sha256": "b2f51a2659a0c7b7fdac81e251a9facc98c05e4c5c96c5a15ddb881299cd0728",
+      "bytes": 5678,
+      "kind": "explicit-supersession",
+      "old_sha256": "d723cf7b72f1c4446d691f4f04f91be8e82c76ed58992685ce5a149f9600886e"
+    },
+    {
+      "path": "lib/server/import-job-progress.ts",
+      "sha256": "f08985ff1484bc638c94255a3a7a6891c5e78f88ab58e36dcd2a23b329ba1550",
+      "bytes": 423,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/server/import-source-retention.ts",
+      "sha256": "7a58e8035a015a1181da16fdc3808988cb1185533b6feed00af7df3d91a3e976",
+      "bytes": 355,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/server/import-worker.ts",
+      "sha256": "9b6ada77a595c7c4530e5fb0fcb58229277a5e861973f7ed90d13841ec3d7af8",
+      "bytes": 6400,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "sha256": "c62ff22decb724a0402c74d12662da4f12af9ba0bc3f4166b324d5393dbecc79",
+      "bytes": 8897,
+      "kind": "explicit-supersession",
+      "old_sha256": "d5d38cab93d6c73a8b2a5e58dde5cdb31e8cc5e874ca43c9d49fd26f7756aab8"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+      "bytes": 28329,
+      "kind": "explicit-supersession",
+      "old_sha256": "fcfc90187ab784800a66337991d71c593b261abbe49a4911f909203f527a1917"
+    },
+    {
+      "path": "lib/trading/import/job-progress-contract.ts",
+      "sha256": "40051849ec33968b7585431ea29a3aa9919afbd16f862841afe0201e3661aaec",
+      "bytes": 5496,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/trading/import/session-archive-contract.ts",
+      "sha256": "7724daed90c329962c0c6a31e1df380e72ce97898205ebf7a5225528617ea024",
+      "bytes": 3971,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "lib/trading/import/worker-contract.ts",
+      "sha256": "3c52a175357a00aa70a39cd800cdf51a3ec78bce6393935549f83e5bcfc71c6b",
+      "bytes": 8029,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "scripts/import-phase-4-ui-preview.mjs",
+      "sha256": "141b0a108d1da1d9c715bec6ac337b14c5921af3aabe35fd6b777fed1e0d10e8",
+      "bytes": 5070,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "scripts/import-worker-schedule.example.json",
+      "sha256": "8a50a409e641f5756178b2597c8ae8b4e30036b432781eff651fb2038c8faa2b",
+      "bytes": 946,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "sha256": "cd320532fd5b0962198d571bd1434e793d849f033fe6ae083d866aea17023de9",
+      "bytes": 29759,
+      "kind": "new-manifest",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-ui-preview.tsx",
+      "sha256": "2d77ae4fd5de3f0922a18732891485efeab018658494991eda10be6e3815e76a",
+      "bytes": 6972,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/helpers/import-firestore.ts",
+      "sha256": "f484e44285303ffd03b592cf3c273907afd4a7b9696510ee64fda63af6fdcd0a",
+      "bytes": 12056,
+      "kind": "explicit-supersession",
+      "old_sha256": "4e60461de1e8b62a6928f8fba97b10b2bc355c3a6d812e43ef368febf267b81e"
+    },
+    {
+      "path": "tests/helpers/import-phase-4.ts",
+      "sha256": "68a8e5881926af645449f25e70d1b9ee6cfe4b9f7d9256c8678c732710aff26e",
+      "bytes": 2354,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-duplicate-repository.test.ts",
+      "sha256": "f7b20012cb494dafa9c502e6167d6c4b67c5d7f483421a5a21b407eaeeb6f6dd",
+      "bytes": 23038,
+      "kind": "explicit-supersession",
+      "old_sha256": "a144a8d5c7ae6265c9e1140e4ccd8d0da9179615eeca25274761559ae515ef6a"
+    },
+    {
+      "path": "tests/import-phase-3-handoff-repository.test.ts",
+      "sha256": "c047cbc59065025de899234eb2c32d3a3918a03d9c07bf99829d8763b921bad2",
+      "bytes": 20674,
+      "kind": "explicit-supersession",
+      "old_sha256": "6aff55ab0ec562af4f4d8cd793cafdb000d044082e630b621be5a38d18fe4d08"
+    },
+    {
+      "path": "tests/import-phase-3-session-review.test.ts",
+      "sha256": "5fc1efca382b1526c39afc2a8f5b30ba0770e0a39ee09d07de77e6ed8471a53a",
+      "bytes": 55280,
+      "kind": "explicit-supersession",
+      "old_sha256": "9a96e9180be0ee3bba585a9025c3438ccc24e47d4619205246cec0f6f2896913"
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "sha256": "aeb3faaa78c5075cdd508460f0583f91ee524962fb130d1f289ba146d3be4e18",
+      "bytes": 9988,
+      "kind": "explicit-supersession",
+      "old_sha256": "0ab79873ec2e5e2d2a8ea1b6ea044a09fb592b14d0a85465ea7d0ea293e8445d"
+    },
+    {
+      "path": "tests/import-phase-4-end-to-end.test.ts",
+      "sha256": "993e5446526ff3a53508d03a2b964ed2e23cd1378a96f4d38532f33cae786d6e",
+      "bytes": 6208,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-phase-4-hashes.test.ts",
+      "sha256": "6628ecf23ed1cdb0e7a9bbe9050c62389aafb302c7aaa968451f4907d42aca7a",
+      "bytes": 4817,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-phase-4-progress.test.ts",
+      "sha256": "77c4315aae8dde1b67fbcf61f95b08f7cd814f46ab190e21b8900803131c9f4e",
+      "bytes": 7664,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-phase-4-retention.test.ts",
+      "sha256": "327b66ed0de1dace86728028daf949adf640c0405c8bfaf1d4e89d3bdea78b48",
+      "bytes": 10932,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-phase-4-ui.test.ts",
+      "sha256": "2f3c5bb5cdb4676a000670239101c2c68074d19bbf6dbb1b830e09518d5ec6f7",
+      "bytes": 5175,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-phase-4-worker-contract.test.ts",
+      "sha256": "fd2f4399782007856216a1a8bb6020a7bd3890f7d2c8e6929a05ffb8c4eaeaa1",
+      "bytes": 2328,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-phase-4-worker-repository.test.ts",
+      "sha256": "3d16e0a47c06a424a63f587a2a6da2b206a0b51b3b9b4f6b28acb801dd21f9f2",
+      "bytes": 14964,
+      "kind": "new",
+      "old_sha256": null
+    },
+    {
+      "path": "tests/import-phase-4-worker-route.test.ts",
+      "sha256": "4dda510f9ae73a22f85c3f770009036c509955791cf81bf73e8bd0b05310023c",
+      "bytes": 3657,
+      "kind": "new",
+      "old_sha256": null
+    }
+  ],
+  "candidate_manifest_sha256": "cd320532fd5b0962198d571bd1434e793d849f033fe6ae083d866aea17023de9",
+  "diff_sha256": "5d8c808a04db7631991beba9250a4300f64f1cd95693a596c5887176a020431f"
+}

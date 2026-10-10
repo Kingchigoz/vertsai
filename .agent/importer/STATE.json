@@ -1,0 +1,1157 @@
+{
+  "version": 1,
+  "current_phase": 6,
+  "current_milestone": "IMPORTER + INSIGHTS CHECKPOINT BOUNDARY ACCEPTED \u2014 HUMAN CHECKPOINT",
+  "current_actor": "HUMAN",
+  "state": "HUMAN_CHECKPOINT",
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "reported_checkpoint_HEAD": "0167941b54d2f93fb281b801b7e347d2631991de",
+  "staging_state": "512 changed paths expected after named closing coordination-only reconciliation;302 product/test/docs source paths frozen",
+  "accepted_milestones": [
+    "Phase 1 and Phase 2 (historical contracts; audit must verify)",
+    "Phase 3 Slices 1\u20139 (historical acceptance; audit must verify)",
+    "Phase3 Slice10 independently accepted2026-10-07; see SLICE_10_ACCEPTANCE.md",
+    "Phase3 Slice11 independently accepted2026-10-07; see SLICE_11_ACCEPTANCE.md",
+    "Phase3 Slice12 and whole Phase3 independently accepted2026-10-07 local; PHASE_3_ACCEPTANCE.md",
+    "Whole Phase4 independently accepted; PHASE4ACCEPTED, exact manifest91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+    "Whole Phase5 independently accepted; PHASE5ACCEPTED; manifestf311d6992c7c2d82a0d09bcb02544f0b13585ccfd9f517a149365956275ac0df",
+    "Whole Phase6 independently accepted; PHASE6ACCEPTED; manifestefd29db3ce9b8be0d0a54c24370d32702511e0dd610a2441acd933802cc7e098"
+  ],
+  "pending_corrections": [],
+  "next_action": "Stop at HUMAN_CHECKPOINT; user reviews accepted staged checkpoint. No commit/push/deploy/worker activation/production writes without new authorization.",
+  "known_unrelated_failures": [
+    "Phase5 accepted full3424/3425 sole unchanged Account stale-empty QuerySnapshot.empty harness. Frozen production account and507-byte case preserved; disclosed loader/A1 assertions retained."
+  ],
+  "commit_status": "none by this workflow",
+  "push_status": "none",
+  "deploy_status": "none",
+  "production_write_status": "none",
+  "initial_dirty_files": [
+    {
+      "status": " M",
+      "path": "app/app/ai-coach/(workspace)/conversations/[id]/not-found.tsx",
+      "sha256": "19436e1138080215b3494fbb682526ffc496708ce204015256d5466f902757bb"
+    },
+    {
+      "status": " M",
+      "path": "components/app/coach/room/ChooseSheet.tsx",
+      "sha256": "ec59d9a26631e9900f1e48ef24f792b217e32e66587d919f1ec9cfe048e37000"
+    },
+    {
+      "status": " M",
+      "path": "components/app/coach/room/ConversationList.tsx",
+      "sha256": "5428994c982e9847fcaf84560c872450a46fca2024ba5377a521bf19d1314bc2"
+    },
+    {
+      "status": " M",
+      "path": "components/app/coach/room/ConversationView.tsx",
+      "sha256": "290525400ae3f579d8b00da8ca63514389ee5f63a96f08e28ff6e8225fd8e579"
+    },
+    {
+      "status": " M",
+      "path": "components/app/coach/room/Starters.tsx",
+      "sha256": "9d871fca1aeead73ddd436dd64ac4431087ea837628b7572960231afc186ba99"
+    },
+    {
+      "status": " M",
+      "path": "docs/finance-qa-data.md",
+      "sha256": "7ff7b9e14bb599fccfadcb4c7da5538d80a855c3d9c1745f85342c470c5d7362"
+    },
+    {
+      "status": " M",
+      "path": "firestore.indexes.json",
+      "sha256": "90b970271d37b90516b9a745fe367445abe00d11be6c41fba6745248f5259f7c"
+    },
+    {
+      "status": " M",
+      "path": "lib/firestore/accounts.ts",
+      "sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256"
+    },
+    {
+      "status": " M",
+      "path": "lib/trading/import/mapping-spec.ts",
+      "sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3"
+    },
+    {
+      "status": " M",
+      "path": "lib/trading/import/provenance.ts",
+      "sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b"
+    },
+    {
+      "status": " M",
+      "path": "tests/helpers/import-firestore.ts",
+      "sha256": "a76d8e10cffd762dd6ae682cd55a7b45b46242314745b783ec89563bacc8ebea"
+    },
+    {
+      "status": "??",
+      "path": ".agent/importer/DIRECTIVE.md",
+      "sha256": "35ad0d5a1ee4db87169b60149bf8311505f102d958f545c590288d22bc8f6cb2"
+    },
+    {
+      "status": "??",
+      "path": "app/app/trades/import/preview-actions.ts",
+      "sha256": "23545cc7a3fc26e64b97b47bfbc164150fa7be12463a18a7d79b671fcc947e88"
+    },
+    {
+      "status": "??",
+      "path": "app/app/trades/import/workflow-actions.ts",
+      "sha256": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba"
+    },
+    {
+      "status": "??",
+      "path": "app/dev/coach-qa/CoachQaPanel.tsx",
+      "sha256": "c37d7de48773790e1ae0934a223a92ae1f79547e1b20a607c1d15ae56726506a"
+    },
+    {
+      "status": "??",
+      "path": "app/dev/coach-qa/page.tsx",
+      "sha256": "af6df625d4e55706c86eb79adda3676620665a25b482df1d6848eabf6be22e53"
+    },
+    {
+      "status": "??",
+      "path": "app/dev/coach-qa/seed-action.ts",
+      "sha256": "cf0203f3fdf3aba82dc7ccc064ef935318616ed15f417f33d4169c787e0e442b"
+    },
+    {
+      "status": "??",
+      "path": "docs/coach-qa-data.md",
+      "sha256": "e939674db14b002a3918be0eb36541c380a952001a3da1a377509db0b246f797"
+    },
+    {
+      "status": "??",
+      "path": "docs/import-phase-3-slice-10.md",
+      "sha256": "1d6cc17b25b5e63bacf39cb36be84a9d49697b1f9d0335354162a2d01116cda1"
+    },
+    {
+      "status": "??",
+      "path": "lib/firestore/import-sessions.ts",
+      "sha256": "32c5e5851cffb6b3d709a77a3b1762c3cd605bca8709d31290fa1e8534fd700b"
+    },
+    {
+      "status": "??",
+      "path": "lib/server/import-preview.ts",
+      "sha256": "c8771a90986da5c0c6373fef70b940d0a4e5aa930f4e345f0c50f6e7b93a673e"
+    },
+    {
+      "status": "??",
+      "path": "lib/server/import-workflow.ts",
+      "sha256": "a5100f47fa09138a38b40e724f0a76d9c505d0f83cbea82d13db98c5b6058f48"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/execution-cost-contract.ts",
+      "sha256": "f4bb2a51e09071bf1cd668e345b6a077ede6a4c1fb364993bc33f8ada52e4870"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "sha256": "08f119143204ba459fc0f279f4ba4ad4fb6632cac933374972abd67b803bfaa8"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/generic-provenance.ts",
+      "sha256": "a681448a40ec082a1c3c6e7fe8999b34eed139f554c65a9cf779c089a3054bc1"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/inspection.ts",
+      "sha256": "8d21875f300399f190b41f7dc0a3604fc6410038d1aa4ade24bbb47b27a71364"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/mapping-confirmations.ts",
+      "sha256": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/mapping-draft.ts",
+      "sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/mapping-review-state.ts",
+      "sha256": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/mapping-suggestions.ts",
+      "sha256": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/mapping-workflow.ts",
+      "sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/preview-approval.ts",
+      "sha256": "3989cb3862c5a735eb3c375a83390f58ca0f4800c7b3746be41ff9f10c642230"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/retained-source.ts",
+      "sha256": "09e4952d13ec2bd054c1eed8d2a58da3cd42313efb0c7f21b9cbb4c2c577ab25"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/session-contract.ts",
+      "sha256": "f91ef5759eb5793094120fa2da61a2b47d68cd3f366983fbae634c0bb27c0170"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/session-preview-contract.ts",
+      "sha256": "87c9f69f69e62aa05c0acafe8dd04a3679082255e6a6696568e1e94a523891b9"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/session-review-action-contract.ts",
+      "sha256": "39248909f72ee142f78872c5762eb3b8a0ad727b4be46586bd7e8b460aa9a413"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/session-review-contract.ts",
+      "sha256": "147bd571d23c9c8ec3398379f07b710c94c6b3a09aea23754d387cf9ec5fd87f"
+    },
+    {
+      "status": "??",
+      "path": "lib/trading/import/workflow-contract.ts",
+      "sha256": "e29775fbdd24b8a707508e988d70a182e858609a2b4682ad96aa26b397965bbb"
+    },
+    {
+      "status": "??",
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "sha256": "fae504d95fac43f729fd083cf07e2ce437a4e43b8a1bb0aca03fa829db872d6b"
+    },
+    {
+      "status": "??",
+      "path": "tests/helpers/import-phase-3-slice-10.ts",
+      "sha256": "6e55ff2550c2b5a9e270a4c260bb02e46ec046fe1ea489d1d9bbe21badb9a234"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-contract.test.ts",
+      "sha256": "9a2d8ab21604d91fabd41ec53bf0c7be199ea3daedbd4dee505a8782cbc11996"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-financial-addendum.test.ts",
+      "sha256": "b3dcce5affb7698c06316cbbc087d40bbc0e530403e87cffd56757f8d8f01c03"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-generic-evaluation.test.ts",
+      "sha256": "4b906989a4507d17ed8eb986ddaf7c6928b871b352b5a0f25df2826ecc5f2dd7"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-generic-provenance.test.ts",
+      "sha256": "cda0694bad37e5265526c90be4d1607a7331da20e51f933ad3b6c42a78b7b73e"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-legacy-bridge.test.ts",
+      "sha256": "28bc957aea2fec1b37e5cba3ce9628d18416a7b575d946f12776657b9973c179"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-mapping-confirmations.test.ts",
+      "sha256": "36888c408a79798d0a853751b38b06aef6c53080af5f31ff4e1676f2f6dcc45e"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-mapping-workflow.test.ts",
+      "sha256": "4c58cb549ecc66d810cfaecfd4ab9c1a451872ea336e4da9ad3d34ef83c09831"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-preview-approval.test.ts",
+      "sha256": "66eff0abf9e12238e2b9728805a5a9df05367c5256862b506065dddf8dfc822c"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-review-state.test.ts",
+      "sha256": "6e4a6d5a878c4bfb5d88a7284fbd197cd866aa4abd7001dd5af68a5aa5fa4820"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-session-actions.test.ts",
+      "sha256": "62f37a608f4d20901cadd05e674062059fcf38ce7ebdc8433994f59afbed21ec"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-session-preview-actions.test.ts",
+      "sha256": "376de8c959dc325fc674712b889d0376963eda5bbaf4c04ee3c7c86931ae0164"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-session-preview-contract.test.ts",
+      "sha256": "e0b2fb78bd1fce0a70da3f485e61e54de32e6294f929acb5d9b4b60b3bd2bc1b"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-session-preview-repository.test.ts",
+      "sha256": "439d96e8492686ee1c1b9cdbfe1c616cba42389355421bc44a6ec2006913f5d7"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "sha256": "47fa7b53c95aff525a7e234d9ed9048e8aa9ea9a45e9e5bac56b031a47d46ebf"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-session-review-actions.test.ts",
+      "sha256": "ec3d9b5c0d246c116277f7ad76a37ef9bcdb2a23783a96dc8a8f3f4b549f95aa"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-session-review.test.ts",
+      "sha256": "f3819891c062de0b74fb320028b8fc901c2348a940b87510758ded55f917f901"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-source.test.ts",
+      "sha256": "1fe69e0d37f651e738f23ee47bbf80b5925c6cdbe8e91234610f0e9792ce896d"
+    },
+    {
+      "status": "??",
+      "path": "tests/import-phase-3-suggestions.test.ts",
+      "sha256": "4e698e44e907fdf6ccbbfab11624d5ae6c06c83b2c4669e267e05b777e8924c4"
+    }
+  ],
+  "hash_verification": {
+    "historical_unchanged": {
+      "count": 53,
+      "mismatches": []
+    },
+    "slice_9": {
+      "count": 4,
+      "mismatches": []
+    },
+    "final_files": {
+      "count": 27,
+      "mismatches": []
+    },
+    "retired_historical": {
+      "count": 10,
+      "unexpected_matches": []
+    }
+  },
+  "authorized_scope": [
+    ".agent/importer/**",
+    "importer files explicitly allowed by the accepted milestone contract"
+  ],
+  "human_checkpoint_policy": "Final stopping boundary is independent PHASE6ACCEPTED \u2014 HUMAN_CHECKPOINT. Record Phase5 acceptance/evidence then automatically continue to separate Astra Phase6 definition under current user authorization. No Git/deploy/production writes.",
+  "environment_blockers": [],
+  "generated_types_cleanup": {
+    "authorized_by_user": true,
+    "action": "No files moved; all four duplicates already absent at pre-move verification",
+    "classification": "external generated-file change; cause unknown",
+    "working_tree_typecheck": "passed, unchanged npx tsc --noEmit",
+    "phase4_recurrence": {
+      "backup": "/private/tmp/vertsai-generated-types-backup-_htc_j2r",
+      "count": 4,
+      "evidence": ".agent/importer/PHASE_4_GENERATED_TYPES_BACKUP.json",
+      "typecheck": "unchanged command passed, exit0"
+    },
+    "phase6_recurrence": {
+      "backup": "/private/tmp/vertsai-phase6-generated-types-backup-ef96hqxp",
+      "count": 4,
+      "evidence": ".agent/importer/PHASE_6_GENERATED_TYPES_BACKUP.json",
+      "recheck": ".agent/importer/PHASE_6_GENERATED_TYPES_RECHECK.json",
+      "development_typecheck": "Unchanged command exit2 solely planned enrichment repository not yet written; duplicate errors gone; finaltypes pending"
+    }
+  },
+  "corrected_candidate_status": "Slice10 independently accepted; Slice11 independently accepted.",
+  "correction_validation": {
+    "controls": {
+      "passed": 2,
+      "failed": 0
+    },
+    "focused": {
+      "passed": 120,
+      "failed": 0
+    },
+    "accepted_array": {
+      "passed": 196,
+      "failed": 0
+    },
+    "foundations_array": {
+      "passed": 211,
+      "failed": 0
+    },
+    "legacy_regressions": {
+      "passed": 179,
+      "failed": 0
+    },
+    "full_repository": {
+      "tests": 3069,
+      "passed": 3068,
+      "failed": 1,
+      "classification": "sole pre-existing Account deletion harness missing QuerySnapshot.empty"
+    },
+    "typescript": "unchanged actual working-tree command passed",
+    "eslint": "zero errors/warnings",
+    "whitespace": "passed",
+    "full_log": "/private/tmp/vertsai-sol-corrected-full.log"
+  },
+  "current_contract": {
+    "path": ".agent/importer/PHASE_6_CONTRACT.md",
+    "sha256": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246"
+  },
+  "accepted_slice_10_manifest": {
+    "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+    "sha256": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+    "frozen": true
+  },
+  "external_HEAD_transition": {
+    "from_HEAD": "b9b5ba2bf2952983e29457bf59d3ac1655d05c56",
+    "to_HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "committed_paths": [
+      "lib/coach-ai.ts",
+      "lib/coach-memory-intent.ts",
+      "lib/coach-memory.ts",
+      "lib/coach-room.ts",
+      "lib/firestore/coach-memory.ts",
+      "tests/coach-memory-intent.test.ts",
+      "tests/coach-memory.test.ts"
+    ],
+    "workflow_git_writes": "none",
+    "unexpected_changes_to_protected_accepted_files": [],
+    "accepted_slice10_manifest_still_frozen": true
+  },
+  "accepted_slice_11_manifest": {
+    "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+    "sha256": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+    "frozen": true
+  },
+  "current_contract_addendum": null,
+  "interruption_recovery": {
+    "status": "User continued; verified saved correction gate complete and refreshed checkpoint candidate without repeating passed gates",
+    "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "staging": "empty"
+  },
+  "resolved_concurrent_failures": [
+    "Calendar source assertion resolved by external test change",
+    "Insights loading source assertion resolved by external loading changes"
+  ],
+  "slice12_completed_candidate": {
+    "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+    "sha256": "92543b2cb6fbed106c1809fcc046303ec37a350e6d06d79d056180e14580c80f",
+    "self_hash_excluded": true
+  },
+  "slice12_validation": {
+    "focused": {
+      "passed": 41,
+      "failed": 0
+    },
+    "preserved": {
+      "slice11": 65,
+      "slice10": 120,
+      "accepted": 196,
+      "foundations": 211,
+      "legacy": 179
+    },
+    "ui_calendar": {
+      "passed": 270,
+      "failed": 0
+    },
+    "full": {
+      "passed": 3205,
+      "tests": 3206,
+      "failed": 1,
+      "classification": "known Account harness only"
+    },
+    "types": "unchanged actual working-tree passed after full",
+    "lint": "zero warnings/errors",
+    "whitespace": "passed",
+    "hashes": "all exact, only two explicit authorized supersessions"
+  },
+  "current_correction_packet": null,
+  "whole_phase3_acceptance": "PHASE3ACCEPTED",
+  "corrected_slice12_candidate": {
+    "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+    "sha256": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa"
+  },
+  "pending_corrections_status": "Phase5 P5-F1/P5-F2 independently closed",
+  "accepted_phase_3_manifest": {
+    "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+    "sha256": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+    "frozen": true
+  },
+  "phase3_checkpoint": {
+    "path": ".agent/importer/PHASE_3_HUMAN_CHECKPOINT.md",
+    "sha256": "358a265c4b24f5c277b51420274cfebf7a5adfd7e29c0ee4ff8091a50080e423",
+    "inventory": ".agent/importer/PHASE_3_CHECKPOINT_CANDIDATE.json",
+    "diff": {
+      "path": ".agent/importer/PHASE_3_CHECKPOINT_CANDIDATE.diff",
+      "sha256": "8a31cf04ad0846e85eb4423ec5796d0f9df76d1e8eec7a8ba58fdc4576057cf5",
+      "bytes": 1201732
+    }
+  },
+  "current_contract_status": "Complete implementable Astra contract; root verified binding and exact80path scope",
+  "phase4_baseline": {
+    "accepted_phase3_manifest": {
+      "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+      "sha256": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "frozen": true
+    },
+    "accepted_union_count": 128,
+    "human_checkpoint": {
+      "path": ".agent/importer/PHASE_3_HUMAN_CHECKPOINT.md",
+      "sha256": "358a265c4b24f5c277b51420274cfebf7a5adfd7e29c0ee4ff8091a50080e423",
+      "inventory": ".agent/importer/PHASE_3_CHECKPOINT_CANDIDATE.json",
+      "diff": {
+        "path": ".agent/importer/PHASE_3_CHECKPOINT_CANDIDATE.diff",
+        "sha256": "8a31cf04ad0846e85eb4423ec5796d0f9df76d1e8eec7a8ba58fdc4576057cf5",
+        "bytes": 1201732
+      }
+    },
+    "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "staging": "empty"
+  },
+  "phase4_browser": {
+    "status": "PASS bounded consolidated desktop/mobile verification",
+    "first_pass": ".agent/importer/PHASE_4_BROWSER_FIRST_PASS.json",
+    "final_pass": ".agent/importer/PHASE_4_BROWSER_FINAL_PASS.json",
+    "screenshots": 20,
+    "tab_closed": true,
+    "viewport_reset": true
+  },
+  "phase4_completed_candidate": {
+    "status": "PHASE4ACCEPTED; frozen exact candidate, human checkpoint complete",
+    "manifest": {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28"
+    },
+    "verification_sha256": "0698834d5dfde783f0add81862b06cae7eb04ad64adc77ee5d1dc727e597d574",
+    "diff_sha256": "558b32a6ed4a15113aac556101c006ddbdd0812cefa7cd88b5ed1cee7871d57a",
+    "narrow_diff_sha256": "50629d1351760493c8d743784db382980791e6f037b2d4478d00fdefab70f3e5",
+    "review_files": 47
+  },
+  "phase4_audit_request": {
+    "path": ".agent/importer/PHASE_4_AUDIT_REQUEST.md",
+    "sha256": "622eb4a96f34c10f52711c6fc9e330fd19440bcd95fd955c9a176a33e973f364",
+    "status": "Current corrected bindings verified; ready for first whole-phase independent audit"
+  },
+  "phase4_audit_status": "Final independent whole Phase4 acceptance complete; exact candidate bindings reverified by root.",
+  "phase4_self_review": {
+    "concern": "Worker control may continue refusing context-blocked jobs after original immutable accepted account context is restored",
+    "status": "P4-SR1 backend correction confirmed; end-to-end context and coverage recovery plus corruption liveness require packet F1/F2/F3.",
+    "prior_candidate_history": ".agent/importer/phase4-pre-restored-context",
+    "reproduction_log": "/private/tmp/vertsai-phase4-restored-context-repro.log",
+    "controls_log": "/private/tmp/vertsai-phase4-restored-context-controls.log"
+  },
+  "phase4_correction_browser": {
+    "status": "PASS one bounded combined desktop/mobile keyboard recovery round",
+    "evidence": ".agent/importer/PHASE_4_CORRECTION_BROWSER_PASS.json",
+    "sha256": "f13e76c7f09aa2690d003494fa74c4725daa157557fb7e141db2213c23986d5d",
+    "screenshots": 8,
+    "runtime_modules": 19,
+    "temporary_tab_closed": true,
+    "viewport_reset": true,
+    "fixture_shutdown": "stopped exit0; .agent/importer/PHASE_4_CORRECTION_IAB_BROWSER_SHUTDOWN.json"
+  },
+  "phase4_chrome_browser": {
+    "status": "PASS user-requested native Chrome desktop/mobile visual+keyboard round",
+    "evidence": ".agent/importer/PHASE_4_CHROME_BROWSER_PASS.json",
+    "sha256": "bf7df0a84954b91ef9f6698239086c02974a73908153e8b66e4c72d20dea0ba0",
+    "screenshots": 28,
+    "runtime_modules": 19,
+    "test_window_closed": true,
+    "original_Chrome_window_preserved": true,
+    "device_settings_restored": true,
+    "fixture_shutdown": "stopped exit0; port4318 no listener; .agent/importer/PHASE_4_BROWSER_SHUTDOWN.json"
+  },
+  "phase4_final_acceptance_request": {
+    "path": ".agent/importer/PHASE_4_FINAL_ACCEPTANCE_REQUEST.md",
+    "sha256": "39e8b87d227e2ee3c3a39ba45d1d6cf4bfed94c436f7edca87ad76951a285fc7"
+  },
+  "whole_phase4_acceptance": "PHASE4ACCEPTED",
+  "phase4_acceptance": {
+    "path": ".agent/importer/PHASE_4_ACCEPTANCE.md",
+    "sha256": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+    "audit_evidence": ".agent/importer/PHASE_4_FINAL_AUDIT_EVIDENCE.json",
+    "audit_evidence_sha256": "6125da5ff032ca68d917b438c5d18630eabb09494eb832543c9ba07934e595e8"
+  },
+  "phase4_checkpoint": {
+    "path": ".agent/importer/PHASE_4_HUMAN_CHECKPOINT.md",
+    "sha256": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+    "inventory": ".agent/importer/PHASE_4_CHECKPOINT_INVENTORY.json",
+    "inventory_sha256": "a8764ea90abbbd934a0b80bd749cb46c80c183533e6433f348804ff12174165c",
+    "combined_files": 159,
+    "review_files": 47
+  },
+  "accepted_phase4_manifest": {
+    "path": "tests/fixtures/import-phase-4-hashes.json",
+    "sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+    "frozen": true
+  },
+  "closed_phase4_findings": {
+    "P4-F1": "CLOSED",
+    "P4-F2": "CLOSED",
+    "P4-F3": "CLOSED"
+  },
+  "verified_transitions": [
+    {
+      "at_utc": "2026-10-08T04:25:27.668264+00:00",
+      "state": "PHASE_ACCEPTED",
+      "evidence": ".agent/importer/PHASE_4_ACCEPTANCE.md",
+      "sha256": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3"
+    },
+    {
+      "at_utc": "2026-10-08T04:25:27.668264+00:00",
+      "state": "HUMAN_CHECKPOINT",
+      "evidence": ".agent/importer/PHASE_4_HUMAN_CHECKPOINT.md",
+      "sha256": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece"
+    },
+    {
+      "at_utc": "2026-10-08T04:35:48.923947+00:00",
+      "state": "ASTRA_DEFINE",
+      "phase": 5,
+      "evidence": ".agent/importer/PHASE_5_CONTINUATION_VERIFICATION.json"
+    },
+    {
+      "at_utc": "2026-10-08T05:04:28.923266+00:00",
+      "state": "SOL_IMPLEMENT",
+      "phase": 5,
+      "contract_sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f",
+      "definition_evidence_sha256": "4f05725a164ab83a80accc6da834545a09d34cf7508a03eff6dee0c8fccc9b4f"
+    },
+    {
+      "at_utc": "2026-10-08T14:00:03.440779+00:00",
+      "from": "Phase5 ASTRA_REAUDIT",
+      "to": "Phase6 ASTRA_DEFINE",
+      "evidence": ".agent/importer/PHASE_6_CONTINUATION_VERIFICATION.json"
+    }
+  ],
+  "next_phase": 6,
+  "next_phase_name": "Provider accelerators/additional providers/conflict-checked enrichment",
+  "phase5_continuation": {
+    "authorized_by": "Current human request to continue through Phase5 next human checkpoint; no Git/deploy/production writes",
+    "verification": ".agent/importer/PHASE_5_CONTINUATION_VERIFICATION.json",
+    "accepted_baseline": ".agent/importer/PHASE_5_BASELINE.json",
+    "roadmap_phase": "Phase5 persisted financial completeness/unknown fees/group results/completeness-aware readers and aggregates/fee-less TTP desktop"
+  },
+  "phase5_definition_progress": {
+    "status": "COMPLETE",
+    "definition_verified": true,
+    "implementation_dispatch_ready": true,
+    "external_deltas_preserved": 2
+  },
+  "phase5_definition": {
+    "evidence": ".agent/importer/PHASE_5_DEFINITION_EVIDENCE.json",
+    "sha256": "4f05725a164ab83a80accc6da834545a09d34cf7508a03eff6dee0c8fccc9b4f",
+    "allowlist": ".agent/importer/PHASE_5_ALLOWLIST.json",
+    "allowlist_sha256": "a01bd9d25a4a4787cade0ea3ab16058b167d35deabb01a3121888041a604c148",
+    "gates": ".agent/importer/PHASE_5_GATES.json",
+    "gates_sha256": "5c7d8881856a144a36b08f11a909a21d83df547bd9bbb1a6a98bf6a3ec8748c3",
+    "implementation_base": ".agent/importer/PHASE_5_IMPLEMENTATION_BASE.json",
+    "implementation_base_sha256": "031c10e9432f8184a15b41554787cbfd1375528c6a2eacb337c3439430832fb2",
+    "existing": 167,
+    "new": 27,
+    "conditional_accepted_supersessions": 78
+  },
+  "phase5_scope_request": {
+    "id": "P5-A5",
+    "status": "COMPLETE exact restored source/current/frozenbindings verified; Sol narrowly authorized, complete gate still pending",
+    "definition": ".agent/importer/PHASE_5_COACH_MEMORY_DEFINITION.json",
+    "at_utc": "2026-10-08T06:28:54.334307+00:00"
+  },
+  "run_target": {
+    "final_phase": 6,
+    "final_state": "PHASE6ACCEPTED \u2014 HUMAN_CHECKPOINT",
+    "authorization": ".agent/importer/PHASE_6_CONTINUATION_DIRECTIVE.md",
+    "at_utc": "2026-10-08T05:25:13.611379+00:00",
+    "phase5_restart": false,
+    "phase6_requires_astra_contract": true
+  },
+  "phase5_scope_addenda": [
+    {
+      "path": ".agent/importer/PHASE_5_TEST_NARROWING_ADDENDUM.md",
+      "sha256": "251f857eb230a205cf4b399389884c13b1bd5aff8e772f28dd5d89149191c312",
+      "authorization": ".agent/importer/PHASE_5_TEST_NARROWING_AUTHORIZATION.json",
+      "authorization_sha256": "e32c8a5e78cb14859235b585bfb55af2d04957f42aa1a2fa3662a5e90e825d42",
+      "scope": "Only two exact runtime known-value assertions; all other test bytes/harness/Account case frozen."
+    },
+    {
+      "id": "P5-A2",
+      "path": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_ADDENDUM.md",
+      "sha256": "a7b0d69b982c29ababa53970bd0decb668313059fcdd21622849e9a61b11941c",
+      "authorization": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_AUTHORIZATION.json",
+      "authorization_sha256": "5bd3e2504c0ab72da9b1f245c41843285915240ef2cfe3a87c4f6472fa5c9fb6",
+      "definition": ".agent/importer/PHASE_5_DESKTOP_INTERPRETATION_DEFINITION.json",
+      "definition_sha256": "8fd57c1ef0366cd266095a2c263ccffec03c4a94db389ab8d53cfe40d4433f7d",
+      "supplement_base_backup": "/private/tmp/vertsai-phase5-desktop-supplement-ck8q1ree",
+      "additional_existing_paths": [
+        {
+          "path": "lib/trading/import/mapping-spec.ts",
+          "pre_edit_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+          "source_baseline_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+          "accepted_sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+          "accepted_supersession": true,
+          "boundary": "Only conditional 12h hour-width expansion, exact closed canonical-money transform validator/executor, monetary-target restrictions and bounded raw-tag helper; old transforms/digests unchanged."
+        },
+        {
+          "path": "lib/trading/import/provenance.ts",
+          "pre_edit_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+          "source_baseline_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+          "accepted_sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+          "accepted_supersession": true,
+          "boundary": "Only independent raw monetary tag denomination checks and replay of canonical-money under the existing mapping/confirmation/location binding; do not bypass optional/malformed/advisory records."
+        },
+        {
+          "path": "components/app/import/ImportMappingEditor.tsx",
+          "pre_edit_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+          "source_baseline_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+          "accepted_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+          "accepted_supersession": true,
+          "boundary": "Only expose canonical-money in the existing ordered transform editor with declared currency and decimal/grouping parameters; preserve repeats/order/keyboard and all existing controls."
+        }
+      ],
+      "additional_new_paths": [
+        {
+          "path": "tests/import-phase-5-desktop-interpretation.test.ts",
+          "boundary": "P5-A2 timestamp, tagged-money, independent denomination replay and exact fixture regression matrix"
+        }
+      ]
+    },
+    {
+      "id": "P5-A3",
+      "path": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_ADDENDUM.md",
+      "sha256": "10b6afb870b741035e22502b5ecb250721ee05f0c47759c98245fe8ea658a2db",
+      "authorization": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_AUTHORIZATION.json",
+      "authorization_sha256": "1f850db8290bac90a485c779ae366169cb15576e7d6b980580451d4c521b84da",
+      "definition": ".agent/importer/PHASE_5_REVERSAL_INTERPRETATION_DEFINITION.json",
+      "definition_sha256": "d21519b91b3b1743092ed6a0eb0b174c72bfde667397c8d8be9af826f59ffed2",
+      "scope": "Literal declared T/one-space/two-space date-time connector only; one additional existing ContextEditor path, existing three integrations and Phase5 tests; source unchanged except fee column",
+      "supplement_base": ".agent/importer/PHASE_5_REVERSAL_SUPPLEMENT_BASE.json",
+      "backup": "/private/tmp/vertsai-phase5-A3-authorized-base-lce49wuj"
+    },
+    {
+      "id": "P5-A4",
+      "path": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_ADDENDUM.md",
+      "sha256": "b8b2aebf63c6b5dc6cbabdb2b2161caa3731dd38125716c453bc0efe6fc1b72b",
+      "authorization": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_AUTHORIZATION.json",
+      "authorization_sha256": "5e5ff8a55f6316a3c19d3376d900aafcc6e34bde13f35582dae35bd4d7b68345",
+      "definition": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_DEFINITION.json",
+      "definition_sha256": "8626c05bb32a007966495e8afcd8882cfb7c951c137691db698ed64100ae81e2",
+      "scope": "Exact bounded historical interpretation closure; zero additional paths, original authority/archive policy unchanged",
+      "root_verification": ".agent/importer/PHASE_5_INTERPRETATION_CLOSURE_ROOT_VERIFICATION.json"
+    },
+    {
+      "id": "P5-A5",
+      "path": ".agent/importer/PHASE_5_COACH_MEMORY_ADDENDUM.md",
+      "sha256": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434",
+      "authorization": ".agent/importer/PHASE_5_COACH_MEMORY_AUTHORIZATION.json",
+      "authorization_sha256": "4568f8dfcc48783de1b4992471bd6b64bb154f4acc5d2719bef89e992891802e",
+      "definition": ".agent/importer/PHASE_5_COACH_MEMORY_DEFINITION.json",
+      "definition_sha256": "aba3dc8b8ae84c8a5254bf40bbceda52e4e420b7d3ffee3b598c199ce62bc7e7",
+      "additional_existing_paths": [
+        {
+          "path": "lib/firestore/coach-memory.ts",
+          "pre_edit_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+          "original_source_sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+          "accepted159_supersession": false,
+          "boundary": "Owned bounded financial mutation freshness for coach memory reuse/read/write and facts bypass only; no intent, model, account, conversation schema or broader coach redesign"
+        }
+      ],
+      "additional_new_paths": [],
+      "root_verification": ".agent/importer/PHASE_5_COACH_MEMORY_ROOT_VERIFICATION.json",
+      "backup": "/private/tmp/vertsai-phase5-A5-authorized-base-sx4okgnc"
+    }
+  ],
+  "phase5_latest_development_report": {
+    "at_utc": "2026-10-08T08:55:57.273757+00:00",
+    "source": "Sol explicit progress report; final logs/gates not yet submitted",
+    "status": "All focused/preserved/affected prechecks closed; first full3421/3354 with66mechanicalfixture/source-pattern failures+knownAccount. Exact bounded4test-only followon packet authorized; no product/UI change. Final corrected full+posttypes pending",
+    "development_controls": {
+      "actual_v2_engine_post_archive_edit": "12/12",
+      "desktop_interpretation_and_knowledge": "13/13"
+    },
+    "reversal_fixture_sha256": "67555dafe156305ad31aefd12a2785a6137fb79851114c0a57b92ce502f2aa9d",
+    "remaining": [
+      "fixed-candidate prechecks",
+      "expanded new Phase5 focused and interpretation arrays",
+      "all unchanged preserved and affected-consumer arrays",
+      "exact full npm test then unchanged final TypeScript",
+      "consumer-hit audit, manifest, exact importer diff/evidence"
+    ],
+    "architecture_blockers": [],
+    "browser_fixture_ready": true,
+    "final_gate_complete": false
+  },
+  "phase5_browser": {
+    "status": "ROOT_CHROME_PASS",
+    "evidence": ".agent/importer/PHASE_5_CHROME_BROWSER_PASS.json",
+    "sha256": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d",
+    "captures": 32,
+    "desktop": "1280x800",
+    "mobile": "390x844 emulated; physical hardware not tested",
+    "static_detector_runs": 1,
+    "static_detector_findings": 0,
+    "acceptance": false,
+    "fixture_shutdown": ".agent/importer/PHASE_5_BROWSER_SHUTDOWN.json"
+  },
+  "phase5_mechanical_scope_maintenance": {
+    "path": ".agent/importer/PHASE_5_MECHANICAL_TEST_WIRING_AUTHORIZATION.json",
+    "sha256": "4c2207baa23659db745a3ba1091433cdbe07ed80559e1dbbfc2524c992f415f6",
+    "actor": "Root administrative authorization under current human routine-test-fix instruction",
+    "additional_existing_paths": [
+      "tests/trade-paging.test.ts"
+    ],
+    "A1_followon": "Only exact9line actual dependency wiring; everyassertion/fixture/Account507B unchanged",
+    "acceptance": false
+  },
+  "phase5_mechanical_scope_followon": {
+    "path": ".agent/importer/PHASE_5_FULL_MECHANICAL_TEST_FOLLOWON_AUTHORIZATION.json",
+    "sha256": "b87250a2168a4137f455bb115a97dd3b31b9f689ddc7d7c7883542580f24c946",
+    "extra_existing_paths": [
+      "tests/trade-review-repository.test.ts",
+      "tests/trade-setup-link.test.ts",
+      "tests/trade-playbook-ux.test.ts",
+      "tests/trades-ux.test.ts"
+    ],
+    "status": "Exact fourtest-only patches authorized undercurrenthumanroutinefixinstruction",
+    "acceptance": false
+  },
+  "phase5_final_validation": {
+    "status": "COMPLETE_CODE_PLUS_CHROME_GATE_READY_FOR_FINAL_ASTRA",
+    "verification": ".agent/importer/PHASE_5_VERIFICATION.json",
+    "sha256": "99cb1e486a0f36bcd6d8c9a321f611b8ad379be340af4a41d73375d2d1bf1e0a",
+    "manifest_sha256": "f311d6992c7c2d82a0d09bcb02544f0b13585ccfd9f517a149365956275ac0df",
+    "full": "3424/3425,542suites, sole frozen Account leaf,0cancel/skip/todo",
+    "types": "unchanged actual postfull passed,784current sources stable",
+    "root_proofs": [
+      ".agent/importer/PHASE_5_CORRECTED_FINAL_ROOT_VERIFICATION.json",
+      ".agent/importer/PHASE_5_CORRECTION_ROOT_SCOPE_VERIFICATION.json",
+      ".agent/importer/PHASE_5_WAITING_UNLOCK_ROOT_VERIFICATION.json"
+    ],
+    "independent_acceptance": "PHASE5ACCEPTED"
+  },
+  "phase5_audit_request": {
+    "path": ".agent/importer/PHASE_5_AUDIT_REQUEST.md",
+    "sha256": "1056e1b35175ab037b28e72fc804367041b92df86551639abb8bfc30bfd70d40"
+  },
+  "phase5_last_astra_verdict": {
+    "path": ".agent/importer/PHASE_5_ACCEPTANCE.md",
+    "sha256": "37a5065a68dbdf4c07c8e72d9bfcba371b109aea159b2fe5ebde4ee00a679e88",
+    "audit": ".agent/importer/PHASE_5_FINAL_AUDIT_EVIDENCE.json",
+    "audit_sha256": "431ab008de9bc3805924c080062cc116024e0597cc8863edd46e618eb973e4d9",
+    "inventory": ".agent/importer/PHASE_5_ACCEPTED_INVENTORY.json",
+    "inventory_sha256": "aff2bcce6115a28841a5ddc277d4a8168ab0520b8d62e74da58a2440017c7855",
+    "status": "PHASE5ACCEPTED",
+    "closed_findings": [
+      "P5-F1",
+      "P5-F2"
+    ],
+    "disposition": "PHASE5ACCEPTED"
+  },
+  "phase5_audited_baseline": {
+    "path": ".agent/importer/PHASE_5_AUDITED_BASELINE.json",
+    "sha256": "0d9b635fd89393f4f4c4fdc2c1d8ec3a104ce61d4e840c6080c963e5eb7ab750",
+    "backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x"
+  },
+  "phase5_correction_browser": {
+    "plan": ".agent/importer/PHASE_5_CORRECTION_UI_REVIEW_PLAN.json",
+    "preflight": ".agent/importer/PHASE_5_CORRECTION_BROWSER_PREFLIGHT.json",
+    "url": "http://127.0.0.1:4319",
+    "owned_session": 72244,
+    "runtime_modules": 11,
+    "model": "actual retained reversal\u2192durable engine\u2192acknowledged move\u2192original account deletion\u2192corrected null historical group/true unavailable projection",
+    "Chrome_result": "ROOT_NATIVE_CHROME_PASS",
+    "owned_fixture_state": "STOPPED_EXIT0_AFTER_CHROME",
+    "shutdown": ".agent/importer/PHASE_5_CORRECTION_CHROME_SHUTDOWN.json",
+    "workspace": "/private/tmp/vertsai-phase5-correction-ui-HUlJTq",
+    "restart_scope": "Reuse exact preserved safe workspace/modules/model after unlock; no source/gate redo absent actual drift",
+    "proof": ".agent/importer/PHASE_5_CORRECTION_CHROME_BROWSER_PASS.json"
+  },
+  "phase5_resume_instructions": {
+    "path": ".agent/importer/PHASE_5_UNLOCK_RESUME.md",
+    "sha256": "b51fdbc71b85e3478ccf1d77cf750284d9e1155c8870b0604bd06e81f147bb6f"
+  },
+  "phase5_evidence_log_deviation": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_EVIDENCE_LOG_DEVIATION.json",
+    "sha256": "f0e54f1cab5a5d5f10e7c6b041bb3cc003369e7f2398fb980d8a88dc0d7f12d8",
+    "effect": "One ancillary historical rawps trace overwritten; original metadata/priorrootverification preserved, current source/gate logs/backups exact; include finalAstra review."
+  },
+  "last_sol_validation": "Complete corrected all24literal gates and supplementaladmin lint pass;58focused; full3482/3483 solefrozenAccount542suites0cancel/skip/todo; BOTH actualpostfulltypes0; actual814typed/57candidate6boundaries/current exact; Chrome7currentcaptures24runtimePASS/shutdown; finalverificationf53aee8a7f152ea04f3d687e09056e096fc6235571983301003baa6a6d2b4cff",
+  "phase6_status": "PHASE6ACCEPTED",
+  "phase5_final_acceptance_request": {
+    "path": ".agent/importer/PHASE_5_FINAL_ACCEPTANCE_REQUEST.md",
+    "sha256": "c437af8857de411238b470e8b84f43bd698f23ec60382cbe15948fdbf2e521c2"
+  },
+  "whole_phase5_acceptance": {
+    "path": ".agent/importer/PHASE_5_ACCEPTANCE.md",
+    "sha256": "37a5065a68dbdf4c07c8e72d9bfcba371b109aea159b2fe5ebde4ee00a679e88",
+    "audit": ".agent/importer/PHASE_5_FINAL_AUDIT_EVIDENCE.json",
+    "audit_sha256": "431ab008de9bc3805924c080062cc116024e0597cc8863edd46e618eb973e4d9",
+    "inventory": ".agent/importer/PHASE_5_ACCEPTED_INVENTORY.json",
+    "inventory_sha256": "aff2bcce6115a28841a5ddc277d4a8168ab0520b8d62e74da58a2440017c7855",
+    "status": "PHASE5ACCEPTED",
+    "closed_findings": [
+      "P5-F1",
+      "P5-F2"
+    ]
+  },
+  "phase6_baseline": {
+    "path": ".agent/importer/PHASE_6_BASELINE.json",
+    "sha256": "5eae7785af5214f7952e40dfc9e54855e0e3f8a37637a9709a83fdf7377f45e2",
+    "source_baseline": ".agent/importer/PHASE_6_SOURCE_BASELINE.json",
+    "source_baseline_sha256": "5ca489bed7b9662eef04be107b599a57b556304ce20b66ca0c73aea819ad5cb8"
+  },
+  "phase6_definition": {
+    "evidence": ".agent/importer/PHASE_6_DEFINITION_EVIDENCE.json",
+    "sha256": "0b7f47e323e27dc553052f4112d463847676f7bfcdf7f419e0ac0b82e11fb6ec",
+    "allowlist": ".agent/importer/PHASE_6_ALLOWLIST.json",
+    "allowlist_sha256": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    "gates": ".agent/importer/PHASE_6_GATES.json",
+    "gates_sha256": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    "root_verification": ".agent/importer/PHASE_6_DEFINITION_ROOT_VERIFICATION.json",
+    "root_verification_sha256": "75deeaf11b73fd4a6c2e2b12f072cb86cce8c9cd9af21d5f4a5af23b04580b48",
+    "implementation_base": ".agent/importer/PHASE_6_IMPLEMENTATION_BASE.json",
+    "implementation_base_sha256": "d2a763d2257890c9f51237ae46e7edd6d86262cf409cadf6038c0ba3f47330f2",
+    "existing": 51,
+    "new": 29,
+    "conditional_accepted_supersessions": 50,
+    "essential_blockers": []
+  },
+  "phase6_mechanical_scope_maintenance": {
+    "path": ".agent/importer/PHASE_6_MECHANICAL_READER_POLICY_AUTHORIZATION.json",
+    "sha256": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f",
+    "actor": "Root administrative mechanical compatibility scope authorization under current human continuous-fix directive",
+    "additional_existing_paths": [
+      "lib/server/import-financial-policy.ts"
+    ],
+    "boundary": "Exact deployed reader2or3 compatibility only; existing operatorflag/default unchanged",
+    "acceptance": false
+  },
+  "phase6_latest_development_report": {
+    "at_utc": "2026-10-08T19:15:18.291145+00:00",
+    "status": "Complete corrected all24literal gates and supplementaladmin lint pass;58focused; full3482/3483 solefrozenAccount542suites0cancel/skip/todo; BOTH actualpostfulltypes0; actual814typed/57candidate6boundaries/current exact; Chrome7currentcaptures24runtimePASS/shutdown; finalverificationf53aee8a7f152ea04f3d687e09056e096fc6235571983301003baa6a6d2b4cff",
+    "complete_gate_passed": true,
+    "architecture_blockers": [],
+    "remaining": []
+  },
+  "phase6_browser": {
+    "status": "ROOT_NATIVE_CHROME_PASS",
+    "evidence": ".agent/importer/PHASE_6_CHROME_BROWSER_PASS.json",
+    "sha256": "e9d60b3e529e6d250f94856115e8d8a4c643302a546d9ee0f50b2a89df68ed68",
+    "initial_captures": 20,
+    "confirmation_captures": 4,
+    "confirmation_rounds": 1,
+    "runtime_modules": 24,
+    "owned_session": 59556,
+    "acceptance": false,
+    "shutdown": {
+      "path": ".agent/importer/PHASE_6_BROWSER_SHUTDOWN.json",
+      "sha256": "fbe030806a6c1214b4736de8fd92ac5bd41ba8a1b10d2d326510274cdebb79a7",
+      "root_verification": ".agent/importer/PHASE_6_CHROME_SHUTDOWN_ROOT_VERIFICATION.json",
+      "root_verification_sha256": "c9394bef9ad1e451dd63f23a9ee4e64fbe9b05804dd03bd151fd7344a773f3a2"
+    }
+  },
+  "phase6_cache_clarification": {
+    "path": ".agent/importer/PHASE_6_CACHE_CLARIFICATION.md",
+    "sha256": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5",
+    "evidence": ".agent/importer/PHASE_6_CACHE_CLARIFICATION_EVIDENCE.json",
+    "evidence_sha256": "1ea86b58e5a28bcde28501df01c17c8b71c41c8fd1dd52e1a6f16de854aef5f1",
+    "decision": "P6-C1 schema3+atomicfinancialtoken; nofm2/Insightsversionrename/newscope; actualF6-08 remainsrequired",
+    "acceptance": false
+  },
+  "phase6_mechanical_foundations_hash_scope": {
+    "path": ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json",
+    "sha256": "2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53",
+    "id": "P6-M2",
+    "additional_existing_paths": [
+      "tests/import-phase-3-session-repository.test.ts"
+    ],
+    "expected_post_sha256": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+    "boundary": "Exact real hash-chain import/wrapper; all six old literals/every other assertion byte preserved",
+    "effective_existing": 53,
+    "effective_new": 29,
+    "architecture_approval_claim": false,
+    "acceptance": false
+  },
+  "phase6_frozen_candidate_root_checks": {
+    ".agent/importer/PHASE_6_ROOT_PACKET_VERIFICATION_20261008T173908141371Z.json": "a74f43c1474cd6fc3875ff8b072e4a8429b5ec916fb824985958b2e4dac1dcb3",
+    ".agent/importer/PHASE_6_INTERIM_PRESERVATION_20261008T173908127340Z.json": "bdf91786d7e0bc16cf7af82233de36fbb9aac0173b0691e635697176a96cd3ea",
+    ".agent/importer/PHASE_6_FROZEN_BROWSER_BINDINGS_ROOT_VERIFICATION.json": "7e8364dea649a83fc8d24c1f5932da2ea2e7b64eac9bdb9a390dea0ce2069fc5",
+    ".agent/importer/PHASE_6_FROZEN_CONSUMER_ROOT_VERIFICATION.json": "882b6c60cbe381ff8d2fc71893bf185bbc7c0c79a7c30cbe4037b5f909cfd276",
+    ".agent/importer/PHASE_6_POST_BROWSER_MODEL_ROOT_VERIFICATION.json": "3d29484d6fda2a64052fbca4d91aa85eb2a76bf061db33e1f602dc661129bd1c"
+  },
+  "phase6_complete_gate": {
+    "at_utc": "2026-10-08T17:52:53.431167+00:00",
+    "root_verification": ".agent/importer/PHASE_6_ROOT_READY_VERIFICATION.json",
+    "sha256": "2f9ae0d65d6f151bb00ff5b52b967e545d34f6d84236bbda6441ea7b0018df82",
+    "audit_request": ".agent/importer/PHASE_6_AUDIT_REQUEST.md",
+    "audit_request_sha256": "356fe35fa8a3aaa389a8552f910e6d6f46e25389bb1479987064d264ee6aebd2",
+    "independent_acceptance": false
+  },
+  "phase6_pending_architect_questions": [],
+  "phase6_audit_runtime": {
+    "logical_audit": 1,
+    "status": "complete_accepted_after_full_consolidated_correction_gate",
+    "resumptions": 1,
+    "evidence": ".agent/importer/PHASE_6_AUDIT_INTERRUPTION.json",
+    "independent_verdict": "NOT ACCEPTED",
+    "final_acceptance_completed": true
+  },
+  "phase6_last_astra_verdict": {
+    "at_utc": "2026-10-08T19:22:00.155412+00:00",
+    "verdict": "PHASE6ACCEPTED",
+    "acceptance": ".agent/importer/PHASE_6_ACCEPTANCE.md",
+    "acceptance_sha256": "4231b560fbe212523f2ffeb054f0cc1e76f0d62c081f835a5774b1c4f67b03ed",
+    "audit": ".agent/importer/PHASE_6_FINAL_AUDIT_EVIDENCE.json",
+    "audit_sha256": "49f7b76b2352e1e84b607c59644456d72d183d676148ac1dfebcd9f1c63be7fd",
+    "inventory": ".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json",
+    "inventory_sha256": "e242c8164a25a309ce7d0b8598deb746874dbf15a944a3a5dfdb0c91f350aae6",
+    "closed_findings": [
+      "P6-F1",
+      "P6-F2",
+      "P6-F3",
+      "P6-F4"
+    ],
+    "accepted_current_files": 285
+  },
+  "phase6_architect_resolution": "F2 resolves same-source later explicitallocation: new current authority requires precise allocation-available discovery, no implicit consent/no-change for evidence alone. See immutable consolidated packet.",
+  "phase6_correction_base": {
+    "path": ".agent/importer/PHASE_6_PRE_CORRECTION_SNAPSHOT.json",
+    "sha256": "7b039c9cee4bfee575341d1eabc226e6e54417fb4813e64feb2e2843bd78afab",
+    "backup": "/private/tmp/vertsai-phase6-pre-correction-_gvut6u6",
+    "candidate_files": 57,
+    "typed_sources": 813,
+    "preserved_files": 1018
+  },
+  "phase6_f3_aggregate_clarification": {
+    "at_utc": "2026-10-08T18:25:46.345932+00:00",
+    "clarification": ".agent/importer/PHASE_6_F3_AGGREGATE_CLARIFICATION.md",
+    "sha256": "fb1f3feb55da66cb067a4492e8e2758ba2745b4fe006d1fda7eea4858e69555b",
+    "evidence": ".agent/importer/PHASE_6_F3_AGGREGATE_CLARIFICATION_EVIDENCE.json",
+    "evidence_sha256": "92f5ce015a09043f5e6d71938cc4aef7b6ebba5d9d4aa5b71bf4f0aef26cb051",
+    "immutable_inputs_verified": {
+      "PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+      "PHASE_6_CORRECTION_PACKET.md": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1",
+      "PHASE_6_CORRECTION_AUTHORIZATION.json": "a92e02d9ba628cad03c0037f7c19ccedcbe1efc812ec2a5e05507346fad51e79",
+      "PHASE_6_AUDIT_EVIDENCE.json": "141121ca6e19825213a6d1a14e96c57addb3a3aaf140180a34f3d49f23a379c6",
+      "PHASE_6_CACHE_CLARIFICATION.md": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5"
+    },
+    "current_consulted_drift": [],
+    "status": "AUTHORITY_AND_EVIDENCE_VERIFIED_NOT_ACCEPTANCE",
+    "decision": "No aggregate per-record admission required. Preserve trusted index aliases; corrected decoded-record and existing rebuild/cache paths must fail closed. No additional scope."
+  },
+  "phase6_correction_browser": {
+    "status": "ROOT_NATIVE_CHROME_PASS",
+    "path": ".agent/importer/PHASE_6_CORRECTION_CHROME_BROWSER_PASS.json",
+    "sha256": "d612ab1b8e9bc4ce22f7e054d3756a1f04943c33e9f989f708c9301ee0588ff2",
+    "captures": 7,
+    "owned_session": 33393,
+    "owned_state": "STOPPED_EXIT0_AND_ROOT_PORT_NO_LISTENER",
+    "acceptance": false
+  },
+  "phase6_complete_corrected_gate": {
+    "status": "PASS_COMPLETE_CORRECTED_GATE_READY_FOR_FINAL_ASTRA",
+    "root_proof": ".agent/importer/PHASE_6_CORRECTION_ROOT_READY_VERIFICATION.json",
+    "root_proof_sha256": "187e14cb407a7c9a76e82bac8cc84c1f83b0322e35567a956893a0d77f5367b1",
+    "request": ".agent/importer/PHASE_6_CORRECTION_FINAL_ACCEPTANCE_REQUEST.md",
+    "request_sha256": "95448e5cb875ad0d2009fc087fc51c64df0c7309217d763acfecc8a06a520081",
+    "verification": ".agent/importer/PHASE_6_CORRECTION_VERIFICATION.json",
+    "verification_sha256": "f53aee8a7f152ea04f3d687e09056e096fc6235571983301003baa6a6d2b4cff",
+    "independent_acceptance": true
+  },
+  "whole_phase6_acceptance": {
+    "at_utc": "2026-10-08T19:22:00.155412+00:00",
+    "verdict": "PHASE6ACCEPTED",
+    "acceptance": ".agent/importer/PHASE_6_ACCEPTANCE.md",
+    "acceptance_sha256": "4231b560fbe212523f2ffeb054f0cc1e76f0d62c081f835a5774b1c4f67b03ed",
+    "audit": ".agent/importer/PHASE_6_FINAL_AUDIT_EVIDENCE.json",
+    "audit_sha256": "49f7b76b2352e1e84b607c59644456d72d183d676148ac1dfebcd9f1c63be7fd",
+    "inventory": ".agent/importer/PHASE_6_ACCEPTED_INVENTORY.json",
+    "inventory_sha256": "e242c8164a25a309ce7d0b8598deb746874dbf15a944a3a5dfdb0c91f350aae6",
+    "closed_findings": [
+      "P6-F1",
+      "P6-F2",
+      "P6-F3",
+      "P6-F4"
+    ],
+    "accepted_current_files": 285
+  },
+  "phase6_human_checkpoint": {
+    "path": ".agent/importer/PHASE_6_HUMAN_CHECKPOINT.md",
+    "sha256": "61c086ca07c5b8915dae5c3a39e32f8b17c810c56be7bef5ade980ddf8838b14",
+    "at_utc": "2026-10-08T19:22:00.155412+00:00",
+    "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "staging": "EMPTY"
+  },
+  "dependency_boundary": {
+    "status": "ACCEPTED_HUMAN_CHECKPOINT",
+    "directive": ".agent/importer/DEPENDENCY_BOUNDARY_DIRECTIVE.md",
+    "baseline": ".agent/importer/DEPENDENCY_BOUNDARY_BASELINE.json",
+    "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+    "staged_count": 512,
+    "selected_strategy": "OPTION 3 \u2014 DECOUPLE INSIGHTS DEPENDENCY",
+    "contract": ".agent/importer/DEPENDENCY_BOUNDARY_CONTRACT.md",
+    "contract_sha256": "5a0bd7a62afd99d3a78d7cfa4e65d4b3fb8ef7dee843489fb3c97535adc8fb31",
+    "classification": ".agent/importer/DEPENDENCY_BOUNDARY_CLASSIFICATION.json",
+    "classification_sha256": "cdbc4f3f2eb6a376ddefd257817c783632fc1d3a30c7825c8aff00291170375e",
+    "full_prerequisites": 36,
+    "projected_prerequisites": 11,
+    "excluded_current_changes": 18,
+    "pending_question": null,
+    "latest_execution": {
+      "at_utc": "2026-10-09T02:11:55.099851+00:00",
+      "tested_tree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+      "manifest_file_sha256": "131659c2917fefbc7e3f6b016c3bcfd1e7c5cda141bd0903b5181744016a97e9",
+      "canonical_manifest_sha256": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+      "complete_gate": "PASS_ALL24_LITERAL_VECTORS_PLUS3_SUPPLEMENTS_WITH_DISCLOSED_ACCOUNT_AND_WHITESPACE_CLASSIFICATION",
+      "phase6_focused": {
+        "pass": 58,
+        "tests": 58,
+        "fail": 0
+      },
+      "phase5_focused": {
+        "pass": 73,
+        "tests": 73,
+        "fail": 0
+      },
+      "full_suite": {
+        "tests": 3440,
+        "pass": 3439,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "classification": "sole frozen unrelated Account stale-empty fixture leaf"
+      },
+      "post_full_types": "BOTH_ACTUAL_VECTORS_PASS",
+      "lint": "PASS",
+      "native_chrome": "ROOT_NATIVE_CHROME_23_FINANCIAL_PLUS8_LOADING_CAPTURES_PASS",
+      "original_financial_runtime_modules_unchanged": 40,
+      "new_authorized_product_loading_sources_changed": 2,
+      "whole_product_runtime_unchanged": false,
+      "independent_acceptance": true,
+      "execution_record": ".agent/importer/DEPENDENCY_BOUNDARY_EXECUTION.json",
+      "root_complete_gate": ".agent/importer/DEPENDENCY_BOUNDARY_ROOT_FINAL_READY_VERIFICATION.json",
+      "root_loading_chrome": ".agent/importer/DEPENDENCY_BOUNDARY_LOADING_CHROME_BROWSER_PASS.json",
+      "concurrent_worktree_drift": "Six concurrent trade/journal paths preserved and excluded; STATE expected workflow bookkeeping; all65 original proposal sources unchanged"
+    },
+    "independent_acceptance": {
+      "at_utc": "2026-10-09T02:21:24.107393+00:00",
+      "verdict": "IMPORTER + INSIGHTS CHECKPOINT BOUNDARY ACCEPTED",
+      "acceptance": ".agent/importer/DEPENDENCY_BOUNDARY_ACCEPTANCE.json",
+      "acceptance_sha256": "d45bf02d3bed71b6f80db06eda8d05d85c349e8056a02368f66f291e48699908",
+      "reviewed_index_tree": "fbf3c4e1e84d401a2c817dd2e53d40d2a5d667b8",
+      "reviewed_entries": 971,
+      "reviewed_changed_paths": 499,
+      "closing_scope": "named coordination-only artifacts and STATE; source frozen",
+      "independent_current_tests": 109,
+      "independent_historical_tests": 11,
+      "latest_worktree_observation": ".agent/importer/DEPENDENCY_BOUNDARY_LATEST_WORKTREE_OBSERVATION.json",
+      "preservation_counts": "timestamped observations; concurrent work continues; no global current exactness claim"
+    },
+    "human_checkpoint": {
+      "path": ".agent/importer/DEPENDENCY_BOUNDARY_HUMAN_CHECKPOINT.md",
+      "sha256": "019255310310dea83c51326590ba5d29ad53c825e9f715c61fe289a57e7eb8bb",
+      "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+      "stop": true
+    }
+  }
+}

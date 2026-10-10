@@ -51,10 +51,10 @@ import { Ring } from "@/components/app/AccountMicroCharts";
 
 type Tone = "gain" | "loss" | "plain";
 
-const tone = (minor: number): Tone => (minor > 0 ? "gain" : minor < 0 ? "loss" : "plain");
+const tone = (minor: number|null): Tone => (minor!==null&&minor > 0 ? "gain" : minor!==null&&minor < 0 ? "loss" : "plain");
 const toneText = (t: Tone) => (t === "gain" ? "text-accent" : t === "loss" ? "text-error" : "text-text");
 const money = (minor: number, currency: string) => formatMoney({ minor, currency });
-const pnl = (minor: number, currency: string) => formatPnl({ minor, currency });
+const pnl = (minor: number|null, currency: string) => minor===null?"Unavailable":formatPnl({ minor, currency });
 
 const SURFACE = "border-line bg-surface min-w-0 rounded-xl border";
 
@@ -87,7 +87,7 @@ export function CalendarStats({
   trades: readonly Trade[] | null;
   stats: MonthStats | null;
   comparison: MonthComparison | null;
-  history: EquityHistoryRead<{ days: { tradingDay: string; netPnlMinor: number }[]; truncated: boolean }>;
+  history: EquityHistoryRead<{ days: { tradingDay: string; netPnlMinor: number|null }[]; truncated: boolean }>;
   /** Setup id → name, or null when the names could not be read. */
   setupNames: ReadonlyMap<string, string> | null;
 }) {
@@ -185,25 +185,25 @@ export function CalendarStats({
               label="Best Day"
               value={stats.bestDay ? pnl(stats.bestDay.netPnlMinor, currency) : "—"}
               valueClass={stats.bestDay ? "text-accent" : undefined}
-              note={stats.bestDay ? shortDate(stats.bestDay.tradingDay) : stats.tradedDays > 0 ? "No profitable day" : null}
+              note={stats.bestDay ? shortDate(stats.bestDay.tradingDay) : stats.tradedDays > 0 ? stats.totals.netPnlMinor === null ? "Daily financial results unavailable" : "No profitable day" : null}
               icon={<Trophy className="text-accent size-4" strokeWidth={2} aria-hidden="true" />}
             />
             <DetailCard
               label="Worst Day"
               value={stats.worstDay ? pnl(stats.worstDay.netPnlMinor, currency) : "—"}
               valueClass={stats.worstDay ? "text-error" : undefined}
-              note={stats.worstDay ? shortDate(stats.worstDay.tradingDay) : stats.tradedDays > 0 ? "No losing day" : null}
+              note={stats.worstDay ? shortDate(stats.worstDay.tradingDay) : stats.tradedDays > 0 ? stats.totals.netPnlMinor === null ? "Daily financial results unavailable" : "No losing day" : null}
               icon={<TriangleAlert className="text-error size-4" strokeWidth={2} aria-hidden="true" />}
             />
             <DetailCard
               label="Green Days"
-              value={stats.tradedDays === 0 ? "—" : `${stats.greenDays} / ${stats.tradedDays}`}
-              note={stats.tradedDays === 0 ? null : `${Math.round((stats.greenDays / stats.tradedDays) * 100)}% of traded days`}
+              value={stats.tradedDays === 0||stats.greenDays===null ? "—" : `${stats.greenDays} / ${stats.tradedDays}`}
+              note={stats.tradedDays === 0||stats.greenDays===null ? null : `${Math.round((stats.greenDays / stats.tradedDays) * 100)}% of traded days`}
               icon={
                 <Ring
                   size={18}
                   thickness={3}
-                  share={stats.tradedDays === 0 ? null : stats.greenDays / stats.tradedDays}
+                  share={stats.tradedDays === 0||stats.greenDays===null ? null : stats.greenDays / stats.tradedDays}
                 />
               }
             />
@@ -500,6 +500,7 @@ const H = 200;
 const TIP_ROOM_ABOVE_PCT = 36;
 
 function PnlCurve({ points, daysInMonth, currency }: { points: CurvePoint[]; daysInMonth: number; currency: string }) {
+  if (!points.length) return <p role="status" className="text-muted px-5 py-8 text-small">Equity curve unavailable: retained daily financial results contain a gap. No missing result is treated as zero.</p>;
   const values = [0, ...points.map((p) => p.cumulativeMinor)];
   const topRaw = Math.max(...values);
   const bottomRaw = Math.min(...values);

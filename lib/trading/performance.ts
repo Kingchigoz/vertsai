@@ -1,3 +1,4 @@
+import type { FinancialCoverage } from "./financial-coverage.ts";
 import { addMoney, money, type Money } from "./money.ts";
 import type { EvaluationRules } from "./evaluation-rules.ts";
 import type { AccountCategory, TradingAccount } from "./accounts.ts";
@@ -31,6 +32,7 @@ import type { AccountCategory, TradingAccount } from "./accounts.ts";
 /** What the repository counts, straight from the trades. */
 export interface AccountTotals {
   status: "available";
+  coverage?: FinancialCoverage;
   /** Every trade filed against this account, not a page of them. */
   trades: number;
   /** The sum of the trades' own netPnlMinor, in the account's minor units. */
@@ -42,7 +44,7 @@ export interface AccountTotals {
 }
 
 export interface UnavailableAccountTotals {
-  status: "unavailable";
+  status: "unavailable"; coverage?:FinancialCoverage; trades?:number;
 }
 
 export type AccountTotalsResult = AccountTotals | UnavailableAccountTotals;
@@ -63,6 +65,7 @@ export type WinRateResult =
   | { status: "unavailable" };
 
 interface AccountPerformanceBase {
+  coverage?:FinancialCoverage;
   currency: string;
   /** Null for an account recorded before a starting balance was asked for. */
   startingBalance: Money | null;
@@ -86,7 +89,7 @@ export type AccountPerformance =
       totalsStatus: "unavailable";
       netPnl: null;
       currentBalance: null;
-      trades: null;
+      trades: number|null;
       winning: null;
       losing: null;
       breakeven: null;
@@ -159,10 +162,11 @@ export function accountPerformance(
     return {
       currency,
       totalsStatus: "unavailable",
+      ...(totals.coverage?{coverage:totals.coverage}:{}),
       startingBalance,
       netPnl: null,
       currentBalance: null,
-      trades: null,
+      trades: totals.trades??null,
       winning: null,
       losing: null,
       breakeven: null,
@@ -191,6 +195,7 @@ export function accountPerformance(
   return {
     currency,
     totalsStatus: "available",
+    ...(totals.coverage?{coverage:totals.coverage}:{}),
     startingBalance,
     netPnl,
     /*

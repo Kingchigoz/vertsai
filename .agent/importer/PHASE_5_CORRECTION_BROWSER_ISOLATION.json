@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "workspace": "/private/tmp/vertsai-phase5-correction-ui-HUlJTq",
+  "url": "http://127.0.0.1:4319",
+  "launcherPid": 40959,
+  "runtimeHashes": {
+    "components/app/FinancialCoverage.tsx": "21c9a80a87dd98bf11661278bae5fba6521d230f5bc5ba87efeee1bc670216d2",
+    "components/app/TradeFinancialEvidence.tsx": "684533900c8d5f0484a6f99bf430db582fd083e1463851a7a68110fcb522008a",
+    "lib/trading/decimal.ts": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+    "lib/trading/financial-knowledge.ts": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+    "lib/trading/import/canonical.ts": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+    "lib/trading/import/contract-runtime.ts": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+    "lib/trading/import/financial-observations.ts": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+    "lib/trading/instruments.ts": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+    "lib/trading/markets.ts": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+    "lib/trading/money.ts": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+    "lib/trading/pnl-reconciliation.ts": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c"
+  },
+  "globalsCssSha256": "fc93fc93d15cb3c04fc6eb1ad5561b59fdc7a8db92d2c6f4c38bf3252987b787",
+  "model": {
+    "path": ".agent/importer/PHASE_5_CORRECTION_BROWSER_MODEL.json",
+    "sha256": "de2a6399398a5077516d629dff8abb58dfbffe9a98b8c2b150330f281bbae6c1"
+  },
+  "graph": "Closed literal actual financial evidence component/pure helpers only; generated page projects actual repository/route fixture. No auth/actions/Firebase/server repository/live routes imported.",
+  "environment": "PATH/TMPDIR/NODE_ENV/CI/telemetry only; no HOME or credentials"
+}

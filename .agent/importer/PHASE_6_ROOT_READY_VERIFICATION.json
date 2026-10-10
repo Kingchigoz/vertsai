@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T17:52:53.431167+00:00",
+  "status": "COMPLETE_GATE_ROOT_VERIFIED_READY_FOR_ONE_INDEPENDENT_ASTRA_AUDIT",
+  "phase_acceptance": false,
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "bindings": {
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_VERIFICATION.json": "632f1d64f8a423dac7dd0dbe1a9e04c42020de6e651e637db385461ae6b89cb4",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_FILES.json": "7e9926cac420d09b24e6a30e23a3bbe8de04dc9f3a079899e4f26663a55f30f9",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_FILES.diff": "6022f46b5df491a77dd461e29133cd73a24d683fa6fc821f09ed2cd079403373",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_ROOT_PACKET_VERIFICATION_20261008T173908141371Z.json": "a74f43c1474cd6fc3875ff8b072e4a8429b5ec916fb824985958b2e4dac1dcb3",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_ROOT_GATE_LOG_VERIFICATION_20261008T175041643638Z.json": "fa361d55a1d3b639dafa5d126d65b27fc587560daca0feabe5bef543e0f29e27",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_ROOT_FULL_TYPES_SOURCE_VERIFICATION_20261008T175125316404Z.json": "4dfa80a1e6519028338559eb75ce988f3d155871a52cb9931f19116f9912aea7",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_ROOT_COMPLETE_EVIDENCE_BINDINGS_VERIFICATION.json": "9650e8072306295dbbead668aabd841a3c3eddfcc13ed4b65ceeb515357adcdc",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_INTERIM_PRESERVATION_20261008T175144608078Z.json": "6e26d073233d6068038b16ceee7443ce39e3b5a05d66d6bfb010c8507a92713f",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_FROZEN_BROWSER_BINDINGS_ROOT_VERIFICATION.json": "7e8364dea649a83fc8d24c1f5932da2ea2e7b64eac9bdb9a390dea0ce2069fc5",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_FROZEN_CONSUMER_ROOT_VERIFICATION.json": "882b6c60cbe381ff8d2fc71893bf185bbc7c0c79a7c30cbe4037b5f909cfd276",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_POST_BROWSER_MODEL_ROOT_VERIFICATION.json": "3d29484d6fda2a64052fbca4d91aa85eb2a76bf061db33e1f602dc661129bd1c",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_COMBINED_ALLOCATION_SELFREVIEW.json": "600ca8a493ce87887c37212abdcfcc1011b892f8ebd67ec8490116492117d98f",
+    "/Users/king/Documents/vertsai/.agent/importer/PHASE_6_ARCHITECT_INPUTS_ROOT_BINDINGS.json": "30deb2d61200118c0238b27cd99f3a5ac3ffb81d2ea6d9cf85bfe915855e9fad",
+    "tests/fixtures/import-phase-6-hashes.json": "87d914c928999af53ff8e570d580fc2ec4620a1250579773fd3bbda55650a853"
+  },
+  "literal_gates": 24,
+  "patch_files": 57,
+  "full_summary": {
+    "tests": 3472,
+    "suites": 542,
+    "pass": 3471,
+    "fail": 1,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "post_full_types_exit": 0,
+  "actual_typed_sources": 813,
+  "source_protection": {
+    "accepted_union": 256,
+    "actual_supersessions": 28,
+    "unchanged_accepted": 228,
+    "protected_outside_effective_allowlist": 204,
+    "source_baseline": 734,
+    "history": 143,
+    "architect_inputs": 14,
+    "outside_deltas": []
+  },
+  "Chrome": {
+    "initial_captures": 20,
+    "confirmation_captures": 4,
+    "confirmation_rounds": 1,
+    "current_runtime_modules": 24,
+    "detector_runs": 1,
+    "findings": 0,
+    "post_browser_model_disclosure": "Old2 synthetic proofs rejected by current unit digest; new2accepted; exactly114 opaque/time leaves, all financial/decision/history leaves equal; newmodel NOT Chrome tested."
+  },
+  "browser_listener_fresh_check": {
+    "argv": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "result": "No listener at175144UTC; owned shutdown proofs separately bound"
+  },
+  "preserved_development_gate_reuse": "Exact old argv/logs retained and unsnapshotted development disclosed; later changes affect newv3/claims branches, stable47focused+211foundations+10hashguards and current-source full3472 assert final candidate. No retrospective exact-source claims.",
+  "pending_architect_financial_question": "After explicit combined-only enrichment, does \u00a73 repeating accepted richer evidence no-change intentionally bar a later same-source separately confirmed allocation proposal, or do \u00a74 and \u00a77 require new discovery/proposal semantics? Current shortcut returns no-change; no authority or UI/API semantics were invented. Root instructed this question enter the ONE complete whole Phase6 acceptance audit alongside all independent findings.",
+  "root_product_source_or_Git_or_live_data_mutation": false
+}

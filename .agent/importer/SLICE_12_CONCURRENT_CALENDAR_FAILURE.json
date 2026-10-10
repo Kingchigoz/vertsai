@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "classification": "concurrent unrelated Calendar/Insight styling source assertion failure",
+  "test": "tests/calendar-entries.test.ts:317 draws a day as a block rather than as a control",
+  "log": "/private/tmp/vertsai-sol-slice12-gate-ui-calendar.log",
+  "cause": "Concurrent CalendarMonthGrid focusDays Insight feature adds ring-accent/70; unchanged source assertion forbids ring-accent.",
+  "paths": {
+    "components/app/CalendarMonthGrid.tsx": {
+      "sha256": "f74f26b9024b576cc7a188a968ca4fc456f28313707d13a53c55cd03da0cba66",
+      "git_diff": "diff --git a/components/app/CalendarMonthGrid.tsx b/components/app/CalendarMonthGrid.tsx\nindex 3994bb4..1329a5f 100644\n--- a/components/app/CalendarMonthGrid.tsx\n+++ b/components/app/CalendarMonthGrid.tsx\n@@ -71,6 +71,7 @@ export function CalendarMonthGrid({\n   currency,\n   weekSummaries,\n   weekAvailability,\n+  focusDays = [],\n }: {\n   weeks: CalendarCell[][];\n   days: ReadonlyMap<string, DayAggregate>;\n@@ -82,7 +83,10 @@ export function CalendarMonthGrid({\n   weekSummaries: readonly WeekSummary[];\n   /** False only for rows whose month or required neighbouring edge is incomplete; same order as weekSummaries. */\n   weekAvailability: readonly boolean[];\n+  /** Days another surface asked to point out (lib/calendar-focus): outlined, and named for screen readers. */\n+  focusDays?: readonly string[];\n }) {\n+  const focused = new Set(focusDays);\n   const summaryOf = new Map(weekSummaries.map((week, index) => [week.from, { week, available: weekAvailability[index] === true }]));\n \n   return (\n@@ -125,6 +129,7 @@ export function CalendarMonthGrid({\n                     /* Saturday's right edge is the card's own below xl, and the week's divider from xl. */\n                     column < 6 && \"border-r\",\n                     cell.inMonth ? \"\" : \"opacity-45\",\n+                    focused.has(cell.tradingDay) && cell.inMonth && \"ring-accent/70 relative ring-2 ring-inset\",\n                   )}\n                   /*\n                    * A day that made or lost money says so with its ground as well as its\n@@ -151,6 +156,7 @@ export function CalendarMonthGrid({\n                     )}\n                   >\n                     {cell.day}\n+                    {focused.has(cell.tradingDay) && cell.inMonth ? <span className=\"sr-only\">, from your Insight</span> : null}\n                   </span>\n \n                   {noTrades ? (\n"
+    },
+    "app/app/calendar/page.tsx": {
+      "sha256": "cd2906d9f7386667260a48e56d385d0a58642bd0cbba856a26d7222d134f5374",
+      "git_diff": "diff --git a/app/app/calendar/page.tsx b/app/app/calendar/page.tsx\nindex 3f427ff..d42a74c 100644\n--- a/app/app/calendar/page.tsx\n+++ b/app/app/calendar/page.tsx\n@@ -1,3 +1,4 @@\n+import Link from \"next/link\";\n import { redirect } from \"next/navigation\";\n \n import { getSessionUser } from \"@/lib/auth/session\";\n@@ -30,6 +31,7 @@ import { requestedCalendarAccount } from \"@/lib/calendar-account\";\n import { CalendarLayout } from \"@/components/app/CalendarLayout\";\n import { CalendarToolbar } from \"@/components/app/CalendarToolbar\";\n import { CalendarStats } from \"@/components/app/CalendarStats\";\n+import { readCalendarFocus } from \"@/lib/calendar-focus\";\n import { AppPage } from \"@/components/layout/AppPage\";\n import { WorkspaceBackdrop } from \"@/components/app/WorkspaceMountain\";\n import { workspaceTheme } from \"@/components/app/workspace-theme\";\n@@ -245,6 +247,9 @@ export default async function CalendarPage({\n     readAccountTradedSpan(user.uid, account.id),\n   ]);\n \n+  /* Days another surface (Insights) asked to point out in this month, if any: outlined, nothing more. */\n+  const focus = readCalendarFocus(params, month);\n+\n   const financials = buildCalendarFinancials(month, tradeReads);\n   const tradeDataAvailable = financials.monthAvailable;\n   const weeklyDataAvailable = financials.weekAvailability.every(Boolean);\n@@ -290,6 +295,18 @@ export default async function CalendarPage({\n           </div>\n         ) : null}\n \n+        {focus.days.length ? (\n+          <p role=\"status\" className=\"text-muted flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.8125rem]\">\n+            <span aria-hidden=\"true\" className=\"ring-accent/70 size-3 rounded-[3px] ring-2 ring-inset\" />\n+            {focus.days.length === 1 ? \"The day from your Insight is outlined.\" : `${focus.days.length} days from your Insight are outlined.`}\n+            {focus.back ? (\n+              <Link href={focus.back} className=\"text-accent hover:text-accent-light font-medium underline-offset-4 hover:underline\">\n+                Back to the Insight\n+              </Link>\n+            ) : null}\n+          </p>\n+        ) : null}\n+\n         <CalendarLayout\n           tabs={tabs}\n           activeTab=\"calendar\"\n@@ -309,6 +326,7 @@ export default async function CalendarPage({\n             currency={account.currency}\n             weekSummaries={financials.weeks}\n             weekAvailability={financials.weekAvailability}\n+            focusDays={focus.days}\n           />\n         </CalendarLayout>\n       </AppPage>\n"
+    },
+    "tests/calendar-entries.test.ts": {
+      "sha256": "5bcd60f2f906eb6c63ddd4bf8e354feefe7ff1c4266fd9a483c8a6150b46fabb",
+      "git_diff": ""
+    }
+  },
+  "workflow_changes": "none to these paths",
+  "gate": {
+    "total": 270,
+    "passed": 269,
+    "failed": 1
+  },
+  "full_suite": {
+    "log": "/private/tmp/vertsai-sol-slice12-full.log",
+    "tests": 3205,
+    "passed": 3202,
+    "failed": 3,
+    "Calendar_leaf_reproduced": true
+  },
+  "final_full_resolution": {
+    "log": "/private/tmp/vertsai-sol-slice12-full-final.log",
+    "suite": {
+      "tests": 3206,
+      "passed": 3205,
+      "failed": 1
+    },
+    "affected_checks": "passed",
+    "cause": "concurrent external edits",
+    "current_paths": {
+      "components/app/CalendarMonthGrid.tsx": {
+        "sha256": "f74f26b9024b576cc7a188a968ca4fc456f28313707d13a53c55cd03da0cba66",
+        "changed_since_classification": false
+      },
+      "app/app/calendar/page.tsx": {
+        "sha256": "cd2906d9f7386667260a48e56d385d0a58642bd0cbba856a26d7222d134f5374",
+        "changed_since_classification": false
+      },
+      "tests/calendar-entries.test.ts": {
+        "sha256": "b865565a3de0b6519f8973a2c325906b4d815be0b4ecb1a2728e90ad4fd832de",
+        "changed_since_classification": true
+      }
+    },
+    "workflow_edits": "none"
+  }
+}

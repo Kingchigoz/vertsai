@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "history_bindings_sha256": "f45fa8d127c4a3fb64e995e41f4cd938665cf956c33cd399f52ca34a565d0f5e",
+  "counts": {
+    "source": 47,
+    "evidence": 50,
+    "logs": 16
+  },
+  "original_manifest_sha256": "b57a6cee526402397f6d6b777e4ccec6451b60fccb9e0c81ae825d933b171b1b",
+  "original_verification_sha256": "ae35e0dbdd9a6d92c3d23972cfdecfe2a0342262ad4b12939efdd4f6a815c91c",
+  "errors": []
+}

@@ -1,0 +1,13 @@
+{
+  "at_utc": "2026-10-08T17:27:12.613042+00:00",
+  "status": "PASS exact M2 post bytes/all original hash literals/every other source byte preserved",
+  "authorization": ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json",
+  "authorization_sha256": "2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53",
+  "path": "tests/import-phase-3-session-repository.test.ts",
+  "old_sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0",
+  "new_sha256": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+  "original_hash_literals": 6,
+  "exact_two_substitutions": true,
+  "root_product_or_test_source_edit": false,
+  "whole_phase_acceptance": false
+}

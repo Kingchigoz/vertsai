@@ -1,0 +1,101 @@
+{
+  "canonicalManifestVerified": true,
+  "historical285RawArchiveVerified": true,
+  "all19InverseProjectionsVerified": true,
+  "sixC2PositiveNegativeTranscriptsVerified": true,
+  "financial23CapturesAndModelVerified": true,
+  "independentCurrentTests": 109,
+  "independentHistoricalTests": 11,
+  "historicalExit": 0,
+  "historicalLogSha256": "cca5e4d0aab4c27f9c54544fa99da7b8d6fb4cf5117d77a52499f27d3fbd9fa4",
+  "currentLogSha256": "369e5d453515a475d140f52e33ca47f70d520d3bd38e115a3da3b5089d91695b",
+  "atUtc": "2026-10-09T02:20:23.207277+00:00",
+  "remainingInventoryPathsVerified": 1060,
+  "postAddendumConcurrentByteChanges": [
+    {
+      "path": "components/app/media/ScreenshotViewer.tsx",
+      "addendumSha256": "e18fd6808506dd3f12d701c9b3610061549893436783f7587cc34a160cb82f04",
+      "observedSha256": "40c571692fb40aa3c109e92cec39ee80cce00e420a529dec18a362e3e296ce2c"
+    },
+    {
+      "path": "components/app/trades/TradeChartPanel.tsx",
+      "addendumSha256": "d6c7089f7d63cbdf80afe292e3ac830edc3dfdfcabb134d5af22bb32e12b90e8",
+      "observedSha256": "49b9007eae52726407aecce006a4fa79f75e938b2732f76a5017da66ba498f1c"
+    },
+    {
+      "path": "components/app/trades/TradeDetail.tsx",
+      "addendumSha256": "e41644ce5114a62034191359e90484084f2e7032622da29fc8291d0c7ba8f840",
+      "observedSha256": "75d14ddc43d15cfdc29b79be48844df5fca61711b33a5a4c9b64dc4a9dbf8bd2"
+    },
+    {
+      "path": "components/app/trades/TradeFills.tsx",
+      "addendumSha256": "62efe4f0388cae28b5dfb736c867091cd1cd6772b69f6b62f9a6b614b0c910f8",
+      "observedSha256": "58f2c211d7d6772c4b5059ad3b2b12d1b8b3dcb0e2ad581fbb4c60bda77c7884"
+    },
+    {
+      "path": "components/app/trades/TradeJournalForm.tsx",
+      "addendumSha256": "b72327ae5b4e19d94737d996b41e4a6efc240704c0da61e1630a89210f0134ec",
+      "observedSha256": "11d05718f0e7ee2e23ef9f9a70e0a3d13b3e44882202a5ea19093fc6f2aeb0d7"
+    },
+    {
+      "path": "components/app/trades/TradeOverview.tsx",
+      "addendumSha256": "5fea8e889604c406dee42e37fb0ad32ee8819b2b01764259d3f50e90ed62f9da",
+      "observedSha256": "53ac7f34895d4d71f2480a42282f989520467ddd47d1f1bdaa9af22299f931ff"
+    },
+    {
+      "path": "components/app/trades/TradesFilters.tsx",
+      "addendumSha256": "27d96e5f2b511911e12ce696e5f8230146ed629d9a9e1de9be40a9d216dcd9af",
+      "observedSha256": "18cc9e47a48053ca025143b741d58a530acbf0c56d8f78194145251030c5d214"
+    },
+    {
+      "path": "components/app/trades/TradesList.tsx",
+      "addendumSha256": "04132ae3ccf0a11a51d011205d36c79fc52a6065d1c123b12d901e8ce56ed2dc",
+      "observedSha256": "9bf70df2bb84025df302301cce27bfbdcf943f45af26fb420051b55ffb79a878"
+    },
+    {
+      "path": "components/app/trades/TradesStates.tsx",
+      "addendumSha256": "f0ce2181f5e95568a524e1e2f759ed8dced9eb3ec74b809fede6c954f9164c5b",
+      "observedSha256": "16018fd101cce9c0f26eaa9b81ebf0b5443271d0620ebfc73029d9570b0d7500"
+    },
+    {
+      "path": "components/app/trades/TradesSummaryBand.tsx",
+      "addendumSha256": "41c16f8122f1e2d998c2a6681f61a52ef7ac61a4e77e37ff7852b50f168a4271",
+      "observedSha256": "889101305b8f972781162d63e4c47bd6b1a91d772268aabfa3c8c3e89d842d7c"
+    },
+    {
+      "path": "components/app/trades/TradingViewChart.tsx",
+      "addendumSha256": "1a39a86e7bfc3b972a2e56eb9047f03ae47def4cf6ff7828e90b52bef68b1e0d",
+      "observedSha256": "af34cb4383f86f81ede76ac7a3b119a30aa7ea0482e7cd14f79ba7394a81046a"
+    },
+    {
+      "path": "components/app/trades/trades-ui.tsx",
+      "addendumSha256": "c2720167ffa0451adc18110af03d56c1fcbe1e0d9958249474c11858914f7f03",
+      "observedSha256": "808745f7110142a3562ac7dd6ea53db60e9b3e58ed74eb475dc09028e4c9d3d3"
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "addendumSha256": "bc20c91d29e88e8f99370f7d14793a6d566a91b148d43e856e8adfa0cd0169f1",
+      "observedSha256": "026fc893c76a744f362660c964b94090dfde4deb93de2372c5b12f6ea7efc049"
+    },
+    {
+      "path": "components/app/TradeScreenshots.tsx",
+      "addendumSha256": "1ff529550cf632b66bc036af5c61841572a480f0da97b7e635d7ab856040e4b2",
+      "observedSha256": "19b019dfc801d5e59d05b0b310ef28ae496e674b222e3b598a41948eeed74a55"
+    }
+  ],
+  "postAddendumObservationOnly": "Latest bytes continue to change concurrently; neither audit nor checkpoint rewrites them. Earlier 1357/1364 result is timestamped, not a final global freeze.",
+  "finalIndexTreeVerified": "fbf3c4e1e84d401a2c817dd2e53d40d2a5d667b8",
+  "defaultWhitespaceExit": 2,
+  "defaultWhitespaceWarningPaths": [
+    ".agent/importer/PHASE_5_TRADES_UX_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_PLAYBOOK_UX_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_REVIEW_REPOSITORY_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_SETUP_LINK_FOLLOWON_PROPOSED.diff",
+    ".agent/importer/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff",
+    "tests/fixtures/import-phase-5-desktop.csv",
+    "tests/fixtures/import-phase-5-reversal.csv",
+    "tests/fixtures/import-phase-6-ttp-rich.csv"
+  ],
+  "defaultWhitespaceLogSha256": "03ddfcfbe15ca4702f27a8b4aa5b565181811dc4e6a246c2c480982589ece52a"
+}

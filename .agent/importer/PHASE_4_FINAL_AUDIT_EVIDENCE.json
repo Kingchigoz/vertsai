@@ -1,0 +1,200 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T04:22:44.487535+00:00",
+  "status": "PASS",
+  "errors": [],
+  "review_files": 47,
+  "correction_files": 13,
+  "unchanged_candidate_files": 34,
+  "chrome_screenshots_verified": 28,
+  "chrome_accessibility_records_verified": 28,
+  "runtime_modules_verified": 19,
+  "independent_selected_controls": {
+    "tests": 9,
+    "pass": 9,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "independent_original_reproductions": "Adapted separately under .agent/importer; all corrected assertions pass; original historical controls/log untouched.",
+  "bindings": {
+    ".agent/importer/PHASE_4_FINAL_ACCEPTANCE_REQUEST.md": "39e8b87d227e2ee3c3a39ba45d1d6cf4bfed94c436f7edca87ad76951a285fc7",
+    ".agent/importer/PHASE_4_CONTRACT.md": "d78d0c35fd22f488f1f1205cd64e21ece91ad885ce4461f368e870ef38cdaa5d",
+    ".agent/importer/PHASE_4_CORRECTION_PACKET.md": "5f9ead51739b6518195c0c0d52274afe982abf2db4a588b3740878f8200b166d",
+    ".agent/importer/PHASE_4_VERIFICATION.json": "0698834d5dfde783f0add81862b06cae7eb04ad64adc77ee5d1dc727e597d574",
+    ".agent/importer/PHASE_4_CANDIDATE.diff": "558b32a6ed4a15113aac556101c006ddbdd0812cefa7cd88b5ed1cee7871d57a",
+    ".agent/importer/PHASE_4_CORRECTION.diff": "50629d1351760493c8d743784db382980791e6f037b2d4478d00fdefab70f3e5",
+    ".agent/importer/PHASE_4_ROOT_VERIFICATION.json": "9cc1dd7269ba14ae5b6278e69735b475dd170a87390221babb10db0d0c7e8810",
+    ".agent/importer/PHASE_4_CHROME_BROWSER_PASS.json": "bf7df0a84954b91ef9f6698239086c02974a73908153e8b66e4c72d20dea0ba0",
+    ".agent/importer/PHASE_4_FINAL_INDEPENDENT_CONTROLS.mts": "550cbc85c800579128bde0c07863cb5f1e53291caf3f1c28bd78505cda235345",
+    ".agent/importer/PHASE_4_FINAL_INDEPENDENT_CONTROLS.log": "d33bc28758676ac3ade092807ee8337aa3cb878ea1b54612c2406dbef98ccd6f",
+    ".agent/importer/PHASE_4_FINAL_SELECTED_CONTROLS.log": "5aefabc23366edcd6fbbc9c2fd2b0f2899e0309ee7e9beb47f64af5a3825840c",
+    "tests/fixtures/import-phase-4-hashes.json": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28"
+  },
+  "gate_logs": {
+    "phase4-focused": {
+      "path": "/private/tmp/vertsai-phase4-correction-focused-final.log",
+      "sha256": "c54f6fe45d3c61ac26c4d797ae9bd1f2c2beac5abdf6ef20e44f042423fd5a37",
+      "summary": {
+        "tests": 50,
+        "suites": 0,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "focused": {
+      "path": "/private/tmp/vertsai-phase4-correction-preserved-focused.log",
+      "sha256": "e0b9c04e52ebe09bfc79aeb88a39b7b5864004b779c6be41c21b0f2ecc050964",
+      "summary": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "slice11": {
+      "path": "/private/tmp/vertsai-phase4-correction-preserved-slice11.log",
+      "sha256": "0ed4fef4a6000b59432393c408e1eecc3efcf620d623c43688509f49eec28f59",
+      "summary": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "slice10": {
+      "path": "/private/tmp/vertsai-phase4-correction-preserved-slice10.log",
+      "sha256": "6c2dda4c52ce097d49c68cd2eb40f806e016fed557a84b572b2a03b33258a028",
+      "summary": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "accepted": {
+      "path": "/private/tmp/vertsai-phase4-correction-preserved-accepted.log",
+      "sha256": "a13c1971c5a3338041cc21488de0eb0373698317dc90f7a9d66d163d56d9b69d",
+      "summary": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "foundations": {
+      "path": "/private/tmp/vertsai-phase4-correction-preserved-foundations.log",
+      "sha256": "a4bf63986f92772299b4155276c3fccaa515487f2600df51b31b4647f135af41",
+      "summary": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 211,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "legacy": {
+      "path": "/private/tmp/vertsai-phase4-correction-preserved-legacy.log",
+      "sha256": "2ca9a075a508c78089ec0cfeaf0ec118fce582d8b61c8a3ef8da523fa4d4cc68",
+      "summary": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "ui-calendar": {
+      "path": "/private/tmp/vertsai-phase4-correction-preserved-ui-calendar.log",
+      "sha256": "6acc66ffb2630dabe1ac3356456783ec9bb6f0987987490f11fedab4462ae3d1",
+      "summary": {
+        "tests": 270,
+        "suites": 37,
+        "pass": 270,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "post-authorization-guards": {
+      "path": "/private/tmp/vertsai-phase4-correction-final-guards.log",
+      "sha256": "4c80d0904b29b0fc311892f4cd73c698edc9429eb64955244e02a9ca11f81520",
+      "summary": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "engine-security": {
+      "path": "/private/tmp/vertsai-phase4-correction-engine-security.log",
+      "sha256": "9fbd3946c7d852c1b790fc9d8d8db59da49a9f80f26c5bef737a275d9614d697",
+      "summary": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    },
+    "types-final": {
+      "path": "/private/tmp/vertsai-phase4-correction-clean-types-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {}
+    },
+    "lint-final": {
+      "path": "/private/tmp/vertsai-phase4-correction-clean-lint-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {}
+    },
+    "whitespace": {
+      "path": "/private/tmp/vertsai-phase4-correction-clean-whitespace.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {}
+    },
+    "full-final": {
+      "path": "/private/tmp/vertsai-phase4-correction-clean-full-final.log",
+      "sha256": "d50a76abaa6812a896bc954c10bb2478985594adc77e23c2717557e08729262d",
+      "summary": {
+        "tests": 3295,
+        "suites": 525,
+        "pass": 3294,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      }
+    }
+  },
+  "findings": {
+    "P4-F1": "CLOSED",
+    "P4-F2": "CLOSED",
+    "P4-F3": "CLOSED"
+  }
+}

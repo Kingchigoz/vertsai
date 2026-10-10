@@ -591,13 +591,13 @@ describe("the model configuration", () => {
     assert.deepEqual(config, { maxOutputTokens: model.COACH_MAX_OUTPUT_TOKENS, thinkingConfig: { thinkingLevel: "LOW" } });
   });
 
-  it("13. names the model in exactly one place", () => {
+  it("13. names each feature model in exactly one place", () => {
     const walk = (dir: string): string[] =>
       readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? walk(`${dir}/${entry.name}`) : /\.(ts|tsx)$/.test(entry.name) ? [`${dir}/${entry.name}`] : [],
       );
     const naming = [...walk("app"), ...walk("components"), ...walk("lib")].filter((file) => /gemini-\d/.test(readFileSync(new URL(`../${file}`, import.meta.url), "utf8")));
-    assert.deepEqual(naming, ["lib/coach-model.ts"]);
+    assert.deepEqual(naming, ["lib/coach-model.ts", "lib/insights/model.ts"]);
     assert.equal(model.COACH_MODEL, "gemini-3.8-flash");
   });
 });

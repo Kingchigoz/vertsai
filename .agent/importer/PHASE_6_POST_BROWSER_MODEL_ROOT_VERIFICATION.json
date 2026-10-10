@@ -1,0 +1,115 @@
+{
+  "at_utc": "2026-10-08T17:34:55.716368+00:00",
+  "status": "PASS exact complete recursive model comparison and current source/bindings",
+  "Sol_evidence": {
+    "path": ".agent/importer/PHASE_6_POST_BROWSER_MODEL_VERIFICATION.json",
+    "sha256": "a6a141c228341a82f9fe44c977a58faf9aaf1510ae860e994f650b76b23399e7"
+  },
+  "bindings": [
+    {
+      "path": "/private/tmp/vertsai-phase6-ui-model-corrected-1.json",
+      "sha256": "597e01c43139c7ce6fa19b57883795e542052c19f16edeba55976b479cd424f0"
+    },
+    {
+      "path": "/private/tmp/vertsai-phase6-ui-model-final-backend-2.json",
+      "sha256": "93e9b496cecef96ae6ae3a339f5d9798d34553905203dc01a909d0d309f5130f"
+    },
+    {
+      "path": ".agent/importer/phase6_build_ui_model.ts",
+      "sha256": "c1fb7c2e3e0dcfdfa1c76cdad8bb1d9aa53653908076004f9d67412055ca0af8"
+    },
+    {
+      "path": "/private/tmp/vertsai-phase6-ui-model-final-backend-2.log",
+      "sha256": "73c90677cabc7456efaf1ecfe58ab81aa18ae06fa93b5301b29b4afd21330162"
+    },
+    {
+      "path": "/private/tmp/vertsai-phase6-ui-model-final-reader-check.json",
+      "sha256": "42d31897986447777aadd10f78c65b7c8f4b4a39c6c93a84dae54f4617a51fcf"
+    },
+    {
+      "path": "/private/tmp/vertsai-phase6-ui-model-final-reader-check.log",
+      "sha256": "f96e10166dd8239cd617718b2efecba3acc48b9e3a3774576a9ce65ddc2d1ead"
+    },
+    {
+      "path": ".agent/importer/phase6_browser_model_reader_check.ts",
+      "sha256": "18005156477c0956b36e8e8e91d7779ffb0e555a95f44ee64b3995921fc0500f"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_CHROME_BROWSER_PASS.json",
+      "sha256": "e9d60b3e529e6d250f94856115e8d8a4c643302a546d9ee0f50b2a89df68ed68"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_BROWSER_ISOLATION.json",
+      "sha256": "699b0627ff29df9bc3cf65a1f053cab76e9de3ce1d4468b3d1ee9088fef85fac"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_MODEL_CURRENT_GENERATION_BEFORE.json",
+      "sha256": "cdd19d2a932a79b8e78e4ae7ab5c8d4ada51ba41206fb17cc0a578de4595f9d7"
+    },
+    {
+      "path": ".agent/importer/PHASE_6_SOURCES_MODEL_CURRENT_GENERATION_AFTER.json",
+      "sha256": "f856ffec70abee9dad8aa095ed5aa763fb39be3d5b010d44367938abc683ed75"
+    }
+  ],
+  "difference_count": 114,
+  "closed_leaf_categories": {
+    "createdAt": 28,
+    "updatedAt": 28,
+    "unitId": 17,
+    "proofDigest": 6,
+    "receiptId": 10,
+    "signature": 2,
+    "previewDigest": 8,
+    "appliedAt": 4,
+    "approvalDigest": 2,
+    "shardDigests": 2,
+    "builtAt": 2,
+    "completedAt": 3,
+    "unitDigest": 2
+  },
+  "unlisted_differences": 0,
+  "backend_sources_checked": 31,
+  "backend_source_mismatches": [],
+  "actual_reader_results": [
+    {
+      "kind": "desktop",
+      "label": "Chrome-tested historical model",
+      "structuralProofAccepted": true,
+      "semanticReplayAccepted": false,
+      "actualCurrentRepositoryReadAccepted": false,
+      "error": "enrichment-proof-invalid",
+      "readonlyWrites": 0
+    },
+    {
+      "kind": "desktop",
+      "label": "New untested current-backend model",
+      "structuralProofAccepted": true,
+      "semanticReplayAccepted": true,
+      "actualCurrentRepositoryReadAccepted": true,
+      "error": null,
+      "readonlyWrites": 0
+    },
+    {
+      "kind": "reversal",
+      "label": "Chrome-tested historical model",
+      "structuralProofAccepted": true,
+      "semanticReplayAccepted": false,
+      "actualCurrentRepositoryReadAccepted": false,
+      "error": "enrichment-proof-invalid",
+      "readonlyWrites": 0
+    },
+    {
+      "kind": "reversal",
+      "label": "New untested current-backend model",
+      "structuralProofAccepted": true,
+      "semanticReplayAccepted": true,
+      "actualCurrentRepositoryReadAccepted": true,
+      "error": null,
+      "readonlyWrites": 0
+    }
+  ],
+  "scope": "Old tested model preserved; new untested private model current repository accepts. All nonenumerated financial/classification/interpretation/history leaves exactly equal. Two old synthetic proofs intentionally rejected by final unit-digest semantics; no final-model Chrome execution claim.",
+  "independent_acceptance": false,
+  "root_product_source_or_live_data_writes": false,
+  "reader_results_exact_to_actual_bound_artifact": true
+}

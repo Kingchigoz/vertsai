@@ -1,0 +1,226 @@
+{
+  "at_utc": "2026-10-09T02:02:58.944595+00:00",
+  "status": "PASS_ROOT_NATIVE_CHROME_LOADING_SUPPLEMENT",
+  "tested_index_tree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+  "source_manifest_digest": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+  "isolation_path": ".agent/importer/dependency-boundary-loading-browser/isolation.json",
+  "isolation_sha256": "fd979ae1be013fe6a21bf318d45e952a0277050aff316c17f2e52c597efdba69",
+  "runtime_modules": {
+    "app/app/insights/loading.tsx": "2672b70fb0e706b6fa1ebea5cdd0ec2065a45cdc47112805b8c917d065ee6aea",
+    "components/app/InsightsEntryLoading.tsx": "94d549fd60ce78781e7d9e76746dfd8d3c0649367a84725144722713e478bd7f",
+    "app/app/insights/insights-loading.ts": "e465fa1f3e8007c9088bf0540eae511cb6b45821d68deb724265b3fba186c1f0",
+    "components/app/CalendarAccountSelect.tsx": "c1e9c860830f9485f859c1f86b3daa9cb2631c2ffccef373bf80ff075e248eb1",
+    "lib/cn.ts": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+    "components/ui/Dropdown.tsx": "0f1e730c6f02c28929ea1e05903480c1c87b1e60702aadc63982f83f6e5ada0d",
+    "components/app/InsightsFirstRun.tsx": "2ecd9867d4d20965594188a5be5114d2591cbb6ec8f9e70fedaa138562334e05",
+    "public/brand/insights-desk.png": "db08241829c4057fab73d00670d7c95dbec3187f71dc9a6a86645e1add79c46c",
+    "public/brand/insights-desk-light.png": "d2ad5ee27c46908ecad05658b3890823585486c101f9849c28398deaaccdd734",
+    "lib/presence.ts": "6dfb313e672e9e08e735b1a9d291f31cee9fcce86998304d0951ab24419797d3",
+    "components/app/WorkspaceLoadingBackdrop.tsx": "f13dc6a35fa12c73d764027fae735f6ecc96fa003c91e9b9896053f9dbf6282d",
+    "lib/theme.ts": "d5455507f7df0af7c67d1e7d6543f9cdd18f19862d5365f1ae4cfe1e0b412b5f",
+    "components/app/WorkspaceMountain.tsx": "a0d13a1bfc4c681bb6ed59b1fa852a5bc3a3f433ce34fcbba702675b101058d8",
+    "public/brand/mountain.png": "9c638fd4ecfda4e9da3a44f803812b5f8a23072c6eec655bd751bb0b0e5a69ec",
+    "public/brand/mountain-light.png": "812d8d5fec2d23803d07817ef0af8136424082d265801917e738ee68132fbe9f",
+    "components/layout/AppPage.tsx": "a0b12101ac8948f6a9e8ee88f959c2435bb42376cadd0f2fb498847b036b412c",
+    "lib/auth/constants.ts": "3384dd08c65fcc6eaa7f6e87c1049c79688b4ef7bc988287c8996f53e922ef9c",
+    "lib/presence-identity.ts": "2ce05c34e166e8e71bfc44dd23ae077c7510bb6f7dd791b5bdc5555d557a2d99",
+    "tests/fixtures/import-checkpoint-loading-ui-preview.tsx": "f8aa0a343615e7cbf59cc42422a72d64a2ae173d5c5a139e9ce0b97aded6feb0"
+  },
+  "infrastructure_original_modules": {
+    "components/app/PresenceStamp.tsx": "a5231190998943fdc3bd990532b0a0068acfaccca0a39b51020a48bf98a3662b"
+  },
+  "style_sha256": "c6cbff07a3b18ebc0ff9aef4b18fc543c4d42965e03d0dc493203a38015f2e62",
+  "input_sha256": "dfb4ac6eb8bb7c0579e21c6410db35fdd32e187e4dfa7d2e20d898d9c1a5a220",
+  "launcher_sha256": "bc4146599da972e4cea3406b51cd8c07708035698bafa592c3e1e4e976251173",
+  "captures": [
+    {
+      "scenario": "owned-dark-desktop",
+      "path": ".agent/importer/dependency-boundary-loading-browser/owned-dark-desktop.png",
+      "sha256": "7c45ef3d20c10801b7ffc8fc907d60130a7a88aabbdb8adfb6c33981d566b3aa",
+      "native_download_filename": "127.0.0.1_4341__case=owned&theme=dark&capture=isolated.png",
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "png_dimensions": [
+        2560,
+        1600
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    },
+    {
+      "scenario": "owned-dark-mobile",
+      "path": ".agent/importer/dependency-boundary-loading-browser/owned-dark-mobile.png",
+      "sha256": "17bf59e36336ac115375f6016f9598be352dd7f851458b64695f0a2e45d8f582",
+      "native_download_filename": "127.0.0.1_4341__case=owned&theme=dark (1).png",
+      "css_viewport": [
+        390,
+        844
+      ],
+      "png_dimensions": [
+        780,
+        1688
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    },
+    {
+      "scenario": "owned-light-desktop",
+      "path": ".agent/importer/dependency-boundary-loading-browser/owned-light-desktop.png",
+      "sha256": "fa979fb1cab24ad03548c26e38b969f898736710d712f7f93348d2fc8846f0e6",
+      "native_download_filename": "127.0.0.1_4341__case=owned&theme=light (1).png",
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "png_dimensions": [
+        2560,
+        1600
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    },
+    {
+      "scenario": "owned-light-mobile",
+      "path": ".agent/importer/dependency-boundary-loading-browser/owned-light-mobile.png",
+      "sha256": "a6b09d7a117b4f58e41acb142b7d08da6f21d14d6b722a4c92def63be917ff2b",
+      "native_download_filename": "127.0.0.1_4341__case=owned&theme=light (4).png",
+      "css_viewport": [
+        390,
+        844
+      ],
+      "png_dimensions": [
+        780,
+        1688
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    },
+    {
+      "scenario": "no-account-desktop",
+      "path": ".agent/importer/dependency-boundary-loading-browser/no-account-desktop.png",
+      "sha256": "39bba91b3a9fb9b27f4f8f1f6c7a252ffc62447dd503cd1808ff9bfc1c1653a8",
+      "native_download_filename": "127.0.0.1_4341__case=none&theme=light.png",
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "png_dimensions": [
+        2560,
+        1600
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    },
+    {
+      "scenario": "no-account-mobile",
+      "path": ".agent/importer/dependency-boundary-loading-browser/no-account-mobile.png",
+      "sha256": "6b7091ad54330dc514b0b14c6df6f3310b0a69842cbfb262b85ca01f69a441e1",
+      "native_download_filename": "127.0.0.1_4341__case=none&theme=light (1).png",
+      "css_viewport": [
+        390,
+        844
+      ],
+      "png_dimensions": [
+        780,
+        1688
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    },
+    {
+      "scenario": "neutral-desktop",
+      "path": ".agent/importer/dependency-boundary-loading-browser/neutral-desktop.png",
+      "sha256": "fe0f05279a61697637e4ef1e147454416826fa1f952045ff9c35e87f41a479df",
+      "native_download_filename": "127.0.0.1_4341__case=unknown&theme=light (1).png",
+      "css_viewport": [
+        1280,
+        800
+      ],
+      "png_dimensions": [
+        2560,
+        1600
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    },
+    {
+      "scenario": "neutral-mobile",
+      "path": ".agent/importer/dependency-boundary-loading-browser/neutral-mobile.png",
+      "sha256": "e661b27b1129fe84f1492a2e5c5b3b2c209998c262f3f2b8692b015ee40cbf09",
+      "native_download_filename": "127.0.0.1_4341__case=unknown&theme=light.png",
+      "css_viewport": [
+        390,
+        844
+      ],
+      "png_dimensions": [
+        780,
+        1688
+      ],
+      "native_Chrome_DevTools_capture": true,
+      "root_visually_reviewed": true
+    }
+  ],
+  "neutral_AX_checks": [
+    {
+      "case": "unknown",
+      "url": "http://127.0.0.1:4341/?case=unknown&theme=dark",
+      "observed_AX_text": "Isolated loading fixture \u00b7 unknown \u00b7 dark Loading Insights\u2026",
+      "no_FirstRun_heading": true
+    },
+    {
+      "case": "malformed",
+      "url": "http://127.0.0.1:4341/?case=malformed&theme=dark",
+      "observed_AX_text": "Isolated loading fixture \u00b7 malformed \u00b7 dark Loading Insights\u2026",
+      "no_FirstRun_heading": true
+    },
+    {
+      "case": "foreign",
+      "url": "http://127.0.0.1:4341/?case=foreign&theme=dark",
+      "observed_AX_text": "Isolated loading fixture \u00b7 foreign \u00b7 dark Loading Insights\u2026",
+      "no_FirstRun_heading": true
+    },
+    {
+      "case": "missing-session",
+      "url": "http://127.0.0.1:4341/?case=missing-session&theme=dark",
+      "observed_AX_text": "Isolated loading fixture \u00b7 missing-session \u00b7 dark Loading Insights\u2026",
+      "no_FirstRun_heading": true
+    },
+    {
+      "case": "no-theme",
+      "url": "http://127.0.0.1:4341/?case=no-theme&theme=dark",
+      "observed_AX_text": "Isolated loading fixture \u00b7 no-theme \u00b7 dark Loading Insights\u2026",
+      "no_FirstRun_heading": true
+    }
+  ],
+  "review": {
+    "owned": "Mountain backdrop and Insights heading/account chooser visible in both themes and sizes. Settled light mobile re-captured after one transient raster edge; selected final PNG has no edge artifact.",
+    "none": "Original HEAD FirstRun heading Turn Your Data Into Insights and start-trading link visible at both sizes; no links activated.",
+    "neutral": "Neutral background and Loading Insights status; no FirstRun/trading-data claim. Skeleton intentionally aria-hidden.",
+    "console": "Native read-only Console showed React DevTools/HMR informational logs and development CSS-preload warning; no application error in the inspected isolated preview."
+  },
+  "cleanup": {
+    "owned_incognito_window_closed": true,
+    "owned_regular_preview_tab_closed": true,
+    "user_debugger_Cancel_untouched": true,
+    "restored_observed_incognito_DevTools_preferences": {
+      "width": 485,
+      "height": 740,
+      "zoom": "Fit to window",
+      "device_toolbar": 1
+    },
+    "devtools_closed": true,
+    "global_other_user_preferences_not_claimed_unchanged": true,
+    "owned_server_shutdown": "Sol records separately"
+  },
+  "original_23_financial_captures_and_40_runtime_modules": "separately rebound exactly to r7; no changes",
+  "new_product_loading_sources_changed": [
+    "app/app/insights/loading.tsx",
+    "components/app/InsightsEntryLoading.tsx"
+  ],
+  "whole_product_runtime_unchanged": false,
+  "excluded_attempts": "4340/r6 exploratory captures and intermediate 4341 wrong-size/transient-raster PNGs not staged or counted",
+  "limits": "Actual native Chrome installed browser, responsive DevTools viewport; source-bound server loading composition with deterministic request-local cookie infrastructure. No cold-paint timing, physical-mobile, signed-in production route, sufficient-history or production E2E claim. No .env/credentials/database/API/AI or production writes.",
+  "acceptance": false
+}

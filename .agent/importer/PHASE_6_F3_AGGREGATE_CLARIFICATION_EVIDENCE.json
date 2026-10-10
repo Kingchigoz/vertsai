@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "P6-F3-A",
+  "status": "COMPLETE_ARCHITECTURAL_CLARIFICATION_NOT_ACCEPTANCE",
+  "decision": "No aggregate per-record admission required. Preserve trusted index aliases; corrected decoded-record and existing rebuild/cache paths must fail closed. No additional scope.",
+  "clarification_sha256": "fb1f3feb55da66cb067a4492e8e2758ba2745b4fe006d1fda7eea4858e69555b",
+  "immutable_inputs": {
+    "PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    "PHASE_6_CORRECTION_PACKET.md": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1",
+    "PHASE_6_CORRECTION_AUTHORIZATION.json": "a92e02d9ba628cad03c0037f7c19ccedcbe1efc812ec2a5e05507346fad51e79",
+    "PHASE_6_AUDIT_EVIDENCE.json": "141121ca6e19825213a6d1a14e96c57addb3a3aaf140180a34f3d49f23a379c6",
+    "PHASE_6_CACHE_CLARIFICATION.md": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5"
+  },
+  "consulted_current_paths": {
+    "lib/firestore/trades.ts": "d76e23126cd7abeb74379098ba780575448a2a9aed07fb9407f071121f8eda59",
+    "lib/firestore/account-days.ts": "d1aad41f96433655ebef60d99067c550ebfa2a875e7b6e87f3142b06df22c6a5",
+    "lib/firestore/import-enrichment-readers.ts": "e8f0b346b72ebd401d6778ab4c9bd7e69a6a6719467b894c56d13d541a73e2cb",
+    "lib/trading/financial-knowledge.ts": "8ea330e83af87146999e7b3a1d9ca49e1b1d8617d951b1b9f792f43c12b5d261",
+    "lib/trading/trades.ts": "d0c54d32ad8fa231c4cc1944012a8e1d8249abf825f2366ad47f740bd0efd7dc",
+    "lib/firestore/coach-memory.ts": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+    "lib/insights/store.ts": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3"
+  },
+  "state_snapshot": {
+    "current_phase": 6,
+    "current_actor": "GPT-6.1 Sol High",
+    "state": "SOL_IMPLEMENT",
+    "next_action": "Sol fixes full consolidated P6-F1..F4 packet continuously in exact22alreadyallowed paths; complete all24gates and narrow root Chrome F2/F4 proof; root verifies entire corrected gate then Astra final acceptance; stop PHASE6ACCEPTED HUMAN_CHECKPOINT."
+  },
+  "new_allowed_paths": [],
+  "new_resource_assertion_changes": [],
+  "source_or_test_changes": false,
+  "tests_run": [],
+  "limitations": "Read-only actual-source inspection during Sol corrections; hashes are consultation bindings, not a frozen final candidate or acceptance."
+}

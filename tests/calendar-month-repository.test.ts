@@ -38,6 +38,7 @@ function loadReader(
           accountTradedSpan: () => readSpan(),
         };
       }
+      if (name === "@/lib/firestore/import-financial-groups") return { readFinancialMutationToken: async () => null, readFinancialGroups: async () => ({ status: "available", groups: new Map() }) };
       if (name === "@/lib/trading/calendar") return {};
       throw new Error(`Unexpected module: ${name}`);
     },

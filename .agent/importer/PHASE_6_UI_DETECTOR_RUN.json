@@ -1,0 +1,31 @@
+{
+  "at_utc": "2026-10-08T16:42:53.490368+00:00",
+  "actual_exit_code": 0,
+  "command": [
+    "/Users/king/.agents/skills/impeccable/scripts/impeccable",
+    "detect",
+    "--json",
+    "components/app/TradeEnrichmentHistory.tsx",
+    "components/app/import/ImportEnrichment.tsx",
+    "components/app/import/ImportProviderPresets.tsx",
+    "components/app/import/ImportContextEditor.tsx",
+    "components/app/import/ImportConfirmationReview.tsx",
+    "components/app/import/ImportPreview.tsx"
+  ],
+  "source_sha256": {
+    "components/app/TradeEnrichmentHistory.tsx": "65d63f53efe2b5694dfceb7218af85d1bbf061b0346db026f8d24d4cf1ba08ee",
+    "components/app/import/ImportEnrichment.tsx": "79d7f4107d302fdd8b90e8d1e6bb0634d35db37dfe7e4c94ea7d3695fb76df17",
+    "components/app/import/ImportProviderPresets.tsx": "25e063fd5a3fae7709cc4f10e315b0d1c627fdd653e5cbfb7ad4dfb818923277",
+    "components/app/import/ImportContextEditor.tsx": "4355b8205f474c5392523d5620ba319bc863dfc524cc9825d390b9e71c27f096",
+    "components/app/import/ImportConfirmationReview.tsx": "52e215c700af51e0fb2d007e69fa819ec61c14eecec8429483176dc4b23c16c4",
+    "components/app/import/ImportPreview.tsx": "340b0a8bbdc63d61efd5a14b6a26481ecc69c1b93cb65aa82156b04275b021d3"
+  },
+  "stdout": ".agent/importer/PHASE_6_UI_DETECTOR.json",
+  "stdout_sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+  "stderr": ".agent/importer/PHASE_6_UI_DETECTOR.stderr",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "findings": [],
+  "phase6_runs": 1,
+  "scope": "Six current changed Phase6 UI surfaces, technical Operate review; no scan of incumbent unrelated UI",
+  "acceptance": false
+}

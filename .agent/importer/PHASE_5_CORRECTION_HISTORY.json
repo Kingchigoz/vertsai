@@ -1,0 +1,97 @@
+{
+  "audited_baseline_sha256": "0d9b635fd89393f4f4c4fdc2c1d8ec3a104ce61d4e840c6080c963e5eb7ab750",
+  "immutable_original_evidence": [
+    {
+      "original_path": ".agent/importer/PHASE_5_FILES.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FILES.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_FILES.json",
+      "sha256": "47bef886ba6fa50189753bb6118b27aaa6e47a202ca38b41dee6fd5c52dc19c4"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_FILES.diff",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FILES.diff",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_FILES.diff",
+      "sha256": "beb1df83985a6e2069ef37dc8987cb5a6454290ec6dd30f3b3b85e341ddbae71"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_VERIFICATION.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_VERIFICATION.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_VERIFICATION.json",
+      "sha256": "4114cce5262f3d1fb1c8a2009d5749526ceeca179a77b8d7064626034d18c324"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_GATE_RESULTS.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_GATE_RESULTS.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_GATE_RESULTS.json",
+      "sha256": "809743c013552019f9813820abd480f8b4fd18c785af5abcf88c8998a5fb6afb"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_FULL_TEST_COUNT_CHANGE.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FULL_TEST_COUNT_CHANGE.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_FULL_TEST_COUNT_CHANGE.json",
+      "sha256": "376490970a4bfea8e27fa3ae372699ab98ffe2100c1852d3483b3fdc97abe55d"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_CONSUMER_AUDIT.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_CONSUMER_AUDIT.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_CONSUMER_AUDIT.json",
+      "sha256": "d734fa747153c3aabd7cef9216bdf946c9b8505c020c3560302edbea88ad3397"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_CHROME_BROWSER_PASS.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_CHROME_BROWSER_PASS.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_CHROME_BROWSER_PASS.json",
+      "sha256": "48e100d10b655c2c0045424828c3e6055baaa5467291465fe0881d6551ce110d"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_FINAL_ROOT_VERIFICATION.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FINAL_ROOT_VERIFICATION.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_FINAL_ROOT_VERIFICATION.json",
+      "sha256": "69316f824b9cd658a6ffa627ebb9c41905226f8326918069e429f6d8e52c306b"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_FINAL_ROOT_BROWSER_VERIFICATION.json",
+      "sha256": "20de4590a7ef498374dd03348b578b0270244df4fc87a8cd0d67cfd5affa859d"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_AUDIT_REQUEST.md",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_AUDIT_REQUEST.md",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_AUDIT_REQUEST.md",
+      "sha256": "1056e1b35175ab037b28e72fc804367041b92df86551639abb8bfc30bfd70d40"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_CANDIDATE_INVENTORY.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_CANDIDATE_INVENTORY.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_CANDIDATE_INVENTORY.json",
+      "sha256": "a2c990f20c7667873a920f82641175aec5d02b20784b011f87a1b685afd5fc29"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_TYPED_SOURCES_BEFORE_FULL.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_TYPED_SOURCES_BEFORE_FULL.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_TYPED_SOURCES_BEFORE_FULL.json",
+      "sha256": "3cb99550a5a974a873c16838c9a4fbb3a81e838aa843d4f921419f87aee41c45"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_TYPED_SOURCES_BEFORE_POST_FULL_TYPES.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_TYPED_SOURCES_BEFORE_POST_FULL_TYPES.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_TYPED_SOURCES_BEFORE_POST_FULL_TYPES.json",
+      "sha256": "12993e26b631a37d28c35ca87e77a472d0b002a46e13519ee1bb4e22a6edc019"
+    },
+    {
+      "original_path": ".agent/importer/PHASE_5_TYPED_SOURCES_AFTER_POST_FULL_TYPES.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/evidence/PHASE_5_TYPED_SOURCES_AFTER_POST_FULL_TYPES.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/PHASE_5_TYPED_SOURCES_AFTER_POST_FULL_TYPES.json",
+      "sha256": "03a89b37db14f890d92087cb5456bf430049d63eb5a7ef2b1dbea18ca691a21c"
+    },
+    {
+      "original_path": "tests/fixtures/import-phase-5-hashes.json",
+      "private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source/tests/fixtures/import-phase-5-hashes.json",
+      "preserved_path": ".agent/importer/phase5-pre-audit-correction/import-phase-5-hashes.json",
+      "sha256": "699aa570e03d62268ed32ef0886a385bf369b7315671aca499fddc8a3a89326b"
+    }
+  ],
+  "production_sources_private_backup": "/private/tmp/vertsai-phase5-audited-baseline-afl6k02x/source",
+  "source_count": 256
+}

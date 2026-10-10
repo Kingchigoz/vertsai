@@ -1,0 +1,23 @@
+{
+  "at_utc": "2026-10-08T17:03:46.828800+00:00",
+  "status": "OWNED_FIXTURES_STOPPED_VERIFIED",
+  "shutdown": ".agent/importer/PHASE_6_BROWSER_SHUTDOWN.json",
+  "shutdown_sha256": "fbe030806a6c1214b4736de8fd92ac5bd41ba8a1b10d2d326510274cdebb79a7",
+  "checked_bindings": [
+    "currentisolation",
+    "model",
+    "preservedlauncherlog",
+    "firstshutdown",
+    "firstimmutableisolation"
+  ],
+  "listener_command": [
+    "lsof",
+    "-nP",
+    "-iTCP:4319",
+    "-sTCP:LISTEN"
+  ],
+  "listener_exit": 1,
+  "listener_stdout": "",
+  "listener_stderr": "",
+  "Chrome": "originalpreferencesrestored;onlyownedtabclosed; unrelatedChrome preserved"
+}

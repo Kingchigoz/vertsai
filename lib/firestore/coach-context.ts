@@ -1,3 +1,4 @@
+import { handoffSheet, resolveHandoff } from "@/lib/firestore/coach-handoff";
 import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
@@ -76,6 +77,12 @@ export async function subjectFacts(uid: string, subject: Subject, profile: Coach
   return { title, facts, accountScope: accountScopeFor(subject, account, accounts) };
 }
 
+async function financialRead(uid:string,trades:readonly Trade[],limit:number) {
+ if(!trades.some(t=>t.financial?.groupRef))return{groups:new Map(),groupReadUnavailable:false,dataComplete:trades.length<limit};
+ const {readFinancialGroups}=await import("@/lib/firestore/import-financial-groups");
+ const joined=await readFinancialGroups(uid,trades);return{groups:joined.groups,groupReadUnavailable:joined.status!=="available",dataComplete:trades.length<limit};
+}
+
 async function subjectSheet(
   uid: string,
   subject: Subject,
@@ -100,13 +107,13 @@ async function subjectSheet(
       if (!account) throw new SubjectNotFoundError("That account isn't available.");
       const trades = await listTrades(uid, { accountId: account.id, fromTradingDay: subject.tradingDay, toTradingDay: subject.tradingDay, limit: 100 });
       const [reviews, setups] = await Promise.all([reviewsFor(uid, trades), trades.some((t) => t.setup) ? listSetups(uid) : Promise.resolve([])]);
-      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, reviews, new Map(setups.map((s) => [s.id, s.name]))), account };
+      return { title: longDay(subject.tradingDay), facts: daySheet(account, subject.tradingDay, trades, reviews, new Map(setups.map((s) => [s.id, s.name])),await financialRead(uid,trades,100)), account };
     }
     case "week": {
       const account = byId.get(subject.accountId);
       if (!account) throw new SubjectNotFoundError("That account isn't available.");
       const trades = await listTrades(uid, { accountId: account.id, fromTradingDay: subject.weekStart, toTradingDay: addDays(subject.weekStart, 6), limit: 200 });
-      return { title: `Week of ${dayMonth(subject.weekStart)}`, facts: weekSheet(account, subject.weekStart, trades, await reviewsFor(uid, trades)), account };
+      return { title: `Week of ${dayMonth(subject.weekStart)}`, facts: weekSheet(account, subject.weekStart, trades, await reviewsFor(uid, trades),await financialRead(uid,trades,200)), account };
     }
     case "focus": {
       const trades = await latestTrades(uid, 30);
@@ -121,6 +128,7 @@ async function subjectSheet(
         last && account
           ? { account, tradingDay: last.tradingDay, trades: await listTrades(uid, { accountId: account.id, fromTradingDay: last.tradingDay, toTradingDay: last.tradingDay, limit: 100 }) }
           : null;
+      if(lastDay)Object.assign(lastDay,{financialRead:await financialRead(uid,lastDay.trades,100)});
       const day = today(account ?? accounts[0]);
       return {
         title: `Before trading, ${shortDay(day)}`,
@@ -128,9 +136,19 @@ async function subjectSheet(
         account: null,
       };
     }
+    case "insight": {
+      const context = await resolveHandoff(uid, subject).catch(() => null);
+      if (!context) {
+        throw new SubjectNotFoundError(
+          "That Insight isn't available any more. Open Insights to see what Vertsai found most recently.",
+        );
+      }
+      const account = context.accountId ? byId.get(context.accountId) ?? null : null;
+      return { title: context.title, facts: handoffSheet(context), account };
+    }
     case "open": {
       const trades = await latestTrades(uid, 20);
-      return { title: "Conversation", facts: recentSheet(trades, byId, await reviewsFor(uid, trades)), account: null };
+      return { title: "Conversation", facts: recentSheet(trades, byId, await reviewsFor(uid, trades),await financialRead(uid,trades,20)), account: null };
     }
   }
 }
@@ -175,7 +193,7 @@ export async function roomStarters(uid: string): Promise<RoomStarters> {
     countTrades(uid, account.id, latest.tradingDay, latest.tradingDay),
     countTrades(uid, account.id, weekStart, addDays(weekStart, 6)),
   ]);
-  const result = latest.status === "closed" ? formatPnl(money(latest.netPnlMinor, latest.currency)) : "still open";
+  const result = latest.status === "closed" ? (latest.netPnlMinor === null ? "individual result unavailable" : formatPnl(money(latest.netPnlMinor, latest.currency))) : "still open";
   const plural = (n: number) => `${n} trade${n === 1 ? "" : "s"}`;
 
   return {
@@ -221,8 +239,8 @@ export async function subjectChoices(uid: string, kind: "trade" | "day" | "week"
       subject: { kind: "trade", tradeId: t.id },
       label: `${tradeName(t)}, ${shortDay(t.tradingDay)}`,
       detail: byId.get(t.accountId)!.name,
-      flag: t.status === "closed" ? formatPnl(money(t.netPnlMinor, t.currency)) : "Open",
-      tone: t.status === "closed" ? (t.netPnlMinor > 0 ? "gain" : t.netPnlMinor < 0 ? "loss" : null) : null,
+      flag: t.status === "closed" ? (t.netPnlMinor === null ? "individual result unavailable" : formatPnl(money(t.netPnlMinor, t.currency))) : "Open",
+      tone: t.status === "closed" && t.netPnlMinor !== null ? (t.netPnlMinor > 0 ? "gain" : t.netPnlMinor < 0 ? "loss" : null) : null,
     }));
   }
 
@@ -241,15 +259,17 @@ export async function subjectChoices(uid: string, kind: "trade" | "day" | "week"
     .map((g) => {
       const account = byId.get(g.accountId)!;
       const closed = g.trades.filter((t) => t.status === "closed");
-      const net = closed.reduce((s, t) => s + t.netPnlMinor, 0);
+      const known = closed.every(t=>t.netPnlMinor !== null);
+      const sum = known ? closed.reduce((s,t)=>s+t.netPnlMinor!,0) : null;
+      const net = sum !== null && Number.isSafeInteger(sum) ? sum : null;
       const subject: Subject =
         kind === "day" ? { kind: "day", accountId: g.accountId, tradingDay: g.key } : { kind: "week", accountId: g.accountId, weekStart: g.key };
       return {
         subject,
         label: kind === "day" ? longDay(g.key) : `Week of ${dayMonth(g.key)}`,
         detail: `${account.name}, ${g.trades.length} trade${g.trades.length === 1 ? "" : "s"}`,
-        flag: closed.length ? formatPnl(money(net, account.currency)) : undefined,
-        tone: closed.length ? (net > 0 ? "gain" : net < 0 ? "loss" : null) : null,
+        flag: closed.length ? net === null ? "financial outcomes unavailable" : formatPnl(money(net, account.currency)) : undefined,
+        tone: closed.length && net !== null ? (net > 0 ? "gain" : net < 0 ? "loss" : null) : null,
       };
     });
 }

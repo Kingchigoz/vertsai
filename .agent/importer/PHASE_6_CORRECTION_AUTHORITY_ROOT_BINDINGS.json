@@ -1,0 +1,28 @@
+{
+  "at_utc": "2026-10-08T18:29:29.332083+00:00",
+  "original_bindings_path": ".agent/importer/PHASE_6_ARCHITECT_INPUTS_ROOT_BINDINGS.json",
+  "original_bindings_sha256": "30deb2d61200118c0238b27cd99f3a5ac3ffb81d2ea6d9cf85bfe915855e9fad",
+  "frozen_architect_input_sha256": {
+    ".agent/importer/PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    ".agent/importer/PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    ".agent/importer/PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    ".agent/importer/PHASE_6_DEFINITION_EVIDENCE.json": "0b7f47e323e27dc553052f4112d463847676f7bfcdf7f419e0ac0b82e11fb6ec",
+    ".agent/importer/PHASE_6_DEFINE_REQUEST.md": "af93f093f34b4b241d5cfb8e27aad1aa4a1994352f5f2e0ebc9b57f90734086d",
+    ".agent/importer/PHASE_6_CONTINUATION_DIRECTIVE.md": "3c1f2395d25b97bf814807db6a7c4a4d20840b501ff744665df5513d0cfdef72",
+    ".agent/importer/PHASE_6_BASELINE.json": "5eae7785af5214f7952e40dfc9e54855e0e3f8a37637a9709a83fdf7377f45e2",
+    ".agent/importer/PHASE_6_SOURCE_BASELINE.json": "5ca489bed7b9662eef04be107b599a57b556304ce20b66ca0c73aea819ad5cb8",
+    ".agent/importer/PHASE_6_HISTORY_BASELINE.json": "1fd8b28af5f702b1c33e9636aa3b083235921f545cf56eacc58ad8c2c7763743",
+    ".agent/importer/PHASE_6_IMPLEMENTATION_BASE.json": "d2a763d2257890c9f51237ae46e7edd6d86262cf409cadf6038c0ba3f47330f2",
+    ".agent/importer/PHASE_6_MECHANICAL_READER_POLICY_AUTHORIZATION.json": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f",
+    ".agent/importer/PHASE_6_CACHE_CLARIFICATION.md": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5",
+    ".agent/importer/PHASE_6_CACHE_CLARIFICATION_EVIDENCE.json": "1ea86b58e5a28bcde28501df01c17c8b71c41c8fd1dd52e1a6f16de854aef5f1",
+    ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json": "2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53",
+    ".agent/importer/PHASE_6_CORRECTION_PACKET.md": "07e3ab76b761daba7ec23b2cc6c602942055db27efc5648639d791f6314a16a1",
+    ".agent/importer/PHASE_6_CORRECTION_AUTHORIZATION.json": "a92e02d9ba628cad03c0037f7c19ccedcbe1efc812ec2a5e05507346fad51e79",
+    ".agent/importer/PHASE_6_AUDIT_EVIDENCE.json": "141121ca6e19825213a6d1a14e96c57addb3a3aaf140180a34f3d49f23a379c6",
+    ".agent/importer/PHASE_6_F3_AGGREGATE_CLARIFICATION.md": "fb1f3feb55da66cb067a4492e8e2758ba2745b4fe006d1fda7eea4858e69555b",
+    ".agent/importer/PHASE_6_F3_AGGREGATE_CLARIFICATION_EVIDENCE.json": "92f5ce015a09043f5e6d71938cc4aef7b6ebba5d9d4aa5b71bf4f0aef26cb051"
+  },
+  "new_scope": false,
+  "acceptance": false
+}

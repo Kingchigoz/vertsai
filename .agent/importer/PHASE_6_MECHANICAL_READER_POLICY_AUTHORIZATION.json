@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T14:41:41.846285+00:00",
+  "id": "P6-M1",
+  "actor": "Root administrative mechanical compatibility scope authorization under current human continuous-fix directive",
+  "architecture_approval_claim": false,
+  "contract": "Phase6 reader-firstv3 with accepted v2 writes semantics preserved; no new financial/security/persistence meaning",
+  "additional_existing_paths": [
+    {
+      "path": "lib/server/import-financial-policy.ts",
+      "pre_edit_sha256": "9260dc589b8900a0fffec4162f3ef6b24a99bc41a37f536c1efb9da61dbda801",
+      "accepted_sha256": "9260dc589b8900a0fffec4162f3ef6b24a99bc41a37f536c1efb9da61dbda801",
+      "source_baseline_sha256": "9260dc589b8900a0fffec4162f3ef6b24a99bc41a37f536c1efb9da61dbda801",
+      "backup": "/private/tmp/vertsai-phase6-reader-policy-base-91rrg0__/lib/server/import-financial-policy.ts",
+      "authorization": "Replace ONLY exact reader gate expression allowing deployed versions2 or3; preserve operator flag exact===1/defaultdisabled, exports/imports/comments/all other bytes"
+    }
+  ],
+  "additional_new_paths": [],
+  "exact_old_fragment": "FINANCIAL_READER_SCHEMA_VERSION===2 &&",
+  "exact_new_fragment": "(FINANCIAL_READER_SCHEMA_VERSION===2 || FINANCIAL_READER_SCHEMA_VERSION===3) &&",
+  "expected_post_sha256": "cc627a44eb9ae0782d3ecd9c4d2ba8db460933e6064d77d12a4946699f7186a9",
+  "required_tests": "New alreadyallowed Phase6 focused controls real policy with deployed reader2/3: exact operator1 enables, absent/empty/0/true/other values refuse; unsupportedreader versions refuse. New enrichment flag still independentlyrequired/defaultoff. Existingv2 gate tests/commands unchanged.",
+  "forbidden": [
+    "Unbounded >=reader2 acceptance",
+    "Changing flag/default/auth/application logic",
+    "Changing original contract/allowlist/prior manifests",
+    "Account code/case or unrelated source edits"
+  ],
+  "manifest_accounting": "One individually conditional accepted old\u2192new supersession, original baseline256 exactunion; effective existing52/new29, total81; add policy to candidate Phase6 lint. Preserve original immutable51/29 contractallowlist."
+}

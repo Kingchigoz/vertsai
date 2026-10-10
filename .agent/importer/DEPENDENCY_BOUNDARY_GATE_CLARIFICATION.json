@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "id": "DB-C1",
+  "status": "PROSPECTIVE_NARROW_GATE_PROJECTION_AUTHORIZED_NOT_FINAL_ACCEPTANCE",
+  "actor": "GPT-6 Astra Medium dependency architect",
+  "strategyUnchanged": "OPTION 3 \u2014 DECOUPLE INSIGHTS DEPENDENCY",
+  "immutableContract": {
+    "path": ".agent/importer/DEPENDENCY_BOUNDARY_CONTRACT.md",
+    "sha256": "5a0bd7a62afd99d3a78d7cfa4e65d4b3fb8ef7dee843489fb3c97535adc8fb31",
+    "mustRemainUnchanged": true
+  },
+  "input": {
+    "path": ".agent/importer/DEPENDENCY_BOUNDARY_GATE_CONFLICT.json",
+    "sha256": "1e6daf6f063cb899068f01bcf5afdb6bc27c5a03dfe6421a698b3bb5a227c4b9",
+    "reviewedIndexTree": "fe7b4c0f54269ac3dbc954d37532053b286b0437"
+  },
+  "decision": "Authorize exactly the submitted HEAD/index plus two obsolete route-assertion replacements. The authorized analyzed route uses a real chooser; absence of any chooser= is no longer the placeholder-safety invariant. Require no AccountSelectPlaceholder, real scope selector construction, actual InsightsScreen forwarding and retained no-account fallback. Do not change product source to disguise chooser usage or restore first-run-only behavior.",
+  "addedSourceScope": [
+    {
+      "path": "tests/screen-loading-state.test.ts",
+      "base": "HEAD/index only",
+      "oldSha256": "f02ebfbdd270f1b77d71b6384052cc0c7fc83f2e70c42386c99292c1875d1c7b",
+      "newSha256": "c5e5242d986b53ab7879488e9986f678fbb2424633293b3d0ebc80d1a342a713",
+      "normalWorktreeSha256MustRemain": "dd4be1f674a5f38037a9878b26ae815693c9eefce9faff41a1be261e0e23c006",
+      "mode": "100644",
+      "patchSha256": "484c921557a2c1e538b1889f90771a61d3952a3870e07842081132eca8aba247",
+      "changes": "Replace exactly the two route source-pattern assertions at original lines46-47 with the five statements supplied in the submitted patch. All other bytes remain HEAD-exact, including loading/component, Development, Settings and presence assertions. No added/removed test cases."
+    }
+  ],
+  "evidence": {
+    "actualCandidateAndProposedDiffVerified": true,
+    "actualIndexRouteAndHEADFirstRunInspected": true,
+    "mandatoryFinancialAssertionsChanged": false,
+    "suppressionOrExclusion": false,
+    "dirtyWholeTestAbsorbed": false,
+    "historicalP6InventoryContainsNewTest": false,
+    "independentTargetedRun": {
+      "sourceTree": "fe7b4c0f54269ac3dbc954d37532053b286b0437",
+      "projectionOnly": "tests/screen-loading-state.test.ts",
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "exit": 0,
+      "logSha256": "7a3c9747661c01366c7b495c29afba50fdeb0378aa3b39bec8274cc9470ee2eb",
+      "tests": 12,
+      "pass": 12,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "implementationConstraints": [
+    "Construct authorized candidate privately from exact HEAD/index and stage its blob directly; preserve original dirty normal-worktree test byte-exact.",
+    "Do not change immutable original boundary contract, P5/P6 authority, gate vectors or accepted manifests. This separate clarification is the sole added ownership authority.",
+    "Add this new test projection as a separately pinned gate-compatibility row in new boundary authority/evidence; retain existing seven accepted-history supersessions exactly seven. This file is not in original285 inventory and must not be represented as an eighth P5/P6 override.",
+    "Extend new checkpoint source/projection assertion inventory to require this exact test SHA and inverse patch to HEAD, preserving all other assertions and dirty-worktree SHA. Normal mechanical evidence/manifest refresh remains Sol-owned; no broad new hash override.",
+    "Preserve exact47-of65 prerequisite decision,36 full bytes,11 original projections and18 exclusions. This is one additional test path outside the65 proposal, disclosed separately.",
+    "Rebuild exact HEAD+new index export; rerun unchanged ui-calendar vector, all final immutable gate vectors, new boundary tests and targeted lint including this file, full npm test and both actual post-full TypeScript vectors as required. Old r4 logs remain historical; final evidence must bind new tree.",
+    "Refresh source-bound browser fixture/tree bindings for root native Chrome review; no claims that prior r4 source-binding proves current full checkpoint.",
+    "No production/test semantics, Account fixture, financial coverage assertions, gate exclusions/timeouts or Development feature adoption are authorized. No commit/push/deploy/production writes."
+  ],
+  "reviewDisposition": "This resolves one new test ownership conflict prospectively. It is not independent final checkpoint acceptance; whole refreshed gate and root native Chrome proof must complete first."
+}

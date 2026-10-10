@@ -1,0 +1,326 @@
+diff --git a/app/app/trades/[tradeId]/page.tsx b/app/app/trades/[tradeId]/page.tsx
+index ef08364..c510d9d 100644
+--- a/app/app/trades/[tradeId]/page.tsx
++++ b/app/app/trades/[tradeId]/page.tsx
+@@ -219,6 +219,7 @@ export default async function TradeDetailPage({
+   const pnl = (minor: number|null) => financialPnl(minor,trade.currency);
+   const financialGroups=trade.financial?.groupRef?await readFinancialGroups(user.uid,[trade]):null;
+   const financialGroup=financialGroups?.status==="available"?financialGroups.groups.get(trade.financial!.groupRef!)??null:trade.financial?.originalGroupRef?await readHistoricalFinancialGroup(user.uid,trade):null;
++  const financialGroupUnavailable=financialGroups?.status==="unavailable"||Boolean(trade.financial?.originalGroupRef&&!financialGroup);
+ 
+   const summary = `the ${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`;
+ 
+@@ -370,7 +371,7 @@ export default async function TradeDetailPage({
+                 </p>
+               </>
+             )}
+-            {trade.financial?<TradeFinancialEvidence trade={trade} group={financialGroup} groupUnavailable={financialGroups?.status==="unavailable"}/>:null}
++            {trade.financial?<TradeFinancialEvidence trade={trade} group={financialGroup} groupUnavailable={financialGroupUnavailable}/>:null}
+           </DashPanel>
+ 
+           <DashPanel icon={ListTree} title="Fills" textSize="body">
+diff --git a/lib/firestore/import-financial-groups.ts b/lib/firestore/import-financial-groups.ts
+index b1d478a..d3aa69c 100644
+--- a/lib/firestore/import-financial-groups.ts
++++ b/lib/firestore/import-financial-groups.ts
+@@ -1,4 +1,4 @@
+-import {validateHistoricalFinancialGroup} from "@/lib/trading/import/financial-plan";
++import {validateHistoricalFinancialGroup,validateHistoricalFinancialEvidence} from "@/lib/trading/import/financial-plan";
+ import "server-only";
+ import { getAdminDb } from "@/lib/firestore/admin";
+ import { FINANCIAL_LIMITS, isFinancialGroupRecord, financialNumber, type FinancialGroupRecord, type FinancialGroupDescriptor } from "@/lib/trading/financial-knowledge";
+@@ -84,8 +84,17 @@ export async function readFinancialMutationToken(uid:string,accountId:string):Pr
+ export async function readHistoricalFinancialGroup(uid:string,trade:Trade):Promise<FinancialGroupRecord|null>{
+  const f=trade.financial,id=f?.originalGroupRef,evidence=f?.originalSourceEvidence;
+  if(!id||!evidence)return null;
+- try{const snapshot=await financialGroupRef(uid,id).get(),raw=snapshot.data();
+- if(!isFinancialGroupRecord(raw)||!validateHistoricalFinancialGroup(raw.descriptor)||raw.accountId!==evidence.interpretation.accountContext.accountId||raw.descriptor.currency!==trade.currency||!raw.descriptor.memberTradeIds.includes(trade.id)||raw.descriptor.financialSignature!==f.originalGroupSignature)return null;
++ try{
++ if(!validateHistoricalFinancialEvidence(evidence))return null;
++ const accountId=evidence.interpretation.accountContext.accountId;
++ if(!/^[A-Za-z0-9_-]{1,128}$/.test(accountId))return null;
++ const accountRef=getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId),groupRef=financialGroupRef(uid,id);
++ return await getAdminDb().runTransaction(async transaction=>{
++ const account=await transaction.get(accountRef);
++ if(!account.exists)return null;
++ const snapshot=await transaction.get(groupRef),raw=snapshot.data();
++ if(!isFinancialGroupRecord(raw)||!validateHistoricalFinancialGroup(raw.descriptor)||raw.accountId!==accountId||raw.descriptor.currency!==trade.currency||!raw.descriptor.memberTradeIds.includes(trade.id)||raw.descriptor.financialSignature!==f.originalGroupSignature)return null;
+  return raw;
++ });
+  }catch{return null;}
+ }
+diff --git a/lib/firestore/trades.ts b/lib/firestore/trades.ts
+index f7264ab..3497906 100644
+--- a/lib/firestore/trades.ts
++++ b/lib/firestore/trades.ts
+@@ -1216,22 +1216,23 @@ export async function accountPerformanceTotals(
+   const scoped = tradesCollection(uid).where("accountId", "==", accountId);
+   const accountRef=getAdminDb().collection("users").doc(uid).collection("accounts").doc(accountId);
+   const groupQuery=getAdminDb().collection("users").doc(uid).collection("importFinancialGroups").where("accountId","==",accountId).where("state","==","complete");
+-  const token=(data:FirebaseFirestore.DocumentData|undefined):string|null => {
+-    const value=data?.tradeFinancialMutationToken;
++  const token=(snapshot:FirebaseFirestore.DocumentSnapshot):string|null => {
++    if(!snapshot.exists)throw new Error("Financial account context unavailable");
++    const value=snapshot.data()?.tradeFinancialMutationToken;
+     if(value===undefined)return null;
+     if(typeof value!=="string" || !/^[A-Za-z0-9_-]{1,128}$/.test(value))throw new Error("Invalid financial token");
+     return value;
+   };
+   try {
+     for(let attempt=0;attempt<2;attempt++) {
+-      const account=await accountRef.get(),before=token(account.data());
++      const account=await accountRef.get(),before=token(account);
+       const currency=account.data()?.currency;
+       if(!isCurrency(currency))return UNAVAILABLE_TOTALS;
+       const all=await scoped.aggregate({trades:AggregateField.count(),net:AggregateField.sum("netPnlMinor")}).get();
+       const count=all.data().trades;
+       if(!Number.isSafeInteger(count) || count<0 || !Number.isSafeInteger(all.data().net))return UNAVAILABLE_TOTALS;
+       if(count===0) {
+-        if(token((await accountRef.get()).data())!==before)continue;
++        if(token(await accountRef.get())!==before)continue;
+         return NO_TRADES;
+       }
+       const [individual,combined]=await Promise.all([
+@@ -1242,7 +1243,7 @@ export async function accountPerformanceTotals(
+       if(all.data().net!==a.net)return {status:"unavailable",coverage:unavailableCoverage(currency,"malformed-financial-evidence",count)};
+       const coverage=coverageFromCounts({currency,totalTrades:count,knownIndividualTrades:a.trades,individualSubtotal:a.net,groupCoveredTrades:g.members,groupSubtotal:g.net,groupCount:g.groups,dataComplete:true});
+       const outcomes=wantOutcomes && a.trades===count?await countOutcomes(scoped):{status:"unavailable" as const};
+-      if(token((await accountRef.get()).data())!==before)continue;
++      if(token(await accountRef.get())!==before)continue;
+       if(coverage.status!=="complete")return {status:"unavailable",coverage,trades:count};
+       const validOutcomes=outcomes.status==="available" && outcomes.winning+outcomes.losing>count?{status:"unavailable" as const}:outcomes;
+       return {status:"available",trades:count,netPnlMinor:coverage.totalMinor!,outcomes:validOutcomes,...(g.groups?{coverage}: {})};
+diff --git a/tests/fixtures/import-phase-5-hashes.json b/tests/fixtures/import-phase-5-hashes.json
+index a7e94e5..c2615fa 100644
+--- a/tests/fixtures/import-phase-5-hashes.json
++++ b/tests/fixtures/import-phase-5-hashes.json
+@@ -1,7 +1,7 @@
+ {
+   "version": 1,
+   "phase": 5,
+-  "status": "ready-for-independent-whole-phase-audit",
++  "status": "CODE_GATE_COMPLETE_CHROME_PENDING",
+   "contract": {
+     "path": ".agent/importer/PHASE_5_CONTRACT.md",
+     "sha256": "8eb4e3a3a1aec87dc5decc62a3d9e9ec7ce0499ecadff34303ee8876b9a2c55f"
+@@ -468,7 +468,7 @@
+       "pre_definition_sha256": "f3e29588482937c7be4b7cf108dc5c31825699cad24ea0fe6cdb35ce2470849d",
+       "definition_implementation_base_sha256": "f3e29588482937c7be4b7cf108dc5c31825699cad24ea0fe6cdb35ce2470849d",
+       "current_implementation_base_sha256": "f3e29588482937c7be4b7cf108dc5c31825699cad24ea0fe6cdb35ce2470849d",
+-      "new": "3c5095bc529df01b4ba9b9c7a91ad204996c4fcb5e4a860eabf9971a498329b0",
++      "new": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+       "reason": "app/app/trades/[tradeId]/page.tsx: actions-and-ui; nullable complete-total versus individual-outcome coverage handling and current owned token basis only, preserving legacy known-only behavior."
+     },
+     "app/app/trades/actions.ts": {
+@@ -756,7 +756,7 @@
+       "pre_definition_sha256": "9aaee858ed7f8be0a051f1ceb9609956071022e24848bb8c6520519671e66f1a",
+       "definition_implementation_base_sha256": "9aaee858ed7f8be0a051f1ceb9609956071022e24848bb8c6520519671e66f1a",
+       "current_implementation_base_sha256": "9aaee858ed7f8be0a051f1ceb9609956071022e24848bb8c6520519671e66f1a",
+-      "new": "4928854bfd7f9c56955286fcba816ae9b994f05c480eb6521bb19fedb01b544a",
++      "new": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+       "reason": "Strictly decode/replay v2 aliases and evidence; atomically commit group/claim/day effects, invalidate once on economic move/edit/delete, and read bounded token-fenced complete lifetime coverage."
+     },
+     "lib/insights/dataset.ts": {
+@@ -1317,7 +1317,7 @@
+     "app/app/calendar/page.tsx": "f9e886119cd5c31e22331af16f7b0a2f9d3b0d863c62b948e6604e3f8951466f",
+     "app/app/insights/page.tsx": "abb20e29c9e1e9bf98c79f2b66252fbf19210369be9e267e2a29fab4e1fe3474",
+     "app/app/playbook/[setupId]/page.tsx": "0f47c043cad393486522bb56787a86d8dcd1cdf7fee61dc1f24db0e6c219dd2b",
+-    "app/app/trades/[tradeId]/page.tsx": "3c5095bc529df01b4ba9b9c7a91ad204996c4fcb5e4a860eabf9971a498329b0",
++    "app/app/trades/[tradeId]/page.tsx": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
+     "app/app/trades/actions.ts": "68a337ebfecfa54b594ee2064d4cfb9975f06f3c40f1cc4813d02dba83b70c97",
+     "components/app/AccountPro.tsx": "4498bfa610aa8506ebcf10049237be44efa4da407bee8632390e2029fda8e1f2",
+     "components/app/AccountProPanels.tsx": "19dffb0d0411afd8738d092d2ffecd0dcf0b053b8de680febc461b1a29652cf9",
+@@ -1348,13 +1348,13 @@
+     "lib/firestore/coach-context.ts": "d80561452d58eb72b2d741532fede0420723e9e0087a6e332b2f1df45bd0f79e",
+     "lib/firestore/coach-memory.ts": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+     "lib/firestore/import-coverage.ts": "8d8dbae68f437b121227490cbf5487f14f938c5f4b17f7c0c6b78833a0bd5269",
+-    "lib/firestore/import-financial-groups.ts": "80081c353e19460d54a2554e7437f8e8e0fb4e082603855987697b264d93a76f",
++    "lib/firestore/import-financial-groups.ts": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
+     "lib/firestore/import-jobs.ts": "dd20e15419450c7a65bbba62d25251a8467a4f66b331bce19f66af95fbf60436",
+     "lib/firestore/import-preview-recovery.ts": "0faf1d9d30c6e848e3b9f7d65e665c9a2ef2b64dd386698327f45293be504fa0",
+     "lib/firestore/import-session-internals.ts": "91ec8714b752e0e90e96627508dfdbdb5f93cf2e525393c6aeb9a5131aa8089d",
+     "lib/firestore/import-sessions.ts": "7fc443d8d7e10383abe75ce5384eb6479defcccf0654208ae6786d7ff29d20dc",
+     "lib/firestore/import-worker-control.ts": "aab54e995e1decb93d46997d07cbac63735bde19ebb8647629b2b0d06f7ac407",
+-    "lib/firestore/trades.ts": "4928854bfd7f9c56955286fcba816ae9b994f05c480eb6521bb19fedb01b544a",
++    "lib/firestore/trades.ts": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
+     "lib/insights/dataset.ts": "9db8e98cfa25ca16600f4b6f7b86c01d2cebb865c289ece8c929077cc443c3ce",
+     "lib/insights/detectors/behaviour.ts": "bd4a2a862b247fd6f08709d572d218225eb904c6ac23315aedda47c8fce21787",
+     "lib/insights/detectors/consistency.ts": "4e8443bf5946342eb6b46e22fe69325b7820ea4120a5d6e3f69ad269b8d6e5fc",
+@@ -1415,17 +1415,17 @@
+     "tests/import-phase-3-ui-state.test.ts": "64a3822f2b3bc1264e319622910ffd9c09af9ea9d253a7df636e2c83d5986e81",
+     "tests/import-phase-4-hashes.test.ts": "11d85752a2a833c43f96034d7b85d713bb75b10dca0cbf55d227ff1728984ddc",
+     "tests/import-phase-5-desktop-interpretation.test.ts": "8b984f8d99f5f4b35aa3171ac292946a2c6dc65be459a0568e2b6ee12f58a772",
+-    "tests/import-phase-5-edits.test.ts": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
++    "tests/import-phase-5-edits.test.ts": "371484c9e4369544a45c460b2afc5a3f9e9d86d9ce27e467be23f2f50efce110",
+     "tests/import-phase-5-end-to-end.test.ts": "781e0a95c207a95b6063b9c5cdc0ba7f671d9ce5a65160bfdfe8bf9487a52906",
+     "tests/import-phase-5-financial-knowledge.test.ts": "a7b1a6506a17b90fb8f8d8657db170577b315cdac1a6aeab7712eaf3928b9d6f",
+     "tests/import-phase-5-groups.test.ts": "a3f646aa682c47462fdee23069c72ce6ea8fb67de77ea318d3fa2d0413e5a053",
+     "tests/import-phase-5-hashes.test.ts": "6ed9b71163b10737e279d0058100fc182a29ec81b57d50b39f88c39f0e0b9f69",
+     "tests/import-phase-5-persistence.test.ts": "74db7b83c1994a25b9a66f4c4f169ec5939fa7a481942da83d37df37fe20cc7c",
+     "tests/import-phase-5-preview-approval.test.ts": "47b10ba7637068c99059428151835761f79e75a5f77f5108cc7e44e22fa88eed",
+-    "tests/import-phase-5-readers.test.ts": "99f589e9336ee63d2b7973399b440eafc427ed9b78411456a9ba06f0ce528dc9",
++    "tests/import-phase-5-readers.test.ts": "bcbd3c15f40e58929550eae7bbb59fd7b001a12fb4577efda6f24e0177caf28b",
+     "tests/import-phase-5-reconstruction.test.ts": "9b3053f5f1c3280ac3aaac7df9ce3ec6394f45153480f05989474d7666dedb93",
+     "tests/import-phase-5-security-resources.test.ts": "b22d41bc1445152bb2ab01362c75c367720a49f1ec95b447a05affc791daaafb",
+-    "tests/import-phase-5-ui.test.ts": "0ebeb779787d57761c03cf9c037f4932a4a489c4daa7bd30c624c40096a22dcf",
++    "tests/import-phase-5-ui.test.ts": "66346c2e83caaaa65291444d6935f183ae78e58694b0bf8154bb36538fdb8fd3",
+     "tests/insights-handoff.test.ts": "0b288f1f33fcd7a2e2a4834389461ffb4c066110b705612da43ac39a9921eaed",
+     "tests/insights-synthesis.test.ts": "3aba2d165d08167ed9f0404025d50ae927fff74de0331c1144908e9fba5c8317",
+     "tests/insights-trader.test.ts": "7d1ec5fb540cd0d2a8ff6e3203b07a94e9717b799a44f845abfafba7d000ab31",
+@@ -1699,5 +1699,46 @@
+         "sha256": "b87250a2168a4137f455bb115a97dd3b31b9f689ddc7d7c7883542580f24c946"
+       }
+     }
+-  ]
++  ],
++  "correction_packet": {
++    "path": ".agent/importer/PHASE_5_CORRECTION_PACKET.md",
++    "sha256": "d14e04b76d4a4ed6967d91d24abb8cc88c2181e725400d1c07ea414289604f27"
++  },
++  "audited_candidate": {
++    "manifest_sha256": "699aa570e03d62268ed32ef0886a385bf369b7315671aca499fddc8a3a89326b",
++    "baseline_path": ".agent/importer/PHASE_5_AUDITED_BASELINE.json",
++    "baseline_sha256": "0d9b635fd89393f4f4c4fdc2c1d8ec3a104ce61d4e840c6080c963e5eb7ab750"
++  },
++  "correction_changes": {
++    "app/app/trades/[tradeId]/page.tsx": {
++      "audited_sha256": "3c5095bc529df01b4ba9b9c7a91ad204996c4fcb5e4a860eabf9971a498329b0",
++      "corrected_sha256": "8b5ce4d27bcbc8c5837e985969647cd02c1130cda0882ce630e4f633884c4592",
++      "reason": "P5-F1 explicit unavailable historical projection retaining evidence without links"
++    },
++    "lib/firestore/import-financial-groups.ts": {
++      "audited_sha256": "80081c353e19460d54a2554e7437f8e8e0fb4e082603855987697b264d93a76f",
++      "corrected_sha256": "cf67e73e7860e136fd8c81ca72378516d0a9269fb79d41e16d8def717eef8363",
++      "reason": "P5-F1 consistent original owned-account existence and bounded read-only group transaction"
++    },
++    "lib/firestore/trades.ts": {
++      "audited_sha256": "4928854bfd7f9c56955286fcba816ae9b994f05c480eb6521bb19fedb01b544a",
++      "corrected_sha256": "a310081a2519a04978568288122e401db086c2bb4b69ba08d35938f5e67aa411",
++      "reason": "P5-F2 account existence and valid token at every bounded aggregate fence"
++    },
++    "tests/import-phase-5-edits.test.ts": {
++      "audited_sha256": "0e6f4b0c3c919a266afb7e8b50474d0d2aafa6fd50a7671b52852a641ee72c2c",
++      "corrected_sha256": "371484c9e4369544a45c460b2afc5a3f9e9d86d9ce27e467be23f2f50efce110",
++      "reason": "P5-F1 actual owner/archived/deletion/race/failure/bound controls"
++    },
++    "tests/import-phase-5-readers.test.ts": {
++      "audited_sha256": "99f589e9336ee63d2b7973399b440eafc427ed9b78411456a9ba06f0ce528dc9",
++      "corrected_sha256": "bcbd3c15f40e58929550eae7bbb59fd7b001a12fb4577efda6f24e0177caf28b",
++      "reason": "P5-F2 actual initial/final account deletion/malformed/failure/legacy positive and retry/read-bound controls"
++    },
++    "tests/import-phase-5-ui.test.ts": {
++      "audited_sha256": "0ebeb779787d57761c03cf9c037f4932a4a489c4daa7bd30c624c40096a22dcf",
++      "corrected_sha256": "66346c2e83caaaa65291444d6935f183ae78e58694b0bf8154bb36538fdb8fd3",
++      "reason": "P5-F1 actual route projection and retained evidence/no-member SSR controls"
++    }
++  }
+ }
+diff --git a/tests/import-phase-5-edits.test.ts b/tests/import-phase-5-edits.test.ts
+index 8e5852f..8b2f0d1 100644
+--- a/tests/import-phase-5-edits.test.ts
++++ b/tests/import-phase-5-edits.test.ts
+@@ -30,3 +30,21 @@ test("F5-07.06 actual edit Server Action authenticates, preserves blank fees and
+  const {loadFinancialEditAction}=await import("./helpers/import-phase-5.ts"),f=await committed(),raw=tradeToEntryInput(f.trade,f.account.timezone,"USD"),ui=loadFinancialEditAction(f.h);function form(price?:string){const d=new FormData();for(const [k,v]of Object.entries(raw)){if(typeof v==="string")d.set(k,v);}d.set("revision",String(f.trade.revision));d.set("reportedNetPnlMinor","999999");d.set("financial",JSON.stringify({...f.trade.financial,effectiveNet:{state:"known",amountMinor:999999}}));d.set("uid","other");for(const [i,fill]of raw.fills.entries())for(const key of ["side","quantity","price","date","time","fee"]as const)d.append("fill."+key,key==="price"&&i===1&&price?price:fill[key]);return d;}
+  const before=structuredClone([...f.h.store]),denied=await ui.actions.updateTradeAction(f.trade.id,{errors:{},message:null},form("4.20"));assert.match(denied.message??"",/Acknowledge/);assert.deepEqual([...f.h.store],before);assert.equal(ui.revalidated.length,0);const metadata=form();metadata.set("notes","Action note");await assert.rejects(async()=>{const result=await ui.actions.updateTradeAction(f.trade.id,{errors:{},message:null},metadata);throw Error("unexpected action result:"+JSON.stringify(result));},/redirect:.*saved=1/);const after=await f.h.trades.getTrade(f.uid,f.trade.id);assert.ok(after?.financial);assert.equal(after.netPnlMinor,11450);assert.equal(after.feesTotalMinor,null);assert.deepEqual(after.financial,f.trade.financial);assert.deepEqual(after.executions,f.trade.executions);assert.equal(after.journal.notes,"Action note");assert.ok(f.h.reads.filter(p=>p.startsWith("users/")).every(p=>p.startsWith("users/owner/")));const reads=f.h.reads.length;ui.signOut();await assert.rejects(()=>ui.actions.updateTradeAction(f.trade.id,{errors:{},message:null},form()),/redirect:\/login/);assert.equal(f.h.reads.length,reads);
+ }));
++
++test("P5-F1 historical group requires consistent original owned account and never expands member reads",async()=>withFinancialWrites(async()=>{
++ for(const mode of ["existing","archived","deleted","foreign-only","account-failed","group-failed","delete-before-completion","malformed-reference"]as const){
++  const f=await committed("reversal"),ap="users/owner/accounts/account";f.h.put("users/owner/accounts/destination",{...f.account});await f.h.trades.updateTrade(f.uid,f.trade.id,{...input(f.trade),accountId:"destination",financialEditAcknowledgment:true},f.trade.revision);const moved=await f.h.trades.getTrade(f.uid,f.trade.id);assert.ok(moved?.financial);const gp="users/owner/importFinancialGroups/"+moved.financial.originalGroupRef;assert.equal(f.h.store.get(gp)!.state,"invalidated");
++  if(mode==="archived")f.h.put(ap,{...f.h.store.get(ap)!,status:"archived"});
++  if(mode==="deleted"||mode==="foreign-only")f.h.put(ap,undefined);
++  if(mode==="foreign-only")f.h.put("users/foreign/accounts/account",{...f.account});
++  if(mode==="malformed-reference"){assert.ok(moved.financial.originalSourceEvidence);moved.financial.originalSourceEvidence.interpretation.accountContext.accountId="../foreign";}
++  if(mode==="account-failed"||mode==="group-failed")f.h.onRead(p=>{if(p===(mode==="account-failed"?ap:gp))throw Error("Unavailable historical read");});
++  if(mode==="delete-before-completion")f.h.beforeCommit(()=>f.h.put(ap,undefined));
++  const start=f.h.reads.length,writes=f.h.writes.length,tx=f.h.transactions.length,before=structuredClone([...f.h.store]),result=await f.h.financialGroups.readHistoricalFinancialGroup(f.uid,moved),reads=f.h.reads.slice(start);
++  if(mode==="existing"||mode==="archived"){assert.ok(result);assert.equal(result.state,"invalidated");assert.equal(result.descriptor.memberTradeIds.length,2);assert.deepEqual(reads,[ap,gp]);}else assert.equal(result,null,mode);
++  assert.ok(reads.every(p=>p===ap||p===gp));assert.equal(f.h.writes.length,writes);assert.ok(f.h.transactions.slice(tx).every(t=>t.writes===0));
++  if(mode==="delete-before-completion"){assert.deepEqual(reads,[ap,gp,ap]);assert.equal(f.h.store.has(ap),false);assert.equal(f.h.conflicts(),1);}else assert.deepEqual([...f.h.store],before);
++  if(mode==="malformed-reference")assert.deepEqual(reads,[]);
++  if(mode==="existing"){const total=await f.h.trades.accountPerformanceTotals(f.uid,"destination");assert.equal(total.status,"unavailable","invalidated group history grants no destination financial total");}
++ }
++}));
+diff --git a/tests/import-phase-5-readers.test.ts b/tests/import-phase-5-readers.test.ts
+index 108d194..92e738c 100644
+--- a/tests/import-phase-5-readers.test.ts
++++ b/tests/import-phase-5-readers.test.ts
+@@ -88,3 +88,32 @@ test("F5-08 A5 actual two-account comparison binds sorted token and legacy absen
+ test("F5-05.02 actual DST and non-midnight boundary across two months preserve lifetime group net without day/month allocation",async()=>withFinancialWrites(async()=>{
+  const {evaluateGenericImport}=await import("../lib/trading/import/generic-evaluation.ts"),f=phase5Fixture("reversal",undefined,phase5Fixture("reversal").bytes.toString("utf8").replace("18.09.2026  09:30:10","30.10.2026  19:30:10").replace("18.09.2026  09:30:20","30.10.2026  19:30:20").replace("18.09.2026  09:30:00","30.10.2026  19:30:00").replace("18.09.2026  09:31:00","31.10.2026  09:31:00").replace("18.09.2026  09:32:00","01.11.2026  09:32:00")),account={...f.account,dayBoundaryMinutes:1080},evaluated=evaluateGenericImport({...f.input,account},2);assert.equal(evaluated.importEligibility,"confirmable");const work=evaluated.normalizedPlan!,descriptor=work.find(w=>w.financialGroup)!.financialGroup!;assert.deepEqual(descriptor.sourceTradingDays,["2026-10-31","2026-11-01"]);assert.equal(descriptor.accountingDay.state,"unattributed");const h=importHarness();h.put("users/owner/accounts/account",account);const id=await h.jobs.prepareImportJob("owner","account",work,{});assert.equal((await h.jobs.resumeImportJob("owner","account",id)).state,"completed");const totals=await h.trades.accountPerformanceTotals("owner","account");assert.equal(totals.status,"available");if(totals.status!=="available")throw Error("lifetime complete");assert.equal(totals.netPnlMinor,48435);assert.equal(totals.outcomes.status,"unavailable");for(const [month,from,to]of [["2026-10","2026-10-01","2026-10-31"],["2026-11","2026-11-01","2026-11-30"]]){const read=await h.calendarMonth.readMonthTrades("owner","account",from,to);assert.equal(read.status,"complete");if(read.status!=="complete")throw Error("bounded complete month");assert.equal(read.trades.length,1);assert.equal(monthStats(month,read.trades,{groups:read.groups}).totals.netPnlMinor,null);}await h.accountDays.rebuildAccountDays("owner","account");const generation=h.store.get("users/owner/accounts/account")!.dayRollupGeneration;assert.equal(typeof generation,"string");if(typeof generation!=="string")throw Error("generation");const days=(await h.accountDays.listAccountDays("owner","account",generation)).days;assert.deepEqual(days.map(d=>d.tradingDay),["2026-10-31","2026-11-01"]);assert.ok(days.every(d=>d.netPnlMinor===null&&d.groupCoveredTrades===0));
+ }));
++
++test("P5-F2 aggregate fences distinguish deleted context from valid legacy absent token with four-read bound",async()=>withFinancialWrites(async()=>{
++ for(const empty of [true,false])for(const mode of ["stable-absent","delete-absent","delete-token","missing-initial","malformed-initial","failed-initial","malformed-final","failed-final","null-to-valid","two-changes"]as const){
++  const f=await readerFixture(),ap="users/owner/accounts/account";
++  if(empty)for(const p of [...f.h.store.keys()].filter(p=>/^users\/owner\/trades\/[^/]+$/.test(p)))f.h.put(p,undefined);
++  const account={...f.h.store.get(ap)!};delete account.tradeFinancialMutationToken;f.h.put(ap,mode==="delete-token"?{...account,tradeFinancialMutationToken:"initial-token"}:account);
++  if(mode==="missing-initial")f.h.put(ap,undefined);if(mode==="malformed-initial")f.h.put(ap,{...account,tradeFinancialMutationToken:[]});
++  const start=f.h.reads.length,writes=f.h.writes.length;let accountReads=0,changed=0,aggregateReads=0;
++  f.h.onRead(p=>{
++   if(p===ap){accountReads++;if(mode==="failed-initial"||mode==="failed-final"&&accountReads===2)throw Error("Account read failed");}
++   if(p==="users/owner/trades"){
++    aggregateReads++;
++    if(mode==="delete-absent"||mode==="delete-token")f.h.put(ap,undefined);
++    if(mode==="malformed-final")f.h.put(ap,{...account,tradeFinancialMutationToken:"invalid token"});
++    if(mode==="null-to-valid"&&changed===0||mode==="two-changes"){changed++;f.h.put(ap,{...account,tradeFinancialMutationToken:"current-"+changed});}
++   }
++  });
++  const result=await f.h.trades.accountPerformanceTotals(f.uid,"account"),available=mode==="stable-absent"||mode==="null-to-valid";
++  assert.equal(result.status,available?"available":"unavailable",JSON.stringify({empty,mode,result}));
++  if(available&&result.status==="available"){assert.equal(result.trades,empty?0:1);assert.equal(result.netPnlMinor,empty?0:11450);if(!empty)assert.deepEqual(result.outcomes,{status:"available",winning:1,losing:0});}
++  assert.equal(f.h.writes.length,writes);assert.ok(accountReads<=4);assert.equal(f.h.reads.slice(start).filter(p=>p===ap).length,accountReads);assert.ok(aggregateReads<=(empty?2:10));
++  if(mode==="stable-absent")assert.equal(accountReads,2);if(mode==="null-to-valid"||mode==="two-changes")assert.equal(accountReads,4);
++  if(mode.endsWith("initial"))assert.equal(aggregateReads,0);
++ }
++}));
++
++test("P5-F2 stable existing legacy numeric empty and nonempty totals retain exact original result shape",async()=>withFinancialWrites(async()=>{
++ for(const empty of [true,false]){const f=await readerFixture(),trade=f.trades[0];for(const p of [...f.h.store.keys()].filter(p=>/^users\/owner\/trades\/[^/]+$/.test(p)))f.h.put(p,undefined);if(!empty)await f.h.trades.createTrade(f.uid,{accountId:"account",setupId:null,market:trade.market,symbol:trade.symbol,instrument:trade.instrument,executions:trade.executions.map((e,index)=>({...e,feeMinor:index===0?0:650})),otherFeesMinor:0,journal:trade.journal,pnlMethod:trade.pnlMethod});const ap="users/owner/accounts/account",account={...f.h.store.get(ap)!};delete account.tradeFinancialMutationToken;f.h.put(ap,account);const start=f.h.reads.length,result=await f.h.trades.accountPerformanceTotals(f.uid,"account");assert.deepEqual(result,{status:"available",trades:empty?0:1,netPnlMinor:empty?0:11450,outcomes:{status:"available",winning:empty?0:1,losing:0}});assert.equal(f.h.reads.slice(start).filter(p=>p===ap).length,2);assert.ok(f.h.reads.slice(start).every(p=>p.startsWith("users/owner/")));}
++}));
+diff --git a/tests/import-phase-5-ui.test.ts b/tests/import-phase-5-ui.test.ts
+index 98e8757..ba9e29f 100644
+--- a/tests/import-phase-5-ui.test.ts
++++ b/tests/import-phase-5-ui.test.ts
+@@ -1,9 +1,13 @@
+ import assert from "node:assert/strict";
+ import {test} from "node:test";
+ import {readFileSync} from "node:fs";
++import {createRequire} from "node:module";
++import {resolve,dirname,relative} from "node:path";
++import {runInThisContext} from "node:vm";
++import ts from "typescript";
+ import {createElement} from "react";
+ import {renderToStaticMarkup} from "react-dom/server";
+-import {phase5RepositoryFixture,withFinancialWrites,phase5Fixture,loadPhase5Ui} from "./helpers/import-phase-5.ts";
++import {phase5RepositoryFixture,withFinancialWrites,phase5Fixture,loadPhase5Ui,ok} from "./helpers/import-phase-5.ts";
+ import {realPort,controllerFor,loadUi,configureDraft} from "./helpers/import-phase-3-slice-12.ts";
+ const render=(c:ReturnType<typeof controllerFor>)=>renderToStaticMarkup(createElement(loadUi().components.GenericTradeImport,{controller:c}));
+ test("F5-10.03 actual current v2 controller/render requires two distinct unchecked acknowledgments",async()=>withFinancialWrites(async()=>{
+@@ -22,3 +26,26 @@ test("F5-10.C1 actual CalendarStats renders an empty gap-stopped curve without f
+ test("F5-10.C2 actual nullable fill form constrains each fieldset and local ledger while preserving blank fees",()=>{
+  const f=phase5Fixture(),models=JSON.parse(readFileSync(".agent/importer/PHASE_5_BROWSER_MODELS.json","utf8")) as import("./helpers/import-phase-5.ts").Phase5BrowserModels,{Form}=loadPhase5Ui(),html=renderToStaticMarkup(createElement(Form.TradeForm,{action:async state=>state,accounts:[f.account],setups:[],initial:models.desktop.editInput,submitLabel:"Save trade",mode:"edit",revision:1,cancelHref:"/fixture"}));assert.match(html,/<form[^>]+class="min-w-0 w-full max-w-3xl"/);const fields=[...html.matchAll(/<fieldset([^>]*)>/g)];assert.ok(fields.length>=4);assert.ok(fields.every(f=>f[1].includes("min-w-0")));assert.match(html,/max-w-full overflow-x-auto[^>]*><table[^>]*min-w-\[47.5rem\]/);assert.match(html,/id="fill-fee-0"[^>]*name="fill\.fee"[^>]*value=""/);assert.match(html,/name="financialEditAcknowledgment"/);assert.equal(html.includes('checked=""'),false);
+ });
++
++function evidenceComponent(){
++ const root=process.cwd(),native=createRequire(import.meta.url),cache=new Map<string,unknown>();
++ function load(name:string,parent=root):unknown{
++  if(["react","react/jsx-runtime"].includes(name))return native(name);
++  if(name==="next/link")return {__esModule:true,default:({children,...props}:import("react").AnchorHTMLAttributes<HTMLAnchorElement>)=>createElement("a",props,children)};
++  const base=name.startsWith("@/")?resolve(root,name.slice(2)):resolve(parent,name),path=[base,base+".tsx",base+".ts"].find(p=>{try{return readFileSync(p).length>0;}catch{return false;}});assert.ok(path);
++  const local=relative(root,path);assert.ok(["components/app/TradeFinancialEvidence.tsx","components/app/FinancialCoverage.tsx"].includes(local)||local.startsWith("lib/trading/"),local);
++  if(cache.has(path))return cache.get(path);const exports={};cache.set(path,exports);const code=ts.transpileModule(readFileSync(path,"utf8"),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;runInThisContext(`(function(exports,require){${code}\n})`,{filename:path})(exports,(n:string)=>load(n,dirname(path)));return exports;
++ }
++ return load("@/components/app/TradeFinancialEvidence") as typeof import("../components/app/TradeFinancialEvidence.tsx");
++}
++test("P5-F1 actual detail route projection keeps retained evidence but no member links without original ownership",async()=>withFinancialWrites(async()=>{
++ const f=await phase5RepositoryFixture("reversal"),job=ok(await f.h.sessions.approveImportSessionPreview(f.uid,f.approvalRequest));await f.h.jobs.resumeImportJob(f.uid,"account",job.jobId);const path=[...f.h.store.keys()].find(p=>/^users\/owner\/trades\/[^/]+$/.test(p))!,trade=await f.h.trades.getTrade(f.uid,path.split("/").at(-1)!);assert.ok(trade?.financial);f.h.put("users/owner/accounts/destination",{...f.account});await f.h.trades.updateTrade(f.uid,trade.id,{accountId:"destination",setupId:null,market:trade.market,symbol:trade.symbol,instrument:trade.instrument,executions:trade.executions,otherFeesMinor:trade.otherFeesMinor,journal:trade.journal,pnlMethod:trade.pnlMethod,financialMode:"preserve-unavailable",financialEditAcknowledgment:true},trade.revision);const moved=await f.h.trades.getTrade(f.uid,trade.id);assert.ok(moved?.financial);
++ const page=readFileSync("app/app/trades/[tradeId]/page.tsx","utf8"),projection=page.slice(page.indexOf("  const financialGroups="),page.indexOf("  const summary ="));assert.ok(projection.includes("const financialGroupUnavailable="));assert.ok(page.includes("groupUnavailable={financialGroupUnavailable}"));
++ const code=ts.transpileModule(projection+"return {financialGroup,financialGroupUnavailable};",{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}}).outputText,project=runInThisContext(`(async function(trade,user,readFinancialGroups,readHistoricalFinancialGroup){${code}})` ) as (t:typeof moved,u:{uid:string},g:typeof f.h.financialGroups.readFinancialGroups,h:typeof f.h.financialGroups.readHistoricalFinancialGroup)=>Promise<{financialGroup:import("../lib/trading/financial-knowledge.ts").FinancialGroupRecord|null;financialGroupUnavailable:boolean}>;
++ const {TradeFinancialEvidence}=evidenceComponent();
++ for(const deleted of [false,true]){
++  if(deleted)f.h.put("users/owner/accounts/account",undefined);const result=await project(moved,{uid:f.uid},f.h.financialGroups.readFinancialGroups,f.h.financialGroups.readHistoricalFinancialGroup),html=renderToStaticMarkup(createElement(TradeFinancialEvidence,{trade:moved,group:result.financialGroup,groupUnavailable:result.financialGroupUnavailable}));
++  assert.ok(html.includes("Historical broker evidence"));assert.ok(html.includes("Original destination account"));assert.ok(html.includes("retained financial observations"));
++  if(deleted){assert.equal(result.financialGroup,null);assert.equal(result.financialGroupUnavailable,true);assert.ok(html.includes("Historical combined reference unavailable."));assert.equal(html.includes('href="/app/trades/'),false);assert.equal(html.includes("Member 1"),false);}else{assert.equal(result.financialGroupUnavailable,false);assert.ok(html.includes("Historical combined result"));assert.equal((html.match(/href="\/app\/trades\//g)??[]).length,2);}
++ }
++}));

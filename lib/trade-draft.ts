@@ -45,7 +45,7 @@ function session(): Storage | null {
 export function saveTradeDraft(draft: TradeEntryInput, storage: Storage | null = session()): void {
   if (!storage) return;
   try {
-    storage.setItem(KEY, JSON.stringify(draft));
+    storage.setItem(KEY, serializeTradeDraft(draft));
   } catch {
     // A full or disabled store is not worth failing a navigation over.
   }
@@ -75,7 +75,7 @@ export function saveTradeSubmissionDraft(
 ): void {
   if (!storage || !isTradeCreateRequestId(requestId)) return;
   try {
-    storage.setItem(`${SUBMISSION_KEY_PREFIX}${requestId}`, JSON.stringify(draft));
+    storage.setItem(`${SUBMISSION_KEY_PREFIX}${requestId}`, serializeTradeDraft(draft));
     storage.setItem(ACTIVE_SUBMISSION_KEY, requestId);
   } catch {
     // Persistence is a recovery aid. The server-side idempotency fence still applies.
@@ -155,7 +155,11 @@ export function readTradeDraftRaw(storage: Storage | null = session()): string |
 export function parseTradeDraft(raw: string | null): TradeEntryInput | null {
   if (!raw) return null;
   try {
-    const value = JSON.parse(raw);
+    const decoded = JSON.parse(raw);
+    const financial=decoded?.version===2;
+    if(financial&&(Object.keys(decoded).length!==2||!("entry" in decoded)||decoded.entry?.financialMode!=="preserve-unavailable"))return null;
+    const value=financial?decoded.entry:decoded;
+    if(!financial&&value?.financialMode!==undefined)return null;
     if (!isDraft(value)) return null;
     // Normalised on the way out, so nothing downstream has to know it was ever missing.
     return { ...value, setupId: value.setupId ?? "" };
@@ -214,9 +218,12 @@ function isDraft(value: unknown): value is TradeEntryInput {
   return (
     strings.every((field) => typeof draft[field] === "string") &&
     validSetupId &&
+    (draft.financialMode===undefined||draft.financialMode==="preserve-unavailable"&&draft.mode==="fills") &&
     (draft.mode === "simple" || draft.mode === "fills") &&
     typeof draft.stillOpen === "boolean" &&
     validFills &&
     validInstrument
   );
 }
+
+export function serializeTradeDraft(draft:TradeEntryInput):string {return JSON.stringify(draft.financialMode==="preserve-unavailable"?{version:2,entry:draft}:draft);}

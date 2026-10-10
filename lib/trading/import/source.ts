@@ -149,7 +149,7 @@ export interface SourceRowError {
 }
 
 export type ParseFailure =
-  | { reason: "unreadable"; message: string; code?: string }
+  | { reason: "unreadable"; message: string; code?: string; genericRouting?: {version:1; mode:"generic";provider:"trade-the-pool";variant:"desktop-without-fees"} }
   | { reason: "no-usable-rows"; errors: SourceRowError[] };
 
 export type ParseResult =

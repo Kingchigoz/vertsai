@@ -1,0 +1,1703 @@
+Window: "127.0.0.1:4319", App: Google Chrome.
+0 standard window 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/, Secondary Actions: Raise
+	1 container 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: 127.0.0.1:4319, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Open Claude
+Has access to this site
+					14 pop up button Llama Logic
+Wants access to this site
+					15 pop up button Extensions
+				16 button Curious
+				17 pop up button Chrome
+			18 toolbar Bookmarks
+				19 toolbar Saved Tab Groups
+					20 saved tab group button  ✅Vertsai Insights agentic foundation group - Opened
+					21 saved tab group button  ✅Vertsai Development system group - Opened
+					22 saved tab group button  Vertsai Insights agentic foundation group - Opened
+					23 button Tab groups
+				24 splitter Separator
+				25 bookmark button stonk ↓ $3.08K | Axiom SOL
+				26 bookmark button LAKEWAR $2.89K | Pump
+				27 bookmark folder button All Bookmarks
+				28 splitter Separator
+			29 container
+				30 scroll area
+					31 HTML content DevTools, URL: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@3ff7ac5a9224be9156d7f8703a06e22890aafd34/&targetType=tab&can_dock=true
+						32 container
+							33 container
+								34 container
+									35 toolbar
+										36 text Dimensions:
+										37 pop up button Device type, Value: Responsive
+											38 (selected) Responsive
+										39 stepper (settable, float) Width, Value: 1280
+										40 text ×
+										41 stepper (settable, float) Height (leave empty for full), Value: 800
+										42 pop up button Zoom, Value: Fit to window
+											43 (selected) Fit to window
+										44 pop up button Throttling, Value: Disabled: No throttling
+											45 (selected) Disabled: No throttling
+										46 pop up button 'Save-Data': default
+											47 (selected) 'Save-Data': default
+										48 button Rotate
+									49 toolbar
+										50 button More options
+									51 container
+								52 container
+									53 container
+										54 container
+											55 container Main toolbar
+												56 toolbar
+													57 container Select an element in the page to inspect it, Help: Select an element in the page to inspect it - ⌘ ⇧ C
+														58 toggle button Select an element in the page to inspect it - ⌘ ⇧ C, Value: 0
+													59 container Toggle device toolbar, Help: Toggle device toolbar - ⌘ ⇧ M
+														60 toggle button Toggle device toolbar - ⌘ ⇧ M, Value: 1
+												61 container
+													62 tab group Panels
+														63 tab (selected) Elements, Value: 1
+														64 tab (settable, integer) Console, Value: 0
+														65 tab (settable, integer) Sources, Value: 0
+														66 tab (settable, integer) Network, Value: 0
+														67 tab (settable, integer) Performance, Value: 0
+														68 tab (settable, integer) Memory, Value: 0
+														69 tab (settable, integer) Application, Value: 0
+														70 tab (settable, integer) Security, Value: 0
+													71 pop up button More tabs
+												72 toolbar
+													73 container
+														74 container Open Console to view 1 error
+															75 button Open Console to view 1 error
+														76 container Open Issues to view 2 issues: 2 possible improvements
+															77 button Open Issues to view 2 issues: 2 possible improvements
+													78 button Page: Main
+													79 button  AI assistance, Help: Open AI assistance panel
+													80 container Settings, Help: Settings - F1 - ⇧ ?
+														81 button Settings - F1 - ⇧ ?
+													82 pop up button Customize and control DevTools
+														83 button Customize and control DevTools
+													84 container Close
+														85 button Close
+											86 container Elements panel
+												87 container elements
+													88 container
+														89 container
+															90 container DOM tree explorer
+																91 outline Page DOM
+																	92 row <!DOCTYPE html>
+																		93 container
+																			94 text <!DOCTYPE html>
+																	95 row <html lang=​"en"> ​ View source code This element has a scrollable overflow
+																		96 container
+																			97 container <html lang=​"en">
+																				98 text < html lang =​" en " >
+																			99 button View source code
+																			100 container This element has a scrollable overflow
+																				101 text scroll
+																	102 container
+																		103 row    <head> ​ Expand …​ </head> ​
+																			104 container
+																				105 container <head>
+																					106 text < head >
+																				107 button Expand
+																				108 text …
+																				109 container </head>
+																					110 text < /head >
+																		111 row (selected)    <body> ​
+																			112 container
+																				113 container <body>
+																					114 text < body >
+																		115 row    <div hidden> ​ Expand …​ </div> ​
+																			116 container
+																				117 container <div hidden>
+																					118 text < div hidden >
+																				119 button Expand
+																				120 text …
+																				121 container </div>
+																					122 text < /div >
+																		123 row    <main class=​"mx-auto min-w-0 w-full max-w-6xl space-y-8 px-4 py-8 sm:​px-8"> ​ Expand …​ </main> ​
+																			124 container
+																				125 container <main class=​"mx-auto min-w-0 w-full max-w-6xl space-y-8 px-4 py-8 sm:​px-8">
+																					126 text < main class =​" mx-auto min-w-0 w-full max-w-6xl space-y-8 px-4 py-8 sm:​px-8 " >
+																				127 button Expand
+																				128 text …
+																				129 container </main>
+																					130 text < /main >
+																		131 row <!--$-->
+																			132 container
+																				133 text <!-- $ -->
+																		134 row <!--/$-->
+																			135 container
+																				136 text <!-- /$ -->
+																		137 row    <script id=​"_R_"> ​ Expand …​ </script> ​
+																			138 container
+																				139 container <script id=​"_R_">
+																					140 text < script id =​" _R_ " >
+																				141 button Expand
+																				142 text …
+																				143 container </script>
+																					144 text < /script >
+																		145 row <script src=​"/​_next/​static/​chunks/​webpack.js?v=1791442403476" async> ​ </script> ​
+																			146 container
+																				147 container <script src=​"/​_next/​static/​chunks/​webpack.js?v=1791442403476" async>
+																					148 text < script src =​"
+																					149 link /​_next/​static/​chunks/​webpack.js?v=1791442403476, Help: http://127.0.0.1:4319/_next/static/chunks/webpack.js?v=1791442403476
+																						150 text /​_next/​static/​chunks/​webpack.js?v=1791442403476
+																					151 text " async >
+																				152 container </script>
+																					153 text < /script >
+																		154 row <script> ​(self.__next_f=self.__next_f||[]).push([0])​ </script> ​
+																			155 container
+																				156 container <script>
+																					157 text < script >
+																				158 text (self.__next_f=self.__next_f||[]).push([0])
+																				159 container </script>
+																					160 text < /script >
+																		161 row    <script> ​ Expand …​ </script> ​
+																			162 container
+																				163 container <script>
+																					164 text < script >
+																				165 button Expand
+																				166 text …
+																				167 container </script>
+																					168 text < /script >
+																		169 row    <script data-nextjs-dev-overlay=​"true" style=​"display:​ block;​ position:​ absolute;​"> ​ Expand …​ </script> ​
+																			170 container
+																				171 container <script data-nextjs-dev-overlay=​"true" style=​"display:​ block;​ position:​ absolute;​">
+																					172 text < script data-nextjs-dev-overlay =​" true " style =​" display:​ block;​ position:​ absolute;​ " >
+																				173 button Expand
+																				174 text …
+																				175 container </script>
+																					176 text < /script >
+																		177 row    <next-route-announcer style=​"position:​ absolute;​"> ​ Expand …​ </next-route-announcer> ​ Show custom element definition
+																			178 container
+																				179 container <next-route-announcer style=​"position:​ absolute;​">
+																					180 text < next-route-announcer style =​" position:​ absolute;​ " >
+																				181 button Expand
+																				182 text …
+																				183 container </next-route-announcer>
+																					184 text < /next-route-announcer >
+																				185 button Show custom element definition
+																		186 row </body> ​
+																			187 container
+																				188 container </body>
+																					189 text < /body >
+																		190 row </html> ​
+																			191 container
+																				192 container </html>
+																					193 text < /html >
+															194 container DOM tree breadcrumbs
+																195 content list
+																	196 link html, Value: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@3ff7ac5a9224be9156d7f8703a06e22890aafd34/&targetType=tab&can_dock=true#
+																	197 link body, Value: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@3ff7ac5a9224be9156d7f8703a06e22890aafd34/&targetType=tab&can_dock=true#
+														198 container
+															199 container Side panel toolbar
+																200 container
+																	201 tab group
+																		202 tab (selected) Styles, Value: 1
+																		203 tab (settable, integer) Computed, Value: 0
+																		204 tab (settable, integer) Layout, Value: 0
+																	205 pop up button More tabs
+															206 container Side panel content
+																207 container Styles panel
+																	208 container
+																		209 container
+																			210 toolbar
+																				211 container
+																					212 text entry area (settable) Filter
+																						213 text Filter
+																					214 container Use regular expression
+																						215 toggle button Use regular expression, Value: 0
+																					216 container Toggle CSS layers view
+																						217 toggle button Toggle CSS layers view, Value: 0
+																					218 container Toggle element state
+																						219 toggle button Toggle element state, Value: 0
+																					220 container Element classes
+																						221 toggle button Element classes, Value: 0
+																					222 container New style rule
+																						223 button New style rule
+																					224 container Toggle common rendering emulations
+																						225 toggle button Toggle common rendering emulations, Value: 0
+																					226 container Show Computed styles sidebar
+																						227 button Show Computed styles sidebar
+																			228 content list
+																				229 container element.style, css selector
+																					230 container
+																						231 container CSS selector
+																							232 text element.style
+																						233 text  {
+																					234 container
+																						235 text }
+																				236 text Layer
+																				237 button base, Help: Click to reveal layer in layer tree
+																				238 container body, css selector
+																					239 link layout.css?…403476:2819, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2819
+																						240 text layout.css?
+																						241 text …
+																						242 text 403476:2819
+																					243 container
+																						244 container CSS selector
+																							245 text body
+																						246 text  {
+																					247 outline
+																						248 row  CSS property name: background : CSS property value: var(--color-bg) ;
+																							249 container CSS property name: background
+																								250 text background
+																							251 text : 
+																							252 container CSS property value: var(--color-bg)
+																								253 container
+																									254 text var (
+																									255 link --color-bg
+																										256 text --color-bg
+																									257 text )
+																							258 text ;
+																						259 row  CSS property name: color : CSS property value: var(--color-text) ;
+																							260 container CSS property name: color
+																								261 text color
+																							262 text : 
+																							263 container CSS property value: var(--color-text)
+																								264 container
+																									265 text var (
+																									266 link --color-text
+																										267 text --color-text
+																									268 text )
+																							269 text ;
+																						270 row  CSS property name: font-size : CSS property value: var(--text-body) ;
+																							271 container CSS property name: font-size
+																								272 text font-size
+																							273 text : 
+																							274 container CSS property value: var(--text-body)
+																								275 container
+																									276 text var (
+																									277 link --text-body
+																										278 text --text-body
+																									279 text )
+																							280 text ;
+																						281 row  CSS property name: line-height : CSS property value: 1.65 ;
+																							282 container CSS property name: line-height
+																								283 text line-height
+																							284 text : 
+																							285 container CSS property value: 1.65
+																								286 text 1.65
+																							287 text ;
+																						288 row  CSS property name: -webkit-font-smoothing : CSS property value: antialiased ;
+																							289 container CSS property name: -webkit-font-smoothing
+																								290 text -webkit-font-smoothing
+																							291 text : 
+																							292 container CSS property value: antialiased
+																								293 text antialiased
+																							294 text ;
+																					295 container
+																						296 text }
+																				297 text Layer
+																				298 button base, Help: Click to reveal layer in layer tree
+																				299 container *, css selector
+																					300 link layout.css?…403476:2849, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2849
+																						301 text layout.css?
+																						302 text …
+																						303 text 403476:2849
+																					304 container
+																						305 container CSS selector
+																							306 text *
+																						307 text  {
+																					308 outline
+																						309 row  CSS property name: scrollbar-width : CSS property value: thin ;
+																							310 container CSS property name: scrollbar-width
+																								311 text scrollbar-width
+																							312 text : 
+																							313 container CSS property value: thin
+																								314 text thin
+																							315 text ;
+																						316 row  CSS property name: scrollbar-color : CSS property value: var(--color-line-strong) transparent ;
+																							317 container CSS property name: scrollbar-color
+																								318 text scrollbar-color
+																							319 text : 
+																							320 container CSS property value: var(--color-line-strong) transparent
+																								321 container
+																									322 text var (
+																									323 link --color-line-strong
+																										324 text --color-line-strong
+																									325 text )
+																								326 text transparent
+																							327 text ;
+																					328 container
+																						329 text }
+																				330 text Layer
+																				331 button base, Help: Click to reveal layer in layer tree
+																				332 container *, ::after, ::before, ::backdrop, ::file-selector-button, css selector
+																					333 link layout.css?…42403476:65, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:65
+																						334 text layout.css?
+																						335 text …
+																						336 text 42403476:65
+																					337 container
+																						338 container CSS selector
+																							339 text *
+																							340 text , 
+																							341 text ::after
+																							342 text , 
+																							343 text ::before
+																							344 text , 
+																							345 text ::backdrop
+																							346 text , 
+																							347 text ::file-selector-button
+																						348 text  {
+																					349 outline
+																						350 row  CSS property name: box-sizing : CSS property value: border-box ;
+																							351 container CSS property name: box-sizing
+																								352 text box-sizing
+																							353 text : 
+																							354 container CSS property value: border-box
+																								355 text border-box
+																							356 text ;
+																						357 row  CSS property name: margin : CSS property value: 0 ;
+																							358 container CSS property name: margin
+																								359 text margin
+																							360 text : 
+																							361 container CSS property value: 0
+																								362 text 0
+																							363 text ;
+																						364 row  CSS property name: padding : CSS property value: 0 ;
+																							365 container CSS property name: padding
+																								366 text padding
+																							367 text : 
+																							368 container CSS property value: 0
+																								369 text 0
+																							370 text ;
+																						371 row  CSS property name: border : CSS property value: 0 solid ;
+																							372 container CSS property name: border
+																								373 text border
+																							374 text : 
+																							375 container CSS property value: 0 solid
+																								376 text 0
+																								377 text solid
+																							378 text ;
+																					379 container
+																						380 text }
+																				381 text Layer
+																				382 text  user agent stylesheet
+																				383 container body, css selector
+																					384 text user agent stylesheet
+																					385 container
+																						386 container CSS selector
+																							387 text body
+																						388 text  {
+																					389 outline
+																						390 row  CSS property name: display : CSS property value: block ;
+																							391 container CSS property name: display
+																								392 text display
+																							393 text : 
+																							394 container CSS property value: block
+																								395 text block
+																							396 text ;
+																						397 row  CSS property name: margin : CSS property value: 8px ;
+																							398 container CSS property name: margin
+																								399 text margin
+																							400 text : 
+																							401 container CSS property value: 8px
+																								402 text 8px
+																							403 text ;
+																					404 container
+																						405 text }
+																				406 container
+																					407 text Inherited from 
+																					408 button html
+																				409 text Layer
+																				410 button Click to reveal layer in layer tree
+																				411 container :root, css selector
+																					412 link layout.css?…403476:2862, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2862
+																						413 text layout.css?
+																						414 text …
+																						415 text 403476:2862
+																					416 container
+																						417 container CSS selector
+																							418 text :root
+																						419 text  {
+																					420 outline
+																						421 row  CSS property name: --coach-ease-out : CSS property value: cubic-bezier(0.23, 1, 0.32, 1) ;
+																							422 container CSS property name: --coach-ease-out
+																								423 text --coach-ease-out
+																							424 text : 
+																							425 container CSS property value: cubic-bezier(0.23, 1, 0.32, 1)
+																								426 container Open cubic bezier editor
+																								427 text cubic-bezier
+																								428 text (
+																								429 text 0.23
+																								430 text ,
+																								431 text 1
+																								432 text ,
+																								433 text 0.32
+																								434 text ,
+																								435 text 1
+																								436 text )
+																							437 text ;
+																						438 row  CSS property name: --coach-ease-drawer : CSS property value: cubic-bezier(0.32, 0.72, 0, 1) ;
+																							439 container CSS property name: --coach-ease-drawer
+																								440 text --coach-ease-drawer
+																							441 text : 
+																							442 container CSS property value: cubic-bezier(0.32, 0.72, 0, 1)
+																								443 container Open cubic bezier editor
+																								444 text cubic-bezier
+																								445 text (
+																								446 text 0.32
+																								447 text ,
+																								448 text 0.72
+																								449 text ,
+																								450 text 0
+																								451 text ,
+																								452 text 1
+																								453 text )
+																							454 text ;
+																					455 container
+																						456 text }
+																				457 text Layer
+																				458 button base, Help: Click to reveal layer in layer tree
+																				459 container html, :host, css selector
+																					460 link layout.css?…42403476:71, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:71
+																						461 text layout.css?
+																						462 text …
+																						463 text 42403476:71
+																					464 container
+																						465 container CSS selector
+																							466 text html
+																							467 text , 
+																							468 text :host
+																						469 text  {
+																					470 outline
+																						471 row  CSS property name: line-height : CSS property value: 1.5 ;
+																							472 container CSS property name: line-height
+																								473 text line-height
+																							474 text : 
+																							475 container CSS property value: 1.5
+																								476 text 1.5
+																							477 text ;
+																						478 row  CSS property name: -webkit-text-size-adjust : CSS property value: 100% ;
+																							479 container CSS property name: -webkit-text-size-adjust
+																								480 text -webkit-text-size-adjust
+																							481 text : 
+																							482 container CSS property value: 100%
+																								483 text 100%
+																							484 text ;
+																						485 row  CSS property name: tab-size : CSS property value: 4 ;
+																							486 container CSS property name: tab-size
+																								487 text tab-size
+																							488 text : 
+																							489 container CSS property value: 4
+																								490 text 4
+																							491 text ;
+																						492 row  CSS property name: font-family : CSS property value: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji") ;
+																							493 container CSS property name: font-family
+																								494 text font-family
+																							495 text : 
+																							496 container CSS property value: var(--default-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji")
+																								497 container
+																									498 text var (
+																									499 link (disabled) --default-font-family
+																										500 text --default-font-family
+																									501 text )
+																							502 text ;
+																						503 row  CSS property name: font-feature-settings : CSS property value: var(--default-font-feature-settings, normal) ;
+																							504 container CSS property name: font-feature-settings
+																								505 text font-feature-settings
+																							506 text : 
+																							507 container CSS property value: var(--default-font-feature-settings, normal)
+																								508 container
+																									509 text var (
+																									510 link (disabled) --default-font-feature-settings
+																										511 text --default-font-feature-settings
+																									512 text ,  normal )
+																							513 text ;
+																						514 row  CSS property name: font-variation-settings : CSS property value: var(--default-font-variation-settings, normal) ;
+																							515 container CSS property name: font-variation-settings
+																								516 text font-variation-settings
+																							517 text : 
+																							518 container CSS property value: var(--default-font-variation-settings, normal)
+																								519 container
+																									520 text var (
+																									521 link (disabled) --default-font-variation-settings
+																										522 text --default-font-variation-settings
+																									523 text ,  normal )
+																							524 text ;
+																						525 row  CSS property name: -webkit-tap-highlight-color : CSS property value: transparent ;
+																							526 container CSS property name: -webkit-tap-highlight-color
+																								527 text -webkit-tap-highlight-color
+																							528 text : 
+																							529 container CSS property value: transparent
+																								530 text transparent
+																							531 text ;
+																					532 container
+																						533 text }
+																				534 text Layer
+																				535 button theme, Help: Click to reveal layer in layer tree
+																				536 container :root, :host, css selector
+																					537 link layout.css?…442403476:8, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:8
+																						538 text layout.css?
+																						539 text …
+																						540 text 442403476:8
+																					541 container
+																						542 container CSS selector
+																							543 text :root
+																							544 text , 
+																							545 text :host
+																						546 text  {
+																					547 outline
+																						548 row  CSS property name: --font-sans : CSS property value: var(--font-geist-sans) ;
+																							549 container CSS property name: --font-sans
+																								550 text --font-sans
+																							551 text : 
+																							552 container CSS property value: var(--font-geist-sans)
+																								553 container
+																									554 text var (
+																									555 link (disabled) --font-geist-sans
+																										556 text --font-geist-sans
+																									557 text )
+																							558 text ;
+																						559 row  CSS property name: --font-mono : CSS property value: var(--font-geist-mono) ;
+																							560 container CSS property name: --font-mono
+																								561 text --font-mono
+																							562 text : 
+																							563 container CSS property value: var(--font-geist-mono)
+																								564 container
+																									565 text var (
+																									566 link (disabled) --font-geist-mono
+																										567 text --font-geist-mono
+																									568 text )
+																							569 text ;
+																						570 row  CSS property name: --spacing : CSS property value: 0.25rem ;
+																							571 container CSS property name: --spacing
+																								572 text --spacing
+																							573 text : 
+																							574 container CSS property value: 0.25rem
+																								575 text 0.25rem
+																							576 text ;
+																						577 row  CSS property name: --container-3xl : CSS property value: 48rem ;
+																							578 container CSS property name: --container-3xl
+																								579 text --container-3xl
+																							580 text : 
+																							581 container CSS property value: 48rem
+																								582 text 48rem
+																							583 text ;
+																						584 row  CSS property name: --container-6xl : CSS property value: 72rem ;
+																							585 container CSS property name: --container-6xl
+																								586 text --container-6xl
+																							587 text : 
+																							588 container CSS property value: 72rem
+																								589 text 72rem
+																							590 text ;
+																						591 row  CSS property name: --text-xs : CSS property value: 0.75rem ;
+																							592 container CSS property name: --text-xs
+																								593 text --text-xs
+																							594 text : 
+																							595 container CSS property value: 0.75rem
+																								596 text 0.75rem
+																							597 text ;
+																						598 row  CSS property name: --text-xs--line-height : CSS property value: calc(1 / 0.75) ;
+																							599 container CSS property name: --text-xs--line-height
+																								600 text --text-xs--line-height
+																							601 text : 
+																							602 container CSS property value: calc(1 / 0.75)
+																								603 text calc
+																								604 text (
+																								605 text 1
+																								606 text /
+																								607 text 0.75
+																								608 text )
+																							609 text ;
+																						610 row  CSS property name: --font-weight-normal : CSS property value: 400 ;
+																							611 container CSS property name: --font-weight-normal
+																								612 text --font-weight-normal
+																							613 text : 
+																							614 container CSS property value: 400
+																								615 text 400
+																							616 text ;
+																						617 row  CSS property name: --font-weight-medium : CSS property value: 500 ;
+																							618 container CSS property name: --font-weight-medium
+																								619 text --font-weight-medium
+																							620 text : 
+																							621 container CSS property value: 500
+																								622 text 500
+																							623 text ;
+																						624 row  CSS property name: --font-weight-semibold : CSS property value: 600 ;
+																							625 container CSS property name: --font-weight-semibold
+																								626 text --font-weight-semibold
+																							627 text : 
+																							628 container CSS property value: 600
+																								629 text 600
+																							630 text ;
+																						631 row  CSS property name: --tracking-tight : CSS property value: -0.025em ;
+																							632 container CSS property name: --tracking-tight
+																								633 text --tracking-tight
+																							634 text : 
+																							635 container CSS property value: -0.025em
+																								636 text -0.025em
+																							637 text ;
+																						638 row  CSS property name: --leading-tight : CSS property value: 1.25 ;
+																							639 container CSS property name: --leading-tight
+																								640 text --leading-tight
+																							641 text : 
+																							642 container CSS property value: 1.25
+																								643 text 1.25
+																							644 text ;
+																						645 row  CSS property name: --leading-snug : CSS property value: 1.375 ;
+																							646 container CSS property name: --leading-snug
+																								647 text --leading-snug
+																							648 text : 
+																							649 container CSS property value: 1.375
+																								650 text 1.375
+																							651 text ;
+																						652 row  CSS property name: --leading-relaxed : CSS property value: 1.625 ;
+																							653 container CSS property name: --leading-relaxed
+																								654 text --leading-relaxed
+																							655 text : 
+																							656 container CSS property value: 1.625
+																								657 text 1.625
+																							658 text ;
+																						659 row  CSS property name: --radius-md : CSS property value: 0.375rem ;
+																							660 container CSS property name: --radius-md
+																								661 text --radius-md
+																							662 text : 
+																							663 container CSS property value: 0.375rem
+																								664 text 0.375rem
+																							665 text ;
+																						666 row  CSS property name: --radius-lg : CSS property value: 0.5rem ;
+																							667 container CSS property name: --radius-lg
+																								668 text --radius-lg
+																							669 text : 
+																							670 container CSS property value: 0.5rem
+																								671 text 0.5rem
+																							672 text ;
+																						673 row  CSS property name: --radius-xl : CSS property value: 0.75rem ;
+																							674 container CSS property name: --radius-xl
+																								675 text --radius-xl
+																							676 text : 
+																							677 container CSS property value: 0.75rem
+																								678 text 0.75rem
+																							679 text ;
+																						680 row  CSS property name: --radius-2xl : CSS property value: 1rem ;
+																							681 container CSS property name: --radius-2xl
+																								682 text --radius-2xl
+																							683 text : 
+																							684 container CSS property value: 1rem
+																								685 text 1rem
+																							686 text ;
+																						687 row  CSS property name: --ease-out : CSS property value: cubic-bezier(0, 0, 0.2, 1) ;
+																							688 container CSS property name: --ease-out
+																								689 text --ease-out
+																							690 text : 
+																							691 container CSS property value: cubic-bezier(0, 0, 0.2, 1)
+																								692 container Open cubic bezier editor
+																								693 text cubic-bezier
+																								694 text (
+																								695 text 0
+																								696 text ,
+																								697 text 0
+																								698 text ,
+																								699 text 0.2
+																								700 text ,
+																								701 text 1
+																								702 text )
+																							703 text ;
+																						704 row  CSS property name: --animate-spin : CSS property value: spin 1s linear infinite ;
+																							705 container CSS property name: --animate-spin
+																								706 text --animate-spin
+																							707 text : 
+																							708 container CSS property value: spin 1s linear infinite
+																								709 text spin
+																								710 text 1s
+																								711 container Open cubic bezier editor
+																								712 text linear
+																								713 text infinite
+																							714 text ;
+																						715 row  CSS property name: --animate-pulse : CSS property value: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite ;
+																							716 container CSS property name: --animate-pulse
+																								717 text --animate-pulse
+																							718 text : 
+																							719 container CSS property value: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite
+																								720 text pulse
+																								721 text 2s
+																								722 container Open cubic bezier editor
+																								723 text cubic-bezier
+																								724 text (
+																								725 text 0.4
+																								726 text ,
+																								727 text 0
+																								728 text ,
+																								729 text 0.6
+																								730 text ,
+																								731 text 1
+																								732 text )
+																								733 text infinite
+																							734 text ;
+																						735 row  CSS property name: --blur-md : CSS property value: 12px ;
+																							736 container CSS property name: --blur-md
+																								737 text --blur-md
+																							738 text : 
+																							739 container CSS property value: 12px
+																								740 text 12px
+																							741 text ;
+																						742 row  CSS property name: --blur-3xl : CSS property value: 64px ;
+																							743 container CSS property name: --blur-3xl
+																								744 text --blur-3xl
+																							745 text : 
+																							746 container CSS property value: 64px
+																								747 text 64px
+																							748 text ;
+																						749 row  CSS property name: --default-transition-duration : CSS property value: 150ms ;
+																							750 container CSS property name: --default-transition-duration
+																								751 text --default-transition-duration
+																							752 text : 
+																							753 container CSS property value: 150ms
+																								754 text 150ms
+																							755 text ;
+																						756 row  CSS property name: --default-transition-timing-function : CSS property value: cubic-bezier(0.4, 0, 0.2, 1) ;
+																							757 container CSS property name: --default-transition-timing-function
+																								758 text --default-transition-timing-function
+																							759 text : 
+																							760 container CSS property value: cubic-bezier(0.4, 0, 0.2, 1)
+																								761 container Open cubic bezier editor
+																								762 text cubic-bezier
+																								763 text (
+																								764 text 0.4
+																								765 text ,
+																								766 text 0
+																								767 text ,
+																								768 text 0.2
+																								769 text ,
+																								770 text 1
+																								771 text )
+																							772 text ;
+																						773 row  CSS property name: --default-font-family : CSS property value: var(--font-sans) ;
+																							774 container CSS property name: --default-font-family
+																								775 text --default-font-family
+																							776 text : 
+																							777 container CSS property value: var(--font-sans)
+																								778 container
+																									779 text var (
+																									780 link (disabled) --font-sans
+																										781 text --font-sans
+																									782 text )
+																							783 text ;
+																						784 row  CSS property name: --default-mono-font-family : CSS property value: var(--font-mono) ;
+																							785 container CSS property name: --default-mono-font-family
+																								786 text --default-mono-font-family
+																							787 text : 
+																							788 container CSS property value: var(--font-mono)
+																								789 container
+																									790 text var (
+																									791 link (disabled) --font-mono
+																										792 text --font-mono
+																									793 text )
+																							794 text ;
+																						795 row  CSS property name: --color-bg : CSS property value: #15191a ;
+																							796 container CSS property name: --color-bg
+																								797 text --color-bg
+																							798 text : 
+																							799 container CSS property value: #15191a
+																								800 text #15191a
+																							801 text ;
+																						802 row  CSS property name: --color-surface : CSS property value: #22282a ;
+																							803 container CSS property name: --color-surface
+																								804 text --color-surface
+																							805 text : 
+																							806 container CSS property value: #22282a
+																								807 text #22282a
+																							808 text ;
+																						809 row  CSS property name: --color-surface-raised : CSS property value: #2b3234 ;
+																							810 container CSS property name: --color-surface-raised
+																								811 text --color-surface-raised
+																							812 text : 
+																							813 container CSS property value: #2b3234
+																								814 text #2b3234
+																							815 text ;
+																						816 row  CSS property name: --color-text : CSS property value: #f5f7fa ;
+																							817 container CSS property name: --color-text
+																								818 text --color-text
+																							819 text : 
+																							820 container CSS property value: #f5f7fa
+																								821 text #f5f7fa
+																							822 text ;
+																						823 row  CSS property name: --color-muted : CSS property value: #9aa3ad ;
+																							824 container CSS property name: --color-muted
+																								825 text --color-muted
+																							826 text : 
+																							827 container CSS property value: #9aa3ad
+																								828 text #9aa3ad
+																							829 text ;
+																						830 row  CSS property name: --color-faint : CSS property value: #949ba3 ;
+																							831 container CSS property name: --color-faint
+																								832 text --color-faint
+																							833 text : 
+																							834 container CSS property value: #949ba3
+																								835 text #949ba3
+																							836 text ;
+																						837 row  CSS property name: --color-accent : CSS property value: #14d1a1 ;
+																							838 container CSS property name: --color-accent
+																								839 text --color-accent
+																							840 text : 
+																							841 container CSS property value: #14d1a1
+																								842 text #14d1a1
+																							843 text ;
+																						844 row  CSS property name: --color-accent-deep : CSS property value: #079b7d ;
+																							845 container CSS property name: --color-accent-deep
+																								846 text --color-accent-deep
+																							847 text : 
+																							848 container CSS property value: #079b7d
+																								849 text #079b7d
+																							850 text ;
+																						851 row  CSS property name: --color-accent-light : CSS property value: #39e6bc ;
+																							852 container CSS property name: --color-accent-light
+																								853 text --color-accent-light
+																							854 text : 
+																							855 container CSS property value: #39e6bc
+																								856 text #39e6bc
+																							857 text ;
+																						858 row  CSS property name: --color-accent-ink : CSS property value: #14d1a1 ;
+																							859 container CSS property name: --color-accent-ink
+																								860 text --color-accent-ink
+																							861 text : 
+																							862 container CSS property value: #14d1a1
+																								863 text #14d1a1
+																							864 text ;
+																						865 row  CSS property name: --color-error : CSS property value: #ff7a85 ;
+																							866 container CSS property name: --color-error
+																								867 text --color-error
+																							868 text : 
+																							869 container CSS property value: #ff7a85
+																								870 text #ff7a85
+																							871 text ;
+																						872 row  CSS property name: --color-caution : CSS property value: #fbae2b ;
+																							873 container CSS property name: --color-caution
+																								874 text --color-caution
+																							875 text : 
+																							876 container CSS property value: #fbae2b
+																								877 text #fbae2b
+																							878 text ;
+																						879 row  CSS property name: --color-selected : CSS property value: #2b3234 ;
+																							880 container CSS property name: --color-selected
+																								881 text --color-selected
+																							882 text : 
+																							883 container CSS property value: #2b3234
+																								884 text #2b3234
+																							885 text ;
+																						886 row  CSS property name: --color-on-accent : CSS property value: #15191a ;
+																							887 container CSS property name: --color-on-accent
+																								888 text --color-on-accent
+																							889 text : 
+																							890 container CSS property value: #15191a
+																								891 text #15191a
+																							892 text ;
+																						893 row  CSS property name: --color-line : CSS property value: rgba(245, 247, 250, 0.12) ;
+																							894 container CSS property name: --color-line
+																								895 text --color-line
+																							896 text : 
+																							897 container CSS property value: rgba(245, 247, 250, 0.12)
+																								898 text rgba
+																								899 text (
+																								900 text 245
+																								901 text ,
+																								902 text 247
+																								903 text ,
+																								904 text 250
+																								905 text ,
+																								906 text 0.12
+																								907 text )
+																							908 text ;
+																						909 row  CSS property name: --color-line-strong : CSS property value: rgba(245, 247, 250, 0.22) ;
+																							910 container CSS property name: --color-line-strong
+																								911 text --color-line-strong
+																							912 text : 
+																							913 container CSS property value: rgba(245, 247, 250, 0.22)
+																								914 text rgba
+																								915 text (
+																								916 text 245
+																								917 text ,
+																								918 text 247
+																								919 text ,
+																								920 text 250
+																								921 text ,
+																								922 text 0.22
+																								923 text )
+																							924 text ;
+																						925 row  CSS property name: --text-title : CSS property value: 1.5rem ;
+																							926 container CSS property name: --text-title
+																								927 text --text-title
+																							928 text : 
+																							929 container CSS property value: 1.5rem
+																								930 text 1.5rem
+																							931 text ;
+																						932 row  CSS property name: --text-title--line-height : CSS property value: 1.25 ;
+																							933 container CSS property name: --text-title--line-height
+																								934 text --text-title--line-height
+																							935 text : 
+																							936 container CSS property value: 1.25
+																								937 text 1.25
+																							938 text ;
+																						939 row  CSS property name: --text-title--letter-spacing : CSS property value: -0.015em ;
+																							940 container CSS property name: --text-title--letter-spacing
+																								941 text --text-title--letter-spacing
+																							942 text : 
+																							943 container CSS property value: -0.015em
+																								944 text -0.015em
+																							945 text ;
+																						946 row  CSS property name: --text-body : CSS property value: 0.9375rem ;
+																							947 container CSS property name: --text-body
+																								948 text --text-body
+																							949 text : 
+																							950 container CSS property value: 0.9375rem
+																								951 text 0.9375rem
+																							952 text ;
+																						953 row  CSS property name: --text-body--line-height : CSS property value: 1.65 ;
+																							954 container CSS property name: --text-body--line-height
+																								955 text --text-body--line-height
+																							956 text : 
+																							957 container CSS property value: 1.65
+																								958 text 1.65
+																							959 text ;
+																						960 row  CSS property name: --text-small : CSS property value: 0.8125rem ;
+																							961 container CSS property name: --text-small
+																								962 text --text-small
+																							963 text : 
+																							964 container CSS property value: 0.8125rem
+																								965 text 0.8125rem
+																							966 text ;
+																						967 row  CSS property name: --text-small--line-height : CSS property value: 1.6 ;
+																							968 container CSS property name: --text-small--line-height
+																								969 text --text-small--line-height
+																							970 text : 
+																							971 container CSS property value: 1.6
+																								972 text 1.6
+																							973 text ;
+																					974 button Show all properties (3 more)
+																					975 container
+																						976 text }
+																				977 text Pseudo ::before element
+																				978 text Layer
+																				979 button base, Help: Click to reveal layer in layer tree
+																				980 container *, ::after, ::before, ::backdrop, ::file-selector-button, css selector
+																					981 link layout.css?…42403476:65, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:65
+																						982 text layout.css?
+																						983 text …
+																						984 text 42403476:65
+																					985 container
+																						986 container CSS selector
+																							987 text *
+																							988 text , 
+																							989 text ::after
+																							990 text , 
+																							991 text ::before
+																							992 text , 
+																							993 text ::backdrop
+																							994 text , 
+																							995 text ::file-selector-button
+																						996 text  {
+																					997 outline
+																						998 row  CSS property name: box-sizing : CSS property value: border-box ;
+																							999 container CSS property name: box-sizing
+																								1000 text box-sizing
+																							1001 text : 
+																							1002 container CSS property value: border-box
+																								1003 text border-box
+																							1004 text ;
+																						1005 row  CSS property name: margin : CSS property value: 0 ;
+																							1006 container CSS property name: margin
+																								1007 text margin
+																							1008 text : 
+																							1009 container CSS property value: 0
+																								1010 text 0
+																							1011 text ;
+																						1012 row  CSS property name: padding : CSS property value: 0 ;
+																							1013 container CSS property name: padding
+																								1014 text padding
+																							1015 text : 
+																							1016 container CSS property value: 0
+																								1017 text 0
+																							1018 text ;
+																						1019 row  CSS property name: border : CSS property value: 0 solid ;
+																							1020 container CSS property name: border
+																								1021 text border
+																							1022 text : 
+																							1023 container CSS property value: 0 solid
+																								1024 text 0
+																								1025 text solid
+																							1026 text ;
+																					1027 container
+																						1028 text }
+																				1029 text Pseudo ::after element
+																				1030 text Layer
+																				1031 button base, Help: Click to reveal layer in layer tree
+																				1032 container *, ::after, ::before, ::backdrop, ::file-selector-button, css selector
+																					1033 link layout.css?…42403476:65, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:65
+																						1034 text layout.css?
+																						1035 text …
+																						1036 text 42403476:65
+																					1037 container
+																						1038 container CSS selector
+																							1039 text *
+																							1040 text , 
+																							1041 text ::after
+																							1042 text , 
+																							1043 text ::before
+																							1044 text , 
+																							1045 text ::backdrop
+																							1046 text , 
+																							1047 text ::file-selector-button
+																						1048 text  {
+																					1049 outline
+																						1050 row  CSS property name: box-sizing : CSS property value: border-box ;
+																							1051 container CSS property name: box-sizing
+																								1052 text box-sizing
+																							1053 text : 
+																							1054 container CSS property value: border-box
+																								1055 text border-box
+																							1056 text ;
+																						1057 row  CSS property name: margin : CSS property value: 0 ;
+																							1058 container CSS property name: margin
+																								1059 text margin
+																							1060 text : 
+																							1061 container CSS property value: 0
+																								1062 text 0
+																							1063 text ;
+																						1064 row  CSS property name: padding : CSS property value: 0 ;
+																							1065 container CSS property name: padding
+																								1066 text padding
+																							1067 text : 
+																							1068 container CSS property value: 0
+																								1069 text 0
+																							1070 text ;
+																						1071 row  CSS property name: border : CSS property value: 0 solid ;
+																							1072 container CSS property name: border
+																								1073 text border
+																							1074 text : 
+																							1075 container CSS property value: 0 solid
+																								1076 text 0
+																								1077 text solid
+																							1078 text ;
+																					1079 container
+																						1080 text }
+																				1081 text Pseudo ::backdrop element
+																				1082 text Layer
+																				1083 button base, Help: Click to reveal layer in layer tree
+																				1084 container *, ::after, ::before, ::backdrop, ::file-selector-button, css selector
+																					1085 link layout.css?…42403476:65, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:65
+																						1086 text layout.css?
+																						1087 text …
+																						1088 text 42403476:65
+																					1089 container
+																						1090 container CSS selector
+																							1091 text *
+																							1092 text , 
+																							1093 text ::after
+																							1094 text , 
+																							1095 text ::before
+																							1096 text , 
+																							1097 text ::backdrop
+																							1098 text , 
+																							1099 text ::file-selector-button
+																						1100 text  {
+																					1101 outline
+																						1102 row  CSS property name: box-sizing : CSS property value: border-box ;
+																							1103 container CSS property name: box-sizing
+																								1104 text box-sizing
+																							1105 text : 
+																							1106 container CSS property value: border-box
+																								1107 text border-box
+																							1108 text ;
+																						1109 row  CSS property name: margin : CSS property value: 0 ;
+																							1110 container CSS property name: margin
+																								1111 text margin
+																							1112 text : 
+																							1113 container CSS property value: 0
+																								1114 text 0
+																							1115 text ;
+																						1116 row  CSS property name: padding : CSS property value: 0 ;
+																							1117 container CSS property name: padding
+																								1118 text padding
+																							1119 text : 
+																							1120 container CSS property value: 0
+																								1121 text 0
+																							1122 text ;
+																						1123 row  CSS property name: border : CSS property value: 0 solid ;
+																							1124 container CSS property name: border
+																								1125 text border
+																							1126 text : 
+																							1127 container CSS property value: 0 solid
+																								1128 text 0
+																								1129 text solid
+																							1130 text ;
+																					1131 container
+																						1132 text }
+																				1133 text Pseudo ::selection element
+																				1134 text Layer
+																				1135 button base, Help: Click to reveal layer in layer tree
+																				1136 container , css selector
+																					1137 link layout.css?…403476:2837, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2837
+																						1138 text layout.css?
+																						1139 text …
+																						1140 text 403476:2837
+																					1141 container
+																						1142 text ::selection  {
+																					1143 outline
+																						1144 row  CSS property name: color : CSS property value: var(--color-text) ;
+																							1145 container CSS property name: color
+																								1146 text color
+																							1147 text : 
+																							1148 container CSS property value: var(--color-text)
+																								1149 container
+																									1150 text var (
+																									1151 link --color-text
+																										1152 text --color-text
+																									1153 text )
+																							1154 text ;
+																					1155 text }
+																				1156 text Layer
+																				1157 button base, Help: Click to reveal layer in layer tree
+																				1158 container , css selector
+																					1159 link layout.css?…403476:2835, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2835
+																						1160 text layout.css?
+																						1161 text …
+																						1162 text 403476:2835
+																					1163 container
+																						1164 text ::selection  {
+																					1165 container
+																						1166 text @supports  (color: color-mix(in lab, red, red))  {
+																					1167 outline
+																						1168 row  CSS property name: background : CSS property value: color-mix(in oklab, var(--color-accent) 28%, transparent) ;
+																							1169 container CSS property name: background
+																								1170 text background
+																							1171 text : 
+																							1172 container CSS property value: color-mix(in oklab, var(--color-accent) 28%, transparent)
+																								1173 container color-mix(in oklab, #14d1a1 28%, transparent)
+																								1174 text color-mix
+																								1175 text (
+																								1176 text in
+																								1177 text oklab
+																								1178 text , 
+																								1179 container
+																									1180 text var (
+																									1181 link --color-accent
+																										1182 text --color-accent
+																									1183 text )
+																								1184 text 28%
+																								1185 text , 
+																								1186 text transparent
+																								1187 text )
+																							1188 text ;
+																					1189 container
+																						1190 text }
+																					1191 text }
+																				1192 text Layer
+																				1193 button base, Help: Click to reveal layer in layer tree
+																				1194 container ::selection, css selector
+																					1195 link layout.css?…403476:2832, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2832
+																						1196 text layout.css?
+																						1197 text …
+																						1198 text 403476:2832
+																					1199 container
+																						1200 container CSS selector
+																							1201 text ::selection
+																						1202 text  {
+																					1203 outline
+																						1204 row  CSS property name: background : CSS property value: color-mix(in srgb, #14d1a1 28%, transparent) ;
+																							1205 container CSS property name: background
+																								1206 text background
+																							1207 text : 
+																							1208 container CSS property value: color-mix(in srgb, #14d1a1 28%, transparent)
+																								1209 container color-mix(in srgb, #14d1a1 28%, transparent)
+																								1210 text color-mix
+																								1211 text (
+																								1212 text in
+																								1213 text srgb
+																								1214 text , 
+																								1215 text #14d1a1
+																								1216 text 28%
+																								1217 text , 
+																								1218 text transparent
+																								1219 text )
+																							1220 text ;
+																					1221 container
+																						1222 text }
+																				1223 container
+																					1224 text Inherited from ::selection pseudo of 
+																					1225 button html
+																				1226 text Layer
+																				1227 button base, Help: Click to reveal layer in layer tree
+																				1228 container , css selector
+																					1229 link layout.css?…403476:2837, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2837
+																						1230 text layout.css?
+																						1231 text …
+																						1232 text 403476:2837
+																					1233 container
+																						1234 text ::selection  {
+																					1235 outline
+																						1236 row  CSS property name: color : CSS property value: var(--color-text) ;
+																							1237 container CSS property name: color
+																								1238 text color
+																							1239 text : 
+																							1240 container CSS property value: var(--color-text)
+																								1241 container
+																									1242 text var (
+																									1243 link --color-text
+																										1244 text --color-text
+																									1245 text )
+																							1246 text ;
+																					1247 text }
+																				1248 text Layer
+																				1249 button base, Help: Click to reveal layer in layer tree
+																				1250 container , css selector
+																					1251 link layout.css?…403476:2835, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2835
+																						1252 text layout.css?
+																						1253 text …
+																						1254 text 403476:2835
+																					1255 container
+																						1256 text ::selection  {
+																					1257 container
+																						1258 text @supports  (color: color-mix(in lab, red, red))  {
+																					1259 outline
+																						1260 row  CSS property name: background : CSS property value: color-mix(in oklab, var(--color-accent) 28%, transparent) ;
+																							1261 container CSS property name: background
+																								1262 text background
+																							1263 text : 
+																							1264 container CSS property value: color-mix(in oklab, var(--color-accent) 28%, transparent)
+																								1265 container color-mix(in oklab, #14d1a1 28%, transparent)
+																								1266 text color-mix
+																								1267 text (
+																								1268 text in
+																								1269 text oklab
+																								1270 text , 
+																								1271 container
+																									1272 text var (
+																									1273 link --color-accent
+																										1274 text --color-accent
+																									1275 text )
+																								1276 text 28%
+																								1277 text , 
+																								1278 text transparent
+																								1279 text )
+																							1280 text ;
+																					1281 container
+																						1282 text }
+																					1283 text }
+																				1284 text Layer
+																				1285 button base, Help: Click to reveal layer in layer tree
+																				1286 container ::selection, css selector
+																					1287 link layout.css?…403476:2832, Help: http://127.0.0.1:4319/_next/static/css/app/layout.css?v=1791442403476:2832
+																						1288 text layout.css?
+																						1289 text …
+																						1290 text 403476:2832
+																					1291 container
+																						1292 container CSS selector
+																							1293 text ::selection
+																						1294 text  {
+																					1295 outline
+																						1296 row  CSS property name: background : CSS property value: color-mix(in srgb, #14d1a1 28%, transparent) ;
+																							1297 container CSS property name: background
+																								1298 text background
+																							1299 text : 
+																							1300 container CSS property value: color-mix(in srgb, #14d1a1 28%, transparent)
+																								1301 container color-mix(in srgb, #14d1a1 28%, transparent)
+																								1302 text color-mix
+																								1303 text (
+																								1304 text in
+																								1305 text srgb
+																								1306 text , 
+																								1307 text #14d1a1
+																								1308 text 28%
+																								1309 text , 
+																								1310 text transparent
+																								1311 text )
+																							1312 text ;
+																					1313 container
+																						1314 text }
+																				1315 text @property
+																		1316 container
+																			1317 text margin 0 0
+																			1318 text border
+																			1319 text 0
+																			1320 text 0
+																			1321 container
+																				1322 text padding 0 0
+																				1323 text 1280
+																				1324 text ×
+																				1325 text 2507.016
+																				1326 text 0 0
+																			1327 text 0
+																			1328 text 0
+																			1329 text 0 0
+										1330 container Drawer
+											1331 container
+												1332 toolbar
+													1333 pop up button More tools
+														1334 button More tools
+												1335 tab group
+													1336 tab (selected) Console, Value: 1
+													1337 tab (settable, integer) AI assistance, Value: 0
+												1338 toolbar
+													1339 container Toggle drawer orientation
+														1340 button Toggle drawer orientation
+													1341 container Minimize drawer
+														1342 button Minimize drawer
+													1343 container Close drawer
+														1344 button Close drawer
+												1345 container Console panel
+													1346 container
+														1347 toolbar
+															1348 container Show Console sidebar
+																1349 button Show Console sidebar
+															1350 container Clear console, Help: Clear console - Ctrl L - ⌘ K
+																1351 button Clear console - Ctrl L - ⌘ K
+															1352 container Collapse all
+																1353 button Collapse all
+															1354 button JavaScript context: top
+															1355 container Create live expression
+																1356 button Create live expression
+															1357 text entry area (settable) Filter
+																1358 text Filter
+															1359 pop up button Log level: Default levels
+																1360 text Default levels
+															1361 container Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 2 possible improvements
+																1362 button Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 2 possible improvements
+															1363 container Console settings
+																1364 toggle button Console settings, Value: 0
+															1365 container 2 messages in console
+														1366 container
+															1367 container
+																1368 container %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools
+																	1369 container  Download the React DevTools for a better development experience: https://react.dev/link/react-devtools Stack table collapsed
+																		1370 container
+																			1371 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			1372 text Download the React DevTools for a better development experience: 
+																			1373 link https://react.dev/link/react-devtools
+																				1374 text https://react.dev/link/react-devtools
+																1375 container [HMR] connected
+																	1376 container  [HMR] connected Stack table collapsed
+																		1377 container
+																			1378 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			1379 text [HMR] connected
+																1380 container Failed to load resource: the server responded with a status of 404 (Not Found)
+																	1381 container
+																		1382 container Error
+																		1383 container :4319/favicon.ico:1 Failed to load resource: the server responded with a status of 404 (Not Found) Stack table collapsed
+																			1384 container
+																				1385 link :4319/favicon.ico:1, Help: http://127.0.0.1:4319/favicon.ico
+																					1386 text :4319/favicon.ico:1
+																				1387 button Request unavailable in the Network panel. Try reloading the inspected page.
+																				1388 text Failed to load resource: the server responded with a status of 404 (Not Found)
+															1389 container
+																1390 container
+																	1391 text entry area (settable) Console prompt, Value: Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+
+																		1392 text Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+							1393 text DevTools is docked to right 
+				1394 scroll area
+					1395 HTML content 127.0.0.1:4319/
+						1396 container
+							1397 heading Import trades, Value: 1
+								1398 text Import trades
+							1399 text Isolated financial completeness fixture. Original synthetic CSV workflows and actual candidate components; every operation is local. No authentication, Firebase, scheduler, credentials or AI service is connected.
+							1400 container Financial fixture scenarios
+								1401 toggle button desktop mapping, Value: 0
+								1402 toggle button desktop preview, Value: 0
+								1403 toggle button reversal meanings, Value: 0
+								1404 toggle button group preview, Value: 1
+								1405 toggle button recovered job, Value: 0
+								1406 toggle button source evidence, Value: 0
+								1407 toggle button group evidence, Value: 0
+								1408 toggle button account coverage, Value: 0
+								1409 toggle button cross-day Calendar, Value: 0
+								1410 toggle button economic edit, Value: 0
+								1411 toggle button Insights coverage, Value: 0
+								1412 toggle button coach coverage, Value: 0
+							1413 text Local fixture operations:  none
+							1414 container
+								1415 text Destination account
+								1416 pop up button Destination account, Value: Synthetic trading account
+									1417 (selected) Synthetic trading account
+							1418 button Start a new CSV import
+							1419 disclosure triangle Saved imports (1)
+								1420 text Saved imports (
+								1421 text 1
+								1422 text )
+							1423 heading 3. Preview and approve, Value: 2
+								1424 text 3. Preview and approve
+							1425 container Inspect the saved source
+								1426 heading Inspect the saved source, Value: 2
+									1427 text Inspect the saved source
+								1428 text 5  rows ·  7  columns
+								1429 container
+									1430 text reversal.csv  ·  305  bytes ·  ;  delimiter
+								1431 container
+									1432 text Showing the first  5  data rows  (all source rows) . Each displayed cell is clipped after 160 Unicode characters and marked when clipped. The separate profile uses  5  rows  (complete) .
+								1433 container Source sample table
+									1434 table Saved source column page 1
+										1435 container
+											1436 text Saved source column page  1
+										1437 row
+											1438 column header
+												1439 text Source row
+											1440 column header Date/Time
+												1441 text 1 :  Date/Time 5 nonempty in profile
+											1442 column header Symbol
+												1443 text 2 :  Symbol 5 nonempty in profile
+											1444 column header Side
+												1445 text 3 :  Side 5 nonempty in profile
+											1446 column header Quantity
+												1447 text 4 :  Quantity 5 nonempty in profile
+											1448 column header Price
+												1449 text 5 :  Price 5 nonempty in profile
+											1450 column header Net P/L
+												1451 text 6 :  Net P/L 5 nonempty in profile
+											1452 column header
+												1453 text 7 :  (empty header) Entirely empty
+										1454 row
+											1455 row header
+												1456 text 0  (line  2 )
+											1457 cell
+												1458 text 18.09.2026  09:32:00
+											1459 cell
+												1460 text XYZ
+											1461 cell
+												1462 text Sell
+											1463 cell
+												1464 text 20
+											1465 cell
+												1466 text 14.50
+											1467 cell
+												1468 text 9.25 USD
+											1469 cell
+												1470 text Empty
+										1471 row
+											1472 row header
+												1473 text 1  (line  3 )
+											1474 cell
+												1475 text 18.09.2026  09:31:00
+											1476 cell
+												1477 text XYZ
+											1478 cell
+												1479 text Buy
+											1480 cell
+												1481 text 500
+											1482 cell
+												1483 text 14.00
+											1484 cell
+												1485 text 477.50 USD
+											1486 cell
+												1487 text Empty
+										1488 row
+											1489 row header
+												1490 text 2  (line  4 )
+											1491 cell
+												1492 text 18.09.2026  09:30:20
+											1493 cell
+												1494 text XYZ
+											1495 cell
+												1496 text Sell
+											1497 cell
+												1498 text 160
+											1499 cell
+												1500 text 15.00
+											1501 cell
+												1502 text -0.80 USD
+											1503 cell
+												1504 text Empty
+										1505 row
+											1506 row header
+												1507 text 3  (line  5 )
+											1508 cell
+												1509 text 18.09.2026  09:30:10
+											1510 cell
+												1511 text XYZ
+											1512 cell
+												1513 text Sell
+											1514 cell
+												1515 text 160
+											1516 cell
+												1517 text 15.00
+											1518 cell
+												1519 text -0.80 USD
+											1520 cell
+												1521 text Empty
+										1522 row
+											1523 row header
+												1524 text 4  (line  6 )
+											1525 cell
+												1526 text 18.09.2026  09:30:00
+											1527 cell
+												1528 text XYZ
+											1529 cell
+												1530 text Sell
+											1531 cell
+												1532 text 160
+											1533 cell
+												1534 text 15.00
+											1535 cell
+												1536 text -0.80 USD
+											1537 cell
+												1538 text Empty
+								1539 container Source column pages
+									1540 button Columns 1–7
+							1541 container Current preview
+								1542 heading Current preview, Value: 2
+									1543 text Current preview
+								1544 container
+									1545 text Validated against the current account and duplicate claims.  · revision  2
+								1546 text Preview amounts: USD
+								1547 text Ready for explicit approval
+								1548 definition list
+									1549 container Source rows
+										1550 text Source rows
+									1551 text 5
+									1552 container Valid events
+										1553 text Valid events
+									1554 text 5
+									1555 container Rejected events
+										1556 text Rejected events
+									1557 text 0
+									1558 container Reconstructed trades
+										1559 text Reconstructed trades
+									1560 text 2
+									1561 container New trades
+										1562 text New trades
+									1563 text 2
+									1564 container Already imported
+										1565 text Already imported
+									1566 text 0
+									1567 container Overlapping
+										1568 text Overlapping
+									1569 text 0
+									1570 container Blocking diagnostics
+										1571 text Blocking diagnostics
+									1572 text 0
+									1573 container Warnings
+										1574 text Warnings
+									1575 text 0
+									1576 container Suppressed diagnostics
+										1577 text Suppressed diagnostics
+									1578 text 0
+								1579 heading Financial availability, Value: 3
+									1580 text Financial availability
+								1581 container
+									1582 text 0  of  2  individual results known ·  2  unavailable. Total costs:  0  known ·  2  unavailable.  1  combined groups;  1  combined results known,  0  without day attribution. Unavailable costs are never zero, and combined results are not individual outcomes.
+								1583 container
+									1584 text Duplicate check:  checked . Financial completeness:  incomplete . Compatibility:  financial .
+								1585 container Preview trades, horizontally scrollable
+									1586 table Server preview trade page 1
+										1587 container
+											1588 text Server preview trade page  1
+										1589 row
+											1590 column header
+												1591 text Symbol
+											1592 column header
+												1593 text Direction / status
+											1594 column header
+												1595 text Quantity / fills
+											1596 column header
+												1597 text Opened / closed
+											1598 column header
+												1599 text Total costs
+											1600 column header
+												1601 text Net P&L
+											1602 column header
+												1603 text Classification
+										1604 row
+											1605 row header
+												1606 text XYZ
+											1607 cell
+												1608 text short closed
+											1609 cell
+												1610 text 480 4  fills
+											1611 cell
+												1612 text 2026-09-18T13:30:00.000Z 2026-09-18T13:31:00.000Z
+											1613 cell
+												1614 text Unavailable — group-only
+											1615 cell
+												1616 text Unavailable — group-only
+												1617 container
+													1618 text Gross:  $480.00  · basis:  unavailable
+												1619 container
+													1620 text Combined result for  2  trades. See the group summary below.
+											1621 cell
+												1622 text new
+										1623 row
+											1624 row header
+												1625 text XYZ
+											1626 cell
+												1627 text long closed
+											1628 cell
+												1629 text 20 2  fills
+											1630 cell
+												1631 text 2026-09-18T13:31:00.000Z 2026-09-18T13:32:00.000Z
+											1632 cell
+												1633 text Unavailable — group-only
+											1634 cell
+												1635 text Unavailable — group-only
+												1636 container
+													1637 text Gross:  $10.00  · basis:  unavailable
+												1638 container
+													1639 text Combined result for  2  trades. See the group summary below.
+											1640 cell
+												1641 text new
+								1642 container Preview trade pages
+									1643 button (disabled) Previous trades
+									1644 text Page  1  of  1  · up to 100 trades per page
+									1645 button (disabled) Next trades
+								1646 container
+									1647 disclosure triangle Combined result for 2 trades
+										1648 text Combined result for 
+										1649 text 2
+										1650 text  trades
+									1651 text $484.35  shared across the complete group.  2026-09-18 . This is not an individual trade outcome. Group  fg-83e64d997ede7be674a0bd4550ba48d45501d77b4ec86f67dc28515f85c421ae
+								1652 container Review the source characteristics
+									1653 text Review the source characteristics
+									1654 container
+										1655 text Rows:  execution . Published prices are  not exact , with  2  decimal places. Reported P&L split:  unavailable . No FX or inferred cost total is applied.
+									1656 container
+										1657 checkbox Value: 0, I reviewed these source characteristics and authorize importing the 2 new trades in this current USD preview.
+										1658 text I reviewed these source characteristics and authorize importing the  2  new trades in this current  USD  preview.
+								1659 container Review the financial basis
+									1660 text Review the financial basis
+									1661 container
+										1662 checkbox Value: 0, I reviewed this current USD financial basis: 2 total costs unavailable, 2 individual results unavailable, and 1 combined groups. Unavailable fees are not zero; combined group results do not establish individual outcomes or day attribution.
+										1663 text I reviewed this current  USD  financial basis:  2  total costs unavailable,  2  individual results unavailable, and  1  combined groups. Unavailable fees are not zero; combined group results do not establish individual outcomes or day attribution.
+								1664 button (disabled) Approve and import (2 new)
+								1665 button Return to mapping
+								1666 text Approval publishes the durable job and runs one bounded step. Further work requires an explicit Continue import click. Saved previews alone cannot authorize execution.
+							1667 button Refresh current session
+							1668 button Remove unlinked session
+			1669 container Infobar Container
+				1670 container Infobar
+					1671 container
+						1672 text "Claude" started debugging this browser
+						1673 button Cancel
+					1674 button Close
+			1675 pop up button Tab search
+			1676 container
+				1677 tab group
+					1678 tab (selected, settable, boolean) 127.0.0.1:4319 - Memory usage - 300 MB, Value: on
+						1679 button Close
+			1680 button New Tab
+			1681 button Open Gemini in Chrome
+	1682 close button
+	1683 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	1684 minimize button
+1685 menu bar
+	1686 Chrome
+	1687 File
+	1688 Edit
+	1689 View
+	1690 History
+	1691 Bookmarks
+	1692 Profiles
+	1693 Tab
+	1694 Window
+	1695 Help
+
+The focused UI element is 1647 disclosure triangle Combined result for 2 trades

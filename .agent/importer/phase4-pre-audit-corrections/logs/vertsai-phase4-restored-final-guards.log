@@ -1,0 +1,72 @@
+TAP version 13
+# (node:55544) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-ui-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: U1.01 bounded owned scalar query hints generic default and invalid mode/account/session safely ignored
+ok 1 - U1.01 bounded owned scalar query hints generic default and invalid mode/account/session safely ignored
+  ---
+  duration_ms: 294.554083
+  type: 'test'
+  ...
+# Subtest: U1.02 deferred account/session/mode reads cannot contaminate changed selection and URL hints publish only selectors
+ok 2 - U1.02 deferred account/session/mode reads cannot contaminate changed selection and URL hints publish only selectors
+  ---
+  duration_ms: 922.904
+  type: 'test'
+  ...
+# Subtest: U1.03 conflicting mutation is rejected while deferred server write can finish without entering new selection
+ok 3 - U1.03 conflicting mutation is rejected while deferred server write can finish without entering new selection
+  ---
+  duration_ms: 650.855042
+  type: 'test'
+  ...
+# Subtest: U6.02 checkbox/freshness reset on new snapshot/refusal/mismatch and stale token remains available only for explicit return
+ok 4 - U6.02 checkbox/freshness reset on new snapshot/refusal/mismatch and stale token remains available only for explicit return
+  ---
+  duration_ms: 1128.985291
+  type: 'test'
+  ...
+# Subtest: U6.03 display page current-read refusal clears approval freshness and checkbox
+ok 5 - U6.03 display page current-read refusal clears approval freshness and checkbox
+  ---
+  duration_ms: 850.804708
+  type: 'test'
+  ...
+# Subtest: U1.04 route reads accounts once and preserves unchanged legacy wiring, async hints and popstate
+ok 6 - U1.04 route reads accounts once and preserves unchanged legacy wiring, async hints and popstate
+  ---
+  duration_ms: 0.670667
+  type: 'test'
+  ...
+# Subtest: U6.04 production port runtime binds exact actions and resume has precisely three fields and no file
+ok 7 - U6.04 production port runtime binds exact actions and resume has precisely three fields and no file
+  ---
+  duration_ms: 16.382458
+  type: 'test'
+  ...
+# Subtest: U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+ok 8 - U1.05 immutable accepted inventories and explicit Slice12 supersessions protect all prior engines
+  ---
+  duration_ms: 9.4375
+  type: 'test'
+  ...
+# (node:55545) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-4-hashes.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+ok 9 - W1.05 frozen Phase3 exact128 baseline and exact allowlist Phase4 supersessions/new candidate hashes
+  ---
+  duration_ms: 48.434458
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4499.58825

@@ -22,6 +22,10 @@ import * as review from "../lib/trading/review.ts";
 import * as externalIds from "../lib/trading/external-ids.ts";
 import * as evaluationRules from "../lib/trading/evaluation-rules.ts";
 import * as timezone from "../lib/trading/timezone.ts";
+import * as financialKnowledge from "../lib/trading/financial-knowledge.ts";
+import * as financialCoverage from "../lib/trading/financial-coverage.ts";
+import * as financialPlan from "../lib/trading/import/financial-plan.ts";
+import * as jobs from "../lib/trading/import/jobs.ts";
 
 const account: accounts.TradingAccount = {
   id: "account-1", name: "Cash", category: "cash", capitalKind: "cash",
@@ -198,6 +202,10 @@ function harness(
     "@/lib/trading/trading-day": tradingDay,
     "@/lib/trading/external-ids": externalIds, "@/lib/trading/evaluation-rules": evaluationRules,
     "@/lib/trading/timezone": timezone,
+    "@/lib/trading/financial-knowledge": financialKnowledge,
+    "@/lib/trading/financial-coverage": financialCoverage,
+    "@/lib/trading/import/financial-plan": financialPlan,
+    "@/lib/trading/import/jobs": jobs,
   };
   function load(name: string): unknown {
     if (name in modules) return modules[name];
@@ -207,6 +215,7 @@ function harness(
         "@/lib/firestore/setups",
         "@/lib/firestore/reviews",
         "@/lib/firestore/account-days",
+        "@/lib/firestore/import-financial-groups",
       ].includes(name), name);
     const exports = {};
     modules[name] = exports;
@@ -887,6 +896,7 @@ describe("P&L provenance and fingerprints on the way back out", () => {
     assert.equal(read!.pnlAdjustmentMinor, 0);
     assert.equal(read!.pnlBoundMinor, null);
     assert.equal(read!.pnlSource, "derived");
+    assert.ok(read!.feesTotalMinor !== null, "Legacy fees remain known.");
     assert.equal(read!.netPnlMinor, read!.grossPnlMinor - read!.feesTotalMinor);
   });
 
@@ -903,6 +913,7 @@ describe("P&L provenance and fingerprints on the way back out", () => {
     assert.equal(read!.netPnlMinor, 9780);
     assert.equal(read!.pnlSource, "reported");
     assert.equal(read!.pnlAdjustmentMinor, trade.pnlAdjustmentMinor);
+    assert.ok(read!.feesTotalMinor !== null && read!.pnlAdjustmentMinor !== null, "Legacy fees and reconciliation adjustment remain known.");
     assert.equal(
       read!.netPnlMinor,
       read!.grossPnlMinor - read!.feesTotalMinor + read!.pnlAdjustmentMinor,

@@ -1,0 +1,54 @@
+{
+  "version": 1,
+  "decision": "P6-C1: schema3 plus atomic financial-token freshness satisfies contract; no cache protocol rename or scope expansion",
+  "clarification_sha256": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5",
+  "immutable_inputs": {
+    "PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    "PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    "PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    "PHASE_6_SOURCE_BASELINE.json": "5ca489bed7b9662eef04be107b599a57b556304ce20b66ca0c73aea819ad5cb8",
+    "PHASE_5_COACH_MEMORY_ADDENDUM.md": "bea025d819d2242cc041e814524292873ce9136ec82e410f1f64c242a325c434"
+  },
+  "read_only_current_bindings": [
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "sha256": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+      "phase6_baseline_sha256": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+      "matches_baseline": true
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "sha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3",
+      "phase6_baseline_sha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3",
+      "matches_baseline": true
+    },
+    {
+      "path": "lib/insights/version.ts",
+      "sha256": "a317cf192c5c340fd3dac46ed7644f6fb827b454cbfd3c5b3cde5b000fd5cc1e",
+      "phase6_baseline_sha256": "a317cf192c5c340fd3dac46ed7644f6fb827b454cbfd3c5b3cde5b000fd5cc1e",
+      "matches_baseline": true
+    },
+    {
+      "path": "lib/trading/financial-knowledge.ts",
+      "sha256": "810f52010ae6182ae2a519433b63935839cf58559202fa14cf900ffbfb57fd1b",
+      "phase6_baseline_sha256": "109665eb28a604141bae41eb872a38d38cdf5edb5c00e94994724c58a9e66391",
+      "matches_baseline": false
+    },
+    {
+      "path": "lib/firestore/import-enrichment.ts",
+      "sha256": "190858201cd6b5aac27f164e01012fce99e0c7245c8d6a76e29a72278c01b79f",
+      "phase6_baseline_sha256": null,
+      "matches_baseline": false
+    },
+    {
+      "path": "tests/import-phase-5-readers.test.ts",
+      "sha256": "bcbd3c15f40e58929550eae7bbb59fd7b001a12fb4577efda6f24e0177caf28b",
+      "phase6_baseline_sha256": "bcbd3c15f40e58929550eae7bbb59fd7b001a12fb4577efda6f24e0177caf28b",
+      "matches_baseline": true
+    }
+  ],
+  "additional_authorized_paths": [],
+  "milestone_acceptance": false,
+  "tests_executed": [],
+  "checks": "Actual source inspection and baseline SHA comparison only. Whole-phase Sol controls and final Astra audit remain pending."
+}

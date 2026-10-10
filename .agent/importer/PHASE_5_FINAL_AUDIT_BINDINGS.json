@@ -1,0 +1,34 @@
+{
+  "candidate_files": {
+    "count": 128,
+    "mismatches": []
+  },
+  "unchanged": {
+    "count": 127,
+    "mismatches": []
+  },
+  "browser": {
+    "artifacts": 6,
+    "mismatches": [],
+    "runtime_modules": 11,
+    "module_mismatches": []
+  },
+  "gates": {
+    "count": 21,
+    "log_mismatches": [],
+    "full": {
+      "tests": 3425,
+      "suites": 542,
+      "pass": 3424,
+      "fail": 1,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "final_types_exit": 0
+  },
+  "submission_pins": {
+    "count": 25,
+    "mismatches": []
+  }
+}

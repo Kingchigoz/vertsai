@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T04:25:27.668264+00:00",
+  "status": "PASS",
+  "independent_phase_acceptance": "PHASE4ACCEPTED",
+  "acceptance_sha256": "c4c3fadd28954888560045fdb8b3584c882c2c47001bfdfcc5ec94d67b8ef0b3",
+  "audit_evidence_sha256": "6125da5ff032ca68d917b438c5d18630eabb09494eb832543c9ba07934e595e8",
+  "accepted_bindings_verified": 12,
+  "current_review_file_hashes_verified": 47,
+  "combined_current_file_hashes_verified": 159,
+  "frozen_phase3_checkpoint": true,
+  "account_guard_and_test_unchanged": true,
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": "empty",
+  "checkpoint_sha256": "a407ba46518c3ba4fc2bf8655c8690c987b7a936eeb1eba7247e4c9a7ae46ece",
+  "combined_inventory_sha256": "a8764ea90abbbd934a0b80bd749cb46c80c183533e6433f348804ff12174165c",
+  "state": "HUMAN_CHECKPOINT",
+  "workflow_git_writes": "none",
+  "deployments": "none",
+  "production_writes": "none",
+  "phase5": "not started"
+}

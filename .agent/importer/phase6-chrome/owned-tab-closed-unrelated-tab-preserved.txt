@@ -1,0 +1,187 @@
+The following is a diff from the previous accessibility tree for Window: "(20+) What car do you want and …Ejike Prince Ominyi | Facebook" with ~ and + representing changed and added elements, respectively. Removed elements are summarized by ID range.
+Removed element IDs: 30-94, 96-100, 104-105
+~0 standard window Secondary Actions: Raise, (20+) What car do you want and what’s your budget? - Ejike Prince Ominyi | Facebook - Part of group ⌛Lagos buyer intelligence agent architecture - Google Chrome - Curious, URL: facebook.com/Ambominyiejikeprinc/posts/pfbid04N2S3nsioEawsbrb5vvKo6X88yquQRkDASnt3YWy37w6pHhkABsdTexYvxzVZLF9l?comment_id=1329720229130719
+~	1 container URL: …, (20+) What car do you want and what’s your budget? - Ejike Prince Ominyi | Facebook - Part of group ⌛Lagos buyer intelligence agent architecture - Google Chrome - Curious
+~					9 text field (settable) Address and search bar, Placeholder: Ask Google or type a URL, Value: facebook.com/Ambominyiejikeprinc/posts/pfbid04N2S3nsioEawsbrb5vvKo6X88yquQRkDASnt3YWy37w6pHhkABsdTexYvxzVZLF9l?comment_id=1329720229130719
++					125 button Install Facebook
++				126 scroll area
++					127 HTML content (20+) What car do you want and what’s your budget? - Ejike Prince Ominyi | Facebook, URL: …
++						128 container
++							129 container
++								130 button Close
++								131 link Facebook, Value: facebook.com/
++								132 container Account Controls and Settings
++									133 pop up button Facebook menu
++									134 pop up button Messenger
++									135 pop up button Notifications, 52 unread
++									136 container
++										137 pop up button Your profile
++							138 container
++								139 container Ejike Prince Ominyi's Post
++									140 container
++										141 heading Ejike Prince Ominyi's Post, Value: 2
++											142 text Ejike Prince Ominyi's Post
++										143 button Close
++										144 container Ejike Prince Ominyi   Verified account d͏ s͏ e͏ n͏ S͏ o͏ r͏ o͏ p͏ t͏ S͏ m͏ l͏ l͏ 5͏ 4͏  ͏ b͏ 8͏ 7͏  ͏ l͏ m͏ g͏  ͏ p͏ t͏ 0͏
++											145 container
++												146 link Ejike Prince Ominyi, view story, Value: facebook.com/stories/1804436599627184/UzpfSVNDOjI4NTYzMDM4MzIzMzI0MTg0/?view_single=false&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=%253C%253C%252CP-R
++												147 heading Ejike Prince Ominyi   Verified account, Value: 3
++													148 link Ejike Prince Ominyi, Value: facebook.com/Ambominyiejikeprinc?__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=-UC%252CP-R
++													149 image Verified account
++												150 container
++													151 link d͏ s͏ e͏ n͏ S͏ o͏ r͏ o͏ p͏ t͏ S͏ m͏ l͏ l͏ 5͏ 4͏  ͏ b͏ 8͏ 7͏  ͏ l͏ m͏ g͏  ͏ p͏ t͏ 0͏ a͏ u͏ c͏ a͏ i͏, Value: facebook.com/Ambominyiejikeprinc/posts/pfbid04N2S3nsioEawsbrb5vvKo6X88yquQRkDASnt3YWy37w6pHhkABsdTexYvxzVZLF9l?__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=%252CO%252CP-R#?ada (showing 26-126 of 126 items)
++												152 image Shared with Public
++												153 pop up button Actions for this post by Ejike Prince Ominyi
++												154 container
++													155 text What car do you want and what’s your budget?
++												156 text Shared post
++												157 container
++													158 button Like
++													159 button React
++												160 button Leave a comment
++												161 button Send this to friends or post it on your profile.
++												162 toolbar See who reacted to this
++													163 container
++														164 button Like: 197 people
++														165 button Love: 13 people
++												166 pop up button Most relevant﻿
++													167 text Most relevant
++													168 container
++														169 text ﻿
++												170 container
++													171 button View previous comments
++												172 container Comment by Ye Keka 2 weeks ago
++													173 container
++														174 container
++															175 link Ye Keka, Value: facebook.com/profile.php?id=61592086802766&comment_id=Y29tbWVudDoyNDgyNjIwMzY1NTk0NjgzXzIyMDI4NDY3OTA2MzczNDg%253D&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++															176 container
++																177 link Wednesday, September 23, 2026 at 4:14 AM, Value: facebook.com/Ambominyiejikeprinc/posts/pfbid04N2S3nsioEawsbrb5vvKo6X88yquQRkDASnt3YWy37w6pHhkABsdTexYvxzVZLF9l?comment_id=2202846790637348&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++															178 text 1m
++														179 pop up button Hide or report this
++														180 link May be an image of text, Value: facebook.com/photo.php?fbid=122115869721402893&set=p.122115869721402893&type=3&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++														181 container
++															182 button Like
++															183 button React
++														184 button Downvote comment
++														185 button Reply
++												186 container Comment by Ozigi Stacy Bou Jombe 2 weeks ago
++													187 container
++														188 container
++															189 link Ozigi Stacy Bou Jombe, Value: facebook.com/profile.php?id=61580807362711&comment_id=Y29tbWVudDoyNDgyNjIwMzY1NTk0NjgzXzE4MjkzNzMzMDQ5MTYxNjE%253D&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++															190 container
++																191 link Wednesday, September 23, 2026 at 4:21 AM, Value: facebook.com/Ambominyiejikeprinc/posts/pfbid04N2S3nsioEawsbrb5vvKo6X88yquQRkDASnt3YWy37w6pHhkABsdTexYvxzVZLF9l?comment_id=1829373304916161&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++															192 text Bugatti Veron 16 and I Budget
++														193 pop up button Hide or report this
++														194 container
++															195 button Like
++															196 button React
++														197 button Downvote comment
++														198 button Reply
++												199 container
++													200 container Comment by Ofele Loga 2 weeks ago
++														201 container
++															202 container
++																203 link Ofele Loga, Value: facebook.com/ofele.loga?comment_id=Y29tbWVudDoyNDgyNjIwMzY1NTk0NjgzXzEzMjk3MjAyMjkxMzA3MTk%253D&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++																204 container
++																	205 link Wednesday, September 23, 2026 at 5:24 AM, Value: facebook.com/Ambominyiejikeprinc/posts/pfbid04N2S3nsioEawsbrb5vvKo6X88yquQRkDASnt3YWy37w6pHhkABsdTexYvxzVZLF9l?comment_id=1329720229130719&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++																206 text 2013 Camry Spider direct tokunbo my budget 11m
++															207 pop up button Hide or report this
++															208 container
++																209 button Like
++																210 button React
++															211 button Downvote comment
++															212 button Reply
++													213 container Reply by Ejike Prince Ominyi to Ofele Loga's comment 2 weeks ago
++														214 container
++															215 container
++																216 link Ejike Prince Ominyi, Value: facebook.com/Ambominyiejikeprinc?comment_id=Y29tbWVudDoyNDgyNjIwMzY1NTk0NjgzXzU3MDU4NjcxMTYzMDU3MDY%253D&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++																217 image Verified account
++																218 container
++																	219 link Wednesday, September 23, 2026 at 5:26 AM, Value: facebook.com/Ambominyiejikeprinc/posts/pfbid04N2S3nsioEawsbrb5vvKo6X88yquQRkDASnt3YWy37w6pHhkABsdTexYvxzVZLF9l?comment_id=1329720229130719&reply_comment_id=5705867116305706&__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++																220 link Ofele Loga, Value: facebook.com/ofele.loga?__cft__%5B0%5D=AZi_YdxOVUliZaZbqkS8NdQUQNbQB18xOL1CaqLuMrhYKGsjVjWidlf_A3bfPH7QzjOJWtQdOJFuqher6hhc8k3zzfVM3JA2AFHrLY3H0Ja7lxaO_YxixBJl3gFv_Co0PcgXeKM2I7WmhY0JMLXSuA51dA&__tn__=R%5D-R
++																221 text 11m can’t get it.
++															222 pop up button Hide or report this
++															223 container
++																224 button Like
++																225 button React
++															226 button Downvote comment
++															227 button Reply
++													228 button Collapse replies
++													229 container Reply by Ofele Loga to Ofele Loga's comment 2 weeks ago
++														230 container
++															231 container
++																232 link Ofele Loga, Value: …
++																233 container
++																	234 link Wednesday, September 23, 2026 at 5:27 AM, Value: …
++																235 text How much can run am last brother ?
++															236 pop up button Hide or report this
++															237 container
++																238 button Like
++																239 button React
++															240 button Downvote comment
++															241 button Reply
++													242 button View 1 reply
++													243 container Reply by Ofele Loga to Ofele Loga's comment 2 weeks ago
++														244 container
++															245 container
++																246 link Ofele Loga, Value: …
++																247 container
++																	248 link Wednesday, September 23, 2026 at 5:39 AM, Value: …
++																249 text Noted
++															250 pop up button Hide or report this
++															251 container
++																252 button Like
++																253 button React
++															254 button Downvote comment
++															255 button Reply
++													256 table
++														257 container
++															258 button Switch to a different profile or Page
++															259 text entry area (settable) Reply to Ofele Loga, Value: 
+
++												260 container Comment by Nwagu Ojemba 2 weeks ago
++													261 container
++														262 container
++															263 link Nwagu Ojemba, Value: …
++															264 container
++																265 link Wednesday, September 23, 2026 at 5:31 AM, Value: …
++															266 text Gle this.. how much This.. how much
++														267 pop up button Hide or report this
++														268 container
++															269 button Like
++															270 button React
++														271 button Downvote comment
++														272 button Reply
++												273 container Comment by Emem Jackson Naphtali 2 weeks ago
++													274 container
++														275 container
++															276 link Emem Jackson Naphtali, Value: …
++															277 image Verified account
++															278 container
++																279 link Wednesday, September 23, 2026 at 5:44 AM, Value: …
++															280 container
++																281 button Follow
++															282 text Rav 4 2015 limited edition
++														283 pop up button Hide or report this
++														284 container
++															285 button Like
++															286 button React
++														287 button Downvote comment
++														288 button Reply
++												289 container Loading...
++												290 container Loading...
++												291 container Loading...
++										292 table
++											293 container
++												294 button Switch to a different profile or Page
++												295 text entry area (settable) Comment as Kings Gozie, Value: 
+
++							296 container
++								297 button New message
++				298 container Infobar
++					299 container
++						300 text "Claude" started debugging this browser
++						301 button Cancel
++					302 button Close
+~					107 tab (selected, settable, boolean) Value: on, (20+) What car do you want and what’s your budget? - Ejike Prince Ominyi | Facebook - Part of group ⌛Lagos buyer intelligence agent architecture - Memory usage - 582 MB
+The focused UI element is 143 button Close

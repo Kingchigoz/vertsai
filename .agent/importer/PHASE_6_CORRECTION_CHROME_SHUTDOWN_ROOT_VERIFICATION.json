@@ -1,0 +1,21 @@
+{
+  "at_utc": "2026-10-08T18:48:27.578728+00:00",
+  "status": "PASS_OWNED_SHUTDOWN_BOUND_AND_INDEPENDENT_PORT_NO_LISTENER",
+  "shutdown_path": ".agent/importer/PHASE_6_CORRECTION_BROWSER_SHUTDOWN.json",
+  "shutdown_sha256": "6fe559c9a471a13cd38223795f949caf0218698e814a90d4808dd985b5aec29e",
+  "reported_owned_exit_code": 0,
+  "port_check": {
+    "command": [
+      "lsof",
+      "-nP",
+      "-iTCP:4319",
+      "-sTCP:LISTEN"
+    ],
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": ""
+  },
+  "literal_shutdown_bindings_verified": true,
+  "root_confirmation": "Native own fixturetab closed; unrelated original Chrome window returned; no force wholewindow close",
+  "phase_acceptance": false
+}

@@ -1,0 +1,203 @@
+Window: "127.0.0.1:4319", App: Google Chrome.
+0 standard window 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/, Secondary Actions: Raise
+	1 container 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: 127.0.0.1:4319, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Open Claude
+Has access to this site
+					14 pop up button Llama Logic
+Wants access to this site
+					15 pop up button Extensions
+				16 button Curious
+				17 pop up button Chrome
+			18 toolbar Bookmarks
+				19 toolbar Saved Tab Groups
+					20 saved tab group button  ✅Vertsai Development system group - Opened
+					21 saved tab group button  Vertsai Insights agentic foundation group - Opened
+					22 button Tab groups
+				23 splitter Separator
+				24 bookmark button stonk ↓ $3.08K | Axiom SOL
+				25 bookmark button LAKEWAR $2.89K | Pump
+				26 bookmark folder button All Bookmarks
+				27 splitter Separator
+			28 container
+				29 scroll area
+					30 HTML content DevTools, URL: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@3ff7ac5a9224be9156d7f8703a06e22890aafd34/&targetType=tab&can_dock=true
+						31 container
+							32 container
+								33 container
+									34 toolbar
+										35 text Dimensions:
+										36 pop up button Device type, Value: Responsive
+											37 (selected) Responsive
+										38 stepper (settable, float) Width, Value: 1280
+										39 text ×
+										40 stepper (settable, float) Height (leave empty for full), Value: 800
+										41 pop up button Zoom, Value: Fit to window
+											42 (selected) Fit to window
+										43 pop up button Throttling, Value: Disabled: No throttling
+											44 (selected) Disabled: No throttling
+										45 pop up button 'Save-Data': default
+											46 (selected) 'Save-Data': default
+										47 button Rotate
+									48 toolbar
+										49 button More options
+									50 container
+								51 container
+									52 container
+										53 container
+											54 container Main toolbar
+												55 toolbar
+													56 container Select an element in the page to inspect it, Help: Select an element in the page to inspect it - ⌘ ⇧ C
+														57 toggle button Select an element in the page to inspect it - ⌘ ⇧ C, Value: 0
+													58 container Toggle device toolbar, Help: Toggle device toolbar - ⌘ ⇧ M
+														59 toggle button Toggle device toolbar - ⌘ ⇧ M, Value: 1
+												60 container
+													61 tab group Panels
+														62 tab (settable, integer) Elements, Value: 0
+														63 tab (selected) Console, Value: 1
+														64 tab (settable, integer) Sources, Value: 0
+														65 tab (settable, integer) Network, Value: 0
+														66 tab (settable, integer) Performance, Value: 0
+														67 tab (settable, integer) Memory, Value: 0
+														68 tab (settable, integer) Application, Value: 0
+														69 tab (settable, integer) Security, Value: 0
+													70 pop up button More tabs
+												71 toolbar
+													72 container Open Issues to view 63 issues: 63 possible improvements
+														73 button Open Issues to view 63 issues: 63 possible improvements
+													74 button Page: Main
+													75 button  AI assistance, Help: Open AI assistance panel
+													76 container Settings, Help: Settings - F1 - ⇧ ?
+														77 button Settings - F1 - ⇧ ?
+													78 pop up button Customize and control DevTools
+														79 button Customize and control DevTools
+													80 container Close
+														81 button Close
+											82 container Console panel
+												83 container console
+													84 container
+														85 toolbar
+															86 container Show Console sidebar
+																87 button Show Console sidebar
+															88 container Clear console, Help: Clear console - Ctrl L - ⌘ K
+																89 button Clear console - Ctrl L - ⌘ K
+															90 container Collapse all
+																91 button Collapse all
+															92 button JavaScript context: top
+															93 container Create live expression
+																94 button Create live expression
+															95 text entry area (settable) Filter
+																96 text Filter
+															97 pop up button Log level: Default levels
+																98 text Default levels
+															99 container Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 63 possible improvements
+																100 button Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 63 possible improvements
+															101 container Console settings
+																102 toggle button Console settings, Value: 0
+															103 container 2 messages in console
+														104 container
+															105 container
+																106 container %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools
+																	107 container  Download the React DevTools for a better development experience: https://react.dev/link/react-devtools Stack table collapsed
+																		108 container
+																			109 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			110 text Download the React DevTools for a better development experience: 
+																			111 link https://react.dev/link/react-devtools
+																				112 text https://react.dev/link/react-devtools
+																113 container [HMR] connected
+																	114 container  [HMR] connected Stack table collapsed
+																		115 container
+																			116 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			117 text [HMR] connected
+															118 container
+																119 container
+																	120 text entry area (settable) Console prompt, Value: Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+
+																		121 text Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+										122 container Drawer
+											123 container
+												124 toolbar
+													125 pop up button More tools
+														126 button More tools
+												127 tab group
+													128 tab (selected) Console, Value: 1
+													129 tab (settable, integer) AI assistance, Value: 0
+												130 toolbar
+													131 container Toggle drawer orientation
+														132 button Toggle drawer orientation
+													133 container Expand drawer
+														134 button Expand drawer
+													135 container Close drawer
+														136 button Close drawer
+												137 container Console panel
+							138 text DevTools is docked to right 
+				139 scroll area
+					140 HTML content 127.0.0.1:4319/
+						141 container
+							142 text Vertsai · isolated synthetic importer fixture
+							143 heading Review financial enrichment, Value: 1
+								144 text Review financial enrichment
+							145 text These local scenarios derive from actual retained-source import jobs and enrichment transactions. No live account, credentials or production writes.
+							146 text Fixture scenario
+							147 pop up button Fixture scenario, Value: Historical unavailable
+								148 menu Secondary Actions: Cancel
+									149 Provider suggestions
+									150 Current blank meanings
+									151 IBKR unknown costs
+									152 Desktop enrichment
+									153 Reversal enrichment
+									154 Conflict blocked
+									155 Receipt recovery
+									156 (selected) Historical unavailable
+							157 text Wait for the current operation before submitting another change.
+							158 container Financial enrichment history
+								159 heading Financial enrichment history, Value: 2
+									160 text Financial enrichment history
+								161 text Historical financial enrichment evidence unavailable. The original owned account or immutable proof could not be validated. Other member references are unavailable.
+							162 disclosure triangle Isolated local operations (5)
+								163 text Isolated local operations (
+								164 text 5
+								165 text )
+					166 menu Secondary Actions: Cancel
+						167 Provider suggestions, ID: menuItemSelected:
+						168 Current blank meanings, ID: menuItemSelected:
+						169 IBKR unknown costs, ID: menuItemSelected:
+						170 Desktop enrichment, ID: menuItemSelected:
+						171 Reversal enrichment, ID: menuItemSelected:
+						172 Conflict blocked, ID: menuItemSelected:
+						173 Receipt recovery, ID: menuItemSelected:
+						174 (selected) Historical unavailable, ID: menuItemSelected:
+			175 pop up button Tab search
+			176 container
+				177 tab group
+					178 tab (selected, settable, boolean) 127.0.0.1:4319 - Memory usage - 259 MB, Value: on
+						179 button Close
+			180 button New Tab
+			181 button Open Gemini in Chrome
+	182 close button
+	183 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	184 minimize button
+185 menu bar
+	186 Chrome
+	187 File
+	188 Edit
+	189 View
+	190 History
+	191 Bookmarks
+	192 Profiles
+	193 Tab
+	194 Window
+	195 Help
+
+The focused UI element is 156 (selected) Historical unavailable

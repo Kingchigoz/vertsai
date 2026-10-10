@@ -247,6 +247,7 @@ function ImportWorkflow({
           )}
         >
           {state.message}
+          {state.diagnostics?.some(issue=>issue.code==="generic-review-required")&&<Link className="ml-2 underline underline-offset-4" href="/app/trades/import?mode=generic">Review in Generic CSV</Link>}
         </p>
       ) : null}
 

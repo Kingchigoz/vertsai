@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "phase5-focused": [
+    "node",
+    "--experimental-strip-types",
+    "--test",
+    "tests/import-phase-5-financial-knowledge.test.ts",
+    "tests/import-phase-5-reconstruction.test.ts",
+    "tests/import-phase-5-preview-approval.test.ts",
+    "tests/import-phase-5-persistence.test.ts",
+    "tests/import-phase-5-groups.test.ts",
+    "tests/import-phase-5-readers.test.ts",
+    "tests/import-phase-5-edits.test.ts",
+    "tests/import-phase-5-security-resources.test.ts",
+    "tests/import-phase-5-end-to-end.test.ts",
+    "tests/import-phase-5-ui.test.ts",
+    "tests/import-phase-5-hashes.test.ts"
+  ],
+  "preserved": {
+    "phase4-focused": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-4-worker-contract.test.ts",
+      "tests/import-phase-4-worker-repository.test.ts",
+      "tests/import-phase-4-worker-route.test.ts",
+      "tests/import-phase-4-progress.test.ts",
+      "tests/import-phase-4-retention.test.ts",
+      "tests/import-phase-4-ui.test.ts",
+      "tests/import-phase-4-end-to-end.test.ts",
+      "tests/import-phase-4-hashes.test.ts"
+    ],
+    "focused": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-inspection-contract.test.ts",
+      "tests/import-phase-3-inspection-service.test.ts",
+      "tests/import-phase-3-inspection-actions.test.ts",
+      "tests/import-phase-3-preview-recovery.test.ts",
+      "tests/import-phase-3-ui-state.test.ts",
+      "tests/import-phase-3-ui-render.test.ts",
+      "tests/import-phase-3-ui-end-to-end.test.ts"
+    ],
+    "slice11": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-saved-mapping-contract.test.ts",
+      "tests/import-phase-3-saved-mapping-repository.test.ts",
+      "tests/import-phase-3-saved-mapping-actions.test.ts",
+      "tests/import-phase-3-handoff-contract.test.ts",
+      "tests/import-phase-3-handoff-repository.test.ts",
+      "tests/import-phase-3-handoff-actions.test.ts"
+    ],
+    "slice10": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-generic-provenance.test.ts",
+      "tests/import-phase-3-generic-evaluation.test.ts",
+      "tests/import-phase-3-financial-addendum.test.ts",
+      "tests/import-phase-3-session-preview-contract.test.ts",
+      "tests/import-phase-3-session-preview-repository.test.ts",
+      "tests/import-phase-3-session-preview-actions.test.ts",
+      "tests/import-phase-3-legacy-bridge.test.ts",
+      "tests/import-phase-3-preview-approval.test.ts"
+    ],
+    "accepted": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-session-review-actions.test.ts",
+      "tests/import-phase-3-session-review.test.ts",
+      "tests/import-phase-3-review-state.test.ts",
+      "tests/import-phase-3-mapping-confirmations.test.ts",
+      "tests/import-phase-3-mapping-workflow.test.ts",
+      "tests/import-phase-3-suggestions.test.ts",
+      "tests/import-phase-3-session-actions.test.ts"
+    ],
+    "foundations": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-session-repository.test.ts",
+      "tests/import-parser-foundation.test.ts",
+      "tests/import-phase-2.test.ts",
+      "tests/import-phase-2-corrections.test.ts",
+      "tests/import-phase-3-contract.test.ts",
+      "tests/import-phase-3-source.test.ts"
+    ],
+    "legacy": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-duplicate-repository.test.ts",
+      "tests/trade-import.test.ts",
+      "tests/trade-import-action.test.ts",
+      "tests/trade-import-ux.test.ts",
+      "tests/pnl-reconciliation.test.ts"
+    ],
+    "ui-calendar": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/calendar-month-repository.test.ts",
+      "tests/calendar-loading-state.test.ts",
+      "tests/calendar-stats.test.ts",
+      "tests/calendar.test.ts",
+      "tests/calendar-entries.test.ts",
+      "tests/calendar-repository.test.ts",
+      "tests/calendar-actions.test.ts",
+      "tests/finance-responsive.test.ts",
+      "tests/auth-ui.test.ts",
+      "tests/screen-loading-state.test.ts"
+    ],
+    "post-authorization-guards": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/import-phase-3-ui-state.test.ts",
+      "tests/import-phase-4-hashes.test.ts"
+    ],
+    "engine-security": [
+      "node",
+      "--experimental-strip-types",
+      "--test",
+      "tests/auth.test.ts",
+      "tests/trades.test.ts",
+      "tests/trade-create-action.test.ts",
+      "tests/trade-list-actions.test.ts",
+      "tests/finance-domain.test.ts",
+      "tests/finance-repository.test.ts",
+      "tests/account-days.test.ts",
+      "tests/account-lifecycle.test.ts",
+      "tests/trade-precision.test.ts",
+      "tests/trade-paging.test.ts"
+    ]
+  },
+  "affected-financial-consumers": [
+    "node",
+    "--experimental-strip-types",
+    "--test",
+    "tests/trade-entry.test.ts",
+    "tests/account-days-repository.test.ts",
+    "tests/account-performance.test.ts",
+    "tests/account-performance-repository.test.ts",
+    "tests/account-analytics.test.ts",
+    "tests/account-equity.test.ts",
+    "tests/account-equity-history.test.ts",
+    "tests/account-daily-loss-level.test.ts",
+    "tests/account-max-loss-line.test.ts",
+    "tests/account-top-setups.test.ts",
+    "tests/playbook-stats.test.ts",
+    "tests/playbook-presentation.test.ts",
+    "tests/insights.test.ts",
+    "tests/insights-trader.test.ts",
+    "tests/insights-synthesis.test.ts",
+    "tests/insights-handoff.test.ts",
+    "tests/coach-facts.test.ts",
+    "tests/coach-finance.test.ts",
+    "tests/coach-memory.test.ts"
+  ],
+  "types": [
+    "npx",
+    "tsc",
+    "--noEmit"
+  ],
+  "lint": "npx eslint --max-warnings=0 followed by exact sorted changed/new TS, TSX and MJS file paths; record final resolved argument array",
+  "whitespace": [
+    "git",
+    "diff",
+    "--check"
+  ],
+  "full": [
+    "npm",
+    "test"
+  ],
+  "historical_command_source": {
+    "path": ".agent/importer/PHASE_4_VERIFICATION.json",
+    "sha256": "0698834d5dfde783f0add81862b06cae7eb04ad64adc77ee5d1dc727e597d574"
+  }
+}

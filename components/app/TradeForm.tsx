@@ -525,6 +525,7 @@ function TradeFormBody({
 
   const currentDraft = useMemo<TradeEntryInput>(
     () => ({
+      ...(initial.financialMode?{financialMode:initial.financialMode}:{}),
       accountId,
       setupId,
       market,
@@ -539,6 +540,7 @@ function TradeFormBody({
       notes,
     }),
     [
+      initial.financialMode,
       accountId,
       setupId,
       direction,
@@ -612,9 +614,11 @@ function TradeFormBody({
       }}
       aria-busy={pending}
       noValidate
-      className="max-w-3xl"
+      className="min-w-0 w-full max-w-3xl"
     >
       <input type="hidden" name="mode" value={entryMode} />
+      {initial.financialMode?<input type="hidden" name="financialMode" value={initial.financialMode}/>:null}
+      {initial.financialMode?<div className="mb-6 text-small text-muted"><p>Empty fee fields remain unavailable. Enter 0 only when you know the cost is zero.</p><label className="mt-3 flex items-start gap-3"><Checkbox name="financialEditAcknowledgment" className="mt-1"/><span>I understand that changing executions or costs replaces the broker financial basis and invalidates any combined result. Notes and setup changes preserve it.</span></label></div>:null}
       {createRequestId ? (
         <input type="hidden" name="createRequestId" value={createRequestId} />
       ) : null}
@@ -648,7 +652,7 @@ function TradeFormBody({
       ) : null}
 
       {/* ── where it belongs ── */}
-      <fieldset>
+      <fieldset className="min-w-0">
         <legend className="label text-faint mb-4">Where it belongs</legend>
 
         <div className="grid gap-6 sm:grid-cols-2">
@@ -766,7 +770,7 @@ function TradeFormBody({
       </fieldset>
 
       {/* ── what was traded ── */}
-      <fieldset className="mt-10">
+      <fieldset className="mt-10 min-w-0">
         <legend className="label text-faint mb-4">What was traded</legend>
 
         <div className="grid gap-6 sm:grid-cols-2">
@@ -924,7 +928,7 @@ function TradeFormBody({
       </fieldset>
 
       {/* ── how it went ── */}
-      <fieldset className="mt-10">
+      <fieldset className="mt-10 min-w-0">
         <legend className="label text-faint mb-4">How it went</legend>
 
         {/*
@@ -945,7 +949,7 @@ function TradeFormBody({
           tabIndex={error("mode") ? -1 : undefined}
           className="mb-8 grid gap-3 sm:grid-cols-2"
         >
-          {(["simple", "fills"] as const).map((value) => (
+          {(initial.financialMode?(["fills"] as const):(["simple", "fills"] as const)).map((value) => (
             <button
               key={value}
               type="button"
@@ -1015,7 +1019,7 @@ function TradeFormBody({
       </fieldset>
 
       {/* ── the rest ── */}
-      <fieldset className="mt-10">
+      <fieldset className="mt-10 min-w-0">
         <legend className="label text-faint mb-4">Costs and notes</legend>
 
         <div className="grid gap-6 sm:grid-cols-2">
@@ -1024,7 +1028,7 @@ function TradeFormBody({
             label={`Other fees${currency ? ` (${currency})` : ""}`}
             error={error("fees")}
             hint={
-              entryMode === "fills"
+              initial.financialMode?"Leave unavailable costs blank. Enter 0 only for a known zero; fill fees and other fees must all be known to calculate net.":entryMode === "fills"
                 ? "Anything not charged against an individual fill."
                 : "Commission, exchange and regulatory fees. Leave blank if none."
             }
@@ -1477,7 +1481,7 @@ function FillsEntry({
        * everything else — card borders, per-field labels, tall inputs — was removed from
        * it rather than repeated fifty times.
        */}
-      <div className="border-line overflow-x-auto rounded-xl border">
+      <div className="border-line min-w-0 max-w-full overflow-x-auto rounded-xl border">
         <table className="w-full min-w-[47.5rem] table-fixed border-collapse">
           <thead>
             <tr className="border-line bg-surface/40 border-b">

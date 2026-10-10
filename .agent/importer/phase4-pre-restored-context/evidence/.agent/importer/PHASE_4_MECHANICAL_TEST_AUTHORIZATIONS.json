@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "authorized_at_utc": "2026-10-08T02:20:35.657979+00:00",
+  "contract_sha256": "d78d0c35fd22f488f1f1205cd64e21ece91ad885ce4461f368e870ef38cdaa5d",
+  "authorizations": [
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "test": "U6.04",
+      "baseline": "0ab79873ec2e5e2d2a8ea1b6ea044a09fb592b14d0a85465ea7d0ea293e8445d",
+      "change": "Add only the job-actions module mock entry required by the newly authorized production import-client-port dependency.",
+      "preservation": "Preserve every existing assertion, including exact begin arguments and three-field file-free resume FormData. U1.05 hash evolution remains separately authorized by the phase contract.",
+      "reason": "Mechanical module wiring adaptation under contract paragraph 183; no semantic assertion change or broader test rewrite."
+    },
+    {
+      "authorized_at_utc": "2026-10-08T02:58:17.435265+00:00",
+      "path": "tests/import-phase-3-session-review.test.ts",
+      "test": "1 public surface is exact, line88",
+      "baseline": "9a96e9180be0ee3bba585a9025c3438ccc24e47d4619205246cec0f6f2896913",
+      "change": "Add only HandoffRefusal, linkedHandoffEvidence and readLinkedJobWorkerContext to the exact repository Object.keys expected array.",
+      "preservation": "Preserve the separate pure review-contract export assertion and every other assertion/test; continue exact complete repository export checking. No new server/action API.",
+      "reason": "Phase4 contract section7 explicitly allows internal validated linked-handoff read reuse/export; these three internal DB exports support archive validation and preserve original generic approval context during worker enrollment.",
+      "dependent_guards": [
+        {
+          "path": "tests/import-phase-3-ui-state.test.ts",
+          "test": "U1.05",
+          "change": "Add only tests/import-phase-3-session-review.test.ts to fixed authorized supersession allowlist; preserve accepted hashes, exact matching and all guards."
+        },
+        {
+          "path": "tests/import-phase-4-hashes.test.ts",
+          "change": "Add only tests/import-phase-3-session-review.test.ts to fixed authorized supersession allowlist; bind original accepted hash and current hash with this exact authorization."
+        }
+      ],
+      "inventory": "Add exact review test supersession with original accepted hash/current hash/reason; retain initial PHASE_4_BASELINE unchanged. No arbitrary path extension."
+    }
+  ]
+}

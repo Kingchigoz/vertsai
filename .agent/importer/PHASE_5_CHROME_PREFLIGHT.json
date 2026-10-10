@@ -1,0 +1,11 @@
+{
+  "at_utc": "2026-10-08T05:52:56.995546+00:00",
+  "browser_inventory": "Only in-app and MCP App browser surfaces exposed; actual Chrome available through native app",
+  "native_app": "/Applications/Google Chrome.app",
+  "bundle_resolution": "com.google.Chrome ambiguous across installed/mounted apps; selected exact installed app path",
+  "original_window_title": "Insights \u00b7 Vertsai",
+  "original_page": "http://localhost:3000/app/insights?account=all",
+  "original_window_policy": "Preserve existing tabs/window and concurrent Insights debugging; use separate temporary importer fixture window",
+  "actions": "Read-only inventory/app binding; no tab navigation, settings change, or fixture visual verification yet",
+  "fixture_status": "Awaiting Sol safe actual-module Phase5 fixture"
+}

@@ -1,3 +1,4 @@
+import {WorkerControlRefusal} from "@/lib/trading/import/worker-contract";
 import "server-only";
 import { getAdminDb } from "@/lib/firestore/admin";
 import { jobIdentity, prepareImportJob, resumeImportJob, runImportJob } from "./import-jobs";
@@ -52,9 +53,10 @@ export async function commitImport(uid: string, plan: CommitPlan): Promise<Commi
     await prepareImportJob(uid, plan.record.accountId, plan.trades, { ...metadata, warnings: warnings.slice(0, 100).map(({ line, code }) => ({ line, code })) });
     job = await runImportJob(uid, plan.record.accountId, importId);
   } catch (error) {
+    if(error instanceof WorkerControlRefusal)throw new ImportJobFailure(importId,error.code,error.code==="worker-busy"?"Another worker is processing this account. Refresh durable progress and wait before continuing; the CSV is not needed again.":"Processing is blocked by job controls or account settings. Read durable progress before retrying; the CSV is not needed again.");
     throw new ImportJobFailure(importId, error instanceof ImportSafetyError ? error.code : "storage-unavailable", error instanceof ImportSafetyError ? error.message : "Import processing was interrupted. Retry this file to resume its durable job.");
   }
-  if (job.state !== "completed" || job.processed !== job.expected) throw new ImportJobFailure(importId, "incomplete-job", `Import progress: ${job.processed} of ${job.expected} items processed; ${job.committed} trades committed. Resume this durable job to continue; the CSV is not needed again.`);
+  if (job.state !== "completed" || job.processed !== job.expected) throw new ImportJobFailure(importId, "incomplete-job", `Import progress: ${job.processed} of ${job.expected} items processed; ${job.committed} trades committed. Automatic processing is queued when the worker is available. Resume this durable job to continue once; the CSV is not needed again.`);
   return completedOutcome(uid, importId);
 }
 
@@ -63,6 +65,7 @@ export async function resumeImport(uid: string, accountId: string, importId: str
   try {
     job = await resumeImportJob(uid, accountId, importId);
   } catch (error) {
+    if(error instanceof WorkerControlRefusal)throw new ImportJobFailure(importId,error.code,error.code==="worker-busy"?"Another worker is processing this account. Refresh durable progress and wait before continuing; the CSV is not needed again.":"Processing is blocked by job controls or account settings. Read durable progress before retrying; the CSV is not needed again.");
     throw new ImportJobFailure(importId, error instanceof ImportSafetyError ? error.code : "storage-unavailable", error instanceof ImportSafetyError ? error.message : "Import processing was interrupted. Resume the durable job to try again.");
   }
   if (job.state !== "completed" || job.processed !== job.expected) throw new ImportJobFailure(importId, "incomplete-job", `Import progress: ${job.processed} of ${job.expected} items processed; ${job.committed} trades committed. Resume again to continue the same durable job.`);

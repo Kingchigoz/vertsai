@@ -1,0 +1,40 @@
+{
+  "at_utc": "2026-10-08T23:57:31.322146+00:00",
+  "actor": "Root native Chrome reviewer",
+  "status": "INITIAL_BROWSER_RUNTIME_SUPERSEDED_PENDING_MECHANICAL_CORRECTIONS",
+  "runtime_tree_manifest_sha256": "8c675fa178ae3c16f111a39a4d01ecae89f20cc55eeb552c0bbc4107120693f8",
+  "model_sha256": "820fe850abf6fcbf89be1684d8d52215284e726f82af98c1f513da63d714cddc",
+  "desktop_css_viewport": [
+    1280,
+    800
+  ],
+  "device_pixel_ratio": 2,
+  "native_Chrome_observations": [
+    "Unknown dataset shows2closedtrades/2missingresults and withholds whole-sample outcome claims.",
+    "Enrichment changes to2knownclosedtrades and checked/no-pattern state.",
+    "Corrupted real receipt yields actual load result ok:false and no stale subset.",
+    "Literal HEAD first-run component displays preserved hero and CTA.",
+    "Insight-to-Coach action and Calendar navigation are present; Development action absent."
+  ],
+  "mechanical_findings": [
+    {
+      "id": "ROOT-UI1",
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "finding": "Calendar link accessible label/title incorrectly promises outlined days despite scoped Calendar projection excluding optional outlines.",
+      "routing": "Sol-owned correction of two projected copy strings, no architecture escalation."
+    },
+    {
+      "id": "ROOT-UI2",
+      "path": "scripts/import-checkpoint-ui-preview.mjs",
+      "finding": "Preview model before/after token fields read the public account DTO and both are null; public DTO correctly omits private server token.",
+      "routing": "Sol-owned preview-only raw synthetic datastore token capture/assertion; preserve production DTO."
+    },
+    {
+      "id": "ROOT-UI3",
+      "path": "tests/fixtures/import-checkpoint-ui-preview.tsx",
+      "finding": "Preview main omitted depth environment attribute required by the indexed light-theme selector; add fixture context only, preserve product CSS and literal HEAD FirstRun.",
+      "routing": "Sol-owned fixture plumbing correction, no architecture escalation."
+    }
+  ],
+  "next_action": "Rebind corrected exact staged source/model and replace final native captures after all three scoped mechanical corrections. Earlier-tree captures remain superseded."
+}

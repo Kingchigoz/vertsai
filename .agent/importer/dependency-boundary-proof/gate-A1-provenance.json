@@ -1,0 +1,29 @@
+{
+  "name": "A1-provenance",
+  "argv": [
+    "node",
+    "--experimental-strip-types",
+    "--test",
+    "--test-name-pattern=reads a legacy trade with no provenance fields as derived and unadjusted|round-trips a trade whose figure came from its source",
+    "tests/trade-validation.test.ts"
+  ],
+  "cwd": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/final-index-r7",
+  "indexTree": "9565d49a182f937f36e327e437e0f70dde6b0008",
+  "treeManifestSha256": "842159462010008fe7f3a00d50ffe8fc27adb4f10fe9867bc37d37a1106699a2",
+  "startedUtc": "2026-10-09T01:46:18.717572+00:00",
+  "finishedUtc": "2026-10-09T01:46:19.313671+00:00",
+  "exit": 0,
+  "counts": {
+    "tests": 2,
+    "suites": 1,
+    "pass": 2,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "log": "/var/folders/8r/v3mh0r2d1t76ms8s86xdj_3h0000gn/T/vertsai-boundary-6dvemwzc/logs-r7/gate-A1-provenance.log",
+  "logSha256": "9cbcf54009693041b8b775140ec8ed2b341834a072bacbdf5ade640fe5ee0186",
+  "logBytesBase64": "VEFQIHZlcnNpb24gMTMKIyAobm9kZTo1MjgzOSkgW01PRFVMRV9UWVBFTEVTU19QQUNLQUdFX0pTT05dIFdhcm5pbmc6IE1vZHVsZSB0eXBlIG9mIGZpbGU6Ly8vcHJpdmF0ZS92YXIvZm9sZGVycy84ci92M21oMHIyZDF0NzZtczhzODZ4ZGpfM2gwMDAwZ24vVC92ZXJ0c2FpLWJvdW5kYXJ5LTZkdmVtd3pjL2ZpbmFsLWluZGV4LXI3L3Rlc3RzL3RyYWRlLXZhbGlkYXRpb24udGVzdC50cyBpcyBub3Qgc3BlY2lmaWVkIGFuZCBpdCBkb2Vzbid0IHBhcnNlIGFzIENvbW1vbkpTLgojIFJlcGFyc2luZyBhcyBFUyBtb2R1bGUgYmVjYXVzZSBtb2R1bGUgc3ludGF4IHdhcyBkZXRlY3RlZC4gVGhpcyBpbmN1cnMgYSBwZXJmb3JtYW5jZSBvdmVyaGVhZC4KIyBUbyBlbGltaW5hdGUgdGhpcyB3YXJuaW5nLCBhZGQgInR5cGUiOiAibW9kdWxlIiB0byAvcHJpdmF0ZS92YXIvZm9sZGVycy84ci92M21oMHIyZDF0NzZtczhzODZ4ZGpfM2gwMDAwZ24vVC92ZXJ0c2FpLWJvdW5kYXJ5LTZkdmVtd3pjL2ZpbmFsLWluZGV4LXI3L3BhY2thZ2UuanNvbi4KIyAoVXNlIGBub2RlIC0tdHJhY2Utd2FybmluZ3MgLi4uYCB0byBzaG93IHdoZXJlIHRoZSB3YXJuaW5nIHdhcyBjcmVhdGVkKQojIFN1YnRlc3Q6IFAmTCBwcm92ZW5hbmNlIGFuZCBmaW5nZXJwcmludHMgb24gdGhlIHdheSBiYWNrIG91dAogICAgIyBTdWJ0ZXN0OiByZWFkcyBhIGxlZ2FjeSB0cmFkZSB3aXRoIG5vIHByb3ZlbmFuY2UgZmllbGRzIGFzIGRlcml2ZWQgYW5kIHVuYWRqdXN0ZWQKICAgIG9rIDEgLSByZWFkcyBhIGxlZ2FjeSB0cmFkZSB3aXRoIG5vIHByb3ZlbmFuY2UgZmllbGRzIGFzIGRlcml2ZWQgYW5kIHVuYWRqdXN0ZWQKICAgICAgLS0tCiAgICAgIGR1cmF0aW9uX21zOiAxNDYuOTM3NjY3CiAgICAgIHR5cGU6ICd0ZXN0JwogICAgICAuLi4KICAgICMgU3VidGVzdDogcm91bmQtdHJpcHMgYSB0cmFkZSB3aG9zZSBmaWd1cmUgY2FtZSBmcm9tIGl0cyBzb3VyY2UKICAgIG9rIDIgLSByb3VuZC10cmlwcyBhIHRyYWRlIHdob3NlIGZpZ3VyZSBjYW1lIGZyb20gaXRzIHNvdXJjZQogICAgICAtLS0KICAgICAgZHVyYXRpb25fbXM6IDU1LjI2OTUKICAgICAgdHlwZTogJ3Rlc3QnCiAgICAgIC4uLgogICAgMS4uMgpvayAxIC0gUCZMIHByb3ZlbmFuY2UgYW5kIGZpbmdlcnByaW50cyBvbiB0aGUgd2F5IGJhY2sgb3V0CiAgLS0tCiAgZHVyYXRpb25fbXM6IDIwMi44MDA1NDEKICB0eXBlOiAnc3VpdGUnCiAgLi4uCjEuLjEKIyB0ZXN0cyAyCiMgc3VpdGVzIDEKIyBwYXNzIDIKIyBmYWlsIDAKIyBjYW5jZWxsZWQgMAojIHNraXBwZWQgMAojIHRvZG8gMAojIGR1cmF0aW9uX21zIDU3MS40MjM0MTcK",
+  "logEncoding": "base64; decode then SHA256 must equal logSha256"
+}

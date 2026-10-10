@@ -1,0 +1,1482 @@
+TAP version 13
+# (node:55329) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-parser-foundation.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: strict bounded generic CSV foundation
+    # Subtest: supports quoted multiline values, escaped quotes, BOM and physical line references
+    ok 1 - supports quoted multiline values, escaped quotes, BOM and physical line references
+      ---
+      duration_ms: 1.055291
+      type: 'test'
+      ...
+    # Subtest: rejects malformed quoting, inconsistent widths, duplicate named columns and binary text
+    ok 2 - rejects malformed quoting, inconsistent widths, duplicate named columns and binary text
+      ---
+      duration_ms: 0.36525
+      type: 'test'
+      ...
+    # Subtest: enforces every parser dimension at the boundary
+    ok 3 - enforces every parser dimension at the boundary
+      ---
+      duration_ms: 0.302084
+      type: 'test'
+      ...
+    # Subtest: bounds actual UTF-8 bytes and scanning work without logging row contents
+    ok 4 - bounds actual UTF-8 bytes and scanning work without logging row contents
+      ---
+      duration_ms: 21.206542
+      type: 'test'
+      ...
+    # Subtest: never gives magic object keys prototype semantics
+    ok 5 - never gives magic object keys prototype semantics
+      ---
+      duration_ms: 0.643917
+      type: 'test'
+      ...
+    1..5
+ok 1 - strict bounded generic CSV foundation
+  ---
+  duration_ms: 24.558875
+  type: 'suite'
+  ...
+# (node:55330) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-2-corrections.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: remaining canonical runtime and preset grammar contract
+    # Subtest: rejects malformed origins at candidate, event, collection, aggregate and bridge boundaries
+    ok 1 - rejects malformed origins at candidate, event, collection, aggregate and bridge boundaries
+      ---
+      duration_ms: 26.644041
+      type: 'test'
+      ...
+    # Subtest: decodes every evidence discriminant without coercion
+    ok 2 - decodes every evidence discriminant without coercion
+      ---
+      duration_ms: 17.791541
+      type: 'test'
+      ...
+    # Subtest: rejects malformed external identifiers before key construction and extensions before sizing
+    ok 3 - rejects malformed external identifiers before key construction and extensions before sizing
+      ---
+      duration_ms: 23.656333
+      type: 'test'
+      ...
+    # Subtest: never executes outer or nested accessors
+    ok 4 - never executes outer or nested accessors
+      ---
+      duration_ms: 1.106083
+      type: 'test'
+      ...
+    # Subtest: preserves independent valid records, uniqueness, financial evidence and valid origins
+    ok 5 - preserves independent valid records, uniqueness, financial evidence and valid origins
+      ---
+      duration_ms: 18.495125
+      type: 'test'
+      ...
+    # Subtest: accepts the one preset grammar through definition, mapping, provenance and canonical origin
+    ok 6 - accepts the one preset grammar through definition, mapping, provenance and canonical origin
+      ---
+      duration_ms: 23.93775
+      type: 'test'
+      ...
+    # Subtest: rejects invalid preset IDs consistently while retaining narrower reference contracts
+    ok 7 - rejects invalid preset IDs consistently while retaining narrower reference contracts
+      ---
+      duration_ms: 3.689375
+      type: 'test'
+      ...
+    # Subtest: preserves exact current origin authority after sharing the preset grammar
+    ok 8 - preserves exact current origin authority after sharing the preset grammar
+      ---
+      duration_ms: 1.456625
+      type: 'test'
+      ...
+    # Subtest: rejects accessor-backed preset IDs consistently without reading them
+    ok 9 - rejects accessor-backed preset IDs consistently without reading them
+      ---
+      duration_ms: 0.63525
+      type: 'test'
+      ...
+    1..9
+ok 2 - remaining canonical runtime and preset grammar contract
+  ---
+  duration_ms: 119.345583
+  type: 'suite'
+  ...
+# Subtest: Phase 2 correction: bounded runtime validation
+    # Subtest: blocks invalid runtime discriminants and non-JSON numeric values
+    ok 1 - blocks invalid runtime discriminants and non-JSON numeric values
+      ---
+      duration_ms: 0.656958
+      type: 'test'
+      ...
+    # Subtest: handles a 10,000-observation chain iteratively and fails at the depth bound
+    ok 2 - handles a 10,000-observation chain iteratively and fails at the depth bound
+      ---
+      duration_ms: 114.219833
+      type: 'test'
+      ...
+    1..2
+ok 3 - Phase 2 correction: bounded runtime validation
+  ---
+  duration_ms: 115.103916
+  type: 'suite'
+  ...
+# Subtest: Astra Phase 2 re-audit reproductions
+    # Subtest: uses native collection contents, rejects custom properties and prototypes, and bounds aggregate traversal
+    ok 1 - uses native collection contents, rejects custom properties and prototypes, and bounds aggregate traversal
+      ---
+      duration_ms: 60.601333
+      type: 'test'
+      ...
+    # Subtest: returns invalid results for malformed public helpers without executing accessors
+    ok 2 - returns invalid results for malformed public helpers without executing accessors
+      ---
+      duration_ms: 1.17475
+      type: 'test'
+      ...
+    # Subtest: blocks impossible confirmed split timestamps and enforces format literals
+    ok 3 - blocks impossible confirmed split timestamps and enforces format literals
+      ---
+      duration_ms: 24.327542
+      type: 'test'
+      ...
+    # Subtest: rejects EUR source to USD canonical output even with a valid matching USD confirmation
+    ok 4 - rejects EUR source to USD canonical output even with a valid matching USD confirmation
+      ---
+      duration_ms: 4.457167
+      type: 'test'
+      ...
+    # Subtest: keeps authoritative component facts when an advisory total names an alias
+    ok 5 - keeps authoritative component facts when an advisory total names an alias
+      ---
+      duration_ms: 1.722209
+      type: 'test'
+      ...
+    # Subtest: invalidates allocation authority when a middle resolved member changes without changing group extent
+    ok 6 - invalidates allocation authority when a middle resolved member changes without changing group extent
+      ---
+      duration_ms: 12.414667
+      type: 'test'
+      ...
+    1..6
+ok 4 - Astra Phase 2 re-audit reproductions
+  ---
+  duration_ms: 104.932916
+  type: 'suite'
+  ...
+# Subtest: Phase 2 correction: strict time agreement
+    # Subtest: uses one inclusive year 0001 through 9999 range for offset and epoch inputs
+    ok 1 - uses one inclusive year 0001 through 9999 range for offset and epoch inputs
+      ---
+      duration_ms: 0.295458
+      type: 'test'
+      ...
+    # Subtest: requires retained fold evidence for an ambiguous local timestamp
+    ok 2 - requires retained fold evidence for an ambiguous local timestamp
+      ---
+      duration_ms: 5.204167
+      type: 'test'
+      ...
+    1..2
+ok 5 - Phase 2 correction: strict time agreement
+  ---
+  duration_ms: 5.605916
+  type: 'suite'
+  ...
+# Subtest: Phase 2 correction: semantic confirmations and mapping readiness
+    # Subtest: does not let a EUR currency confirmation authorize unrelated semantics or USD
+    ok 1 - does not let a EUR currency confirmation authorize unrelated semantics or USD
+      ---
+      duration_ms: 0.811292
+      type: 'test'
+      ...
+    # Subtest: rejects unavailable required fields, unknown formats, separator conflicts, and conflicting timestamp forms
+    ok 2 - rejects unavailable required fields, unknown formats, separator conflicts, and conflicting timestamp forms
+      ---
+      duration_ms: 2.593916
+      type: 'test'
+      ...
+    # Subtest: binds provenance and saved mappings to positive current revisions and source columns
+    ok 3 - binds provenance and saved mappings to positive current revisions and source columns
+      ---
+      duration_ms: 0.598167
+      type: 'test'
+      ...
+    # Subtest: uses a semantic mapping digest and binds provenance confirmations to the relevant target
+    ok 4 - uses a semantic mapping digest and binds provenance confirmations to the relevant target
+      ---
+      duration_ms: 4.906916
+      type: 'test'
+      ...
+    1..4
+ok 6 - Phase 2 correction: semantic confirmations and mapping readiness
+  ---
+  duration_ms: 9.044458
+  type: 'suite'
+  ...
+# Subtest: Phase 2 correction: deterministic financial resolution
+    # Subtest: rejects conflicting totals independent of input order and never treats malformed P&L as missing
+    ok 1 - rejects conflicting totals independent of input order and never treats malformed P&L as missing
+      ---
+      duration_ms: 0.329833
+      type: 'test'
+      ...
+    # Subtest: preserves distinct equal component charges and refuses component-only fee completeness
+    ok 2 - preserves distinct equal component charges and refuses component-only fee completeness
+      ---
+      duration_ms: 0.372166
+      type: 'test'
+      ...
+    1..2
+ok 7 - Phase 2 correction: deterministic financial resolution
+  ---
+  duration_ms: 0.767417
+  type: 'suite'
+  ...
+# Subtest: Phase 2 correction: group authority and instrument projection
+    # Subtest: preserves group-only evidence with unknown membership but blocks allocation
+    ok 1 - preserves group-only evidence with unknown membership but blocks allocation
+      ---
+      duration_ms: 1.057458
+      type: 'test'
+      ...
+    # Subtest: blocks fake trade members and exact allocation without authority
+    ok 2 - blocks fake trade members and exact allocation without authority
+      ---
+      duration_ms: 0.296333
+      type: 'test'
+      ...
+    # Subtest: requires source allocation provenance to bind the exact group and allocation digest
+    ok 3 - requires source allocation provenance to bind the exact group and allocation digest
+      ---
+      duration_ms: 1.7605
+      type: 'test'
+      ...
+    # Subtest: canonicalizes equivalent contract decimals and refuses lossy stock identity projection
+    ok 4 - canonicalizes equivalent contract decimals and refuses lossy stock identity projection
+      ---
+      duration_ms: 0.476708
+      type: 'test'
+      ...
+    1..4
+ok 8 - Phase 2 correction: group authority and instrument projection
+  ---
+  duration_ms: 3.686458
+  type: 'suite'
+  ...
+# Subtest: Phase 2 re-audit: public runtime and resource boundaries
+    # Subtest: rejects malformed nested values without throwing and revalidates the bridge
+    ok 1 - rejects malformed nested values without throwing and revalidates the bridge
+      ---
+      duration_ms: 0.834708
+      type: 'test'
+      ...
+    # Subtest: enforces semantic graph depth independent of representation order
+    ok 2 - enforces semantic graph depth independent of representation order
+      ---
+      duration_ms: 2.923666
+      type: 'test'
+      ...
+    # Subtest: counts escaped JSON bytes, bounds decimals, and caps aggregate diagnostics
+    ok 3 - counts escaped JSON bytes, bounds decimals, and caps aggregate diagnostics
+      ---
+      duration_ms: 71.872292
+      type: 'test'
+      ...
+    1..3
+ok 9 - Phase 2 re-audit: public runtime and resource boundaries
+  ---
+  duration_ms: 75.735333
+  type: 'suite'
+  ...
+# Subtest: Phase 2 re-audit: strict mapping and semantic authority
+    # Subtest: keeps drafts with unavailable or ambiguous time evidence non-executable
+    ok 1 - keeps drafts with unavailable or ambiguous time evidence non-executable
+      ---
+      duration_ms: 2.859625
+      type: 'test'
+      ...
+    # Subtest: keeps semantically equivalent action ordering confirmed
+    ok 2 - keeps semantically equivalent action ordering confirmed
+      ---
+      duration_ms: 1.392625
+      type: 'test'
+      ...
+    # Subtest: does not let an allowlist turn a currency decision into timestamp provenance
+    ok 3 - does not let an allowlist turn a currency decision into timestamp provenance
+      ---
+      duration_ms: 4.251333
+      type: 'test'
+      ...
+    # Subtest: rejects unavailable row currency and unresolved dynamic instrument identity
+    ok 4 - rejects unavailable row currency and unresolved dynamic instrument identity
+      ---
+      duration_ms: 0.733959
+      type: 'test'
+      ...
+    1..4
+ok 10 - Phase 2 re-audit: strict mapping and semantic authority
+  ---
+  duration_ms: 9.386084
+  type: 'suite'
+  ...
+# Subtest: Phase 2 re-audit: financial facts and validated group membership
+    # Subtest: deduplicates repeated reports of one fact while retaining distinct equal or unequal charges
+    ok 1 - deduplicates repeated reports of one fact while retaining distinct equal or unequal charges
+      ---
+      duration_ms: 0.477875
+      type: 'test'
+      ...
+    # Subtest: blocks cross-scope totals and never resolves invalid graphs
+    ok 2 - blocks cross-scope totals and never resolves invalid graphs
+      ---
+      duration_ms: 0.228792
+      type: 'test'
+      ...
+    # Subtest: does not let repeated reports of one charge feed unrelated totals and retains the strongest report
+    ok 3 - does not let repeated reports of one charge feed unrelated totals and retains the strongest report
+      ---
+      duration_ms: 0.389375
+      type: 'test'
+      ...
+    # Subtest: cannot manufacture group members or accounting days beside the canonical event set
+    ok 4 - cannot manufacture group members or accounting days beside the canonical event set
+      ---
+      duration_ms: 0.8135
+      type: 'test'
+      ...
+    # Subtest: requires fully validated allocation confirmations
+    ok 5 - requires fully validated allocation confirmations
+      ---
+      duration_ms: 0.694875
+      type: 'test'
+      ...
+    1..5
+ok 11 - Phase 2 re-audit: financial facts and validated group membership
+  ---
+  duration_ms: 2.741833
+  type: 'suite'
+  ...
+# Subtest: Phase 2 re-audit: timestamp semantic equality
+    # Subtest: accepts property-order changes but rejects unsupported timestamp fields
+    ok 1 - accepts property-order changes but rejects unsupported timestamp fields
+      ---
+      duration_ms: 0.154041
+      type: 'test'
+      ...
+    1..1
+ok 12 - Phase 2 re-audit: timestamp semantic equality
+  ---
+  duration_ms: 0.197583
+  type: 'suite'
+  ...
+# Subtest: Phase 2 final correction invariants
+    # Subtest: rejects reproduced malformed public-boundary inputs without throwing or invoking accessors
+    ok 1 - rejects reproduced malformed public-boundary inputs without throwing or invoking accessors
+      ---
+      duration_ms: 0.77675
+      type: 'test'
+      ...
+    # Subtest: requires confirmed constants to satisfy canonical target semantics
+    ok 2 - requires confirmed constants to satisfy canonical target semantics
+      ---
+      duration_ms: 2.518292
+      type: 'test'
+      ...
+    # Subtest: uses one normalized action token for semantic digesting and interpretation
+    ok 3 - uses one normalized action token for semantic digesting and interpretation
+      ---
+      duration_ms: 0.402083
+      type: 'test'
+      ...
+    # Subtest: rejects provenance whose normalized currency contradicts its confirmation
+    ok 4 - rejects provenance whose normalized currency contradicts its confirmation
+      ---
+      duration_ms: 0.543541
+      type: 'test'
+      ...
+    # Subtest: enforces decimal and caller-supplied index ceilings before semantic work
+    ok 5 - enforces decimal and caller-supplied index ceilings before semantic work
+      ---
+      duration_ms: 1.17025
+      type: 'test'
+      ...
+    # Subtest: rejects malformed local fractions without throwing
+    ok 6 - rejects malformed local fractions without throwing
+      ---
+      duration_ms: 0.54975
+      type: 'test'
+      ...
+    # Subtest: allocates only additive facts and invalidates authority when membership changes
+    ok 7 - allocates only additive facts and invalidates authority when membership changes
+      ---
+      duration_ms: 4.933292
+      type: 'test'
+      ...
+    1..7
+ok 13 - Phase 2 final correction invariants
+  ---
+  duration_ms: 11.104875
+  type: 'suite'
+  ...
+# Subtest: Phase 2 mapping and provenance source-binding regressions
+    # Subtest: rejects malformed transforms before interpreting constants and rejects malformed grouping
+    ok 1 - rejects malformed transforms before interpreting constants and rejects malformed grouping
+      ---
+      duration_ms: 8.993333
+      type: 'test'
+      ...
+    # Subtest: interprets confirmed timestamp constants with their declared offset format, not generic ISO
+    ok 2 - interprets confirmed timestamp constants with their declared offset format, not generic ISO
+      ---
+      duration_ms: 1.917292
+      type: 'test'
+      ...
+    # Subtest: requires provenance columns and normalized numeric values to follow the declared mapping
+    ok 3 - requires provenance columns and normalized numeric values to follow the declared mapping
+      ---
+      duration_ms: 1.672917
+      type: 'test'
+      ...
+    # Subtest: allows confirmed file-level currency without inventing a row source column
+    ok 4 - allows confirmed file-level currency without inventing a row source column
+      ---
+      duration_ms: 1.347542
+      type: 'test'
+      ...
+    # Subtest: rejects malformed caller-supplied confirmation indexes without throwing
+    ok 5 - rejects malformed caller-supplied confirmation indexes without throwing
+      ---
+      duration_ms: 0.647417
+      type: 'test'
+      ...
+    1..5
+ok 14 - Phase 2 mapping and provenance source-binding regressions
+  ---
+  duration_ms: 14.776958
+  type: 'suite'
+  ...
+# Subtest: Phase 2 final runtime, readiness, and provenance corrections
+    # Subtest: rejects nested accessors and malformed confirmation/provenance references without coercion or throws
+    ok 1 - rejects nested accessors and malformed confirmation/provenance references without coercion or throws
+      ---
+      duration_ms: 1.996292
+      type: 'test'
+      ...
+    # Subtest: uses one semantic interpreter for transformed constants, timestamp formats, and DST fold defaults
+    ok 2 - uses one semantic interpreter for transformed constants, timestamp formats, and DST fold defaults
+      ---
+      duration_ms: 9.119125
+      type: 'test'
+      ...
+    # Subtest: derives mandatory confirmations from the exact mapping and rejects duplicate or impossible provenance
+    ok 3 - derives mandatory confirmations from the exact mapping and rejects duplicate or impossible provenance
+      ---
+      duration_ms: 3.809167
+      type: 'test'
+      ...
+    1..3
+ok 15 - Phase 2 final runtime, readiness, and provenance corrections
+  ---
+  duration_ms: 15.113958
+  type: 'suite'
+  ...
+# Subtest: Phase 2 Astra remaining correction contract
+    # Subtest: fully decodes public interpretation and provenance records before semantic access
+    ok 1 - fully decodes public interpretation and provenance records before semantic access
+      ---
+      duration_ms: 3.180417
+      type: 'test'
+      ...
+    # Subtest: uses the combined strict timestamp interpreter for split twelve-hour offset values
+    ok 2 - uses the combined strict timestamp interpreter for split twelve-hour offset values
+      ---
+      duration_ms: 15.178542
+      type: 'test'
+      ...
+    # Subtest: derives fee and external identifier authority from the mapping rather than caller assertions
+    ok 3 - derives fee and external identifier authority from the mapping rather than caller assertions
+      ---
+      duration_ms: 6.689042
+      type: 'test'
+      ...
+    1..3
+ok 16 - Phase 2 Astra remaining correction contract
+  ---
+  duration_ms: 25.4035
+  type: 'suite'
+  ...
+# Subtest: Phase 2 final authority and runtime-boundary corrections
+    # Subtest: fully decodes scalar bindings at mapping, confirmation, and provider-preset boundaries
+    ok 1 - fully decodes scalar bindings at mapping, confirmation, and provider-preset boundaries
+      ---
+      duration_ms: 1.682959
+      type: 'test'
+      ...
+    # Subtest: rejects invalid external identifier namespaces through provenance for every mapping origin
+    ok 2 - rejects invalid external identifier namespaces through provenance for every mapping origin
+      ---
+      duration_ms: 11.170833
+      type: 'test'
+      ...
+    # Subtest: accepts valid named and null external identifier scopes without weakening the legacy gate
+    ok 3 - accepts valid named and null external identifier scopes without weakening the legacy gate
+      ---
+      duration_ms: 10.117834
+      type: 'test'
+      ...
+    # Subtest: derives saved-mapping revision authority from the mapping origin
+    ok 4 - derives saved-mapping revision authority from the mapping origin
+      ---
+      duration_ms: 2.251917
+      type: 'test'
+      ...
+    # Subtest: derives provider preset identity and version from the mapping origin
+    ok 5 - derives provider preset identity and version from the mapping origin
+      ---
+      duration_ms: 2.722958
+      type: 'test'
+      ...
+    1..5
+ok 17 - Phase 2 final authority and runtime-boundary corrections
+  ---
+  duration_ms: 28.208792
+  type: 'suite'
+  ...
+# (node:55331) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-2.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Phase 2 canonical evidence and validation
+    # Subtest: distinguishes missing, unknown, malformed, and known zero
+    ok 1 - distinguishes missing, unknown, malformed, and known zero
+      ---
+      duration_ms: 5.072875
+      type: 'test'
+      ...
+    # Subtest: keeps distinct derivatives contracts distinct and gates them at the legacy bridge
+    ok 2 - keeps distinct derivatives contracts distinct and gates them at the legacy bridge
+      ---
+      duration_ms: 3.691625
+      type: 'test'
+      ...
+    # Subtest: validates the extension boundary for all declared asset classes
+    ok 3 - validates the extension boundary for all declared asset classes
+      ---
+      duration_ms: 2.002417
+      type: 'test'
+      ...
+    1..3
+ok 18 - Phase 2 canonical evidence and validation
+  ---
+  duration_ms: 11.616333
+  type: 'suite'
+  ...
+# Subtest: Phase 2 time contract
+    # Subtest: requires explicit offset or confirmed timezone and preserves nanoseconds
+    ok 1 - requires explicit offset or confirmed timezone and preserves nanoseconds
+      ---
+      duration_ms: 0.576875
+      type: 'test'
+      ...
+    # Subtest: rejects DST gaps and requires a fold decision
+    ok 2 - rejects DST gaps and requires a fold decision
+      ---
+      duration_ms: 23.860292
+      type: 'test'
+      ...
+    # Subtest: detects a non-hour DST fold
+    ok 3 - detects a non-hour DST fold
+      ---
+      duration_ms: 2.358542
+      type: 'test'
+      ...
+    # Subtest: rejects impossible calendar values and inconsistent serialized timestamps
+    ok 4 - rejects impossible calendar values and inconsistent serialized timestamps
+      ---
+      duration_ms: 0.664167
+      type: 'test'
+      ...
+    1..4
+ok 19 - Phase 2 time contract
+  ---
+  duration_ms: 28.123666
+  type: 'suite'
+  ...
+# Subtest: Phase 2 financial observations and groups
+    # Subtest: prevents total/component double counting and detects authoritative conflicts
+    ok 1 - prevents total/component double counting and detects authoritative conflicts
+      ---
+      duration_ms: 3.108291
+      type: 'test'
+      ...
+    # Subtest: rejects negative canonical costs while allowing negative P&L
+    ok 2 - rejects negative canonical costs while allowing negative P&L
+      ---
+      duration_ms: 0.838209
+      type: 'test'
+      ...
+    # Subtest: refuses mixed denominations rather than applying implicit FX
+    ok 3 - refuses mixed denominations rather than applying implicit FX
+      ---
+      duration_ms: 0.338125
+      type: 'test'
+      ...
+    # Subtest: conserves exact allocations and refuses invented cross-day attribution
+    ok 4 - conserves exact allocations and refuses invented cross-day attribution
+      ---
+      duration_ms: 17.12175
+      type: 'test'
+      ...
+    1..4
+ok 20 - Phase 2 financial observations and groups
+  ---
+  duration_ms: 21.654208
+  type: 'suite'
+  ...
+# Subtest: Phase 2 mapping, fingerprints, and provenance
+    # Subtest: requires current confirmations, detects conflicting targets, and rejects executable transforms
+    ok 1 - requires current confirmations, detects conflicting targets, and rejects executable transforms
+      ---
+      duration_ms: 7.181625
+      type: 'test'
+      ...
+    # Subtest: blocks side/sign contradictions
+    ok 2 - blocks side/sign contradictions
+      ---
+      duration_ms: 0.301
+      type: 'test'
+      ...
+    # Subtest: fingerprints exact ordered structure and exposes normalized-header ambiguity
+    ok 3 - fingerprints exact ordered structure and exposes normalized-header ambiguity
+      ---
+      duration_ms: 0.437
+      type: 'test'
+      ...
+    # Subtest: invalidates confirmations when schema or mapping changes
+    ok 4 - invalidates confirmations when schema or mapping changes
+      ---
+      duration_ms: 5.198125
+      type: 'test'
+      ...
+    # Subtest: binds saved mappings to their owner, identity, revision, and exact schema
+    ok 5 - binds saved mappings to their owner, identity, revision, and exact schema
+      ---
+      duration_ms: 0.466541
+      type: 'test'
+      ...
+    # Subtest: keeps provider knowledge a versioned preset of the same mapping contract
+    ok 6 - keeps provider knowledge a versioned preset of the same mapping contract
+      ---
+      duration_ms: 0.680041
+      type: 'test'
+      ...
+    # Subtest: can explicitly map an unavailable fee without turning it into zero
+    ok 7 - can explicitly map an unavailable fee without turning it into zero
+      ---
+      duration_ms: 3.627917
+      type: 'test'
+      ...
+    1..7
+ok 21 - Phase 2 mapping, fingerprints, and provenance
+  ---
+  duration_ms: 18.201667
+  type: 'suite'
+  ...
+# Subtest: Phase 2 legacy compatibility boundary
+    # Subtest: preserves explicit zero but refuses unknown fees
+    ok 1 - preserves explicit zero but refuses unknown fees
+      ---
+      duration_ms: 4.502083
+      type: 'test'
+      ...
+    # Subtest: can retain known reported net while fees remain a separate requirement
+    ok 2 - can retain known reported net while fees remain a separate requirement
+      ---
+      duration_ms: 1.092708
+      type: 'test'
+      ...
+    # Subtest: rejects financial groups and sub-millisecond precision
+    ok 3 - rejects financial groups and sub-millisecond precision
+      ---
+      duration_ms: 0.383292
+      type: 'test'
+      ...
+    # Subtest: refuses to erase issuer/scope from canonical external identifiers
+    ok 4 - refuses to erase issuer/scope from canonical external identifiers
+      ---
+      duration_ms: 0.252167
+      type: 'test'
+      ...
+    # Subtest: makes generic, preset, and saved-mapping equivalents converge on Phase 1 identity
+    ok 5 - makes generic, preset, and saved-mapping equivalents converge on Phase 1 identity
+      ---
+      duration_ms: 2.055958
+      type: 'test'
+      ...
+    # Subtest: has deterministic digests and stable JSON semantics
+    ok 6 - has deterministic digests and stable JSON semantics
+      ---
+      duration_ms: 0.268792
+      type: 'test'
+      ...
+    # Subtest: validates financial observation references structurally
+    ok 7 - validates financial observation references structurally
+      ---
+      duration_ms: 0.300542
+      type: 'test'
+      ...
+    1..7
+ok 22 - Phase 2 legacy compatibility boundary
+  ---
+  duration_ms: 9.191584
+  type: 'suite'
+  ...
+# (node:55332) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-contract.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: empty draft factory has the exact incomplete shape
+ok 23 - empty draft factory has the exact incomplete shape
+  ---
+  duration_ms: 1.50375
+  type: 'test'
+  ...
+# Subtest: empty draft factory returns fresh nested containers
+ok 24 - empty draft factory returns fresh nested containers
+  ---
+  duration_ms: 0.278292
+  type: 'test'
+  ...
+# Subtest: empty draft decodes as an incomplete draft
+ok 25 - empty draft decodes as an incomplete draft
+  ---
+  duration_ms: 0.823833
+  type: 'test'
+  ...
+# Subtest: successful draft decoding detaches all caller-owned data
+ok 26 - successful draft decoding detaches all caller-owned data
+  ---
+  duration_ms: 0.409292
+  type: 'test'
+  ...
+# Subtest: draft root and nested null-prototype records decode
+ok 27 - draft root and nested null-prototype records decode
+  ---
+  duration_ms: 0.355167
+  type: 'test'
+  ...
+# Subtest: every required draft root property is required
+ok 28 - every required draft root property is required
+  ---
+  duration_ms: 0.311083
+  type: 'test'
+  ...
+# Subtest: draft rejects extra authority-bearing root properties
+ok 29 - draft rejects extra authority-bearing root properties
+  ---
+  duration_ms: 0.30375
+  type: 'test'
+  ...
+# Subtest: draft version failures distinguish unsupported integers from invalid versions
+ok 30 - draft version failures distinguish unsupported integers from invalid versions
+  ---
+  duration_ms: 2.319125
+  type: 'test'
+  ...
+# Subtest: column, constant and composition inputs are preserved exactly
+ok 31 - column, constant and composition inputs are preserved exactly
+  ---
+  duration_ms: 0.999125
+  type: 'test'
+  ...
+# Subtest: draft rejects unknown transforms and targets
+ok 32 - draft rejects unknown transforms and targets
+  ---
+  duration_ms: 0.868708
+  type: 'test'
+  ...
+# Subtest: missing and unknown unavailable inputs stay distinct
+ok 33 - missing and unknown unavailable inputs stay distinct
+  ---
+  duration_ms: 0.514875
+  type: 'test'
+  ...
+# Subtest: semantic conflicts remain structurally valid drafts
+ok 34 - semantic conflicts remain structurally valid drafts
+  ---
+  duration_ms: 2.3715
+  type: 'test'
+  ...
+# Subtest: all accepted financial targets decode and false targets fail
+ok 35 - all accepted financial targets decode and false targets fail
+  ---
+  duration_ms: 0.540833
+  type: 'test'
+  ...
+# Subtest: unknown nested keys are rejected in every draft section
+ok 36 - unknown nested keys are rejected in every draft section
+  ---
+  duration_ms: 0.472375
+  type: 'test'
+  ...
+# Subtest: null policy choices remain null without default insertion
+ok 37 - null policy choices remain null without default insertion
+  ---
+  duration_ms: 0.139666
+  type: 'test'
+  ...
+# Subtest: ignored column ordinals enforce only the structural CSV bound
+ok 38 - ignored column ordinals enforce only the structural CSV bound
+  ---
+  duration_ms: 0.164792
+  type: 'test'
+  ...
+# Subtest: entry count boundary is 128
+ok 39 - entry count boundary is 128
+  ---
+  duration_ms: 2.318917
+  type: 'test'
+  ...
+# Subtest: action count boundary is 128
+ok 40 - action count boundary is 128
+  ---
+  duration_ms: 0.818333
+  type: 'test'
+  ...
+# Subtest: ignored-column count boundary is 128
+ok 41 - ignored-column count boundary is 128
+  ---
+  duration_ms: 0.249083
+  type: 'test'
+  ...
+# Subtest: financial declaration count boundary is 128
+ok 42 - financial declaration count boundary is 128
+  ---
+  duration_ms: 1.085958
+  type: 'test'
+  ...
+# Subtest: composition input count boundary is eight
+ok 43 - composition input count boundary is eight
+  ---
+  duration_ms: 0.251791
+  type: 'test'
+  ...
+# Subtest: transform count boundary is eight
+ok 44 - transform count boundary is eight
+  ---
+  duration_ms: 0.188834
+  type: 'test'
+  ...
+# Subtest: scalar and confirmation-reference length boundaries are resource limits
+ok 45 - scalar and confirmation-reference length boundaries are resource limits
+  ---
+  duration_ms: 0.238791
+  type: 'test'
+  ...
+# Subtest: draft byte limit uses encoded JSON bytes
+ok 46 - draft byte limit uses encoded JSON bytes
+  ---
+  duration_ms: 11.977875
+  type: 'test'
+  ...
+# Subtest: draft byte boundary distinguishes UTF-8 bytes from string length
+ok 47 - draft byte boundary distinguishes UTF-8 bytes from string length
+  ---
+  duration_ms: 25.077625
+  type: 'test'
+  ...
+# Subtest: aggregate graph depth and edge overflows are resource failures
+ok 48 - aggregate graph depth and edge overflows are resource failures
+  ---
+  duration_ms: 10.896208
+  type: 'test'
+  ...
+# Subtest: draft getters fail without invocation
+ok 49 - draft getters fail without invocation
+  ---
+  duration_ms: 0.20475
+  type: 'test'
+  ...
+# Subtest: hostile JSON-like draft structures fail safely
+ok 50 - hostile JSON-like draft structures fail safely
+  ---
+  duration_ms: 0.1805
+  type: 'test'
+  ...
+# Subtest: account context decodes, sorts markets, and matches the fixed digest
+ok 51 - account context decodes, sorts markets, and matches the fixed digest
+  ---
+  duration_ms: 3.663667
+  type: 'test'
+  ...
+# Subtest: account digest ignores input market and object-key order
+ok 52 - account digest ignores input market and object-key order
+  ---
+  duration_ms: 0.345917
+  type: 'test'
+  ...
+# Subtest: every relevant account-context change alters the digest
+ok 53 - every relevant account-context change alters the digest
+  ---
+  duration_ms: 0.558333
+  type: 'test'
+  ...
+# Subtest: account context rejects extra fields, duplicates, and invalid account semantics
+ok 54 - account context rejects extra fields, duplicates, and invalid account semantics
+  ---
+  duration_ms: 0.265709
+  type: 'test'
+  ...
+# Subtest: archived account context remains structurally valid and hashable
+ok 55 - archived account context remains structurally valid and hashable
+  ---
+  duration_ms: 0.099416
+  type: 'test'
+  ...
+# Subtest: account context rejects oversized local collections and strings
+ok 56 - account context rejects oversized local collections and strings
+  ---
+  duration_ms: 0.094625
+  type: 'test'
+  ...
+# Subtest: account and workflow decoders accept null-prototype records
+ok 57 - account and workflow decoders accept null-prototype records
+  ---
+  duration_ms: 0.1585
+  type: 'test'
+  ...
+# Subtest: workflow context accepts exact and rounded source precision
+ok 58 - workflow context accepts exact and rounded source precision
+  ---
+  duration_ms: 0.077916
+  type: 'test'
+  ...
+# Subtest: workflow context rejects invalid precision, unsupported policy, and bad versions
+ok 59 - workflow context rejects invalid precision, unsupported policy, and bad versions
+  ---
+  duration_ms: 0.251125
+  type: 'test'
+  ...
+# Subtest: account and workflow getters fail without invocation
+ok 60 - account and workflow getters fail without invocation
+  ---
+  duration_ms: 0.086042
+  type: 'test'
+  ...
+# Subtest: account and workflow decoders reject exotic and unsupported runtime values
+ok 61 - account and workflow decoders reject exotic and unsupported runtime values
+  ---
+  duration_ms: 0.100042
+  type: 'test'
+  ...
+# Subtest: account and workflow decoders reject sparse, cyclic, symbol-keyed, and descriptor-hostile structures
+ok 62 - account and workflow decoders reject sparse, cyclic, symbol-keyed, and descriptor-hostile structures
+  ---
+  duration_ms: 0.141916
+  type: 'test'
+  ...
+# Subtest: origin revision extraction follows canonical Phase 2 origin grammar
+ok 63 - origin revision extraction follows canonical Phase 2 origin grammar
+  ---
+  duration_ms: 0.231375
+  type: 'test'
+  ...
+# Subtest: origin revisions reject invalid revisions, grammar, extra fields, and kinds
+ok 64 - origin revisions reject invalid revisions, grammar, extra fields, and kinds
+  ---
+  duration_ms: 0.138958
+  type: 'test'
+  ...
+# Subtest: origin getter fails without invocation
+ok 65 - origin getter fails without invocation
+  ---
+  duration_ms: 0.055916
+  type: 'test'
+  ...
+# Subtest: all 25 import-session transitions match the exact adjacency table
+ok 66 - all 25 import-session transitions match the exact adjacency table
+  ---
+  duration_ms: 0.182459
+  type: 'test'
+  ...
+# Subtest: malformed import-session states return false without coercion
+ok 67 - malformed import-session states return false without coercion
+  ---
+  duration_ms: 0.052792
+  type: 'test'
+  ...
+# (node:55333) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-session-repository.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: 1-3 exact reservation shapes, deterministic owner/account-scoped retry
+ok 68 - 1-3 exact reservation shapes, deterministic owner/account-scoped retry
+  ---
+  duration_ms: 836.126167
+  type: 'test'
+  ...
+# Subtest: 4-6 request decoders reject hostile shapes without invoking accessors and detach null-prototype inputs
+ok 69 - 4-6 request decoders reject hostile shapes without invoking accessors and detach null-prototype inputs
+  ---
+  duration_ms: 465.275292
+  type: 'test'
+  ...
+# Subtest: 7 begin and acceptance require an existing active owned account
+ok 70 - 7 begin and acceptance require an existing active owned account
+  ---
+  duration_ms: 448.1575
+  type: 'test'
+  ...
+# Subtest: 8-10 exact account and UID quotas survive competing transactions
+ok 71 - 8-10 exact account and UID quotas survive competing transactions
+  ---
+  duration_ms: 460.690583
+  type: 'test'
+  ...
+# Subtest: 11-12 quota corruption is refused without repair
+ok 72 - 11-12 quota corruption is refused without repair
+  ---
+  duration_ms: 454.595375
+  type: 'test'
+  ...
+# Subtest: 13-15 only empty unaccepted reservations expire at the exact 24-hour boundary
+ok 73 - 13-15 only empty unaccepted reservations expire at the exact 24-hour boundary
+  ---
+  duration_ms: 436.7895
+  type: 'test'
+  ...
+# Subtest: 16-20 atomic publication, failure recovery, lost response, exact retry and source conflict
+ok 74 - 16-20 atomic publication, failure recovery, lost response, exact retry and source conflict
+  ---
+  duration_ms: 421.923708
+  type: 'test'
+  ...
+# Subtest: 21 concurrent different acceptances publish only one source
+ok 75 - 21 concurrent different acceptances publish only one source
+  ---
+  duration_ms: 433.977958
+  type: 'test'
+  ...
+# Subtest: publication clock precedes creation
+ok 76 - publication clock precedes creation
+  ---
+  duration_ms: 424.549791
+  type: 'test'
+  ...
+# Subtest: publication clock precedes last update
+ok 77 - publication clock precedes last update
+  ---
+  duration_ms: 407.476042
+  type: 'test'
+  ...
+# Subtest: equal timestamp is accepted
+ok 78 - equal timestamp is accepted
+  ---
+  duration_ms: 421.409083
+  type: 'test'
+  ...
+# Subtest: later timestamp is accepted
+ok 79 - later timestamp is accepted
+  ---
+  duration_ms: 421.963041
+  type: 'test'
+  ...
+# Subtest: accepted replay survives backward clock
+ok 80 - accepted replay survives backward clock
+  ---
+  duration_ms: 408.963834
+  type: 'test'
+  ...
+# Subtest: 22-23 corrupt, missing, reordered, extra shards and manifest mismatches fail closed
+ok 81 - 22-23 corrupt, missing, reordered, extra shards and manifest mismatches fail closed
+  ---
+  duration_ms: 771.07925
+  type: 'test'
+  ...
+# Subtest: 24-25 caller and returned values cannot mutate durable source evidence
+ok 82 - 24-25 caller and returned values cannot mutate durable source evidence
+  ---
+  duration_ms: 421.761166
+  type: 'test'
+  ...
+# Subtest: 26-27 large accepted cell counts and lexical/BOM/Unicode evidence survive durable reopen
+ok 83 - 26-27 large accepted cell counts and lexical/BOM/Unicode evidence survive durable reopen
+  ---
+  duration_ms: 1714.143583
+  type: 'test'
+  ...
+# Subtest: 30-32 account-scoped bounded lists and UID/account isolation
+ok 84 - 30-32 account-scoped bounded lists and UID/account isolation
+  ---
+  duration_ms: 458.484458
+  type: 'test'
+  ...
+# Subtest: 33-38 revision fencing, atomic removal, archived access, future-state refusal, corrupt payload removal
+ok 85 - 33-38 revision fencing, atomic removal, archived access, future-state refusal, corrupt payload removal
+  ---
+  duration_ms: 418.086334
+  type: 'test'
+  ...
+# Subtest: 39-42 deletion guards and both reservation/delete interleavings prevent orphan sessions
+ok 86 - 39-42 deletion guards and both reservation/delete interleavings prevent orphan sessions
+  ---
+  duration_ms: 408.382041
+  type: 'test'
+  ...
+# Subtest: 43-44 quotas preserve saved mappings; draft ownership/revisions and source envelopes fail closed
+ok 87 - 43-44 quotas preserve saved mappings; draft ownership/revisions and source envelopes fail closed
+  ---
+  duration_ms: 402.095083
+  type: 'test'
+  ...
+# Subtest: expired reservations can be recreated; unexpected state and ordinal documents fail closed
+ok 88 - expired reservations can be recreated; unexpected state and ordinal documents fail closed
+  ---
+  duration_ms: 416.32675
+  type: 'test'
+  ...
+# Subtest: removal failure is atomic and competing final UID slots cannot overcount
+ok 89 - removal failure is atomic and competing final UID slots cannot overcount
+  ---
+  duration_ms: 412.773666
+  type: 'test'
+  ...
+# Subtest: 56-58 exact index additions, deny-all rules, allowed writes and frozen source hashes
+ok 90 - 56-58 exact index additions, deny-all rules, allowed writes and frozen source hashes
+  ---
+  duration_ms: 411.046667
+  type: 'test'
+  ...
+# Subtest: 28-29 exact 8,000,000/8,000,001-byte publication envelopes admit/refuse before writes
+ok 91 - 28-29 exact 8,000,000/8,000,001-byte publication envelopes admit/refuse before writes
+  ---
+  duration_ms: 20922.571625
+  type: 'test'
+  ...
+# Subtest: 28 oversized stored session and draft wrappers fail before any writes
+ok 92 - 28 oversized stored session and draft wrappers fail before any writes
+  ---
+  duration_ms: 967.514834
+  type: 'test'
+  ...
+# (node:55334) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/king/Documents/vertsai/tests/import-phase-3-source.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /Users/king/Documents/vertsai/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Phase 3 retained source parsing
+    # Subtest: accepts unknown providers without provider or semantic output
+    ok 1 - accepts unknown providers without provider or semantic output
+      ---
+      duration_ms: 3.041375
+      type: 'test'
+      ...
+    # Subtest: preserves all four explicit delimiters and automatic detection
+    ok 2 - preserves all four explicit delimiters and automatic detection
+      ---
+      duration_ms: 1.712166
+      type: 'test'
+      ...
+    # Subtest: matches unchanged parser headers, cells, lines, delimiter, and metrics exactly
+    ok 3 - matches unchanged parser headers, cells, lines, delimiter, and metrics exactly
+      ---
+      duration_ms: 0.383083
+      type: 'test'
+      ...
+    # Subtest: preserves lexical values, whitespace, empty strings, signs, and leading zeros
+    ok 4 - preserves lexical values, whitespace, empty strings, signs, and leading zeros
+      ---
+      duration_ms: 0.223834
+      type: 'test'
+      ...
+    # Subtest: retains BOM bytes in the original digest while preserving parser behavior
+    ok 5 - retains BOM bytes in the original digest while preserving parser behavior
+      ---
+      duration_ms: 0.155708
+      type: 'test'
+      ...
+    # Subtest: preserves combining and supplementary-plane Unicode through every API
+    ok 6 - preserves combining and supplementary-plane Unicode through every API
+      ---
+      duration_ms: 1.927084
+      type: 'test'
+      ...
+    # Subtest: maps parser failures without repair
+    ok 7 - maps parser failures without repair
+      ---
+      duration_ms: 0.253417
+      type: 'test'
+      ...
+    # Subtest: keeps first-record-as-header behavior and multiple empty headers
+    ok 8 - keeps first-record-as-header behavior and multiple empty headers
+      ---
+      duration_ms: 0.26575
+      type: 'test'
+      ...
+    # Subtest: accepts ambiguous matching headers without collapsing ordinals
+    ok 9 - accepts ambiguous matching headers without collapsing ordinals
+      ---
+      duration_ms: 0.382
+      type: 'test'
+      ...
+    # Subtest: enforces header and column boundaries
+    ok 10 - enforces header and column boundaries
+      ---
+      duration_ms: 1.8805
+      type: 'test'
+      ...
+    # Subtest: enforces record, cell, and aggregate-cell boundaries
+    ok 11 - enforces record, cell, and aggregate-cell boundaries
+      ---
+      duration_ms: 499.786166
+      type: 'test'
+      ...
+    # Subtest: does not apply the Phase 2 edge ceiling to a valid retained source
+    ok 12 - does not apply the Phase 2 edge ceiling to a valid retained source
+      ---
+      duration_ms: 224.59325
+      type: 'test'
+      ...
+    # Subtest: counts UTF-8 input bytes and rejects lone surrogates
+    ok 13 - counts UTF-8 input bytes and rejects lone surrogates
+      ---
+      duration_ms: 3.270959
+      type: 'test'
+      ...
+    # Subtest: accepts exactly 2,097,152 UTF-8 bytes and rejects 2,097,153
+    ok 14 - accepts exactly 2,097,152 UTF-8 bytes and rejects 2,097,153
+      ---
+      duration_ms: 188.463667
+      type: 'test'
+      ...
+    # Subtest: sanitizes filenames exactly and enforces metadata/name bounds
+    ok 15 - sanitizes filenames exactly and enforces metadata/name bounds
+      ---
+      duration_ms: 0.549625
+      type: 'test'
+      ...
+    1..15
+ok 93 - Phase 3 retained source parsing
+  ---
+  duration_ms: 928.0515
+  type: 'suite'
+  ...
+# Subtest: Phase 3 retained source decoding
+    # Subtest: rejects missing, extra, and inconsistent artifact fields
+    ok 1 - rejects missing, extra, and inconsistent artifact fields
+      ---
+      duration_ms: 0.743125
+      type: 'test'
+      ...
+    # Subtest: rejects every inconsistent metric relation and invalid row geometry
+    ok 2 - rejects every inconsistent metric relation and invalid row geometry
+      ---
+      duration_ms: 0.414625
+      type: 'test'
+      ...
+    # Subtest: distinguishes unsupported versions from malformed versions
+    ok 3 - distinguishes unsupported versions from malformed versions
+      ---
+      duration_ms: 0.249083
+      type: 'test'
+      ...
+    # Subtest: accepts null-prototype records and rejects hostile runtime shapes without invoking getters
+    ok 4 - accepts null-prototype records and rejects hostile runtime shapes without invoking getters
+      ---
+      duration_ms: 0.518875
+      type: 'test'
+      ...
+    # Subtest: round-trips prototype-like literal headers without using them as keys
+    ok 5 - round-trips prototype-like literal headers without using them as keys
+      ---
+      duration_ms: 0.727292
+      type: 'test'
+      ...
+    # Subtest: returns detached records and arrays
+    ok 6 - returns detached records and arrays
+      ---
+      duration_ms: 0.156667
+      type: 'test'
+      ...
+    # Subtest: canonicalizes object insertion order deterministically
+    ok 7 - canonicalizes object insertion order deterministically
+      ---
+      duration_ms: 0.173625
+      type: 'test'
+      ...
+    # Subtest: enforces exact 6,000,000 and 6,000,001 UTF-8 serialized boundaries
+    ok 8 - enforces exact 6,000,000 and 6,000,001 UTF-8 serialized boundaries
+      ---
+      duration_ms: 1478.226583
+      type: 'test'
+      ...
+    # Subtest: accounts incrementally for every JSON escape and UTF-8 width
+    ok 9 - accounts incrementally for every JSON escape and UTF-8 width
+      ---
+      duration_ms: 0.334209
+      type: 'test'
+      ...
+    # Subtest: rejects oversized retained input in a bounded child for all decoding consumers
+    ok 10 - rejects oversized retained input in a bounded child for all decoding consumers
+      ---
+      duration_ms: 398.406792
+      type: 'test'
+      ...
+    # Subtest: bounds and validates JSON decoding
+    ok 11 - bounds and validates JSON decoding
+      ---
+      duration_ms: 4.150834
+      type: 'test'
+      ...
+    1..11
+ok 94 - Phase 3 retained source decoding
+  ---
+  duration_ms: 1884.382
+  type: 'suite'
+  ...
+# Subtest: Phase 3 retained source sharding and verification
+    # Subtest: terminates surrogate-safe shard search and chooses every maximal nonfinal shard
+    ok 1 - terminates surrogate-safe shard search and chooses every maximal nonfinal shard
+      ---
+      duration_ms: 1321.538
+      type: 'test'
+      ...
+    # Subtest: verifies fingerprints whose accepted normalization expands beyond header length
+    ok 2 - verifies fingerprints whose accepted normalization expands beyond header length
+      ---
+      duration_ms: 5.806083
+      type: 'test'
+      ...
+    # Subtest: uses the specified original, retained, and shard digest formulas
+    ok 3 - uses the specified original, retained, and shard digest formulas
+      ---
+      duration_ms: 0.292542
+      type: 'test'
+      ...
+    # Subtest: sizes complete shard documents, preserves Unicode boundaries, and joins exactly
+    ok 4 - sizes complete shard documents, preserves Unicode boundaries, and joins exactly
+      ---
+      duration_ms: 427.591625
+      type: 'test'
+      ...
+    # Subtest: accepts a complete 700,000-byte shard document and rejects 700,001 bytes
+    ok 5 - accepts a complete 700,000-byte shard document and rejects 700,001 bytes
+      ---
+      duration_ms: 320.742833
+      type: 'test'
+      ...
+    # Subtest: accepts an exact 8,000,000-byte bundle and rejects 8,000,001 bytes
+    ok 6 - accepts an exact 8,000,000-byte bundle and rejects 8,000,001 bytes
+      ---
+      duration_ms: 8852.198416
+      type: 'test'
+      ...
+    # Subtest: round-trips from the bundle without the original CSV
+    ok 7 - round-trips from the bundle without the original CSV
+      ---
+      duration_ms: 0.913959
+      type: 'test'
+      ...
+    # Subtest: rejects missing, reordered, duplicate, and payload-corrupted shards
+    ok 8 - rejects missing, reordered, duplicate, and payload-corrupted shards
+      ---
+      duration_ms: 335.821625
+      type: 'test'
+      ...
+    # Subtest: classifies malformed shard fields before integrity mismatches
+    ok 9 - classifies malformed shard fields before integrity mismatches
+      ---
+      duration_ms: 1.224792
+      type: 'test'
+      ...
+    # Subtest: binds every manifest value to the retained artifact
+    ok 10 - binds every manifest value to the retained artifact
+      ---
+      duration_ms: 1.293042
+      type: 'test'
+      ...
+    # Subtest: rejects noncanonical artifact JSON even with recomputed transport hashes
+    ok 11 - rejects noncanonical artifact JSON even with recomputed transport hashes
+      ---
+      duration_ms: 0.373208
+      type: 'test'
+      ...
+    # Subtest: enforces shard count and version categories
+    ok 12 - enforces shard count and version categories
+      ---
+      duration_ms: 0.397917
+      type: 'test'
+      ...
+    # Subtest: distinguishes unsupported and malformed versions at every bundle level
+    ok 13 - distinguishes unsupported and malformed versions at every bundle level
+      ---
+      duration_ms: 2.045084
+      type: 'test'
+      ...
+    # Subtest: accepts nested null-prototype bundle records and rejects hostile descriptors without getter reads
+    ok 14 - accepts nested null-prototype bundle records and rejects hostile descriptors without getter reads
+      ---
+      duration_ms: 0.65725
+      type: 'test'
+      ...
+    # Subtest: requires exact keys on every verification record
+    ok 15 - requires exact keys on every verification record
+      ---
+      duration_ms: 2.735375
+      type: 'test'
+      ...
+    # Subtest: returns verification output detached in both directions
+    ok 16 - returns verification output detached in both directions
+      ---
+      duration_ms: 0.617209
+      type: 'test'
+      ...
+    1..16
+ok 95 - Phase 3 retained source sharding and verification
+  ---
+  duration_ms: 11274.787709
+  type: 'suite'
+  ...
+# Subtest: Phase 3 source inspection
+    # Subtest: samples exactly the first 100 rows and scans full-column emptiness
+    ok 1 - samples exactly the first 100 rows and scans full-column emptiness
+      ---
+      duration_ms: 1.061125
+      type: 'test'
+      ...
+    # Subtest: reports empty headers, exact fingerprint parity, and no semantic fields
+    ok 2 - reports empty headers, exact fingerprint parity, and no semantic fields
+      ---
+      duration_ms: 0.195875
+      type: 'test'
+      ...
+    # Subtest: returns detached samples
+    ok 3 - returns detached samples
+      ---
+      duration_ms: 0.214
+      type: 'test'
+      ...
+    # Subtest: keeps structural fingerprint drift and nondrift behavior
+    ok 4 - keeps structural fingerprint drift and nondrift behavior
+      ---
+      duration_ms: 0.636792
+      type: 'test'
+      ...
+    1..4
+ok 96 - Phase 3 source inspection
+  ---
+  duration_ms: 2.228417
+  type: 'suite'
+  ...
+1..96
+# tests 211
+# suites 26
+# pass 211
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34572.59675

@@ -1,0 +1,860 @@
+TAP version 13
+# (node:74897) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/vertsai-boundary-astra-final/export/tests/coach-account-scope.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /private/tmp/vertsai-boundary-astra-final/export/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: which account a new conversation is about
+    # Subtest: is the trade's own account, the day's or the week's, whatever else the trader has
+    ok 1 - is the trade's own account, the day's or the week's, whatever else the trader has
+      ---
+      duration_ms: 0.65025
+      type: 'test'
+      ...
+    # Subtest: is the trader's only account when they have one, for any conversation
+    ok 2 - is the trader's only account when they have one, for any conversation
+      ---
+      duration_ms: 0.111625
+      type: 'test'
+      ...
+    # Subtest: is trader-wide otherwise, listing every account by display name only, active ones first
+    ok 3 - is trader-wide otherwise, listing every account by display name only, active ones first
+      ---
+      duration_ms: 0.110333
+      type: 'test'
+      ...
+    # Subtest: never picks an account for a conversation that isn't about one
+    ok 4 - never picks an account for a conversation that isn't about one
+      ---
+      duration_ms: 0.044791
+      type: 'test'
+      ...
+    # Subtest: lists a bounded number of accounts and counts the rest
+    ok 5 - lists a bounded number of accounts and counts the rest
+      ---
+      duration_ms: 1.918208
+      type: 'test'
+      ...
+    # Subtest: holds nothing about an account beyond its id and display name
+    ok 6 - holds nothing about an account beyond its id and display name
+      ---
+      duration_ms: 0.125792
+      type: 'test'
+      ...
+    1..6
+ok 1 - which account a new conversation is about
+  ---
+  duration_ms: 3.407625
+  type: 'suite'
+  ...
+# Subtest: a stored account scope, read back
+    # Subtest: reads a scope stored with more than it needs as id and name only
+    ok 1 - reads a scope stored with more than it needs as id and name only
+      ---
+      duration_ms: 0.20975
+      type: 'test'
+      ...
+    # Subtest: round-trips exactly
+    ok 2 - round-trips exactly
+      ---
+      duration_ms: 0.306125
+      type: 'test'
+      ...
+    # Subtest: reads anything malformed as no scope, never as a different account
+    ok 3 - reads anything malformed as no scope, never as a different account
+      ---
+      duration_ms: 0.252917
+      type: 'test'
+      ...
+    # Subtest: is absent on a conversation from before scopes, which reads exactly as it did
+    ok 4 - is absent on a conversation from before scopes, which reads exactly as it did
+      ---
+      duration_ms: 0.367917
+      type: 'test'
+      ...
+    1..4
+ok 2 - a stored account scope, read back
+  ---
+  duration_ms: 1.313791
+  type: 'suite'
+  ...
+# Subtest: what the coach is told about the account
+    # Subtest: names the one account, says Vertsai decided it, and tells the coach not to ask
+    ok 1 - names the one account, says Vertsai decided it, and tells the coach not to ask
+      ---
+      duration_ms: 0.534125
+      type: 'test'
+      ...
+    # Subtest: does not suggest other accounts exist when the trader has only one
+    ok 2 - does not suggest other accounts exist when the trader has only one
+      ---
+      duration_ms: 0.076167
+      type: 'test'
+      ...
+    # Subtest: lists every account when trader-wide, and asks rather than guesses or blends
+    ok 3 - lists every account when trader-wide, and asks rather than guesses or blends
+      ---
+      duration_ms: 0.189917
+      type: 'test'
+      ...
+    # Subtest: says so when there are no accounts at all
+    ok 4 - says so when there are no accounts at all
+      ---
+      duration_ms: 0.028
+      type: 'test'
+      ...
+    # Subtest: adds nothing to a conversation from before scopes
+    ok 5 - adds nothing to a conversation from before scopes
+      ---
+      duration_ms: 0.115292
+      type: 'test'
+      ...
+    # Subtest: keeps the account even when the evidence is too long to show whole
+    ok 6 - keeps the account even when the evidence is too long to show whole
+      ---
+      duration_ms: 0.12
+      type: 'test'
+      ...
+    # Subtest: stays inside its budget at the most it can list, and the whole prompt inside the total
+    ok 7 - stays inside its budget at the most it can list, and the whole prompt inside the total
+      ---
+      duration_ms: 2.565834
+      type: 'test'
+      ...
+    # Subtest: can't be steered by an account's name
+    ok 8 - can't be steered by an account's name
+      ---
+      duration_ms: 0.163708
+      type: 'test'
+      ...
+    1..8
+ok 3 - what the coach is told about the account
+  ---
+  duration_ms: 3.97625
+  type: 'suite'
+  ...
+# Subtest: the account scope a conversation starts with, on the server
+    # Subtest: takes a trade's account from the trade itself
+    ok 1 - takes a trade's account from the trade itself
+      ---
+      duration_ms: 851.246083
+      type: 'test'
+      ...
+    # Subtest: takes a day's or week's account only when it is the trader's own
+    ok 2 - takes a day's or week's account only when it is the trader's own
+      ---
+      duration_ms: 239.144833
+      type: 'test'
+      ...
+    # Subtest: lists the trader's own accounts for an open conversation, for the coach only
+    ok 3 - lists the trader's own accounts for an open conversation, for the coach only
+      ---
+      duration_ms: 315.71725
+      type: 'test'
+      ...
+    # Subtest: knows the account without being told when the trader has only one
+    ok 4 - knows the account without being told when the trader has only one
+      ---
+      duration_ms: 290.643916
+      type: 'test'
+      ...
+    1..4
+ok 4 - the account scope a conversation starts with, on the server
+  ---
+  duration_ms: 1696.887709
+  type: 'suite'
+  ...
+# (node:74898) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/vertsai-boundary-astra-final/export/tests/coach-reply-pipeline.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /private/tmp/vertsai-boundary-astra-final/export/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: who may cause a generation
+    # Subtest: 1. without a verified session: no model call
+    ok 1 - 1. without a verified session: no model call
+      ---
+      duration_ms: 95.216417
+      type: 'test'
+      ...
+    # Subtest: 2. without a valid App Check token: no model call and no reservation
+    ok 2 - 2. without a valid App Check token: no model call and no reservation
+      ---
+      duration_ms: 141.664625
+      type: 'test'
+      ...
+    # Subtest: 3. another trader's conversation: does not resolve, no model call, nothing written
+    ok 3 - 3. another trader's conversation: does not resolve, no model call, nothing written
+      ---
+      duration_ms: 16.817583
+      type: 'test'
+      ...
+    1..3
+ok 5 - who may cause a generation
+  ---
+  duration_ms: 254.291792
+  type: 'suite'
+  ...
+# Subtest: one reply, one generation
+    # Subtest: 4. two simultaneous requests for the same reply reach the model once
+    ok 1 - 4. two simultaneous requests for the same reply reach the model once
+      ---
+      duration_ms: 28.142042
+      type: 'test'
+      ...
+    # Subtest: 4b. the trader cannot add a message while a reply is being generated
+    ok 2 - 4b. the trader cannot add a message while a reply is being generated
+      ---
+      duration_ms: 15.319125
+      type: 'test'
+      ...
+    # Subtest: 5. asking again once the reply is stored returns it and generates nothing
+    ok 3 - 5. asking again once the reply is stored returns it and generates nothing
+      ---
+      duration_ms: 10.14025
+      type: 'test'
+      ...
+    # Subtest: 6. a retried reservation transaction does not call the model, and the model is called once after commit
+    ok 4 - 6. a retried reservation transaction does not call the model, and the model is called once after commit
+      ---
+      duration_ms: 8.852041
+      type: 'test'
+      ...
+    # Subtest: 7. an unknown outcome is never generated again by itself
+    ok 5 - 7. an unknown outcome is never generated again by itself
+      ---
+      duration_ms: 14.66525
+      type: 'test'
+      ...
+    # Subtest: 7b. an attempt left dispatching by a dead process reads as unresolved, not in flight
+    ok 6 - 7b. an attempt left dispatching by a dead process reads as unresolved, not in flight
+      ---
+      duration_ms: 9.110042
+      type: 'test'
+      ...
+    # Subtest: 8. a conversation already answered generates nothing when it is opened or asked again
+    ok 7 - 8. a conversation already answered generates nothing when it is opened or asked again
+      ---
+      duration_ms: 7.689875
+      type: 'test'
+      ...
+    # Subtest: 8b. no page, layout or component can reach the model: only the conversation actions call the pipeline
+    ok 8 - 8b. no page, layout or component can reach the model: only the conversation actions call the pipeline
+      ---
+      duration_ms: 20.729625
+      type: 'test'
+      ...
+    # Subtest: a reply cut off by the output limit is not stored, and is not re-sent by itself
+    ok 9 - a reply cut off by the output limit is not stored, and is not re-sent by itself
+      ---
+      duration_ms: 8.411917
+      type: 'test'
+      ...
+    1..9
+ok 6 - one reply, one generation
+  ---
+  duration_ms: 123.75125
+  type: 'suite'
+  ...
+# Subtest: an explicit retry is good once (Astra's reproductions)
+    # Subtest: replaying the identical ask-again request after it timed out does not dispatch again
+    ok 1 - replaying the identical ask-again request after it timed out does not dispatch again
+      ---
+      duration_ms: 18.823583
+      type: 'test'
+      ...
+    # Subtest: two copies of the same ask-again, the second verified only after the first timed out, dispatch once
+    ok 2 - two copies of the same ask-again, the second verified only after the first timed out, dispatch once
+      ---
+      duration_ms: 9.684041
+      type: 'test'
+      ...
+    # Subtest: a retry is bound to its attempt: no retry identity, or another one, replaces nothing
+    ok 3 - a retry is bound to its attempt: no retry identity, or another one, replaces nothing
+      ---
+      duration_ms: 7.894417
+      type: 'test'
+      ...
+    1..3
+ok 7 - an explicit retry is good once (Astra's reproductions)
+  ---
+  duration_ms: 36.585167
+  type: 'suite'
+  ...
+# Subtest: malformed and cleaned-empty replies (Astra's reproductions)
+    # Subtest: parts: {}: settles as malformed, stores nothing, leaves nothing dispatching
+    ok 1 - parts: {}: settles as malformed, stores nothing, leaves nothing dispatching
+      ---
+      duration_ms: 8.321708
+      type: 'test'
+      ...
+    # Subtest: parts: [null]: settles as malformed, stores nothing, leaves nothing dispatching
+    ok 2 - parts: [null]: settles as malformed, stores nothing, leaves nothing dispatching
+      ---
+      duration_ms: 14.130875
+      type: 'test'
+      ...
+    # Subtest: candidates: {}: settles as malformed, stores nothing, leaves nothing dispatching
+    ok 3 - candidates: {}: settles as malformed, stores nothing, leaves nothing dispatching
+      ---
+      duration_ms: 6.34875
+      type: 'test'
+      ...
+    # Subtest: content: 'x': settles as malformed, stores nothing, leaves nothing dispatching
+    ok 4 - content: 'x': settles as malformed, stores nothing, leaves nothing dispatching
+      ---
+      duration_ms: 8.359708
+      type: 'test'
+      ...
+    # Subtest: cleanup-only '\#': settles as empty, stores nothing, leaves nothing dispatching
+    ok 5 - cleanup-only '\#': settles as empty, stores nothing, leaves nothing dispatching
+      ---
+      duration_ms: 14.772208
+      type: 'test'
+      ...
+    # Subtest: cleanup-only headings and blank lines: settles as empty, stores nothing, leaves nothing dispatching
+    ok 6 - cleanup-only headings and blank lines: settles as empty, stores nothing, leaves nothing dispatching
+      ---
+      duration_ms: 7.770542
+      type: 'test'
+      ...
+    # Subtest: a valid reply is still stored
+    ok 7 - a valid reply is still stored
+      ---
+      duration_ms: 11.547083
+      type: 'test'
+      ...
+    # Subtest: the repository itself refuses to store an empty coach reply
+    ok 8 - the repository itself refuses to store an empty coach reply
+      ---
+      duration_ms: 13.825792
+      type: 'test'
+      ...
+    1..8
+ok 8 - malformed and cleaned-empty replies (Astra's reproductions)
+  ---
+  duration_ms: 85.355208
+  type: 'suite'
+  ...
+# Subtest: evidence that came back incomplete (Astra's reproduction)
+    # Subtest: 41 stored rows: 40 kept, the loss reported, and the evidence marked partial in the prompt
+    ok 1 - 41 stored rows: 40 kept, the loss reported, and the evidence marked partial in the prompt
+      ---
+      duration_ms: 0.524667
+      type: 'test'
+      ...
+    # Subtest: a sheet within every limit is complete and says nothing about loss
+    ok 2 - a sheet within every limit is complete and says nothing about loss
+      ---
+      duration_ms: 0.15175
+      type: 'test'
+      ...
+    # Subtest: counts every other normalisation loss too
+    ok 3 - counts every other normalisation loss too
+      ---
+      duration_ms: 0.1275
+      type: 'test'
+      ...
+    1..3
+ok 9 - evidence that came back incomplete (Astra's reproduction)
+  ---
+  duration_ms: 0.908542
+  type: 'suite'
+  ...
+# Subtest: a reply that states a figure Vertsai did not give it
+    # Subtest: is counted and logged as a count only, never the figure, and is still stored (not yet refused)
+    ok 1 - is counted and logged as a count only, never the figure, and is still stored (not yet refused)
+      ---
+      duration_ms: 10.505833
+      type: 'test'
+      ...
+    # Subtest: is not flagged when the figure is in Vertsai's evidence or the trader's own words
+    ok 2 - is not flagged when the figure is in Vertsai's evidence or the trader's own words
+      ---
+      duration_ms: 16.219917
+      type: 'test'
+      ...
+    1..2
+ok 10 - a reply that states a figure Vertsai did not give it
+  ---
+  duration_ms: 26.857625
+  type: 'suite'
+  ...
+# Subtest: what one request may hold
+    # Subtest: 9. never exceeds the aggregate budget, however large the conversation, evidence and brief
+    ok 1 - 9. never exceeds the aggregate budget, however large the conversation, evidence and brief
+      ---
+      duration_ms: 0.854166
+      type: 'test'
+      ...
+    # Subtest: 10. the trader's latest message always survives, whole
+    ok 2 - 10. the trader's latest message always survives, whole
+      ---
+      duration_ms: 0.53025
+      type: 'test'
+      ...
+    # Subtest: refuses, rather than sends, a latest message that could never fit
+    ok 3 - refuses, rather than sends, a latest message that could never fit
+      ---
+      duration_ms: 0.119792
+      type: 'test'
+      ...
+    1..3
+ok 11 - what one request may hold
+  ---
+  duration_ms: 1.654417
+  type: 'suite'
+  ...
+# Subtest: what a failure says
+    # Subtest: classifies every kind of provider failure, and whether a generation may have happened
+    ok 1 - classifies every kind of provider failure, and whether a generation may have happened
+      ---
+      duration_ms: 0.665542
+      type: 'test'
+      ...
+    # Subtest: 11. never passes provider text to the trader or the log
+    ok 2 - 11. never passes provider text to the trader or the log
+      ---
+      duration_ms: 60.943667
+      type: 'test'
+      ...
+    1..2
+ok 12 - what a failure says
+  ---
+  duration_ms: 61.70275
+  type: 'suite'
+  ...
+# Subtest: the model configuration
+    # Subtest: 12. sends no sampling parameters, and thinks at LOW
+    ok 1 - 12. sends no sampling parameters, and thinks at LOW
+      ---
+      duration_ms: 0.228125
+      type: 'test'
+      ...
+    # Subtest: 13. names each feature model in exactly one place
+    ok 2 - 13. names each feature model in exactly one place
+      ---
+      duration_ms: 16.517334
+      type: 'test'
+      ...
+    1..2
+ok 13 - the model configuration
+  ---
+  duration_ms: 16.830542
+  type: 'suite'
+  ...
+# Subtest: App Check on the real Coach request path
+    # Subtest: 1. a missing token: no model call (refused when replies are on; 'can't reply yet' while they are off)
+    ok 1 - 1. a missing token: no model call (refused when replies are on; 'can't reply yet' while they are off)
+      ---
+      duration_ms: 17.584333
+      type: 'test'
+      ...
+    # Subtest: 2. an invalid token: verified, refused, no model call, whether replies are on or off
+    ok 2 - 2. an invalid token: verified, refused, no model call, whether replies are on or off
+      ---
+      duration_ms: 13.903666
+      type: 'test'
+      ...
+    # Subtest: 3. a token for another app or project (refused by the verifier): no model call
+    ok 3 - 3. a token for another app or project (refused by the verifier): no model call
+      ---
+      duration_ms: 9.263958
+      type: 'test'
+      ...
+    # Subtest: 4. no verified session: no verification and no model call
+    ok 4 - 4. no verified session: no verification and no model call
+      ---
+      duration_ms: 22.413584
+      type: 'test'
+      ...
+    # Subtest: 5. a valid session and a valid token, with replies disabled: verified, then nothing sent, nothing reserved
+    ok 5 - 5. a valid session and a valid token, with replies disabled: verified, then nothing sent, nothing reserved
+      ---
+      duration_ms: 21.734583
+      type: 'test'
+      ...
+    # Subtest: 6. another trader's conversation, with a valid token: does not resolve, no model call
+    ok 6 - 6. another trader's conversation, with a valid token: does not resolve, no model call
+      ---
+      duration_ms: 27.510041
+      type: 'test'
+      ...
+    # Subtest: the uid is never taken from the browser: actions take it from the verified session only
+    ok 7 - the uid is never taken from the browser: actions take it from the verified session only
+      ---
+      duration_ms: 0.23475
+      type: 'test'
+      ...
+    1..7
+ok 14 - App Check on the real Coach request path
+  ---
+  duration_ms: 114.172
+  type: 'suite'
+  ...
+# Subtest: tokens are minted only for an intentional request
+    # Subtest: 7. opening Coach, a conversation, history or context mints nothing: only three handlers ask for a token
+    ok 1 - 7. opening Coach, a conversation, history or context mints nothing: only three handlers ask for a token
+      ---
+      duration_ms: 12.628334
+      type: 'test'
+      ...
+    # Subtest: 8–9. no render, effect, refresh or navigation path can send or retry: each action is called once, from its handler
+    ok 2 - 8–9. no render, effect, refresh or navigation path can send or retry: each action is called once, from its handler
+      ---
+      duration_ms: 0.357083
+      type: 'test'
+      ...
+    # Subtest: 10. each intentional request hands its token to the server action that spends it, in the request body
+    ok 3 - 10. each intentional request hands its token to the server action that spends it, in the request body
+      ---
+      duration_ms: 0.40175
+      type: 'test'
+      ...
+    # Subtest: 10b. the client helper returns a fresh token, or nothing where this browser cannot attest, and says nothing
+    ok 4 - 10b. the client helper returns a fresh token, or nothing where this browser cannot attest, and says nothing
+      ---
+      duration_ms: 4.695584
+      type: 'test'
+      ...
+    1..4
+ok 15 - tokens are minted only for an intentional request
+  ---
+  duration_ms: 18.184375
+  type: 'suite'
+  ...
+# Subtest: Finance is prepared only for a reply that will actually be generated
+    # Subtest: is prepared after the reservation, once, and never for a refused or duplicate request
+    ok 1 - is prepared after the reservation, once, and never for a refused or duplicate request
+      ---
+      duration_ms: 7.785334
+      type: 'test'
+      ...
+    # Subtest: builds the prompt from what Finance preparation returns, and replies without it if that fails
+    ok 2 - builds the prompt from what Finance preparation returns, and replies without it if that fails
+      ---
+      duration_ms: 38.156208
+      type: 'test'
+      ...
+    1..2
+ok 16 - Finance is prepared only for a reply that will actually be generated
+  ---
+  duration_ms: 46.062875
+  type: 'suite'
+  ...
+# (node:74899) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/vertsai-boundary-astra-final/export/tests/coach-room.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /private/tmp/vertsai-boundary-astra-final/export/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: what a conversation is about
+    # Subtest: reads exactly the seven kinds of subject, and nothing else
+    ok 1 - reads exactly the seven kinds of subject, and nothing else
+      ---
+      duration_ms: 2.197042
+      type: 'test'
+      ...
+    # Subtest: refuses ids that could address another path, and dates that are not dates
+    ok 2 - refuses ids that could address another path, and dates that are not dates
+      ---
+      duration_ms: 0.365167
+      type: 'test'
+      ...
+    # Subtest: accepts a week only by its Monday
+    ok 3 - accepts a week only by its Monday
+      ---
+      duration_ms: 0.263834
+      type: 'test'
+      ...
+    # Subtest: reads a subject from a posted form, field by field
+    ok 4 - reads a subject from a posted form, field by field
+      ---
+      duration_ms: 10.704125
+      type: 'test'
+      ...
+    1..4
+ok 17 - what a conversation is about
+  ---
+  duration_ms: 14.190542
+  type: 'suite'
+  ...
+# Subtest: what the trader writes
+    # Subtest: keeps line breaks, trims, and refuses empty, oversized and control text
+    ok 1 - keeps line breaks, trims, and refuses empty, oversized and control text
+      ---
+      duration_ms: 18.217583
+      type: 'test'
+      ...
+    # Subtest: titles an open conversation by the trader's first words, cut at a word
+    ok 2 - titles an open conversation by the trader's first words, cut at a word
+      ---
+      duration_ms: 0.188333
+      type: 'test'
+      ...
+    # Subtest: previews the last thing said on one line
+    ok 3 - previews the last thing said on one line
+      ---
+      duration_ms: 0.170083
+      type: 'test'
+      ...
+    # Subtest: knows a conversation is waiting on the coach only when the trader spoke last
+    ok 4 - knows a conversation is waiting on the coach only when the trader spoke last
+      ---
+      duration_ms: 0.202667
+      type: 'test'
+      ...
+    1..4
+ok 18 - what the trader writes
+  ---
+  duration_ms: 18.99125
+  type: 'suite'
+  ...
+# Subtest: what the coach says without the model
+    # Subtest: opens every structured conversation with a question, in each coach's own voice
+    ok 1 - opens every structured conversation with a question, in each coach's own voice
+      ---
+      duration_ms: 0.497833
+      type: 'test'
+      ...
+    # Subtest: lets the trader speak first in an open conversation
+    ok 2 - lets the trader speak first in an open conversation
+      ---
+      duration_ms: 0.145959
+      type: 'test'
+      ...
+    # Subtest: greets by name only, differently the first time
+    ok 3 - greets by name only, differently the first time
+      ---
+      duration_ms: 0.059583
+      type: 'test'
+      ...
+    1..3
+ok 19 - what the coach says without the model
+  ---
+  duration_ms: 0.809833
+  type: 'suite'
+  ...
+# Subtest: a stored conversation, read back
+    # Subtest: keeps who said what, and where the coach's words came from
+    ok 1 - keeps who said what, and where the coach's words came from
+      ---
+      duration_ms: 0.345791
+      type: 'test'
+      ...
+    # Subtest: drops a message whose author and origin disagree, rather than misattribute it
+    ok 2 - drops a message whose author and origin disagree, rather than misattribute it
+      ---
+      duration_ms: 0.78875
+      type: 'test'
+      ...
+    # Subtest: refuses a conversation with no coach or no readable subject
+    ok 3 - refuses a conversation with no coach or no readable subject
+      ---
+      duration_ms: 0.212167
+      type: 'test'
+      ...
+    # Subtest: gives the coach the same fact sheet the screen shows, line for line
+    ok 4 - gives the coach the same fact sheet the screen shows, line for line
+      ---
+      duration_ms: 0.23775
+      type: 'test'
+      ...
+    1..4
+ok 20 - a stored conversation, read back
+  ---
+  duration_ms: 1.704042
+  type: 'suite'
+  ...
+# Subtest: commitments
+    # Subtest: are the trader's own words, short enough to keep
+    ok 1 - are the trader's own words, short enough to keep
+      ---
+      duration_ms: 0.194458
+      type: 'test'
+      ...
+    # Subtest: read back only with a known status
+    ok 2 - read back only with a known status
+      ---
+      duration_ms: 0.163417
+      type: 'test'
+      ...
+    1..2
+ok 21 - commitments
+  ---
+  duration_ms: 0.439917
+  type: 'suite'
+  ...
+# (node:74900) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/vertsai-boundary-astra-final/export/tests/import-checkpoint-boundary.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /private/tmp/vertsai-boundary-astra-final/export/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections
+ok 22 - all 285 original accepted hashes remain raw current bytes or exactly seven reversible historical projections
+  ---
+  duration_ms: 454.313541
+  type: 'test'
+  ...
+# Subtest: 36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes
+ok 23 - 36 exact full-byte prerequisites and 11 reversible projections exclude 18 unrelated changes
+  ---
+  duration_ms: 714.138292
+  type: 'test'
+  ...
+# Subtest: negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports
+ok 24 - negative controls reject eighth overrides, wrong old hashes, changed financial core, archive and projection tampering, and forbidden imports
+  ---
+  duration_ms: 698.666791
+  type: 'test'
+  ...
+# Subtest: DB-C2 actual loading branches preserve owner confinement, neutral hints and HEAD first-run
+ok 25 - DB-C2 actual loading branches preserve owner confinement, neutral hints and HEAD first-run
+  ---
+  duration_ms: 21.603625
+  type: 'test'
+  ...
+# (node:74901) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/vertsai-boundary-astra-final/export/tests/import-phase-6-hashes.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /private/tmp/vertsai-boundary-astra-final/export/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards
+ok 26 - F6-10.01 immutable256 accepted union, exact53/29 authority and individual supersessions preserve every protected byte and ten retired guards
+  ---
+  duration_ms: 770.839542
+  type: 'test'
+  ...
+# (node:74902) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/vertsai-boundary-astra-final/export/tests/screen-loading-state.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /private/tmp/vertsai-boundary-astra-final/export/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: Insights and Development: the screen, with the chooser only for a trader with an account
+    # Subtest: Insights: chooser held, no chooser, or neutral
+    ok 1 - Insights: chooser held, no chooser, or neutral
+      ---
+      duration_ms: 0.73625
+      type: 'test'
+      ...
+    # Subtest: Insights: uses only the signed-in trader's own hint
+    ok 2 - Insights: uses only the signed-in trader's own hint
+      ---
+      duration_ms: 0.683042
+      type: 'test'
+      ...
+    # Subtest: Development: chooser held, no chooser, or neutral
+    ok 3 - Development: chooser held, no chooser, or neutral
+      ---
+      duration_ms: 0.2055
+      type: 'test'
+      ...
+    # Subtest: Development: uses only the signed-in trader's own hint
+    ok 4 - Development: uses only the signed-in trader's own hint
+      ---
+      duration_ms: 0.123959
+      type: 'test'
+      ...
+    # Subtest: Insights draws its own first-run, holding only the chooser's box
+    ok 5 - Insights draws its own first-run, holding only the chooser's box
+      ---
+      duration_ms: 0.926791
+      type: 'test'
+      ...
+    # Subtest: Development's page and loading screen are one component, differing only in the chooser
+    ok 6 - Development's page and loading screen are one component, differing only in the chooser
+      ---
+      duration_ms: 2.679959
+      type: 'test'
+      ...
+    # Subtest: neither invents data, draws a mountain, or reads anything but cookies while loading
+    ok 7 - neither invents data, draws a mountain, or reads anything but cookies while loading
+      ---
+      duration_ms: 0.365917
+      type: 'test'
+      ...
+    # Subtest: each page tells the next loading screen what is true, from the read it already makes
+    ok 8 - each page tells the next loading screen what is true, from the read it already makes
+      ---
+      duration_ms: 0.272375
+      type: 'test'
+      ...
+    # Subtest: the chooser's box reserves a typical name's width where the header sizes the chooser to its name
+    ok 9 - the chooser's box reserves a typical name's width where the header sizes the chooser to its name
+      ---
+      duration_ms: 0.168916
+      type: 'test'
+      ...
+    1..9
+ok 27 - Insights and Development: the screen, with the chooser only for a trader with an account
+  ---
+  duration_ms: 7.339917
+  type: 'suite'
+  ...
+# Subtest: Settings: the page itself, with only the signed-in identity held
+    # Subtest: draws the page's own sections, in the page's own order
+    ok 1 - draws the page's own sections, in the page's own order
+      ---
+      duration_ms: 0.149917
+      type: 'test'
+      ...
+    # Subtest: holds only who is signed in, in the identity row's own shape, and never touches the sign-out itself
+    ok 2 - holds only who is signed in, in the identity row's own shape, and never touches the sign-out itself
+      ---
+      duration_ms: 0.152791
+      type: 'test'
+      ...
+    # Subtest: sets the theme control from the cookie the page starts from, and reads nothing else
+    ok 3 - sets the theme control from the cookie the page starts from, and reads nothing else
+      ---
+      duration_ms: 0.045375
+      type: 'test'
+      ...
+    1..3
+ok 28 - Settings: the page itself, with only the signed-in identity held
+  ---
+  duration_ms: 1.036083
+  type: 'suite'
+  ...
+# (node:74903) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///private/tmp/vertsai-boundary-astra-final/export/tests/workspace-mountain.test.ts is not specified and it doesn't parse as CommonJS.
+# Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+# To eliminate this warning, add "type": "module" to /private/tmp/vertsai-boundary-astra-final/export/package.json.
+# (Use `node --trace-warnings ...` to show where the warning was created)
+# Subtest: the workspace mountain
+    # Subtest: is drawn by every workspace this treatment was approved for
+    ok 1 - is drawn by every workspace this treatment was approved for
+      ---
+      duration_ms: 0.502208
+      type: 'test'
+      ...
+    # Subtest: never arrives after the heading: every page that draws it loads behind a skeleton that draws it too
+    ok 2 - never arrives after the heading: every page that draws it loads behind a skeleton that draws it too
+      ---
+      duration_ms: 3.033333
+      type: 'test'
+      ...
+    # Subtest: never flashes and vanishes: every page behind a mountain skeleton draws the mountain itself
+    ok 3 - never flashes and vanishes: every page behind a mountain skeleton draws the mountain itself
+      ---
+      duration_ms: 9.2255
+      type: 'test'
+      ...
+    # Subtest: has one definition: no other workspace file draws the mountain plates
+    ok 4 - has one definition: no other workspace file draws the mountain plates
+      ---
+      duration_ms: 246.010625
+      type: 'test'
+      ...
+    # Subtest: reads only the theme cookie while loading: no session, no database
+    ok 5 - reads only the theme cookie while loading: no session, no database
+      ---
+      duration_ms: 0.288458
+      type: 'test'
+      ...
+    1..5
+ok 29 - the workspace mountain
+  ---
+  duration_ms: 259.631667
+  type: 'suite'
+  ...
+1..29
+# tests 109
+# suites 24
+# pass 109
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2403.557084

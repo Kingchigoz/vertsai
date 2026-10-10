@@ -1,0 +1,384 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T04:02:34.417352+00:00",
+  "status": "PASS, Chrome native desktop/mobile visual and keyboard checks",
+  "requested_browser": "Google Chrome",
+  "method": "Native installed /Applications/Google Chrome.app through CUA; Chrome browser connection unavailable, isolated new test window used. No remote-debug connection, shell browser control, auth/production route or credential use.",
+  "isolation": {
+    "version": 1,
+    "launcherPid": 63856,
+    "workspace": "/private/tmp/vertsai-import-phase4-ui-S0Y9FC",
+    "url": "http://127.0.0.1:4318",
+    "modules": [
+      "components/app/import/GenericTradeImport.tsx",
+      "components/app/import/ImportConfirmationReview.tsx",
+      "components/app/import/ImportContextEditor.tsx",
+      "components/app/import/ImportFields.tsx",
+      "components/app/import/ImportJobHistory.tsx",
+      "components/app/import/ImportMappingEditor.tsx",
+      "components/app/import/ImportPreview.tsx",
+      "components/app/import/ImportSavedMappings.tsx",
+      "components/app/import/ImportSessionRecovery.tsx",
+      "components/app/import/ImportSourceInspection.tsx",
+      "components/app/import/ImportSourceRetention.tsx",
+      "components/app/import/import-job-polling.ts",
+      "components/ui/Button.tsx",
+      "lib/cn.ts",
+      "lib/trading/decimal.ts",
+      "lib/trading/import/import-ui-labels.ts",
+      "lib/trading/import/import-ui-state.ts",
+      "lib/trading/money.ts",
+      "tests/fixtures/import-phase-4-ui-preview.tsx"
+    ],
+    "environment": "explicit safe allowlist, no production environment or credentials",
+    "serverGraph": "fixture-only generated app; no real actions/auth/Firebase/layout/data routes"
+  },
+  "runtime_source_bindings": [
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "copied_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "current_sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "copied_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "current_sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "copied_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "current_sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "copied_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "current_sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportJobHistory.tsx",
+      "copied_sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "current_sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "copied_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "current_sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "copied_sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b",
+      "current_sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSavedMappings.tsx",
+      "copied_sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "current_sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "copied_sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf",
+      "current_sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSourceInspection.tsx",
+      "copied_sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "current_sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "same": true
+    },
+    {
+      "path": "components/app/import/ImportSourceRetention.tsx",
+      "copied_sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "current_sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "same": true
+    },
+    {
+      "path": "components/app/import/import-job-polling.ts",
+      "copied_sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "current_sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "same": true
+    },
+    {
+      "path": "components/ui/Button.tsx",
+      "copied_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "current_sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "same": true
+    },
+    {
+      "path": "lib/cn.ts",
+      "copied_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "current_sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "same": true
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "copied_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "current_sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "same": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "copied_sha256": "03db9bc8611e63b2094b90692abeb929e56c65474ec20176cd479cfa06f53607",
+      "current_sha256": "03db9bc8611e63b2094b90692abeb929e56c65474ec20176cd479cfa06f53607",
+      "same": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "copied_sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+      "current_sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+      "same": true
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "copied_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "current_sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "same": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-ui-preview.tsx",
+      "copied_sha256": "a0052c647269ce8c0f559f5b5b7210cdd5ac1fba370b3bb6b8246709852ab48c",
+      "current_sha256": "a0052c647269ce8c0f559f5b5b7210cdd5ac1fba370b3bb6b8246709852ab48c",
+      "same": true
+    }
+  ],
+  "desktop": "Actual native desktop Chrome window; all six execution/archive states, both attention recoveries and history visually exercised.",
+  "mobile": {
+    "mode": "Chrome DevTools Responsive",
+    "width": 390,
+    "height": 844,
+    "verification": "Actual native accessibility fields bind390/844 for every mobile screenshot; Chrome device toolbar and screenshot visually confirmed.",
+    "horizontal_overflow": "None observed visually; independent IAB measured379<=390 for identical current copied modules."
+  },
+  "checks": [
+    "Queued/running/retry-blocked/paused/completed/archived desktop and mobile actual Chrome rendering",
+    "Desktop account-context Tab then Enter Continue logs explicit continue-once and completes120processed/119committed/1duplicate; desktopcoverage Tab Tab Enter Enable logs explicit enable-background and queues0counts",
+    "Mobile account-context Tab Tab Enter Enable logs explicit enable-background and queues0; mobilecoverage Tab Enter Continue logs explicit continue-once and completes120/119/1",
+    "Read-only progress before every explicit attention activation; no automatic recovery or financial/source actions from scenario selection/polling/history",
+    "Mobile history loads20row first page then3remaining viaNext; Previousenabled on second page, no horizontaloverflow; desktophistory20rowsrendered",
+    "Mobile source-removal disclosure unchecked disables Remove; Tab Space checks consent and enables Remove; no removal activated; then unchecked again",
+    "Context and coverage attention explanatory prerequisites/serverrevalidation copy readable; no disabled-control dead end on active synthetic account",
+    "Chrome console inspected: only error is fixture favicon.ico404; HMR connected/ReactDevTools suggestion informational; no importer runtime exception or financial/backend activity"
+  ],
+  "screenshots": [
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-queued.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-queued.txt",
+      "sha256": "75cdf24e2c678e61075cc0f0f13d9eb6f0d7f9eb6298da70f536fdb5a9603719",
+      "bytes": 161943,
+      "accessibility_sha256": "e24b444dcc789c3a02b589f9b1534d98958c4c8710c085bd62f893514ff6520d"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-running.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-running.txt",
+      "sha256": "e5b5198d76d9269d5bea38a0a844f5ffa4ab8e712a9a56a791441c87fd838eba",
+      "bytes": 167792,
+      "accessibility_sha256": "fb7c4c9ab0002918f183881eeff90ac13d3b149542da44061de1a67bdbc30cc8"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-retry-blocked.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-retry-blocked.txt",
+      "sha256": "b4bedba96db08ba06cda89133a8e319e0bcda2b29a39cc719b370cc0160b99c5",
+      "bytes": 176781,
+      "accessibility_sha256": "4113f772ed424d9ba9a85e9f7bc6b1f12c640fd96d74c142e07fda0d17ce0c90"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-paused.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-paused.txt",
+      "sha256": "46e661e74e5946c52033f67c19715af83ffd8ad524d2c60ac9e330139199f65f",
+      "bytes": 161357,
+      "accessibility_sha256": "d740bc1d71ffcedcf8751ceab5a6e004b028a4e1f738a3e0d0dfd90a09510a1d"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-completed.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-completed.txt",
+      "sha256": "22f5731282cf1859d88ae10e7b403a41cff4d474f5d680e840e47f17663fe3b2",
+      "bytes": 156511,
+      "accessibility_sha256": "6ce845189e54758e6e7bd32d908c3c3f3c68fb7d7432500c656c9bd13621f252"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-archived.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-archived.txt",
+      "sha256": "4190ae5ebd148ab0f9c9d04692b8ef74f421081000d4f49f6bc279e0a109f7ee",
+      "bytes": 157480,
+      "accessibility_sha256": "0190665094ea8de1fc2243fff807ccbbc0caa01cf484b7970928e0a792d6566f"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-context-before.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-context-before.txt",
+      "sha256": "25829465c20035cedb4384dbc39d22f5d2dd49194175cc58de902a3616aee7e1",
+      "bytes": 186275,
+      "accessibility_sha256": "fa572fe9ea5b8e7530bc85a6dce262b4a3e2a05e79030ffcd7a7ea3c337c88bd"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-context-after.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-context-after.txt",
+      "sha256": "2f85356575a8938baacaad5783cc61642588b4b2cd8ad82406fb2ff3f673bfd3",
+      "bytes": 165761,
+      "accessibility_sha256": "02669f92e184eb433464dfd214837b0d63568983658215f00781a1bf7405957d"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-coverage-before.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-coverage-before.txt",
+      "sha256": "2d60133a78929b8137262bc2425bad3ed29e372c25d0753c4c4d65a5529e99f2",
+      "bytes": 187104,
+      "accessibility_sha256": "fcf390abb66a97fdc67b8356bd7f6b304f664a6d7d0d730f06630ffb4a001f46"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-coverage-after.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-coverage-after.txt",
+      "sha256": "3ab23ad184ab31e54a782afcdd44611446101d1be05960bee0e77495483d0ffd",
+      "bytes": 178964,
+      "accessibility_sha256": "beb5aec8a84ddbd40f018a82a55a55fed7b3e138f63c5321a32f62ab5b1b60a0"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-queued.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-queued.txt",
+      "sha256": "d826bfb758540b03c5a4c715f3ad7e3fe7558c8e06be09ecdcdd755194bd76f4",
+      "bytes": 327908,
+      "accessibility_sha256": "c7dd2dec8a3675083a36eb2fa491b3a5320d7d90aca6c21b0e6561b20a95d6e7"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-running.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-running.txt",
+      "sha256": "fd2bda82e7eca8dfb371d127dd5d188a9c6d676bf40e8932374510fa3076a6ae",
+      "bytes": 328264,
+      "accessibility_sha256": "d734a3ff9f7a42473e3629dfbcff5c7119cc563ee188f4d99e95fa967f7c71d2"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-retry-blocked.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-retry-blocked.txt",
+      "sha256": "864931a2482a503f963dee93d6cdccc02032bb27b26e8b54a075431adb7ace15",
+      "bytes": 328704,
+      "accessibility_sha256": "8a3471dc416a3b58eb1a991b62289cfe13367a6f5028afcb4344b014d03a2f67"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-paused.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-paused.txt",
+      "sha256": "e8ecffaf3d9b32e6b4f8e7fae98c2b0cdbe72587ee8640c758c613d4ddd8a36e",
+      "bytes": 327998,
+      "accessibility_sha256": "5e451ae767aa3797ba2d327614d8dd3e4d751a9d3ffcbc8b63a61b4ef8cade19"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-completed.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-completed.txt",
+      "sha256": "e24e564a14543355f09a2d4f95acd9c2a1aac145c89f466a754dee116b187e8b",
+      "bytes": 329022,
+      "accessibility_sha256": "63a5ecaea242399b52e12175272f0e6c689654daf16586bd44dbe2964d99fa97"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-archived.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-archived.txt",
+      "sha256": "525983feea3e0e2933229cf84fa5dc3fddfd38da0000481ef05c78c56ed020e7",
+      "bytes": 328200,
+      "accessibility_sha256": "c1e8f629b32d09f2fbcf1159b59af592d9f8281ffc097845eb1a2e4c50ea87e1"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-context-before.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-context-before.txt",
+      "sha256": "d524b5b43d8e7b2cb21b27f9f18fcb1527c6a89c522161ccbd237535616fa87f",
+      "bytes": 328799,
+      "accessibility_sha256": "c0b22dee900d68ca53562fa202375d006dbd22acf9fd95375249bd850d7d9c6b"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-context-after.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-context-after.txt",
+      "sha256": "828fed57033f979e18cee113c8b1a342c2ce642961e98ee6f045daae3da2f0e8",
+      "bytes": 337413,
+      "accessibility_sha256": "4dc7b9bedc4a9b8dc3f0fa2a2654101a64f8d0e138cc77e0b7314ba8ec1bddec"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-coverage-before.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-coverage-before.txt",
+      "sha256": "7ef5b1e6cdc33a208cd0767314c08308580d1cd627e8c875f465c26909728d98",
+      "bytes": 328647,
+      "accessibility_sha256": "edd81bf0c215adac62901f1324888ffc09468436a46fcd1626a3dfa990f96a64"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-coverage-after.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-coverage-after.txt",
+      "sha256": "a19814a1ea0aeb507887aba44cf9239f53cad1f4c8eb941361804ddcc8d0e495",
+      "bytes": 330039,
+      "accessibility_sha256": "d3ad38901d3e9b053ecb3e53d23a86357ebe0210c28c749026f7c028c7772613"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history.txt",
+      "sha256": "dd3185f4eab621520dc1edda1b6307d42e945878f215c01dd34dbd141fc9c4b3",
+      "bytes": 327818,
+      "accessibility_sha256": "0fd3713694ab5e3ad395c36ca487dc9e3412e84adbea993925e92b3e2611aab1"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history-first.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history-first.txt",
+      "sha256": "15a7db9c0a8c4763b5965a6d7a75833936bdce8b7de0de360884ee3570d66e8e",
+      "bytes": 335901,
+      "accessibility_sha256": "bf6c1d85bf7659afcc3b6aa235bd4a5a8dc894f5b177e834d1550f292bc60f36"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history-first-bottom.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history-first-bottom.txt",
+      "sha256": "4f4e8138497cb92ed06283f9b3e8f3cd314539862beec260c8432864dfb9f1bd",
+      "bytes": 328441,
+      "accessibility_sha256": "1624377b4f417c6d59809ea8ad12888208e6fd514d5a56c4c1d10003f42fc627"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history-next.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-history-next.txt",
+      "sha256": "623bb0091d9540def6115421cfe66be813f68fb66666b8f3ddb1fb228809866f",
+      "bytes": 332853,
+      "accessibility_sha256": "c29caf2d9184860aab42845ad2d63ad75dbee1a1ff2685b35a192e82491b2774"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-consent-unchecked.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-consent-unchecked.txt",
+      "sha256": "c93623316056b57fc3da0b538286090378ce33db4a937fd27e8f6146125ebf18",
+      "bytes": 354952,
+      "accessibility_sha256": "f5b157dbb1ab5c0bf900f9f0ae577ac3a7b1ae79dc7740be681a67545124b767"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-consent-checked.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-mobile-consent-checked.txt",
+      "sha256": "11c01f63b2652c70884fbf86c22d052360b90a0e93472aca93072a40a9b45c2a",
+      "bytes": 356157,
+      "accessibility_sha256": "d628b663f3a08eaf507942d8f4eae0c6689023bf5c4995f0ab75ece0af8b096a"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-final-completed.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-final-completed.txt",
+      "sha256": "4eaf9e38b5b132749373837b4a0317a474613c42410cfc056e2bf4f3a1e9d236",
+      "bytes": 156531,
+      "accessibility_sha256": "981a00f7d8217a0e0f678f5faa49a5cec4d349f7efebb679b538ba21f3d4477a"
+    },
+    {
+      "path": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-history.jpg",
+      "accessibility": "/Users/king/Documents/vertsai/.agent/importer/browser/phase4-chrome-desktop-history.txt",
+      "sha256": "c508c7d01c479967fbc76f65c874e807cbaf71537cacba0f48cac6d84038808e",
+      "bytes": 197337,
+      "accessibility_sha256": "ce32c75e90ca4bee8252a94aef5cb9246354fb12d237d8db70c15cf4b686a8d7"
+    }
+  ],
+  "console": {
+    "path": ".agent/importer/browser/phase4-chrome-console.txt",
+    "sha256": "826b8bd55594b6a4a8ecf8b8447570612be58e42a521209901ecb2ed0010d07c",
+    "only_error": "isolated fixture favicon.ico404"
+  },
+  "production_ui_findings": [],
+  "cleanup": {
+    "new_test_window_closed": true,
+    "original_Insights_window_preserved": true,
+    "device_toolbar_disabled": true,
+    "device_width_restored": 400,
+    "device_height_restored": "empty/full",
+    "test_devtools_closed": true,
+    "fixture_shutdown": "requested from owning Sol agent"
+  },
+  "scope": "User explicitly requested Chrome after IAB bounded correction round; one combined native Chrome visual/keyboard pass, no UI/source changes or polish loop."
+}

@@ -1,0 +1,44 @@
+{
+  "at_utc": "2026-10-08T08:59:53.262282+00:00",
+  "status": "Root exact four-test mechanical patch ancestry verified; final full/post-types still pending",
+  "authorization_sha256": "b87250a2168a4137f455bb115a97dd3b31b9f689ddc7d7c7883542580f24c946",
+  "paths": [
+    {
+      "path": "tests/trade-review-repository.test.ts",
+      "post_sha256": "530cbc3b607f88474f54bcee776587efb2322bd4e8b5af67daa1b7ffe866f893",
+      "inverse_exact_original_source_bytes": true,
+      "only_pinned_patch_changed": true
+    },
+    {
+      "path": "tests/trade-setup-link.test.ts",
+      "post_sha256": "0fd8d2a66a269ed6e882703b73801238598dcc5a5d7075c5bbf455e75a2bf95a",
+      "inverse_exact_original_source_bytes": true,
+      "only_pinned_patch_changed": true
+    },
+    {
+      "path": "tests/trade-playbook-ux.test.ts",
+      "post_sha256": "46e4625b6ccf13f17e62db33982988b79def409c0503240ebb267f7660383481",
+      "inverse_exact_original_source_bytes": true,
+      "only_pinned_patch_changed": true
+    },
+    {
+      "path": "tests/trades-ux.test.ts",
+      "post_sha256": "9a8731ac75482bc03be120176d1110bf73887a78fb31f6166b7acf08674a40a5",
+      "inverse_exact_original_source_bytes": true,
+      "only_pinned_patch_changed": true
+    }
+  ],
+  "affected_development_controls": {
+    "log": "/private/tmp/vertsai-phase5-full-mechanical-affected-development.log",
+    "sha256": "790e06afdcc25efc8cb8881d07b5fc86f86bf0efcbee778be4702bb05d83121f",
+    "tests": 152,
+    "pass": 152,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "command_exit_final_binding": "Sol finalverification required"
+  },
+  "no_production_UI_or_style_change": true,
+  "no_root_source_test_or_git_mutation": true
+}

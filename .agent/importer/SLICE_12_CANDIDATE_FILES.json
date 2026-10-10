@@ -1,0 +1,213 @@
+{
+  "version": 1,
+  "candidate_count": 33,
+  "files": [
+    {
+      "path": "app/app/trades/import/inspection-actions.ts",
+      "sha256": "76ecb1c84c38f590b759197da5a279b342ae47fd22914ca823678e177bb38718",
+      "bytes": 392,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "app/app/trades/import/page.tsx",
+      "sha256": "978bf041b52907c1e13aea854845a4c8a37df8f4478f0b43e6b924a65c380886",
+      "bytes": 2884,
+      "change": "explicit accepted supersession"
+    },
+    {
+      "path": "app/app/trades/import/recovery-actions.ts",
+      "sha256": "e44676daaf1c47b3b31b28d1e1db83ce9a9a870d45f580358f7f8362fbfce783",
+      "bytes": 411,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "sha256": "ee811cfbbbc2e02b74006115ec5ed09403ef270dd63afaa77cd5c877adb18c4c",
+      "bytes": 8051,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "bytes": 3277,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "bytes": 17036,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "bytes": 1887,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "bytes": 12598,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b",
+      "bytes": 7355,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportSavedMappings.tsx",
+      "sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "bytes": 3400,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "sha256": "922dbd41f45f4a3c1a86662ef112e9a14783079afdf0a36d8176c327183b8fea",
+      "bytes": 2324,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/ImportSourceInspection.tsx",
+      "sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "bytes": 6552,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/TradeImportEntry.tsx",
+      "sha256": "29bf87075dd9b40071ec67c54bdd92417b57eae42737b0753c0bfa7c7f27c6d1",
+      "bytes": 2599,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "sha256": "36495ec1c46d5552d89e8665191e94ac4dc7b5112f7a160f28f512db19d1c409",
+      "bytes": 4834,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "docs/import-phase-3-slice-12.md",
+      "sha256": "2f8d481272951e1920f31f94d7f956fc477945022fa9c44cbad5bec09027a53a",
+      "bytes": 6658,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "lib/firestore/import-preview-recovery.ts",
+      "sha256": "cca719eb82c8dc84091f98267fccbbf0ecdb9e2a34001c1b0d62b5a189f8a46f",
+      "bytes": 3641,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "lib/server/import-inspection.ts",
+      "sha256": "fdf7e8535f13c8ba1d3f8eac192d8babc68f59e0b404515ea3c85cc956872013",
+      "bytes": 1205,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "lib/server/import-preview-recovery.ts",
+      "sha256": "4ad7924e8f0b73dc2adcd19b5331d6de195e5dfb15f3f83bbd56903ffe3ba707",
+      "bytes": 261,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "sha256": "d5d38cab93d6c73a8b2a5e58dde5cdb31e8cc5e874ca43c9d49fd26f7756aab8",
+      "bytes": 7844,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "sha256": "fcfc90187ab784800a66337991d71c593b261abbe49a4911f909203f527a1917",
+      "bytes": 21423,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "lib/trading/import/session-inspection-contract.ts",
+      "sha256": "a532d4d80c2ff81412b3c1c3b5210cd482f29fcd83ef138bf7c273e2cde5f1ff",
+      "bytes": 6588,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "lib/trading/import/session-preview-recovery-contract.ts",
+      "sha256": "d7860b62a0df9bfbc24695cb859b28c1817c343845bc26ba0d8e9403f801f706",
+      "bytes": 3847,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "scripts/import-ui-preview.mjs",
+      "sha256": "5f032d1482ea1f321c3c7376b9af74c0698cb49add178dae99cf1fafd0d2b611",
+      "bytes": 4943,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/fixtures/import-ui-preview.tsx",
+      "sha256": "f477cb5686cbda759dc2c7c52f020ac51968de50c22faf24d205f87b4c1eb01a",
+      "bytes": 84386,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/helpers/import-firestore.ts",
+      "sha256": "4e60461de1e8b62a6928f8fba97b10b2bc355c3a6d812e43ef368febf267b81e",
+      "bytes": 10579,
+      "change": "explicit accepted supersession"
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-12.ts",
+      "sha256": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+      "bytes": 7939,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-actions.test.ts",
+      "sha256": "707422441420fea0c468cf5df5e374e29c015edbe398fc9f1f4a2529349454e6",
+      "bytes": 1407,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-contract.test.ts",
+      "sha256": "9e49f1cf4d39484f42b4d4a9e65586cd1e065b5c3e4b503e5d54aa9f0d458797",
+      "bytes": 2963,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/import-phase-3-inspection-service.test.ts",
+      "sha256": "bc8549b0bba81779b05e9892efbefd6bd5e062fc51c81562a482bdda0c96313a",
+      "bytes": 2671,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/import-phase-3-preview-recovery.test.ts",
+      "sha256": "589f976062075bb22bd7edc07a130d22328d0b83b3a687659f9995a614673526",
+      "bytes": 13987,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/import-phase-3-ui-end-to-end.test.ts",
+      "sha256": "4dd2e1ed4d07786d26cf4510ae9b9312fcc98af5ec20032bb4390f208d32844d",
+      "bytes": 18947,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/import-phase-3-ui-render.test.ts",
+      "sha256": "a6e65cf50819d95eb4aab8bda150bf510f22cbabe5e1d7dcfa027949bfa001e6",
+      "bytes": 17058,
+      "change": "new Slice12 file"
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "sha256": "0ab79873ec2e5e2d2a8ea1b6ea044a09fb592b14d0a85465ea7d0ea293e8445d",
+      "bytes": 8003,
+      "change": "new Slice12 file"
+    }
+  ],
+  "diff": ".agent/importer/SLICE_12_CANDIDATE.diff",
+  "baseline_evidence": "Page HEAD bytes equal accepted SHA; helper original reconstructed by deleting precisely two authorized new getter lines and equals accepted SHA; all other candidate files new for Slice12.",
+  "self_excluded_manifest": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+  "correction_packet": {
+    "path": ".agent/importer/PHASE_3_CORRECTION_PACKET.md",
+    "sha256": "7264b885163d45bcda40a5db78d0206910818640ff89ca991a8ffbeef626749c"
+  },
+  "original_audited_candidate_sha256": "92543b2cb6fbed106c1809fcc046303ec37a350e6d06d79d056180e14580c80f",
+  "correction_diff": ".agent/importer/PHASE_3_CORRECTION.diff"
+}

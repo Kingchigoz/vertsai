@@ -1,0 +1,78 @@
+{
+  "status": "completed",
+  "records": [
+    {
+      "key": "full",
+      "command": [
+        "npm",
+        "test"
+      ],
+      "started_at": "2026-10-08T18:54:32.714440+00:00",
+      "finished_at": "2026-10-08T19:04:00.683984+00:00",
+      "exit_code": 1,
+      "log": "/private/tmp/vertsai-phase6-correction-frozen-full-1-full.log",
+      "log_sha256": "7919db46285885d6ffe522a6b1f55365121f01cb861f721a18f52d6f0b791485",
+      "summary": {
+        "tests": 3483,
+        "suites": 542,
+        "pass": 3482,
+        "fail": 1,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-full-BEFORE.json",
+        "sha256": "b8b59a59c986c7d768965f017a2e05133c42d68bf92615934238c533e438565b"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-full-AFTER.json",
+        "sha256": "f763237adf6196f970d49f9947c3be3e98527a60c2ac8f8d897db328803f039c"
+      }
+    },
+    {
+      "key": "post-full-types",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "started_at": "2026-10-08T19:04:00.872495+00:00",
+      "finished_at": "2026-10-08T19:04:05.373645+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-frozen-full-1-post-full-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-post-full-types-BEFORE.json",
+        "sha256": "af336f82599996d637a19715412a83ddb3453015cfe032935229993842e59158"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-post-full-types-AFTER.json",
+        "sha256": "56dadb73f0e1634cec242d29f827b3db039d6564008de82c1dd926a33c9f24d9"
+      }
+    },
+    {
+      "key": "phase6-post-full-types",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "started_at": "2026-10-08T19:04:05.589577+00:00",
+      "finished_at": "2026-10-08T19:04:09.009002+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-frozen-full-1-phase6-post-full-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-phase6-post-full-types-BEFORE.json",
+        "sha256": "39def42c0aa9a9f79b78fad17d1e897e1fd720ecc99d1f30c9840c7ab934b416"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-frozen-full-1-phase6-post-full-types-AFTER.json",
+        "sha256": "0d009c52d7f387313e55023807f30527e2f4320dba19a80610d0dd1748121e63"
+      }
+    }
+  ]
+}

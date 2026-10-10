@@ -41,10 +41,10 @@ import {
   CAPITAL_KIND_LABELS,
   accountDisplayName,
 } from "@/lib/trading/accounts";
-import { INSTRUMENT_FIELDS, buildTradeEntry, type FillInput, type TradeEntryInput, type TradeFormState } from "@/lib/trading/trade-entry";
+import { INSTRUMENT_FIELDS, buildFinancialTradeEditEntry, buildTradeEntry, type FillInput, type TradeEntryInput, type TradeFormState } from "@/lib/trading/trade-entry";
 import { isMarket } from "@/lib/trading/markets";
 import { isTradeCreateRequestId } from "@/lib/trading/trade-request";
-import type { TradeInput } from "@/lib/trading/trades";
+import type { TradeUpdateInput } from "@/lib/trading/trades";
 
 /**
  * Trade mutations.
@@ -124,6 +124,7 @@ function readTradeForm(formData: FormData): TradeEntryInput {
   }
 
   return {
+    ...(text(formData,"financialMode")==="preserve-unavailable"?{financialMode:"preserve-unavailable" as const}:{}),
     accountId: text(formData, "accountId"),
     // Untrusted, like everything else here. Resolved beneath the uid in the transaction.
     setupId: text(formData, "setupId"),
@@ -297,7 +298,7 @@ export async function updateTradeAction(
     }
   }
 
-  const result = buildTradeEntry(raw, account);
+  const result = existing.financial?buildFinancialTradeEditEntry(raw,account):buildTradeEntry(raw,account);
   if (!result.ok) return { errors: result.errors, message: result.message };
 
   /*
@@ -305,13 +306,14 @@ export async function updateTradeAction(
    * not carry has to be carried here. Without it, editing the price of an imported
    * trade would relabel it as manually entered and empty its journal.
    */
-  const input: TradeInput = {
+  const input: TradeUpdateInput = {
     ...result.input,
     journal: { ...existing.journal, ...result.input.journal },
     source: existing.source,
     importId: existing.importId,
     grouping: existing.grouping,
-    reportedNetPnlMinor: existing.reportedNetPnlMinor,
+    reportedNetPnlMinor: existing.financial?null:existing.reportedNetPnlMinor,
+    ...(existing.financial&&formData.get("financialEditAcknowledgment")==="on"?{financialEditAcknowledgment:true as const}:{}),
   };
 
   try {
@@ -540,7 +542,8 @@ export async function updateTradeNoteAction(
    * Rebuilt from the stored trade, not from the request. The only field this action is
    * allowed to move is the note.
    */
-  const input: TradeInput = {
+  const input: TradeUpdateInput = {
+    ...(existing.financial?{financialMode:"preserve-unavailable" as const}:{}),
     accountId: existing.accountId,
     // Carried, not re-chosen. updateTrade rebuilds the whole document from this input,
     // so omitting it would unfile the trade from its setup for the sake of a note — and
@@ -550,8 +553,7 @@ export async function updateTradeNoteAction(
     market: existing.market,
     symbol: existing.symbol,
     instrument: existing.instrument,
-    executions: existing.executions,
-    otherFeesMinor: existing.otherFeesMinor,
+    ...(existing.financial?{executions:existing.executions,otherFeesMinor:existing.otherFeesMinor,financialMode:"preserve-unavailable" as const}:{executions:existing.executions,otherFeesMinor:existing.otherFeesMinor}),
     reportedNetPnlMinor: existing.reportedNetPnlMinor,
     journal: { ...existing.journal, notes: checked.note },
     source: existing.source,

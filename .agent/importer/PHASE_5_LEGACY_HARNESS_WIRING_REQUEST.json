@@ -1,0 +1,33 @@
+{
+  "at_utc": "2026-10-08T08:37:16.808455+00:00",
+  "status": "REQUEST_ONLY; no protected test edits made",
+  "paths": [
+    {
+      "path": "tests/trade-paging.test.ts",
+      "current_sha256": "fa8d8f5ba2227154f88905d1b6fb90b09fac7794b9b5400e92d59c2a5db0b52c",
+      "proposed_post_sha256": "69965d5b86eb717a053e6f52a15c15cab88c4cf9f26693b4fc430ab9433c026f",
+      "patch": ".agent/importer/PHASE_5_TRADE_PAGING_WIRING_PROPOSED.diff",
+      "patch_sha256": "6eff55a7b2005c849a4536eb175cecccc84e1c4db1a08ffca0327d2ffb3bc918",
+      "maximum_change": "Exactly four real pure-module imports and matching module-map exports; one real group-repository closed VM loader allowlist entry. Existing db.getAll/owned store executes real module. No assertions/fixtures/database mocks/global runtime altered.",
+      "assertions_all_byte_exact": true,
+      "A1_507byte_Account_case_and_all_amount_assertions_unchanged": true
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "current_sha256": "93d964bae76f1f94478a6bafea3f5c7ca24d0af1ac40f7c0b99b304b509b55b5",
+      "proposed_post_sha256": "4255d7f72f51cb22116b3d3286fd2a63ba294c929bdb6433fd617e6f99677907",
+      "patch": ".agent/importer/PHASE_5_TRADE_VALIDATION_WIRING_PROPOSED.diff",
+      "patch_sha256": "8cd7eb60f151e5d6b445955a0776654943ea0bd44be9708ad97bd4856bcdafba",
+      "maximum_change": "Exactly four real pure-module imports and matching module-map exports; one real group-repository closed VM loader allowlist entry. Existing db.getAll/owned store executes real module. No assertions/fixtures/database mocks/global runtime altered.",
+      "assertions_all_byte_exact": true,
+      "A1_507byte_Account_case_and_all_amount_assertions_unchanged": true
+    }
+  ],
+  "evidence_logs": {
+    "/private/tmp/vertsai-phase5-candidate4-engine-security.log": "855b8b995e7999511da348a2619ebc6f9bd07cdeb3caed49dbabd14bb7f42d9c",
+    "/private/tmp/vertsai-phase5-candidate4-A1-provenance.log": "8f2707453acfad7a8101a4690891d04c57a716fc9d2c7f5bb2e92b3369cedabc"
+  },
+  "failed_require": "@/lib/firestore/import-financial-groups",
+  "actual_dependency": "Required static group invalidation and strict v2 provenance decoder dependencies in authorized lib/firestore/trades.ts; avoid production-only refactor or synthetic group mocks to fit old closed loaders.",
+  "A1_followon_requirement": "Preserve immutable A1 authorization and initial93d964post as ancestry; if newly authorized, bind explicit new wiring SHA and ensure reversing only exact wiring restores A1post, then reversing its two insertions restores originald55a23. All507BAccountcase bytes remain exact."
+}

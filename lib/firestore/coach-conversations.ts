@@ -147,6 +147,9 @@ export async function findConversation(uid: string, subject: Subject): Promise<s
     case "week":
       query = query.where("subject.accountId", "==", subject.accountId).where("subject.weekStart", "==", subject.weekStart);
       break;
+    case "insight":
+      query = query.where("subject.scope", "==", subject.scope).where("subject.ref", "==", subject.ref);
+      break;
     default:
       return null;
   }

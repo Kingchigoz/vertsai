@@ -1,0 +1,939 @@
+{
+  "status": "completed",
+  "records": [
+    {
+      "key": "types",
+      "command": [
+        "npx",
+        "tsc",
+        "--noEmit"
+      ],
+      "started_at": "2026-10-08T18:34:33.216070+00:00",
+      "finished_at": "2026-10-08T18:34:37.573572+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-types.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-types-BEFORE.json",
+        "sha256": "6acd41575808d93f8c35876f5ee863168c589b92d6c5b761670f81592d6390b6"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-types-AFTER.json",
+        "sha256": "fca939f9dab19538f91fd068eb2967166e95cdb90274cab53e2d8a4b6bcc56bc"
+      }
+    },
+    {
+      "key": "phase6-lint",
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "lib/trading/import/mapping-draft.ts",
+        "lib/trading/import/mapping-spec.ts",
+        "lib/trading/import/mapping-confirmations.ts",
+        "lib/trading/import/mapping-workflow.ts",
+        "lib/trading/import/generic-provenance.ts",
+        "lib/trading/import/provenance.ts",
+        "lib/trading/import/financial-plan.ts",
+        "lib/trading/import/financial-observations.ts",
+        "lib/trading/import/financial-reconstruction.ts",
+        "lib/trading/import/generic-evaluation.ts",
+        "lib/trading/import/canonical.ts",
+        "lib/trading/import/mapping-review-state.ts",
+        "lib/trading/import/saved-mapping-contract.ts",
+        "lib/firestore/import-mappings.ts",
+        "lib/server/import-mappings.ts",
+        "lib/trading/financial-knowledge.ts",
+        "lib/trading/financial-coverage.ts",
+        "lib/trading/trades.ts",
+        "lib/trading/account-days.ts",
+        "lib/firestore/trades.ts",
+        "lib/firestore/import-financial-groups.ts",
+        "lib/firestore/account-days.ts",
+        "lib/firestore/import-coverage.ts",
+        "lib/trading/import/financial-groups.ts",
+        "lib/firestore/execution-claims.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/trading/import/jobs.ts",
+        "lib/firestore/import-session-internals.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/trading/import/session-contract.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "components/app/import/GenericTradeImport.tsx",
+        "components/app/import/import-client-port.ts",
+        "components/app/import/ImportMappingEditor.tsx",
+        "components/app/import/ImportContextEditor.tsx",
+        "components/app/TradeFinancialEvidence.tsx",
+        "app/app/trades/[tradeId]/page.tsx",
+        "app/app/trades/import/page.tsx",
+        "app/app/trades/import/workflow-actions.ts",
+        "app/app/trades/import/mapping-actions.ts",
+        "tests/helpers/import-phase-5.ts",
+        "tests/helpers/import-phase-4.ts",
+        "tests/helpers/import-phase-3-slice-12.ts",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/trade-validation.test.ts",
+        "tests/trade-import.test.ts",
+        "lib/trading/import/provider-presets.ts",
+        "lib/trading/import/enrichment-contract.ts",
+        "lib/trading/import/enrichment.ts",
+        "lib/trading/import/enrichment-proof.ts",
+        "lib/firestore/import-provider-presets.ts",
+        "lib/firestore/import-enrichment.ts",
+        "lib/firestore/import-enrichment-readers.ts",
+        "lib/server/import-enrichment-policy.ts",
+        "app/app/trades/import/preset-actions.ts",
+        "app/app/trades/import/enrichment-actions.ts",
+        "components/app/import/ImportProviderPresets.tsx",
+        "components/app/import/ImportEnrichment.tsx",
+        "components/app/TradeEnrichmentHistory.tsx",
+        "tests/helpers/import-phase-6.ts",
+        "tests/fixtures/import-phase-6-ui-preview.tsx",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T18:34:37.756072+00:00",
+      "finished_at": "2026-10-08T18:34:44.533162+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-phase6-lint.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase6-lint-BEFORE.json",
+        "sha256": "bb28dc6fb29be6ee4f833cbf906d390ee25694ef1017992a5dbb51cb2137d940"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase6-lint-AFTER.json",
+        "sha256": "a19794055e8a8f778b9e2ef0a75f21319d30f2a9adb6dab79f591844594d45ff"
+      }
+    },
+    {
+      "key": "phase6-admin-lint",
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "lib/server/import-financial-policy.ts",
+        "tests/import-phase-3-session-repository.test.ts"
+      ],
+      "started_at": "2026-10-08T18:34:44.712475+00:00",
+      "finished_at": "2026-10-08T18:34:47.908489+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-phase6-admin-lint.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase6-admin-lint-BEFORE.json",
+        "sha256": "9afe82ae74b9d9a7ad7c52d4900b448bed324223252433ec286bf511e87540a2"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase6-admin-lint-AFTER.json",
+        "sha256": "7c8a62aa7605cd2955922383543333f9f2f995c71f14bb3d903498fc156aa930"
+      }
+    },
+    {
+      "key": "lint",
+      "command": [
+        "npx",
+        "eslint",
+        "--max-warnings=0",
+        "app/app/accounts/[accountId]/daily-loss-line.ts",
+        "app/app/accounts/[accountId]/page.tsx",
+        "app/app/accounts/[accountId]/top-setups.ts",
+        "app/app/calendar/page.tsx",
+        "app/app/insights/page.tsx",
+        "app/app/playbook/[setupId]/page.tsx",
+        "app/app/trades/[tradeId]/page.tsx",
+        "app/app/trades/actions.ts",
+        "components/app/AccountPro.tsx",
+        "components/app/AccountProPanels.tsx",
+        "components/app/AccountRecentTrades.tsx",
+        "components/app/AccountsWorkspace.tsx",
+        "components/app/CalendarMonthGrid.tsx",
+        "components/app/CalendarMonthStats.tsx",
+        "components/app/CalendarStats.tsx",
+        "components/app/FinancialCoverage.tsx",
+        "components/app/PlaybookParts.tsx",
+        "components/app/TradeFinancialEvidence.tsx",
+        "components/app/TradeForm.tsx",
+        "components/app/TradeImport.tsx",
+        "components/app/TradeTable.tsx",
+        "components/app/import/ImportConfirmationReview.tsx",
+        "components/app/import/ImportContextEditor.tsx",
+        "components/app/import/ImportMappingEditor.tsx",
+        "components/app/import/ImportPreview.tsx",
+        "lib/coach-facts.ts",
+        "lib/coach-finance.ts",
+        "lib/coach-memory.ts",
+        "lib/firestore/account-analytics.ts",
+        "lib/firestore/account-days.ts",
+        "lib/firestore/calendar-month.ts",
+        "lib/firestore/coach-context.ts",
+        "lib/firestore/coach-memory.ts",
+        "lib/firestore/import-coverage.ts",
+        "lib/firestore/import-financial-groups.ts",
+        "lib/firestore/import-jobs.ts",
+        "lib/firestore/import-preview-recovery.ts",
+        "lib/firestore/import-session-internals.ts",
+        "lib/firestore/import-sessions.ts",
+        "lib/firestore/import-worker-control.ts",
+        "lib/firestore/trades.ts",
+        "lib/insights/dataset.ts",
+        "lib/insights/detectors/behaviour.ts",
+        "lib/insights/detectors/consistency.ts",
+        "lib/insights/detectors/instrument.ts",
+        "lib/insights/detectors/performance-shift.ts",
+        "lib/insights/detectors/setup.ts",
+        "lib/insights/detectors/shared.ts",
+        "lib/insights/detectors/timing.ts",
+        "lib/insights/directive.ts",
+        "lib/insights/orchestrator.ts",
+        "lib/insights/store.ts",
+        "lib/insights/stored.ts",
+        "lib/insights/trader.ts",
+        "lib/insights/types.ts",
+        "lib/insights/version.ts",
+        "lib/server/import-financial-policy.ts",
+        "lib/trade-draft.ts",
+        "lib/trading/account-analytics.ts",
+        "lib/trading/account-days.ts",
+        "lib/trading/account-equity.ts",
+        "lib/trading/calendar-stats.ts",
+        "lib/trading/calendar.ts",
+        "lib/trading/evaluation-rules.ts",
+        "lib/trading/executions.ts",
+        "lib/trading/financial-coverage.ts",
+        "lib/trading/financial-knowledge.ts",
+        "lib/trading/import/adapters/trade-the-pool.ts",
+        "lib/trading/import/financial-plan.ts",
+        "lib/trading/import/financial-reconstruction.ts",
+        "lib/trading/import/generic-evaluation.ts",
+        "lib/trading/import/generic-provenance.ts",
+        "lib/trading/import/import-ui-labels.ts",
+        "lib/trading/import/import-ui-state.ts",
+        "lib/trading/import/jobs.ts",
+        "lib/trading/import/mapping-spec.ts",
+        "lib/trading/import/preview-approval.ts",
+        "lib/trading/import/provenance.ts",
+        "lib/trading/import/session-handoff-contract.ts",
+        "lib/trading/import/session-preview-contract.ts",
+        "lib/trading/import/source.ts",
+        "lib/trading/import/worker-contract.ts",
+        "lib/trading/performance.ts",
+        "lib/trading/playbook-stats.ts",
+        "lib/trading/trade-derivation.ts",
+        "lib/trading/trade-entry.ts",
+        "lib/trading/trades.ts",
+        "scripts/import-phase-5-ui-preview.mjs",
+        "tests/account-days-repository.test.ts",
+        "tests/account-performance-repository.test.ts",
+        "tests/calendar-month-repository.test.ts",
+        "tests/coach-memory.test.ts",
+        "tests/fixtures/import-phase-5-ui-preview.tsx",
+        "tests/helpers/import-firestore.ts",
+        "tests/helpers/import-phase-5.ts",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts",
+        "tests/import-phase-5-desktop-interpretation.test.ts",
+        "tests/import-phase-5-edits.test.ts",
+        "tests/import-phase-5-end-to-end.test.ts",
+        "tests/import-phase-5-financial-knowledge.test.ts",
+        "tests/import-phase-5-groups.test.ts",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-5-persistence.test.ts",
+        "tests/import-phase-5-preview-approval.test.ts",
+        "tests/import-phase-5-readers.test.ts",
+        "tests/import-phase-5-reconstruction.test.ts",
+        "tests/import-phase-5-security-resources.test.ts",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/insights-handoff.test.ts",
+        "tests/insights-synthesis.test.ts",
+        "tests/insights-trader.test.ts",
+        "tests/insights.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-paging.test.ts",
+        "tests/trade-playbook-ux.test.ts",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-validation.test.ts",
+        "tests/trades-ux.test.ts"
+      ],
+      "started_at": "2026-10-08T18:34:48.113975+00:00",
+      "finished_at": "2026-10-08T18:34:57.091862+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-lint.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-lint-BEFORE.json",
+        "sha256": "7f26ccbbbfdeb83475abddcb560cfb220df23878912e86513543353e28c9437d"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-lint-AFTER.json",
+        "sha256": "3426885523e99a9cf544a428f420bd6457e8512035170c21f19cbfbceb2604dc"
+      }
+    },
+    {
+      "key": "whitespace",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "started_at": "2026-10-08T18:34:57.307203+00:00",
+      "finished_at": "2026-10-08T18:34:57.576020+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-whitespace.log",
+      "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "summary": {},
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-whitespace-BEFORE.json",
+        "sha256": "8aa37c81236174bf0ad6728d949dc92c4c924c568e89b40dd53f8acf2c44d195"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-whitespace-AFTER.json",
+        "sha256": "229ae98480d6292f1d2eb9af518f8bab0477a1afa06ad947bf2ab744250e2826"
+      }
+    },
+    {
+      "key": "phase6-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-6-presets.test.ts",
+        "tests/import-phase-6-denomination.test.ts",
+        "tests/import-phase-6-enrichment.test.ts",
+        "tests/import-phase-6-transactions.test.ts",
+        "tests/import-phase-6-proofs.test.ts",
+        "tests/import-phase-6-readers.test.ts",
+        "tests/import-phase-6-ui.test.ts",
+        "tests/import-phase-6-end-to-end.test.ts",
+        "tests/import-phase-6-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T18:34:57.838881+00:00",
+      "finished_at": "2026-10-08T18:40:47.661828+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-phase6-focused.log",
+      "log_sha256": "9d199f6c2b74956137504ec0a2e42da7bb824d6988cfc7d2528ef8a89016b4a6",
+      "summary": {
+        "tests": 58,
+        "suites": 0,
+        "pass": 58,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase6-focused-BEFORE.json",
+        "sha256": "929a49ecaca957631a978fdeb5a092c5dee4318dfa87b7f64397e1eb0e15c97a"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase6-focused-AFTER.json",
+        "sha256": "e82af59da03626d57e1f3328638d84839069f599e4cf4aac53cac513cf7fb771"
+      }
+    },
+    {
+      "key": "phase5-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-financial-knowledge.test.ts",
+        "tests/import-phase-5-reconstruction.test.ts",
+        "tests/import-phase-5-preview-approval.test.ts",
+        "tests/import-phase-5-persistence.test.ts",
+        "tests/import-phase-5-groups.test.ts",
+        "tests/import-phase-5-readers.test.ts",
+        "tests/import-phase-5-edits.test.ts",
+        "tests/import-phase-5-security-resources.test.ts",
+        "tests/import-phase-5-end-to-end.test.ts",
+        "tests/import-phase-5-ui.test.ts",
+        "tests/import-phase-5-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T18:40:47.880069+00:00",
+      "finished_at": "2026-10-08T18:43:31.075639+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-phase5-focused.log",
+      "log_sha256": "f6c51889bba47b84573c699a952d2eb6dd5b1d4c3720f50507d46b4727d6f1af",
+      "summary": {
+        "tests": 73,
+        "suites": 1,
+        "pass": 73,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase5-focused-BEFORE.json",
+        "sha256": "0b89ed79cb809cb6bb479737e00dedecafd02e1bee95565236d1779af79d5e35"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase5-focused-AFTER.json",
+        "sha256": "02adcb8b573d26b86a363ec82d4bc05cb37bea787cfa18b1b314b00ab09f6175"
+      }
+    },
+    {
+      "key": "desktop-interpretation",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-desktop-interpretation.test.ts"
+      ],
+      "started_at": "2026-10-08T18:43:31.441383+00:00",
+      "finished_at": "2026-10-08T18:43:33.403736+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-desktop-interpretation.log",
+      "log_sha256": "d1272ce600736594740f68d5694d9544895332c16879cc408549e88dd9126e8e",
+      "summary": {
+        "tests": 8,
+        "suites": 0,
+        "pass": 8,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-desktop-interpretation-BEFORE.json",
+        "sha256": "4ac9a583d3f4ad64f8b7cefbb00f0155457e9be2759d98350413ee5f5d7183cb"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-desktop-interpretation-AFTER.json",
+        "sha256": "52b44fcf7bccd300d30b26c8dd31ee8c0d98066f9424e42a89347a8f29247f43"
+      }
+    },
+    {
+      "key": "phase4-focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-4-worker-contract.test.ts",
+        "tests/import-phase-4-worker-repository.test.ts",
+        "tests/import-phase-4-worker-route.test.ts",
+        "tests/import-phase-4-progress.test.ts",
+        "tests/import-phase-4-retention.test.ts",
+        "tests/import-phase-4-ui.test.ts",
+        "tests/import-phase-4-end-to-end.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T18:43:33.728664+00:00",
+      "finished_at": "2026-10-08T18:46:43.235973+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-phase4-focused.log",
+      "log_sha256": "0d5627ea7cb8473029a4f6d3acd47b1260516812f67b8eb127c26ba8e03bce1d",
+      "summary": {
+        "tests": 50,
+        "suites": 0,
+        "pass": 50,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase4-focused-BEFORE.json",
+        "sha256": "07698682064dea45268b5a35c679741971a43a82d34478a007e68cf3ba59d6d6"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-phase4-focused-AFTER.json",
+        "sha256": "5d3487d551cd9e4c42bd7b6fbda25605814bb1fa8dc7073ef1ba93bda3597273"
+      }
+    },
+    {
+      "key": "focused",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-inspection-contract.test.ts",
+        "tests/import-phase-3-inspection-service.test.ts",
+        "tests/import-phase-3-inspection-actions.test.ts",
+        "tests/import-phase-3-preview-recovery.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-3-ui-render.test.ts",
+        "tests/import-phase-3-ui-end-to-end.test.ts"
+      ],
+      "started_at": "2026-10-08T18:46:43.411894+00:00",
+      "finished_at": "2026-10-08T18:48:44.676198+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-focused.log",
+      "log_sha256": "3ec18c75c8f0c123fbe27e4d7ebb1c8b3be71521c1ae6fb769d4658d24aab2ef",
+      "summary": {
+        "tests": 46,
+        "suites": 0,
+        "pass": 46,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-focused-BEFORE.json",
+        "sha256": "20c0108d677573785ff57d60a8b8cdf17cc2b374b9a51405dc53c33439ab016f"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-focused-AFTER.json",
+        "sha256": "63f51edc896df6dea0764347b5bde5e0bc3bb917e0e9cfec0a29b8fdaea094e6"
+      }
+    },
+    {
+      "key": "slice11",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-saved-mapping-contract.test.ts",
+        "tests/import-phase-3-saved-mapping-repository.test.ts",
+        "tests/import-phase-3-saved-mapping-actions.test.ts",
+        "tests/import-phase-3-handoff-contract.test.ts",
+        "tests/import-phase-3-handoff-repository.test.ts",
+        "tests/import-phase-3-handoff-actions.test.ts"
+      ],
+      "started_at": "2026-10-08T18:48:44.849969+00:00",
+      "finished_at": "2026-10-08T18:49:20.956642+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-slice11.log",
+      "log_sha256": "6d6115c1f87d5f4ddf786fd910e594ed419bf021a497bdd64779ed742e161b87",
+      "summary": {
+        "tests": 65,
+        "suites": 0,
+        "pass": 65,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-slice11-BEFORE.json",
+        "sha256": "cfd1dd07f882b1400c3773eeb74566191694b3affac77fb510116101dcadd1d7"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-slice11-AFTER.json",
+        "sha256": "a36490d6abc5576e13818e992ecc197b292b4a5eea0564b45195efffbdfe87aa"
+      }
+    },
+    {
+      "key": "slice10",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-generic-provenance.test.ts",
+        "tests/import-phase-3-generic-evaluation.test.ts",
+        "tests/import-phase-3-financial-addendum.test.ts",
+        "tests/import-phase-3-session-preview-contract.test.ts",
+        "tests/import-phase-3-session-preview-repository.test.ts",
+        "tests/import-phase-3-session-preview-actions.test.ts",
+        "tests/import-phase-3-legacy-bridge.test.ts",
+        "tests/import-phase-3-preview-approval.test.ts"
+      ],
+      "started_at": "2026-10-08T18:49:21.134954+00:00",
+      "finished_at": "2026-10-08T18:50:58.039561+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-slice10.log",
+      "log_sha256": "ccddc91b794f14f0a13bdff8548e35297c09253033be583ad3f05446f7c1d2b2",
+      "summary": {
+        "tests": 120,
+        "suites": 0,
+        "pass": 120,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-slice10-BEFORE.json",
+        "sha256": "a35ed8c8eeb64f9e0be712b47fbebbb639d4e99acb7753ef7b23cc0e6da5600e"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-slice10-AFTER.json",
+        "sha256": "2a2e96f6ddf05e3accf4ca6b241c940d5309f1cc59312ee6506879c5e4be6ba7"
+      }
+    },
+    {
+      "key": "accepted",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-review-actions.test.ts",
+        "tests/import-phase-3-session-review.test.ts",
+        "tests/import-phase-3-review-state.test.ts",
+        "tests/import-phase-3-mapping-confirmations.test.ts",
+        "tests/import-phase-3-mapping-workflow.test.ts",
+        "tests/import-phase-3-suggestions.test.ts",
+        "tests/import-phase-3-session-actions.test.ts"
+      ],
+      "started_at": "2026-10-08T18:50:58.217565+00:00",
+      "finished_at": "2026-10-08T18:51:37.882453+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-accepted.log",
+      "log_sha256": "1db778d21c68e2cef3515dc40db0c309dff7f3b809def2acc4db570e63d139e8",
+      "summary": {
+        "tests": 196,
+        "suites": 1,
+        "pass": 196,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-accepted-BEFORE.json",
+        "sha256": "78c1ae07a94c2d02c4822720309f5c479c1ef511794024dfdf94c49b8f02822e"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-accepted-AFTER.json",
+        "sha256": "7887eda615fa29aba32d32032fa04a164d4fa9fd36388112ef4394fe41230e8a"
+      }
+    },
+    {
+      "key": "foundations",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-session-repository.test.ts",
+        "tests/import-parser-foundation.test.ts",
+        "tests/import-phase-2.test.ts",
+        "tests/import-phase-2-corrections.test.ts",
+        "tests/import-phase-3-contract.test.ts",
+        "tests/import-phase-3-source.test.ts"
+      ],
+      "started_at": "2026-10-08T18:51:38.058679+00:00",
+      "finished_at": "2026-10-08T18:52:15.889559+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-foundations.log",
+      "log_sha256": "ffffd2775ba62992eee7555963ef221f3f5c0b153e232cfbc5a2cf5b554e1f7a",
+      "summary": {
+        "tests": 211,
+        "suites": 26,
+        "pass": 211,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-foundations-BEFORE.json",
+        "sha256": "1f1764e0141ae4773f214f7693c98390374b52d0913e5668032cd1c4c9e36080"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-foundations-AFTER.json",
+        "sha256": "20c911427adb2fb0699f60909b9af8657ec3fa03a8221f98a3f6ca4c1249b6c7"
+      }
+    },
+    {
+      "key": "legacy",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-duplicate-repository.test.ts",
+        "tests/trade-import.test.ts",
+        "tests/trade-import-action.test.ts",
+        "tests/trade-import-ux.test.ts",
+        "tests/pnl-reconciliation.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:16.080501+00:00",
+      "finished_at": "2026-10-08T18:52:30.046299+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-legacy.log",
+      "log_sha256": "5ec5fba9134a19ed95c272ff0c765d76895eab275db1528df55cd3833a43b821",
+      "summary": {
+        "tests": 179,
+        "suites": 33,
+        "pass": 179,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-legacy-BEFORE.json",
+        "sha256": "bce22e88908cc058525dbc2fdc2e9b75d88b75dc38acffccfdb533d5093c0b2e"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-legacy-AFTER.json",
+        "sha256": "0f0c163e976caddb4c37568f3714d388cd329c5230c04f15959838855ea5c8bb"
+      }
+    },
+    {
+      "key": "ui-calendar",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/calendar-month-repository.test.ts",
+        "tests/calendar-loading-state.test.ts",
+        "tests/calendar-stats.test.ts",
+        "tests/calendar.test.ts",
+        "tests/calendar-entries.test.ts",
+        "tests/calendar-repository.test.ts",
+        "tests/calendar-actions.test.ts",
+        "tests/finance-responsive.test.ts",
+        "tests/auth-ui.test.ts",
+        "tests/screen-loading-state.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:30.221071+00:00",
+      "finished_at": "2026-10-08T18:52:32.890162+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-ui-calendar.log",
+      "log_sha256": "6d66e21dec5dc16a87677da06dfd3a9754f56d0f3bb60acdb099a54da36306e6",
+      "summary": {
+        "tests": 269,
+        "suites": 37,
+        "pass": 269,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-ui-calendar-BEFORE.json",
+        "sha256": "40aa475793bbe6fd2e83a503a82dcf56c41cfdc36ceb406770ec0b2269cc82e5"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-ui-calendar-AFTER.json",
+        "sha256": "baaee158034412891b7e141298d53591c68d7f73eacd71bbd45dc86e3f9db9bf"
+      }
+    },
+    {
+      "key": "post-authorization-guards",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:33.076108+00:00",
+      "finished_at": "2026-10-08T18:52:38.945770+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-post-authorization-guards.log",
+      "log_sha256": "b75262248eb3792d3f9dd28d6c86c3f949b4e4e47dec5c6913b5ca3a847ce600",
+      "summary": {
+        "tests": 9,
+        "suites": 0,
+        "pass": 9,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-post-authorization-guards-BEFORE.json",
+        "sha256": "416372e3528d4cb1dcc095b638a9f63f26a30745cd93ce3ec64522274403b62d"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-post-authorization-guards-AFTER.json",
+        "sha256": "4e83c9740887beeff1d49a24a8b89398ed7d9cb8f5ab4ae4827d0487f42eb6fb"
+      }
+    },
+    {
+      "key": "engine-security",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/auth.test.ts",
+        "tests/trades.test.ts",
+        "tests/trade-create-action.test.ts",
+        "tests/trade-list-actions.test.ts",
+        "tests/finance-domain.test.ts",
+        "tests/finance-repository.test.ts",
+        "tests/account-days.test.ts",
+        "tests/account-lifecycle.test.ts",
+        "tests/trade-precision.test.ts",
+        "tests/trade-paging.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:39.161765+00:00",
+      "finished_at": "2026-10-08T18:52:43.550495+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-engine-security.log",
+      "log_sha256": "be6e1a31105b4e1132ad310d9bb3bb9f0b383bf91769ca714b16f8854a1dc4ca",
+      "summary": {
+        "tests": 258,
+        "suites": 39,
+        "pass": 258,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-engine-security-BEFORE.json",
+        "sha256": "2f598b6e130e859bf7b387da0ba98638c29c9ef1b13de2e19dda74aa42265599"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-engine-security-AFTER.json",
+        "sha256": "454b53380a2495459e0ebfa8e7c74ec5ea85dbda00bdf1fb4ae9cfc45dfa4674"
+      }
+    },
+    {
+      "key": "affected-financial-consumers",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-entry.test.ts",
+        "tests/account-days-repository.test.ts",
+        "tests/account-performance.test.ts",
+        "tests/account-performance-repository.test.ts",
+        "tests/account-analytics.test.ts",
+        "tests/account-equity.test.ts",
+        "tests/account-equity-history.test.ts",
+        "tests/account-daily-loss-level.test.ts",
+        "tests/account-max-loss-line.test.ts",
+        "tests/account-top-setups.test.ts",
+        "tests/playbook-stats.test.ts",
+        "tests/playbook-presentation.test.ts",
+        "tests/insights.test.ts",
+        "tests/insights-trader.test.ts",
+        "tests/insights-synthesis.test.ts",
+        "tests/insights-handoff.test.ts",
+        "tests/coach-facts.test.ts",
+        "tests/coach-finance.test.ts",
+        "tests/coach-memory.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:43.738313+00:00",
+      "finished_at": "2026-10-08T18:52:51.032020+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-affected-financial-consumers.log",
+      "log_sha256": "d20d6f4211ce2c992bd1850df5c38e3468654354e77792859d8c58e93b9bcf85",
+      "summary": {
+        "tests": 399,
+        "suites": 95,
+        "pass": 399,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-affected-financial-consumers-BEFORE.json",
+        "sha256": "b8709bbebd148704c1a846c7cf6df235938b098a1d42ce4ab36a861cd6aa84ee"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-affected-financial-consumers-AFTER.json",
+        "sha256": "eed8df88c8490dfadc14148b7147e162970ee0c408b9967b405fb7e09e15a448"
+      }
+    },
+    {
+      "key": "A1-provenance",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "--test-name-pattern=reads a legacy trade with no provenance fields as derived and unadjusted|round-trips a trade whose figure came from its source",
+        "tests/trade-validation.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:51.206665+00:00",
+      "finished_at": "2026-10-08T18:52:52.558851+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-A1-provenance.log",
+      "log_sha256": "4fd830829f52c84a8616026aaea398ace89c418825276b4a8599958bf25ae0b9",
+      "summary": {
+        "tests": 2,
+        "suites": 1,
+        "pass": 2,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-A1-provenance-BEFORE.json",
+        "sha256": "9b486cb38240b35c5323c108dc759a6099c6017d3d6e8cdb57e7eb66fef341b5"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-A1-provenance-AFTER.json",
+        "sha256": "85dd89df401d4003577fe1c6d0b23b4bfd5a2a33bc4e96056068f5d427134209"
+      }
+    },
+    {
+      "key": "final-hash-guards",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/import-phase-5-hashes.test.ts",
+        "tests/import-phase-3-ui-state.test.ts",
+        "tests/import-phase-4-hashes.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:52.777253+00:00",
+      "finished_at": "2026-10-08T18:52:59.103919+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-final-hash-guards.log",
+      "log_sha256": "ecc12360c8547b7422fd09750e0d67f1d958d26bc52a78bdab8e7b226f1caabf",
+      "summary": {
+        "tests": 10,
+        "suites": 0,
+        "pass": 10,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-final-hash-guards-BEFORE.json",
+        "sha256": "3a4627e4a79f5ffb8b4e5ac61d10e836ebcb883354d587f2b59b5a4dc9f3fba7"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-final-hash-guards-AFTER.json",
+        "sha256": "affa33f1a7099da570768b3708461063f86235806822e3d7a3daa12dae10366f"
+      }
+    },
+    {
+      "key": "full-mechanical-affected",
+      "command": [
+        "node",
+        "--experimental-strip-types",
+        "--test",
+        "tests/trade-review-repository.test.ts",
+        "tests/trade-setup-link.test.ts",
+        "tests/trade-playbook-ux.test.ts",
+        "tests/trades-ux.test.ts"
+      ],
+      "started_at": "2026-10-08T18:52:59.291404+00:00",
+      "finished_at": "2026-10-08T18:53:04.354582+00:00",
+      "exit_code": 0,
+      "log": "/private/tmp/vertsai-phase6-correction-candidate-1-full-mechanical-affected.log",
+      "log_sha256": "2be09c33d4d09f2ef9e22b5b4b910097cdcdd7f51b8133ba24175d4e5e0f1e43",
+      "summary": {
+        "tests": 152,
+        "suites": 34,
+        "pass": 152,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0
+      },
+      "source_before": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-full-mechanical-affected-BEFORE.json",
+        "sha256": "4652c8b1361cc388e95b3c1fe93054324448e54a33c841aaba9a85081b887e26"
+      },
+      "source_after": {
+        "path": ".agent/importer/PHASE_6_SOURCES_correction-candidate-1-full-mechanical-affected-AFTER.json",
+        "sha256": "a21dbf76a6d93e9ba3f0d614012ce6a348b2025ad8027d550cea93a378b4414c"
+      }
+    }
+  ]
+}

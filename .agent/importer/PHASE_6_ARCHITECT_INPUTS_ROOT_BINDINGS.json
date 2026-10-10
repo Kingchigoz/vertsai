@@ -1,0 +1,47 @@
+{
+  "at_utc": "2026-10-08T17:23:00.616008+00:00",
+  "frozen_architect_input_sha256": {
+    ".agent/importer/PHASE_6_CONTRACT.md": "96021fcec494eabe8184c84f0f1f5d998f223707777ada869af815946b436246",
+    ".agent/importer/PHASE_6_ALLOWLIST.json": "010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997",
+    ".agent/importer/PHASE_6_GATES.json": "ba6e83eea5a297454e689574feb7749b4a7a2e4261adb0b12c5696abf2871f37",
+    ".agent/importer/PHASE_6_DEFINITION_EVIDENCE.json": "0b7f47e323e27dc553052f4112d463847676f7bfcdf7f419e0ac0b82e11fb6ec",
+    ".agent/importer/PHASE_6_DEFINE_REQUEST.md": "af93f093f34b4b241d5cfb8e27aad1aa4a1994352f5f2e0ebc9b57f90734086d",
+    ".agent/importer/PHASE_6_CONTINUATION_DIRECTIVE.md": "3c1f2395d25b97bf814807db6a7c4a4d20840b501ff744665df5513d0cfdef72",
+    ".agent/importer/PHASE_6_BASELINE.json": "5eae7785af5214f7952e40dfc9e54855e0e3f8a37637a9709a83fdf7377f45e2",
+    ".agent/importer/PHASE_6_SOURCE_BASELINE.json": "5ca489bed7b9662eef04be107b599a57b556304ce20b66ca0c73aea819ad5cb8",
+    ".agent/importer/PHASE_6_HISTORY_BASELINE.json": "1fd8b28af5f702b1c33e9636aa3b083235921f545cf56eacc58ad8c2c7763743",
+    ".agent/importer/PHASE_6_IMPLEMENTATION_BASE.json": "d2a763d2257890c9f51237ae46e7edd6d86262cf409cadf6038c0ba3f47330f2",
+    ".agent/importer/PHASE_6_MECHANICAL_READER_POLICY_AUTHORIZATION.json": "6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f",
+    ".agent/importer/PHASE_6_CACHE_CLARIFICATION.md": "dedd98767195facd99c3606be744b9ece74312b2e566a753bd035ddf8cc199e5",
+    ".agent/importer/PHASE_6_CACHE_CLARIFICATION_EVIDENCE.json": "1ea86b58e5a28bcde28501df01c17c8b71c41c8fd1dd52e1a6f16de854aef5f1",
+    ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json": "2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53"
+  },
+  "protected_cache_check": [
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "current_sha256": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+      "recorded_sha256": "df0b2589d83e1b2f9ca188301df3deed3f14a897a2ac0ec24959b5aef5c8bf8c",
+      "matches": true
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "current_sha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3",
+      "recorded_sha256": "0477ce8940e32644952a24d7172f10aeb507c555067b031597e68f3b66ce48d3",
+      "matches": true
+    },
+    {
+      "path": "lib/insights/version.ts",
+      "current_sha256": "a317cf192c5c340fd3dac46ed7644f6fb827b454cbfd3c5b3cde5b000fd5cc1e",
+      "recorded_sha256": "a317cf192c5c340fd3dac46ed7644f6fb827b454cbfd3c5b3cde5b000fd5cc1e",
+      "matches": true
+    },
+    {
+      "path": "tests/import-phase-5-readers.test.ts",
+      "current_sha256": "bcbd3c15f40e58929550eae7bbb59fd7b001a12fb4577efda6f24e0177caf28b",
+      "recorded_sha256": "bcbd3c15f40e58929550eae7bbb59fd7b001a12fb4577efda6f24e0177caf28b",
+      "matches": true
+    }
+  ],
+  "phase_acceptance": false,
+  "additional_disclosure": "P6-M2 root mechanical exact foundation hash-chain supplement; no architect approval claim. Original 13 bound input bytes unchanged."
+}

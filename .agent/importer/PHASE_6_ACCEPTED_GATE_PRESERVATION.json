@@ -1,0 +1,134 @@
+{
+  "version": 1,
+  "at_utc": "2026-10-08T14:01:57.888794+00:00",
+  "status": "PASS accepted Phase5 log preservation after Phase6 state transition",
+  "gates": [
+    {
+      "gate": "phase5-focused",
+      "log": "/private/tmp/vertsai-phase5-correction-final-phase5-focused.log",
+      "sha256": "38ba4377026f483c153717b2c373128193e78716707445e714684db0c9c8e27c",
+      "exit_code": 0
+    },
+    {
+      "gate": "desktop-interpretation",
+      "log": "/private/tmp/vertsai-phase5-correction-final-desktop-interpretation.log",
+      "sha256": "3d8b204665564d6f43972a992b32ffeab40e8884f7fbf3f637921b73ef8ecb6d",
+      "exit_code": 0
+    },
+    {
+      "gate": "phase4-focused",
+      "log": "/private/tmp/vertsai-phase5-correction-final-phase4-focused.log",
+      "sha256": "67a07fe2c377f97d3a8ddacbd158ab539ca2688b78670c4ea9e26ac71ce4f56f",
+      "exit_code": 0
+    },
+    {
+      "gate": "focused",
+      "log": "/private/tmp/vertsai-phase5-correction-final-focused.log",
+      "sha256": "39661bc13925ac38ac55b52123b6455ec72cf6a7c50c7285d1b9ef9fd428bb19",
+      "exit_code": 0
+    },
+    {
+      "gate": "slice11",
+      "log": "/private/tmp/vertsai-phase5-correction-final-slice11.log",
+      "sha256": "bd9b05ec6a5537e7474c81a0997f81ac7dc00cfd9297215c8a0fe130526686fc",
+      "exit_code": 0
+    },
+    {
+      "gate": "slice10",
+      "log": "/private/tmp/vertsai-phase5-correction-final-slice10.log",
+      "sha256": "e54dccadbbd0f609dde9b62e441fe1025c72ed452caa67ba7424b23ef419be46",
+      "exit_code": 0
+    },
+    {
+      "gate": "types",
+      "log": "/private/tmp/vertsai-phase5-correction-final-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_code": 0
+    },
+    {
+      "gate": "lint",
+      "log": "/private/tmp/vertsai-phase5-correction-final-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_code": 0
+    },
+    {
+      "gate": "whitespace",
+      "log": "/private/tmp/vertsai-phase5-correction-final-whitespace.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_code": 0
+    },
+    {
+      "gate": "accepted",
+      "log": "/private/tmp/vertsai-phase5-correction-final-accepted.log",
+      "sha256": "532a41a77e8a504a3555f75c3289d74232d63452798fd8d4de289e70e7d51c7a",
+      "exit_code": 0
+    },
+    {
+      "gate": "foundations",
+      "log": "/private/tmp/vertsai-phase5-correction-final-foundations.log",
+      "sha256": "11c2162639f7b0aec9192bc57510015c5b601acef763eef5dbdcd762f7cc25bf",
+      "exit_code": 0
+    },
+    {
+      "gate": "legacy",
+      "log": "/private/tmp/vertsai-phase5-correction-final-legacy.log",
+      "sha256": "ebdf3e1a4e92108fa29f794b56d4f2cf85a610acbe77adb136529219ca1cf652",
+      "exit_code": 0
+    },
+    {
+      "gate": "ui-calendar",
+      "log": "/private/tmp/vertsai-phase5-correction-final-ui-calendar.log",
+      "sha256": "5fa3a4a3155d9068ecf32e4b03d5488e902356d2623e606841d08631c68c5e52",
+      "exit_code": 0
+    },
+    {
+      "gate": "post-authorization-guards",
+      "log": "/private/tmp/vertsai-phase5-correction-final-post-authorization-guards.log",
+      "sha256": "b0efdebfeebf4daddc955717afeadce15b1537db8309f8008c0b2531187b8127",
+      "exit_code": 0
+    },
+    {
+      "gate": "engine-security",
+      "log": "/private/tmp/vertsai-phase5-correction-final-engine-security.log",
+      "sha256": "fbf104951c0601f430bf115ec6a3022c7536144b8694c2ae823cb4a68ef72298",
+      "exit_code": 0
+    },
+    {
+      "gate": "affected-financial-consumers",
+      "log": "/private/tmp/vertsai-phase5-correction-final-affected-financial-consumers.log",
+      "sha256": "b52666575a37e90ed305a9f2704b1395235d0c4a809c0da263dff2a5e23d3e15",
+      "exit_code": 0
+    },
+    {
+      "gate": "A1-provenance",
+      "log": "/private/tmp/vertsai-phase5-correction-final-A1-provenance.log",
+      "sha256": "44ee6b4e11bd55aca9158bd90c451744ebcb3874ceddc78a8551dc640970577d",
+      "exit_code": 0
+    },
+    {
+      "gate": "final-hash-guards",
+      "log": "/private/tmp/vertsai-phase5-correction-final-final-hash-guards.log",
+      "sha256": "6e3de713e0d09eea5322f959207bf61fed28757b1d6b3a8b8d201cacd6a62fc8",
+      "exit_code": 0
+    },
+    {
+      "gate": "full",
+      "log": "/private/tmp/vertsai-phase5-correction-final-full.log",
+      "sha256": "c75f71686b8f043dfd6c31fbf26d78ee39e0aaa13e329d5b0e57fb2de46499a0",
+      "exit_code": 1
+    },
+    {
+      "gate": "full-mechanical-affected",
+      "log": "/private/tmp/vertsai-phase5-correction-final-full-mechanical-affected.log",
+      "sha256": "c4fe397f74a190b17215548e3151801955f256defee40d2494affc2423150a62",
+      "exit_code": 0
+    },
+    {
+      "gate": "post-full-types",
+      "log": "/private/tmp/vertsai-phase5-correction-final-post-full-types.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "exit_code": 0
+    }
+  ],
+  "implementation_or_test_mutation": "none"
+}

@@ -1,0 +1,3359 @@
+{
+  "version": 1,
+  "status": "Pre-definition/pre-implementation read-only source baseline; does not grant write scope",
+  "at_utc": "2026-10-08T04:36:39.026476+00:00",
+  "backup": "/private/tmp/vertsai-phase5-source-baseline-bf5_uqys",
+  "file_count": 670,
+  "files": [
+    {
+      "path": ".env.example",
+      "sha256": "a9bd840ecf5f31d7bfe23049ebfe1e978d7b3e4d29306267ab0e186c2edf5376",
+      "bytes": 1485
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "63f2c50380ed6303237cce215ce27af1d620d094c215e28d1b1538a3c070e3bb",
+      "bytes": 678
+    },
+    {
+      "path": "app/(auth)/layout.tsx",
+      "sha256": "2fa92aaa295923087269c4e681a6dddc0089a44c62695f609d6406de1af22dfe",
+      "bytes": 1206
+    },
+    {
+      "path": "app/(auth)/login/page.tsx",
+      "sha256": "60712929c7a7591e90cce2b23a610524f02e5e644652cc31f4021280b71df2ed",
+      "bytes": 718
+    },
+    {
+      "path": "app/(auth)/signup/page.tsx",
+      "sha256": "ed0518145d8ed20791c8ab8771fad6fed6e384bd162999b6ee75b0130d4666b2",
+      "bytes": 728
+    },
+    {
+      "path": "app/(marketing)/about/page.tsx",
+      "sha256": "ce199cfe24f557d7d21553d4cdae3a207c51bc3ebb928e0097c67bb73ae0377f",
+      "bytes": 5346
+    },
+    {
+      "path": "app/(marketing)/contact/page.tsx",
+      "sha256": "dfc58ad8318c108ba8a56e7d01bce8d77a82cc2c21197d55c8a03f2fb8e12e8e",
+      "bytes": 1710
+    },
+    {
+      "path": "app/(marketing)/layout.tsx",
+      "sha256": "71ddc0f9b49085e575a928760456dc7cec65d0df4ee2911cc4b2f69b2f813395",
+      "bytes": 6213
+    },
+    {
+      "path": "app/(marketing)/page.tsx",
+      "sha256": "574d51e15fee1beba9977ece448fb15390ec478c5f9273f2951632c90a787797",
+      "bytes": 13194
+    },
+    {
+      "path": "app/(marketing)/pricing/page.tsx",
+      "sha256": "954a10992fa037db6e4ff6c8ae869388d5e37cc82588f30ce1fe45a5c89711fe",
+      "bytes": 7383
+    },
+    {
+      "path": "app/(marketing)/principles/page.tsx",
+      "sha256": "e0b0d17f1dfd309fa748de8cee513a1900a4b3d23ad613c759274ff5fc6164f8",
+      "bytes": 5686
+    },
+    {
+      "path": "app/(marketing)/privacy/page.tsx",
+      "sha256": "894150d414e21c37cc75f89594f8bd77ab575cda5e9855405dfa0b33c06983d7",
+      "bytes": 1417
+    },
+    {
+      "path": "app/(marketing)/product/growth/development/page.tsx",
+      "sha256": "c4d4cec8efe6ec5c0c477bb9d815a00ca7ec0fbbc7739053ee35ccebf1a9b220",
+      "bytes": 210
+    },
+    {
+      "path": "app/(marketing)/product/growth/page.tsx",
+      "sha256": "a41aefebd05c4e7aaf092a3c57cd3414d4587649df691c9ee4dcfa3f7004fa1f",
+      "bytes": 203
+    },
+    {
+      "path": "app/(marketing)/product/growth/trading-memory/page.tsx",
+      "sha256": "5b4800453ed3b0a7b07fc8289fafd1e3bc5ba077e51cafabf9578fe483a82651",
+      "bytes": 216
+    },
+    {
+      "path": "app/(marketing)/product/intelligence/coach/page.tsx",
+      "sha256": "92f3ce7d7161a8f06940294054af08aa3972736a1b590aadbb477be790aa1228",
+      "bytes": 206
+    },
+    {
+      "path": "app/(marketing)/product/intelligence/insights/page.tsx",
+      "sha256": "bf61c683c65c1dc3842b84071ce5ad780271a8e33b01024379b9298c2fc4cb73",
+      "bytes": 204
+    },
+    {
+      "path": "app/(marketing)/product/intelligence/page.tsx",
+      "sha256": "4cf957ac0e6c3fcd1614c7443e007b57e42625cd70ecf1751e677989ebb81f84",
+      "bytes": 215
+    },
+    {
+      "path": "app/(marketing)/product/page.tsx",
+      "sha256": "37f644e3313e46918d622b198a95d5247f5448be5248dd25a47c3c66b202e5d7",
+      "bytes": 5902
+    },
+    {
+      "path": "app/(marketing)/product/trading/accounts/page.tsx",
+      "sha256": "59954b300e4862732b6d28a41c35b6f518d057fb808b39dedbddb1c05d605c16",
+      "bytes": 204
+    },
+    {
+      "path": "app/(marketing)/product/trading/page.tsx",
+      "sha256": "14c08d0786d8862a3645d9254c61f7605c59676b4a535caf90a91919288ff7fe",
+      "bytes": 205
+    },
+    {
+      "path": "app/(marketing)/product/trading/playbook/page.tsx",
+      "sha256": "eb870d5beadc9ff95ddfa49110cfd34da3b47d7377e43cab80e1f3e3dff040c0",
+      "bytes": 204
+    },
+    {
+      "path": "app/(marketing)/product/trading/trades/page.tsx",
+      "sha256": "c07dd7b6b68ce0ca81a66dda40fc372b91e8d3af4958c9d1d4de0ff8ad05b316",
+      "bytes": 200
+    },
+    {
+      "path": "app/(marketing)/terms/page.tsx",
+      "sha256": "15bc5730e0b05557f0185efe814410cf74f6edff252e7b72249f8f1e3e2587ee",
+      "bytes": 1252
+    },
+    {
+      "path": "app/api/auth/session/route.ts",
+      "sha256": "20478e5d512776a68d47c259ec17d6df375b7ac64d11305cfc8d741b6826fd79",
+      "bytes": 3950
+    },
+    {
+      "path": "app/api/internal/import-worker/route.ts",
+      "sha256": "67f3f7bbeaae5fa8b711552377e58dd7119fcf1cddaac305f2ad95ab5a671faf",
+      "bytes": 250
+    },
+    {
+      "path": "app/app/(home)/loading.tsx",
+      "sha256": "fc86bc5560851f389e5e5b01d35f06b54155bf0b9c750fc381f3cba9d28a33a9",
+      "bytes": 93
+    },
+    {
+      "path": "app/app/(home)/page.tsx",
+      "sha256": "9f4bb52c6f6930ba1b3b4dc1c7e34a7736164e73e07cfba0002d725988c7dbac",
+      "bytes": 12201
+    },
+    {
+      "path": "app/app/accounts/[accountId]/daily-loss-line.ts",
+      "sha256": "27eecb594638cf145c3af282a4355e4e8a48048312c9175222d77bbf0b73bf3e",
+      "bytes": 1854
+    },
+    {
+      "path": "app/app/accounts/[accountId]/edit/page.tsx",
+      "sha256": "63b141b80586925d2fb1726c7c1326cafb0fcffa8c30bcd8f27366a3a46b6c3f",
+      "bytes": 6930
+    },
+    {
+      "path": "app/app/accounts/[accountId]/equity-history.ts",
+      "sha256": "2d4db3eee086bd0427c5444e91e676b9739c382dcff912089ff58c580b50a328",
+      "bytes": 1853
+    },
+    {
+      "path": "app/app/accounts/[accountId]/max-loss-line.ts",
+      "sha256": "43ab1b35e89fe1b458e29de6bc1d741a9a4e644ab5ccf1896156f92842ff2917",
+      "bytes": 2002
+    },
+    {
+      "path": "app/app/accounts/[accountId]/page.tsx",
+      "sha256": "f8a2393ddf578ee79466cca347d78c81ba064a69c69f451141f418afd4af062f",
+      "bytes": 26920
+    },
+    {
+      "path": "app/app/accounts/[accountId]/status-label.ts",
+      "sha256": "0e2bfe07b8d4e9573d9f768bfe5e075b9796a6395b2b9fa665b96b8e1bce4742",
+      "bytes": 1029
+    },
+    {
+      "path": "app/app/accounts/[accountId]/top-setups.ts",
+      "sha256": "92b2a03462b971519cee3ce67fde6d0d873a8d11c457429d6d81e7d69bcbd74b",
+      "bytes": 1081
+    },
+    {
+      "path": "app/app/accounts/accounts-loading.ts",
+      "sha256": "b8639ab73d0bc265e409bf12a00b2e69d959bf0e0aad004045bf3328fdc699bb",
+      "bytes": 1175
+    },
+    {
+      "path": "app/app/accounts/actions.ts",
+      "sha256": "7966363b4af214e3ff1c1cb4e2d99c302a4ed2f1c50b92777ae7a2e929e2ffee",
+      "bytes": 13320
+    },
+    {
+      "path": "app/app/accounts/loading.tsx",
+      "sha256": "315eaccf1d1c4c205d99fc269d496dbf8f28c3a2ba6eb88810f4d3cd946b1c53",
+      "bytes": 1983
+    },
+    {
+      "path": "app/app/accounts/new/loading.tsx",
+      "sha256": "6ef6fe90a0ffd5a8205e1897e7583184d73e40dc4bcd18845b745d6b587f2057",
+      "bytes": 3180
+    },
+    {
+      "path": "app/app/accounts/new/page.tsx",
+      "sha256": "8296443016992293b925b1fe4abfa9600eeced52ffeaf748fe0694201f58af31",
+      "bytes": 4863
+    },
+    {
+      "path": "app/app/accounts/page.tsx",
+      "sha256": "64fad025be7f28579020fd39341c08dcf7e067c300c49d365fdb672a30ac3779",
+      "bytes": 4733
+    },
+    {
+      "path": "app/app/ai-coach/(workspace)/conversations/[id]/loading.tsx",
+      "sha256": "9b5d80a1be28a68f7dd04013fc1a99031c88903f67a17c68f8a6b76cae2f951e",
+      "bytes": 269
+    },
+    {
+      "path": "app/app/ai-coach/(workspace)/conversations/[id]/not-found.tsx",
+      "sha256": "19436e1138080215b3494fbb682526ffc496708ce204015256d5466f902757bb",
+      "bytes": 1138
+    },
+    {
+      "path": "app/app/ai-coach/(workspace)/conversations/[id]/page.tsx",
+      "sha256": "f35ed5c60f0236665b7c7e7a756d54ac2a8d47ad2f4d712dbf38428f67cd163e",
+      "bytes": 3403
+    },
+    {
+      "path": "app/app/ai-coach/(workspace)/layout.tsx",
+      "sha256": "a2f1cc83cb1824bea30a62da8a24fa05df7efd4a86e10ca341d4060b8267bb90",
+      "bytes": 2848
+    },
+    {
+      "path": "app/app/ai-coach/(workspace)/loading.tsx",
+      "sha256": "66bb46ed8afd42f242eb5f87d6370f2b8aace22914d4d482e685d698cdce7068",
+      "bytes": 364
+    },
+    {
+      "path": "app/app/ai-coach/(workspace)/page.tsx",
+      "sha256": "888217f10b36b5d4d013418f27d8ccab07105596c723897c7603986d8fd03f4e",
+      "bytes": 1703
+    },
+    {
+      "path": "app/app/ai-coach/actions.ts",
+      "sha256": "f9e3feae6c5ba9eb09655d81915835a53f529de96648e184000cf5c7cf9e878e",
+      "bytes": 4330
+    },
+    {
+      "path": "app/app/ai-coach/brief/brief-destination.ts",
+      "sha256": "a8827ef7bdf5233afb79dc6cc29c41a7315f6bee8951dcdb5552f2ea5d0d1480",
+      "bytes": 1135
+    },
+    {
+      "path": "app/app/ai-coach/brief/loading.tsx",
+      "sha256": "c43160f18fd9640328c8d99c7f7a450fe1375bca9412a17245517461d2397dc3",
+      "bytes": 705
+    },
+    {
+      "path": "app/app/ai-coach/brief/page.tsx",
+      "sha256": "757aefd5db1b2d3d464dc1645ab6c5d23e482a319dda932e1cd73f2264ec5760",
+      "bytes": 5005
+    },
+    {
+      "path": "app/app/ai-coach/choose/loading.tsx",
+      "sha256": "8e533ab2d65e8f8d6a516dae8763551dcbe32bb39c909fb9ee24e92383f31579",
+      "bytes": 192
+    },
+    {
+      "path": "app/app/ai-coach/choose/page.tsx",
+      "sha256": "0338a9c5c16d3c8de94c0ccb031713998fd26b574a4c6745255a2b631158c239",
+      "bytes": 1856
+    },
+    {
+      "path": "app/app/ai-coach/coach/loading.tsx",
+      "sha256": "90dbf069e6b32387c4962c8912028a2ea52276217fa328e2b78f23f2743284f0",
+      "bytes": 216
+    },
+    {
+      "path": "app/app/ai-coach/coach/page.tsx",
+      "sha256": "50abfde254654db5628cf1e8ecd717724f067e251c50e79a80ff7a98951c34a4",
+      "bytes": 1238
+    },
+    {
+      "path": "app/app/ai-coach/conversation-actions.ts",
+      "sha256": "3ac3800a1fabe482c3fd41c4361818f3d1ffc2df5b0c4f675c9766304426dfa1",
+      "bytes": 14396
+    },
+    {
+      "path": "app/app/ai-coach/setup/loading.tsx",
+      "sha256": "ba089227f6b5d19f13ed64ffa5a284c1c986de31c1d739f7015689019956fb4f",
+      "bytes": 1803
+    },
+    {
+      "path": "app/app/ai-coach/setup/page.tsx",
+      "sha256": "68b9b0230702303285e284e1a20f9cf94e9365cb5a12263575ab09facaac9d6d",
+      "bytes": 1610
+    },
+    {
+      "path": "app/app/calendar/actions.ts",
+      "sha256": "d8e9105a3716c057c0ee556fc26531c1be8fe18d9754cb3cd3639b72bd42f95e",
+      "bytes": 8584
+    },
+    {
+      "path": "app/app/calendar/calendar-loading.ts",
+      "sha256": "2a13d15b65e27d4a588e04bb9273b3c5865c68556dc85409bed075dbb9e9a63e",
+      "bytes": 2908
+    },
+    {
+      "path": "app/app/calendar/loading.tsx",
+      "sha256": "9d76d3fd987c4a985135337c97a6dc5cbfa433b5b8cb5d9a09a8758d2985aa50",
+      "bytes": 1643
+    },
+    {
+      "path": "app/app/calendar/page.tsx",
+      "sha256": "cd2906d9f7386667260a48e56d385d0a58642bd0cbba856a26d7222d134f5374",
+      "bytes": 15293
+    },
+    {
+      "path": "app/app/development/development-loading.ts",
+      "sha256": "675ed589eefa4e35e81db1712e135c5db3657bed78456f2f372784011c24ced9",
+      "bytes": 763
+    },
+    {
+      "path": "app/app/development/loading.tsx",
+      "sha256": "697b7c17ef23ac22bbe4cb5be82bf37cc0b2943e5ba317af28004ef89d851e63",
+      "bytes": 1182
+    },
+    {
+      "path": "app/app/development/page.tsx",
+      "sha256": "dbdfcb3e12abd9eabd02665e8a0a237c54f3ec6a0f2507e73be8ea615a1846de",
+      "bytes": 4226
+    },
+    {
+      "path": "app/app/finance/(workspace)/allocation/page.tsx",
+      "sha256": "896784a5cafcc59b05c0cfbfe4cf7e1b8c1b0db07c9770142918d407239ba569",
+      "bytes": 5220
+    },
+    {
+      "path": "app/app/finance/(workspace)/evaluations/page.tsx",
+      "sha256": "42f59d3d99d2793338b78ac4e5fe2b39bc37c3253d812d2c7bdcb68e1e204326",
+      "bytes": 8905
+    },
+    {
+      "path": "app/app/finance/(workspace)/layout.tsx",
+      "sha256": "c5e8eef8d872abb93787ab661fffd67945ad187c475814681667345b706cfd74",
+      "bytes": 3400
+    },
+    {
+      "path": "app/app/finance/(workspace)/loading.tsx",
+      "sha256": "0802c78a3b6b720b8e645ae2c2c99fa199e11e912c3eb5bc39c5db251a892559",
+      "bytes": 714
+    },
+    {
+      "path": "app/app/finance/(workspace)/page.tsx",
+      "sha256": "09111614e80829778a718ade511b9118e74dd9871b101d0ec56dab930de9c231",
+      "bytes": 27644
+    },
+    {
+      "path": "app/app/finance/(workspace)/payouts/page.tsx",
+      "sha256": "e15014e518ae0af914f23ce00dc9815111e2065d21015fbb6cad3549de63618c",
+      "bytes": 6721
+    },
+    {
+      "path": "app/app/finance/(workspace)/transactions/page.tsx",
+      "sha256": "8c5732a34ad5f354b9ea4641b7987e78706cdd5316be4f7e37fcab398a8944d9",
+      "bytes": 7983
+    },
+    {
+      "path": "app/app/finance/(workspace)/withdrawals/page.tsx",
+      "sha256": "e1a66314d11279acd2765b717e44d5156048d96ef166006ef1b2109b05b298c7",
+      "bytes": 7956
+    },
+    {
+      "path": "app/app/finance/actions.ts",
+      "sha256": "91dbc76a0532bc1afca3c177c34ea9882c27491d7c7dfb49668e988f91c9455e",
+      "bytes": 11229
+    },
+    {
+      "path": "app/app/finance/finance-action-state.ts",
+      "sha256": "2af8e83073a806b24decf148f8470abdb25567d00fff9366955eb70b24ba3372",
+      "bytes": 449
+    },
+    {
+      "path": "app/app/finance/finance-context.ts",
+      "sha256": "001eb02efc5f2d3490e0a5e34fec71cbc2dc32f37a04f6f413eeda2b789d95db",
+      "bytes": 6716
+    },
+    {
+      "path": "app/app/finance/finance-tabs.ts",
+      "sha256": "067a7df647b117d9f5bcc677edce4d720f89acab64fed073f457e49355d36d18",
+      "bytes": 10172
+    },
+    {
+      "path": "app/app/finance/loading.tsx",
+      "sha256": "46d446bddc795dab10338f77ad19280129cbed8e5ef5e77e8e16b7984a9473d0",
+      "bytes": 4322
+    },
+    {
+      "path": "app/app/finance/new/page.tsx",
+      "sha256": "6276a9977c6ee986baf64c614120657b435519540156a81f13c4e699319070c1",
+      "bytes": 331
+    },
+    {
+      "path": "app/app/insights/actions.ts",
+      "sha256": "5d25dcdc78da04f1c6e4a5f7a4dd238fe9a6010795a651e08c9d06bba2ada7bd",
+      "bytes": 6647
+    },
+    {
+      "path": "app/app/insights/insights-loading.ts",
+      "sha256": "e465fa1f3e8007c9088bf0540eae511cb6b45821d68deb724265b3fba186c1f0",
+      "bytes": 747
+    },
+    {
+      "path": "app/app/insights/loading.tsx",
+      "sha256": "53e2cc7777cd098577babc1c73eb6cbe297d6ba8dabb117354f067b793b3183a",
+      "bytes": 1521
+    },
+    {
+      "path": "app/app/insights/page.tsx",
+      "sha256": "4be2894cf70eadd476da3d4b80d6d8523b07f85ed7772e3a59ac84a793f309b9",
+      "bytes": 8238
+    },
+    {
+      "path": "app/app/layout.tsx",
+      "sha256": "21c3638d4a7679449c9e52e22a7cca440e16c39a88f6fed892c4bdc8776417d1",
+      "bytes": 3420
+    },
+    {
+      "path": "app/app/playbook/[setupId]/edit/page.tsx",
+      "sha256": "cb2deda7b95df0ea9874aeb8e99d365aa15ec8e8786d254a40d38797bbcb6db0",
+      "bytes": 4000
+    },
+    {
+      "path": "app/app/playbook/[setupId]/page.tsx",
+      "sha256": "26ea605b999b6c3300d90f1a26517f1d1677b319eef2386cfb9563ba146d7b75",
+      "bytes": 21474
+    },
+    {
+      "path": "app/app/playbook/actions.ts",
+      "sha256": "badbe166debe134e610c3e05abf6d2abe94795974bd635d09a85267eddf596c9",
+      "bytes": 17096
+    },
+    {
+      "path": "app/app/playbook/loading.tsx",
+      "sha256": "9b4e9eb298e53e4e05d58d84c77f5bf4f6d421a06211b8f3911351d1bb722b6c",
+      "bytes": 2375
+    },
+    {
+      "path": "app/app/playbook/new/page.tsx",
+      "sha256": "0155c435b236678a2df88f98b2b149a566b30e4a9deef53a4bf0f5cd7e2abf66",
+      "bytes": 1707
+    },
+    {
+      "path": "app/app/playbook/page.tsx",
+      "sha256": "66ec92a4e60aeaa38dc773cc8cd770dc98cf427aa2394791c3d96abb6381b926",
+      "bytes": 26097
+    },
+    {
+      "path": "app/app/playbook/playbook-loading.ts",
+      "sha256": "76cb5bf47712a4bf1be21e082dc3eee3224ac83f25650532285b815cd6c96464",
+      "bytes": 1061
+    },
+    {
+      "path": "app/app/settings/actions.ts",
+      "sha256": "375e33d8239c8ce267ceb577fb471109c259bb9efff96da520799862fe1e5ed7",
+      "bytes": 1959
+    },
+    {
+      "path": "app/app/settings/loading.tsx",
+      "sha256": "f4f88dd0abfa696868283a7f982baa6ba38afd217bdd48aba7f3c9a0fedac6d7",
+      "bytes": 1257
+    },
+    {
+      "path": "app/app/settings/page.tsx",
+      "sha256": "2ed783a820b8f9929f033341061b181e82c7d0d343c3d4fc8a7851274240447c",
+      "bytes": 1486
+    },
+    {
+      "path": "app/app/settings/settings-screen.tsx",
+      "sha256": "49669730b59ecc8851372c305c593824e374821830b20080ab74dbdf2cc383bc",
+      "bytes": 7123
+    },
+    {
+      "path": "app/app/trades/[tradeId]/edit/page.tsx",
+      "sha256": "0f8b13523e65d98dc260ee5d4b1f29c67362e9f84b210ab4df067fa88887657e",
+      "bytes": 5077
+    },
+    {
+      "path": "app/app/trades/[tradeId]/page.tsx",
+      "sha256": "f3e29588482937c7be4b7cf108dc5c31825699cad24ea0fe6cdb35ce2470849d",
+      "bytes": 31027
+    },
+    {
+      "path": "app/app/trades/actions.ts",
+      "sha256": "3c0524fbb71bd3b0bac41d72cc9a2c3a6b7d12d706abecbeb5deb5202d7bc3aa",
+      "bytes": 27469
+    },
+    {
+      "path": "app/app/trades/import/actions.ts",
+      "sha256": "d1c234633414813dfca3488fe5206b7151b95f0e7e15a99288e57ed1880f4a35",
+      "bytes": 16652
+    },
+    {
+      "path": "app/app/trades/import/handoff-actions.ts",
+      "sha256": "b4400e1726605165110e205e72fc23479efd604514bb1fd49f93046ba97872be",
+      "bytes": 615
+    },
+    {
+      "path": "app/app/trades/import/inspection-actions.ts",
+      "sha256": "76ecb1c84c38f590b759197da5a279b342ae47fd22914ca823678e177bb38718",
+      "bytes": 392
+    },
+    {
+      "path": "app/app/trades/import/job-actions.ts",
+      "sha256": "814449ed0a1d472d78f991e944bc3a8c9b271abc7028c39198932eb9f95b14bd",
+      "bytes": 1358
+    },
+    {
+      "path": "app/app/trades/import/mapping-actions.ts",
+      "sha256": "b6d65699d7aa2f73ba9e969d59cb42f6aa35484b7d13701db76223c0e298b3ef",
+      "bytes": 1258
+    },
+    {
+      "path": "app/app/trades/import/page.tsx",
+      "sha256": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "bytes": 2992
+    },
+    {
+      "path": "app/app/trades/import/preview-actions.ts",
+      "sha256": "23545cc7a3fc26e64b97b47bfbc164150fa7be12463a18a7d79b671fcc947e88",
+      "bytes": 1197
+    },
+    {
+      "path": "app/app/trades/import/recovery-actions.ts",
+      "sha256": "e44676daaf1c47b3b31b28d1e1db83ce9a9a870d45f580358f7f8362fbfce783",
+      "bytes": 411
+    },
+    {
+      "path": "app/app/trades/import/workflow-actions.ts",
+      "sha256": "03b4b01a8b35ea3e9d1217b4f2af82ed5aab08acf23ff700a7ec2eddf5b069ba",
+      "bytes": 2859
+    },
+    {
+      "path": "app/app/trades/loading.tsx",
+      "sha256": "03b9e5036e6ed810118dce6d88996cc01970e50568cc58c41decf9a1f87b515c",
+      "bytes": 1429
+    },
+    {
+      "path": "app/app/trades/new/loading.tsx",
+      "sha256": "2089f6a924d9f106f383e7beeae49c7b04288e384bc799fca13b41cf10d27741",
+      "bytes": 3756
+    },
+    {
+      "path": "app/app/trades/new/page.tsx",
+      "sha256": "6edf97ef3b2317ce099e3950176b56f7326e930431e300199dbc6e6dbaaf1f59",
+      "bytes": 6097
+    },
+    {
+      "path": "app/app/trades/page.tsx",
+      "sha256": "621988eed357cb3d6f8459429780712560412f84eac339ea54c57ba6aaff2ef3",
+      "bytes": 13162
+    },
+    {
+      "path": "app/app/trades/trades-loading.ts",
+      "sha256": "f6a941e780c1b9e1fde1a024805592283a950cb253ffec4eacb7b8978340af1a",
+      "bytes": 1977
+    },
+    {
+      "path": "app/dev/app-check/AppCheckProbe.tsx",
+      "sha256": "2f4bebe74bfce043295d2505715819620d0b21dee59f11e61bb43177d0fc3061",
+      "bytes": 5314
+    },
+    {
+      "path": "app/dev/app-check/page.tsx",
+      "sha256": "d8f2aa77ac100e6bcefce4a7153545bc2e99ddc3955d0c4c0e3bd1227ceb3a49",
+      "bytes": 497
+    },
+    {
+      "path": "app/dev/app-check/scenario-action.ts",
+      "sha256": "f7d9bcc2e13de673934d54cc7da421964e13e1bd8f4f1839d4b720abcaf7288d",
+      "bytes": 11401
+    },
+    {
+      "path": "app/dev/app-check/server-probe-action.ts",
+      "sha256": "24380ec70d2cdb78151a7e33086fedfcd4c881e11300094894046cbba82d3e6a",
+      "bytes": 4678
+    },
+    {
+      "path": "app/dev/coach-qa/CoachQaPanel.tsx",
+      "sha256": "c37d7de48773790e1ae0934a223a92ae1f79547e1b20a607c1d15ae56726506a",
+      "bytes": 1559
+    },
+    {
+      "path": "app/dev/coach-qa/page.tsx",
+      "sha256": "af6df625d4e55706c86eb79adda3676620665a25b482df1d6848eabf6be22e53",
+      "bytes": 310
+    },
+    {
+      "path": "app/dev/coach-qa/seed-action.ts",
+      "sha256": "cf0203f3fdf3aba82dc7ccc064ef935318616ed15f417f33d4169c787e0e442b",
+      "bytes": 13465
+    },
+    {
+      "path": "app/dev/insights-qa/InsightsQaPanel.tsx",
+      "sha256": "245bd189d5b76ae0202903ab9e2c3a03824886f860004ae33ea6726fe150fda0",
+      "bytes": 1382
+    },
+    {
+      "path": "app/dev/insights-qa/page.tsx",
+      "sha256": "e73bab17452d355e543bd64ab31fa0a54c29e5b1eae5a3db0efd4b7c6eace317",
+      "bytes": 323
+    },
+    {
+      "path": "app/dev/insights-qa/seed-action.ts",
+      "sha256": "bad9b6f8bc0323ebbbb5064f6cebe5e2875f6a10d99f43395c78da79577b600a",
+      "bytes": 7865
+    },
+    {
+      "path": "app/globals.css",
+      "sha256": "fc93fc93d15cb3c04fc6eb1ad5561b59fdc7a8db92d2c6f4c38bf3252987b787",
+      "bytes": 40545
+    },
+    {
+      "path": "app/layout.tsx",
+      "sha256": "2afe13fa02320e0152c5a21c1697bf724e5e95dfb2ed3bf55fce8aa9c7abd625",
+      "bytes": 2377
+    },
+    {
+      "path": "components/app/AccountActionsMenu.tsx",
+      "sha256": "dd57114a1e9923124805033f089690bedfebe31650282d04d3e134f79bc77f8f",
+      "bytes": 4169
+    },
+    {
+      "path": "components/app/AccountBasisSelect.tsx",
+      "sha256": "69f34ecfd9e9b7fb0ace0529e8f675558c179eded1cbdc79c1abe9845be21a88",
+      "bytes": 2137
+    },
+    {
+      "path": "components/app/AccountEquityPro.tsx",
+      "sha256": "b9eea849b1591b564e296cd32efca724bbb84a919e15150e08295f6cf4e82a39",
+      "bytes": 14105
+    },
+    {
+      "path": "components/app/AccountForm.tsx",
+      "sha256": "671d4424c69b6ec7bef67a09fc2beb810867d4736a28375b3999b9f2e5e41002",
+      "bytes": 37300
+    },
+    {
+      "path": "components/app/AccountMicroCharts.tsx",
+      "sha256": "c664b52636f1b3aecc3623b9b61a0d5579a00d0e1c9ac6841b04a1f0bd7d2473",
+      "bytes": 7692
+    },
+    {
+      "path": "components/app/AccountPro.tsx",
+      "sha256": "0db8ab24cc02026affbeacc3a826e0a3834f679851558ca495a19abd87f981db",
+      "bytes": 27708
+    },
+    {
+      "path": "components/app/AccountProPanels.tsx",
+      "sha256": "e921c221180145b23438022ce03205fb8c908497e211a1678a2e75b7f6b60a43",
+      "bytes": 15693
+    },
+    {
+      "path": "components/app/AccountRecentTrades.tsx",
+      "sha256": "099cad2825ae9fcc3269751f5e907c42ea04bf268c9f1f0c0d23f82f075f30c9",
+      "bytes": 6075
+    },
+    {
+      "path": "components/app/AccountScopeSelect.tsx",
+      "sha256": "00ecf2ec48009769140b4435b3b800e61fde1f6aec227bf3f11aad59fa9a82f8",
+      "bytes": 2551
+    },
+    {
+      "path": "components/app/AccountsEntryLoading.tsx",
+      "sha256": "c62d2ce45c8debfc7812eacbb94eae3f72b10bcae606cad63885a609299e709b",
+      "bytes": 2324
+    },
+    {
+      "path": "components/app/AccountsFirstRun.tsx",
+      "sha256": "1210a130f17352f9dafafcfe9c49f18b22d3c2a34659a6497282e24912f4f2db",
+      "bytes": 11019
+    },
+    {
+      "path": "components/app/AccountsWorkspace.tsx",
+      "sha256": "10ddc10288ca349d4ea11fd8a2d909c3c6a50b380fce412155452f3bb89e4af1",
+      "bytes": 20894
+    },
+    {
+      "path": "components/app/AppHeroField.tsx",
+      "sha256": "6c880b1168464e86412037efc29c8b86cecff00d7d9ea1eae372cfa861d2ac0d",
+      "bytes": 3693
+    },
+    {
+      "path": "components/app/AppRouteLoading.tsx",
+      "sha256": "88c6640e319ab65c4714ebf7c8c15029d71cd59e3f0351fa424b3de2fe0a2da5",
+      "bytes": 9679
+    },
+    {
+      "path": "components/app/CalendarAccountSelect.tsx",
+      "sha256": "c1e9c860830f9485f859c1f86b3daa9cb2631c2ffccef373bf80ff075e248eb1",
+      "bytes": 5136
+    },
+    {
+      "path": "components/app/CalendarChrome.tsx",
+      "sha256": "78a45eb66867e8fe23803f0b0c26ed6346620d3a753215a990ce910606727459",
+      "bytes": 2500
+    },
+    {
+      "path": "components/app/CalendarEntryLoading.tsx",
+      "sha256": "71ac5755552f06b4ef69b502f684511bb67c32a47ddfb11d9e5183b6a5c87029",
+      "bytes": 7720
+    },
+    {
+      "path": "components/app/CalendarLayout.tsx",
+      "sha256": "bab08fa36d59066d18d791500790b7d1871f8df821ee5803293be425137a03c2",
+      "bytes": 3625
+    },
+    {
+      "path": "components/app/CalendarMonthGrid.tsx",
+      "sha256": "f74f26b9024b576cc7a188a968ca4fc456f28313707d13a53c55cd03da0cba66",
+      "bytes": 10624
+    },
+    {
+      "path": "components/app/CalendarMonthPicker.tsx",
+      "sha256": "f81604628e10ed2854360691f64aa5d950d63304e384bab0e041ae54b4a4d4e2",
+      "bytes": 5954
+    },
+    {
+      "path": "components/app/CalendarMonthStats.tsx",
+      "sha256": "f4f17cf563c21f6d82a36fa84de7c7278a430fa2d2775c344c5132def5adbebe",
+      "bytes": 5331
+    },
+    {
+      "path": "components/app/CalendarStats.tsx",
+      "sha256": "735d4556e7a640df5a31824b820fa529870875f0c2e13b9cb92566ea48db1a60",
+      "bytes": 34648
+    },
+    {
+      "path": "components/app/CalendarToolbar.tsx",
+      "sha256": "4e083e6a7caaf34ead0c3a86b040f6e1e8de185a0d8d2fab4eb3739eed3862d6",
+      "bytes": 2490
+    },
+    {
+      "path": "components/app/CapitalKindBadge.tsx",
+      "sha256": "557dafb63dfb71e0e5cfa642b293aaf4e222aab6fd3cc72910fc1c1e4ed1548c",
+      "bytes": 1370
+    },
+    {
+      "path": "components/app/CoachChooser.tsx",
+      "sha256": "4b2c4567b29ff10aa75cc416a9832685ebd0ecba8892df80143d2d2fdfe10f6a",
+      "bytes": 10952
+    },
+    {
+      "path": "components/app/ConfirmDelete.tsx",
+      "sha256": "052b3f27c1a7ccca304598d29c902d636ade934769e49745746b5aec9597fe09",
+      "bytes": 3204
+    },
+    {
+      "path": "components/app/ConsistencyFrame.tsx",
+      "sha256": "1efb8d1d4dc39665a547510b2f65f8b78f9fb50beb1c878b30418ab7d0e94a97",
+      "bytes": 1568
+    },
+    {
+      "path": "components/app/DashPanel.tsx",
+      "sha256": "0ccfc1e185f99b70e19ba4dd7d34f883fa3e939b9ad41ed534b26a032c215caf",
+      "bytes": 5968
+    },
+    {
+      "path": "components/app/DeleteAccountForm.tsx",
+      "sha256": "68305a596e60b775a3054243d0b02a00946ea9863aeecbbfc8057830ceb06ede",
+      "bytes": 3373
+    },
+    {
+      "path": "components/app/DeleteSetupForm.tsx",
+      "sha256": "0ea7004650316066c6ea2713a6e5fbf69dadc52addb6de08f5652b81533c6f6e",
+      "bytes": 3345
+    },
+    {
+      "path": "components/app/DeleteTradeForm.tsx",
+      "sha256": "c54ae925f9354723182b8950bb081bf6469bbeffaad9480d72c774a6aecb0af6",
+      "bytes": 2906
+    },
+    {
+      "path": "components/app/DevelopmentEntryLoading.tsx",
+      "sha256": "b3a0ed7ecde858a8d927572820aeb0f82b3ab973defee92fb8fdd2ade8cd5caf",
+      "bytes": 1965
+    },
+    {
+      "path": "components/app/DevelopmentFirstRun.tsx",
+      "sha256": "06ec3cdee52ea6ae6272b7e94f6a7e055af0ccc96ccc07002fa4bc6d87910adb",
+      "bytes": 17131
+    },
+    {
+      "path": "components/app/DevelopmentScreen.tsx",
+      "sha256": "1942367127c2ecd8f943d1e69ce447676bfbd948dea32f0b0797dbe928210eaf",
+      "bytes": 3996
+    },
+    {
+      "path": "components/app/FinanceFirstRun.tsx",
+      "sha256": "f9f41c5210750fa5a6427b28dae3bd05f4b669ff13a05d18b8b1b85486e88ba6",
+      "bytes": 20289
+    },
+    {
+      "path": "components/app/InsightsEntryLoading.tsx",
+      "sha256": "2dc584a66ae8f1ecd0706c0edff689c7fd2869709dc58598dd20bf20e064547b",
+      "bytes": 2057
+    },
+    {
+      "path": "components/app/InsightsFirstRun.tsx",
+      "sha256": "7b6199b31e50cb59be0ac262d948bfa2bc34cbdfac8c4b35399b7d055ca9d8e8",
+      "bytes": 19373
+    },
+    {
+      "path": "components/app/PlaybookChrome.tsx",
+      "sha256": "30adbf53f8d8a953b148073f26dc61a67135f7256d3e7eb6c05f24490316b46d",
+      "bytes": 1301
+    },
+    {
+      "path": "components/app/PlaybookEntryLoading.tsx",
+      "sha256": "622826c5619015a85e52b21b0f9ea63fecf61e18719dc0e786543f25dd1153a4",
+      "bytes": 2182
+    },
+    {
+      "path": "components/app/PlaybookFirstRun.tsx",
+      "sha256": "b1669b1fb8b5c5eee1e651f2f52c74e1ba49ed87051fda5e42cdf4668efe5e94",
+      "bytes": 24543
+    },
+    {
+      "path": "components/app/PlaybookMenu.tsx",
+      "sha256": "58be2affdc60926ad643a098683d8ae8e8e7dcd1cc1517828fd6c28685655f09",
+      "bytes": 6804
+    },
+    {
+      "path": "components/app/PlaybookParts.tsx",
+      "sha256": "03f756284d968233472da41f0738fbd8b53a9def7ee94ce54807c1c68a00c67d",
+      "bytes": 15948
+    },
+    {
+      "path": "components/app/PresenceStamp.tsx",
+      "sha256": "a5231190998943fdc3bd990532b0a0068acfaccca0a39b51020a48bf98a3662b",
+      "bytes": 1844
+    },
+    {
+      "path": "components/app/RecentTradesTable.tsx",
+      "sha256": "ac463aa9f6875515fb8e98f4a2261adf043866d26bfc49214c6e571f0a23cd32",
+      "bytes": 2080
+    },
+    {
+      "path": "components/app/SetupCover.tsx",
+      "sha256": "13a49a814babf0a732f083bd32e7245d5832f52029c92aa3d809035875ed87eb",
+      "bytes": 1795
+    },
+    {
+      "path": "components/app/SetupExamples.tsx",
+      "sha256": "0c2b1dbdfd6f5684c89317e115c8fec0c933bc45541c69e93e0133b02fdcb3fb",
+      "bytes": 49573
+    },
+    {
+      "path": "components/app/SetupForm.tsx",
+      "sha256": "2f16551980e5cac0f1ba5d73c3baabea6ec1c08985138863bf39bb1f97b3a1d7",
+      "bytes": 43137
+    },
+    {
+      "path": "components/app/SetupScreenshotPreview.tsx",
+      "sha256": "4125ac02d3d9991741a5ae46c712a25136ce2854fb33d4b830c6a38cc39d9b06",
+      "bytes": 9462
+    },
+    {
+      "path": "components/app/StartSteps.tsx",
+      "sha256": "0ffb10a33622ae69bdd9e9fbfb9c6d05eed540ef4fb01f3d758d7d6d07ff58a3",
+      "bytes": 3752
+    },
+    {
+      "path": "components/app/TradeDraftCompletion.tsx",
+      "sha256": "cb4070c9692fefbd1e5b4c0c9a64a165cfcc4dbc8c15c5b99e7e70ea62baa82b",
+      "bytes": 380
+    },
+    {
+      "path": "components/app/TradeFilters.tsx",
+      "sha256": "ac8a99f0ace55ed2a9d8ee8abc0d6dd05066af3904401abce4830ef60e0833c8",
+      "bytes": 4446
+    },
+    {
+      "path": "components/app/TradeForm.tsx",
+      "sha256": "d7c7413556dd5727ca7f97fb4f3551ad1029c403fba3c14be3aa80a1e8dddf26",
+      "bytes": 66086
+    },
+    {
+      "path": "components/app/TradeImport.tsx",
+      "sha256": "1d509411c8248d1115df93272d332d2bcfd31df1312ccc0242c9c3986ad3a304",
+      "bytes": 36836
+    },
+    {
+      "path": "components/app/TradeListSelection.tsx",
+      "sha256": "2c06a40e5afe3f1676c0bc8c29b6ff58d29e75d52fb027daf228541a6eeb6549",
+      "bytes": 8190
+    },
+    {
+      "path": "components/app/TradeNoteCard.tsx",
+      "sha256": "9a04e83ec18488165fcb31b240dd163d3eb642b46814e84c01a51b59d9fa265b",
+      "bytes": 6405
+    },
+    {
+      "path": "components/app/TradeReview.tsx",
+      "sha256": "aaa7af2daaca66076fe3e2677dc6f1bd60e19ea8f666933d3a608b7bde765bb5",
+      "bytes": 18452
+    },
+    {
+      "path": "components/app/TradeReviewCta.tsx",
+      "sha256": "94bcae0354f84da047a9d8f3bf9c096682d78a5b6c4d017488e9030118770cd9",
+      "bytes": 4374
+    },
+    {
+      "path": "components/app/TradeScreenshots.tsx",
+      "sha256": "6d904e7c6e2288e8621d391ec4ef84c6911691c8b21289a95313647f29e047b9",
+      "bytes": 23187
+    },
+    {
+      "path": "components/app/TradeTable.tsx",
+      "sha256": "62d659461121f66663ddff906dd7b6564b1bd71387cd144be868d06991bf46a2",
+      "bytes": 13949
+    },
+    {
+      "path": "components/app/TradesChrome.tsx",
+      "sha256": "2f3e39f13e7b9168674c80a237d91e54d8dfa63ea6aa5c7641eb531f08134183",
+      "bytes": 3442
+    },
+    {
+      "path": "components/app/TradesEntryLoading.tsx",
+      "sha256": "e052f3df8bd977010d0eabd6c51a5bfe3b5739f9c41f6b93fcdb077349719531",
+      "bytes": 2086
+    },
+    {
+      "path": "components/app/WorkspaceLoadingBackdrop.tsx",
+      "sha256": "f13dc6a35fa12c73d764027fae735f6ecc96fa003c91e9b9896053f9dbf6282d",
+      "bytes": 842
+    },
+    {
+      "path": "components/app/WorkspaceMountain.tsx",
+      "sha256": "a0d13a1bfc4c681bb6ed59b1fa852a5bc3a3f433ce34fcbba702675b101058d8",
+      "bytes": 3631
+    },
+    {
+      "path": "components/app/coach/CoachBriefChrome.tsx",
+      "sha256": "1bf39cf1868a65be2e9d611722e6e7c267658e892e5df6e9ce3289a56200eb27",
+      "bytes": 3920
+    },
+    {
+      "path": "components/app/coach/CoachBriefEntry.tsx",
+      "sha256": "381e9c12c961c1752d64d77594c1dc837bc84fe9775a157da82ad53f86b548fb",
+      "bytes": 7574
+    },
+    {
+      "path": "components/app/coach/CoachBriefSheet.tsx",
+      "sha256": "dd7c3bde249b9161440c89f928fe80c20fe2ab785371367c6a7be623130fdc72",
+      "bytes": 4676
+    },
+    {
+      "path": "components/app/coach/CoachChoiceScreen.tsx",
+      "sha256": "7a87084fe7d4620c90085e9e35eaa8972bb7aba5958606a9e81f3e4987b23368",
+      "bytes": 9410
+    },
+    {
+      "path": "components/app/coach/CoachPortrait.tsx",
+      "sha256": "eb0ddb8621eb0c5a7bfa73af8d26922008814f07acfeb1bc6d47974458ac9e00",
+      "bytes": 1856
+    },
+    {
+      "path": "components/app/coach/CoachSetup.tsx",
+      "sha256": "1146eeda8d41750d4b932527e77ef90860bddd413acc36fbe55cece7f03c00bf",
+      "bytes": 27203
+    },
+    {
+      "path": "components/app/coach/brief-entry.ts",
+      "sha256": "953f550077134fa4a1c842feaa20eafecd0354c7b04bd367fe19eaa1750dede1",
+      "bytes": 2520
+    },
+    {
+      "path": "components/app/coach/room/ChooseSheet.tsx",
+      "sha256": "ec59d9a26631e9900f1e48ef24f792b217e32e66587d919f1ec9cfe048e37000",
+      "bytes": 5065
+    },
+    {
+      "path": "components/app/coach/room/CoachOpening.tsx",
+      "sha256": "c76388f2413396d239f212555e917dfc5b4c927db72426dfeec38b01a177cd43",
+      "bytes": 5145
+    },
+    {
+      "path": "components/app/coach/room/CoachRoom.tsx",
+      "sha256": "fc8c1d90c95f9ab6dbecc8f5fbc10ace9a72cc1a4eebf549e584d92022ae2120",
+      "bytes": 5267
+    },
+    {
+      "path": "components/app/coach/room/Commitments.tsx",
+      "sha256": "c65a97b47b0fdf4679913d10e071aa25809fa867dcde296ca34b160e53509ff1",
+      "bytes": 6691
+    },
+    {
+      "path": "components/app/coach/room/Composer.tsx",
+      "sha256": "2b0d4be313f960082fa8bb3a2521c315bfd2af803c42451f01a2e1a5985786e5",
+      "bytes": 4594
+    },
+    {
+      "path": "components/app/coach/room/ConversationContext.tsx",
+      "sha256": "879e76ac15ea1c2d2b268b010615c42b328b4b12325298f05b3df9e2cfe39ddc",
+      "bytes": 3763
+    },
+    {
+      "path": "components/app/coach/room/ConversationList.tsx",
+      "sha256": "5428994c982e9847fcaf84560c872450a46fca2024ba5377a521bf19d1314bc2",
+      "bytes": 8637
+    },
+    {
+      "path": "components/app/coach/room/ConversationSkeleton.tsx",
+      "sha256": "21dfb3f7b532b69628962eb95e5af108df12f7be691d905b8aed88e45b3cc284",
+      "bytes": 2362
+    },
+    {
+      "path": "components/app/coach/room/ConversationView.tsx",
+      "sha256": "290525400ae3f579d8b00da8ca63514389ee5f63a96f08e28ff6e8225fd8e579",
+      "bytes": 17025
+    },
+    {
+      "path": "components/app/coach/room/FactSheetView.tsx",
+      "sha256": "60c8ad65d2f8d501ff922aedc096e0c8f09e6f1b9820f6177cb26b7cbcec83e4",
+      "bytes": 3690
+    },
+    {
+      "path": "components/app/coach/room/Messages.tsx",
+      "sha256": "7e696302088fcae1506bd9ed3341ccc004cf6df9d66d14aefe99a3ba9f798ca5",
+      "bytes": 3539
+    },
+    {
+      "path": "components/app/coach/room/OpeningStart.tsx",
+      "sha256": "d3143309f268c6c4486c2a47059d9ecde3b0bb4ba55776009e881114bae93cae",
+      "bytes": 2782
+    },
+    {
+      "path": "components/app/coach/room/RoomMobileBar.tsx",
+      "sha256": "6afbdadf2bba3e3f2bfc17466565c4edb22e0eadaacad6e5e054a8670f25bceb",
+      "bytes": 1886
+    },
+    {
+      "path": "components/app/coach/room/Sheet.tsx",
+      "sha256": "101689268d8101bd5cc5bf3dd1b66d759a8665df050cc4320de8d03e4627ccad",
+      "bytes": 3063
+    },
+    {
+      "path": "components/app/coach/room/StartForm.tsx",
+      "sha256": "3d5af3e44fa44cdce153e4398976ec5ad0ca07e8b02446339a976976c7536b9b",
+      "bytes": 1250
+    },
+    {
+      "path": "components/app/coach/room/Starters.tsx",
+      "sha256": "9d871fca1aeead73ddd436dd64ac4431087ea837628b7572960231afc186ba99",
+      "bytes": 6744
+    },
+    {
+      "path": "components/app/coach/room/TradeCoachEntry.tsx",
+      "sha256": "a0f336f71641ea91a3a301efdce277367c1f6415174325ff4f2c691218340992",
+      "bytes": 1760
+    },
+    {
+      "path": "components/app/coach/room/parts.tsx",
+      "sha256": "9f4ea93ffaebaa2ec66567637734077321943973e15c3192cc6b1f7cdf6325c4",
+      "bytes": 2277
+    },
+    {
+      "path": "components/app/equity-ticks.ts",
+      "sha256": "61c1fc5da92a87cdb9e06e72826a2ea66be79bce716cb0f9948ce0595242366e",
+      "bytes": 1605
+    },
+    {
+      "path": "components/app/finance/AccountEmpty.tsx",
+      "sha256": "2c1643190a8b62af42348e9b1db6fa8301f988923bf4d9d292bd6b9086162b4f",
+      "bytes": 3681
+    },
+    {
+      "path": "components/app/finance/ActiveTabIntoView.tsx",
+      "sha256": "ee5fb40e08206fbb07c357aab8bb1f97f37e572d5a0845484f9beecdb8e7b32e",
+      "bytes": 981
+    },
+    {
+      "path": "components/app/finance/AllocationView.tsx",
+      "sha256": "f0c317c901e0342363229baf6befc576d2b98b99e44ee51c0a04233b257c1c7a",
+      "bytes": 44243
+    },
+    {
+      "path": "components/app/finance/EntryForm.tsx",
+      "sha256": "2c6c3466cef6c409229d8d0240a92f2aad899250c9c1ae45935c3e967e01a60a",
+      "bytes": 11188
+    },
+    {
+      "path": "components/app/finance/EvaluationsView.tsx",
+      "sha256": "d7e9ed3b5133a76ef75d8b0dfa9b6280e80931b5215cb8b0699aed080a8ad9f6",
+      "bytes": 12247
+    },
+    {
+      "path": "components/app/finance/FinanceCharts.tsx",
+      "sha256": "e04be5a58a7fffa1790baeb751ddb9c70bd06da15c00cc717be1fc457dd4fdbd",
+      "bytes": 26771
+    },
+    {
+      "path": "components/app/finance/FinanceChrome.tsx",
+      "sha256": "dfbfb88ab9e702dba9d71c694dcc10e88aaa224d002d35de2e2d4c7208fc7918",
+      "bytes": 11742
+    },
+    {
+      "path": "components/app/finance/FinanceDialog.tsx",
+      "sha256": "c29370d4da2f0e2db3f6fe75f822767af377612c96d842b41e3be781540dd6da",
+      "bytes": 9742
+    },
+    {
+      "path": "components/app/finance/FinanceEntryLoading.tsx",
+      "sha256": "b7462ef6f1b17aeedf302da603af34116d45af00a0e964181a4da2a4aa913e0e",
+      "bytes": 3622
+    },
+    {
+      "path": "components/app/finance/FinanceLedger.tsx",
+      "sha256": "2306b1853bab646391f694321db2e1084a092128e153a560639ae9c902b9a38b",
+      "bytes": 6669
+    },
+    {
+      "path": "components/app/finance/FinanceLoadingShape.tsx",
+      "sha256": "98c04171bbdf249cab5c03650445e4454a2907a0aceaff51efd46af9fb5202ea",
+      "bytes": 6308
+    },
+    {
+      "path": "components/app/finance/FinanceParts.tsx",
+      "sha256": "1c8ebb3e7cec20cc2aab0e5220b60431fc1614053d67a8d9538fb34d1a25df6b",
+      "bytes": 6504
+    },
+    {
+      "path": "components/app/finance/FinanceWorkspace.tsx",
+      "sha256": "f46df31038e15d075cd1c961ac4af1cf43d27d03264e42b8c76f098ba2a19cc3",
+      "bytes": 9895
+    },
+    {
+      "path": "components/app/finance/PayoutsView.tsx",
+      "sha256": "b5f8dd32debdaf7e4633f1b8fda6ede466baad29ea5017c142569c029e3d3985",
+      "bytes": 9202
+    },
+    {
+      "path": "components/app/finance/TransactionsView.tsx",
+      "sha256": "d6d7462decce3872c6ce02ea92ea03e69e32b0f3cafa727a7270fdd8d45623cf",
+      "bytes": 17647
+    },
+    {
+      "path": "components/app/finance/WithdrawalsView.tsx",
+      "sha256": "32226dd2ebbc2095688882fc7e1243c5c07ae92e8273a22bd71bbbf201035548",
+      "bytes": 9096
+    },
+    {
+      "path": "components/app/finance/donut-centre.ts",
+      "sha256": "6ffe463e4162eca6aa57d5dbcefca4b1919d1a92b2b7f3509ec9878c2f80608e",
+      "bytes": 2775
+    },
+    {
+      "path": "components/app/finance/focus-return.ts",
+      "sha256": "b437c8981d1f5f37d604cca4465dfdb060f21b114aa8f74b675484b5d81287fb",
+      "bytes": 3159
+    },
+    {
+      "path": "components/app/finance/format.ts",
+      "sha256": "1e25cc2e438d51a0c83d48fedf3bd1aa6f66717a2ea5366643a35c5350eda176",
+      "bytes": 3111
+    },
+    {
+      "path": "components/app/finance/presentation-memory.ts",
+      "sha256": "7c718f0d88341a77eea3ac5d98378300263b8f864e28a4bd2f6cad3042329b12",
+      "bytes": 3522
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "sha256": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "bytes": 9489
+    },
+    {
+      "path": "components/app/import/ImportConfirmationReview.tsx",
+      "sha256": "471e03b69b50af5926d1c5812d64532fab48a23782e70ecfc96c128826357970",
+      "bytes": 3277
+    },
+    {
+      "path": "components/app/import/ImportContextEditor.tsx",
+      "sha256": "ce2f82bdecc1ceec5f1c5b54ad7b3fd2c6ffbfc7ef76f2eb88a28d526c511dd2",
+      "bytes": 17036
+    },
+    {
+      "path": "components/app/import/ImportFields.tsx",
+      "sha256": "093c4637d78ac7bcaa1b5442a517e62a50f651252e1141e9538d9d0639f076ef",
+      "bytes": 1887
+    },
+    {
+      "path": "components/app/import/ImportJobHistory.tsx",
+      "sha256": "fe7292194d6dd0bc6b088e67a71bfd67c28cd12cda9a0f4b58a308fa37c64fdc",
+      "bytes": 2844
+    },
+    {
+      "path": "components/app/import/ImportMappingEditor.tsx",
+      "sha256": "e5e39363b57d9f898e9bbb8b24e95171c87a9ae646609b10cef2b2ad37786786",
+      "bytes": 12598
+    },
+    {
+      "path": "components/app/import/ImportPreview.tsx",
+      "sha256": "6e9fee07c4e016176d7aa5bb9c0dccbcb255759744e7a86d419705dad90c4f7b",
+      "bytes": 7355
+    },
+    {
+      "path": "components/app/import/ImportSavedMappings.tsx",
+      "sha256": "43af9d2073497e45c260c36305c2ca0e69b59f58136abf66fc5766a85d4dd088",
+      "bytes": 3400
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "sha256": "5c333259e71626bb923d5d30435eda457d18a9c350503adc198402646d2004bf",
+      "bytes": 6025
+    },
+    {
+      "path": "components/app/import/ImportSourceInspection.tsx",
+      "sha256": "f389b727d2a0c71cdd5906e0bc7b307ad89190b621798b98523e55f362315f2f",
+      "bytes": 6552
+    },
+    {
+      "path": "components/app/import/ImportSourceRetention.tsx",
+      "sha256": "1e68be60cf35b53b902a299aee39d77d55f44af2ff3398d4da016077d230e256",
+      "bytes": 2611
+    },
+    {
+      "path": "components/app/import/TradeImportEntry.tsx",
+      "sha256": "ec9d27edcf6b4346ea66b7481df9e003b56835e2b2961817745009ba1aa29df6",
+      "bytes": 3662
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "sha256": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "bytes": 5799
+    },
+    {
+      "path": "components/app/import/import-job-polling.ts",
+      "sha256": "b4b1abd67440da61de463c5f5a0ce0293acb23c9db0e73f04973fb90deb69011",
+      "bytes": 2160
+    },
+    {
+      "path": "components/app/insights/InsightCharts.tsx",
+      "sha256": "96915440e3226130266eba455dfdc77a05049ebdbb123cd863638a165d577822",
+      "bytes": 25410
+    },
+    {
+      "path": "components/app/insights/InsightsScopeSelect.tsx",
+      "sha256": "c851d974341a64dadbc368d142970146cfcec1244b73c49ded591096cb796592",
+      "bytes": 2822
+    },
+    {
+      "path": "components/app/insights/InsightsScreen.tsx",
+      "sha256": "f999e8511241abe94f20c4e396ad30007458e2371e0b87d5145ab3aa34b12025",
+      "bytes": 37598
+    },
+    {
+      "path": "components/app/insights/InsightsSkeleton.tsx",
+      "sha256": "3d755f9d0ad6a3d53cf4f37d69435cf40f1fb59182c249e9de26b5079b922cf4",
+      "bytes": 2929
+    },
+    {
+      "path": "components/app/workspace-theme.ts",
+      "sha256": "5d03bec4791698991f7554d3314991fdbe87725abccbb155a144a511e73ddc7e",
+      "bytes": 694
+    },
+    {
+      "path": "components/auth/AuthForm.tsx",
+      "sha256": "1a65f8db4693e6d5f50100cc453ad250318b74e2c87f23f3f138886d8b8a9439",
+      "bytes": 6783
+    },
+    {
+      "path": "components/auth/GoogleButton.tsx",
+      "sha256": "70576c5e033fd8fa22fab459d461734c75e14b1a635a3f4fa054247dbbc0959c",
+      "bytes": 1591
+    },
+    {
+      "path": "components/auth/SessionSync.tsx",
+      "sha256": "a778a33857e8b8b200b26854bfdfe2c2a5209e2b1fd3d7977dfff4214b3d77c8",
+      "bytes": 1320
+    },
+    {
+      "path": "components/brand/Logo.tsx",
+      "sha256": "87cd983f1ac2afe019544ba6ca574823e309089db095a0056e5de67abba5f114",
+      "bytes": 3411
+    },
+    {
+      "path": "components/layout/AppPage.tsx",
+      "sha256": "a0b12101ac8948f6a9e8ee88f959c2435bb42376cadd0f2fb498847b036b412c",
+      "bytes": 3142
+    },
+    {
+      "path": "components/layout/MobileNav.tsx",
+      "sha256": "13707444de44741db915f3c66c0ab26d44f26338cecef392df2a4e6220deec64",
+      "bytes": 5986
+    },
+    {
+      "path": "components/layout/SectionPlaceholder.tsx",
+      "sha256": "c7e08e8fc6e8e33e1b7f1b31449df50cd8098db9e17ec4a6752447c7302f06dd",
+      "bytes": 819
+    },
+    {
+      "path": "components/layout/Sidebar.tsx",
+      "sha256": "ca0f3dc3a4ccc094b1dd8d807ff7f4d13d636cf053d8f4ed4066802bb365753f",
+      "bytes": 17521
+    },
+    {
+      "path": "components/layout/SidebarUser.tsx",
+      "sha256": "f56e9fa1cd73bbb8c1533db8d830d77238c7caee562f39d45479b45dbb719952",
+      "bytes": 2794
+    },
+    {
+      "path": "components/marketing/Breadcrumb.tsx",
+      "sha256": "79ec3e8299a9d5eba44f046d5a7dd9fea893b559dac4ed9fa526bea8097e4c3d",
+      "bytes": 1634
+    },
+    {
+      "path": "components/marketing/CtaBand.tsx",
+      "sha256": "b7eeb5823e021b5ee7c5c5e4be6105e1e3c307b4ab447b2a7d2c9a84fc037dd2",
+      "bytes": 699
+    },
+    {
+      "path": "components/marketing/EditorialSection.tsx",
+      "sha256": "a0637080851150d030442ed9d288f71c8de978e09679c1e870f47cac99c9b0f2",
+      "bytes": 1732
+    },
+    {
+      "path": "components/marketing/Figure.tsx",
+      "sha256": "5d22717818e12796e00f2aa514824bc193ef1e973066bb1bca71e99dbdc26ed7",
+      "bytes": 1077
+    },
+    {
+      "path": "components/marketing/HeroField.tsx",
+      "sha256": "13d342a3c1e49ad8ab77b2d3f279e75dd02b4331bffe046bf4028f05e7ae81ad",
+      "bytes": 4861
+    },
+    {
+      "path": "components/marketing/HeroImage.tsx",
+      "sha256": "9f0ceb217ddd7b1f14b0b77a95da0173e0424dfbd191e17c612fffc1bcd92a38",
+      "bytes": 2173
+    },
+    {
+      "path": "components/marketing/HomeQuadrant.tsx",
+      "sha256": "36b8bbc80b99a50a9de96d6279df499794d5313e03ce3aa1838633699c153b95",
+      "bytes": 2192
+    },
+    {
+      "path": "components/marketing/LoopStrip.tsx",
+      "sha256": "33b2bc5c585ae775958c90b0875d0ccade9889d080d650f8259508da6118f253",
+      "bytes": 2171
+    },
+    {
+      "path": "components/marketing/MarketingNavLink.tsx",
+      "sha256": "e0a1558aa13c781e037957f0d2668c9e750e356b60826eed881f50b8fa0a463f",
+      "bytes": 782
+    },
+    {
+      "path": "components/marketing/PageHero.tsx",
+      "sha256": "fbe24c38ad23afa4c930b80b5fbc9a4c7b053eddc4555b892d47b900b399b7ff",
+      "bytes": 2729
+    },
+    {
+      "path": "components/marketing/PriceCard.tsx",
+      "sha256": "3cbd687df8367b74e81f30b22a4bb5de01f45a5e06c6a8530d98353358f62078",
+      "bytes": 4046
+    },
+    {
+      "path": "components/marketing/PriceTrialRail.tsx",
+      "sha256": "235aa6dd085494eeb225fcba5503c5277d386d1a5a43605a1e0bd01892015c43",
+      "bytes": 1606
+    },
+    {
+      "path": "components/marketing/ProductAreaCard.tsx",
+      "sha256": "d8bb31b7a29da1f7ea38958c9972a719aebc819417ba57aa294f8fdd54d27c9a",
+      "bytes": 787
+    },
+    {
+      "path": "components/marketing/ProductAreaPage.tsx",
+      "sha256": "74cac388b8a3e839ee51c2dfa3b1aff8e44ca33fde88eea6b234f8f5bc6ec366",
+      "bytes": 5230
+    },
+    {
+      "path": "components/marketing/ProductBento.tsx",
+      "sha256": "d1f81979d1208ce85cf6717db7bb9c5dae07ecb8ffec5801c8058a463f185a08",
+      "bytes": 5800
+    },
+    {
+      "path": "components/marketing/ProductGroupPage.tsx",
+      "sha256": "6e3ff1a2fc439fd8eb739859150dfc1c4d2425e1c007e61e3df7a3a39236833b",
+      "bytes": 1765
+    },
+    {
+      "path": "components/marketing/ProductHeroMark.tsx",
+      "sha256": "1d231d10f3e2974da98a22e7b9803e116636608ac8746e8bc6cf47b5fc54c403",
+      "bytes": 1664
+    },
+    {
+      "path": "components/marketing/ProductMenu.tsx",
+      "sha256": "4c8993a9b5efb63cb24ca80258d8dedaf45f05689b37699216b6cb1be5781d6e",
+      "bytes": 6054
+    },
+    {
+      "path": "components/marketing/QuestionMarquee.tsx",
+      "sha256": "a3d6995df6b109bb0eb1ac13d469be28e33488013c09545176100dbc903ca15e",
+      "bytes": 4895
+    },
+    {
+      "path": "components/marketing/ScreenshotSlot.tsx",
+      "sha256": "515a07107f9ad615c5b7882b4bb15ab0144c53bd883d095e6814e0f9da7dd985",
+      "bytes": 1272
+    },
+    {
+      "path": "components/marketing/diagrams/EdgeOwnership.tsx",
+      "sha256": "fb9d3f3e5817eff53a61342cb85e12be76b4e704153ee466b651bc157ad24586",
+      "bytes": 1663
+    },
+    {
+      "path": "components/marketing/diagrams/EvidenceChain.tsx",
+      "sha256": "91a89a82a54874c8e1d1986af8f934f4046c61e3a0d0a6aea21324a76c11e1ae",
+      "bytes": 1904
+    },
+    {
+      "path": "components/marketing/diagrams/FocusRatio.tsx",
+      "sha256": "091d61143a2ec7d9a0e982462f7031f95878d6ada18246ca4460cd21dcc65932",
+      "bytes": 1765
+    },
+    {
+      "path": "components/marketing/diagrams/LoopCycle.tsx",
+      "sha256": "389e4a0b07d6b707571e60fe3d532df556f9a0c2d35fbc390a528d9726047578",
+      "bytes": 4837
+    },
+    {
+      "path": "components/marketing/diagrams/Mirror.tsx",
+      "sha256": "88f8907e69165fc23c9c465e3020d6a6e8c54fa56af2f8133e7dbe2f8eb227de",
+      "bytes": 2023
+    },
+    {
+      "path": "components/marketing/diagrams/OutcomeExecutionMatrix.tsx",
+      "sha256": "039f6d9a1ed821866af0c51a7baca2564a789b8a5879f24e208e7409f8af5166",
+      "bytes": 2537
+    },
+    {
+      "path": "components/marketing/diagrams/TheLimit.tsx",
+      "sha256": "e3600f4138e71291cfa2d9e9255059c92bcf8445512ee27c23c85ca7e59baebb",
+      "bytes": 2069
+    },
+    {
+      "path": "components/marketing/diagrams/TwoLayers.tsx",
+      "sha256": "658194d48199b06a60f4090dc2819c04149ea7a7d380292e17e4ba0f1b82c9b5",
+      "bytes": 1671
+    },
+    {
+      "path": "components/ui/Button.tsx",
+      "sha256": "f7395b3fec9e4079035f0881ed2dfb71cac291b27a071543991dd2c0e9414c0d",
+      "bytes": 2332
+    },
+    {
+      "path": "components/ui/Card.tsx",
+      "sha256": "2414f6988ad16a9a4fa721161397973554ded1c60c1c8cdfbec1c55c8b9e504c",
+      "bytes": 517
+    },
+    {
+      "path": "components/ui/Checkbox.tsx",
+      "sha256": "7613c4bf879022e775f11e632e109b1d0377b09526f55cec9ab22be5444b0275",
+      "bytes": 2889
+    },
+    {
+      "path": "components/ui/Dropdown.tsx",
+      "sha256": "0f1e730c6f02c28929ea1e05903480c1c87b1e60702aadc63982f83f6e5ada0d",
+      "bytes": 4451
+    },
+    {
+      "path": "components/ui/EmptyState.tsx",
+      "sha256": "7f13b1fb183fd19c697b34d59eda615b8dd6e233b888e99874ba02f8baafeea5",
+      "bytes": 1161
+    },
+    {
+      "path": "components/ui/Field.tsx",
+      "sha256": "7cdb4bb70b24bc0744fe18502546d9402aa26fa44b83ded83cb0631b6277145c",
+      "bytes": 2230
+    },
+    {
+      "path": "components/ui/FormSkeleton.tsx",
+      "sha256": "dae4321a7dac44677e3f4f64630445bf6bbde1e84151567611fdeef87ea51520",
+      "bytes": 3334
+    },
+    {
+      "path": "components/ui/SectionLabel.tsx",
+      "sha256": "87de99203594226145ee1545ec781ce5ef97eda975efbbefb8f246355f237fa6",
+      "bytes": 636
+    },
+    {
+      "path": "docs/coach-qa-data.md",
+      "sha256": "df928889fac91e6cbf9ecaf8f6d628d3a72fa7bd1065dbba250c6c00e413a079",
+      "bytes": 7382
+    },
+    {
+      "path": "docs/finance-qa-data.md",
+      "sha256": "7ff7b9e14bb599fccfadcb4c7da5538d80a855c3d9c1745f85342c470c5d7362",
+      "bytes": 8071
+    },
+    {
+      "path": "docs/import-financial-contract.md",
+      "sha256": "8f7057335ea9cc1afb4f4d587eafaaa5f0075f83de35af5a450224dcb9447e79",
+      "bytes": 6554
+    },
+    {
+      "path": "docs/import-phase-1.md",
+      "sha256": "0f46e5bad32314b0a516a2f581199c77514d2ab2b66ef9ce37d4e61dd2777ef5",
+      "bytes": 8983
+    },
+    {
+      "path": "docs/import-phase-2.md",
+      "sha256": "5814cc1c2a4021fce7a24eed1669c782cd3f3680a5cef42bc39e24d5c7a71dc2",
+      "bytes": 11993
+    },
+    {
+      "path": "docs/import-phase-3-slice-10.md",
+      "sha256": "24ae801208866c965287db87ee86fa581e56faab724833e57bbd7eacaf62e657",
+      "bytes": 17369
+    },
+    {
+      "path": "docs/import-phase-3-slice-11.md",
+      "sha256": "3f598679caaf875feeb74a8429e8e8ce0b445ae97256a3f56e2d3775994815a4",
+      "bytes": 4986
+    },
+    {
+      "path": "docs/import-phase-3-slice-12.md",
+      "sha256": "2f8d481272951e1920f31f94d7f956fc477945022fa9c44cbad5bec09027a53a",
+      "bytes": 6658
+    },
+    {
+      "path": "docs/import-phase-4-operations.md",
+      "sha256": "a6f4cebb67104e6761e4fa63104cbae5fef8056350536d00784cdc4a6ef6b6a7",
+      "bytes": 6627
+    },
+    {
+      "path": "docs/import-phase-4.md",
+      "sha256": "1e452ed274f982961c4b02bfef4dce767d51620c7268399238faec4e7018e8cf",
+      "bytes": 5577
+    },
+    {
+      "path": "docs/insights-qa-data.md",
+      "sha256": "9f6530691632465f105243537102d9d584ff5c0fffe0123f27c8abc858e7597c",
+      "bytes": 3533
+    },
+    {
+      "path": "eslint.config.mjs",
+      "sha256": "870f1adccecf3051cbcd9fd307cef51d7633cf510979c181a81f4b1797273493",
+      "bytes": 465
+    },
+    {
+      "path": "firestore.indexes.json",
+      "sha256": "47e681a6cc51530faa753a707331db150655cea440179169766ee88ffb0caf05",
+      "bytes": 8278
+    },
+    {
+      "path": "firestore.rules",
+      "sha256": "66909aac03230846ff48df37c019ce1b8c245c94b897afc1b2243e751865cd8d",
+      "bytes": 916
+    },
+    {
+      "path": "lib/auth/admin.ts",
+      "sha256": "a8292f5a3fb725971c6a706f001f59dc9287da2cd862a0d144ae73ca43e3d2b0",
+      "bytes": 2927
+    },
+    {
+      "path": "lib/auth/client.ts",
+      "sha256": "bc607f9ac2464668318c9bb433d7f4068d385109d8fbf37c4f415fba78a7273d",
+      "bytes": 5538
+    },
+    {
+      "path": "lib/auth/constants.ts",
+      "sha256": "3384dd08c65fcc6eaa7f6e87c1049c79688b4ef7bc988287c8996f53e922ef9c",
+      "bytes": 702
+    },
+    {
+      "path": "lib/auth/safe-next.ts",
+      "sha256": "2445cd79ee2f47d0a9b5090c9618097e4fb586601e759636de764d3c79b132f2",
+      "bytes": 1769
+    },
+    {
+      "path": "lib/auth/session-policy.ts",
+      "sha256": "95d44646e0dc0b44ab4221c758e889caf48d18c39373af97c11173b75ed5c21f",
+      "bytes": 2503
+    },
+    {
+      "path": "lib/auth/session.ts",
+      "sha256": "64118dadb54a760b4febca158c56010bc903969b6d058c2823f5a024e02c2e78",
+      "bytes": 6249
+    },
+    {
+      "path": "lib/calendar-account.ts",
+      "sha256": "d58b39ea961dede9186227ba06ad819cee939c457ba0113cf23974451a3de263",
+      "bytes": 1126
+    },
+    {
+      "path": "lib/calendar-focus.ts",
+      "sha256": "1213b818b54d97e031248ff33015c68925f35091c21759e370f3b57c31601dd9",
+      "bytes": 1257
+    },
+    {
+      "path": "lib/cn.ts",
+      "sha256": "99e7bd7903e9a318ca00f10793281e504dbc6a1e2916dd85643c8632263f5a10",
+      "bytes": 158
+    },
+    {
+      "path": "lib/coach-ai.ts",
+      "sha256": "9f8f006577a4589c0316b8b5591c8c3a6211dbb46a5f3327f51c7fadd7eaf5b5",
+      "bytes": 39855
+    },
+    {
+      "path": "lib/coach-app-check-client.ts",
+      "sha256": "e09d63168fcd3a104a59c01fb4c06fe15259700c155da1930e97abaa935b089b",
+      "bytes": 1029
+    },
+    {
+      "path": "lib/coach-errors.ts",
+      "sha256": "370eef8bfcacfb539954e34f644418a3e25bef6a81ee0336540308dfd1efbc13",
+      "bytes": 4702
+    },
+    {
+      "path": "lib/coach-facts.ts",
+      "sha256": "c584443c3c30756dbc240622ffebda7946fe349cd5f1f4a448ee1083ed3b6218",
+      "bytes": 22939
+    },
+    {
+      "path": "lib/coach-finance-intent.ts",
+      "sha256": "66a710ebc5e8edf0aae621283f98274aef9ef34977946233ba191d2902c5ed0e",
+      "bytes": 4797
+    },
+    {
+      "path": "lib/coach-finance.ts",
+      "sha256": "df97c8481e1835e6db83db2029e01478ed38f6f5a6b7eadcb252bccbc2434d3c",
+      "bytes": 18994
+    },
+    {
+      "path": "lib/coach-memory-intent.ts",
+      "sha256": "1c7baa226a851276e4c905a21e2053f0977f14f9585b0a6ad5412d32de1f6807",
+      "bytes": 42296
+    },
+    {
+      "path": "lib/coach-memory.ts",
+      "sha256": "8f1b800c4e97ce2a872df6a39fe13ecac661e87eb23c7c8695f4ddecd7f5fb71",
+      "bytes": 30724
+    },
+    {
+      "path": "lib/coach-model.ts",
+      "sha256": "5ace2cbe1722c67db5e587df5a00d0eee99e1b90e737a01401617fe2f1b94a34",
+      "bytes": 2556
+    },
+    {
+      "path": "lib/coach-provider.ts",
+      "sha256": "baf9f74ea88741e70661248c822be0bce3a94a93dc2a9fad5ab5e37ee869decf",
+      "bytes": 3912
+    },
+    {
+      "path": "lib/coach-reply.ts",
+      "sha256": "cbfa75af34ec547a12cf152bf7485561714d8fa34d7dc73abe6da6a4986e0948",
+      "bytes": 12812
+    },
+    {
+      "path": "lib/coach-room.ts",
+      "sha256": "589c6587af31b207dbc51dfd1636d5e1e6acae1d7347448c5bed6f49e4bdd88b",
+      "bytes": 37376
+    },
+    {
+      "path": "lib/coach.ts",
+      "sha256": "b32884988c899912339bdfb90d43aeb6a8ccacef3238f29459c5019f78b77226",
+      "bytes": 21547
+    },
+    {
+      "path": "lib/environment.ts",
+      "sha256": "c19f8a33d4fc4810d69aaee552724a6f728406181d3f8f1e8d7c1d6c66ccfe63",
+      "bytes": 6964
+    },
+    {
+      "path": "lib/firebase-ai.ts",
+      "sha256": "ee541061dda467a84530f105f0390218dd96d0cd48f6c572db600f77f8d3f496",
+      "bytes": 1261
+    },
+    {
+      "path": "lib/firebase-app-check.ts",
+      "sha256": "c81df7614742e2784adf230beb26fd091a3ebc234d91daf537f1f81b247d8cfb",
+      "bytes": 4004
+    },
+    {
+      "path": "lib/firebase.ts",
+      "sha256": "967fc4906fc967c442f89778789bb9c6605c6438bce7c11abe4c8d3b5fbcd405",
+      "bytes": 4943
+    },
+    {
+      "path": "lib/firestore/account-analytics.ts",
+      "sha256": "fc3c7380bf7fecd6294e57377092a3c4d0cff979d5df759bb2b20d7c48df87dc",
+      "bytes": 5541
+    },
+    {
+      "path": "lib/firestore/account-days.ts",
+      "sha256": "78c715c4c7a145f95616b024e58947b697e3198513f23203d60b8a86a1993b3d",
+      "bytes": 13770
+    },
+    {
+      "path": "lib/firestore/accounts.ts",
+      "sha256": "fccc70016dc821076a594e20045a4b5bd0dfb48c768f381e2585addfb46a3256",
+      "bytes": 17771
+    },
+    {
+      "path": "lib/firestore/admin.ts",
+      "sha256": "63645a1026600e4dc5c55f05490ad1acaac0daa0eae3cdf8197b76561e41669f",
+      "bytes": 1083
+    },
+    {
+      "path": "lib/firestore/calendar-month.ts",
+      "sha256": "2cb255cd3a1c0a037275de886bd458eec3b1a19b1081040689b71d51985b7dc3",
+      "bytes": 5544
+    },
+    {
+      "path": "lib/firestore/calendar.ts",
+      "sha256": "be8fea588e316919f207d4ec1950b977b01b0bc66cc9591f3e641b28c41fd5b4",
+      "bytes": 22439
+    },
+    {
+      "path": "lib/firestore/coach-context.ts",
+      "sha256": "5a9643ef99066ade4a539f2d5d09f3d62e9ddc6b2305e104c48f5019a3f405b7",
+      "bytes": 12922
+    },
+    {
+      "path": "lib/firestore/coach-conversations.ts",
+      "sha256": "045dd4fe6f51c50d0a1039abd2530ee9b776fa5b75cb4960e06738e979f57d1f",
+      "bytes": 21203
+    },
+    {
+      "path": "lib/firestore/coach-finance.ts",
+      "sha256": "e241f38a576ef5b980b9c3d351ace24ff604625b294e14a0caf968d98f41c364",
+      "bytes": 6884
+    },
+    {
+      "path": "lib/firestore/coach-handoff.ts",
+      "sha256": "8da4893d09b015dcf9464a45f033a6c597b1441184f1a469789c6fb6199f1eb7",
+      "bytes": 1974
+    },
+    {
+      "path": "lib/firestore/coach-memory.ts",
+      "sha256": "001e7a1a9a86b03082131a0e8060360eeb0b9235d22bc4ec9eb4636a8314f9fd",
+      "bytes": 18565
+    },
+    {
+      "path": "lib/firestore/coach.ts",
+      "sha256": "007bd0d81f389d428eeb9caabf2f03e4579e7ef5833526904a0d1581abce2a6d",
+      "bytes": 2921
+    },
+    {
+      "path": "lib/firestore/execution-claims.ts",
+      "sha256": "6c6b197b535d45a3e203ec692ee5e702f92c462c8682623cccc8cda17aa4b88f",
+      "bytes": 8238
+    },
+    {
+      "path": "lib/firestore/finance.ts",
+      "sha256": "f42726dfa6d60bd7e1fadaa0f327c56fbd84ab3fea9c8b5d1d6bd430d551168e",
+      "bytes": 25877
+    },
+    {
+      "path": "lib/firestore/import-coverage.ts",
+      "sha256": "eef01d13e1168b439d0ebb67faecfa4fe432d3b9aeae78b949bf02fd8dd010cc",
+      "bytes": 5811
+    },
+    {
+      "path": "lib/firestore/import-job-handoff.ts",
+      "sha256": "3fd0a2119c7fcc100fba3a7fe8c2ac1219c200c041376bd951a6b4f96385a269",
+      "bytes": 5010
+    },
+    {
+      "path": "lib/firestore/import-job-progress.ts",
+      "sha256": "aa86e4a0ffcd7de5fbe510b95bbf9557429e5d9eeeaf1ff8d8789a53ac137258",
+      "bytes": 8105
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "sha256": "ef31783c3eaf4782a9f83efcca5060f5d20b9bebf4ff9aa1c9dede3413be1754",
+      "bytes": 15975
+    },
+    {
+      "path": "lib/firestore/import-mappings.ts",
+      "sha256": "8e896e8a6c44ef3c4d8afc42d787e680b0352dea7cdf2be812581b4da999c747",
+      "bytes": 9243
+    },
+    {
+      "path": "lib/firestore/import-preview-recovery.ts",
+      "sha256": "cca719eb82c8dc84091f98267fccbbf0ecdb9e2a34001c1b0d62b5a189f8a46f",
+      "bytes": 3641
+    },
+    {
+      "path": "lib/firestore/import-session-internals.ts",
+      "sha256": "ac5a147c35e31002e8ed95efcf14e1ee63088211705aeace529f0474b2120ed4",
+      "bytes": 24388
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "sha256": "c544d479b0a8ec3aa7301d0b9c7019c3425290b6c4d8c4773ae0a0ae023a2f96",
+      "bytes": 33324
+    },
+    {
+      "path": "lib/firestore/import-source-retention.ts",
+      "sha256": "10fd218421e7fc5f62f7252befdb065663a37bffe42dbb7836833c20a3340bab",
+      "bytes": 8451
+    },
+    {
+      "path": "lib/firestore/import-worker-control.ts",
+      "sha256": "3bddd4ad2caee504362763b7ae39591432bb46975e9e1125d71e3ac48830b585",
+      "bytes": 10956
+    },
+    {
+      "path": "lib/firestore/import-worker-queue.ts",
+      "sha256": "530479e6de7a2e5d42c9e3505c05d68ac37aa745e09c4c5adadcc9951287dcb1",
+      "bytes": 3819
+    },
+    {
+      "path": "lib/firestore/imports.ts",
+      "sha256": "b2f51a2659a0c7b7fdac81e251a9facc98c05e4c5c96c5a15ddb881299cd0728",
+      "bytes": 5678
+    },
+    {
+      "path": "lib/firestore/playbook-performance.ts",
+      "sha256": "7960400f5af0b9051f108919f2b7e6cd92c442259dfecff774b45a0a2a629fdc",
+      "bytes": 3316
+    },
+    {
+      "path": "lib/firestore/preferences.ts",
+      "sha256": "994e29e8d603fe173ed58e3830079d2472fb572de68191c195d87be927ab7629",
+      "bytes": 3990
+    },
+    {
+      "path": "lib/firestore/request-reads.ts",
+      "sha256": "aea5782602a097c5a033550de1d3ec0730ec210f560e74d3ff424571f7a4d519",
+      "bytes": 2678
+    },
+    {
+      "path": "lib/firestore/reviews.ts",
+      "sha256": "3b86ad7e7da7be8bfde0d04e937dde6540c5f800b768823ff8289252ec4674ba",
+      "bytes": 19757
+    },
+    {
+      "path": "lib/firestore/screenshots.ts",
+      "sha256": "4ba6f54e7a7c89b2d901ed62ef210b39e816ba57b7d4c2c8fee9efff9cef1d90",
+      "bytes": 34836
+    },
+    {
+      "path": "lib/firestore/setup-examples.ts",
+      "sha256": "682a684a25eaf380cdda37b5cc0c262b3daae0602c4792cb794bccc1224dd234",
+      "bytes": 9598
+    },
+    {
+      "path": "lib/firestore/setups.ts",
+      "sha256": "ffa90bae2280b6411a92081e1b2a024265eb1e934a106c08ee4ad3c87e873ac7",
+      "bytes": 24796
+    },
+    {
+      "path": "lib/firestore/storage.ts",
+      "sha256": "839ba3d6825b4376d5aea0cf334d0bf8f71de84fb1baff2ca600967fc68235c3",
+      "bytes": 5661
+    },
+    {
+      "path": "lib/firestore/trades.ts",
+      "sha256": "9aaee858ed7f8be0a051f1ceb9609956071022e24848bb8c6520519671e66f1a",
+      "bytes": 55731
+    },
+    {
+      "path": "lib/insights/app-check-client.ts",
+      "sha256": "4a38ef00351474a8e9de064eb601a6e8ea162c893cf9aad994d6dcc164d51add",
+      "bytes": 562
+    },
+    {
+      "path": "lib/insights/coach-handoff.ts",
+      "sha256": "05100139998ef7a94a04317175340db2a0df2ab7dd3a3c65c34fb12b2558cfdc",
+      "bytes": 5617
+    },
+    {
+      "path": "lib/insights/dataset.ts",
+      "sha256": "dc278e2b806961f001daaf6d7d185afa0a8d4519c4ff507872a14be9c21c1d28",
+      "bytes": 3888
+    },
+    {
+      "path": "lib/insights/detectors/behaviour.ts",
+      "sha256": "e57a93849b1892ffcf49d1234d5247aee18adb3d6fd82f5a9ba4e6fd229196a6",
+      "bytes": 4046
+    },
+    {
+      "path": "lib/insights/detectors/consistency.ts",
+      "sha256": "30fa06b84249414041423cde184c4255a8ab0b11d89d910a7b3935f1fc956a33",
+      "bytes": 9743
+    },
+    {
+      "path": "lib/insights/detectors/index.ts",
+      "sha256": "ef6462290566a7cb9dfac5b04c300d6f199b2cf0aabb84545dd7723dbe00e295",
+      "bytes": 807
+    },
+    {
+      "path": "lib/insights/detectors/instrument.ts",
+      "sha256": "396f333395c736a295f894c4368dd63fe645f1fd0423378c226ed0185e5f78b4",
+      "bytes": 3264
+    },
+    {
+      "path": "lib/insights/detectors/performance-shift.ts",
+      "sha256": "e24e9933c96b6162f5c06b2a9c9f8a7f8019502ee287169f0d9afc8c67ca6383",
+      "bytes": 2653
+    },
+    {
+      "path": "lib/insights/detectors/setup.ts",
+      "sha256": "203f53bbbc329e9f8fc5a6e0a507dcfc00184aa89e9574db43570e3dd01fbbef",
+      "bytes": 2242
+    },
+    {
+      "path": "lib/insights/detectors/shared.ts",
+      "sha256": "beb14aa0db7b1ad16978aa1af996e4f2ae2a04d663d4896dcaa264b13f0f1c3a",
+      "bytes": 12854
+    },
+    {
+      "path": "lib/insights/detectors/timing.ts",
+      "sha256": "627b094ebe7dc6ac23e2cfaac4eea0eefcd5ddd3b5a3e8ffac9779c74ac138c1",
+      "bytes": 3782
+    },
+    {
+      "path": "lib/insights/directive.ts",
+      "sha256": "6d6926735f12b423b119185655549852083abe26f7155ded3531581342d91367",
+      "bytes": 7654
+    },
+    {
+      "path": "lib/insights/handoff-ref.ts",
+      "sha256": "1e9d21d483a4c43afff994f579baed3c807e622ed71a9b393dd0a180058cb3aa",
+      "bytes": 1131
+    },
+    {
+      "path": "lib/insights/interpret.ts",
+      "sha256": "439931ce580fc7fda2486cd93eaf0c69b76ba54a3d933700990753d1b9809fda",
+      "bytes": 17205
+    },
+    {
+      "path": "lib/insights/model.ts",
+      "sha256": "a2e994bfa9fe043a5ef4386cd0c92e658ad96019dbf591ebc80a2e75e741f277",
+      "bytes": 1462
+    },
+    {
+      "path": "lib/insights/orchestrator.ts",
+      "sha256": "60627fc97f75ee85155534b3ce1860f005057d8dfbbd62e89340ce445744f490",
+      "bytes": 10342
+    },
+    {
+      "path": "lib/insights/provider.ts",
+      "sha256": "f7e2aff49f84181f42c0c75c9d5e78eb8ebc8e064ae2dd52d9c43bdcc5b0788f",
+      "bytes": 3142
+    },
+    {
+      "path": "lib/insights/reservation.ts",
+      "sha256": "3c0d4c06fea481eaa20760f2eafd9d347814acc0dfc9a7b1536792c908f15acd",
+      "bytes": 2323
+    },
+    {
+      "path": "lib/insights/scope.ts",
+      "sha256": "a3ffe9a944eaebb516f84f4c232460bc586214e8cd2a044b3fadb0fadc83768c",
+      "bytes": 1179
+    },
+    {
+      "path": "lib/insights/stats.ts",
+      "sha256": "b39e1cfaca0a5f61dd26c18ffd2e045213c7d70ff5ff3a13816766cfe07715e8",
+      "bytes": 8130
+    },
+    {
+      "path": "lib/insights/store.ts",
+      "sha256": "ad218b5b029f843604671dd477108c009ee02a312c30f4e5feac0f61db737674",
+      "bytes": 10339
+    },
+    {
+      "path": "lib/insights/stored.ts",
+      "sha256": "8036d654b1122274ee68f96ed04b25171635314b7f5d056da54730c8424762ff",
+      "bytes": 2678
+    },
+    {
+      "path": "lib/insights/trader.ts",
+      "sha256": "7f42a19629db598e94f0ed6881a1c5f49fe8559d6ee2304927f6c0e1fce63e34",
+      "bytes": 14634
+    },
+    {
+      "path": "lib/insights/types.ts",
+      "sha256": "55a2dbe032a8c02b7546b4f8598804a7a481ef2d22777138ccdd1f219b689b2e",
+      "bytes": 10704
+    },
+    {
+      "path": "lib/insights/version.ts",
+      "sha256": "62eaecde449297e468e064e61807ed63a76833166b19612be82c3590a1c3eeaa",
+      "bytes": 2064
+    },
+    {
+      "path": "lib/insights/view.ts",
+      "sha256": "3e141d575b9386408a478f4792b1eed6b4aa8336b6362efa866ff934dc708862",
+      "bytes": 21555
+    },
+    {
+      "path": "lib/navigation.ts",
+      "sha256": "840b814342feee92f36d76b3bf147a49ae973f1cdf4fc82c3eadb28f0897b443",
+      "bytes": 6270
+    },
+    {
+      "path": "lib/presence-identity.ts",
+      "sha256": "2ce05c34e166e8e71bfc44dd23ae077c7510bb6f7dd791b5bdc5555d557a2d99",
+      "bytes": 2908
+    },
+    {
+      "path": "lib/presence-server.ts",
+      "sha256": "e1c1f9f61f37f28f77f983f3ef1257e274dead92f28a3f7da102933ba975a58e",
+      "bytes": 1199
+    },
+    {
+      "path": "lib/presence.ts",
+      "sha256": "6dfb313e672e9e08e735b1a9d291f31cee9fcce86998304d0951ab24419797d3",
+      "bytes": 5548
+    },
+    {
+      "path": "lib/pricing.ts",
+      "sha256": "5cfca4275f37cc4dee71fbc0654977e504352cddcb23cbabe5ec6d12aa7fc34f",
+      "bytes": 2932
+    },
+    {
+      "path": "lib/product-content.ts",
+      "sha256": "a04e3d5a78062f5c5b11004a47988e0cc1edc25e8caa7340bf467ac661952fd2",
+      "bytes": 14409
+    },
+    {
+      "path": "lib/product-menu.ts",
+      "sha256": "c53cc14d5c17b45a553c50092e65f72fb17ac11c99b165ce77a26ac662cec029",
+      "bytes": 620
+    },
+    {
+      "path": "lib/server/import-handoff.ts",
+      "sha256": "3d4405e67ecbdc2683ce7fa68de88d2b04f93a9cea1dce87fcca043d9bdd27a8",
+      "bytes": 382
+    },
+    {
+      "path": "lib/server/import-inspection.ts",
+      "sha256": "fdf7e8535f13c8ba1d3f8eac192d8babc68f59e0b404515ea3c85cc956872013",
+      "bytes": 1205
+    },
+    {
+      "path": "lib/server/import-job-progress.ts",
+      "sha256": "f08985ff1484bc638c94255a3a7a6891c5e78f88ab58e36dcd2a23b329ba1550",
+      "bytes": 423
+    },
+    {
+      "path": "lib/server/import-mappings.ts",
+      "sha256": "d3bd520950ea278cbf6e6338e18688a2e5d63fc10189032fc8a8945227f222fa",
+      "bytes": 2002
+    },
+    {
+      "path": "lib/server/import-preview-recovery.ts",
+      "sha256": "4ad7924e8f0b73dc2adcd19b5331d6de195e5dfb15f3f83bbd56903ffe3ba707",
+      "bytes": 261
+    },
+    {
+      "path": "lib/server/import-preview.ts",
+      "sha256": "c8771a90986da5c0c6373fef70b940d0a4e5aa930f4e345f0c50f6e7b93a673e",
+      "bytes": 1901
+    },
+    {
+      "path": "lib/server/import-source-retention.ts",
+      "sha256": "7a58e8035a015a1181da16fdc3808988cb1185533b6feed00af7df3d91a3e976",
+      "bytes": 355
+    },
+    {
+      "path": "lib/server/import-worker.ts",
+      "sha256": "c869f40058667d99ef63cf583a7fe8d47a7211f7d6f18e20171dd6a8b2ac61b2",
+      "bytes": 6634
+    },
+    {
+      "path": "lib/server/import-workflow.ts",
+      "sha256": "a5100f47fa09138a38b40e724f0a76d9c505d0f83cbea82d13db98c5b6058f48",
+      "bytes": 6994
+    },
+    {
+      "path": "lib/theme-cookie.ts",
+      "sha256": "0c50725365deb036e0758f8b5cdbb0898bc3782493d2c3a87052c4562de17f47",
+      "bytes": 1047
+    },
+    {
+      "path": "lib/theme.ts",
+      "sha256": "d5455507f7df0af7c67d1e7d6543f9cdd18f19862d5365f1ae4cfe1e0b412b5f",
+      "bytes": 2674
+    },
+    {
+      "path": "lib/trade-draft.ts",
+      "sha256": "d8fdd51d8b1aae6d5dc1eaa3c5e9e4be41d40714a0b0afe87c00c9050194afb1",
+      "bytes": 7897
+    },
+    {
+      "path": "lib/trade-row.ts",
+      "sha256": "be39840eb98dcf0091f4bdd9919439bfa719e7bc3966317dbe320d09ac1bbc27",
+      "bytes": 3532
+    },
+    {
+      "path": "lib/trades-account.ts",
+      "sha256": "c17f7c899008ad252899904466d01043cd6745e95a65a3b4166d85680206a33c",
+      "bytes": 1377
+    },
+    {
+      "path": "lib/trading/account-analytics.ts",
+      "sha256": "2fc73bbcf1f6b4dd5cfdd72896718229c499acdcb28d95d1298c562bd66734a4",
+      "bytes": 14383
+    },
+    {
+      "path": "lib/trading/account-days.ts",
+      "sha256": "2812f854ac24e6095ce7fa1d5a106b094a9de768b9efcc2074f3fe713b80ff22",
+      "bytes": 6785
+    },
+    {
+      "path": "lib/trading/account-equity.ts",
+      "sha256": "0390c125c231f2436596042bd9d785ce1e4130c619d17bed9537440779c4ed98",
+      "bytes": 7484
+    },
+    {
+      "path": "lib/trading/account-filters.ts",
+      "sha256": "f834f9136cbfd88202d9bf4e1de3dc12fed9f1a059cc873c5a7f792c944616d2",
+      "bytes": 4531
+    },
+    {
+      "path": "lib/trading/account-lifecycle.ts",
+      "sha256": "1780829b4b4eb8ebd1045b4a071bf1aa9896024d84e55384f00058e0b6bb9d6a",
+      "bytes": 9621
+    },
+    {
+      "path": "lib/trading/accounts.ts",
+      "sha256": "080ba26b82a9d3967ee7245a4c4b7ba3b4a466050c38371f59430b45a7441910",
+      "bytes": 33284
+    },
+    {
+      "path": "lib/trading/calendar-entries.ts",
+      "sha256": "bebcc4c3c7e2eacb0214f189e61e3b9e71ad2c011ec61fe471c90f7eae392a46",
+      "bytes": 24007
+    },
+    {
+      "path": "lib/trading/calendar-stats.ts",
+      "sha256": "62e911397eb79c59d433bf54162fc6e4cff23661e413e859b15776e57de96e56",
+      "bytes": 12073
+    },
+    {
+      "path": "lib/trading/calendar.ts",
+      "sha256": "9ce334910ad9ec3c12aee51098cc8c14fd74341be46407daac40cf51da775695",
+      "bytes": 22006
+    },
+    {
+      "path": "lib/trading/decimal.ts",
+      "sha256": "689020861345c9f1486a81211df8ef39dfbf86884411f918950d5388f73deb05",
+      "bytes": 10805
+    },
+    {
+      "path": "lib/trading/evaluation-rules.ts",
+      "sha256": "115d71b7333c21d06c1c5911f1c972905be5e42804123204e7dfa1896284f4f7",
+      "bytes": 13690
+    },
+    {
+      "path": "lib/trading/execution-language.ts",
+      "sha256": "58935a08d2916b4b4cbe7c5101ee09b90c8c73254eb736dd38ab6270369c964f",
+      "bytes": 8115
+    },
+    {
+      "path": "lib/trading/executions.ts",
+      "sha256": "9e0824cd73216102a853f4f7a2a43583037790e07ef7a439a7a4e6becb6a9520",
+      "bytes": 9136
+    },
+    {
+      "path": "lib/trading/external-ids.ts",
+      "sha256": "4d2a938613cae949bd9f89aa6e846dfa1a41988d740649ef80750055f6258e16",
+      "bytes": 5233
+    },
+    {
+      "path": "lib/trading/finance-metrics.ts",
+      "sha256": "d5f7122284d3feeaa98d23d0687d972db902243ab8ff869adb403dec43a166cc",
+      "bytes": 25318
+    },
+    {
+      "path": "lib/trading/finance-period.ts",
+      "sha256": "98364b0cab0944e8b81aebad63d21848f95c7144de6044cc239e080e18a9d27a",
+      "bytes": 4245
+    },
+    {
+      "path": "lib/trading/finance.ts",
+      "sha256": "e43f780ef89113f7cd0cf633a5be9ff9562aa2145d8e27a0e52ee74ff1f0be27",
+      "bytes": 21437
+    },
+    {
+      "path": "lib/trading/formatting.ts",
+      "sha256": "fcd3ea24824b1d38a15621cb2df3e6e4fb8788321731b6bcba4ddb9047987c0c",
+      "bytes": 3709
+    },
+    {
+      "path": "lib/trading/import/adapters/trade-the-pool.ts",
+      "sha256": "3450755bd18ac5bb0da87dd544005f736fd089dfbd31775f8f36ff907273bda3",
+      "bytes": 18892
+    },
+    {
+      "path": "lib/trading/import/canonical-validation.ts",
+      "sha256": "e087b52fdcba510f24dad26876bb53420358aa72d70766c981e8a4265a212e1e",
+      "bytes": 37373
+    },
+    {
+      "path": "lib/trading/import/canonical.ts",
+      "sha256": "2bbe63157d03661ac3510c9ea726ad409dcd6af9dadd95f43320aa32d23beb2a",
+      "bytes": 7920
+    },
+    {
+      "path": "lib/trading/import/contract-runtime.ts",
+      "sha256": "92eb5e99f7e84f0731be3c05cf4b8964fdec2544904648d6a040c61afef4f0bd",
+      "bytes": 11048
+    },
+    {
+      "path": "lib/trading/import/csv.ts",
+      "sha256": "07497bba1c70e525b97dda6997bd3bec049278ceb9abcb987e1b14a4bb6bcf96",
+      "bytes": 6075
+    },
+    {
+      "path": "lib/trading/import/event-identity.ts",
+      "sha256": "7c96483dad9c7bf781c9e5f70151a96af77a3ed8acf4ba8a70b61079b909ff47",
+      "bytes": 2656
+    },
+    {
+      "path": "lib/trading/import/execution-cost-contract.ts",
+      "sha256": "f4bb2a51e09071bf1cd668e345b6a077ede6a4c1fb364993bc33f8ada52e4870",
+      "bytes": 2670
+    },
+    {
+      "path": "lib/trading/import/financial-groups.ts",
+      "sha256": "9dfae0b87db62e56f5d3e5cf5d89bdc02b175f655491b26834ba7ee906189306",
+      "bytes": 33161
+    },
+    {
+      "path": "lib/trading/import/financial-observations.ts",
+      "sha256": "afd3a352d6bababb2fe64030a72428b9269f00d3144bec7b18dfff18ec735207",
+      "bytes": 20987
+    },
+    {
+      "path": "lib/trading/import/generic-evaluation.ts",
+      "sha256": "8df0c2b56bc75a19a2ea2856b5ef5ae8780d829c664761508e467ffa84c97a46",
+      "bytes": 16201
+    },
+    {
+      "path": "lib/trading/import/generic-provenance.ts",
+      "sha256": "a681448a40ec082a1c3c6e7fe8999b34eed139f554c65a9cf779c089a3054bc1",
+      "bytes": 29126
+    },
+    {
+      "path": "lib/trading/import/identity.ts",
+      "sha256": "6e225c9ca974af67fa4ea22fff5503866bb6a3db440411af7ca06e6bfabb13c3",
+      "bytes": 922
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "sha256": "03db9bc8611e63b2094b90692abeb929e56c65474ec20176cd479cfa06f53607",
+      "bytes": 9193
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "sha256": "979c2eae7d3d931f2fa3ca857b3fdd5b0549ddf99ba6c431dde3789ec338e9da",
+      "bytes": 28329
+    },
+    {
+      "path": "lib/trading/import/inspection.ts",
+      "sha256": "8d21875f300399f190b41f7dc0a3604fc6410038d1aa4ade24bbb47b27a71364",
+      "bytes": 2228
+    },
+    {
+      "path": "lib/trading/import/job-progress-contract.ts",
+      "sha256": "40051849ec33968b7585431ea29a3aa9919afbd16f862841afe0201e3661aaec",
+      "bytes": 5496
+    },
+    {
+      "path": "lib/trading/import/jobs.ts",
+      "sha256": "c668a7afa3ddb5d625afde2f79e4a89f326a1b6555beb333ac274d64bd10481e",
+      "bytes": 5314
+    },
+    {
+      "path": "lib/trading/import/legacy-bridge.ts",
+      "sha256": "6339ddf69dcf8bfa7c57b209f31d835071cab019e20c40e1e8c12c4ece75953f",
+      "bytes": 13461
+    },
+    {
+      "path": "lib/trading/import/mapping-confirmations.ts",
+      "sha256": "b3833edb6119847818f6bd6ed507ac39c88ef575f00eb3d530466124eaacf2b8",
+      "bytes": 11105
+    },
+    {
+      "path": "lib/trading/import/mapping-draft.ts",
+      "sha256": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+      "bytes": 13130
+    },
+    {
+      "path": "lib/trading/import/mapping-review-state.ts",
+      "sha256": "c6d8c113b8fe155a217fc09d5704061a3d08759263915e2b6155b6ace71d4489",
+      "bytes": 14824
+    },
+    {
+      "path": "lib/trading/import/mapping-spec.ts",
+      "sha256": "bffe6355cc7304dbdb12c4b4c94e70433739c92d216162ab17e99c01ad0148e3",
+      "bytes": 72439
+    },
+    {
+      "path": "lib/trading/import/mapping-suggestions.ts",
+      "sha256": "73ccc98540ef9d3b7c486a2969bde5e26436bd33fae3231363ba14a67ef880c2",
+      "bytes": 11611
+    },
+    {
+      "path": "lib/trading/import/mapping-workflow.ts",
+      "sha256": "10b1b4fb6bbd064cb1b5347115640e200dc1c670b551d845c5bd3b985d748466",
+      "bytes": 26938
+    },
+    {
+      "path": "lib/trading/import/origin-contract.ts",
+      "sha256": "d74af36f0301828b602dce7af0555d68dc631d7bc1648aa729bca008147f1edb",
+      "bytes": 1292
+    },
+    {
+      "path": "lib/trading/import/preview-approval.ts",
+      "sha256": "3989cb3862c5a735eb3c375a83390f58ca0f4800c7b3746be41ff9f10c642230",
+      "bytes": 4765
+    },
+    {
+      "path": "lib/trading/import/preview.ts",
+      "sha256": "3a68f90ed1dabdf3f4f2e1a51ecc3e2b6bf90d2d01cbd0fb8deaea47ed8acebe",
+      "bytes": 12408
+    },
+    {
+      "path": "lib/trading/import/provenance.ts",
+      "sha256": "ffc36f125841fc6ea70de8af0dcf0c49ff0c04a2dbba65625514fd64d921930b",
+      "bytes": 32597
+    },
+    {
+      "path": "lib/trading/import/reconstruct.ts",
+      "sha256": "f982d0721c6a67c9c3be0d1f9365ce038be3081726279d0b32a9eb093c8934ba",
+      "bytes": 12500
+    },
+    {
+      "path": "lib/trading/import/registry.ts",
+      "sha256": "ca0df94f0f86136e4a04150781d4f6e7341b8e5fe744e02350b34e38ff7a62a3",
+      "bytes": 1565
+    },
+    {
+      "path": "lib/trading/import/retained-source.ts",
+      "sha256": "09e4952d13ec2bd054c1eed8d2a58da3cd42313efb0c7f21b9cbb4c2c577ab25",
+      "bytes": 30116
+    },
+    {
+      "path": "lib/trading/import/saved-mapping-contract.ts",
+      "sha256": "023ab92bf88bb73744c6b2278d8e7910bb4a843b61a08c25332ff6d60753e8f4",
+      "bytes": 7460
+    },
+    {
+      "path": "lib/trading/import/schema-fingerprint.ts",
+      "sha256": "01e825d8f72c2e65d0f7d1cf0b5d2b0e8d3e2d50332e1d68b165c3c6c5feeb93",
+      "bytes": 2650
+    },
+    {
+      "path": "lib/trading/import/session-archive-contract.ts",
+      "sha256": "7724daed90c329962c0c6a31e1df380e72ce97898205ebf7a5225528617ea024",
+      "bytes": 3971
+    },
+    {
+      "path": "lib/trading/import/session-contract.ts",
+      "sha256": "6d8e11328944de17757e9d2de2e3aca642f96fa268bb9220038558a67b5a1ad6",
+      "bytes": 6462
+    },
+    {
+      "path": "lib/trading/import/session-handoff-contract.ts",
+      "sha256": "64c1e84e56f4c21bc62fdba5f053fe8e97d144e07fc1c3f6a21a3b8f2ae75573",
+      "bytes": 9616
+    },
+    {
+      "path": "lib/trading/import/session-inspection-contract.ts",
+      "sha256": "a532d4d80c2ff81412b3c1c3b5210cd482f29fcd83ef138bf7c273e2cde5f1ff",
+      "bytes": 6588
+    },
+    {
+      "path": "lib/trading/import/session-preview-contract.ts",
+      "sha256": "87c9f69f69e62aa05c0acafe8dd04a3679082255e6a6696568e1e94a523891b9",
+      "bytes": 18231
+    },
+    {
+      "path": "lib/trading/import/session-preview-recovery-contract.ts",
+      "sha256": "d7860b62a0df9bfbc24695cb859b28c1817c343845bc26ba0d8e9403f801f706",
+      "bytes": 3847
+    },
+    {
+      "path": "lib/trading/import/session-review-action-contract.ts",
+      "sha256": "39248909f72ee142f78872c5762eb3b8a0ad727b4be46586bd7e8b460aa9a413",
+      "bytes": 654
+    },
+    {
+      "path": "lib/trading/import/session-review-contract.ts",
+      "sha256": "147bd571d23c9c8ec3398379f07b710c94c6b3a09aea23754d387cf9ec5fd87f",
+      "bytes": 3273
+    },
+    {
+      "path": "lib/trading/import/source.ts",
+      "sha256": "b0aac8debc8efc8c786afe3f5e4ca5da7ea2cdbec8473211cf12017960012a4a",
+      "bytes": 7976
+    },
+    {
+      "path": "lib/trading/import/time-contract.ts",
+      "sha256": "4490ebc8e30477eaa6abc6da21588828806d79d3113a38ec8e4310ffdd99f89d",
+      "bytes": 15004
+    },
+    {
+      "path": "lib/trading/import/worker-contract.ts",
+      "sha256": "3c52a175357a00aa70a39cd800cdf51a3ec78bce6393935549f83e5bcfc71c6b",
+      "bytes": 8029
+    },
+    {
+      "path": "lib/trading/import/workflow-contract.ts",
+      "sha256": "e29775fbdd24b8a707508e988d70a182e858609a2b4682ad96aa26b397965bbb",
+      "bytes": 13284
+    },
+    {
+      "path": "lib/trading/instruments.ts",
+      "sha256": "1887f178a6a424bfeb5f3d666aa5c40709f7796d7ea3375332223bfcee1988f2",
+      "bytes": 13724
+    },
+    {
+      "path": "lib/trading/local-time.ts",
+      "sha256": "8a10a82959d0b7c726d18e78b82fa34b83f4b439a77c2c7be97f49a4b4403d1e",
+      "bytes": 7715
+    },
+    {
+      "path": "lib/trading/markets.ts",
+      "sha256": "8d8d49ba455edbf2217837301022de548d91ff3501ad502fdbc9b76a83dd3ab6",
+      "bytes": 3739
+    },
+    {
+      "path": "lib/trading/money.ts",
+      "sha256": "ee9b281d6acedcb66ef74513824596131bfae54e02452bce16b009206aa2e46a",
+      "bytes": 12132
+    },
+    {
+      "path": "lib/trading/onboarding.ts",
+      "sha256": "614e720170afa51e322ff5998964d46feef646a65231a763646da1fe6e17e68d",
+      "bytes": 5291
+    },
+    {
+      "path": "lib/trading/payout-allocation.ts",
+      "sha256": "2e94199e38895c4e0c7d13e01e53a1d98a1f456f511a5411efeb1144d47f7309",
+      "bytes": 11670
+    },
+    {
+      "path": "lib/trading/performance.ts",
+      "sha256": "a29be6853987bbb341b6bc254a371e2458357258c310a9df245106beb9a87ef2",
+      "bytes": 13822
+    },
+    {
+      "path": "lib/trading/playbook-stats.ts",
+      "sha256": "f1fd849e45c75d9f967b9766f957475fcb56ec6568fdf733a25cde909d77e794",
+      "bytes": 6272
+    },
+    {
+      "path": "lib/trading/playbook.ts",
+      "sha256": "94bf6c29b63d770aad59cf31820d03d173396ef80f8d98960edd3de408a2ce15",
+      "bytes": 36193
+    },
+    {
+      "path": "lib/trading/pnl-reconciliation.ts",
+      "sha256": "847f6c85f94c842a2398a72a9bd5b0c9c4758353384f5f505a0428c13210909c",
+      "bytes": 7799
+    },
+    {
+      "path": "lib/trading/review.ts",
+      "sha256": "7ac83fccfc0c3a141923226ed897d241b3625ba94861539f6beaae7c7965f64b",
+      "bytes": 22319
+    },
+    {
+      "path": "lib/trading/scope.ts",
+      "sha256": "c39ace6fd6023f2ebbab06ad4240e39fc08dec6aa2720748e67c76968836c636",
+      "bytes": 3706
+    },
+    {
+      "path": "lib/trading/screenshots.ts",
+      "sha256": "bdccf439f6d9f58b7c97746a1e11d115b580ac26ba925974005475646de08867",
+      "bytes": 12394
+    },
+    {
+      "path": "lib/trading/timezone.ts",
+      "sha256": "00468f1fdd42b527401dfef531cbbea15642afb5372c14321e6a08e08967136b",
+      "bytes": 4056
+    },
+    {
+      "path": "lib/trading/trade-derivation.ts",
+      "sha256": "47552dc866cb0316a11138f41688ae862393f4a7ab059e38c42d610b4b97c0a8",
+      "bytes": 14710
+    },
+    {
+      "path": "lib/trading/trade-entry.ts",
+      "sha256": "bc349e5d4684d148651d0248e658ace9f895d9d357327569daffa35df23ab575",
+      "bytes": 29376
+    },
+    {
+      "path": "lib/trading/trade-notes.ts",
+      "sha256": "338c6f6b1177ecbebe96f66a133c29c6d0d94ce50b6d6bc23a56e93d7130a8ee",
+      "bytes": 1617
+    },
+    {
+      "path": "lib/trading/trade-request.ts",
+      "sha256": "3905701271e1a41a53ba9a8e3bb62779388095281db16d552c5cc8edd6989353",
+      "bytes": 652
+    },
+    {
+      "path": "lib/trading/trades.ts",
+      "sha256": "dfc2d768270947bd4cbb4852293c7cf57fcfd2b25a0ade65ae9c148a3d797f1d",
+      "bytes": 18693
+    },
+    {
+      "path": "lib/trading/trading-day.ts",
+      "sha256": "9736a3156859f3ad7345845444074669f3cd990f221dacc91684951885ff7648",
+      "bytes": 5658
+    },
+    {
+      "path": "lib/upload-put.ts",
+      "sha256": "45f44c7760eaaed06063fa96691815ebc51aaabc1fd01d9163d13c1bd9843ca4",
+      "bytes": 1296
+    },
+    {
+      "path": "next.config.ts",
+      "sha256": "76ccb18fe53b569f082e071384090184040f89cfb015f8e24d6cb71e997e3ca2",
+      "bytes": 553
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "4acfc9c06acda7decb5deda90142599cedeec913958c2b599ce6e251a79befc9",
+      "bytes": 344084
+    },
+    {
+      "path": "package.json",
+      "sha256": "1b517e6b0a68b91dafae56ecadf17585c73cfa925da0121d68893f296f81f409",
+      "bytes": 907
+    },
+    {
+      "path": "public/brand/README.md",
+      "sha256": "27112b865dc07920fe4abaac4078cfd624ead7f238de345175c77e7c79f08f0f",
+      "bytes": 949
+    },
+    {
+      "path": "scripts/import-phase-4-ui-preview.mjs",
+      "sha256": "141b0a108d1da1d9c715bec6ac337b14c5921af3aabe35fd6b777fed1e0d10e8",
+      "bytes": 5070
+    },
+    {
+      "path": "scripts/import-ui-preview.mjs",
+      "sha256": "5f032d1482ea1f321c3c7376b9af74c0698cb49add178dae99cf1fafd0d2b611",
+      "bytes": 4943
+    },
+    {
+      "path": "scripts/import-worker-schedule.example.json",
+      "sha256": "8a50a409e641f5756178b2597c8ae8b4e30036b432781eff651fb2038c8faa2b",
+      "bytes": 946
+    },
+    {
+      "path": "tests/account-analytics.test.ts",
+      "sha256": "647f34c731a86431369820829e30ac9e1ab0a0265b53ca3d62b87daf427d5567",
+      "bytes": 9295
+    },
+    {
+      "path": "tests/account-daily-loss-level.test.ts",
+      "sha256": "ca351a97578821de14ab2946a96c0a6fc9049971e83d1e86a4c88cf0cf729d21",
+      "bytes": 2496
+    },
+    {
+      "path": "tests/account-days-repository.test.ts",
+      "sha256": "55856b2950dd8a44116e38752001f1fe39a921c25816d452f56c907903e4601b",
+      "bytes": 13755
+    },
+    {
+      "path": "tests/account-days.test.ts",
+      "sha256": "ed28e7a9440e7fb3c2159a9600b1be6f468fd514b80a0f66b08161151766c02e",
+      "bytes": 6358
+    },
+    {
+      "path": "tests/account-detail-polish.test.ts",
+      "sha256": "68e916cf2bcc97a2b4d70b6c5d248c518ea4616b665139652bab51cfc6a10607",
+      "bytes": 4450
+    },
+    {
+      "path": "tests/account-edit-form.test.ts",
+      "sha256": "f1293a8ef35d95df8cf58e1b3eb0da0dcab915e69e6e113916dffd7ac0c3693c",
+      "bytes": 10609
+    },
+    {
+      "path": "tests/account-equity-history.test.ts",
+      "sha256": "6dad80678d279afe3d3709eab087231e44e3a9951df279fc73fe17bf2dc08a54",
+      "bytes": 2201
+    },
+    {
+      "path": "tests/account-equity.test.ts",
+      "sha256": "638a89ce4e0a4a0237b132d2d6f95378d2766ae7e087b1a100b01664ccfd323c",
+      "bytes": 7845
+    },
+    {
+      "path": "tests/account-filters.test.ts",
+      "sha256": "ff19847386200cac7ddacb15ee56f799fc0490f782225e1d9eed092585132d4a",
+      "bytes": 6853
+    },
+    {
+      "path": "tests/account-lifecycle.test.ts",
+      "sha256": "46a161228142042f0160162c0f15b3a3d969e902d1e23f17429e8c06c42f059d",
+      "bytes": 16758
+    },
+    {
+      "path": "tests/account-max-loss-line.test.ts",
+      "sha256": "1f1ae441d3ce8d5d3579697e0d8c0f22b5d08a8148375aeebb47dd0bbc838718",
+      "bytes": 2178
+    },
+    {
+      "path": "tests/account-performance-repository.test.ts",
+      "sha256": "cd6bbc53a37e143c1829c5218cbc7dfadb93ef3b45929208f133614c18240b9c",
+      "bytes": 35023
+    },
+    {
+      "path": "tests/account-performance.test.ts",
+      "sha256": "54af991408eab35edbf73365c900b106951bdb0627dc7222a79ec8c3e7ef2dfb",
+      "bytes": 20575
+    },
+    {
+      "path": "tests/account-starting-balance.test.ts",
+      "sha256": "b7f72a68ca3afca14f15773d15c14c6a4ad975b83560a983c243ac7ddcba6052",
+      "bytes": 17993
+    },
+    {
+      "path": "tests/account-top-setups.test.ts",
+      "sha256": "6df4fb9c2988119596a4e163a8561875c765d63a82f53d5d30bf1b609f4d2143",
+      "bytes": 3009
+    },
+    {
+      "path": "tests/accounts-loading-state.test.ts",
+      "sha256": "1117afda40e8371a568eefad640e0a44174ccc737114f151929a5e2cd45839ef",
+      "bytes": 6657
+    },
+    {
+      "path": "tests/accounts.test.ts",
+      "sha256": "f0f31cc7d727fa64c2033758d60ff98206b68dfc14327a4671d3a162de240903",
+      "bytes": 32897
+    },
+    {
+      "path": "tests/auth-ui.test.ts",
+      "sha256": "5ed7317f3f97aede63d2a9ad3fa69b7f87ffadb26bba98e0f709e348b0e69817",
+      "bytes": 18271
+    },
+    {
+      "path": "tests/auth.test.ts",
+      "sha256": "7ac5f3d0fc16e1138df4004e3a21534d21b49f888a1cedd7f6e1b0d15764807c",
+      "bytes": 3876
+    },
+    {
+      "path": "tests/calendar-actions.test.ts",
+      "sha256": "bb8587fbc2cf3a2319f57d73e1eab0ac33d1798fb7ac30b66dc52c42440333da",
+      "bytes": 10064
+    },
+    {
+      "path": "tests/calendar-entries.test.ts",
+      "sha256": "b865565a3de0b6519f8973a2c325906b4d815be0b4ecb1a2728e90ad4fd832de",
+      "bytes": 25018
+    },
+    {
+      "path": "tests/calendar-loading-state.test.ts",
+      "sha256": "1905163f31c448871d42436a37d0ace7781ee9da65d40cc4c94a23110592cd4e",
+      "bytes": 15607
+    },
+    {
+      "path": "tests/calendar-month-repository.test.ts",
+      "sha256": "796513eaa550ef3f582499d8eed8a8ffca0f44fbba225cfdfccd390c2c4c3a8d",
+      "bytes": 9466
+    },
+    {
+      "path": "tests/calendar-repository.test.ts",
+      "sha256": "712894ea99fdb2d4d6ff387a4b36ffaee15ffb62c8cf0a5746609ce91247620e",
+      "bytes": 42616
+    },
+    {
+      "path": "tests/calendar-stats.test.ts",
+      "sha256": "60328d46ccc07381a073125e07bbc74cbba5f37def03bedd9344215fa063326e",
+      "bytes": 6997
+    },
+    {
+      "path": "tests/calendar.test.ts",
+      "sha256": "3ee274dafa406dc98dd8c9743fa42e04a9807c92b0d1be6e7af831b2b0f598bb",
+      "bytes": 19597
+    },
+    {
+      "path": "tests/coach-account-scope.test.ts",
+      "sha256": "710a3c776ab9ffec2a32d37aa77a0631f1b5b029dfa350f81509fbe6ff99456d",
+      "bytes": 17267
+    },
+    {
+      "path": "tests/coach-ai.test.ts",
+      "sha256": "8f702ad44ab65355ee6aa9795a9f26a2119118cbe6ce15b3efa62722e801b8d0",
+      "bytes": 12391
+    },
+    {
+      "path": "tests/coach-behavior.test.ts",
+      "sha256": "1496fec6751c4c99233cd0bac6639df780d46b4f41016008cdb4f1155ff0723d",
+      "bytes": 7337
+    },
+    {
+      "path": "tests/coach-brief-loading.test.ts",
+      "sha256": "7e44640e1c4332d1b43c03e14e29f5f7534685a3602e2625c2960e7243c41155",
+      "bytes": 16286
+    },
+    {
+      "path": "tests/coach-conversations-repository.test.ts",
+      "sha256": "58c04a2968ebf435a6f66acb6d4e835e493eedc52f9afa07018ebef3ebf4d2a3",
+      "bytes": 18313
+    },
+    {
+      "path": "tests/coach-evidence-contract.test.ts",
+      "sha256": "48648c8d5b4de56ad8d9509954835f5e75ed32af44e4dbf6113c0562632881de",
+      "bytes": 12336
+    },
+    {
+      "path": "tests/coach-facts.test.ts",
+      "sha256": "24128389965e6d6abf3e489a292e22ccb8ef321f81b1dd4f079765b65a43b66f",
+      "bytes": 7883
+    },
+    {
+      "path": "tests/coach-finance-intent.test.ts",
+      "sha256": "33e14e0b9752cf2db0144e2a4426309ab87f2bb2d9480e10825dc2db4beb293c",
+      "bytes": 3830
+    },
+    {
+      "path": "tests/coach-finance.test.ts",
+      "sha256": "69b95aa4d5d93daf06895d5a26c104c28729daea7b31a62c8ce82e77fdd43523",
+      "bytes": 31241
+    },
+    {
+      "path": "tests/coach-memory-intent.test.ts",
+      "sha256": "8c846e0c7a847e85d2adf024f439b09890f508e2116f5b0a3991cbc0698226e4",
+      "bytes": 18883
+    },
+    {
+      "path": "tests/coach-memory.test.ts",
+      "sha256": "f5a7603c53ea8a3e20680ad738e793a384858fda4d0398c73bfa27cbff45e59a",
+      "bytes": 47943
+    },
+    {
+      "path": "tests/coach-pins.test.ts",
+      "sha256": "5d7780f9a02f8f948cc4717f375045c18f51228497f67efb3e1631ad9b59683c",
+      "bytes": 3630
+    },
+    {
+      "path": "tests/coach-reply-pipeline.test.ts",
+      "sha256": "35124cb099a0c59bceda499964c261ec1761977b04c1fb2483448e6e40288043",
+      "bytes": 42253
+    },
+    {
+      "path": "tests/coach-repository.test.ts",
+      "sha256": "6235698a533fe2261bf2aee53fffe3388fbe58f706bd8f0039f128d89f70948a",
+      "bytes": 5007
+    },
+    {
+      "path": "tests/coach-room-identity.test.ts",
+      "sha256": "6a834cfe5933c20e24c0cf8e05b599d1b73a24ea852d92f36f66bb15534df28f",
+      "bytes": 3256
+    },
+    {
+      "path": "tests/coach-room.test.ts",
+      "sha256": "190469c9093c5e270417566f5ea7734fbf70e580eecc9a235afd6fc02d6ba6c8",
+      "bytes": 9643
+    },
+    {
+      "path": "tests/coach-setup.test.ts",
+      "sha256": "012c65e712bb827423fc42ce39b82f9d161a65aff01f8ceeadb3db8418d08ec8",
+      "bytes": 24477
+    },
+    {
+      "path": "tests/coach.test.ts",
+      "sha256": "84cb3d0ef8481e6baae37638fbaf572f1acb4c46f18b6e9f1fbffffd1147c8fa",
+      "bytes": 11521
+    },
+    {
+      "path": "tests/decimal.test.ts",
+      "sha256": "6b5233645b309bb5133d0d3e90d216b9180c68395a183717db9b3bdc71e8dfed",
+      "bytes": 14247
+    },
+    {
+      "path": "tests/environment.test.ts",
+      "sha256": "f0d7078bb1b7545100ff05fecfd7aacf931a45c400e31560c639f48614f92016",
+      "bytes": 17363
+    },
+    {
+      "path": "tests/execution-language.test.ts",
+      "sha256": "88ca65f5bb22efb558035cb2ce1d2b958e0146ee98fb48083fc8258fb89bd237",
+      "bytes": 8073
+    },
+    {
+      "path": "tests/execution-order.test.ts",
+      "sha256": "dda8a92edddca2525cf68d86b2f8312359f3705908008e0067a52c1293d620b0",
+      "bytes": 3559
+    },
+    {
+      "path": "tests/finance-account-types.test.ts",
+      "sha256": "198baa8349b2150197f4fa4d54396e145463aa96287586a71556d006d66bad5d",
+      "bytes": 20352
+    },
+    {
+      "path": "tests/finance-domain.test.ts",
+      "sha256": "d24ac329de7cceb3aa2339841346e8800049871987221fbcf3c508bb30fd4dee",
+      "bytes": 35485
+    },
+    {
+      "path": "tests/finance-donut-centre.test.ts",
+      "sha256": "cd105b2c65333440c878d63d6434eb0b175eb36a129d8523092521139f712184",
+      "bytes": 2886
+    },
+    {
+      "path": "tests/finance-focus.test.ts",
+      "sha256": "3a0fa8f6e8d52dc67f24bf71ff57a73562189f2552de62dcca201ff70cc54cc5",
+      "bytes": 4662
+    },
+    {
+      "path": "tests/finance-loading-state.test.ts",
+      "sha256": "9b1b09d8e07518680debe2ce21f1c5258b8c28b5ffeab7752f76cf62e090cc09",
+      "bytes": 25834
+    },
+    {
+      "path": "tests/finance-repository.test.ts",
+      "sha256": "242e9d6f73b20ac4066db0afa6f313d41933e18d7b2f2e48d1379dc4b4f6fdf4",
+      "bytes": 23320
+    },
+    {
+      "path": "tests/finance-responsive.test.ts",
+      "sha256": "41bfa5e402b71db5f5203f6fc61f01cbaaf66351639a88d400a9438288832ffc",
+      "bytes": 13807
+    },
+    {
+      "path": "tests/finance.test.ts",
+      "sha256": "9adeecf36c4b6f29a9e7ea18a8ff7378a231da786881b131baa20f1f77bb2ef3",
+      "bytes": 10413
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "sha256": "f77973d1183a7a342ee12450f1180a3678e9d9bf99b9bfe17880333933b7af53",
+      "bytes": 12578
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+      "sha256": "a6f5933440f905849d72aca89ba940dd4d449ce53a21d73a1737b9c0c02f9ef7",
+      "bytes": 28074
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+      "sha256": "3b09fcfe0f3da64240680f6ab0fa6d4dcc0cd7775844cfc1012fc82b0f3f28aa",
+      "bytes": 48079
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-hashes.json",
+      "sha256": "91f54e696783955448030a213a10bbc06677a6a3d94296084206b0d7ce2f2c28",
+      "bytes": 30410
+    },
+    {
+      "path": "tests/fixtures/import-phase-4-ui-preview.tsx",
+      "sha256": "a0052c647269ce8c0f559f5b5b7210cdd5ac1fba370b3bb6b8246709852ab48c",
+      "bytes": 7181
+    },
+    {
+      "path": "tests/fixtures/import-ui-preview.tsx",
+      "sha256": "f477cb5686cbda759dc2c7c52f020ac51968de50c22faf24d205f87b4c1eb01a",
+      "bytes": 84386
+    },
+    {
+      "path": "tests/formatting.test.ts",
+      "sha256": "a55b08b322b29a42df78f50f3168c5108c85f0722021f0e92e4adcad2c493cb2",
+      "bytes": 2739
+    },
+    {
+      "path": "tests/helpers/import-firestore.ts",
+      "sha256": "f484e44285303ffd03b592cf3c273907afd4a7b9696510ee64fda63af6fdcd0a",
+      "bytes": 12056
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-10.ts",
+      "sha256": "6e55ff2550c2b5a9e270a4c260bb02e46ec046fe1ea489d1d9bbe21badb9a234",
+      "bytes": 7442
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-11.ts",
+      "sha256": "43dc1fff05ea777bf41e1d3c1c4ef0b8dc009257efe481a732b5cdab1e5a4954",
+      "bytes": 3014
+    },
+    {
+      "path": "tests/helpers/import-phase-3-slice-12.ts",
+      "sha256": "e1a97047f2952bb9e4f390780a1cc62832ff26eda7856f6322c44c6a1655f822",
+      "bytes": 7939
+    },
+    {
+      "path": "tests/helpers/import-phase-4.ts",
+      "sha256": "68a8e5881926af645449f25e70d1b9ee6cfe4b9f7d9256c8678c732710aff26e",
+      "bytes": 2354
+    },
+    {
+      "path": "tests/helpers/insights-data.ts",
+      "sha256": "58160b0cf0b0ca7ec9541fd72774d9ad8485dc836551593b3fa49407de69cab7",
+      "bytes": 3403
+    },
+    {
+      "path": "tests/import-duplicate-repository.test.ts",
+      "sha256": "f7b20012cb494dafa9c502e6167d6c4b67c5d7f483421a5a21b407eaeeb6f6dd",
+      "bytes": 23038
+    },
+    {
+      "path": "tests/import-parser-foundation.test.ts",
+      "sha256": "48fa35eed0f2bb61b08d348123a65a1b364940671c5e54310519f685d4cb3cb7",
+      "bytes": 2506
+    },
+    {
+      "path": "tests/import-phase-2-corrections.test.ts",
+      "sha256": "e4db5f3eb9b68b14860c140749c0022628c31d6f885d1ffe74b31c3275e2cc4c",
+      "bytes": 125198
+    },
+    {
+      "path": "tests/import-phase-2.test.ts",
+      "sha256": "45a2148ade4e62bcb003ac0ca73436106fc532124fbb36bf926ebbf6860bd31f",
+      "bytes": 32478
+    },
+    {
+      "path": "tests/import-phase-3-contract.test.ts",
+      "sha256": "9a2d8ab21604d91fabd41ec53bf0c7be199ea3daedbd4dee505a8782cbc11996",
+      "bytes": 31748
+    },
+    {
+      "path": "tests/import-phase-3-financial-addendum.test.ts",
+      "sha256": "b3dcce5affb7698c06316cbbc087d40bbc0e530403e87cffd56757f8d8f01c03",
+      "bytes": 16983
+    },
+    {
+      "path": "tests/import-phase-3-generic-evaluation.test.ts",
+      "sha256": "51f0f97da7d6f8df6d7a1f2fc83878b336da4ffa8bb3749d11b7f71ef240aa3d",
+      "bytes": 14879
+    },
+    {
+      "path": "tests/import-phase-3-generic-provenance.test.ts",
+      "sha256": "cda0694bad37e5265526c90be4d1607a7331da20e51f933ad3b6c42a78b7b73e",
+      "bytes": 13687
+    },
+    {
+      "path": "tests/import-phase-3-handoff-actions.test.ts",
+      "sha256": "94230250b36d29bdd6bc5338bac72cd5eef2fe924a49157aa5f30af2545d4f60",
+      "bytes": 3523
+    },
+    {
+      "path": "tests/import-phase-3-handoff-contract.test.ts",
+      "sha256": "e41043638d8fbeee41974595c3bb35fd159917f5635b87b939339f7d3ccf530a",
+      "bytes": 9967
+    },
+    {
+      "path": "tests/import-phase-3-handoff-repository.test.ts",
+      "sha256": "c047cbc59065025de899234eb2c32d3a3918a03d9c07bf99829d8763b921bad2",
+      "bytes": 20674
+    },
+    {
+      "path": "tests/import-phase-3-inspection-actions.test.ts",
+      "sha256": "707422441420fea0c468cf5df5e374e29c015edbe398fc9f1f4a2529349454e6",
+      "bytes": 1407
+    },
+    {
+      "path": "tests/import-phase-3-inspection-contract.test.ts",
+      "sha256": "9e49f1cf4d39484f42b4d4a9e65586cd1e065b5c3e4b503e5d54aa9f0d458797",
+      "bytes": 2963
+    },
+    {
+      "path": "tests/import-phase-3-inspection-service.test.ts",
+      "sha256": "bc8549b0bba81779b05e9892efbefd6bd5e062fc51c81562a482bdda0c96313a",
+      "bytes": 2671
+    },
+    {
+      "path": "tests/import-phase-3-legacy-bridge.test.ts",
+      "sha256": "28bc957aea2fec1b37e5cba3ce9628d18416a7b575d946f12776657b9973c179",
+      "bytes": 10543
+    },
+    {
+      "path": "tests/import-phase-3-mapping-confirmations.test.ts",
+      "sha256": "36888c408a79798d0a853751b38b06aef6c53080af5f31ff4e1676f2f6dcc45e",
+      "bytes": 32347
+    },
+    {
+      "path": "tests/import-phase-3-mapping-workflow.test.ts",
+      "sha256": "4c58cb549ecc66d810cfaecfd4ab9c1a451872ea336e4da9ad3d34ef83c09831",
+      "bytes": 33566
+    },
+    {
+      "path": "tests/import-phase-3-preview-approval.test.ts",
+      "sha256": "66eff0abf9e12238e2b9728805a5a9df05367c5256862b506065dddf8dfc822c",
+      "bytes": 8394
+    },
+    {
+      "path": "tests/import-phase-3-preview-recovery.test.ts",
+      "sha256": "589f976062075bb22bd7edc07a130d22328d0b83b3a687659f9995a614673526",
+      "bytes": 13987
+    },
+    {
+      "path": "tests/import-phase-3-review-state.test.ts",
+      "sha256": "6e4a6d5a878c4bfb5d88a7284fbd197cd866aa4abd7001dd5af68a5aa5fa4820",
+      "bytes": 45988
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-actions.test.ts",
+      "sha256": "a4b6c9f501cd89ee9edb7afc9fa47d63cb8d198ae574e068d66cb68efda5c988",
+      "bytes": 3994
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-contract.test.ts",
+      "sha256": "d4cc676cf675273c755e9fb2fd4c4c987c3ad6facca388b0716b0ed70d9f328d",
+      "bytes": 7287
+    },
+    {
+      "path": "tests/import-phase-3-saved-mapping-repository.test.ts",
+      "sha256": "7528101755ae4d6ba94603b9442d7e98e8d8ceec2a943d628d2c489727f8d70d",
+      "bytes": 18047
+    },
+    {
+      "path": "tests/import-phase-3-session-actions.test.ts",
+      "sha256": "62f37a608f4d20901cadd05e674062059fcf38ce7ebdc8433994f59afbed21ec",
+      "bytes": 8716
+    },
+    {
+      "path": "tests/import-phase-3-session-preview-actions.test.ts",
+      "sha256": "376de8c959dc325fc674712b889d0376963eda5bbaf4c04ee3c7c86931ae0164",
+      "bytes": 7315
+    },
+    {
+      "path": "tests/import-phase-3-session-preview-contract.test.ts",
+      "sha256": "e0b2fb78bd1fce0a70da3f485e61e54de32e6294f929acb5d9b4b60b3bd2bc1b",
+      "bytes": 11174
+    },
+    {
+      "path": "tests/import-phase-3-session-preview-repository.test.ts",
+      "sha256": "f1bbad832ba027a1567ea8779aafda219415d61c891e6bdff98f288a25ae6443",
+      "bytes": 25600
+    },
+    {
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0",
+      "bytes": 34446
+    },
+    {
+      "path": "tests/import-phase-3-session-review-actions.test.ts",
+      "sha256": "ec3d9b5c0d246c116277f7ad76a37ef9bcdb2a23783a96dc8a8f3f4b549f95aa",
+      "bytes": 35973
+    },
+    {
+      "path": "tests/import-phase-3-session-review.test.ts",
+      "sha256": "5fc1efca382b1526c39afc2a8f5b30ba0770e0a39ee09d07de77e6ed8471a53a",
+      "bytes": 55280
+    },
+    {
+      "path": "tests/import-phase-3-source.test.ts",
+      "sha256": "1fe69e0d37f651e738f23ee47bbf80b5925c6cdbe8e91234610f0e9792ce896d",
+      "bytes": 52384
+    },
+    {
+      "path": "tests/import-phase-3-suggestions.test.ts",
+      "sha256": "4e698e44e907fdf6ccbbfab11624d5ae6c06c83b2c4669e267e05b777e8924c4",
+      "bytes": 23160
+    },
+    {
+      "path": "tests/import-phase-3-ui-end-to-end.test.ts",
+      "sha256": "4dd2e1ed4d07786d26cf4510ae9b9312fcc98af5ec20032bb4390f208d32844d",
+      "bytes": 18947
+    },
+    {
+      "path": "tests/import-phase-3-ui-render.test.ts",
+      "sha256": "a6e65cf50819d95eb4aab8bda150bf510f22cbabe5e1d7dcfa027949bfa001e6",
+      "bytes": 17058
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "sha256": "aeb3faaa78c5075cdd508460f0583f91ee524962fb130d1f289ba146d3be4e18",
+      "bytes": 9988
+    },
+    {
+      "path": "tests/import-phase-4-end-to-end.test.ts",
+      "sha256": "993e5446526ff3a53508d03a2b964ed2e23cd1378a96f4d38532f33cae786d6e",
+      "bytes": 6208
+    },
+    {
+      "path": "tests/import-phase-4-hashes.test.ts",
+      "sha256": "6628ecf23ed1cdb0e7a9bbe9050c62389aafb302c7aaa968451f4907d42aca7a",
+      "bytes": 4817
+    },
+    {
+      "path": "tests/import-phase-4-progress.test.ts",
+      "sha256": "e2bbed9f100c00fa79a776fae1dad2414562a2750e54773163c0a9c1ae1370d9",
+      "bytes": 12561
+    },
+    {
+      "path": "tests/import-phase-4-retention.test.ts",
+      "sha256": "327b66ed0de1dace86728028daf949adf640c0405c8bfaf1d4e89d3bdea78b48",
+      "bytes": 10932
+    },
+    {
+      "path": "tests/import-phase-4-ui.test.ts",
+      "sha256": "dd6515c88e4801991363c7f2fa5af617eb14654036125d043dc5026799a58be9",
+      "bytes": 10882
+    },
+    {
+      "path": "tests/import-phase-4-worker-contract.test.ts",
+      "sha256": "fd2f4399782007856216a1a8bb6020a7bd3890f7d2c8e6929a05ffb8c4eaeaa1",
+      "bytes": 2328
+    },
+    {
+      "path": "tests/import-phase-4-worker-repository.test.ts",
+      "sha256": "eaca35b3980d94893453809d0511bae9ddf0c4baea78ac6fb49815408d08e068",
+      "bytes": 21056
+    },
+    {
+      "path": "tests/import-phase-4-worker-route.test.ts",
+      "sha256": "4dda510f9ae73a22f85c3f770009036c509955791cf81bf73e8bd0b05310023c",
+      "bytes": 3657
+    },
+    {
+      "path": "tests/insights-handoff.test.ts",
+      "sha256": "819b83b67cdb5e02aae965e040bb2a86fb99944184f74f6cfef90f0824402f87",
+      "bytes": 4331
+    },
+    {
+      "path": "tests/insights-synthesis.test.ts",
+      "sha256": "d5d0f00454c4138ab058a16568dec054fd04a014f775a0698c3704eafcfa3d5a",
+      "bytes": 10637
+    },
+    {
+      "path": "tests/insights-trader.test.ts",
+      "sha256": "e4360e8c36c940eacd67374affeaea47c4772e003dc7b1f7bd2012ec3347e944",
+      "bytes": 16672
+    },
+    {
+      "path": "tests/insights.test.ts",
+      "sha256": "32f47203cd599750c4b4b2548493a255c324c79c653ebf6305d68b1a75134097",
+      "bytes": 20957
+    },
+    {
+      "path": "tests/local-time.test.ts",
+      "sha256": "015cfecbd84835a8cbec96d4158f9d5862e31dcbfd5aef7b6b7b667e4524594f",
+      "bytes": 5748
+    },
+    {
+      "path": "tests/navigation-loading.test.ts",
+      "sha256": "b4ffaf8b0dd09ed4da98d0434b5dc6935508d69287434ec5de71eb402af84c4f",
+      "bytes": 6099
+    },
+    {
+      "path": "tests/onboarding.test.ts",
+      "sha256": "068490ccf2ec393e4e47f55dc25cdccb4b4d6e9efe3f442cb27b5c8a84bc0583",
+      "bytes": 6270
+    },
+    {
+      "path": "tests/playbook-loading-state.test.ts",
+      "sha256": "50c659c4f1114d58b87ba99b728886408ab08890b6240f333fb1ed120a7db20d",
+      "bytes": 6801
+    },
+    {
+      "path": "tests/playbook-presentation.test.ts",
+      "sha256": "81d0610e61eb61aa02491cae0059b24f411f19ed192bddbe8226fbf583b09f23",
+      "bytes": 6512
+    },
+    {
+      "path": "tests/playbook-screenshots.test.ts",
+      "sha256": "68bcff0f5d9fc596fdd6f5c7b891a1e8513cd660bbb8442f34b75f76ad31dfc6",
+      "bytes": 10515
+    },
+    {
+      "path": "tests/playbook-stats.test.ts",
+      "sha256": "b02b6a22c6a76803a36f487fdbfe4f9078c172cd8567bfb4f7076c8744b73c00",
+      "bytes": 5842
+    },
+    {
+      "path": "tests/playbook.test.ts",
+      "sha256": "cf24e3d39032019dcf1e8a8899579bea079f644d2804f7eac0a1a50f87f6582e",
+      "bytes": 37454
+    },
+    {
+      "path": "tests/pnl-reconciliation.test.ts",
+      "sha256": "bc8e4d0ba8128dbda150f9d3534ec3556b27603502c72e92578e4957bd552236",
+      "bytes": 13262
+    },
+    {
+      "path": "tests/product-order.test.ts",
+      "sha256": "4651ae660a9b7f0429944165f450961a2d39c4eb92c9b9ad5221d2e090869ae7",
+      "bytes": 4164
+    },
+    {
+      "path": "tests/review-provenance.test.ts",
+      "sha256": "5d06cf2e01f287ee9c52a896274a5bdad46974f79b95a2373ec31fb1c24bc3f3",
+      "bytes": 15091
+    },
+    {
+      "path": "tests/review.test.ts",
+      "sha256": "d13c8677116e909e07048ced77bf17589e68c81a17620c9fbf7e546b45282bd8",
+      "bytes": 9053
+    },
+    {
+      "path": "tests/screen-loading-state.test.ts",
+      "sha256": "f2a7a6bf3505db5a370c945079cd0c88347368cc54169310618630b3a5f2207a",
+      "bytes": 7737
+    },
+    {
+      "path": "tests/screenshot-repository.test.ts",
+      "sha256": "cffc1993bda0947fecde198eb4c4fe23aabaaab3f0cffad696f3b73b95075a71",
+      "bytes": 33859
+    },
+    {
+      "path": "tests/screenshots.test.ts",
+      "sha256": "a067def18e349c49aaa932b12da2b055f72582b0c4cab05dd5c970c0a06c06b8",
+      "bytes": 12759
+    },
+    {
+      "path": "tests/setup-examples.test.ts",
+      "sha256": "25feb2c321b6e80d73daa15f4411ff25503ee3e55fccc76b85bebac9ec685687",
+      "bytes": 23288
+    },
+    {
+      "path": "tests/setups-repository.test.ts",
+      "sha256": "bdbd196d616e7136c9b42e55039abd1ed4db88a07488e0eb98a265a24004e719",
+      "bytes": 25984
+    },
+    {
+      "path": "tests/storage-read.test.ts",
+      "sha256": "a80f2ced703e966d2e815ddb89b277494b16d8c402033182e88cad142e825363",
+      "bytes": 5810
+    },
+    {
+      "path": "tests/theme.test.ts",
+      "sha256": "c79a0380c3c1460b55c8f8c38f7e41a4117531ad13fbada77ff40664d2c6c1bd",
+      "bytes": 16301
+    },
+    {
+      "path": "tests/trade-create-action.test.ts",
+      "sha256": "52d7b0a8f79514b73dc88f779230472e8c84f665e7900ef40948e624cf8a0cc7",
+      "bytes": 8206
+    },
+    {
+      "path": "tests/trade-derivation.test.ts",
+      "sha256": "3184bf0f5cd90b66e05d0cf95632779fb9768e7cb097d575004768512c43798e",
+      "bytes": 24575
+    },
+    {
+      "path": "tests/trade-draft.test.ts",
+      "sha256": "d80c1ab917da6426564cc8d02e257d0e06120bea70b6ada275bdfd45de9938b8",
+      "bytes": 8884
+    },
+    {
+      "path": "tests/trade-entry.test.ts",
+      "sha256": "d6599b4d94e1d16570b5c680059ca4d5780846823ddd5e71fdec6a8a0a9cb9d6",
+      "bytes": 28636
+    },
+    {
+      "path": "tests/trade-flips.test.ts",
+      "sha256": "8cf59f46946f51eb2cb8f6dd5d3bcc3280bdc2b03192fd3fd39e151b041b9c58",
+      "bytes": 8215
+    },
+    {
+      "path": "tests/trade-import-action.test.ts",
+      "sha256": "306e064d168fc636619f946d7ee65064d2c64778be43ee2f74ac3ae80523d2bb",
+      "bytes": 11934
+    },
+    {
+      "path": "tests/trade-import-ux.test.ts",
+      "sha256": "204ce266018bc8be3227a9483eca8fdf200eea4120a7296fb1c9af5881897323",
+      "bytes": 17419
+    },
+    {
+      "path": "tests/trade-import.test.ts",
+      "sha256": "5f54210e6e2c58e21ff26fb6b502007b9accc1831447edabae5c19f989dd0193",
+      "bytes": 61047
+    },
+    {
+      "path": "tests/trade-list-actions.test.ts",
+      "sha256": "b22e13d622160bd5f56cfaf7d180d07dbe826321ce9b79be9335f03eac695c9f",
+      "bytes": 17595
+    },
+    {
+      "path": "tests/trade-paging.test.ts",
+      "sha256": "fa8d8f5ba2227154f88905d1b6fb90b09fac7794b9b5400e92d59c2a5db0b52c",
+      "bytes": 17580
+    },
+    {
+      "path": "tests/trade-persistence-tripwire.test.ts",
+      "sha256": "e640aa7924b5011a4a14705829e2a601e6a4f91dd6f8cff43effc80aab02681f",
+      "bytes": 9934
+    },
+    {
+      "path": "tests/trade-playbook-ux.test.ts",
+      "sha256": "7fe122c3c8b61b5f1c5895a0fceb747e254cd1e666bd15bd96520b71a6ffd947",
+      "bytes": 18585
+    },
+    {
+      "path": "tests/trade-precision.test.ts",
+      "sha256": "f1e9f3e5301913992cf96073d1e9e4da149d9c5c5ce386120affa4e332116ffc",
+      "bytes": 13110
+    },
+    {
+      "path": "tests/trade-review-repository.test.ts",
+      "sha256": "94fefc9ab3fe70d68602ad57e70c57c1c349dd2aa3fa8b10425c52f706af4b87",
+      "bytes": 27866
+    },
+    {
+      "path": "tests/trade-review-ux.test.ts",
+      "sha256": "541fb620e694324a82deecb5df0d1352a6e8667e21d33934dc357607fddb553f",
+      "bytes": 17344
+    },
+    {
+      "path": "tests/trade-row.test.ts",
+      "sha256": "6d4b08549b3c7579ed5d9b88bdaebd4577d07764f60d233e1d0c72d7fe73f344",
+      "bytes": 7405
+    },
+    {
+      "path": "tests/trade-setup-link.test.ts",
+      "sha256": "fde0bbd54b56f9b6cc5fcc90a4b5244907f635b96a70204a1739f25d33a9af2e",
+      "bytes": 35571
+    },
+    {
+      "path": "tests/trade-validation.test.ts",
+      "sha256": "d55a23eace35e9f192293618c8ef9889e1c54c7dcbdd7173b9fe86236a6c2f72",
+      "bytes": 43124
+    },
+    {
+      "path": "tests/trade-volume.test.ts",
+      "sha256": "c66960408881f30599c04b57cfa7bfe1a9856f9905717c84d08c4b72b0f9aa10",
+      "bytes": 7421
+    },
+    {
+      "path": "tests/trades-loading-state.test.ts",
+      "sha256": "38fd6d30eca30a3aa0349d6bd9d17d323de887e4b329a1794b52a2f87a20054c",
+      "bytes": 14083
+    },
+    {
+      "path": "tests/trades-ux.test.ts",
+      "sha256": "d16fe798017f4ebc9ea457b2319e873ab5b19bfb462d24d2bc7ff2a3674ab852",
+      "bytes": 30680
+    },
+    {
+      "path": "tests/trades.test.ts",
+      "sha256": "0e54e8e0a5797a3afe507a2c5de08c8b7331cedf9760a627a706888ab7285197",
+      "bytes": 14321
+    },
+    {
+      "path": "tests/trading-day.test.ts",
+      "sha256": "04ff63258c7debc6a6ac8a9ca4b0000b6e5f1a0904aa0220f4058360005839a4",
+      "bytes": 4862
+    },
+    {
+      "path": "tests/workspace-mountain.test.ts",
+      "sha256": "9b184043a5e457277c9127ca6c6f37c88d47bb5bab57c9e39a12e122c55038bb",
+      "bytes": 6467
+    },
+    {
+      "path": "tsconfig.json",
+      "sha256": "d3a6a09b261ce0a750d67496933faa0158f99d798d7277e440d3799260cc7c59",
+      "bytes": 874
+    }
+  ]
+}

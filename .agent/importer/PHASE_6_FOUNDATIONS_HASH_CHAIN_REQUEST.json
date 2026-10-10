@@ -1,0 +1,19 @@
+{
+  "at_utc": "2026-10-08T17:21:27.685119+00:00",
+  "status": "REQUEST ONLY; source untouched",
+  "path": "tests/import-phase-3-session-repository.test.ts",
+  "pre_sha256": "6b770a6a6b6dc1804c948e56e4e3d9cb4df45fb123be73381a2ce012f124bef0",
+  "proposed_post_sha256": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+  "proposed_patch": {
+    "path": "/private/tmp/vertsai-phase6-foundations-hash-chain-proposed.patch",
+    "sha256": "b41d6dbcbb69b3540dac90eda46b218d3bf84e70b5adc7efaf9ae9a6c53f0f19"
+  },
+  "failure": {
+    "log": "/private/tmp/vertsai-phase6-development-matrix-1-foundations.log",
+    "test": "56-58 exact index additions, deny-all rules, allowed writes and frozen source hashes",
+    "old_frozen_mapping_draft": "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400",
+    "actual_authorized_mapping_draft": "535a61550a1b42b4edaf47cdf24bfa2ed501e2fac16360cee3061462ee903cd5"
+  },
+  "exact_change": "One import of already allowlisted real hash-chain guard; only wrap existing expected frozen hash with currentPhase6Hash(path,expected). All six original old hash literals and every other assertion/fixture/mock remain byte-exact. Individually pins defined accepted mapping-draft supersession, immutable authority and current hash; all other five frozen hashes remain literal.",
+  "reason": "Contract expressly allows mapping-draft preset/denomination edits, but unlisted foundation test literally requires its prior bytes. Restoring mapping-draft would erase required closed runtime decoders; no production compatibility workaround can preserve both exact old bytes and required fields. Narrow administrative hash-chain wiring requested; no architecture/API/financial semantics change."
+}

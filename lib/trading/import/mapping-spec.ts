@@ -5,8 +5,16 @@ import { BoundedDiagnostics, hasOnlyKeys, inspectBoundedJson, nonNegativeSafeInt
 import { confirmationMatches, validateMappingConfirmations, type MappingConfirmation } from "./provenance.ts";
 import { isValidIanaTimezone, type CanonicalTimestamp } from "./time-contract.ts";
 import { resolveCanonicalTimestamp } from "./time-contract.ts";
-import { compareDecimal, decimalFromInt, decimalToString, parseDecimal } from "../decimal.ts";
+import { compareDecimal, decimalFromInt, decimalToString, normalizeDecimal, parseDecimal } from "../decimal.ts";
 import { isCanonicalImportOrigin, isProviderPresetId } from "./origin-contract.ts";
+import {
+  decodeExecutionCostTotalDeclaration,
+  EXECUTION_COST_COMPONENT_TARGETS,
+  EXECUTION_COST_TOTAL_CONFIRMATION_REF,
+  EXECUTION_COST_TOTAL_TARGET,
+  executionCostTotalConfirmationValue,
+  type ExecutionCostTotalDeclaration,
+} from "./execution-cost-contract.ts";
 
 export const MAPPING_SPEC_LIMITS = { entries: 128, compositionInputs: 8, actionMappings: 128, ignoredColumns: 128, serializedBytes: 200_000 } as const;
 export type CanonicalMappingTarget =
@@ -17,10 +25,11 @@ export type CanonicalMappingTarget =
   | "instrument.base" | "instrument.quote" | "instrument.lotSize" | "instrument.contractSize" | "instrument.underlyingKind" | "instrument.settlement" | "instrument.pnlModel"
   | "action" | "quantity" | "quantityUnit" | "price" | "price.denomination" | "currency"
   | "external.executionId" | "external.orderId" | "external.accountRef"
-  | "financial.commission" | "financial.executionFee" | "financial.otherFee" | "financial.reportedGrossPnl" | "financial.reportedNetPnl";
+  | "financial.commission" | "financial.executionFee" | "financial.otherFee" | "financial.totalExecutionCost" | "financial.reportedGrossPnl" | "financial.reportedNetPnl";
 export type SafeTransform =
   | { kind: "trim" } | { kind: "uppercase" } | { kind: "lowercase" }
   | { kind: "canonical-decimal"; decimalSeparator: "." | ","; groupingSeparator: "," | "." | " " | null }
+  | { kind: "canonical-money"; decimalSeparator: "." | ","; groupingSeparator: "," | "." | " " | null; currency: string }
   | { kind: "absolute-decimal" } | { kind: "negate-decimal" };
 export type MappingInput =
   | { kind: "column"; ordinal: number; header: string }
@@ -29,6 +38,16 @@ export type MappingInput =
   | { kind: "unavailable"; state: "missing" | "unknown"; reason: string };
 export interface MappingEntry { target: CanonicalMappingTarget; input: MappingInput; transforms: readonly SafeTransform[]; optional: boolean }
 export interface ActionMappingEntry { sourceValue: string; side: "buy" | "sell"; positionEffect: "unspecified" | "open" | "close" }
+export type FinancialMappingSemantics =
+  | { target: Exclude<Extract<CanonicalMappingTarget, `financial.${string}`>, "financial.totalExecutionCost">; scope: "execution" | "reconstructed-trade" | "financial-group" | "source-file"; basis: "source-reported" | "user-confirmed"; authority: "authoritative" | "advisory"; completeness: "complete" | "partial" | "unknown" }
+  | { target: "financial.totalExecutionCost"; scope: "execution"; basis: "source-reported" | "user-confirmed"; authority: "authoritative" | "advisory"; completeness: "complete" | "partial" | "unknown"; executionCostTotal: ExecutionCostTotalDeclaration };
+export interface MoneyDenominationBinding { target: "financial.commission"; column: { ordinal: number; header: string } }
+export const COMMISSION_DENOMINATION_TARGET = "financial.commission.denomination";
+export const COMMISSION_DENOMINATION_CONFIRMATION_REF = "draft:commission-denomination";
+export function moneyDenominationConfirmationValue(binding: MoneyDenominationBinding): string { return digest(["vertsai.mapping.money-denomination", 1, binding]); }
+export function isMoneyDenominationBindings(value: unknown): value is readonly MoneyDenominationBinding[] {
+  return Array.isArray(value) && value.length <= 1 && value.every(binding => hasOnlyKeys(binding, ["target", "column"]) && binding.target === "financial.commission" && hasOnlyKeys(binding.column, ["ordinal", "header"]) && nonNegativeSafeInteger(binding.column.ordinal) && binding.column.ordinal < 128 && typeof binding.column.header === "string" && binding.column.header.length <= 512);
+}
 export interface GenericMappingSpecification {
   version: 1;
   schemaFingerprint: string;
@@ -41,16 +60,17 @@ export interface GenericMappingSpecification {
   currency: { source: "row" | "file"; value?: string; confirmationRef?: string; allowMixed: boolean; fx: "none" };
   feeSemantics: { sign: "cost-positive" | "cost-negative"; includes: "commission" | "execution-fee" | "other-fee" | "total-execution-cost"; confirmationRef?: string };
   externalIdentifiers?: Partial<Record<"execution" | "order" | "provider-account", { issuer: string; scope: string | null; confirmationRef: string }>>;
-  financialSemantics?: readonly { target: Extract<CanonicalMappingTarget, `financial.${string}`>; scope: "execution" | "reconstructed-trade" | "financial-group" | "source-file"; basis: "source-reported" | "user-confirmed"; authority: "authoritative" | "advisory"; completeness: "complete" | "partial" | "unknown" }[];
+  financialSemantics?: readonly FinancialMappingSemantics[];
+  moneyDenominations?: readonly MoneyDenominationBinding[];
 }
 export interface SavedMappingDefinition { version: 1; mappingId: string; ownerUid: string; revision: number; structuralSchemaFingerprint: string; specification: GenericMappingSpecification }
 export interface ProviderMappingPreset { version: 1; presetId: string; presetVersion: number; structuralSchemaFingerprints: readonly string[]; specification: GenericMappingSpecification }
-export interface MappingSpecIssue { code: "mapping-resource-limit" | "mapping-runtime-invalid" | "mapping-target-conflict" | "mapping-column-invalid" | "mapping-required-target-missing" | "mapping-confirmation-required" | "mapping-action-conflict" | "mapping-transform-invalid" | "mapping-schema-mismatch" | "diagnostic-limit"; target?: string; message: string }
+export interface MappingSpecIssue { code: "mapping-financial-decomposition-incomplete" | "mapping-resource-limit" | "mapping-runtime-invalid" | "mapping-target-conflict" | "mapping-column-invalid" | "mapping-required-target-missing" | "mapping-confirmation-required" | "mapping-action-conflict" | "mapping-transform-invalid" | "mapping-schema-mismatch" | "diagnostic-limit"; target?: string; message: string }
 
-const TARGETS = new Set<CanonicalMappingTarget>(["timestamp", "timestamp.date", "timestamp.time", "instrument.symbol", "instrument.market", "instrument.venue", "instrument.securityId", "instrument.settlementCurrency", "instrument.underlying", "instrument.expiry", "instrument.strike", "instrument.optionRight", "instrument.multiplier", "instrument.root", "instrument.contractMonth", "instrument.tickSize", "instrument.tickValue", "instrument.base", "instrument.quote", "instrument.lotSize", "instrument.contractSize", "instrument.underlyingKind", "instrument.settlement", "instrument.pnlModel", "action", "quantity", "quantityUnit", "price", "price.denomination", "currency", "external.executionId", "external.orderId", "external.accountRef", "financial.commission", "financial.executionFee", "financial.otherFee", "financial.reportedGrossPnl", "financial.reportedNetPnl"]);
+const TARGETS = new Set<CanonicalMappingTarget>(["timestamp", "timestamp.date", "timestamp.time", "instrument.symbol", "instrument.market", "instrument.venue", "instrument.securityId", "instrument.settlementCurrency", "instrument.underlying", "instrument.expiry", "instrument.strike", "instrument.optionRight", "instrument.multiplier", "instrument.root", "instrument.contractMonth", "instrument.tickSize", "instrument.tickValue", "instrument.base", "instrument.quote", "instrument.lotSize", "instrument.contractSize", "instrument.underlyingKind", "instrument.settlement", "instrument.pnlModel", "action", "quantity", "quantityUnit", "price", "price.denomination", "currency", "external.executionId", "external.orderId", "external.accountRef", "financial.commission", "financial.executionFee", "financial.otherFee", "financial.totalExecutionCost", "financial.reportedGrossPnl", "financial.reportedNetPnl"]);
 const DIGEST_PATTERN = /^[a-f0-9]{64}$/;
 const EXTERNAL_IDENTIFIER_NAMESPACE_PATTERN = /^[A-Za-z0-9:._/-]{1,160}$/;
-const FORMAT = /^(?:yyyy[-/.]MM[-/.]dd|dd[-/.]MM[-/.]yyyy|MM[-/.]dd[-/.]yyyy)(?:[ T](?:HH:mm:ss(?:\.S{1,9})?|hh:mm:ss(?:\.S{1,9})? a)(?:XXX|xxx|X|Z)?)?$/;
+const FORMAT = /^(?:yyyy[-/.]MM[-/.]dd|dd[-/.]MM[-/.]yyyy|MM[-/.]dd[-/.]yyyy)(?:(?:T| {1,2})(?:HH:mm:ss(?:\.S{1,9})?|hh:mm:ss(?:\.S{1,9})? a)(?:XXX|xxx|X|Z)?)?$/;
 const marker: MappingSpecIssue = { code: "diagnostic-limit", message: "Additional mapping diagnostics were suppressed after the bounded limit." };
 function revision(spec: GenericMappingSpecification): number { return spec.origin.kind === "generic" ? 1 : spec.origin.kind === "provider-preset" ? spec.origin.presetVersion : spec.origin.mappingVersion }
 function expectedConfirmation(byRef: ReadonlyMap<string, MappingConfirmation>, ref: string | undefined, expected: Parameters<typeof confirmationMatches>[1]): boolean { return !!ref && confirmationMatches(byRef.get(ref), expected) }
@@ -86,10 +106,26 @@ function representativeDate(format: string): string | null {
   return null;
 }
 function validTransform(transform: unknown): transform is SafeTransform {
-  if (!transform || typeof transform !== "object" || !hasOnlyKeys(transform, ["kind", "decimalSeparator", "groupingSeparator"])) return false;
+  if (!transform || typeof transform !== "object" || !hasOnlyKeys(transform, ["kind", "decimalSeparator", "groupingSeparator", "currency"])) return false;
   const candidate = transform as Partial<SafeTransform>;
+  if (candidate.kind === "canonical-money") return hasOnlyKeys(transform,["kind","decimalSeparator","groupingSeparator","currency"]) && typeof candidate.currency === "string" && isCurrency(candidate.currency) && /^[A-Z]{3}$/.test(candidate.currency) && (candidate.decimalSeparator === "." || candidate.decimalSeparator === ",") && (candidate.groupingSeparator === null || candidate.groupingSeparator === "." || candidate.groupingSeparator === "," || candidate.groupingSeparator === " ") && candidate.decimalSeparator !== candidate.groupingSeparator;
   if (candidate.kind === "canonical-decimal") return hasOnlyKeys(transform, ["kind", "decimalSeparator", "groupingSeparator"]) && (candidate.decimalSeparator === "." || candidate.decimalSeparator === ",") && (candidate.groupingSeparator === null || candidate.groupingSeparator === "." || candidate.groupingSeparator === "," || candidate.groupingSeparator === " ") && candidate.decimalSeparator !== candidate.groupingSeparator;
   return typeof candidate.kind === "string" && ["trim", "uppercase", "lowercase", "absolute-decimal", "negate-decimal"].includes(candidate.kind) && hasOnlyKeys(transform, ["kind"]);
+}
+
+export function isMappedMoneyTarget(target: unknown): boolean {
+  return target === "price" || target === "instrument.strike" || target === "instrument.tickValue" || typeof target === "string" && ["financial.commission","financial.executionFee","financial.otherFee","financial.totalExecutionCost","financial.reportedGrossPnl","financial.reportedNetPnl"].includes(target);
+}
+/** Only denomination evidence: never rewrites source or supplies missing currency. */
+export function readMappedMoneyTag(raw: string): {kind:"absent"} | {kind:"explicit";currency:string} | {kind:"malformed"} {
+  if (typeof raw !== "string" || raw.length > PHASE_2_RUNTIME_LIMITS.scalarLength) return {kind:"malformed"};
+  const text=raw.trim();
+  if (!text || /^[+-]?\d[\d., ]*$/.test(text)) return {kind:"absent"};
+  const tagged=/^(?:(.+) )?([A-Za-z]{3})$/.exec(text);
+  if (!tagged || !isCurrency(tagged[2].toUpperCase()) || /[$€£¥₹]/.test(tagged[1] ?? "")) return {kind:"malformed"};
+  const priorTag=/(?:^| )([A-Za-z]{3})(?: |$)/.exec(tagged[1] ?? "");
+  if(priorTag && ((tagged[1] ?? "").trim() !== priorTag[1] || isCurrency(priorTag[1].toUpperCase()))) return {kind:"malformed"};
+  return {kind:"explicit",currency:tagged[2].toUpperCase()};
 }
 
 export function isCanonicalMappingTarget(value: unknown): value is CanonicalMappingTarget {
@@ -109,7 +145,7 @@ export function isValidExternalIdentifierNamespace(value: unknown): value is { i
 export function isMappingEntryRuntimeValid(value: unknown): value is MappingEntry {
   if (inspectBoundedJson(value) || !value || typeof value !== "object" || !hasOnlyKeys(value, ["target", "input", "transforms", "optional"])) return false;
   const entry = value as Partial<MappingEntry>;
-  if (!isCanonicalMappingTarget(entry.target) || typeof entry.optional !== "boolean" || !Array.isArray(entry.transforms) || entry.transforms.length > PHASE_2_RUNTIME_LIMITS.transformsPerMapping || entry.transforms.some((transform) => !validTransform(transform))) return false;
+  if (!isCanonicalMappingTarget(entry.target) || typeof entry.optional !== "boolean" || !Array.isArray(entry.transforms) || entry.transforms.length > PHASE_2_RUNTIME_LIMITS.transformsPerMapping || entry.transforms.some((transform) => !validTransform(transform) || transform.kind === "canonical-money" && !isMappedMoneyTarget(entry.target))) return false;
   const input = entry.input;
   if (!input || typeof input !== "object") return false;
   if (input.kind === "column") return hasOnlyKeys(input, ["kind", "ordinal", "header"]) && nonNegativeSafeInteger(input.ordinal) && typeof input.header === "string" && input.header.length <= PHASE_2_RUNTIME_LIMITS.scalarLength;
@@ -124,6 +160,36 @@ function isCompositionInputRuntimeDecodable(value: unknown): boolean {
   return typeof candidate.ordinal === "number" && typeof candidate.header === "string";
 }
 
+function isFinancialSemanticsRuntimeDecodable(
+  item: unknown,
+  strict: boolean,
+): item is FinancialMappingSemantics {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as Record<string, unknown>;
+  if (candidate.target === EXECUTION_COST_TOTAL_TARGET) {
+    return hasOnlyKeys(candidate, ["target", "scope", "basis", "authority", "completeness", "executionCostTotal"])
+      && candidate.scope === "execution"
+      && (candidate.basis === "source-reported" || candidate.basis === "user-confirmed")
+      && (candidate.authority === "authoritative" || candidate.authority === "advisory")
+      && (candidate.completeness === "complete" || candidate.completeness === "partial" || candidate.completeness === "unknown")
+      && decodeExecutionCostTotalDeclaration(candidate.executionCostTotal).ok;
+  }
+  if (!hasOnlyKeys(candidate, ["target", "scope", "basis", "authority", "completeness"])
+    || typeof candidate.target !== "string"
+    || typeof candidate.scope !== "string"
+    || typeof candidate.basis !== "string"
+    || typeof candidate.authority !== "string"
+    || typeof candidate.completeness !== "string") return false;
+  if (!strict) return true;
+  return isCanonicalMappingTarget(candidate.target)
+    && candidate.target.startsWith("financial.")
+    && candidate.target !== EXECUTION_COST_TOTAL_TARGET
+    && ["execution", "reconstructed-trade", "financial-group", "source-file"].includes(candidate.scope)
+    && ["source-reported", "user-confirmed"].includes(candidate.basis)
+    && ["authoritative", "advisory"].includes(candidate.authority)
+    && ["complete", "partial", "unknown"].includes(candidate.completeness);
+}
+
 /**
  * Decodes the complete data shape needed by the diagnostic validator without
  * deciding whether the decoded semantics are executable. This lets a hostile
@@ -132,7 +198,7 @@ function isCompositionInputRuntimeDecodable(value: unknown): boolean {
  * required evidence).
  */
 function isMappingSpecificationRuntimeDecodable(value: unknown): value is GenericMappingSpecification {
-  if (inspectBoundedJson(value) || !value || !hasOnlyKeys(value, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics"])) return false;
+  if (inspectBoundedJson(value) || !value || !hasOnlyKeys(value, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics", "moneyDenominations"])) return false;
   const specification = value as Partial<GenericMappingSpecification>;
   if (specification.version !== 1 || typeof specification.schemaFingerprint !== "string") return false;
   const origin = specification.origin;
@@ -168,12 +234,13 @@ function isMappingSpecificationRuntimeDecodable(value: unknown): value is Generi
     if (!hasOnlyKeys(specification.externalIdentifiers, ["execution", "order", "provider-account"])) return false;
     for (const semantics of Object.values(specification.externalIdentifiers)) if (semantics !== undefined && (!hasOnlyKeys(semantics, ["issuer", "scope", "confirmationRef"]) || typeof semantics.issuer !== "string" || (semantics.scope !== null && typeof semantics.scope !== "string") || typeof semantics.confirmationRef !== "string")) return false;
   }
-  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.some((item) => !item || !hasOnlyKeys(item, ["target", "scope", "basis", "authority", "completeness"]) || typeof item.target !== "string" || typeof item.scope !== "string" || typeof item.basis !== "string" || typeof item.authority !== "string" || typeof item.completeness !== "string"))) return false;
+  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.some((item) => !isFinancialSemanticsRuntimeDecodable(item, false)))) return false;
+  if (specification.moneyDenominations !== undefined && (!isMoneyDenominationBindings(specification.moneyDenominations) || specification.moneyDenominations.length > 0 && !specification.entries.some(entry => entry.target === "financial.commission"))) return false;
   return true;
 }
 
 export function isMappingSpecificationRuntimeValid(value: unknown): value is GenericMappingSpecification {
-  if (inspectBoundedJson(value) || !value || !hasOnlyKeys(value, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics"])) return false;
+  if (inspectBoundedJson(value) || !value || !hasOnlyKeys(value, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics", "moneyDenominations"])) return false;
   const specification = value as Partial<GenericMappingSpecification>;
   if (specification.version !== 1 || typeof specification.schemaFingerprint !== "string" || !DIGEST_PATTERN.test(specification.schemaFingerprint)) return false;
   if (!isCanonicalImportOrigin(specification.origin)) return false;
@@ -197,7 +264,8 @@ export function isMappingSpecificationRuntimeValid(value: unknown): value is Gen
     if (!hasOnlyKeys(specification.externalIdentifiers, ["execution", "order", "provider-account"])) return false;
     for (const semantics of Object.values(specification.externalIdentifiers)) if (semantics !== undefined && !isValidExternalIdentifierNamespace(semantics)) return false;
   }
-  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.length > MAPPING_SPEC_LIMITS.entries || specification.financialSemantics.some((item) => !hasOnlyKeys(item, ["target", "scope", "basis", "authority", "completeness"]) || typeof item.target !== "string" || !item.target.startsWith("financial.") || !["execution", "reconstructed-trade", "financial-group", "source-file"].includes(item.scope) || !["source-reported", "user-confirmed"].includes(item.basis) || !["authoritative", "advisory"].includes(item.authority) || !["complete", "partial", "unknown"].includes(item.completeness)))) return false;
+  if (specification.financialSemantics !== undefined && (!Array.isArray(specification.financialSemantics) || specification.financialSemantics.length > MAPPING_SPEC_LIMITS.entries || specification.financialSemantics.some((item) => !isFinancialSemanticsRuntimeDecodable(item, true)))) return false;
+  if (specification.moneyDenominations !== undefined && (!isMoneyDenominationBindings(specification.moneyDenominations) || specification.moneyDenominations.length > 0 && !specification.entries.some(entry => entry.target === "financial.commission"))) return false;
   return true;
 }
 
@@ -224,6 +292,13 @@ export function applyMappingTransforms(value: string, transforms: readonly SafeT
     if (transform.kind === "trim") result = result.trim();
     else if (transform.kind === "uppercase") result = result.toLocaleUpperCase("en-US");
     else if (transform.kind === "lowercase") result = result.toLocaleLowerCase("en-US");
+    else if (transform.kind === "canonical-money") {
+      const tagged=/^(.+) ([A-Z]{3})$/.exec(result);
+      if (!tagged || tagged[2] !== transform.currency) return null;
+      const normalized=canonicalDecimalLexeme(tagged[1],transform.decimalSeparator,transform.groupingSeparator);
+      if (normalized === null) return null;
+      const parsed=parseDecimal(normalized); if(!parsed)return null; result=decimalToString(normalizeDecimal(parsed));
+    }
     else if (transform.kind === "canonical-decimal") {
       const normalized = canonicalDecimalLexeme(result, transform.decimalSeparator, transform.groupingSeparator);
       if (normalized === null) return null;
@@ -244,8 +319,13 @@ export function actionSemanticsDigest(action: GenericMappingSpecification["actio
   return digest({ mappings, quantitySign: action?.quantitySign, contradiction: action?.contradiction });
 }
 
+/** Literal declaration only: never collapse or guess source whitespace. */
+export function mappedTimestampConnector(format:string):"T"|" "|"  "|null {
+ if(typeof format!=="string"||format.length>PHASE_2_RUNTIME_LIMITS.scalarLength||!FORMAT.test(format)||!dateFormatLiteralsValid(format)||!/(?:HH|hh):mm:ss/.test(format))return null;
+ const connector=format.slice(10).match(/^(T| {1,2})(?:HH|hh):/);return connector?(connector[1] as "T"|" "|"  "):null;
+}
 export function resolveMappedTimestamp(value: string, specification: GenericMappingSpecification): CanonicalTimestamp | null {
-  if (typeof value !== "string" || value.length === 0 || value.length > PHASE_2_RUNTIME_LIMITS.scalarLength || !hasOnlyKeys(specification, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics"])) return null;
+  if (typeof value !== "string" || value.length === 0 || value.length > PHASE_2_RUNTIME_LIMITS.scalarLength || !hasOnlyKeys(specification, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics", "moneyDenominations"])) return null;
   const time = specification.time;
   if (inspectBoundedJson(time) || !hasOnlyKeys(time, ["format", "formatConfirmationRef", "timezone", "dstFold", "dstFoldConfirmationRef"]) || typeof time.format !== "string" || !FORMAT.test(time.format) || !dateFormatLiteralsValid(time.format) || !/(?:HH|hh):mm:ss/.test(time.format)) return null;
   const timezone = time.timezone;
@@ -259,7 +339,7 @@ export function resolveMappedTimestamp(value: string, specification: GenericMapp
   const format = time.format;
   const dateOrder = format.startsWith("yyyy") ? "ymd" : format.startsWith("dd") ? "dmy" : "mdy";
   const separator = format[dateOrder === "ymd" ? 4 : 2];
-  const connector = format.includes("T") ? "T" : " ";
+  const connector = mappedTimestampConnector(format);if(connector===null)return null;
   const twelveHour = format.includes("hh:mm:ss");
   const fractionDigits = format.match(/\.S+/)?.[0].length ?? 0;
   const literalSeparator = escapePattern(separator);
@@ -269,7 +349,7 @@ export function resolveMappedTimestamp(value: string, specification: GenericMapp
   const fractionPattern = fractionDigits > 0 ? `\\.(\\d{${fractionDigits - 1}})` : "";
   const offsetToken = format.match(/(XXX|xxx|X|Z)$/)?.[0];
   const offsetPattern = offsetToken === "XXX" || offsetToken === "xxx" ? "(Z|[+-]\\d{2}:\\d{2})" : offsetToken === "X" ? "(Z|[+-]\\d{2}(?::?\\d{2})?)" : offsetToken === "Z" ? "(Z|[+-]\\d{4})" : "";
-  const expression = new RegExp(`^${datePattern}${escapePattern(connector)}(\\d{2}):(\\d{2}):(\\d{2})${fractionPattern}${twelveHour ? " ([AaPp][Mm])" : ""}${offsetPattern}$`);
+  const expression = new RegExp(`^${datePattern}${escapePattern(connector)}(\\d{${twelveHour ? "1,2" : "2"}}):(\\d{2}):(\\d{2})${fractionPattern}${twelveHour ? " ([AaPp][Mm])" : ""}${offsetPattern}$`);
   const match = expression.exec(value);
   if (!match) return null;
   let year: number; let month: number; let day: number;
@@ -311,8 +391,8 @@ function constantTimestampIsValid(value: string, specification: GenericMappingSp
 function constantTimeIsValid(value: string, specification: GenericMappingSpecification): boolean {
   const date = representativeDate(specification.time.format);
   if (!date) return false;
-  const connector = specification.time.format.includes("T") ? "T" : " ";
-  return resolveMappedTimestamp(`${date}${connector}${value}`, specification) !== null;
+  const connector = mappedTimestampConnector(specification.time.format);
+  return connector!==null && resolveMappedTimestamp(`${date}${connector}${value}`, specification) !== null;
 }
 
 function mappedValueIsSemanticallyValid(target: CanonicalMappingTarget, value: string, specification: GenericMappingSpecification): boolean {
@@ -327,6 +407,7 @@ function mappedValueIsSemanticallyValid(target: CanonicalMappingTarget, value: s
     if (value.length === 0 || value.length > PHASE_2_RUNTIME_LIMITS.decimalLength) return false;
     const parsed = parseDecimal(value);
     if (!parsed) return false;
+    if (target === "quantity" && specification.action.quantitySign !== "unsigned") return compareDecimal(parsed, decimalFromInt(0)) !== 0;
     return target === "price" ? compareDecimal(parsed, decimalFromInt(0)) >= 0 : compareDecimal(parsed, decimalFromInt(0)) > 0;
   }
   if (target.startsWith("financial.")) {
@@ -346,6 +427,7 @@ export function interpretMappedValue(args: { target: CanonicalMappingTarget; raw
   if (inspectBoundedJson(args) || !hasOnlyKeys(args, ["target", "rawValue", "transforms", "specification"]) || !isCanonicalMappingTarget(args.target) || typeof args.rawValue !== "string") return null;
   const specification = args.specification;
   if (!isMappingSpecificationRuntimeValid(specification)) return null;
+  if(args.transforms.some(t => t.kind === "canonical-money" && !isMappedMoneyTarget(args.target))) return null;
   const interpreted = applyMappingTransforms(args.rawValue, args.transforms);
   if (interpreted === null) return null;
   if (args.target === "timestamp") return resolveMappedTimestamp(interpreted, specification)?.instant ?? null;
@@ -364,7 +446,7 @@ export function interpretMappedValue(args: { target: CanonicalMappingTarget; raw
   if (!mappedValueIsSemanticallyValid(args.target, normalized, specification)) return null;
   if (["quantity", "price", "instrument.strike", "instrument.multiplier", "instrument.tickSize", "instrument.tickValue", "instrument.lotSize", "instrument.contractSize"].includes(args.target) || args.target.startsWith("financial.")) {
     const parsed = parseDecimal(normalized);
-    return parsed ? decimalToString(parsed) : null;
+    return parsed ? decimalToString(args.target === "quantity" && specification.action.quantitySign !== "unsigned" && parsed.units < 0n ? {...parsed, units: -parsed.units} : parsed) : null;
   }
   return normalized;
 }
@@ -376,7 +458,7 @@ export function validateMappingSpecification(args: { specification: GenericMappi
   if (structural) return [{ code: structural.code === "resource-limit" ? "mapping-resource-limit" : "mapping-runtime-invalid", message: structural.message }];
   if (!Array.isArray(args.headers) || args.headers.some((header) => typeof header !== "string" || header.length > PHASE_2_RUNTIME_LIMITS.scalarLength) || typeof args.structuralFingerprint !== "string" || !Array.isArray(args.confirmations)) return [{ code: "mapping-runtime-invalid", message: "Mapping source schema or confirmation collection is malformed." }];
   const specification = args.specification;
-  if (!specification || !hasOnlyKeys(specification as unknown as Record<string, unknown>, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics"]) || specification.version !== 1 || !specification.origin || !["generic", "provider-preset", "saved-mapping"].includes(specification.origin.kind) || !Array.isArray(specification.entries) || !Array.isArray(specification.ignoredColumns) || !specification.action || !Array.isArray(specification.action.mappings) || !specification.time || !specification.time.timezone || !specification.currency || !specification.feeSemantics || !specification.ordering || !hasOnlyKeys(specification.ordering as unknown as Record<string, unknown>, ["sourceOrdinal", "equalTimestamp"]) || !hasOnlyKeys(specification.action as unknown as Record<string, unknown>, ["mappings", "quantitySign", "contradiction", "confirmationRef"]) || !hasOnlyKeys(specification.time as unknown as Record<string, unknown>, ["format", "formatConfirmationRef", "timezone", "dstFold", "dstFoldConfirmationRef"]) || !hasOnlyKeys(specification.currency as unknown as Record<string, unknown>, ["source", "value", "confirmationRef", "allowMixed", "fx"]) || !hasOnlyKeys(specification.feeSemantics as unknown as Record<string, unknown>, ["sign", "includes", "confirmationRef"])) return [{ code: "mapping-runtime-invalid", message: "Mapping specification has an invalid runtime shape or unsupported fields." }];
+  if (!specification || !hasOnlyKeys(specification as unknown as Record<string, unknown>, ["version", "schemaFingerprint", "origin", "entries", "ignoredColumns", "ordering", "action", "time", "currency", "feeSemantics", "externalIdentifiers", "financialSemantics", "moneyDenominations"]) || specification.version !== 1 || !specification.origin || !["generic", "provider-preset", "saved-mapping"].includes(specification.origin.kind) || !Array.isArray(specification.entries) || !Array.isArray(specification.ignoredColumns) || !specification.action || !Array.isArray(specification.action.mappings) || !specification.time || !specification.time.timezone || !specification.currency || !specification.feeSemantics || !specification.ordering || !hasOnlyKeys(specification.ordering as unknown as Record<string, unknown>, ["sourceOrdinal", "equalTimestamp"]) || !hasOnlyKeys(specification.action as unknown as Record<string, unknown>, ["mappings", "quantitySign", "contradiction", "confirmationRef"]) || !hasOnlyKeys(specification.time as unknown as Record<string, unknown>, ["format", "formatConfirmationRef", "timezone", "dstFold", "dstFoldConfirmationRef"]) || !hasOnlyKeys(specification.currency as unknown as Record<string, unknown>, ["source", "value", "confirmationRef", "allowMixed", "fx"]) || !hasOnlyKeys(specification.feeSemantics as unknown as Record<string, unknown>, ["sign", "includes", "confirmationRef"])) return [{ code: "mapping-runtime-invalid", message: "Mapping specification has an invalid runtime shape or unsupported fields." }];
   if (specification.entries.length > MAPPING_SPEC_LIMITS.entries || specification.ignoredColumns.length > MAPPING_SPEC_LIMITS.ignoredColumns || specification.action.mappings.length > MAPPING_SPEC_LIMITS.actionMappings) return [{ code: "mapping-resource-limit", message: "Mapping specification exceeds its resource bound." }];
   if (!isMappingSpecificationRuntimeDecodable(specification)) return [{ code: "mapping-runtime-invalid", message: "Mapping specification contains an invalid nested runtime shape." }];
   if (!/^[a-f0-9]{64}$/.test(specification.schemaFingerprint) || specification.schemaFingerprint !== args.structuralFingerprint) output.push({ code: "mapping-schema-mismatch", message: "Mapping was confirmed for a different source schema." });
@@ -404,7 +486,7 @@ export function validateMappingSpecification(args: { specification: GenericMappi
       const validOperation = (input.operation === "date-time" || input.operation === "join") && (input.operation !== "date-time" || entry.target === "timestamp");
       if (!hasOnlyKeys(input as unknown as Record<string, unknown>, ["kind", "operation", "inputs", "separator"]) || !validOperation || !Array.isArray(input.inputs) || input.inputs.length < 2 || input.inputs.length > MAPPING_SPEC_LIMITS.compositionInputs || input.inputs.some((part: { ordinal: number; header: string }) => !columnValid(part.ordinal, part.header)) || typeof input.separator !== "string" || input.separator.length > 16) output.push({ code: "mapping-column-invalid", target: entry.target, message: "Composed mapping is unsupported, invalid, or exceeds its bound." });
     }
-    const transformsValid = entry.transforms.every((transform: unknown) => validTransform(transform));
+    const transformsValid = entry.transforms.every((transform: unknown) => validTransform(transform) && (transform.kind !== "canonical-money" || isMappedMoneyTarget(entry.target)));
     if (input.kind === "constant") {
       if (!hasOnlyKeys(input as unknown as Record<string, unknown>, ["kind", "value", "confirmationRef"]) || typeof input.value !== "string" || input.value.length > PHASE_2_RUNTIME_LIMITS.scalarLength || !expectedConfirmation(confirmations, input.confirmationRef, { kind: "mapping", target: entry.target, acceptedValue: input.value })) output.push({ code: "mapping-confirmation-required", target: entry.target, message: "A constant interpretation requires a current semantic confirmation for this target and value." });
       else {
@@ -418,6 +500,10 @@ export function validateMappingSpecification(args: { specification: GenericMappi
     }
     if (!transformsValid) output.push({ code: "mapping-transform-invalid", target: entry.target, message: "Mapping contains malformed, executable, or unsupported transformation configuration." });
   }
+  for (const binding of specification.moneyDenominations ?? []) {
+    if (!isMoneyDenominationBindings(specification.moneyDenominations) || !specification.entries.some(entry => entry.target === binding.target) || !columnValid(binding.column.ordinal, binding.column.header) || ignored.has(binding.column.ordinal)) output.push({ code: "mapping-column-invalid", target: COMMISSION_DENOMINATION_TARGET, message: "Commission denomination must bind one current, non-ignored source column and a mapped commission." });
+    if (!expectedConfirmation(confirmations, COMMISSION_DENOMINATION_CONFIRMATION_REF, { kind: "currency", target: COMMISSION_DENOMINATION_TARGET, acceptedValue: moneyDenominationConfirmationValue(binding) })) output.push({ code: "mapping-confirmation-required", target: COMMISSION_DENOMINATION_TARGET, message: "Commission denomination column requires exact current confirmation." });
+  }
   const entriesByTarget = new Map(specification.entries.map((entry) => [entry.target, entry]));
   const isAvailableRequiredEntry = (entry: MappingEntry | undefined): entry is MappingEntry => !!entry && !entry.optional && entry.input.kind !== "unavailable";
   const splitDate = entriesByTarget.get("timestamp.date");
@@ -425,8 +511,8 @@ export function validateMappingSpecification(args: { specification: GenericMappi
   if (splitDate?.input.kind === "constant" && splitTime?.input.kind === "constant") {
     const date = interpretMappedValue({ target: "timestamp.date", rawValue: splitDate.input.value, transforms: splitDate.transforms, specification });
     const time = interpretMappedValue({ target: "timestamp.time", rawValue: splitTime.input.value, transforms: splitTime.transforms, specification });
-    const connector = specification.time.format.includes("T") ? "T" : " ";
-    if (date === null || time === null || resolveMappedTimestamp(`${date}${connector}${time}`, specification) === null) output.push({ code: "mapping-transform-invalid", target: "timestamp", message: "Confirmed split date/time constants do not form a valid canonical instant under the declared timezone semantics." });
+    const connector = mappedTimestampConnector(specification.time.format);
+    if (date === null || time === null || connector===null || resolveMappedTimestamp(`${date}${connector}${time}`, specification) === null) output.push({ code: "mapping-transform-invalid", target: "timestamp", message: "Confirmed split date/time constants do not form a valid canonical instant under the declared timezone semantics." });
   }
   for (const required of ["instrument.market", "action", "quantity", "quantityUnit", "price"] as const) {
     const entry = entriesByTarget.get(required);
@@ -458,8 +544,8 @@ export function validateMappingSpecification(args: { specification: GenericMappi
     if (date?.input.kind === "constant" && time?.input.kind === "constant") {
       const dateValue = applyMappingTransforms(date.input.value, date.transforms);
       const timeValue = applyMappingTransforms(time.input.value, time.transforms);
-      const connector = specification.time.format.includes("T") ? "T" : " ";
-      if (dateValue === null || timeValue === null || !constantTimestampIsValid(`${dateValue}${connector}${timeValue}`, specification)) output.push({ code: "mapping-transform-invalid", target: "timestamp", message: "Confirmed split timestamp constants do not form a valid instant." });
+      const connector = mappedTimestampConnector(specification.time.format);
+      if (dateValue === null || timeValue === null || connector===null || !constantTimestampIsValid(`${dateValue}${connector}${timeValue}`, specification)) output.push({ code: "mapping-transform-invalid", target: "timestamp", message: "Confirmed split timestamp constants do not form a valid instant." });
     }
   }
   if ((combined && split) || (!combined && !(targets.has("timestamp.date") && targets.has("timestamp.time")))) output.push({ code: "mapping-target-conflict", target: "timestamp", message: "Map either one timestamp or exactly one date and one time, never both forms." });
@@ -503,8 +589,52 @@ export function validateMappingSpecification(args: { specification: GenericMappi
     if (!isValidExternalIdentifierNamespace(semantics) || !expectedConfirmation(confirmations, semantics.confirmationRef, { kind: "external-identifier", target, acceptedValue: accepted })) output.push({ code: "mapping-confirmation-required", target, message: "External identifier issuer/scope requires exact current confirmation." });
   }
   const semantics = specification.financialSemantics ?? []; const declared = new Set(semantics.map((item) => item.target));
-  if (semantics.length > MAPPING_SPEC_LIMITS.entries || declared.size !== semantics.length || semantics.some((item) => !hasOnlyKeys(item as unknown as Record<string, unknown>, ["target", "scope", "basis", "authority", "completeness"]) || !financialMappingSet.has(item.target) || !["execution", "reconstructed-trade", "financial-group", "source-file"].includes(item.scope) || !["source-reported", "user-confirmed"].includes(item.basis) || !["authoritative", "advisory"].includes(item.authority) || !["complete", "partial", "unknown"].includes(item.completeness))) output.push({ code: "mapping-target-conflict", target: "financial", message: "Financial semantics must be bounded, valid, and one-to-one with mapped fields." });
+  if (semantics.length > MAPPING_SPEC_LIMITS.entries || declared.size !== semantics.length || semantics.some((item) => !isFinancialSemanticsRuntimeDecodable(item, true) || !financialMappingSet.has(item.target))) output.push({ code: "mapping-target-conflict", target: "financial", message: "Financial semantics must be bounded, valid, and one-to-one with mapped fields." });
   for (const target of financialMappings) if (!declared.has(target)) output.push({ code: "mapping-confirmation-required", target, message: "A financial column requires explicit scope, authority, and completeness semantics." });
+  if (financialMappingSet.has(EXECUTION_COST_TOTAL_TARGET)) {
+    const total = semantics.find((item) => item.target === EXECUTION_COST_TOTAL_TARGET);
+    const decoded = total?.target === EXECUTION_COST_TOTAL_TARGET
+      ? decodeExecutionCostTotalDeclaration(total.executionCostTotal)
+      : { ok: false as const };
+    const mappedComponents = EXECUTION_COST_COMPONENT_TARGETS.filter((target) => financialMappingSet.has(target));
+    const includedComponents = decoded.ok ? decoded.value.includesComponentTargets : [];
+    const componentsMatch = mappedComponents.length === includedComponents.length
+      && mappedComponents.every((target) => includedComponents.includes(target));
+    const includedAreExecutionScoped = includedComponents.every((target) =>
+      semantics.some((item) => item.target === target && item.scope === "execution"));
+    if (includedComponents.some((target) => {
+      const matches = semantics.filter((item) => item.target === target);
+      return matches.length !== 1 || matches[0]!.completeness !== "complete";
+    })) output.push({ code: "mapping-financial-decomposition-incomplete", target: EXECUTION_COST_TOTAL_TARGET, message: "Every included execution-cost component must declare complete evidence." });
+    const reusedColumns = new Set<number>();
+    let sourceReuse = false;
+    for (const target of [...mappedComponents, EXECUTION_COST_TOTAL_TARGET]) {
+      const entry = entriesByTarget.get(target);
+      const columns = entry?.input.kind === "column"
+        ? [entry.input.ordinal]
+        : entry?.input.kind === "compose"
+          ? entry.input.inputs.map((input: { ordinal: number }) => input.ordinal)
+          : [];
+      for (const column of columns) {
+        if (reusedColumns.has(column)) sourceReuse = true;
+        reusedColumns.add(column);
+      }
+    }
+    if (!decoded.ok || !componentsMatch || !includedAreExecutionScoped || sourceReuse) {
+      output.push({ code: "mapping-target-conflict", target: EXECUTION_COST_TOTAL_TARGET, message: "The execution-cost total requires an exact, exhaustive, nonoverlapping execution-component declaration." });
+    }
+    const totalEntry = entriesByTarget.get(EXECUTION_COST_TOTAL_TARGET);
+    if (totalEntry?.input.kind === "constant" && total?.basis !== "user-confirmed") {
+      output.push({ code: "mapping-target-conflict", target: EXECUTION_COST_TOTAL_TARGET, message: "A constant execution-cost total requires a user-confirmed basis." });
+    }
+    if (!expectedConfirmation(confirmations, EXECUTION_COST_TOTAL_CONFIRMATION_REF, {
+      kind: "fee-semantics",
+      target: EXECUTION_COST_TOTAL_TARGET,
+      acceptedValue: executionCostTotalConfirmationValue(mappingDigest),
+    })) {
+      output.push({ code: "mapping-confirmation-required", target: EXECUTION_COST_TOTAL_TARGET, message: "The complete authoritative execution-cost total interpretation requires exact current confirmation." });
+    }
+  }
   return output.values;
 }
 
@@ -541,7 +671,15 @@ export function mappingSpecificationDigest(specification: GenericMappingSpecific
     ? Object.fromEntries(Object.entries(specification.externalIdentifiers).sort(([a], [b]) => a.localeCompare(b)).map(([kind, semantics]) => [kind, semantics ? { issuer: semantics.issuer, scope: semantics.scope } : semantics]))
     : undefined;
   const financialSemantics = specification.financialSemantics
-    ? [...specification.financialSemantics].map((item) => ({ ...item })).sort((a, b) => a.target.localeCompare(b.target))
+    ? [...specification.financialSemantics].map((item) => item.target === EXECUTION_COST_TOTAL_TARGET
+      ? {
+          ...item,
+          executionCostTotal: {
+            version: item.executionCostTotal.version,
+            includesComponentTargets: [...item.executionCostTotal.includesComponentTargets].sort(),
+          },
+        }
+      : { ...item }).sort((a, b) => a.target.localeCompare(b.target))
     : undefined;
   return digest({
     version: specification.version,
@@ -555,6 +693,7 @@ export function mappingSpecificationDigest(specification: GenericMappingSpecific
     feeSemantics: { sign: specification.feeSemantics.sign, includes: specification.feeSemantics.includes },
     externalIdentifiers,
     financialSemantics,
+    ...(specification.moneyDenominations !== undefined ? { moneyDenominations: specification.moneyDenominations.map(binding => ({target: binding.target, column: {...binding.column}})) } : {}),
   });
 }
 export function resolveMappedAction(args: { rawAction: string; rawQuantity: string; specification: GenericMappingSpecification["action"] }): { ok: true; side: "buy" | "sell"; positionEffect: "unspecified" | "open" | "close"; quantity: string } | { ok: false; code: "mapping-invalid" | "action-unresolved" | "action-quantity-contradiction" | "quantity-invalid" } {

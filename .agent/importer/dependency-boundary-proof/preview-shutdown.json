@@ -1,0 +1,74 @@
+{
+  "version": 1,
+  "status": "OWNED_PREVIEWS_STOPPED_ONLY",
+  "ports": [
+    {
+      "port": 4337,
+      "ownedWorkspace": "/private/tmp/vertsai-import-checkpoint-ui-Ro94Bg",
+      "listenerPids": [
+        14274
+      ],
+      "beforeUtc": "2026-10-09T00:38:08.731131+00:00",
+      "ownership": [
+        {
+          "pid": 14274,
+          "cwd": "/private/tmp/vertsai-import-checkpoint-ui-Ro94Bg",
+          "command": "next-server (v16.3.4)"
+        }
+      ],
+      "noListenerAfter": true,
+      "afterUtc": "2026-10-09T00:38:09.306716+00:00"
+    },
+    {
+      "port": 4338,
+      "ownedWorkspace": "/private/tmp/vertsai-import-checkpoint-ui-3ibGec",
+      "listenerPids": [
+        19618
+      ],
+      "beforeUtc": "2026-10-09T00:38:09.345693+00:00",
+      "ownership": [
+        {
+          "pid": 19618,
+          "cwd": "/private/tmp/vertsai-import-checkpoint-ui-3ibGec",
+          "command": "next-server (v16.3.4)"
+        }
+      ],
+      "launcherTerminated": 18608,
+      "noListenerAfter": true,
+      "afterUtc": "2026-10-09T00:38:09.921474+00:00"
+    },
+    {
+      "port": 4339,
+      "ownedWorkspace": "/private/tmp/vertsai-import-checkpoint-ui-0KTHDn",
+      "listenerPids": [
+        22803
+      ],
+      "beforeUtc": "2026-10-09T00:38:09.960039+00:00",
+      "ownership": [
+        {
+          "pid": 22803,
+          "cwd": "/private/tmp/vertsai-import-checkpoint-ui-0KTHDn",
+          "command": "next-server (v16.3.4)"
+        }
+      ],
+      "launcherTerminated": 21773,
+      "noListenerAfter": true,
+      "afterUtc": "2026-10-09T00:38:10.538715+00:00"
+    }
+  ],
+  "otherUserServersTouched": false,
+  "ownedSessionCompletion": [
+    {
+      "session": 38590,
+      "exit": 143
+    },
+    {
+      "session": 90433,
+      "exit": 0
+    },
+    {
+      "session": 79548,
+      "exit": 0
+    }
+  ]
+}

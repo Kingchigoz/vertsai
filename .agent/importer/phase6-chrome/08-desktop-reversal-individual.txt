@@ -1,0 +1,284 @@
+Window: "127.0.0.1:4319", App: Google Chrome.
+0 standard window 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/, Secondary Actions: Raise
+	1 container 127.0.0.1:4319 - Google Chrome - Curious, URL: 127.0.0.1:4319/
+		2 container
+			3 toolbar
+				4 button Back
+				5 button (disabled) Forward
+				6 button Reload
+				7 container
+					8 pop up button View site information
+					9 text field (settable) Address and search bar, Value: 127.0.0.1:4319, Placeholder: Ask Google or type a URL
+					10 button Bookmark this tab
+				11 container
+					12 pop up button Phantom
+Has access to this site
+					13 pop up button Open Claude
+Has access to this site
+					14 pop up button Llama Logic
+Wants access to this site
+					15 pop up button Extensions
+				16 button Curious
+				17 pop up button Chrome
+			18 toolbar Bookmarks
+				19 toolbar Saved Tab Groups
+					20 saved tab group button  ⌛Lagos buyer intelligence agent architecture group - Opened
+					21 saved tab group button  ✅Vertsai Development system group - Opened
+					22 saved tab group button  Vertsai Insights agentic foundation group - Opened
+					23 button Tab groups
+				24 splitter Separator
+				25 bookmark button stonk ↓ $3.08K | Axiom SOL
+				26 bookmark button LAKEWAR $2.89K | Pump
+				27 bookmark folder button All Bookmarks
+				28 splitter Separator
+			29 container
+				30 scroll area
+					31 HTML content DevTools, URL: devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@3ff7ac5a9224be9156d7f8703a06e22890aafd34/&targetType=tab&can_dock=true
+						32 container
+							33 container
+								34 container
+									35 toolbar
+										36 text Dimensions:
+										37 pop up button Device type, Value: Responsive
+											38 (selected) Responsive
+										39 stepper (settable, float) Width, Value: 1280
+										40 text ×
+										41 stepper (settable, float) Height (leave empty for full), Value: 800
+										42 pop up button Zoom, Value: Fit to window
+											43 (selected) Fit to window
+										44 pop up button Throttling, Value: Disabled: No throttling
+											45 (selected) Disabled: No throttling
+										46 pop up button 'Save-Data': default
+											47 (selected) 'Save-Data': default
+										48 button Rotate
+									49 toolbar
+										50 button More options
+									51 container
+								52 container
+									53 container
+										54 container
+											55 container Main toolbar
+												56 toolbar
+													57 container Select an element in the page to inspect it, Help: Select an element in the page to inspect it - ⌘ ⇧ C
+														58 toggle button Select an element in the page to inspect it - ⌘ ⇧ C, Value: 0
+													59 container Toggle device toolbar, Help: Toggle device toolbar - ⌘ ⇧ M
+														60 toggle button Toggle device toolbar - ⌘ ⇧ M, Value: 1
+												61 container
+													62 tab group Panels
+														63 tab (settable, integer) Elements, Value: 0
+														64 tab (selected) Console, Value: 1
+														65 tab (settable, integer) Sources, Value: 0
+														66 tab (settable, integer) Network, Value: 0
+														67 tab (settable, integer) Performance, Value: 0
+														68 tab (settable, integer) Memory, Value: 0
+														69 tab (settable, integer) Application, Value: 0
+														70 tab (settable, integer) Security, Value: 0
+													71 pop up button More tabs
+												72 toolbar
+													73 container Open Issues to view 61 issues: 61 possible improvements
+														74 button Open Issues to view 61 issues: 61 possible improvements
+													75 button Page: Main
+													76 button  AI assistance, Help: Open AI assistance panel
+													77 container Settings, Help: Settings - F1 - ⇧ ?
+														78 button Settings - F1 - ⇧ ?
+													79 pop up button Customize and control DevTools
+														80 button Customize and control DevTools
+													81 container Close
+														82 button Close
+											83 container Console panel
+												84 container console
+													85 container
+														86 toolbar
+															87 container Show Console sidebar
+																88 button Show Console sidebar
+															89 container Clear console, Help: Clear console - Ctrl L - ⌘ K
+																90 button Clear console - Ctrl L - ⌘ K
+															91 container Collapse all
+																92 button Collapse all
+															93 button JavaScript context: top
+															94 container Create live expression
+																95 button Create live expression
+															96 text entry area (settable) Filter
+																97 text Filter
+															98 pop up button Log level: Default levels
+																99 text Default levels
+															100 container Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 61 possible improvements
+																101 button Some problems no longer generate console messages, but are surfaced in the Issues tab Click to view 61 possible improvements
+															102 container Console settings
+																103 toggle button Console settings, Value: 0
+															104 container 2 messages in console
+														105 container
+															106 container
+																107 container %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools
+																	108 container  Download the React DevTools for a better development experience: https://react.dev/link/react-devtools Stack table collapsed
+																		109 container
+																			110 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			111 text Download the React DevTools for a better development experience: 
+																			112 link https://react.dev/link/react-devtools
+																				113 text https://react.dev/link/react-devtools
+																114 container [HMR] connected
+																	115 container  [HMR] connected Stack table collapsed
+																		116 container
+																			117 button forward-logs-shared.js:45, Help: webpack-internal:///Users/king/Documents/vertsai/node_modules/next/dist/next-devtools/shared/forward-logs-shared.js:45
+																			118 text [HMR] connected
+															119 container
+																120 container
+																	121 text entry area (settable) Console prompt, Value: Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+
+																		122 text Press cmd i to turn on code suggestions Press cmd x to disable code suggestions
+										123 container Drawer
+											124 container
+												125 toolbar
+													126 pop up button More tools
+														127 button More tools
+												128 tab group
+													129 tab (selected) Console, Value: 1
+													130 tab (settable, integer) AI assistance, Value: 0
+												131 toolbar
+													132 container Toggle drawer orientation
+														133 button Toggle drawer orientation
+													134 container Expand drawer
+														135 button Expand drawer
+													136 container Close drawer
+														137 button Close drawer
+												138 container Console panel
+							139 text DevTools is docked to right 
+				140 scroll area
+					141 HTML content 127.0.0.1:4319/
+						142 container
+							143 text Vertsai · isolated synthetic importer fixture
+							144 heading Review financial enrichment, Value: 1
+								145 text Review financial enrichment
+							146 text These local scenarios derive from actual retained-source import jobs and enrichment transactions. No live account, credentials or production writes.
+							147 text Fixture scenario
+							148 pop up button Fixture scenario, Value: Reversal enrichment
+								149 (selected) Reversal enrichment
+							150 button Refresh and reset acknowledgments
+							151 button Read committed fixture receipt
+							152 container Compare with existing trades
+								153 heading Compare with existing trades, Value: 2
+									154 text Compare with existing trades
+								155 text Ordinary import does not overwrite existing finances. Compare this confirmed source, then explicitly apply one complete identity-connected unit at a time. Unavailable values are never zero.
+								156 button Compare confirmed source
+								157 button Read saved enrichment preview
+								158 definition list
+									159 container eligible
+										160 text eligible
+									161 text 1
+									162 container no change
+										163 text no change
+									164 text 0
+									165 container conflict
+										166 text conflict
+									167 text 0
+									168 container unsupported
+										169 text unsupported
+									170 text 0
+									171 container resource limit
+										172 text resource limit
+									173 text 0
+								174 container
+									175 text 1  complete units · page  1  of  1  · at most 50 shown
+								176 content list
+									177 container
+										178 text 2 trades  ·  eligible  ·  USD financial evidence improved
+										179 button Review this unit
+								180 container Enrichment unit pages
+									181 button (disabled) Previous units
+									182 button (disabled) Next units
+								183 heading Current financial enrichment preview · USD, Value: 3
+									184 text Current financial enrichment preview ·  USD
+								185 container
+									186 text Richer source:  synthetic.csv . Changed facts:  totalCost, reportedNet, effectiveNet . This affects all  2  members together.
+								187 container
+									188 disclosure triangle All 2 member comparisons · USD
+										189 text All 
+										190 text 2
+										191 text  member comparisons · 
+										192 text USD
+									193 content list
+										194 container
+											195 heading XYZ, Value: 3
+												196 text XYZ
+											197 text import-03441301ec451e0fbebdd345b230433903ce703b
+											198 definition list
+												199 container Computed gross
+													200 text Computed gross
+												201 container
+													202 text Current:  $480.00 · calculated Proposed:  $480.00 · calculated
+												203 container Total costs
+													204 text Total costs
+												205 container
+													206 text Current:  Unavailable Proposed:  $4.80 · source reported
+												207 container Effective net
+													208 text Effective net
+												209 container
+													210 text Current:  Unavailable Proposed:  $475.20 · user confirmed
+										211 container
+											212 heading XYZ, Value: 3
+												213 text XYZ
+											214 text import-c629cd3c2e1deea3f6234940540359fe4aac689a
+											215 definition list
+												216 container Computed gross
+													217 text Computed gross
+												218 container
+													219 text Current:  $10.00 · calculated Proposed:  $10.00 · calculated
+												220 container Total costs
+													221 text Total costs
+												222 container
+													223 text Current:  Unavailable Proposed:  $0.85 · source reported
+												224 container Effective net
+													225 text Effective net
+												226 container
+													227 text Current:  Unavailable Proposed:  $9.15 · user confirmed
+								228 disclosure triangle Original and richer source references
+									229 text Original and richer source references
+								230 container
+									231 text Original combined net:  $484.35 .  The proposed individual results replace the active combined contribution; it is not counted twice.
+								232 text For complete row reports and costs, you may separately declare that each row report is realized net after its row fee. The opening piece is minus its apportioned fee; the closing piece receives the remaining report. Existing proportional fee splitting and exact conservation apply under the account trading-day policy.
+								233 button Keep combined-only results
+								234 container Authorize this current financial change
+									235 text Authorize this current financial change
+									236 container
+										237 checkbox Value: 0, I reviewed the current and proposed USD financial basis for all 2 trades and authorize this complete unit.
+										238 text I reviewed the current and proposed  USD  financial basis for all  2  trades and authorize this complete unit.
+									239 container
+										240 checkbox Value: 0, I confirm the realized-net-after-row-fee allocation rule for this exact unit and richer source. This is my explicit allocation authority, not provider authority.
+										241 text I confirm the realized-net-after-row-fee allocation rule for this exact unit and richer source. This is my explicit allocation authority, not provider authority.
+								242 button (disabled) Apply financial enrichment to 2 trades
+								243 text No other unit is applied automatically. Refreshing or changing the source, mapping or unit clears both acknowledgments.
+								244 disclosure triangle Recover a committed enrichment receipt
+									245 text Recover a committed enrichment receipt
+							246 disclosure triangle Isolated local operations (8)
+								247 text Isolated local operations (
+								248 text 8
+								249 text )
+			250 container Infobar Container
+				251 container Infobar
+					252 container
+						253 text "Claude" started debugging this browser
+						254 button Cancel
+					255 button Close
+			256 pop up button Tab search
+			257 container
+				258 tab group
+					259 tab (selected, settable, boolean) 127.0.0.1:4319 - Memory usage - 258 MB, Value: on
+						260 button Close
+			261 button New Tab
+			262 button Open Gemini in Chrome
+	263 close button
+	264 full screen button Help: this button also has an action to zoom the window, Secondary Actions: zoom the window
+	265 minimize button
+266 menu bar
+	267 Chrome
+	268 File
+	269 Edit
+	270 View
+	271 History
+	272 Bookmarks
+	273 Profiles
+	274 Tab
+	275 Window
+	276 Help
+
+The focused UI element is 188 disclosure triangle All 2 member comparisons · USD

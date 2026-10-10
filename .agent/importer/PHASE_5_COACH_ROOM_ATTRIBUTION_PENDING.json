@@ -1,0 +1,9 @@
+{
+  "at_utc": "2026-10-08T07:56:56.131327+00:00",
+  "path": "tests/coach-room.test.ts",
+  "baseline_sha256": "190469c9093c5e270417566f5ea7734fbf70e580eecc9a235afd6fc02d6ba6c8",
+  "current_sha256": "50cf32b5f3cac0564f4f713a2b35e426e58dd42edf1f9b75e53c473db64380b8",
+  "backup": "/private/tmp/vertsai-phase5-coach-room-attribution-gtqtp5s5/tests/coach-room.test.ts",
+  "status": "Attribution pending; no production/test source modified by root",
+  "request": "Sol confirm whether own edit or concurrent before final importer candidate"
+}

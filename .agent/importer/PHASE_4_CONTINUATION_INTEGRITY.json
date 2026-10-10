@@ -1,0 +1,116 @@
+{
+  "at_utc": "2026-10-08T02:23:09.678237+00:00",
+  "status": "interim mechanical integrity only, not acceptance",
+  "guarded_count": 129,
+  "changes": [
+    {
+      "path": ".env.example",
+      "old": "b529027f3a825467bb1b622a93cc2454b564e560e04ff129ef64f75520557617",
+      "new": "a9bd840ecf5f31d7bfe23049ebfe1e978d7b3e4d29306267ab0e186c2edf5376",
+      "authorized": true
+    },
+    {
+      "path": "app/app/trades/import/page.tsx",
+      "old": "978bf041b52907c1e13aea854845a4c8a37df8f4478f0b43e6b924a65c380886",
+      "new": "3a754669418ad970e18c209f4a0621c5a6d3826d00f8b86413ea97aeb25166c1",
+      "authorized": true
+    },
+    {
+      "path": "components/app/import/GenericTradeImport.tsx",
+      "old": "ee811cfbbbc2e02b74006115ec5ed09403ef270dd63afaa77cd5c877adb18c4c",
+      "new": "eaed05d954fe2360ebf80ab1e86ecd47845ce6fd17fe23bf9fec649d5c9ecf20",
+      "authorized": true
+    },
+    {
+      "path": "components/app/import/ImportSessionRecovery.tsx",
+      "old": "922dbd41f45f4a3c1a86662ef112e9a14783079afdf0a36d8176c327183b8fea",
+      "new": "34a7f79dba515989f1f8bbe758d74131ce27a7d566b3d74b3d8453d6befc3e62",
+      "authorized": true
+    },
+    {
+      "path": "components/app/import/TradeImportEntry.tsx",
+      "old": "29bf87075dd9b40071ec67c54bdd92417b57eae42737b0753c0bfa7c7f27c6d1",
+      "new": "2a428c756f5b3e36c2a4af87f740ea058dda560ced86b015d1857a70a4c92b4a",
+      "authorized": true
+    },
+    {
+      "path": "components/app/import/import-client-port.ts",
+      "old": "36495ec1c46d5552d89e8665191e94ac4dc7b5112f7a160f28f512db19d1c409",
+      "new": "dfd6893b456d5f33cf70df81a1f7f9c47ccd58aaaad4099bb753d97db520b9f6",
+      "authorized": true
+    },
+    {
+      "path": "firestore.indexes.json",
+      "old": "90b970271d37b90516b9a745fe367445abe00d11be6c41fba6745248f5259f7c",
+      "new": "47e681a6cc51530faa753a707331db150655cea440179169766ee88ffb0caf05",
+      "authorized": true
+    },
+    {
+      "path": "lib/firestore/import-jobs.ts",
+      "old": "686ef1e0dd5b3132a9d65bc7456b8fe22cc2a0fe0adfa3dd5b262db7f7c809f4",
+      "new": "ef31783c3eaf4782a9f83efcca5060f5d20b9bebf4ff9aa1c9dede3413be1754",
+      "authorized": true
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "old": "8edd79628dbf6d1620cd337ae50d978cb672ae2772502f7d1413017c5660740f",
+      "new": "fed12c51d948dcde2aa45576d7a6648ee78213a50f072ee035214170ebccaad1",
+      "authorized": true
+    },
+    {
+      "path": "lib/firestore/imports.ts",
+      "old": "d723cf7b72f1c4446d691f4f04f91be8e82c76ed58992685ce5a149f9600886e",
+      "new": "b2f51a2659a0c7b7fdac81e251a9facc98c05e4c5c96c5a15ddb881299cd0728",
+      "authorized": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-labels.ts",
+      "old": "d5d38cab93d6c73a8b2a5e58dde5cdb31e8cc5e874ca43c9d49fd26f7756aab8",
+      "new": "fba8e5e9eed4a1f490a0a79032155205cd6563194855c20bed1b20bb089aea35",
+      "authorized": true
+    },
+    {
+      "path": "lib/trading/import/import-ui-state.ts",
+      "old": "fcfc90187ab784800a66337991d71c593b261abbe49a4911f909203f527a1917",
+      "new": "bc9b0be5565e24c27223c0480b48ccff7da07774de9ae039264cfffb9c2a9a26",
+      "authorized": true
+    },
+    {
+      "path": "tests/helpers/import-firestore.ts",
+      "old": "4e60461de1e8b62a6928f8fba97b10b2bc355c3a6d812e43ef368febf267b81e",
+      "new": "f484e44285303ffd03b592cf3c273907afd4a7b9696510ee64fda63af6fdcd0a",
+      "authorized": true
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "old": "0ab79873ec2e5e2d2a8ea1b6ea044a09fb592b14d0a85465ea7d0ea293e8445d",
+      "new": "7c8e91bfe3d496c56fabd34e983e53e8de78f9e8ed0ce95feaa127d126801879",
+      "authorized": true
+    }
+  ],
+  "unexpected_changes": [],
+  "frozen_evidence": [
+    {
+      "path": ".agent/importer/PHASE_4_CONTRACT.md",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-12-hashes.json",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-10-hashes.json",
+      "matches": true
+    },
+    {
+      "path": "tests/fixtures/import-phase-3-slice-11-hashes.json",
+      "matches": true
+    },
+    {
+      "path": ".agent/importer/PHASE_3_HUMAN_CHECKPOINT.md",
+      "matches": true
+    }
+  ],
+  "HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "staging": ""
+}

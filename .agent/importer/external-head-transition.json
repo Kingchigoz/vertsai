@@ -1,0 +1,16 @@
+{
+  "from_HEAD": "b9b5ba2bf2952983e29457bf59d3ac1655d05c56",
+  "to_HEAD": "ffa03c9c743e2684e603d157f5d20ebdfe94a7ad",
+  "committed_paths": [
+    "lib/coach-ai.ts",
+    "lib/coach-memory-intent.ts",
+    "lib/coach-memory.ts",
+    "lib/coach-room.ts",
+    "lib/firestore/coach-memory.ts",
+    "tests/coach-memory-intent.test.ts",
+    "tests/coach-memory.test.ts"
+  ],
+  "workflow_git_writes": "none",
+  "unexpected_changes_to_protected_accepted_files": [],
+  "accepted_slice10_manifest_still_frozen": true
+}

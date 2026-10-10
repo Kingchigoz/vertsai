@@ -1,3 +1,4 @@
+import {financialPnl} from "@/components/app/FinancialCoverage";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
@@ -37,7 +38,6 @@ import { listSetupExamples, signSetupExamplePreviews } from "@/lib/firestore/set
 import { firstTradeScreenshots, readSetupPerformance } from "@/lib/firestore/playbook-performance";
 import { formatProfitFactor } from "@/lib/trading/account-analytics";
 import { MARKET_SPECS } from "@/lib/trading/markets";
-import { formatPnl } from "@/lib/trading/money";
 import {
   EXAMPLE_CLASSIFICATION_SHORT_LABELS,
   RULE_SECTIONS,
@@ -399,8 +399,8 @@ function CurrencyBreakdown({ currencies }: { currencies: CurrencyPerformance[] }
             <tr key={entry.currency} className="border-line border-t">
               <td className="py-2">{entry.currency}</td>
               <td className="py-2">{entry.trades}</td>
-              <td className={cn("py-2", toneText(tone(entry.netPnlMinor)))}>{formatPnl({ minor: entry.netPnlMinor, currency: entry.currency })}</td>
-              <td className={cn("py-2", toneText(tone(entry.avgTradeMinor)))}>{formatPnl({ minor: entry.avgTradeMinor, currency: entry.currency })}</td>
+              <td className={cn("py-2", toneText(tone(entry.netPnlMinor)))}>{financialPnl(entry.netPnlMinor,entry.currency)}</td>
+              <td className={cn("py-2", toneText(tone(entry.avgTradeMinor)))}>{financialPnl(entry.avgTradeMinor,entry.currency)}</td>
               <td className="py-2">{formatProfitFactor(entry.profitFactor)}</td>
             </tr>
           ))}

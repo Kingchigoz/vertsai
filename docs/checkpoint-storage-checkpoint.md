@@ -1,0 +1,9 @@
+# External checkpoint storage successor
+
+The four operator-externalized `.agent/**/history/*.json.gz` packages keep their original SHA256 pins. Readers choose the repository path when present, then the same relative path under `VERTSAI_CHECKPOINT_DIR` when present, then `~/Developer/vertsai-checkpoints`. A selected corrupt archive, directory or symlink fails immediately. If all locations are missing, the error lists the relative path and searched locations. Older tracked archives remain repository-only.
+
+The storage successor authenticates every changed helper, test dispatch and ignore rule against its exact predecessor. Its hash-pinned delta and metadata closure reuse the existing pre-Accounts package instead of creating another large archive. The predecessor is the operator's stripped branch tip plus the explicitly declared original grid/name archive dependencies needed to execute the original tests; these dependencies were not tracked at that rewritten tip. Other branch work remains byte-identical.
+
+The first four current top-checkpoint callbacks dispatch the complete original whole test file in an isolated, authenticated predecessor tree. All original leaves (six on trade-forms-left, seven on accounts-name-column) execute with their original assertions, source hashes, modes, reporter and no test-name filter. The two historical callbacks remain byte-identical. Every restored source and artifact is verified before and after execution. The new focused storage tests additionally authenticate the actual changed current bytes, inverse reconstruction, closed additions and execution evidence. Missing archives fail; no tests skip.
+
+Only small JSON deltas, metadata, text diffs and source files are added. Restored archives exist only in temporary test trees, which are removed after verification. The ignore rule prevents future large packages from entering git without changing tracking for older committed packages.

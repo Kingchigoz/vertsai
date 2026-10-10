@@ -114,7 +114,10 @@ describe("the presence hint", () => {
     assert.deepEqual(parsePresence("1.0123456789abcdef.110.2"), { tag, accounts: true, finance: true, setups: false, financeWrites: 2 });
     assert.deepEqual(parsePresence("1.0123456789abcdef.11.2"), { tag, accounts: true, finance: true, setups: null, financeWrites: 2 }, "two flags: setups unknown");
     assert.equal(serializePresence({ tag, accounts: true, finance: true, setups: null, financeWrites: 2 }), "1.0123456789abcdef.11.2", "unknown setups writes the original form");
-    assert.deepEqual(parsePresence("1.0123456789abcdef.1101.2"), UNKNOWN_PRESENCE, "anything longer is not ours");
+    assert.deepEqual(parsePresence("1.0123456789abcdef.11011.2"), UNKNOWN_PRESENCE, "anything longer is not ours");
+    /* A fourth flag (a current Development focus) is written only once known, with setups held as unknown before it. */
+    assert.equal(serializePresence({ tag, accounts: true, finance: true, setups: null, development: true, financeWrites: 2 }), "1.0123456789abcdef.11x1.2");
+    assert.deepEqual(parsePresence("1.0123456789abcdef.11x1.2"), { tag, accounts: true, finance: true, setups: null, development: true, financeWrites: 2 });
     const now = parsePresence("1.0123456789abcdef.11.2");
     assert.equal(applyPresence(now, tag, { setups: true }).setups, true);
     assert.equal(applyPresence(now, tag, { setups: true }).financeWrites, 2, "a setup is not a Finance write");
@@ -142,6 +145,7 @@ describe("the presence hint", () => {
       "app/app/accounts/page.tsx",
       "app/app/calendar/loading.tsx",
       "app/app/calendar/page.tsx",
+      "app/app/development/actions.ts",
       "app/app/development/loading.tsx",
       "app/app/development/page.tsx",
       "app/app/finance/(workspace)/layout.tsx",

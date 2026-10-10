@@ -104,3 +104,14 @@ test that deleting a withdrawal removes its allocation; the inventory confirms n
 4. Re-run the read-only inventory and confirm zero Finance documents remain before real use.
 
 Any record added for further testing must be appended here with its docId.
+
+## Account: QA Coach (synthetic) — Coach QA account, synthetic Finance records
+
+- Account id `ROil3YDwPBTqH5ULubmp` (cash). The whole account is Coach QA data (see `docs/coach-qa-data.md`).
+- Added 2026-10-06 through the Withdrawals form, to verify Coach Finance awareness (Finance around a day, and
+  trading before and after each withdrawal).
+
+| collection | docId | what | amount | status | description |
+|---|---|---|---|---|---|
+| financeEntries | 07f237e02c914f30a4b5c72b06b9ff68 | withdrawal, 2026-09-25 | 500.00 | completed | QA withdrawal (synthetic QA) |
+| financeEntries | 74d2edbdce3d45c086e20291482f77d7 | withdrawal, 2026-10-01 | 300.00 | completed | QA withdrawal 2 (synthetic QA) |

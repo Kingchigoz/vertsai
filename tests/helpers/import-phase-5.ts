@@ -1,4 +1,3 @@
-import { currentCheckpointHash } from "./import-checkpoint-boundary.ts";
 import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import {createHash} from "node:crypto";
@@ -152,6 +151,6 @@ export function currentPhase6Hash(path:string,prior:unknown):unknown {
  assert.equal(hash(authorityPath),"010b9238643fb21f2d32590b4f4ce4448dc228d3f230323aebd6bb4d228f8997");assert.equal(hash(adminPath),"6446c3cd8524754784e2db8ccd04746378369d54f5b0e7aa996289930ba8a33f");assert.equal(hash(admin2Path),"2190aba69cbbdbcacb0725c8c1a2e59d1afd0b0b2991c928a7e2615e8041bd53");
  const authority=JSON.parse(readFileSync(authorityPath,"utf8")) as {existing:{path:string}[]},admin=JSON.parse(readFileSync(adminPath,"utf8")) as {additional_existing_paths:{path:string}[]},admin2=JSON.parse(readFileSync(admin2Path,"utf8")) as {additional_existing_paths:{path:string}[];expected_post_sha256:string},allowed=new Set([...authority.existing,...admin.additional_existing_paths,...admin2.additional_existing_paths].map(value=>value.path));assert.equal(allowed.size,53);assert.deepEqual(admin.additional_existing_paths.map(value=>value.path),["lib/server/import-financial-policy.ts"]);assert.deepEqual(admin2.additional_existing_paths.map(value=>value.path),["tests/import-phase-3-session-repository.test.ts"]);assert.equal(hash("lib/server/import-financial-policy.ts"),"cc627a44eb9ae0782d3ecd9c4d2ba8db460933e6064d77d12a4946699f7186a9");assert.equal(hash(admin2.additional_existing_paths[0]!.path),admin2.expected_post_sha256);
  const manifest=JSON.parse(readFileSync(target,"utf8")) as {accepted_phase5_union:Record<string,string>;explicit_supersessions:Record<string,{old:string;new:string;reason:string}>;candidate_files:Record<string,string>};assert.equal(Object.keys(manifest.accepted_phase5_union).length,256);assert.equal(manifest.accepted_phase5_union[path],prior,path);
- const record=manifest.explicit_supersessions[path];if(!record)return currentCheckpointHash(path,prior);
- assert.ok(allowed.has(path),path);assert.equal(record.old,prior,path);assert.match(record.new,/^[a-f0-9]{64}$/);assert.notEqual(record.new,record.old,path);assert.ok(record.reason.length>0);assert.equal(record.new,manifest.candidate_files[path],path);assert.equal(hash(path),currentCheckpointHash(path,record.new),path);return currentCheckpointHash(path,record.new);
+ const record=manifest.explicit_supersessions[path];if(!record)return prior;
+ assert.ok(allowed.has(path),path);assert.equal(record.old,prior,path);assert.match(record.new,/^[a-f0-9]{64}$/);assert.notEqual(record.new,record.old,path);assert.ok(record.reason.length>0);assert.equal(record.new,manifest.candidate_files[path],path);assert.equal(hash(path),record.new,path);return record.new;
 }

@@ -1,5 +1,221 @@
 [
   {
+    "path": ".agent/accounts-1440-successor/AUTHORITY.json",
+    "mode": "644",
+    "bytes": 26112,
+    "sha256": "636eb1b8dce227255e62400b3536c73f4797620dadca1023f967900c893e45cd"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/diffs/27216282e11dd9c4fa65651a5d6befae5272e76ff0fb893b0647075786edd1f6.diff",
+    "mode": "644",
+    "bytes": 571,
+    "sha256": "27216282e11dd9c4fa65651a5d6befae5272e76ff0fb893b0647075786edd1f6"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/diffs/50ccaab90e39949e89ffae602fba7376af6bbdd02ce372c2f1d1f6770fcc0bc4.diff",
+    "mode": "644",
+    "bytes": 14185,
+    "sha256": "50ccaab90e39949e89ffae602fba7376af6bbdd02ce372c2f1d1f6770fcc0bc4"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/history/1fa085bad1986b86a5f3b08923b177e6934a8a3777df0182b0650742ea2d0200.txt",
+    "mode": "644",
+    "bytes": 4392,
+    "sha256": "1fa085bad1986b86a5f3b08923b177e6934a8a3777df0182b0650742ea2d0200"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/history/4d4107ea6dc738731524293f12c073a0214b165f892e6938852ec10e08f3bb3d.txt",
+    "mode": "644",
+    "bytes": 21230,
+    "sha256": "4d4107ea6dc738731524293f12c073a0214b165f892e6938852ec10e08f3bb3d"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/history/7a07ce3c4fbaa8a9c03ee841f3a89bfe02fa12442f2f2331d6d2ea6efb460c89.json",
+    "mode": "644",
+    "bytes": 6753,
+    "sha256": "7a07ce3c4fbaa8a9c03ee841f3a89bfe02fa12442f2f2331d6d2ea6efb460c89"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/history/7d4d6c93e25304ef46bfd1f7df4778551b2a9c156a3bbe3e4ca54c527083cab2.txt",
+    "mode": "644",
+    "bytes": 13311,
+    "sha256": "7d4d6c93e25304ef46bfd1f7df4778551b2a9c156a3bbe3e4ca54c527083cab2"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/history/8c19108cb72af2677ff009113ebb52f8b25a987ddcebfc109a8bdf1f046499b2.json",
+    "mode": "644",
+    "bytes": 567759,
+    "sha256": "8c19108cb72af2677ff009113ebb52f8b25a987ddcebfc109a8bdf1f046499b2"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/history/a914ec3befe3be837f58e98cc5e46e8fb734876e0a29552cea96eceb1cba1e66.txt",
+    "mode": "644",
+    "bytes": 21230,
+    "sha256": "a914ec3befe3be837f58e98cc5e46e8fb734876e0a29552cea96eceb1cba1e66"
+  },
+  {
+    "path": ".agent/accounts-1440-successor/history/pre-accounts-1440-overlay.json",
+    "mode": "644",
+    "bytes": 108212,
+    "sha256": "3caec909c8ee4b30372d7f0f4690bd7dfd8b916138ff78cea878ecef6482f7e4"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/AUTHORITY.json",
+    "mode": "644",
+    "bytes": 20799,
+    "sha256": "63346ab5227d9c373864c95ab2651b4e9cde3dcccbfe1569607173e0e148b2a1"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/diffs/29033251573a06577b49ba4f24af702114de1f15242443970cc34ddf19525f65.diff",
+    "mode": "644",
+    "bytes": 597,
+    "sha256": "29033251573a06577b49ba4f24af702114de1f15242443970cc34ddf19525f65"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/diffs/7ab9e0ab7a18d8ba53ac51baa4ecad2428c1dfcb9de8b82db588783219c1751c.diff",
+    "mode": "644",
+    "bytes": 10239,
+    "sha256": "7ab9e0ab7a18d8ba53ac51baa4ecad2428c1dfcb9de8b82db588783219c1751c"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/diffs/89afbdc28f2d3346a9b3e690924c47c9101551de5d26f8c24b53459e9f0517a7.diff",
+    "mode": "644",
+    "bytes": 9921,
+    "sha256": "89afbdc28f2d3346a9b3e690924c47c9101551de5d26f8c24b53459e9f0517a7"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/diffs/ea3d96c18276a201063624226423ae65ab57dbad34683fc0606fa34eaae1603e.diff",
+    "mode": "644",
+    "bytes": 3854,
+    "sha256": "ea3d96c18276a201063624226423ae65ab57dbad34683fc0606fa34eaae1603e"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/09cf40d6164af3126d1de9d9c6d10eeb8c5133b871360c3734164f3de338e0a5.txt",
+    "mode": "644",
+    "bytes": 3517,
+    "sha256": "09cf40d6164af3126d1de9d9c6d10eeb8c5133b871360c3734164f3de338e0a5"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/29ac8963b8fb02e5d161765be08de80231caf618d6b309a1402e25d746e045ec.json",
+    "mode": "644",
+    "bytes": 6750,
+    "sha256": "29ac8963b8fb02e5d161765be08de80231caf618d6b309a1402e25d746e045ec"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5.txt",
+    "mode": "644",
+    "bytes": 6450,
+    "sha256": "33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/6283582267a8c04978465f91fe9b5a95b1d0e6f7c78222603fbbeedcfe1dc895.txt",
+    "mode": "644",
+    "bytes": 21226,
+    "sha256": "6283582267a8c04978465f91fe9b5a95b1d0e6f7c78222603fbbeedcfe1dc895"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/b216bf34c99e675bb873b9cf0fa1681e87e8e779733a384270cb5d609241348e.txt",
+    "mode": "644",
+    "bytes": 9323,
+    "sha256": "b216bf34c99e675bb873b9cf0fa1681e87e8e779733a384270cb5d609241348e"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/d720f21fcac13e6127f5b3a349c91c65876c51ceb37b50466df3cd753b911add.txt",
+    "mode": "644",
+    "bytes": 4637,
+    "sha256": "d720f21fcac13e6127f5b3a349c91c65876c51ceb37b50466df3cd753b911add"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/da794dfa8b6023a7cb9559bebbe9c58839a778a1eb5c1b3b4467a936973c96ea.json",
+    "mode": "644",
+    "bytes": 559224,
+    "sha256": "da794dfa8b6023a7cb9559bebbe9c58839a778a1eb5c1b3b4467a936973c96ea"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/ec84630353952f2e1d1c421f4552955f613257711e715a866e607a8e219188f0.json",
+    "mode": "644",
+    "bytes": 11422,
+    "sha256": "ec84630353952f2e1d1c421f4552955f613257711e715a866e607a8e219188f0"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305.txt",
+    "mode": "644",
+    "bytes": 21152,
+    "sha256": "f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/f2e7675c74d05392ddca103ea989825d8dc878016f6a23881b1fb9a8231a2156.txt",
+    "mode": "644",
+    "bytes": 4030,
+    "sha256": "f2e7675c74d05392ddca103ea989825d8dc878016f6a23881b1fb9a8231a2156"
+  },
+  {
+    "path": ".agent/accounts-grid-successor/history/pre-accounts-grid-sources.json.gz",
+    "mode": "644",
+    "bytes": 56506254,
+    "sha256": "e598c783263094248205af5630c642d30fcf532d35d909f5f8eed69893b059a3"
+  },
+  {
+    "path": ".agent/accounts-name-successor/AUTHORITY.json",
+    "mode": "644",
+    "bytes": 15748,
+    "sha256": "1749f38c1f951fdb0d0fe1c094335740c3f442a4fd5a2827bec519d93c3d5657"
+  },
+  {
+    "path": ".agent/accounts-name-successor/diffs/d6b99f44795d715d38ae8f0eadea8f49a0627235939def991581d3a193ab2637.diff",
+    "mode": "644",
+    "bytes": 9800,
+    "sha256": "d6b99f44795d715d38ae8f0eadea8f49a0627235939def991581d3a193ab2637"
+  },
+  {
+    "path": ".agent/accounts-name-successor/diffs/ff6c0b81fa7214934ff9c6e9b0fa81700c35d65d5f3c94f82c8e44ee2c4c119c.diff",
+    "mode": "644",
+    "bytes": 746,
+    "sha256": "ff6c0b81fa7214934ff9c6e9b0fa81700c35d65d5f3c94f82c8e44ee2c4c119c"
+  },
+  {
+    "path": ".agent/accounts-name-successor/history/04e6d5db856488f180cfb86f0301718e5c3c6e7705567f85184a8e43b33d8a1f.txt",
+    "mode": "644",
+    "bytes": 4135,
+    "sha256": "04e6d5db856488f180cfb86f0301718e5c3c6e7705567f85184a8e43b33d8a1f"
+  },
+  {
+    "path": ".agent/accounts-name-successor/history/6283582267a8c04978465f91fe9b5a95b1d0e6f7c78222603fbbeedcfe1dc895.txt",
+    "mode": "644",
+    "bytes": 21226,
+    "sha256": "6283582267a8c04978465f91fe9b5a95b1d0e6f7c78222603fbbeedcfe1dc895"
+  },
+  {
+    "path": ".agent/accounts-name-successor/history/66c44f4ab2640e1f9d85d5dac9d9c5552785de4f88f767e0ac7f195a1a77f2e6.txt",
+    "mode": "644",
+    "bytes": 11261,
+    "sha256": "66c44f4ab2640e1f9d85d5dac9d9c5552785de4f88f767e0ac7f195a1a77f2e6"
+  },
+  {
+    "path": ".agent/accounts-name-successor/history/a914ec3befe3be837f58e98cc5e46e8fb734876e0a29552cea96eceb1cba1e66.txt",
+    "mode": "644",
+    "bytes": 21230,
+    "sha256": "a914ec3befe3be837f58e98cc5e46e8fb734876e0a29552cea96eceb1cba1e66"
+  },
+  {
+    "path": ".agent/accounts-name-successor/history/c3dfaeee00646a977099194993a6f805164f2670acf4f1704c397fdbbcb2de70.json",
+    "mode": "644",
+    "bytes": 564299,
+    "sha256": "c3dfaeee00646a977099194993a6f805164f2670acf4f1704c397fdbbcb2de70"
+  },
+  {
+    "path": ".agent/accounts-name-successor/history/f30f333dd323293cbb5784b48645b43ffdb5a35be35a8a2adb5593db6c0680ca.json",
+    "mode": "644",
+    "bytes": 6240,
+    "sha256": "f30f333dd323293cbb5784b48645b43ffdb5a35be35a8a2adb5593db6c0680ca"
+  },
+  {
+    "path": ".agent/accounts-name-successor/history/pre-accounts-name-sources.json.gz",
+    "mode": "644",
+    "bytes": 56535036,
+    "sha256": "c8fa2b07ede643092453beeb1724031bdd1fff0c292f17d307b7d143cfe1dba7"
+  },
+  {
     "path": ".agent/coach-journal-successor/AUTHORITY.json",
     "mode": "644",
     "bytes": 865857,
@@ -9090,180 +9306,6 @@
     "sha256": "29eb9d00017938ae6e88eac369e47aa38b0a5005390193958b418389801dfd2d"
   },
   {
-    "path": ".agent/trades-f12-successor/AUTHORITY.json",
-    "mode": "644",
-    "bytes": 126208,
-    "sha256": "3a7de9b745e346a88bf6e834fe94f43b3231313bc7aea744d1df85afb4c5f9ed"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/5706051a56c5f9786f24a0ffc8ead5290f4488ced4cd56b6c224684b9ba95f37.diff",
-    "mode": "644",
-    "bytes": 1774,
-    "sha256": "5706051a56c5f9786f24a0ffc8ead5290f4488ced4cd56b6c224684b9ba95f37"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/62a5866bc1dee70d7c536d5d9ad76461eb01f77ecaea410f020244a013fa739f.diff",
-    "mode": "644",
-    "bytes": 10770,
-    "sha256": "62a5866bc1dee70d7c536d5d9ad76461eb01f77ecaea410f020244a013fa739f"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/91f1580bc8672448091124e2e93c731ce376a4b47b63a1d8547dbc66cb5645cf.diff",
-    "mode": "644",
-    "bytes": 424,
-    "sha256": "91f1580bc8672448091124e2e93c731ce376a4b47b63a1d8547dbc66cb5645cf"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/92247cde3131b74b1756e26322dc1011a065e92451f243461628831365bf84bf.diff",
-    "mode": "644",
-    "bytes": 875,
-    "sha256": "92247cde3131b74b1756e26322dc1011a065e92451f243461628831365bf84bf"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/9e21fa4b1277fd4e4c13a06744c07c01af7b1cdd301ea2f849e0e6a56f1b0711.diff",
-    "mode": "644",
-    "bytes": 1362,
-    "sha256": "9e21fa4b1277fd4e4c13a06744c07c01af7b1cdd301ea2f849e0e6a56f1b0711"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/b39537ca073c88515b76fe692688bcad331c3616387fa2fe3c95342c1ab6fbfb.diff",
-    "mode": "644",
-    "bytes": 2449,
-    "sha256": "b39537ca073c88515b76fe692688bcad331c3616387fa2fe3c95342c1ab6fbfb"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/ee111ece14119340730de7090e1cdc9faf51335f04e62f3262611e9c13d3ff17.diff",
-    "mode": "644",
-    "bytes": 1856,
-    "sha256": "ee111ece14119340730de7090e1cdc9faf51335f04e62f3262611e9c13d3ff17"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/ee4fe06b3d966a909b864e832b585d8aeb791e33ac68ea51b992feae474301d1.diff",
-    "mode": "644",
-    "bytes": 10760,
-    "sha256": "ee4fe06b3d966a909b864e832b585d8aeb791e33ac68ea51b992feae474301d1"
-  },
-  {
-    "path": ".agent/trades-f12-successor/diffs/fe8b34ddbc6455651120520800b3843a8e79b1ee7f687f3af054103b05bb4cdb.diff",
-    "mode": "644",
-    "bytes": 766,
-    "sha256": "fe8b34ddbc6455651120520800b3843a8e79b1ee7f687f3af054103b05bb4cdb"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/0e254964f9a813dabb647869c86b7d38cb3cca146e40ef58d7c8c4ed243df433.txt",
-    "mode": "644",
-    "bytes": 8929,
-    "sha256": "0e254964f9a813dabb647869c86b7d38cb3cca146e40ef58d7c8c4ed243df433"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/1f0a758dcc5592426a94688d4d292ed1f999c66c29991ffcdbd3aac9f39b313c.txt",
-    "mode": "644",
-    "bytes": 6082,
-    "sha256": "1f0a758dcc5592426a94688d4d292ed1f999c66c29991ffcdbd3aac9f39b313c"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/218674d942ea7921f5142cd691e43637eb1a1c61ec35ddad02a93774dfa7055c.txt",
-    "mode": "644",
-    "bytes": 3427,
-    "sha256": "218674d942ea7921f5142cd691e43637eb1a1c61ec35ddad02a93774dfa7055c"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/2eccf86cd1714ab57137d0f632659d87890ebe0cf720feae93ce9716cc10e7d9.txt",
-    "mode": "644",
-    "bytes": 3437,
-    "sha256": "2eccf86cd1714ab57137d0f632659d87890ebe0cf720feae93ce9716cc10e7d9"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/4080eef5103cbcf09de9931bee2235d9b5ed51c962c02d93e9f0748f67f6ca84.txt",
-    "mode": "644",
-    "bytes": 8834,
-    "sha256": "4080eef5103cbcf09de9931bee2235d9b5ed51c962c02d93e9f0748f67f6ca84"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/49fb703c5c235a69d70a0603b4c4b0aa5f4dc0263c01e3a7cdd8122e86bf29bb.txt",
-    "mode": "644",
-    "bytes": 11728,
-    "sha256": "49fb703c5c235a69d70a0603b4c4b0aa5f4dc0263c01e3a7cdd8122e86bf29bb"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/4ac1e59f64bfd160c2329345f197267d33b2d3f32f7564a408446a82ea8b8c40.txt",
-    "mode": "644",
-    "bytes": 9330,
-    "sha256": "4ac1e59f64bfd160c2329345f197267d33b2d3f32f7564a408446a82ea8b8c40"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/56b5849b3ea4e2e20b33349e0b5c6e75f0d7cc8905d516ed4e77956fecca3a2a.txt",
-    "mode": "644",
-    "bytes": 6080,
-    "sha256": "56b5849b3ea4e2e20b33349e0b5c6e75f0d7cc8905d516ed4e77956fecca3a2a"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/58935a08d2916b4b4cbe7c5101ee09b90c8c73254eb736dd38ab6270369c964f.txt",
-    "mode": "644",
-    "bytes": 8115,
-    "sha256": "58935a08d2916b4b4cbe7c5101ee09b90c8c73254eb736dd38ab6270369c964f"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/58f2c211d7d6772c4b5059ad3b2b12d1b8b3dcb0e2ad581fbb4c60bda77c7884.txt",
-    "mode": "644",
-    "bytes": 9188,
-    "sha256": "58f2c211d7d6772c4b5059ad3b2b12d1b8b3dcb0e2ad581fbb4c60bda77c7884"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/751551e608df3baed49c9d3bf6342ced719b560ceeb1a42bc9f29a414821e7ed.txt",
-    "mode": "644",
-    "bytes": 9897,
-    "sha256": "751551e608df3baed49c9d3bf6342ced719b560ceeb1a42bc9f29a414821e7ed"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/8817d59b4a508d52efcc4f4ed1f41096d7714c02030ae8e11f0b046b01f6deb3.json",
-    "mode": "644",
-    "bytes": 20141,
-    "sha256": "8817d59b4a508d52efcc4f4ed1f41096d7714c02030ae8e11f0b046b01f6deb3"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/88ca65f5bb22efb558035cb2ce1d2b958e0146ee98fb48083fc8258fb89bd237.txt",
-    "mode": "644",
-    "bytes": 8073,
-    "sha256": "88ca65f5bb22efb558035cb2ce1d2b958e0146ee98fb48083fc8258fb89bd237"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/b76a2dff72a0e66649e096b41ee08185735aa5859e5e5ace8e56d015954e3201.txt",
-    "mode": "644",
-    "bytes": 21937,
-    "sha256": "b76a2dff72a0e66649e096b41ee08185735aa5859e5e5ace8e56d015954e3201"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/c1e04f0d56bb5f9025248290a010da6f2e01fcf1814795e5903d7b85bb65ee4a.txt",
-    "mode": "644",
-    "bytes": 9497,
-    "sha256": "c1e04f0d56bb5f9025248290a010da6f2e01fcf1814795e5903d7b85bb65ee4a"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/c58527ce2d171070ed29d1da949d343805ffdde8579baea936a55a16cfb8f510.txt",
-    "mode": "644",
-    "bytes": 11832,
-    "sha256": "c58527ce2d171070ed29d1da949d343805ffdde8579baea936a55a16cfb8f510"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/df9bf5f5d8f81c93dcf5f1b8b6385b6b26435ec53d068339524a6561f49bca2d.json.gz",
-    "mode": "644",
-    "bytes": 56566004,
-    "sha256": "df9bf5f5d8f81c93dcf5f1b8b6385b6b26435ec53d068339524a6561f49bca2d"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/eb6a4dbb871b44d605d30cb6218ac91ff7f7324e463f4da46409a797074f5a38.txt",
-    "mode": "644",
-    "bytes": 8607,
-    "sha256": "eb6a4dbb871b44d605d30cb6218ac91ff7f7324e463f4da46409a797074f5a38"
-  },
-  {
-    "path": ".agent/trades-f12-successor/history/f671c418d52e3e51aba020a8c9f82c74720c348a96ccee0b78222f9f580a4f93.txt",
-    "mode": "644",
-    "bytes": 22043,
-    "sha256": "f671c418d52e3e51aba020a8c9f82c74720c348a96ccee0b78222f9f580a4f93"
-  },
-  {
     "path": ".agent/trades-r4-successor/AUTHORITY.json",
     "mode": "644",
     "bytes": 86802,
@@ -9942,240 +9984,6 @@
     "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   {
-    "path": ".agent/trades-r8-successor/AUTHORITY.json",
-    "mode": "644",
-    "bytes": 93259,
-    "sha256": "c9d7546d0bc169ccaeb779b1d75d9e2d3b2fae5c9c839b3d4fcae8820821e674"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/32a990aff582df746c1da9b767c7345b3755cf9c0212944160efbba90221e8e6.diff",
-    "mode": "644",
-    "bytes": 1533,
-    "sha256": "32a990aff582df746c1da9b767c7345b3755cf9c0212944160efbba90221e8e6"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/3554ffa6a598a1a901a62c852a85711e030eef5bfcbfa43c98763b5cf0c11af2.diff",
-    "mode": "644",
-    "bytes": 3484,
-    "sha256": "3554ffa6a598a1a901a62c852a85711e030eef5bfcbfa43c98763b5cf0c11af2"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/5d154c37ebcf6391f582f02a904ef22c42b2ed8453fd0f23e54fe9696675ac27.diff",
-    "mode": "644",
-    "bytes": 1443,
-    "sha256": "5d154c37ebcf6391f582f02a904ef22c42b2ed8453fd0f23e54fe9696675ac27"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/6ea6bc23ac577ef3490fc250d5e450097d2ade54385ca667242856c02907b936.diff",
-    "mode": "644",
-    "bytes": 9845,
-    "sha256": "6ea6bc23ac577ef3490fc250d5e450097d2ade54385ca667242856c02907b936"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/8830ca4a31946c2adf6954b91d6f305b5f9c0ac644e4acc5cbf70d39a5be3035.diff",
-    "mode": "644",
-    "bytes": 3830,
-    "sha256": "8830ca4a31946c2adf6954b91d6f305b5f9c0ac644e4acc5cbf70d39a5be3035"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/9a4495866995119010bb8a0e4e6bed9d98948a5f65cd7166687c0651644b6dbc.diff",
-    "mode": "644",
-    "bytes": 3273,
-    "sha256": "9a4495866995119010bb8a0e4e6bed9d98948a5f65cd7166687c0651644b6dbc"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/a215e81de636921b166116db7d6ec016073e37618b5c3fc60931ae926398e1ba.diff",
-    "mode": "644",
-    "bytes": 1541,
-    "sha256": "a215e81de636921b166116db7d6ec016073e37618b5c3fc60931ae926398e1ba"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/c5c6a66d40d5b1c2d3e31b495c8eeecc27d6c3e34f424a059397c284829f7a00.diff",
-    "mode": "644",
-    "bytes": 6674,
-    "sha256": "c5c6a66d40d5b1c2d3e31b495c8eeecc27d6c3e34f424a059397c284829f7a00"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/d439d202d87cb84a2a0b9466e7aa37409d5eb0053e51889bab0588d6747f2c55.diff",
-    "mode": "644",
-    "bytes": 11778,
-    "sha256": "d439d202d87cb84a2a0b9466e7aa37409d5eb0053e51889bab0588d6747f2c55"
-  },
-  {
-    "path": ".agent/trades-r8-successor/diffs/faeb8bd335e0d026f6d32af8285e27d4d13a59be53df6dcacf6c68a4fe5092d0.diff",
-    "mode": "644",
-    "bytes": 10163,
-    "sha256": "faeb8bd335e0d026f6d32af8285e27d4d13a59be53df6dcacf6c68a4fe5092d0"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/027d2fddb55966ebf62ddc9770ae884be34a48e92e0d38e0c85d815436f366fc.txt",
-    "mode": "644",
-    "bytes": 8865,
-    "sha256": "027d2fddb55966ebf62ddc9770ae884be34a48e92e0d38e0c85d815436f366fc"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/02b53efb29aee3b5a79c6b77935553d6ef4d4e3d4dd4e38bc1847ad520b915a2.json",
-    "mode": "644",
-    "bytes": 720,
-    "sha256": "02b53efb29aee3b5a79c6b77935553d6ef4d4e3d4dd4e38bc1847ad520b915a2"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/05838a5552c238a48021cbcc2f914fb95e3c7c1df70d5636ba424c0b813bf019.json",
-    "mode": "644",
-    "bytes": 93251,
-    "sha256": "05838a5552c238a48021cbcc2f914fb95e3c7c1df70d5636ba424c0b813bf019"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/0e254964f9a813dabb647869c86b7d38cb3cca146e40ef58d7c8c4ed243df433.txt",
-    "mode": "644",
-    "bytes": 8929,
-    "sha256": "0e254964f9a813dabb647869c86b7d38cb3cca146e40ef58d7c8c4ed243df433"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/11d05718f0e7ee2e23ef9f9a70e0a3d13b3e44882202a5ea19093fc6f2aeb0d7.txt",
-    "mode": "644",
-    "bytes": 12000,
-    "sha256": "11d05718f0e7ee2e23ef9f9a70e0a3d13b3e44882202a5ea19093fc6f2aeb0d7"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/23050f3ae1c7376787ee9876b3be6438843ed4c6bf742639b1721222aae68ed2.txt",
-    "mode": "644",
-    "bytes": 4938,
-    "sha256": "23050f3ae1c7376787ee9876b3be6438843ed4c6bf742639b1721222aae68ed2"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5.txt",
-    "mode": "644",
-    "bytes": 6450,
-    "sha256": "33bed3a01571f2a16a6cfce117d5db3e363f46a7a0133d95c4c5edf664102bb5"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/3757f6a7a8ca097e12e02f7c59518b0af70d9ab1750e401e29c51edf18d3a4c5.txt",
-    "mode": "644",
-    "bytes": 10682,
-    "sha256": "3757f6a7a8ca097e12e02f7c59518b0af70d9ab1750e401e29c51edf18d3a4c5"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/3d9909023748a6a904beeafa3addfd03a53e7b6c063dbfddcf24e871210ba03e.txt",
-    "mode": "644",
-    "bytes": 8695,
-    "sha256": "3d9909023748a6a904beeafa3addfd03a53e7b6c063dbfddcf24e871210ba03e"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/45a7310158808b2011b3ea7042ff3535fec9e99bd3a04af3a2c8c5827b2ff6a8.txt",
-    "mode": "644",
-    "bytes": 17128,
-    "sha256": "45a7310158808b2011b3ea7042ff3535fec9e99bd3a04af3a2c8c5827b2ff6a8"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/49fb703c5c235a69d70a0603b4c4b0aa5f4dc0263c01e3a7cdd8122e86bf29bb.txt",
-    "mode": "644",
-    "bytes": 11728,
-    "sha256": "49fb703c5c235a69d70a0603b4c4b0aa5f4dc0263c01e3a7cdd8122e86bf29bb"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/4fcd28bf9404fdcfbc7250ce125b0b8d1d8d952f5a55e43d043f47537521b04a.json",
-    "mode": "644",
-    "bytes": 1275,
-    "sha256": "4fcd28bf9404fdcfbc7250ce125b0b8d1d8d952f5a55e43d043f47537521b04a"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/55f20c77a392efa9d899f449cfeb4a8fba5480c074c16f8d0b74a473374a325b.txt",
-    "mode": "644",
-    "bytes": 4613,
-    "sha256": "55f20c77a392efa9d899f449cfeb4a8fba5480c074c16f8d0b74a473374a325b"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/5923bedf6ba7741393bc91abb357b1490ada46cbce27998eee07fc9325d267e1.txt",
-    "mode": "644",
-    "bytes": 8612,
-    "sha256": "5923bedf6ba7741393bc91abb357b1490ada46cbce27998eee07fc9325d267e1"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/670ab8dc6c40dc3d235e57be86aa83b674ca4d750b79f43d5f6c5941d7e600c0.txt",
-    "mode": "644",
-    "bytes": 12011,
-    "sha256": "670ab8dc6c40dc3d235e57be86aa83b674ca4d750b79f43d5f6c5941d7e600c0"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/81e2f34f68853dc5db0058ab25b4307d48a067c8b60482f3724bbaa9672b04bd.txt",
-    "mode": "644",
-    "bytes": 3956,
-    "sha256": "81e2f34f68853dc5db0058ab25b4307d48a067c8b60482f3724bbaa9672b04bd"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/87ca517f185d7ba93d7887b6f7a05009bb5f57dc6c355e741f00e6c83fe8225e.txt",
-    "mode": "644",
-    "bytes": 6837,
-    "sha256": "87ca517f185d7ba93d7887b6f7a05009bb5f57dc6c355e741f00e6c83fe8225e"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/94c4f5e26bdafa88590238660585229bbe86c08f54bdf6bc77661ed9e60eb593.txt",
-    "mode": "644",
-    "bytes": 3443,
-    "sha256": "94c4f5e26bdafa88590238660585229bbe86c08f54bdf6bc77661ed9e60eb593"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/ab021818d360d623f6d4c9fe9bba67b95096cb9eaa96a675661c56b381b92c72.json",
-    "mode": "644",
-    "bytes": 90697,
-    "sha256": "ab021818d360d623f6d4c9fe9bba67b95096cb9eaa96a675661c56b381b92c72"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/b216bf34c99e675bb873b9cf0fa1681e87e8e779733a384270cb5d609241348e.txt",
-    "mode": "644",
-    "bytes": 9323,
-    "sha256": "b216bf34c99e675bb873b9cf0fa1681e87e8e779733a384270cb5d609241348e"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/bb5a2ea457e838d3f0e194ae64e04e01d9ac707afa9b96bbc1956acde15ca238.txt",
-    "mode": "644",
-    "bytes": 11655,
-    "sha256": "bb5a2ea457e838d3f0e194ae64e04e01d9ac707afa9b96bbc1956acde15ca238"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/ccc9348e627afa9f9b88a4927400d24e31e1ae93c50c6e96b9a094cfa6f80876.txt",
-    "mode": "644",
-    "bytes": 8612,
-    "sha256": "ccc9348e627afa9f9b88a4927400d24e31e1ae93c50c6e96b9a094cfa6f80876"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/d5c33b300e5eca49a0655ca753226aa84fd75f6cc8550fa3b08868ae8d2b57ab.json",
-    "mode": "644",
-    "bytes": 451540,
-    "sha256": "d5c33b300e5eca49a0655ca753226aa84fd75f6cc8550fa3b08868ae8d2b57ab"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/dd33fc1c508916abd53a82fc981b2eb55ab9b4d0b323d0dd06dbbbc5d2f95c98.txt",
-    "mode": "644",
-    "bytes": 5563,
-    "sha256": "dd33fc1c508916abd53a82fc981b2eb55ab9b4d0b323d0dd06dbbbc5d2f95c98"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/e15ca0de9bdd1d2631b3ac71cb45b5a678fd06dd8c78bfae0e690fd5045d5afc.json",
-    "mode": "644",
-    "bytes": 12501,
-    "sha256": "e15ca0de9bdd1d2631b3ac71cb45b5a678fd06dd8c78bfae0e690fd5045d5afc"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/f5078b1ac4660ba337623836059d79884ddea82d4437da1937fa8fd93ce02c5a.txt",
-    "mode": "644",
-    "bytes": 5387,
-    "sha256": "f5078b1ac4660ba337623836059d79884ddea82d4437da1937fa8fd93ce02c5a"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/f7bf495f0c4153163682777a6aaf1b5dc9e2635da4f2751f2fb559ffd8d1d34a.txt",
-    "mode": "644",
-    "bytes": 8921,
-    "sha256": "f7bf495f0c4153163682777a6aaf1b5dc9e2635da4f2751f2fb559ffd8d1d34a"
-  },
-  {
-    "path": ".agent/trades-r8-successor/history/pre-r8-sources.json.gz",
-    "mode": "644",
-    "bytes": 56829692,
-    "sha256": "1824e14508519e482bb169642e4fc9a64e92fd7304badd7a5e057ae59716eaf6"
-  },
-  {
     "path": ".agent/tradingview-external-link-successor/AUTHORITY.json",
     "mode": "644",
     "bytes": 15902,
@@ -10256,8 +10064,8 @@
   {
     "path": ".claude/rules/vertsai-responsive-layout.md",
     "mode": "644",
-    "bytes": 5538,
-    "sha256": "b3b7f60872d8463e0e8fe4ae441a00a01c66136f7ac44913e96b352c97fb5aab"
+    "bytes": 5553,
+    "sha256": "c9a1eb6bec400ca4353996b56dea1f525ed01af55aef1dfd2504ac021c587041"
   },
   {
     "path": ".claude/rules/vertsai-screen-review.md",
@@ -10514,8 +10322,8 @@
   {
     "path": "app/app/accounts/loading.tsx",
     "mode": "644",
-    "bytes": 2029,
-    "sha256": "d15ce064c2e250744c02fd403c0f8ac6b53cfc237563074ce263065ff318c542"
+    "bytes": 2009,
+    "sha256": "2b0c2955ce63d304254134aeba08d1947b2b22c9d61ac9138b72e96b2e068288"
   },
   {
     "path": "app/app/accounts/new/loading.tsx",
@@ -10532,8 +10340,8 @@
   {
     "path": "app/app/accounts/page.tsx",
     "mode": "644",
-    "bytes": 4779,
-    "sha256": "ebcdb1dcc667de929badcd0943b4804d909cd75a9eebdadb8a5e82a5c623469b"
+    "bytes": 4759,
+    "sha256": "8c0b933218724e88db5379e90dca095e26d02b2396594e9406026f9c27fcb1a2"
   },
   {
     "path": "app/app/ai-coach/(workspace)/conversations/[id]/loading.tsx",
@@ -10916,8 +10724,8 @@
   {
     "path": "app/app/trades/[tradeId]/page.tsx",
     "mode": "644",
-    "bytes": 11832,
-    "sha256": "c58527ce2d171070ed29d1da949d343805ffdde8579baea936a55a16cfb8f510"
+    "bytes": 11655,
+    "sha256": "bb5a2ea457e838d3f0e194ae64e04e01d9ac707afa9b96bbc1956acde15ca238"
   },
   {
     "path": "app/app/trades/actions.ts",
@@ -11168,8 +10976,8 @@
   {
     "path": "components/app/AccountsWorkspace.tsx",
     "mode": "644",
-    "bytes": 21152,
-    "sha256": "f19a19dc659bd8215404b5e809dd7ec18912f71f4dce6b46914647032c637305"
+    "bytes": 21230,
+    "sha256": "4d4107ea6dc738731524293f12c073a0214b165f892e6938852ec10e08f3bb3d"
   },
   {
     "path": "components/app/AppHeroField.tsx",
@@ -11954,20 +11762,20 @@
   {
     "path": "components/app/trades/TradeFills.tsx",
     "mode": "644",
-    "bytes": 9330,
-    "sha256": "4ac1e59f64bfd160c2329345f197267d33b2d3f32f7564a408446a82ea8b8c40"
+    "bytes": 9188,
+    "sha256": "58f2c211d7d6772c4b5059ad3b2b12d1b8b3dcb0e2ad581fbb4c60bda77c7884"
   },
   {
     "path": "components/app/trades/TradeJournalForm.tsx",
     "mode": "644",
-    "bytes": 12011,
-    "sha256": "670ab8dc6c40dc3d235e57be86aa83b674ca4d750b79f43d5f6c5941d7e600c0"
+    "bytes": 12000,
+    "sha256": "11d05718f0e7ee2e23ef9f9a70e0a3d13b3e44882202a5ea19093fc6f2aeb0d7"
   },
   {
     "path": "components/app/trades/TradeOverview.tsx",
     "mode": "644",
-    "bytes": 8834,
-    "sha256": "4080eef5103cbcf09de9931bee2235d9b5ed51c962c02d93e9f0748f67f6ca84"
+    "bytes": 8695,
+    "sha256": "3d9909023748a6a904beeafa3addfd03a53e7b6c063dbfddcf24e871210ba03e"
   },
   {
     "path": "components/app/trades/TradesFilters.tsx",
@@ -11978,14 +11786,14 @@
   {
     "path": "components/app/trades/TradesList.tsx",
     "mode": "644",
-    "bytes": 22043,
-    "sha256": "f671c418d52e3e51aba020a8c9f82c74720c348a96ccee0b78222f9f580a4f93"
+    "bytes": 21937,
+    "sha256": "b76a2dff72a0e66649e096b41ee08185735aa5859e5e5ace8e56d015954e3201"
   },
   {
     "path": "components/app/trades/TradesNavigation.tsx",
     "mode": "644",
-    "bytes": 8865,
-    "sha256": "027d2fddb55966ebf62ddc9770ae884be34a48e92e0d38e0c85d815436f366fc"
+    "bytes": 6837,
+    "sha256": "87ca517f185d7ba93d7887b6f7a05009bb5f57dc6c355e741f00e6c83fe8225e"
   },
   {
     "path": "components/app/trades/TradesPager.tsx",
@@ -12086,8 +11894,8 @@
   {
     "path": "components/layout/AppPage.tsx",
     "mode": "644",
-    "bytes": 3761,
-    "sha256": "ba529a927f4048fddbf8374ef84eb0d196c039bcbebe014fdd881ec4ae66bf38"
+    "bytes": 3142,
+    "sha256": "a0b12101ac8948f6a9e8ee88f959c2435bb42376cadd0f2fb498847b036b412c"
   },
   {
     "path": "components/layout/MobileNav.tsx",
@@ -12330,6 +12138,24 @@
     "sha256": "87de99203594226145ee1545ec781ce5ef97eda975efbbefb8f246355f237fa6"
   },
   {
+    "path": "docs/accounts-1440-checkpoint.md",
+    "mode": "644",
+    "bytes": 3733,
+    "sha256": "b3f93dedc43a574eecd91c747634cf28924de820f2936eaa0a0bc5b12e40d1bd"
+  },
+  {
+    "path": "docs/accounts-grid-checkpoint.md",
+    "mode": "644",
+    "bytes": 2114,
+    "sha256": "a67c1b5ed48e90ccb78d7dd6199c3788713578dcb600b4800544e49488408375"
+  },
+  {
+    "path": "docs/accounts-name-column-checkpoint.md",
+    "mode": "644",
+    "bytes": 2997,
+    "sha256": "bcd1bb6d421f531d6320d7fac745f0d074c5656022fc58bcb00feb605b4970d1"
+  },
+  {
     "path": "docs/coach-named-journal-checkpoint.md",
     "mode": "644",
     "bytes": 2704,
@@ -12450,12 +12276,6 @@
     "sha256": "d3c0b8ff48060b61547a3b8ce714def00b7402eaac47ed45f45af088e1551ab7"
   },
   {
-    "path": "docs/trades-f12-checkpoint.md",
-    "mode": "644",
-    "bytes": 2346,
-    "sha256": "ac7b209052e0f0c4f66bb46e637fc142d5c5dd38beff9d25c887185dfd81c844"
-  },
-  {
     "path": "docs/trades-journal-follow-on-review.md",
     "mode": "644",
     "bytes": 14830,
@@ -12472,12 +12292,6 @@
     "mode": "644",
     "bytes": 4366,
     "sha256": "7bc49d2db344cfdfad92a5b8cf6e516bed7aca9cd103fbb0fa0e8b785f91ec1a"
-  },
-  {
-    "path": "docs/trades-r8-checkpoint.md",
-    "mode": "644",
-    "bytes": 3271,
-    "sha256": "bd534c089dde06ca5557e6706d6e4cc7af6d61b61174b62d9a3735beed0367cb"
   },
   {
     "path": "docs/trades-rebuild-contract.md",
@@ -13430,8 +13244,8 @@
   {
     "path": "lib/trading/execution-language.ts",
     "mode": "644",
-    "bytes": 8607,
-    "sha256": "eb6a4dbb871b44d605d30cb6218ac91ff7f7324e463f4da46409a797074f5a38"
+    "bytes": 8115,
+    "sha256": "58935a08d2916b4b4cbe7c5101ee09b90c8c73254eb736dd38ab6270369c964f"
   },
   {
     "path": "lib/trading/executions.ts",
@@ -14346,10 +14160,28 @@
     "sha256": "6df4fb9c2988119596a4e163a8561875c765d63a82f53d5d30bf1b609f4d2143"
   },
   {
+    "path": "tests/accounts-1440-successor.test.ts",
+    "mode": "644",
+    "bytes": 13583,
+    "sha256": "8a60202ee08e3caaa814d494da6528d5b6c0fb46a65710aea6a83c10d5a9121b"
+  },
+  {
+    "path": "tests/accounts-grid-successor.test.ts",
+    "mode": "644",
+    "bytes": 4135,
+    "sha256": "04e6d5db856488f180cfb86f0301718e5c3c6e7705567f85184a8e43b33d8a1f"
+  },
+  {
     "path": "tests/accounts-loading-state.test.ts",
     "mode": "644",
-    "bytes": 6635,
-    "sha256": "6b1485fa6cfd7c4e015512574848748e268f336fbd22158d05ed41ab2df50ab8"
+    "bytes": 6623,
+    "sha256": "e5ac6cfe3a2ea0290239835d4c8b2ae8016d896d8746214c4371db939985ec4d"
+  },
+  {
+    "path": "tests/accounts-name-successor.test.ts",
+    "mode": "644",
+    "bytes": 4392,
+    "sha256": "1fa085bad1986b86a5f3b08923b177e6934a8a3777df0182b0650742ea2d0200"
   },
   {
     "path": "tests/accounts.test.ts",
@@ -14570,8 +14402,8 @@
   {
     "path": "tests/execution-language.test.ts",
     "mode": "644",
-    "bytes": 9497,
-    "sha256": "c1e04f0d56bb5f9025248290a010da6f2e01fcf1814795e5903d7b85bb65ee4a"
+    "bytes": 8073,
+    "sha256": "88ca65f5bb22efb558035cb2ce1d2b958e0146ee98fb48083fc8258fb89bd237"
   },
   {
     "path": "tests/execution-order.test.ts",
@@ -14626,6 +14458,24 @@
     "mode": "644",
     "bytes": 10413,
     "sha256": "9adeecf36c4b6f29a9e7ea18a8ff7378a231da786881b131baa20f1f77bb2ef3"
+  },
+  {
+    "path": "tests/fixtures/accounts-1440-successor-hashes.json",
+    "mode": "644",
+    "bytes": 26112,
+    "sha256": "636eb1b8dce227255e62400b3536c73f4797620dadca1023f967900c893e45cd"
+  },
+  {
+    "path": "tests/fixtures/accounts-grid-successor-hashes.json",
+    "mode": "644",
+    "bytes": 20799,
+    "sha256": "63346ab5227d9c373864c95ab2651b4e9cde3dcccbfe1569607173e0e148b2a1"
+  },
+  {
+    "path": "tests/fixtures/accounts-name-successor-hashes.json",
+    "mode": "644",
+    "bytes": 15748,
+    "sha256": "1749f38c1f951fdb0d0fe1c094335740c3f442a4fd5a2827bec519d93c3d5657"
   },
   {
     "path": "tests/fixtures/coach-journal-successor-hashes.json",
@@ -14778,22 +14628,10 @@
     "sha256": "24ddb8d4fdb77c61e8bc692ddeac9d09844fc70567c6fdf2d2e876149a350e94"
   },
   {
-    "path": "tests/fixtures/trades-f12-successor-hashes.json",
-    "mode": "644",
-    "bytes": 126208,
-    "sha256": "3a7de9b745e346a88bf6e834fe94f43b3231313bc7aea744d1df85afb4c5f9ed"
-  },
-  {
     "path": "tests/fixtures/trades-r4-successor-hashes.json",
     "mode": "644",
     "bytes": 86802,
     "sha256": "0d73d04f50488a990b17a4fb60564a6ca4ee292950e28e1f9631b41d3fb7efee"
-  },
-  {
-    "path": "tests/fixtures/trades-r8-successor-hashes.json",
-    "mode": "644",
-    "bytes": 93259,
-    "sha256": "c9d7546d0bc169ccaeb779b1d75d9e2d3b2fae5c9c839b3d4fcae8820821e674"
   },
   {
     "path": "tests/fixtures/tradingview-external-link-successor-hashes.json",
@@ -14806,6 +14644,42 @@
     "mode": "644",
     "bytes": 2739,
     "sha256": "a55b08b322b29a42df78f50f3168c5108c85f0722021f0e92e4adcad2c493cb2"
+  },
+  {
+    "path": "tests/helpers/accounts-1440-history.ts",
+    "mode": "644",
+    "bytes": 14177,
+    "sha256": "49de8f8d905e2681e46786f5b2694a555f61f1e0272b157fa3ddda4b64c83457"
+  },
+  {
+    "path": "tests/helpers/accounts-1440-successor.ts",
+    "mode": "644",
+    "bytes": 7988,
+    "sha256": "991986f99637ae6503807ced0c3ddb5b03a89ee074c0fc53d050e54a8c3f5292"
+  },
+  {
+    "path": "tests/helpers/accounts-grid-history.ts",
+    "mode": "644",
+    "bytes": 12487,
+    "sha256": "b4513f04723f4ec7aa9023ef3143f106ca9bb10854e2e51a955d13d527081da9"
+  },
+  {
+    "path": "tests/helpers/accounts-grid-successor.ts",
+    "mode": "644",
+    "bytes": 8036,
+    "sha256": "77e5b3fbc6a78a5b2ba6327ad8993f4fc80193178735aa6adbddc3cc71986ef0"
+  },
+  {
+    "path": "tests/helpers/accounts-name-history.ts",
+    "mode": "644",
+    "bytes": 12240,
+    "sha256": "3a77d04278e6d6a89329adf58989943b879654e3ae02d79f180ead4ee42c993e"
+  },
+  {
+    "path": "tests/helpers/accounts-name-successor.ts",
+    "mode": "644",
+    "bytes": 7852,
+    "sha256": "b76decb50592398105c2f374dc2ba4e417657ddcb1e5d2c168c6f375695d8def"
   },
   {
     "path": "tests/helpers/coach-journal-history.ts",
@@ -14946,18 +14820,6 @@
     "sha256": "80f616732a3805098faf8150bf77236312c5b350d6e418f9e22f78722f66a169"
   },
   {
-    "path": "tests/helpers/trades-f12-history.ts",
-    "mode": "644",
-    "bytes": 11970,
-    "sha256": "d49e431e0f7c226f788682978830fff31bf9371657f6c1b74eca3bad180cfbf8"
-  },
-  {
-    "path": "tests/helpers/trades-f12-successor.ts",
-    "mode": "644",
-    "bytes": 8911,
-    "sha256": "9aeac4a7594a0f596adb8c8d9b220bc683595fba87d350f761c9f42f7f3fb44e"
-  },
-  {
     "path": "tests/helpers/trades-financial-action.ts",
     "mode": "644",
     "bytes": 3304,
@@ -14974,18 +14836,6 @@
     "mode": "644",
     "bytes": 8746,
     "sha256": "eacd7c74805f9d2df81542fbbe196fad5ffcd13226f651be99f6dff6e8acbb25"
-  },
-  {
-    "path": "tests/helpers/trades-r8-history.ts",
-    "mode": "644",
-    "bytes": 12125,
-    "sha256": "4faa1875d776cec316c990aad41b8ed467b91bc3c04e7aadda641baee02a122f"
-  },
-  {
-    "path": "tests/helpers/trades-r8-successor.ts",
-    "mode": "644",
-    "bytes": 8612,
-    "sha256": "a5af0ce7436e0f9442071bfa65efb6548844253971a7ef199215c5501a82b935"
   },
   {
     "path": "tests/helpers/trades-ux-behavior.ts",
@@ -15434,8 +15284,8 @@
   {
     "path": "tests/navigation-loading.test.ts",
     "mode": "644",
-    "bytes": 6088,
-    "sha256": "abdc774ba73ceb237ea3d50263e43193621bcb3b8d34d38c1a6859210d0b4b8b"
+    "bytes": 6066,
+    "sha256": "840f3caade1c47026f17efa1aa344189abe23126b9641f1e3a841acda4b29f29"
   },
   {
     "path": "tests/onboarding.test.ts",
@@ -15644,8 +15494,8 @@
   {
     "path": "tests/trade-overview-presentation-successor.test.ts",
     "mode": "644",
-    "bytes": 4613,
-    "sha256": "55f20c77a392efa9d899f449cfeb4a8fba5480c074c16f8d0b74a473374a325b"
+    "bytes": 4637,
+    "sha256": "d720f21fcac13e6127f5b3a349c91c65876c51ceb37b50466df3cd753b911add"
   },
   {
     "path": "tests/trade-overview-presentation.test.ts",
@@ -15740,20 +15590,8 @@
   {
     "path": "tests/trades-f08-successor.test.ts",
     "mode": "644",
-    "bytes": 3443,
-    "sha256": "94c4f5e26bdafa88590238660585229bbe86c08f54bdf6bc77661ed9e60eb593"
-  },
-  {
-    "path": "tests/trades-f12-display.test.ts",
-    "mode": "644",
-    "bytes": 10447,
-    "sha256": "78c3073c514a7f1f693103c2a4b6e44dae159290244fbcaf62b67c3c6767f4e6"
-  },
-  {
-    "path": "tests/trades-f12-successor.test.ts",
-    "mode": "644",
-    "bytes": 5225,
-    "sha256": "254749d5c301dac8ec9c7ba422347f370d64422b1e4fa47dd6fa3e293353ce47"
+    "bytes": 3517,
+    "sha256": "09cf40d6164af3126d1de9d9c6d10eeb8c5133b871360c3734164f3de338e0a5"
   },
   {
     "path": "tests/trades-loading-state.test.ts",
@@ -15764,26 +15602,14 @@
   {
     "path": "tests/trades-navigation.test.ts",
     "mode": "644",
-    "bytes": 17128,
-    "sha256": "45a7310158808b2011b3ea7042ff3535fec9e99bd3a04af3a2c8c5827b2ff6a8"
+    "bytes": 10682,
+    "sha256": "3757f6a7a8ca097e12e02f7c59518b0af70d9ab1750e401e29c51edf18d3a4c5"
   },
   {
     "path": "tests/trades-r4-successor.test.ts",
     "mode": "644",
     "bytes": 4461,
     "sha256": "9a3068d506d384ce59d83d53d40caec74cdd0c35e4041c1e6dc25853059a99e0"
-  },
-  {
-    "path": "tests/trades-r8-display.test.ts",
-    "mode": "644",
-    "bytes": 6080,
-    "sha256": "56b5849b3ea4e2e20b33349e0b5c6e75f0d7cc8905d516ed4e77956fecca3a2a"
-  },
-  {
-    "path": "tests/trades-r8-successor.test.ts",
-    "mode": "644",
-    "bytes": 3427,
-    "sha256": "218674d942ea7921f5142cd691e43637eb1a1c61ec35ddad02a93774dfa7055c"
   },
   {
     "path": "tests/trades-summary-integration.test.ts",

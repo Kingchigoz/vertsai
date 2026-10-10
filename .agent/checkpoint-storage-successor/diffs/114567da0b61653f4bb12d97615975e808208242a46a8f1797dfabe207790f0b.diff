@@ -1,0 +1,17 @@
+--- a/tests/helpers/accounts-1440-history.ts
++++ b/tests/helpers/accounts-1440-history.ts
+@@ -1,4 +1,5 @@
+ import assert from "node:assert/strict";
++import {checkpointArtifactPath,readCheckpointArtifact} from "./checkpoint-archive.ts";
+ import {spawn} from "node:child_process";
+ import {chmodSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,symlinkSync,writeFileSync} from "node:fs";
+ import {dirname,resolve,relative} from "node:path";
+@@ -34,7 +35,7 @@
+  const all=combinedPreAccounts1440Metadata(bundle);assert.equal(new Set(all.map(f=>f.path)).size,2600);for(const f of all){assert.ok(!f.path.startsWith("/")&&!f.path.split("/").some(s=>["",".","..","node_modules",".git",".next"].includes(s)));assert.doesNotMatch(f.path,/(^|\/)(?:\.env(?:\.(?!example$)[^/]*)?|credentials[^/]*|service-account[^/]*|tsconfig\.tsbuildinfo)$/);assert.ok(["600","644","755"].includes(f.mode));assert.ok(Number.isSafeInteger(f.bytes)&&f.bytes>=0);assert.match(f.sha256,/^[a-f0-9]{64}$/);}
+  for(const f of bundle.files){assert.ok(!f.path.startsWith(".agent/"));const b=Buffer.from(f.contentBase64,"base64");assert.equal(b.length,f.bytes);assert.equal(sha256(b),f.sha256);}for(const f of bundle.externalImmutableFiles)assert.ok(f.path.startsWith(".agent/"));assert.equal(bundle.canonicalTreeSha256,PRE_ACCOUNTS_1440_PIN.treeSha256);assert.equal(tree(all),PRE_ACCOUNTS_1440_PIN.treeSha256);
+ }
+-function exact(directory:string,f:SourceMetadata):Buffer {const p=resolve(directory,f.path),s=lstatSync(p);assert.ok(s.isFile()&&!s.isSymbolicLink());assert.equal((s.mode&0o777).toString(8),f.mode,f.path);const b=readFileSync(p);assert.equal(b.length,f.bytes,f.path);assert.equal(sha256(b),f.sha256,f.path);return b;}
++function exact(directory:string,f:SourceMetadata):Buffer {const p=directory===root?checkpointArtifactPath(root,f.path):resolve(directory,f.path),s=lstatSync(p);assert.ok(s.isFile()&&!s.isSymbolicLink());assert.equal((s.mode&0o777).toString(8),f.mode,f.path);const b=directory===root?readCheckpointArtifact(root,f.path):readFileSync(p);assert.equal(b.length,f.bytes,f.path);assert.equal(sha256(b),f.sha256,f.path);return b;}
+ interface Overlay {version:number;profile:string;predecessorCommit:string;base:{path:string;sha256:string;treeSha256:string};removed:string[];files:(SourceMetadata&{contentBase64?:string})[];fileCount:number;canonicalTreeSha256:string;sourceMetadataSha256:string;externalMetadataSha256:string}
+ let cached:PreAccounts1440Bundle|undefined;
+ export function readPreAccounts1440Bundle():PreAccounts1440Bundle {

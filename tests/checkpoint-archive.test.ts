@@ -27,7 +27,7 @@ it("never masks a corrupt selected repo or environment archive with the valid de
 it("rejects selected directories and symlinks without falling through",()=>fixture((repo,env)=>{
  const path=resolve(repo,archive);mkdirSync(path,{recursive:true});assert.throws(()=>readCheckpointArchive(repo,archive,pin,{checkpointDir:env}),/regular file/);rmSync(path,{recursive:true});symlinkSync(resolve(homedir(),"Developer/vertsai-checkpoints",archive),path);assert.throws(()=>readCheckpointArchive(repo,archive,pin,{checkpointDir:env}),/regular file/);
 }));
-it("authenticates both original pins from the external store and refuses a replacement pin",()=>fixture((repo)=>{
+it("authenticates all four original pins from the external store and refuses a replacement pin",()=>fixture((repo)=>{
  for(const [path,sha256] of Object.entries(EXTERNAL_CHECKPOINT_ARCHIVES))assert.equal(createHash("sha256").update(readCheckpointArchive(repo,path,sha256,{checkpointDir:"",homeDir:homedir()})).digest("hex"),sha256);
  assert.throws(()=>readCheckpointArchive(repo,archive,"0".repeat(64)),/original archive SHA256 pin/);
 }));

@@ -4,11 +4,13 @@ import {lstatSync, readFileSync} from "node:fs";
 import {homedir} from "node:os";
 import {resolve} from "node:path";
 
-// Only the two operator-externalized archives can leave the repository.
+// Only the four operator-externalized archives can leave the repository.
 // Older tracked checkpoint archives retain their existing readers and paths.
 export const EXTERNAL_CHECKPOINT_ARCHIVES: Readonly<Record<string,string>> = {
   ".agent/trades-r8-successor/history/pre-r8-sources.json.gz": "1824e14508519e482bb169642e4fc9a64e92fd7304badd7a5e057ae59716eaf6",
   ".agent/trades-f12-successor/history/df9bf5f5d8f81c93dcf5f1b8b6385b6b26435ec53d068339524a6561f49bca2d.json.gz": "df9bf5f5d8f81c93dcf5f1b8b6385b6b26435ec53d068339524a6561f49bca2d",
+  ".agent/accounts-grid-successor/history/pre-accounts-grid-sources.json.gz": "e598c783263094248205af5630c642d30fcf532d35d909f5f8eed69893b059a3",
+  ".agent/accounts-name-successor/history/pre-accounts-name-sources.json.gz": "c8fa2b07ede643092453beeb1724031bdd1fff0c292f17d307b7d143cfe1dba7",
 };
 interface ArchiveLocations {checkpointDir?: string; homeDir?: string}
 function present(path:string):boolean {

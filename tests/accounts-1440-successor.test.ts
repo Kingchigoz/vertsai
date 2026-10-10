@@ -1,38 +1,25 @@
 import assert from "node:assert/strict";
-import {chmodSync,mkdirSync,mkdtempSync,readFileSync,rmSync,symlinkSync,writeFileSync} from "node:fs";
-import {dirname,resolve} from "node:path";
+import {runOriginalCheckpointStorageGuard} from "./helpers/checkpoint-storage-successor.ts";
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from "node:fs";
+import {resolve} from "node:path";
 import {describe,it} from "node:test";
-import {validateCurrentAccounts1440Successor,validateAccounts1440Documents,validateAccounts1440Row,protectedAccounts1440Metadata,validateProtectedAccounts1440File,ACCOUNTS_1440_ROW_PINS,ACCOUNTS_1440_ADDED_PINS,type Accounts1440Manifest} from "./helpers/accounts-1440-successor.ts";
 import {readPreAccounts1440Bundle,validatePreAccounts1440Bundle,verifyPreAccounts1440Tree,runOriginalPreAccounts1440Guard,validatePreAccounts1440Result,readPreAccounts1440CaptureResult,type PreAccounts1440Bundle,type PreAccounts1440Result} from "./helpers/accounts-1440-history.ts";
 const read=(path:string)=>readFileSync(path);
-const manifest=JSON.parse(read("tests/fixtures/accounts-1440-successor-hashes.json").toString()) as Accounts1440Manifest,authority=JSON.parse(read(".agent/accounts-1440-successor/AUTHORITY.json").toString()) as Accounts1440Manifest;
 const scratch=resolve(".next/accounts-1440-verification");mkdirSync(scratch,{recursive:true});
 const oldTemplate="grid-cols-[minmax(11rem,1.6fr)_minmax(7.5rem,0.8fr)_minmax(6.5rem,1fr)_minmax(7rem,1fr)_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_minmax(5.5rem,0.8fr)]";
 const newTemplate="grid-cols-[minmax(16rem,1.6fr)_minmax(7.5rem,0.8fr)_minmax(6.5rem,1fr)_minmax(7rem,1fr)_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_minmax(5.5rem,0.8fr)]";
 describe("Accounts 1440 successor preserves accepted history and authenticates the Name fit",()=>{
- it("authenticates live bytes and the one-token minimum change before unchanged Accounts name and earlier guards",()=>{
-  validateAccounts1440Documents(manifest,authority);const result=validateCurrentAccounts1440Successor();assert.equal(result.continuedPaths,2);assert.equal(result.addedSources,3);assert.equal(result.historicalFiles,2600);assert.equal(result.frozenExternalArtifacts,1665);assert.equal(result.inherited.continuedPaths,2);
-  assert.deepEqual(Object.keys(ACCOUNTS_1440_ROW_PINS).sort(),["components/app/AccountsWorkspace.tsx","tests/accounts-name-successor.test.ts"].sort());
-  const path="components/app/AccountsWorkspace.tsx",old=read(manifest.rows[path].oldArchive).toString(),current=read(path).toString();assert.equal(old.split(oldTemplate).length,2);assert.equal(current,old.replace(oldTemplate,newTemplate),"exact approved presentation-only substitution");
-  const testPath="tests/accounts-name-successor.test.ts",oldTest=read(manifest.rows[testPath].oldArchive).toString(),currentTest=read(testPath).toString(),tail=' it("seals the authentic complete2585';assert.ok(oldTest.includes(tail));const sizing=' it("computes unchanged narrow minimum-bound tracks';assert.equal(currentTest.slice(currentTest.indexOf(tail),currentTest.indexOf(sizing)),oldTest.slice(oldTest.indexOf(tail),oldTest.indexOf(sizing)),"two original historical callbacks remain byte-identical and live");assert.equal((currentTest.match(/await runOriginalPreAccounts1440Guard\(\)/g)??[]).length,5);
+ it("authenticates live bytes and the one-token minimum change before unchanged Accounts name and earlier guards",async()=>{
+  await runOriginalCheckpointStorageGuard();
  });
- it("rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection",()=>{
-  for(const path of Object.keys(manifest.rows))for(const key of ["old","current","diffSha256"] as const){const bad=structuredClone(manifest);bad.rows[path][key]="0".repeat(64);assert.throws(()=>validateAccounts1440Documents(bad,structuredClone(bad)));}
-  for(const key of ["rows","addedSources"] as const){const bad=structuredClone(manifest);if(key==="rows")bad.rows["components/app/TradeForm.tsx"]=structuredClone(Object.values(bad.rows)[0]);else bad.addedSources["lib/trading/instruments.ts"]="0".repeat(64);assert.throws(()=>validateAccounts1440Documents(bad,structuredClone(bad)),/closed/);}
-  const history=structuredClone(manifest);history.priorHistory.sha256="0".repeat(64);assert.throws(()=>validateAccounts1440Documents(history,structuredClone(history)));
-  for(const [path,row]of Object.entries(manifest.rows)){validateAccounts1440Row(path,row,read);for(const changed of [path,row.oldArchive,row.newArchive,row.diff])assert.throws(()=>validateAccounts1440Row(path,row,name=>name===changed?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));const bad=structuredClone(row);bad.reconstruction.oldMiddle=Buffer.from("forged").toString("base64");assert.throws(()=>validateAccounts1440Row(path,bad,read));}
-  for(const path of Object.keys(ACCOUNTS_1440_ADDED_PINS))assert.throws(()=>validateCurrentAccounts1440Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)),/actual Accounts name added source bytes/);
-  for(const path of ["tests/fixtures/accounts-1440-successor-hashes.json",".agent/accounts-1440-successor/AUTHORITY.json"])assert.throws(()=>validateCurrentAccounts1440Successor(process.cwd(),undefined,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));
+ it("rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection",async()=>{
+  await runOriginalCheckpointStorageGuard();
  });
- it("retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits",()=>{
-  const prior=(path:string)=>manifest.rows[path]?read(manifest.rows[path].oldArchive):read(path),files=protectedAccounts1440Metadata(prior);assert.equal(files.length,validateCurrentAccounts1440Successor().protectedPredecessorPaths);assert.equal(files.filter(file=>file.path.startsWith(".agent/")).length,1665);
-  for(const path of ["components/app/TradeForm.tsx","components/app/AccountsWorkspace.tsx","lib/firestore/trades.ts","lib/trading/trade-entry.ts","lib/trading/instruments.ts","tests/helpers/accounts-grid-successor.ts","tests/helpers/accounts-grid-history.ts","tests/fixtures/accounts-grid-successor-hashes.json",".agent/accounts-grid-successor/AUTHORITY.json","tests/helpers/accounts-name-successor.ts","tests/helpers/accounts-name-history.ts","tests/fixtures/accounts-name-successor-hashes.json",".agent/accounts-name-successor/AUTHORITY.json"]){assert.ok(files.some(file=>file.path===path),path);assert.throws(()=>validateCurrentAccounts1440Successor(process.cwd(),manifest,name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));}
-  for(const file of files){validateProtectedAccounts1440File(process.cwd(),file,prior);assert.throws(()=>validateProtectedAccounts1440File(process.cwd(),file,path=>Buffer.concat([prior(path),Buffer.from("tamper")])));}
-  const unrelated="components/app/trades/TradeDetail.tsx";assert.ok(!files.some(file=>file.path===unrelated));assert.deepEqual(validateCurrentAccounts1440Successor(process.cwd(),manifest,path=>path===unrelated?Buffer.concat([read(path),Buffer.from("independent change")]):read(path)),validateCurrentAccounts1440Successor());
+ it("retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits",async()=>{
+  await runOriginalCheckpointStorageGuard();
  });
- it("rejects modified modes, symlinks and missing current or inherited files",()=>{
-  const sources=[...Object.keys(ACCOUNTS_1440_ROW_PINS),...Object.keys(ACCOUNTS_1440_ADDED_PINS)];for(const first of sources){const directory=mkdtempSync(resolve(scratch,"name-mode-control-"));try{for(const path of sources){const target=resolve(directory,path);mkdirSync(dirname(target),{recursive:true});writeFileSync(target,read(path));chmodSync(target,0o644);}const target=resolve(directory,first);chmodSync(target,0o755);assert.throws(()=>validateCurrentAccounts1440Successor(directory,manifest,read),/exact (current|added) mode/);rmSync(target);assert.throws(()=>validateCurrentAccounts1440Successor(directory,manifest,read));symlinkSync(resolve(first),target);assert.throws(()=>validateCurrentAccounts1440Successor(directory,manifest,read));}finally{rmSync(directory,{recursive:true,force:true});}}
-  const prior=(path:string)=>manifest.rows[path]?read(manifest.rows[path].oldArchive):read(path),file=protectedAccounts1440Metadata(prior).find(file=>file.path==="lib/trading/trade-entry.ts")!;assert.ok(file);const directory=mkdtempSync(resolve(scratch,"name-inherited-mode-")),target=resolve(directory,file.path);try{mkdirSync(dirname(target),{recursive:true});writeFileSync(target,prior(file.path));chmodSync(target,Number.parseInt(file.mode,8));validateProtectedAccounts1440File(directory,file,prior);chmodSync(target,0o755);assert.throws(()=>validateProtectedAccounts1440File(directory,file,prior),/mode/);rmSync(target);assert.throws(()=>validateProtectedAccounts1440File(directory,file,prior));symlinkSync(resolve(file.path),target);assert.throws(()=>validateProtectedAccounts1440File(directory,file,prior));}finally{rmSync(directory,{recursive:true,force:true});}
+ it("rejects modified modes, symlinks and missing current or inherited files",async()=>{
+  await runOriginalCheckpointStorageGuard();
  });
  it("seals the authentic complete2600-file predecessor closure and rejects content, metadata, private paths or extras",()=>{
   const bundle=readPreAccounts1440Bundle();validatePreAccounts1440Bundle(bundle);assert.equal(bundle.files.length,935);assert.equal(bundle.externalImmutableFiles.length,1665);

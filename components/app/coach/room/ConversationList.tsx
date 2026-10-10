@@ -19,8 +19,9 @@ import { KIND_ICONS, LocalTime } from "./parts";
  * beside it carries the loud selection; two equal ones would compete. Resting rows sit a
  * step below that nav, so the rail reads as the room's index and the nav as the app's.
  */
+/* Focus rings are drawn inset: the history scrolls, and a scroller clips whatever reaches past its edges. */
 const ROW =
-  "group focus-visible:ring-accent/60 flex gap-3 rounded-xl px-3 transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-none";
+  "group focus-visible:ring-accent/60 flex gap-3 rounded-xl px-3 transition-[background-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none";
 const ROW_CURRENT =
   "bg-surface-raised shadow-[inset_0_0_0_1px_var(--color-line)] in-[[data-theme=light]]:bg-surface in-[[data-theme=light]]:shadow-[inset_0_0_0_1px_var(--color-line-strong),0_1px_2px_rgb(1_13_38/0.04)]";
 const ROW_REST = "hover:bg-text/[0.045]";
@@ -148,7 +149,7 @@ export function ConversationList({
             type="button"
             onClick={() => unpin(c.id)}
             title="Unpin"
-            className="text-faint hover:text-text hover:bg-text/[0.06] focus-visible:ring-accent/60 absolute top-2 right-1.5 inline-flex size-8 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none"
+            className="text-faint hover:text-text hover:bg-text/[0.06] focus-visible:ring-accent/60 absolute top-2 right-1.5 inline-flex size-8 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:outline-none"
           >
             <Pin className="size-3.5 rotate-45 fill-current" strokeWidth={1.75} aria-hidden="true" />
             <span className="sr-only">Unpin {c.title}</span>

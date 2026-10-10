@@ -29,6 +29,17 @@ const MOBILE_CONTROL =
 const PIN_CONTROL =
   "hover:bg-surface-raised focus-visible:ring-accent/60 inline-flex h-10 items-center rounded-full px-2.5 transition-colors focus-visible:ring-2 focus-visible:outline-none";
 
+/*
+ * The room above a message, so each exchange reads as a group: a reply sits close to what it
+ * answers, a second message from the same side closer still, and the trader's next message
+ * opens a new exchange with more room.
+ */
+function spaceBefore(previous: CoachMessage["role"] | undefined, role: CoachMessage["role"]) {
+  if (!previous) return undefined;
+  if (previous === role) return "mt-3";
+  return role === "coach" ? "mt-5" : "mt-10";
+}
+
 type Problem = ReplyProblem | "waiting";
 
 /**
@@ -163,7 +174,8 @@ export function ConversationView({
             <h1 className="truncate text-[1.0625rem] leading-tight font-semibold tracking-[-0.01em] lg:text-[1.25rem]">{title}</h1>
             <p className="text-faint mt-0.5 truncate text-[0.75rem]">
               {KIND_LABELS[kind]} with {coachName}
-              <LocalTime iso={createdAt} mode="full" prefix=", " />
+              {/* On a phone the header shares its row with three controls: who it is with, not when, fits. */}
+              <LocalTime iso={createdAt} mode="full" prefix=", " className="max-sm:hidden" />
             </p>
           </div>
           <ConversationsButton coachName={coachName} className={cn(MOBILE_CONTROL, "max-sm:[&>span]:sr-only lg:hidden")} />
@@ -184,12 +196,13 @@ export function ConversationView({
       </details>
 
       {/* ── the conversation ───────────────────────────────────────────────── */}
-      <ol className="mx-auto grid w-full max-w-[44rem] flex-1 content-start gap-7 pt-8 pb-2" aria-label="Conversation">
+      <ol className="mx-auto grid w-full max-w-[44rem] flex-1 content-start pt-8 pb-2" aria-label="Conversation">
         {messages.map((message, index) => {
           const fresh = !seen.has(message.id);
-          const first = index === 0 || messages[index - 1].role !== message.role;
+          const previous = messages[index - 1]?.role;
+          const first = index === 0 || previous !== message.role;
           return (
-            <li key={message.id} className={cn(fresh && message.role === "coach" && "coach-arrive")}>
+            <li key={message.id} className={cn(spaceBefore(previous, message.role), fresh && message.role === "coach" && "coach-arrive")}>
               {message.role === "coach" ? (
                 <CoachSays name={coachName} portrait={portrait} text={message.text} first={first} />
               ) : (
@@ -199,16 +212,16 @@ export function ConversationView({
           );
         })}
         {sending ? (
-          <li>
+          <li className={spaceBefore(messages.at(-1)?.role, "trader")}>
             <TraderBubble text={sending} provisional />
           </li>
         ) : null}
         {thinking ? (
-          <li className="coach-arrive">
+          <li className={cn(spaceBefore(sending ? "trader" : messages.at(-1)?.role, "coach"), "coach-arrive")}>
             <CoachThinking name={coachName} portrait={portrait} />
           </li>
         ) : problem ? (
-          <li className="coach-arrive">
+          <li className={cn(spaceBefore(sending ? "trader" : messages.at(-1)?.role, "coach"), "coach-arrive")}>
             <Problem problem={problem} coachName={coachName} portrait={portrait} onRetry={retry} />
           </li>
         ) : null}

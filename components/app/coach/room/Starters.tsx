@@ -88,7 +88,11 @@ function StarterRow({ starter, choose }: { starter: Starter; choose?: "trade" | 
                   Opening
                 </span>
               ) : (
-                <ArrowRight className="text-faint mr-1 size-4 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-text" aria-hidden="true" />
+                /* On a phone, a row that offers "Choose" lets the words stand alone: the whole row is the way in. */
+                <ArrowRight
+                  className={cn("text-faint mr-1 size-4 transition-[color,transform] duration-150 group-hover:translate-x-0.5 group-hover:text-text", choose && "max-sm:hidden")}
+                  aria-hidden="true"
+                />
               )}
             </button>
             {error ? <p className="text-error pb-3 pl-[4.25rem] text-small">{error}</p> : null}

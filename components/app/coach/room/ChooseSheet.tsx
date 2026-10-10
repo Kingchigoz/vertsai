@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ListFilter, LoaderCircle } from "lucide-react";
+import { ArrowRight, LoaderCircle } from "lucide-react";
 import { useState, useTransition } from "react";
 
 import { subjectChoicesAction } from "@/app/app/ai-coach/conversation-actions";
@@ -44,8 +44,8 @@ export function ChooseAnother({ kind, className }: { kind: "trade" | "day" | "we
   return (
     <>
       <button type="button" onClick={show} className={className}>
-        <ListFilter className="size-4 sm:hidden" strokeWidth={1.75} aria-hidden="true" />
-        <span className="max-sm:sr-only">Choose</span>
+        {/* Said in words at every width: on a phone an icon here sat beside the row's arrow and explained neither. */}
+        <span>Choose</span>
         <span className="sr-only"> {kind === "trade" ? "another trade" : kind === "day" ? "another day" : "another week"}</span>
       </button>
       <Sheet open={open} onClose={() => setOpen(false)} title={TITLES[kind]} description={DESCRIPTIONS[kind]}>

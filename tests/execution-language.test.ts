@@ -7,6 +7,7 @@ import {
   executionAction,
   executionActions,
   quantityUnit,
+  quantityUnitFor,
   walkFills,
 } from "../lib/trading/execution-language.ts";
 import { MARKETS } from "../lib/trading/markets.ts";
@@ -184,6 +185,35 @@ describe("naming an execution", () => {
     assert.equal(describeExecutions("options"), "Record each opening and closing execution separately.");
     for (const market of MARKETS.filter((value) => value !== "options")) {
       assert.equal(describeExecutions(market), "Record each buy and sell separately.", market);
+    }
+  });
+});
+
+
+describe("concrete quantity unit grammar", () => {
+  it("singularizes exact decimal one for each known generic unit", () => {
+    for (const [plural, singular] of [["contracts", "contract"], ["shares", "share"], ["lots", "lot"], ["units", "unit"]]) {
+      for (const quantity of ["1", "1.0", "1.000000000000000000000000000000"]) {
+        assert.equal(quantityUnitFor(quantity, plural), singular);
+      }
+    }
+  });
+  it("keeps zero, fractions, multiple and near-one quantities plural without floating-point rounding", () => {
+    for (const unit of ["contracts", "shares", "lots", "units"]) {
+      for (const quantity of ["0", "0.0", "0.5", "1.5", "2", "-1", "1.000000000000000000000000000001", "0.999999999999999999999999999999"]) {
+        assert.equal(quantityUnitFor(quantity, unit), unit);
+      }
+    }
+  });
+  it("preserves asset denominations and unknown labels verbatim, including object prototype keys", () => {
+    for (const unit of ["BTC", "USD", "USDT", "Shares", "widgets", "constructor", "toString", "__proto__", ""]) {
+      assert.equal(quantityUnitFor("1.00", unit), unit);
+      assert.equal(quantityUnitFor("2", unit), unit);
+    }
+  });
+  it("does not reinterpret malformed or noncanonical quantities as one", () => {
+    for (const quantity of ["", "abc", "1e0", "+1", "01", "1,0", "1_0"]) {
+      assert.equal(quantityUnitFor(quantity, "shares"), "shares");
     }
   });
 });

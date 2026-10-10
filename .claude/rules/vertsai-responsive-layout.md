@@ -34,16 +34,16 @@ composition, not identical pages: preserve each page's own design rather than co
 its content composes well; related cards, charts, statistics, labels and controls stay visually grouped.
 
 1. **Use the shared frames in `components/layout/AppPage.tsx`; never invent a page-level max-width.**
-   - `AppPage` — workspaces that fill (Trades, Calendar, Finance, Insights, Home, Account detail, Coach,
-     Settings). It grows the gutter from 1728px and caps content at 2560px, centred.
+   - `AppPage` — workspaces that fill (Trades, Calendar, Finance, Insights, Home, Accounts, Account
+     detail, Coach, Settings). It grows the gutter from 1728px and caps content at 2560px, centred.
    - Settings sits in `AppPage` like the references, its heading where theirs is. Its sections group
      inside it rather than stretching: stacked before xl, two groups (what can be set now, what is
      still to come) from xl, one column per section from `min-[2200px]`; each control sits directly
      under its label.
-   - `PAGE_COLUMN` — the centred 64rem column for the Accounts list, for now. Accounts belongs in
-     `AppPage` like Trades, but only together with a distributing column template in
-     `AccountsWorkspace` (`GRID_TEMPLATE`), which today hands all extra width to the name column;
-     move one without the other and a name stands a screen-width from its figures.
+   - The Accounts list sits in `AppPage` like Trades. It can, because `AccountsWorkspace`'s
+     `GRID_TEMPLATE` shares extra width across every column (`minmax()` tracks keeping the old
+     widths as minimums) rather than handing it all to the name; the two belong together, so never
+     revert one without the other, or a name stands a screen-width from its figures.
    - Focused forms (add/edit trade, add/edit account) keep their own narrow centred form measure.
    - Playbook's `SECTION_WIDTH` (120rem, centred) is its own documented cap.
    A new page picks one of these. A different frame needs a stated reason in a comment beside it.

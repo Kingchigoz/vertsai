@@ -37,7 +37,7 @@ test("Accounts owns a loading boundary drawn from its own destination", () => {
   const file = source("app/app/accounts/loading.tsx");
   assert.match(file, /export default async function Loading\(\)/);
   assert.match(file, /<AccountsEntryLoading\b/);
-  assert.match(file, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<div className=\{PAGE_COLUMN\}>\s*<AccountsWorkspaceSkeleton \/>/);
+  assert.match(file, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<AppPage>\s*<AccountsWorkspaceSkeleton \/>/);
   assert.match(file, /other=\{\s*<WorkspaceLoadingBackdrop>\s*<AccountsLoading \/>\s*<\/WorkspaceLoadingBackdrop>/);
   assert.doesNotMatch(file, /prefetch|router\.prefetch/);
 });

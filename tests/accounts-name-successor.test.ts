@@ -2,21 +2,21 @@ import assert from "node:assert/strict";
 import {mkdirSync,mkdtempSync,rmSync,writeFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {describe,it} from "node:test";
-import {runOriginalPreAccounts1440Guard} from "./helpers/accounts-1440-history.ts";
+import {runOriginalCheckpointStorageGuard} from "./helpers/checkpoint-storage-successor.ts";
 import {readPreAccountsNameBundle,validatePreAccountsNameBundle,verifyPreAccountsNameTree,runOriginalPreAccountsNameGuard,validatePreAccountsNameResult,readPreAccountsNameCaptureResult,type PreAccountsNameBundle,type PreAccountsNameResult} from "./helpers/accounts-name-history.ts";
 const scratch=resolve(".next/accounts-1440-verification");mkdirSync(scratch,{recursive:true});
 describe("Accounts name-column successor preserves accepted history and authenticates the exact approved fractions",()=>{
  it("authenticates live bytes and the one-line GRID_TEMPLATE change before unchanged Accounts grid and earlier guards",async()=>{
-  await runOriginalPreAccounts1440Guard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection",async()=>{
-  await runOriginalPreAccounts1440Guard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits",async()=>{
-  await runOriginalPreAccounts1440Guard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("rejects modified modes, symlinks and missing current or inherited files",async()=>{
-  await runOriginalPreAccounts1440Guard();
+  await runOriginalCheckpointStorageGuard();
  });
 
  it("seals the authentic complete2585-file predecessor closure and rejects content, metadata, private paths or extras",()=>{
@@ -29,6 +29,6 @@ describe("Accounts name-column successor preserves accepted history and authenti
   for(const mutate of [(result:PreAccountsNameResult)=>{result.events=result.events.slice(1);},(result:PreAccountsNameResult)=>{result.events[0].data.name="Forged pass";},(result:PreAccountsNameResult)=>{result.events[0].data.file=resolve(result.restoredRoot,"tests/foreign.test.ts");},(result:PreAccountsNameResult)=>{result.events[0].data.skip=true;},(result:PreAccountsNameResult)=>{result.events[0].type="test:fail";},(result:PreAccountsNameResult)=>{result.argv.push("--test-name-pattern=grid");},(result:PreAccountsNameResult)=>{result.sourceHashes["tests/accounts-grid-successor.test.ts"]="0".repeat(64);},(result:PreAccountsNameResult)=>{result.leaves=result.leaves.slice(1);},(result:PreAccountsNameResult)=>{result.events.at(-1)!.data.counts!.passed=5;},(result:PreAccountsNameResult)=>{result.reporterSha256="0".repeat(64);}]){const bad=structuredClone(result);mutate(bad);assert.throws(()=>validatePreAccountsNameResult(bad,bundle));}
  });
  it("computes unchanged narrow minimum-bound tracks and reduced wide Name spans without a browser",async()=>{
-  await runOriginalPreAccounts1440Guard();
+  await runOriginalCheckpointStorageGuard();
  });
 });

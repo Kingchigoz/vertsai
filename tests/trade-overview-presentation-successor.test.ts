@@ -5,22 +5,21 @@ import {resolve} from "node:path";
 import {describe,it} from "node:test";
 import {sha256} from "./helpers/trades-checkpoint-history.ts";
 import {readPreR3Bundle,validatePreR3Bundle,verifyPreR3Tree,runOriginalPreR3Guard,validatePreR3Result,readPreR3CaptureResult,PRE_R3_PIN,PRE_R3_LEAF_EVIDENCE_SHA256,type PreR3Bundle,type PreR3Result} from "./helpers/trade-overview-presentation-history.ts";
-import {runOriginalPreR4Guard} from "./helpers/trades-r4-history.ts";
-import {runOriginalPreAccountsGridGuard} from "./helpers/accounts-grid-history.ts";
+import {runOriginalCheckpointStorageGuard} from "./helpers/checkpoint-storage-successor.ts";
 const read=(path:string)=>readFileSync(path);
 
 describe("R3 accepts only the approved Overview display and continues the unchanged financial/evidence boundary",()=>{
  it("authenticates both actual continuation sources before exact inversion into the unchanged F1-a guard",async()=>{
-  await runOriginalPreR4Guard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("rejects self-authorized extra/wrong paths, changed actual sources, archives, diffs and forged inverse",async()=>{
-  await runOriginalPreR4Guard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("retains Accounts, Overview and every inherited financial/evidence path while allowing unrelated current work",async()=>{
-  await runOriginalPreR4Guard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("rejects actual changed modes, symlinks and missing files for both a continuation and inherited Accounts",async()=>{
-  await runOriginalPreAccountsGridGuard();
+  await runOriginalCheckpointStorageGuard();
  });
  it("seals exactly2284 accepted-F1 predecessors,898 literals and1386 external artifacts without private environment",()=>{
   const bundle=readPreR3Bundle();validatePreR3Bundle(bundle);assert.equal(bundle.fileCount,2284);assert.equal(bundle.files.length,898);assert.equal(bundle.externalImmutableFiles.length,1386);

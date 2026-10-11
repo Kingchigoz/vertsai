@@ -1,0 +1,102 @@
+--- a/app/app/trades/[tradeId]/edit/page.tsx
++++ b/app/app/trades/[tradeId]/edit/page.tsx
+@@ -3,6 +3,7 @@
+ 
+ import { parseTradeReturnTo, parseTradeTab, parseTradesContext, safeTradeId, tradeDetailHref, tradesContextHref } from "@/lib/trades-navigation";
+ import { validateTradeOrigin } from "@/lib/firestore/trades-view";
++import { AppPage } from "@/components/layout/AppPage";
+ import { TradeForm } from "@/components/app/TradeForm";
+ import { updateTradeAction } from "@/app/app/trades/actions";
+ import { SectionLabel } from "@/components/ui/SectionLabel";
+@@ -90,48 +91,50 @@
+   const updateWithId = updateTradeAction.bind(null, trade.id);
+ 
+   return (
+-    <div className="mx-auto w-full max-w-3xl pb-4">
+-      <header className="pt-12 pb-10 lg:pt-14">
+-        <SectionLabel as="p">
+-          <Link href={returnTo} className="hover:text-text transition-colors duration-150">
+-            Trades
+-          </Link>
+-          <span className="text-faint mx-2" aria-hidden="true">›</span>
+-          <Link
+-            href={detailHref}
+-            className="hover:text-text transition-colors duration-150"
+-          >
+-            {trade.symbol}
+-          </Link>
+-          <span className="text-faint mx-2" aria-hidden="true">›</span>
+-          Edit
+-        </SectionLabel>
++    <AppPage>
++      <div className="w-full max-w-3xl pb-4">
++        <header className="pt-12 pb-10 lg:pt-14">
++          <SectionLabel as="p">
++            <Link href={returnTo} className="hover:text-text transition-colors duration-150">
++              Trades
++            </Link>
++            <span className="text-faint mx-2" aria-hidden="true">›</span>
++            <Link
++              href={detailHref}
++              className="hover:text-text transition-colors duration-150"
++            >
++              {trade.symbol}
++            </Link>
++            <span className="text-faint mx-2" aria-hidden="true">›</span>
++            Edit
++          </SectionLabel>
+ 
+-        <h1 className="mt-5 text-[clamp(1.625rem,3vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
+-          Edit trade
+-        </h1>
+-        <p className="text-muted mt-4 max-w-xl text-small">
+-          {trade.symbol} · {current ? accountDisplayName(current) : trade.accountId} ·
+-          revision {trade.revision}. Every derived figure is recomputed from the fills
+-          when you save — none of them is editable, and none of them is kept if the fills
+-          change.
+-        </p>
+-      </header>
++          <h1 className="mt-5 text-[clamp(1.625rem,3vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
++            Edit trade
++          </h1>
++          <p className="text-muted mt-4 max-w-xl text-small">
++            {trade.symbol} · {current ? accountDisplayName(current) : trade.accountId} ·
++            revision {trade.revision}. Every derived figure is recomputed from the fills
++            when you save — none of them is editable, and none of them is kept if the fills
++            change.
++          </p>
++        </header>
+ 
+-      <TradeForm
+-        action={updateWithId}
+-        accounts={selectable}
+-        setups={setups.map(toTradeFormSetup)}
+-        initial={initial}
+-        submitLabel="Save changes"
+-        mode="edit"
+-        revision={trade.revision}
+-        cancelHref={detailHref}
+-        returnTo={returnTo}
+-        detailTab={tab}
+-        existingAccountId={trade.accountId}
+-        existingCapitalKind={trade.capitalKind}
+-      />
+-    </div>
++        <TradeForm
++          action={updateWithId}
++          accounts={selectable}
++          setups={setups.map(toTradeFormSetup)}
++          initial={initial}
++          submitLabel="Save changes"
++          mode="edit"
++          revision={trade.revision}
++          cancelHref={detailHref}
++          returnTo={returnTo}
++          detailTab={tab}
++          existingAccountId={trade.accountId}
++          existingCapitalKind={trade.capitalKind}
++        />
++      </div>
++    </AppPage>
+   );
+ }

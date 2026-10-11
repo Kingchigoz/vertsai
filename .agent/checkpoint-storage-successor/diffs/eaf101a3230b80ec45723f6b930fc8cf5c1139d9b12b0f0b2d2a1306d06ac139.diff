@@ -1,0 +1,13 @@
+--- a/tests/accounts-loading-state.test.ts
++++ b/tests/accounts-loading-state.test.ts
+@@ -73,8 +73,8 @@
+   });
+ 
+   it("B — draws the workspace's own header and columns, in the page's own column, under the mountain", () => {
+-    assert.match(loading, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<div className=\{PAGE_COLUMN\}>\s*<AccountsWorkspaceSkeleton \/>/);
+-    assert.match(page, /<div className=\{PAGE_COLUMN\}>\s*<AccountsWorkspace\b/, "the page's column is the skeleton's");
++    assert.match(loading, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<AppPage>\s*<AccountsWorkspaceSkeleton \/>/);
++    assert.match(page, /<AppPage>\s*<AccountsWorkspace\b/, "the page's frame is the skeleton's: the shared AppPage, like Trades");
+     assert.match(skeleton, /<AccountsHeader newAccountHref="\/app\/accounts\/new" \/>/);
+     assert.match(skeleton, /<AccountsColumns \/>/);
+     const live = workspace.slice(workspace.indexOf("export function AccountsWorkspace("), workspace.indexOf("export function AccountsWorkspaceSkeleton"));

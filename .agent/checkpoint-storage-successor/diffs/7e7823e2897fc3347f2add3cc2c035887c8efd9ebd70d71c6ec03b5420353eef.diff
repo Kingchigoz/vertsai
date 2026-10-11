@@ -1,0 +1,137 @@
+--- a/app/app/trades/new/page.tsx
++++ b/app/app/trades/new/page.tsx
+@@ -3,6 +3,7 @@
+ import { redirect } from "next/navigation";
+ import { Wallet } from "lucide-react";
+ 
++import { AppPage } from "@/components/layout/AppPage";
+ import { TradeForm } from "@/components/app/TradeForm";
+ import { createTradeAction } from "@/app/app/trades/actions";
+ import { ButtonLink } from "@/components/ui/Button";
+@@ -74,31 +75,33 @@
+ 
+   if (accounts.length === 0) {
+     return (
+-      <div className="mx-auto w-full max-w-3xl">
+-        <header className="pt-12 pb-10 lg:pt-14">
+-          <SectionLabel as="p">
+-            <Link href="/app/trades" className="hover:text-text transition-colors duration-150">
+-              Trades
+-            </Link>
+-            <span className="text-faint mx-2" aria-hidden="true">›</span>
+-            Add trade
+-          </SectionLabel>
+-        </header>
++      <AppPage>
++        <div className="w-full max-w-3xl">
++          <header className="pt-12 pb-10 lg:pt-14">
++            <SectionLabel as="p">
++              <Link href="/app/trades" className="hover:text-text transition-colors duration-150">
++                Trades
++              </Link>
++              <span className="text-faint mx-2" aria-hidden="true">›</span>
++              Add trade
++            </SectionLabel>
++          </header>
+ 
+-        <div className="border-line rounded-2xl border p-8">
+-          <EmptyState
+-            icon={Wallet}
+-            label="No active accounts"
+-            title="Create an account to start recording trades."
+-            description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate — the account decides whose capital was at risk, which currency the figures are in and which trading day the fills land on. Creating one brings you straight back here."
+-            action={
+-              <ButtonLink href="/app/accounts/new?next=trade" variant="primary" size="sm">
+-                Create account
+-              </ButtonLink>
+-            }
+-          />
++          <div className="border-line rounded-2xl border p-8">
++            <EmptyState
++              icon={Wallet}
++              label="No active accounts"
++              title="Create an account to start recording trades."
++              description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate — the account decides whose capital was at risk, which currency the figures are in and which trading day the fills land on. Creating one brings you straight back here."
++              action={
++                <ButtonLink href="/app/accounts/new?next=trade" variant="primary" size="sm">
++                  Create account
++                </ButtonLink>
++              }
++            />
++          </div>
+         </div>
+-      </div>
++      </AppPage>
+     );
+   }
+ 
+@@ -116,37 +119,39 @@
+   );
+ 
+   return (
+-    <div className="mx-auto w-full max-w-3xl pb-4">
+-      <header className="pt-12 pb-10 lg:pt-14">
+-        <SectionLabel as="p">
+-          <Link href="/app/trades" className="hover:text-text transition-colors duration-150">
+-            Trades
+-          </Link>
+-          <span className="text-faint mx-2" aria-hidden="true">›</span>
+-          Add trade
+-        </SectionLabel>
++    <AppPage>
++      <div className="w-full max-w-3xl pb-4">
++        <header className="pt-12 pb-10 lg:pt-14">
++          <SectionLabel as="p">
++            <Link href="/app/trades" className="hover:text-text transition-colors duration-150">
++              Trades
++            </Link>
++            <span className="text-faint mx-2" aria-hidden="true">›</span>
++            Add trade
++          </SectionLabel>
+ 
+-        <h1 className="mt-5 text-[clamp(1.625rem,3vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
+-          Add a trade
+-        </h1>
+-        <p className="text-muted mt-4 max-w-xl text-small">
+-          Record what happened. Direction, status, average entry and exit, fees, realised
+-          P&amp;L and the trading day are all worked out from it — you never type a
+-          result, and Vertsai never invents one.
+-        </p>
+-      </header>
++          <h1 className="mt-5 text-[clamp(1.625rem,3vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
++            Add a trade
++          </h1>
++          <p className="text-muted mt-4 max-w-xl text-small">
++            Record what happened. Direction, status, average entry and exit, fees, realised
++            P&amp;L and the trading day are all worked out from it — you never type a
++            result, and Vertsai never invents one.
++          </p>
++        </header>
+ 
+-      <TradeForm
+-        action={createTradeAction}
+-        accounts={accounts}
+-        setups={setups.map(toTradeFormSetup)}
+-        initial={{ ...initial, market: market || "" }}
+-        submitLabel="Save trade"
+-        mode="create"
+-        createRequestId={attempt}
+-        cancelHref="/app/trades"
+-        restore={restore}
+-      />
+-    </div>
++        <TradeForm
++          action={createTradeAction}
++          accounts={accounts}
++          setups={setups.map(toTradeFormSetup)}
++          initial={{ ...initial, market: market || "" }}
++          submitLabel="Save trade"
++          mode="create"
++          createRequestId={attempt}
++          cancelHref="/app/trades"
++          restore={restore}
++        />
++      </div>
++    </AppPage>
+   );
+ }

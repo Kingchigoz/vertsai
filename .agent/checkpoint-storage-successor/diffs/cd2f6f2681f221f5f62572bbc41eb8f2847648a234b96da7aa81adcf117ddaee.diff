@@ -1,0 +1,11 @@
+--- a/tests/navigation-loading.test.ts
++++ b/tests/navigation-loading.test.ts
+@@ -37,7 +37,7 @@
+   const file = source("app/app/accounts/loading.tsx");
+   assert.match(file, /export default async function Loading\(\)/);
+   assert.match(file, /<AccountsEntryLoading\b/);
+-  assert.match(file, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<div className=\{PAGE_COLUMN\}>\s*<AccountsWorkspaceSkeleton \/>/);
++  assert.match(file, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<AppPage>\s*<AccountsWorkspaceSkeleton \/>/);
+   assert.match(file, /other=\{\s*<WorkspaceLoadingBackdrop>\s*<AccountsLoading \/>\s*<\/WorkspaceLoadingBackdrop>/);
+   assert.doesNotMatch(file, /prefetch|router\.prefetch/);
+ });

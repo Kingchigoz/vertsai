@@ -1,0 +1,30 @@
+--- a/app/app/trades/[tradeId]/page.tsx
++++ b/app/app/trades/[tradeId]/page.tsx
+@@ -1,3 +1,4 @@
++import { quantityUnitFor } from "@/lib/trading/execution-language";
+ import { Suspense } from "react";
+ import { AlertTriangle, Database, Info } from "lucide-react";
+ import Link from "next/link";
+@@ -58,7 +59,7 @@
+   const resolution=resolveTradingViewSymbol({symbol:trade.symbol,instrument:trade.instrument});
+   return <TradeChartPanel resolution={resolution} symbol={trade.symbol} theme={theme} openedAt={trade.openedAt} closedAt={trade.closedAt} timezone={account.timezone} screenshots={<TradeScreenshots tradeId={trade.id} screenshots={screenshots} actions={{reserve:reserveScreenshotAction,finalize:finalizeScreenshotAction,abandon:abandonScreenshotAction,remove:deleteScreenshotAction,signOriginal:signScreenshotOriginalAction}}/>}/>;
+ }
+-async function Journal({uid,trade}:{uid:string;trade:Trade}) { return <TradeJournalForm key={trade.id} tradeId={trade.id} initial={await getTradeJournal(uid,trade.id,trade)}/>; }
++async function Journal({uid,trade,timezone}:{uid:string;trade:Trade;timezone:string}) { return <TradeJournalForm key={trade.id} tradeId={trade.id} timezone={timezone} initial={await getTradeJournal(uid,trade.id,trade)}/>; }
+ function Fills({trade,row,base,offset,note}:{trade:Trade;row:TradeRowView;base:TradeDetailBaseView;offset:unknown;note?:string|null}) {
+   return <TradeFills view={projectTradeFills(trade,row,base,offset)} market={row.market} quantityUnit={row.quantityUnit} resultLabel={row.resultLabel} note={note}/>;
+ }
+@@ -90,11 +91,11 @@
+   const currentSetup=tab==="overview"&&trade.setup?await getSetup(user.uid,trade.setup.setupId):null;
+   const overview=tab==="overview"?projectTradeOverview(trade,row,account,base.tabHrefs.overview,projectTradeSetupLink(trade.setup,revision,currentSetup)):null;
+   if(overview)assertPresentationBudget(overview,64*1024);
+-  const identity:TradeIdentityView={symbol:row.symbol,market:row.market,direction:row.direction,status:row.status,tradingDay:row.tradingDay,openedAt:row.openedAt,closedAt:row.closedAt,timezone:row.account.timezone,accountName:row.account.name,capitalKind:row.account.capitalKind,currency:row.account.currency,setupName:row.setup?.name??null,result:row.net,resultLabel:row.resultLabel,fillCount:row.fillCount,volume:describeTradeVolume(1,row.fillCount),volumeNote:row.fillCount>1?"Scaling in or out does not make a second trade.":null,openSize:row.status==="open"?`${quantityText(row.remainingQuantity)} of ${quantityText(row.openedQuantity)} ${row.quantityUnit} open`:null,neighboursUnavailable};
++  const identity:TradeIdentityView={symbol:row.symbol,market:row.market,direction:row.direction,status:row.status,tradingDay:row.tradingDay,openedAt:row.openedAt,closedAt:row.closedAt,timezone:row.account.timezone,accountName:row.account.name,capitalKind:row.account.capitalKind,currency:row.account.currency,setupName:row.setup?.name??null,result:row.net,resultLabel:row.resultLabel,fillCount:row.fillCount,volume:describeTradeVolume(1,row.fillCount),volumeNote:row.fillCount>1?"Scaling in or out does not make a second trade.":null,openSize:row.status==="open"?`${quantityText(row.remainingQuantity)} of ${quantityText(row.openedQuantity)} ${quantityUnitFor(row.openedQuantity,row.quantityUnit)} open`:null,neighboursUnavailable};
+   const notices=[query.saved==="1"?"Trade saved.":null,query.dst==="1"?"A timestamp was adjusted for the account's daylight saving transition.":null].filter((n):n is string=>n!==null);
+   const fallback=tab==="overview"?<OverviewSkeleton/>:tab==="chart"?<ChartSkeleton/>:tab==="fills"?<FillsSkeleton/>:<JournalSkeleton/>;
+   const theme=await workspaceTheme(user.uid);
+   return <WorkspaceBackdrop theme={theme}><AppPage><div className={TRADE_DETAIL_COLUMN}>{completedRequest ? <TradeDraftCompletion requestId={completedRequest} /> : null}{notices.length?<div className="space-y-1 pt-8 lg:pt-10">{notices.map(n=><p key={n} role="status" className="text-muted flex items-start gap-2 text-small"><Info className="mt-0.5 size-4 shrink-0" aria-hidden="true"/>{n}</p>)}</div>:null}<TradeDetailNavigation base={base} tab={tab} identity={identity}><Suspense key={`${trade.id}:${tab}`} fallback={fallback}>
+-    {overview?<div className="space-y-4 lg:space-y-5"><TradeOverview view={overview}/>{query.audit==="1"?<Suspense fallback={<EvidenceSkeleton/>}><Audit uid={user.uid} trade={trade} hideHref={base.tabHrefs.overview}/></Suspense>:null}<div className="border-line border-t pt-6"><DeleteTradeForm tradeId={trade.id} summary={`${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`} action={deleteInContext}/></div></div>:tab==="chart"?<Chart uid={user.uid} trade={trade} account={account}/>:tab==="fills"?<Fills trade={trade} row={row} base={base} offset={query.fillOffset} note={identity.volumeNote}/>:<Journal uid={user.uid} trade={trade}/>}
++    {overview?<div className="space-y-4 lg:space-y-5"><TradeOverview view={overview}/>{query.audit==="1"?<Suspense fallback={<EvidenceSkeleton/>}><Audit uid={user.uid} trade={trade} hideHref={base.tabHrefs.overview}/></Suspense>:null}<div className="border-line border-t pt-6"><DeleteTradeForm tradeId={trade.id} summary={`${trade.direction} ${trade.symbol} trade on ${trade.tradingDay}`} action={deleteInContext}/></div></div>:tab==="chart"?<Chart uid={user.uid} trade={trade} account={account}/>:tab==="fills"?<Fills trade={trade} row={row} base={base} offset={query.fillOffset} note={identity.volumeNote}/>:<Journal uid={user.uid} trade={trade} timezone={account.timezone}/>}
+   </Suspense></TradeDetailNavigation></div></AppPage></WorkspaceBackdrop>;
+ }

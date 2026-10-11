@@ -1,0 +1,23 @@
+--- a/app/app/accounts/loading.tsx
++++ b/app/app/accounts/loading.tsx
+@@ -4,7 +4,7 @@
+ import { AccountsWorkspaceSkeleton } from "@/components/app/AccountsWorkspace";
+ import { AccountsLoading } from "@/components/app/AppRouteLoading";
+ import { WorkspaceLoadingBackdrop } from "@/components/app/WorkspaceLoadingBackdrop";
+-import { PAGE_COLUMN } from "@/components/layout/AppPage";
++import { AppPage } from "@/components/layout/AppPage";
+ import { SESSION_COOKIE } from "@/lib/auth/constants";
+ import { PRESENCE_COOKIE } from "@/lib/presence";
+ import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
+@@ -32,9 +32,9 @@
+       sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
+       workspace={
+         <WorkspaceLoadingBackdrop>
+-          <div className={PAGE_COLUMN}>
++          <AppPage>
+             <AccountsWorkspaceSkeleton />
+-          </div>
++          </AppPage>
+         </WorkspaceLoadingBackdrop>
+       }
+       other={

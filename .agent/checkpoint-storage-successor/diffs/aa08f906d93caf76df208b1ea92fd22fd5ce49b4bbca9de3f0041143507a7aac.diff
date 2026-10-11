@@ -1,0 +1,26 @@
+--- a/components/app/trades/TradeOverview.tsx
++++ b/components/app/trades/TradeOverview.tsx
+@@ -1,3 +1,4 @@
++import { quantityUnitFor } from "@/lib/trading/execution-language";
+ import Link from "next/link";
+ import { cn } from "@/lib/cn";
+ import { ArrowUpRight, BarChart3, Database, FileText, Layers } from "lucide-react";
+@@ -60,7 +61,6 @@
+ 
+ export function TradeOverview({ view }: { view: TradeOverviewView }) {
+   const open = view.status === "open";
+-  const unit = view.quantityUnit;
+   const held = heldText(view.openedAt, view.closedAt);
+   const tz = view.account.timezone;
+   const instrumentFacts = Object.entries(view.instrument)
+@@ -70,8 +70,8 @@
+ 
+   // Direction, fills, account and market already stand in the header above every tab.
+   const position = [
+-    { label: "Total opened", value: `${quantityText(view.openedQuantity)} ${unit}` },
+-    { label: open ? "Current size" : "Remaining", value: `${quantityText(view.remainingQuantity)} ${unit}` },
++    { label: "Total opened", value: `${quantityText(view.openedQuantity)} ${quantityUnitFor(view.openedQuantity, view.quantityUnit)}` },
++    { label: open ? "Current size" : "Remaining", value: `${quantityText(view.remainingQuantity)} ${quantityUnitFor(view.remainingQuantity, view.quantityUnit)}` },
+     { label: "Entry basis", hint: "Weighted position basis", value: priceText(view.entryBasis, view.market) },
+     { label: "Exit average", value: view.exitBasis === null ? <span className="text-faint">No exits yet</span> : priceText(view.exitBasis, view.market) },
+     { label: "Opened", value: instantText(view.openedAt, tz) },

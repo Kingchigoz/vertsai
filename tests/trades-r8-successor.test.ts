@@ -1,4 +1,4 @@
-import {runOriginalPreF12Guard} from "./helpers/trades-f12-history.ts";
+import {runOriginalCheckpointStorageGuard} from "./helpers/checkpoint-storage-successor.ts";
 import assert from "node:assert/strict";
 import {mkdtempSync,rmSync,writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
@@ -7,10 +7,10 @@ import {describe,it} from "node:test";
 import {readPreR8Bundle,validatePreR8Bundle,verifyPreR8Tree,runOriginalPreR8Guard,validatePreR8Result,readPreR8CaptureResult,type PreR8Bundle,type PreR8Result} from "./helpers/trades-r8-history.ts";
 
 describe("R8 history focus and display successor retains all accepted historical evidence",()=>{
- it("authenticates actual sources before exact projection into unchanged F08 and earlier contracts",async()=>{await runOriginalPreF12Guard();});
- it("rejects self-authorized scope, actual bytes, archives, diffs and forged inverses",async()=>{await runOriginalPreF12Guard();});
- it("preserves complete inherited financial protection and old artifacts without freezing unrelated work",async()=>{await runOriginalPreF12Guard();});
- it("rejects actual modes, symlinks and missing files before inherited projection",async()=>{await runOriginalPreF12Guard();});
+ it("authenticates actual sources before exact projection into unchanged F08 and earlier contracts",async()=>{await runOriginalCheckpointStorageGuard();});
+ it("rejects self-authorized scope, actual bytes, archives, diffs and forged inverses",async()=>{await runOriginalCheckpointStorageGuard();});
+ it("preserves complete inherited financial protection and old artifacts without freezing unrelated work",async()=>{await runOriginalCheckpointStorageGuard();});
+ it("rejects actual modes, symlinks and missing files before inherited projection",async()=>{await runOriginalCheckpointStorageGuard();});
  it("seals authentic complete2564-file source closure and refuses content, metadata, private paths or extras",()=>{const bundle=readPreR8Bundle();validatePreR8Bundle(bundle);assert.equal(bundle.files.length,925);assert.equal(bundle.externalImmutableFiles.length,1639);for(const mutate of [(b:PreR8Bundle)=>{b.files=b.files.slice(1);},(b:PreR8Bundle)=>{b.files=[{...b.files[0],mode:"755"},...b.files.slice(1)];},(b:PreR8Bundle)=>{b.files=[{...b.files[0],contentBase64:Buffer.from("wrong").toString("base64")},...b.files.slice(1)];},(b:PreR8Bundle)=>{b.files=[{...b.files[0],path:".env.local"},...b.files.slice(1)];},(b:PreR8Bundle)=>{b.externalImmutableFiles=b.externalImmutableFiles.slice(1);},(b:PreR8Bundle)=>{b.canonicalTreeSha256="0".repeat(64);}]){const bad=structuredClone(bundle);mutate(bad);assert.throws(()=>validatePreR8Bundle(bad));}const directory=mkdtempSync(resolve(tmpdir(),"vertsai-r8-closure-control-"));try{writeFileSync(resolve(directory,"extra.txt"),"extra");assert.throws(()=>verifyPreR8Tree(directory,bundle));}finally{rmSync(directory,{recursive:true,force:true});}});
  it("replays whole authentic original F08 six, navigation nine and R3 six with provenance and no filtering",async()=>{const result=await runOriginalPreR8Guard(),bundle=readPreR8Bundle(),captured=readPreR8CaptureResult();validatePreR8Result(result,bundle);assert.equal(result.leaves.length,21);assert.deepEqual(result.sourceHashes,captured.sourceHashes);assert.deepEqual([...result.leaves].sort(),[...captured.leaves].sort());assert.equal(result.reporterSha256,captured.reporterSha256);for(const mutate of [(r:PreR8Result)=>{r.events=r.events.slice(1);},(r:PreR8Result)=>{r.events[0].data.name="Forged pass";},(r:PreR8Result)=>{r.events[0].data.file=resolve(r.restoredRoot,"tests/foreign.test.ts");},(r:PreR8Result)=>{r.events[0].data.skip=true;},(r:PreR8Result)=>{r.events[0].type="test:fail";},(r:PreR8Result)=>{r.argv.push("--test-name-pattern=r8");},(r:PreR8Result)=>{r.sourceHashes["tests/trades-navigation.test.ts"]="0".repeat(64);},(r:PreR8Result)=>{r.leaves=r.leaves.slice(1);},(r:PreR8Result)=>{r.events.at(-1)!.data.counts!.passed=20;},(r:PreR8Result)=>{r.reporterSha256="0".repeat(64);}]){const bad=structuredClone(result);mutate(bad);assert.throws(()=>validatePreR8Result(bad,bundle));}});
 });

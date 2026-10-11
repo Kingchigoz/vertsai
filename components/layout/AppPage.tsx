@@ -57,7 +57,7 @@ export function AppPage({
   children: React.ReactNode;
 }) {
   return (
-    <div className={cn("mx-auto w-full", className)} style={workspace}>
+    <div className={cn("mr-auto w-full", className)} style={workspace}>
       {children}
     </div>
   );

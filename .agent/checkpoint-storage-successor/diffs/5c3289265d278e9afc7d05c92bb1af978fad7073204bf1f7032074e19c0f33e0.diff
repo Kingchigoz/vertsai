@@ -1,0 +1,21 @@
+--- a/components/marketing/diagrams/TwoLayers.tsx
++++ b/components/marketing/diagrams/TwoLayers.tsx
+@@ -12,7 +12,7 @@
+   return (
+     <Figure
+       label="Where most tools stop"
+-      caption="The trade is the output. The trader is what produced it — and the part that carries into the next one."
++      caption="The trade is the output. The trader is what produced it, and the part that carries into the next one."
+     >
+       <div className="space-y-3">
+         <div className="border-line bg-surface-raised rounded-xl border p-5">
+@@ -37,8 +37,7 @@
+           <p className="mt-3 text-title">The trader</p>
+           <p className="text-muted mt-2 max-w-xl text-small">
+             How you waited, decided, sized, and responded when the information
+-            changed — the behaviour that will show up again tomorrow, on a different
+-            symbol.
++            changed. That behaviour will show up again tomorrow, on a different symbol.
+           </p>
+         </div>
+       </div>

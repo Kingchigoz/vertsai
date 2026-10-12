@@ -1,0 +1,12 @@
+--- a/app/(marketing)/product/trading/trades/page.tsx
++++ b/app/(marketing)/product/trading/trades/page.tsx
+@@ -1,7 +1,7 @@
+-import { ProductAreaPage } from "@/components/marketing/ProductAreaPage";
++import { AreaPage } from "@/components/site/ProductPages";
+ 
+ export const metadata = { title: "Trades" };
+ 
+ export default function Page() {
+-  return <ProductAreaPage slug="trades" />;
++  return <AreaPage slug="trades" />;
+ }

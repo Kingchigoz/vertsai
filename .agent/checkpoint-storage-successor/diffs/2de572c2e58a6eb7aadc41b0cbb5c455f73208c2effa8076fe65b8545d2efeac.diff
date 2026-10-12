@@ -1,0 +1,171 @@
+--- a/app/(marketing)/principles/page.tsx
++++ b/app/(marketing)/principles/page.tsx
+@@ -1,10 +1,9 @@
+-import { CtaBand } from "@/components/marketing/CtaBand";
+ import { EdgeOwnership } from "@/components/marketing/diagrams/EdgeOwnership";
+ import { EvidenceChain } from "@/components/marketing/diagrams/EvidenceChain";
+ import { FocusRatio } from "@/components/marketing/diagrams/FocusRatio";
+ import { OutcomeExecutionMatrix } from "@/components/marketing/diagrams/OutcomeExecutionMatrix";
+-import { HeroImage } from "@/components/marketing/HeroImage";
+-import { PageHero } from "@/components/marketing/PageHero";
++import { TruthVisual } from "@/components/site/IntroVisuals";
++import { Closing, PageIntro } from "@/components/site/Parts";
+ 
+ export const metadata = {
+   title: "Principles",
+@@ -12,29 +11,22 @@
+     "The rules that govern every product and AI decision in Vertsai: process over outcome, evidence before conclusions, ask rather than diagnose.",
+ };
+ 
+-/**
+- * Two placements, kept in separate maps so they can never collide on one row.
+- * FIGURES render full-width beneath the text; RAIL_FIGURES sit beside it on the right.
+- */
+-const RAIL_FIGURES: Record<string, React.ReactNode> = {
+-  "Your edge belongs to you": <EdgeOwnership />,
+-};
+-
+-/** Three of the eight carry a diagram; the rest would be noise. */
++/** Four of the eight carry a diagram; the rest are better said plainly. */
+ const FIGURES: Record<string, React.ReactNode> = {
+   "Process over outcome": <OutcomeExecutionMatrix />,
+   "Evidence before conclusions": <EvidenceChain />,
++  "Your edge belongs to you": <EdgeOwnership />,
+   "One improvement at a time": <FocusRatio />,
+ };
+ 
+ const PRINCIPLES = [
+   {
+     title: "Process over outcome",
+-    body: "A profitable trade isn't automatically a good trade, and a losing trade isn't automatically a bad one. Execution matters independently of P&L, so Vertsai measures it independently.",
++    body: "A profitable trade is not automatically a good trade, and a losing trade is not automatically a bad one. Execution matters independently of P&L, so Vertsai measures it independently.",
+   },
+   {
+     title: "Develop the trader, not just the strategy",
+-    body: "A strategy still has to be executed by a person — someone who has to wait, decide, manage uncertainty, manage risk, and keep commitments made while calm.",
++    body: "A strategy still has to be executed by a person, someone who has to wait, decide, manage uncertainty, manage risk, and keep commitments made while calm.",
+   },
+   {
+     title: "Evidence before conclusions",
+@@ -54,82 +46,60 @@
+   },
+   {
+     title: "One improvement at a time",
+-    body: "Twenty weaknesses is not feedback, it's noise. Vertsai identifies the behaviour worth the most to you right now and makes the improvement measurable.",
++    body: "Twenty weaknesses is not feedback. It is noise. Vertsai identifies the behaviour worth the most to you right now and makes the improvement measurable.",
+   },
+   {
+     title: "Useful truth over empty motivation",
+-    body: "Calm, direct and evidence-driven. If you made money while breaking your own rules, Vertsai separates the outcome from the execution rather than congratulating you.",
++    body: "Calm, direct and based on evidence. If you made money while breaking your own rules, Vertsai separates the outcome from the execution rather than congratulating you.",
+   },
+ ];
+ 
++const slug = (title: string) =>
++  title.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
++
++/**
++ * Eight rules, read as one argument. A sticky index on the left lets a reader jump to
++ * the one they came for; each principle gets the full measure, and four carry the
++ * diagram that makes them concrete.
++ */
+ export default function PrinciplesPage() {
+   return (
+-    <div className="relative overflow-hidden">
+-      <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
+-        <PageHero
+-          eyebrow="Principles"
+-          title={
+-            <>
+-              Built around how
+-              <br />
+-              traders actually
+-            </>
+-          }
+-          accent="develop."
+-          lead="These are the rules behind every product and AI decision in Vertsai. When a feature conflicts with one of them, the feature is what changes."
+-          media={<HeroImage src="/brand/principles-layers.png" objectPosition="object-[62%_center]" />}
+-        />
++    <>
++      <PageIntro
++        title="Built around how traders actually develop."
++        lead="These are the rules behind every product and AI decision in Vertsai. When a feature conflicts with one of them, the feature is what changes."
++        aside={<TruthVisual />}
++      />
+ 
+-        {/*
+-         * Numbered rows rather than cards. A hairline between each is enough
+-         * separation, and it lets the eight read as one argument.
+-         */}
+-        <ol className="border-line border-t">
+-          {PRINCIPLES.map((principle, i) => (
++      <div className="s-wrap grid gap-12 pb-[clamp(4rem,8vw,7rem)] lg:grid-cols-12 lg:gap-16">
++        <nav aria-label="Principles" className="s-index hidden lg:col-span-3 lg:block">
++          <div className="sticky top-28 border-t border-[var(--s-line)] pt-5">
++            {PRINCIPLES.map((p) => (
++              <a key={p.title} href={`#${slug(p.title)}`}>
++                {p.title}
++              </a>
++            ))}
++          </div>
++        </nav>
++
++        <ol className="lg:col-span-9">
++          {PRINCIPLES.map((p) => (
+             <li
+-              key={principle.title}
+-              className="border-line grid gap-4 border-b py-10 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-10 lg:py-14"
++              key={p.title}
++              id={slug(p.title)}
++              className="scroll-mt-28 border-t border-[var(--s-line)] py-12 lg:py-16"
+             >
+-              <div className="lg:col-span-1">
+-                <span className="text-faint font-mono text-small">
+-                  {String(i + 1).padStart(2, "0")}
+-                </span>
++              <div className="grid gap-5 lg:grid-cols-9 lg:gap-12">
++                <h2 className="s-h2 lg:col-span-4">{p.title}</h2>
++                <p className="s-body text-[1.0625rem] lg:col-span-5 lg:pt-2">{p.body}</p>
+               </div>
+-              {RAIL_FIGURES[principle.title] ? (
+-                <>
+-                  <div className="lg:col-span-5">
+-                    <h2 className="text-title">{principle.title}</h2>
+-                    <p className="text-muted mt-4">{principle.body}</p>
+-                  </div>
+-                  <div className="mt-4 lg:col-span-6 lg:mt-0">
+-                    {RAIL_FIGURES[principle.title]}
+-                  </div>
+-                </>
+-              ) : (
+-                <>
+-                  <h2 className="text-title lg:col-span-5">{principle.title}</h2>
+-                  <p className="text-muted lg:col-span-6">{principle.body}</p>
+-
+-                  {FIGURES[principle.title] ? (
+-                    <div className="mt-4 lg:col-span-11 lg:col-start-2 lg:mt-0">
+-                      {FIGURES[principle.title]}
+-                    </div>
+-                  ) : null}
+-                </>
+-              )}
++              {FIGURES[p.title] ? <div className="s-figure mt-10">{FIGURES[p.title]}</div> : null}
+             </li>
+           ))}
+         </ol>
++      </div>
+ 
+-        <section className="py-20 lg:py-28">
+-          <p className="text-muted max-w-2xl">
+-            Every one of them answers to the same question, which is the only test a
+-            Vertsai feature has to pass.
+-          </p>
+-        </section>
+-
+-        <CtaBand />
+-      </div>
+-    </div>
++      <Closing />
++    </>
+   );
+ }

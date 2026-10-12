@@ -1,0 +1,12 @@
+--- a/app/(marketing)/product/intelligence/page.tsx
++++ b/app/(marketing)/product/intelligence/page.tsx
+@@ -1,7 +1,7 @@
+-import { ProductGroupPage } from "@/components/marketing/ProductGroupPage";
++import { GroupPage } from "@/components/site/ProductPages";
+ 
+ export const metadata = { title: "Intelligence" };
+ 
+ export default function Page() {
+-  return <ProductGroupPage slug="intelligence" />;
++  return <GroupPage slug="intelligence" />;
+ }

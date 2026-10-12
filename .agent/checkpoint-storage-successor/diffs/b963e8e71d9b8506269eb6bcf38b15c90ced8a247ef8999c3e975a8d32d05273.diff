@@ -1,0 +1,17 @@
+--- a/app/(marketing)/product/growth/trading-memory/page.tsx
++++ b/app/(marketing)/product/growth/trading-memory/page.tsx
+@@ -1,7 +1,9 @@
+-import { ProductAreaPage } from "@/components/marketing/ProductAreaPage";
++import { permanentRedirect } from "next/navigation";
+ 
+-export const metadata = { title: "Trading Memory" };
+-
+-export default function Page() {
+-  return <ProductAreaPage slug="trading-memory" />;
++/**
++ * Trading Memory is not part of the product yet, so it has no page. Links to its old
++ * address land on the Growth overview instead of a 404.
++ */
++export default function TradingMemoryMoved(): never {
++  permanentRedirect("/product/growth");
+ }

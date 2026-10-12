@@ -1,0 +1,11 @@
+--- a/components/marketing/diagrams/OutcomeExecutionMatrix.tsx
++++ b/components/marketing/diagrams/OutcomeExecutionMatrix.tsx
+@@ -70,7 +70,7 @@
+                 {cell.execution}
+               </SectionLabel>
+               <span className="text-faint text-small" aria-hidden="true">
+-                ·
++                /
+               </span>
+               <SectionLabel tone="faint">{cell.outcome}</SectionLabel>
+             </div>

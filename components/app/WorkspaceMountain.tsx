@@ -53,7 +53,7 @@ export function WorkspaceMountain({ theme }: { theme: Theme }) {
           sizes="(min-width: 768px) 68vw, 100vw"
           className={cn(
             "object-cover",
-            light ? "object-[50%_50%] opacity-60" : "object-[50%_36%] opacity-55 [filter:saturate(0.5)_brightness(0.78)_contrast(1.08)]",
+            light ? "object-[50%_50%] opacity-60" : "object-[50%_36%] opacity-55 [filter:var(--workspace-plate-filter,saturate(0.5)_brightness(0.78)_contrast(1.08))]",
           )}
         />
       </div>

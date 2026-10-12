@@ -988,6 +988,9 @@
   --color-rail: #0a0b0b;
   --rail-plate-filter: saturate(0.2) brightness(0.8) contrast(1.15);
 
+  /* The mountain above each workspace in the same grade, so it reads as the rail's own peak. */
+  --workspace-plate-filter: saturate(0.2) brightness(0.8) contrast(1.15);
+
   /* Ink on an emerald fill, as on the site's buttons. */
   --color-on-accent: #06120e;
 

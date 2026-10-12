@@ -1,0 +1,1710 @@
+/*
+ * The public website's design system. Everything is scoped under `.site`, which only the
+ * marketing layout renders, so nothing here can reach the signed-in app.
+ *
+ * Colours are the brand's own values, written out rather than read from the app's theme
+ * tokens: the app can switch to a light theme by cookie, and the public site is always on
+ * the brand's dark ground.
+ *
+ * Motion follows three rules. Product demonstrations loop (they explain); everything else
+ * answers something the visitor did. Only transform and opacity move. Reduced motion
+ * keeps colour and opacity changes and drops every movement and loop, showing each demo
+ * in its finished state.
+ */
+
+/*
+ * Inside Tailwind's `components` layer, so utilities on the same element (`lg:hidden`,
+ * `max-w-*`, padding) still win over these classes, as they would over any component.
+ */
+@layer components {
+
+.site {
+  --s-ground: #0a0b0b;
+  --s-ground-2: #101314;
+  --s-surface: #15191a;
+  --s-surface-2: #1c2123;
+  --s-raised: #22282a;
+  --s-line: rgba(245, 247, 250, 0.09);
+  --s-line-2: rgba(245, 247, 250, 0.16);
+  --s-text: #f5f7fa;
+  --s-muted: #9aa3ad;
+  --s-faint: #6f7882;
+  --s-emerald: #14d1a1;
+  --s-emerald-light: #39e6bc;
+  --s-emerald-deep: #079b7d;
+  --s-loss: #ff7a85;
+  --s-on-emerald: #06120e;
+
+  --s-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --s-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --s-gutter: clamp(1.25rem, 5vw, 4rem);
+  --s-max: 1360px;
+
+  background: var(--s-ground);
+  color: var(--s-text);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+.site ::selection {
+  background: color-mix(in oklab, var(--s-emerald) 35%, transparent);
+}
+
+/* Ultrawide: the frame grows rather than leaving a laptop-sized island in the middle. */
+@media (min-width: 2200px) {
+  .site {
+    --s-max: 1600px;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────── daylight sections */
+
+/* The app has a daylight theme as well as a night one, and the site uses both: daylight
+   sections alternate with night ones so the page has rhythm instead of one black field.
+   It is one switch: `data-daylight="on"` on .site (app/(marketing)/layout.tsx). Off, the
+   whole site is the night ground.
+   Every component reads these variables, so a window or a control inside a daylight
+   section takes on the app's daylight look by itself. Values are the app's light theme;
+   the emerald is the app's darker "ink" teal so it reads on white (AA). */
+.site[data-daylight="on"] .s-light {
+  --s-ground: #f6f8fb;
+  --s-ground-2: #eef2f7;
+  --s-surface: #ffffff;
+  --s-surface-2: #f3f6fa;
+  --s-raised: #ecf1f6;
+  --s-line: rgba(1, 13, 38, 0.09);
+  --s-line-2: rgba(1, 13, 38, 0.17);
+  --s-text: #010d26;
+  --s-muted: #485773;
+  --s-faint: #5b6e8c;
+  --s-emerald: #067a6e;
+  --s-emerald-light: #067a6e;
+  --s-emerald-deep: #00c3ae;
+  --s-loss: #c43341;
+  --s-on-emerald: #ffffff;
+  background: var(--s-ground);
+  color: var(--s-text);
+}
+.site[data-daylight="on"] .s-light .s-window {
+  box-shadow:
+    0 0 0 1px var(--s-line),
+    0 24px 60px -32px rgba(1, 13, 38, 0.28);
+}
+/* With daylight off, a daylight section is simply another night section, ruled off. */
+.site:not([data-daylight="on"]) .s-light {
+  border-top: 1px solid var(--s-line);
+}
+
+/* The hero's atmosphere: an emerald glow under the app frame, not flat black. */
+.s-glow {
+  position: relative;
+  isolation: isolate;
+  /* The glow is decoration: it must never widen the page (clip, unlike hidden, makes no
+     scroll container, so nothing sticky inside is affected). */
+  overflow-x: clip;
+}
+.s-glow::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 38%;
+  width: min(1400px, 100%);
+  height: 70%;
+  transform: translateX(-50%);
+  background:
+    radial-gradient(closest-side, rgba(20, 209, 161, 0.16), transparent),
+    radial-gradient(closest-side at 30% 60%, rgba(57, 230, 188, 0.07), transparent);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+/* The closing: daylight with a soft emerald wash from the corner — no imagery. */
+.s-dawn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.s-dawn__art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    radial-gradient(60% 90% at 100% 100%, rgba(0, 195, 174, 0.16), transparent 70%),
+    radial-gradient(40% 60% at 85% 20%, rgba(0, 195, 174, 0.07), transparent 70%);
+}
+
+/* ───────────────────────────────────────────────────────────── frame + type */
+
+.s-wrap {
+  width: 100%;
+  max-width: calc(var(--s-max) + 2 * var(--s-gutter));
+  margin-inline: auto;
+  padding-inline: var(--s-gutter);
+}
+
+.s-display {
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  line-height: 1.02;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+/* The homepage headline: confident, not a billboard. Sized so headline, lead and both
+   buttons sit beside the instrument inside one laptop screen. */
+.s-hero-title {
+  font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+  line-height: 1.04;
+  font-weight: 500;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
+}
+.s-h1 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  line-height: 1.05;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.s-h2 {
+  font-size: clamp(1.75rem, 3vw, 2.625rem);
+  line-height: 1.1;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.s-h3 {
+  font-size: clamp(1.1875rem, 1.6vw, 1.375rem);
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.s-statement {
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  line-height: 1.22;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.s-lead {
+  font-size: clamp(1.0625rem, 1.25vw, 1.1875rem);
+  line-height: 1.65;
+  color: var(--s-muted);
+  max-width: 38rem;
+  text-wrap: pretty;
+}
+.s-body {
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--s-muted);
+  max-width: 36rem;
+  text-wrap: pretty;
+}
+.s-small {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--s-muted);
+}
+.s-kicker {
+  font-size: 0.9375rem;
+  color: var(--s-emerald);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.s-muted {
+  color: var(--s-muted);
+}
+.s-faint {
+  color: var(--s-faint);
+}
+.s-num {
+  font-variant-numeric: tabular-nums;
+}
+.s-hand {
+  font-family: var(--font-hand), cursive;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.s-section {
+  padding-block: clamp(5rem, 11vw, 9.5rem);
+}
+.s-rule {
+  border-top: 1px solid var(--s-line);
+}
+
+/* ─────────────────────────────────────────────────────────────── buttons, links */
+
+.s-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding-inline: 1.375rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    transform 140ms var(--s-ease-out),
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease;
+}
+.s-btn:active {
+  transform: scale(0.97);
+}
+.s-btn--primary {
+  background: var(--s-emerald);
+  color: var(--s-on-emerald);
+}
+.s-btn--ghost {
+  color: var(--s-text);
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+.s-btn--sm {
+  height: 2.375rem;
+  padding-inline: 1rem;
+  font-size: 0.875rem;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-btn--primary:hover {
+    background: var(--s-emerald-light);
+  }
+  .s-btn--ghost:hover {
+    box-shadow: inset 0 0 0 1px rgba(245, 247, 250, 0.32);
+  }
+}
+
+.s-link {
+  color: var(--s-text);
+  text-decoration: underline;
+  text-decoration-color: var(--s-line-2);
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 180ms ease, color 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-link:hover {
+    text-decoration-color: var(--s-emerald);
+  }
+}
+
+.site :focus-visible {
+  outline: 2px solid var(--s-emerald);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* ─────────────────────────────────────────────────────────────── page entrance */
+
+/* A route arriving fades in. Opacity only, so nothing jumps, and short enough that a
+   visitor clicking through the site never waits on it. */
+.s-page {
+  animation: s-page-in 260ms var(--s-ease-out) both;
+}
+@keyframes s-page-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── header */
+
+.s-header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 40;
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    backdrop-filter 220ms ease;
+}
+.s-header[data-scrolled="true"] {
+  background: color-mix(in oklab, var(--s-ground) 82%, transparent);
+  backdrop-filter: saturate(140%) blur(14px);
+  -webkit-backdrop-filter: saturate(140%) blur(14px);
+  box-shadow: 0 1px 0 var(--s-line);
+}
+/* With the menu sheet open the bar goes solid and drops the blur: a backdrop-filter
+   makes the header the containing block for the fixed sheet, which would then collapse
+   to the bar's own height instead of covering the screen. */
+.s-header[data-open="true"] {
+  background: var(--s-ground);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 0 var(--s-line);
+}
+.s-header__bar {
+  display: flex;
+  align-items: center;
+  gap: 2.5rem;
+  height: 4.5rem;
+}
+.s-nav-link {
+  font-size: 0.9375rem;
+  color: rgba(245, 247, 250, 0.78);
+  transition: color 160ms ease;
+}
+.s-nav-link[aria-current="page"],
+.s-nav-link[data-active="true"] {
+  color: var(--s-text);
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-nav-link:hover {
+    color: var(--s-text);
+  }
+}
+.s-nav-link[aria-current="page"]::after,
+.s-nav-link[data-active="true"]::after {
+  content: "";
+  display: block;
+  height: 1px;
+  margin-top: 3px;
+  background: var(--s-emerald);
+}
+
+/* Product panel: grows from the trigger, opacity + a small scale. */
+.s-menu {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  left: -1.25rem;
+  width: min(46rem, calc(100vw - 2 * var(--s-gutter)));
+  padding: 0.5rem;
+  border-radius: 1.125rem;
+  background: var(--s-surface);
+  box-shadow:
+    0 0 0 1px var(--s-line),
+    0 30px 80px -20px rgba(0, 0, 0, 0.85);
+  transform-origin: 2.5rem 0;
+  transition:
+    opacity 180ms var(--s-ease-out),
+    transform 180ms var(--s-ease-out);
+}
+@starting-style {
+  .s-menu {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.97);
+  }
+}
+.s-menu__item {
+  display: flex;
+  gap: 0.875rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border-radius: 0.75rem;
+  transition: background-color 140ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-menu__item:hover {
+    background: var(--s-surface-2);
+  }
+}
+
+/* Mobile sheet. */
+.s-sheet {
+  position: fixed;
+  inset: 4.5rem 0 0 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--s-ground);
+  transition:
+    opacity 200ms var(--s-ease-out),
+    transform 200ms var(--s-ease-out);
+}
+@starting-style {
+  .s-sheet {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── windows */
+
+/* An app window, drawn after the product's own surfaces. */
+.s-window {
+  position: relative;
+  border-radius: 0.875rem;
+  background: var(--s-surface);
+  box-shadow:
+    0 0 0 1px var(--s-line),
+    0 30px 70px -30px rgba(0, 0, 0, 0.9);
+  overflow: hidden;
+}
+.s-window__bar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 2.5rem;
+  padding-inline: 0.875rem;
+  border-bottom: 1px solid var(--s-line);
+  font-size: 0.75rem;
+  color: var(--s-muted);
+}
+.s-window__bar b {
+  font-weight: 500;
+  color: var(--s-text);
+}
+.s-dots {
+  display: inline-flex;
+  gap: 5px;
+}
+.s-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(245, 247, 250, 0.16);
+}
+.s-tag {
+  margin-left: auto;
+  font-size: 0.6875rem;
+  color: var(--s-faint);
+}
+.s-live-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--s-emerald);
+}
+.s-live-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: s-pulse 1.8s ease-in-out infinite;
+}
+@keyframes s-pulse {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.s-pill {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.s-up {
+  color: var(--s-emerald);
+}
+.s-down {
+  color: var(--s-loss);
+}
+
+/* Demos stop when they are off screen (see Live.tsx). */
+.s-live:not([data-live="true"]) *,
+.s-live:not([data-live="true"]) *::before,
+.s-live:not([data-live="true"]) *::after {
+  animation-play-state: paused !important;
+}
+
+/* ─────────────────────────────────────────────────────────────── hero stage */
+
+.s-stage {
+  --loop: 16s;
+  position: relative;
+  border-radius: 1.5rem;
+  background-color: var(--s-ground-2);
+  background-image: radial-gradient(rgba(245, 247, 250, 0.075) 1px, transparent 1px);
+  background-size: 22px 22px;
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  overflow: hidden;
+}
+.s-stage__rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--s-line);
+}
+@media (min-width: 1024px) {
+  .s-stage__rail {
+    padding-inline: 1.75rem;
+  }
+}
+.s-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.375rem;
+  font-size: 0.875rem;
+  color: var(--s-faint);
+  border-bottom: 2px solid transparent;
+  animation: s-step var(--loop) linear infinite both;
+}
+.s-step:nth-child(2) {
+  animation-delay: -12s;
+}
+.s-step:nth-child(3) {
+  animation-delay: -8s;
+}
+.s-step:nth-child(4) {
+  animation-delay: -4s;
+}
+@keyframes s-step {
+  0%,
+  23% {
+    color: var(--s-text);
+    border-color: var(--s-emerald);
+  }
+  27%,
+  100% {
+    color: var(--s-faint);
+    border-color: transparent;
+  }
+}
+.s-step__n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+
+.s-canvas {
+  position: relative;
+  display: grid;
+  gap: 0.875rem;
+  padding: 1rem;
+}
+@media (min-width: 1024px) {
+  .s-canvas {
+    display: block;
+    height: clamp(29rem, 36vw, 33rem);
+    padding: 0;
+  }
+  .s-canvas .s-window {
+    position: absolute;
+  }
+  .s-w-trades {
+    left: 4%;
+    top: 8%;
+    width: 49%;
+  }
+  .s-w-journal {
+    right: 4%;
+    top: 12%;
+    width: 38%;
+  }
+  .s-w-calendar {
+    left: 9%;
+    bottom: 8%;
+    width: 37%;
+  }
+  .s-w-coach {
+    right: 6%;
+    bottom: 7%;
+    width: 44%;
+  }
+}
+
+/* Each window holds focus for its quarter of the loop. Negative delays (phase - 16s) put
+   all four in step from the first frame. */
+.s-canvas .s-window {
+  animation: s-focus var(--loop) linear infinite both;
+}
+.s-w-journal {
+  animation-delay: -12s !important;
+}
+.s-w-calendar {
+  animation-delay: -8s !important;
+}
+.s-w-coach {
+  animation-delay: -4s !important;
+}
+@keyframes s-focus {
+  0%,
+  23% {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--s-emerald) 55%, transparent),
+      0 0 0 6px color-mix(in oklab, var(--s-emerald) 9%, transparent),
+      0 30px 70px -30px rgba(0, 0, 0, 0.9);
+  }
+  27%,
+  100% {
+    box-shadow:
+      0 0 0 1px var(--s-line),
+      0 30px 70px -30px rgba(0, 0, 0, 0.9);
+  }
+}
+
+.s-row {
+  display: grid;
+  grid-template-columns: 4.75rem 3.5rem 1fr 5.75rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.875rem;
+  font-size: 0.75rem;
+  border-bottom: 1px solid var(--s-line);
+}
+.s-row:last-child {
+  border-bottom: 0;
+}
+.s-row--head {
+  font-size: 0.6875rem;
+  color: var(--s-faint);
+}
+
+/* Items that arrive at a moment in the loop. --at is when (seconds into the loop). They
+   stay until just before their next arrival, so the windows always look in use. */
+.s-arrive {
+  animation: s-arrive var(--loop) var(--s-ease-out) infinite both;
+  animation-delay: var(--at, 0s);
+}
+@keyframes s-arrive {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  3% {
+    opacity: 1;
+    transform: none;
+  }
+  96% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.s-row--new {
+  animation-name: s-row-in;
+}
+@keyframes s-row-in {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+    background-color: transparent;
+  }
+  4% {
+    opacity: 1;
+    transform: none;
+    background-color: color-mix(in oklab, var(--s-emerald) 13%, transparent);
+  }
+  22% {
+    background-color: color-mix(in oklab, var(--s-emerald) 5%, transparent);
+  }
+  96% {
+    opacity: 1;
+    transform: none;
+    background-color: transparent;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The journal note writes itself, word by word. */
+.s-words > span {
+  display: inline-block;
+  margin-right: 0.27em;
+  animation: s-word var(--loop) var(--s-ease-out) infinite both;
+  animation-delay: calc(4.4s + var(--i) * 0.13s);
+}
+@keyframes s-word {
+  0% {
+    opacity: 0;
+  }
+  1.5% {
+    opacity: 1;
+  }
+  96% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.s-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  vertical-align: -0.15em;
+  background: var(--s-emerald);
+  animation: s-blink 1s steps(1) infinite;
+}
+@keyframes s-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Calendar day fill. */
+.s-days {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  padding: 0.875rem;
+}
+.s-day {
+  min-height: 3.5rem;
+  padding: 0.5rem;
+  border-radius: 8px;
+  font-size: 0.6875rem;
+  color: var(--s-faint);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+.s-day b {
+  display: block;
+  margin-top: 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.s-day--fill {
+  animation: s-day var(--loop) var(--s-ease-out) infinite both;
+  animation-delay: 8.6s;
+}
+@keyframes s-day {
+  0% {
+    background-color: transparent;
+  }
+  4%,
+  95% {
+    background-color: color-mix(in oklab, var(--s-emerald) 15%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 55%, transparent);
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+
+/* Coach: the typing indicator and the answer share one slot, so nothing reflows. */
+.s-chat {
+  display: grid;
+  gap: 0.625rem;
+  padding: 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.s-bubble {
+  max-width: 90%;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.875rem;
+}
+.s-bubble--me {
+  justify-self: end;
+  background: var(--s-raised);
+}
+.s-bubble--coach {
+  background: color-mix(in oklab, var(--s-emerald) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 28%, transparent);
+}
+.s-stack {
+  display: grid;
+}
+.s-stack > * {
+  grid-area: 1 / 1;
+}
+.s-typing {
+  align-self: start;
+  display: inline-flex;
+  gap: 4px;
+  width: max-content;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.875rem;
+  background: var(--s-raised);
+  animation: s-typing var(--loop) linear infinite both;
+  animation-delay: 12.9s;
+}
+.s-typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--s-muted);
+  animation: s-bounce 0.9s ease-in-out infinite;
+}
+.s-typing i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.s-typing i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes s-typing {
+  0% {
+    opacity: 0;
+  }
+  1%,
+  6% {
+    opacity: 1;
+  }
+  7%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes s-bounce {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* The visitor's cursor. The track fills the canvas, so a percentage translate moves the
+   pointer by a share of the canvas while staying a transform. */
+.s-cursor-track {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .s-cursor-track {
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    pointer-events: none;
+    animation: s-cursor var(--loop) var(--s-ease-in-out) infinite;
+  }
+}
+.s-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.s-cursor span {
+  position: absolute;
+  left: 14px;
+  top: 16px;
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--s-on-emerald);
+  background: var(--s-emerald);
+  white-space: nowrap;
+}
+@keyframes s-cursor {
+  0%,
+  2% {
+    transform: translate(46%, 22%);
+  }
+  8%,
+  23% {
+    transform: translate(31%, 30%);
+  }
+  31%,
+  48% {
+    transform: translate(76%, 33%);
+  }
+  56%,
+  73% {
+    transform: translate(26%, 78%);
+  }
+  81%,
+  97% {
+    transform: translate(70%, 74%);
+  }
+  100% {
+    transform: translate(46%, 22%);
+  }
+}
+
+/* Margin notes, in the brand's hand. */
+.s-note {
+  display: none;
+}
+@media (min-width: 1280px) {
+  .s-note {
+    display: block;
+    position: absolute;
+    z-index: 4;
+    font-size: 1.375rem;
+    line-height: 1.1;
+    color: var(--s-emerald-light);
+    pointer-events: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── hero: the app, touring */
+
+.s-app {
+  border-radius: 1.25rem;
+  background: var(--s-surface);
+  box-shadow:
+    0 0 0 1px var(--s-line),
+    0 50px 120px -40px rgba(0, 0, 0, 0.95);
+  overflow: hidden;
+}
+.s-app__body {
+  display: grid;
+}
+@media (min-width: 1024px) {
+  .s-app__body {
+    grid-template-columns: 13.5rem minmax(0, 1fr);
+  }
+}
+.s-app__rail {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  padding: 0.625rem;
+  border-bottom: 1px solid var(--s-line);
+  background: var(--s-ground-2);
+  scrollbar-width: none;
+}
+@media (min-width: 1024px) {
+  .s-app__rail {
+    flex-direction: column;
+    padding: 1.25rem 0.75rem;
+    border-bottom: 0;
+    border-right: 1px solid var(--s-line);
+  }
+}
+.s-app__item {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  color: var(--s-muted);
+  white-space: nowrap;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+.s-app__item[aria-current="true"] {
+  background: var(--s-raised);
+  color: var(--s-text);
+}
+.s-app__item[aria-current="true"] svg {
+  color: var(--s-emerald);
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-app__item:hover {
+    color: var(--s-text);
+  }
+}
+.s-app__progress {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 2px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--s-emerald);
+  transform-origin: left;
+  animation: s-progress linear both;
+}
+@keyframes s-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.s-app__main {
+  min-height: 25rem;
+  padding: 1.25rem;
+}
+@media (min-width: 1024px) {
+  .s-app__main {
+    min-height: 27rem;
+    padding: 1.75rem 2rem 2rem;
+  }
+}
+.s-app__demo .s-mini {
+  padding: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────── coach: four voices */
+
+/* Four voices take turns over 24s, six seconds each — long enough to read a line twice.
+   Voice n runs with delay -(24 - 6n)s so they are in step from the first frame. Each:
+   typing, then the line, then fully out before the next comes in. */
+.s-voices {
+  --vloop: 24s;
+}
+.s-voices__stack {
+  display: grid;
+}
+.s-voice {
+  grid-area: 1 / 1;
+  --d: calc((var(--n) * 6s) - var(--vloop));
+  animation: s-voice var(--vloop) linear infinite both;
+  animation-delay: var(--d);
+}
+.s-voice:not(:first-child) {
+  opacity: 0;
+}
+@keyframes s-voice {
+  0% {
+    opacity: 0;
+  }
+  1%,
+  23.5% {
+    opacity: 1;
+  }
+  24.5%,
+  100% {
+    opacity: 0;
+  }
+}
+.s-voice__typing {
+  animation: s-vtyping var(--vloop) linear infinite both;
+  animation-delay: var(--d);
+}
+@keyframes s-vtyping {
+  0%,
+  1% {
+    opacity: 0;
+  }
+  1.5%,
+  4.5% {
+    opacity: 1;
+  }
+  5%,
+  100% {
+    opacity: 0;
+  }
+}
+.s-voice__line {
+  animation: s-vline var(--vloop) var(--s-ease-out) infinite both;
+  animation-delay: var(--d);
+}
+@keyframes s-vline {
+  0%,
+  5% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  6.5%,
+  23.5% {
+    opacity: 1;
+    transform: none;
+  }
+  24.5%,
+  100% {
+    opacity: 0;
+  }
+}
+.s-voice-tab {
+  color: var(--s-faint);
+  box-shadow: inset 0 -1px 0 transparent;
+  animation: s-vtab var(--vloop) linear infinite both;
+  animation-delay: calc((var(--n) * 6s) - var(--vloop));
+}
+@keyframes s-vtab {
+  0%,
+  24% {
+    color: var(--s-text);
+    box-shadow: inset 0 -1px 0 var(--s-emerald);
+  }
+  25%,
+  100% {
+    color: var(--s-faint);
+    box-shadow: inset 0 -1px 0 transparent;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── mini demos */
+
+.s-mini {
+  padding: 1.125rem 1.25rem 1.25rem;
+  min-height: 15rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.s-ticker-mask {
+  height: 13rem;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.s-ticker {
+  animation: s-ticker 20s linear infinite;
+}
+@keyframes s-ticker {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.s-meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--s-line);
+  overflow: hidden;
+}
+.s-meter > i {
+  display: block;
+  height: 100%;
+  width: var(--w);
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--s-emerald-deep), var(--s-emerald));
+  transform-origin: left;
+  animation: s-meter 7s var(--s-ease-out) infinite both;
+  animation-delay: calc(var(--i, 0) * 0.35s);
+}
+@keyframes s-meter {
+  0% {
+    transform: scaleX(0);
+  }
+  30%,
+  90% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.s-check {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+  animation: s-check 8s var(--s-ease-out) infinite both;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+.s-check svg {
+  width: 12px;
+  height: 12px;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: s-tick 8s var(--s-ease-out) infinite both;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+@keyframes s-check {
+  0% {
+    background-color: transparent;
+  }
+  5%,
+  88% {
+    background-color: var(--s-emerald);
+    box-shadow: none;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
+@keyframes s-tick {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  7%,
+  88% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+
+.s-bars {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  height: 8rem;
+}
+.s-bars > i {
+  flex: 1;
+  height: var(--h);
+  border-radius: 5px 5px 2px 2px;
+  background: var(--s-raised);
+  transform-origin: bottom;
+  animation: s-bar 8s var(--s-ease-out) infinite both;
+  animation-delay: calc(var(--i) * 0.07s);
+}
+.s-bars > i.is-key {
+  background: linear-gradient(to top, var(--s-emerald-deep), var(--s-emerald));
+}
+@keyframes s-bar {
+  0% {
+    transform: scaleY(0.06);
+  }
+  22%,
+  90% {
+    transform: scaleY(1);
+  }
+  100% {
+    transform: scaleY(0.06);
+  }
+}
+
+.s-later {
+  animation: s-later 8s var(--s-ease-out) infinite both;
+  animation-delay: var(--at, 0s);
+}
+@keyframes s-later {
+  0%,
+  28% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  34%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.s-pop {
+  animation: s-pop 8s var(--s-ease-out) infinite both;
+  animation-delay: calc(var(--i, 0) * 1.4s);
+}
+@keyframes s-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  5%,
+  86% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.s-ring {
+  stroke-dasharray: 1;
+  animation: s-ring 8s var(--s-ease-out) infinite both;
+}
+@keyframes s-ring {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  45%,
+  90% {
+    stroke-dashoffset: 0.42;
+  }
+  100% {
+    stroke-dashoffset: 1;
+  }
+}
+
+.s-month {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.25fr);
+  gap: 4px;
+  font-size: 0.6875rem;
+}
+.s-month > div {
+  min-height: 2.25rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  color: var(--s-faint);
+}
+.s-month .is-head {
+  min-height: 0;
+  box-shadow: none;
+  padding-block: 0 0.2rem;
+}
+.s-month .is-week {
+  background: var(--s-surface-2);
+  box-shadow: none;
+}
+.s-month b {
+  display: block;
+  font-weight: 500;
+  font-size: 0.6875rem;
+}
+
+/* Coach demo: question, typing, answer, evidence, replies — one 10s loop. */
+.s-cd {
+  animation: s-cd 10s var(--s-ease-out) infinite both;
+  animation-delay: var(--at, 0s);
+}
+@keyframes s-cd {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  4% {
+    opacity: 1;
+    transform: none;
+  }
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+.s-cd-typing {
+  align-self: start;
+  animation: s-cd-typing 10s linear infinite both;
+  animation-delay: 0.6s;
+}
+@keyframes s-cd-typing {
+  0% {
+    opacity: 0;
+  }
+  1%,
+  10% {
+    opacity: 1;
+  }
+  11%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Explorer panel swap: the new demo settles in from slightly below. */
+.s-swap {
+  transition:
+    opacity 240ms var(--s-ease-out),
+    transform 240ms var(--s-ease-out);
+}
+@starting-style {
+  .s-swap {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── explorer list */
+
+.s-area-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 0.875rem 1rem 0.875rem 1.25rem;
+  border-radius: 0.75rem;
+  transition: background-color 160ms ease;
+}
+.s-area-btn::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.9rem;
+  bottom: 0.9rem;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--s-emerald);
+  opacity: 0;
+  transform: scaleY(0.4);
+  transition:
+    opacity 200ms var(--s-ease-out),
+    transform 200ms var(--s-ease-out);
+}
+.s-area-btn[aria-selected="true"] {
+  background: var(--s-surface);
+}
+.s-area-btn[aria-selected="true"]::before {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-area-btn:hover {
+    background: var(--s-surface);
+  }
+}
+
+.s-chip {
+  flex-shrink: 0;
+  height: 2.25rem;
+  padding-inline: 0.875rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--s-muted);
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease;
+}
+.s-chip[aria-selected="true"],
+.s-chip[aria-pressed="true"],
+.s-chip[aria-current="page"] {
+  color: var(--s-on-emerald);
+  background: var(--s-emerald);
+  box-shadow: none;
+}
+
+/* Segmented control (outcome / execution). */
+.s-seg {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--s-surface);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+.s-seg button {
+  height: 2.25rem;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--s-muted);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+.s-seg button[aria-pressed="true"] {
+  background: var(--s-raised);
+  color: var(--s-text);
+}
+
+.s-cell {
+  border-radius: 0.875rem;
+  padding: 1rem;
+  min-height: 5.5rem;
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  color: var(--s-faint);
+  font-size: 0.875rem;
+  transition:
+    background-color 220ms ease,
+    box-shadow 220ms ease,
+    color 220ms ease;
+}
+.s-cell[data-on="true"] {
+  color: var(--s-text);
+  background: var(--s-surface);
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+.s-cell[data-on="true"][data-good="true"] {
+  background: color-mix(in oklab, var(--s-emerald) 9%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+}
+.s-verdict {
+  transition:
+    opacity 220ms var(--s-ease-out),
+    transform 220ms var(--s-ease-out);
+}
+@starting-style {
+  .s-verdict {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── questions */
+
+.s-q {
+  display: grid;
+  gap: 0.375rem 2rem;
+  padding-block: 1.75rem;
+  border-top: 1px solid var(--s-line);
+}
+@media (min-width: 768px) {
+  .s-q {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+  }
+}
+.s-q__text {
+  font-size: clamp(1.1875rem, 2vw, 1.625rem);
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+  color: color-mix(in oklab, var(--s-text) 82%, transparent);
+  transition: color 180ms ease;
+}
+.s-q__area {
+  font-size: 0.9375rem;
+  color: var(--s-faint);
+  transition: color 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-q:hover .s-q__text {
+    color: var(--s-text);
+  }
+  .s-q:hover .s-q__area {
+    color: var(--s-emerald);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── the loop line */
+
+.s-loop {
+  position: relative;
+}
+.s-loop__track,
+.s-loop__fill {
+  position: absolute;
+  background: var(--s-line-2);
+}
+.s-loop__fill {
+  background: var(--s-emerald);
+}
+/* Vertical below lg, horizontal above. */
+.s-loop__track,
+.s-loop__fill {
+  left: 5px;
+  top: 6px;
+  bottom: 2rem;
+  width: 1px;
+}
+.s-loop__fill {
+  transform-origin: top;
+}
+@media (min-width: 1024px) {
+  .s-loop__track,
+  .s-loop__fill {
+    left: 0;
+    right: 0;
+    top: 5px;
+    bottom: auto;
+    width: auto;
+    height: 1px;
+  }
+  .s-loop__fill {
+    transform-origin: left;
+  }
+}
+.s-loop__node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  border-radius: 999px;
+  background: var(--s-ground);
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+@supports (animation-timeline: view()) {
+  .s-loop__fill {
+    animation: s-draw-y linear both;
+    animation-timeline: view();
+    animation-range: entry 40% cover 60%;
+  }
+  @media (min-width: 1024px) {
+    .s-loop__fill {
+      animation-name: s-draw-x;
+    }
+  }
+  .s-loop__node {
+    animation: s-node linear both;
+    animation-timeline: view();
+    animation-range: entry 60% cover 45%;
+  }
+}
+@supports not (animation-timeline: view()) {
+  .s-loop__fill {
+    transform: none;
+  }
+}
+@keyframes s-draw-x {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes s-draw-y {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes s-node {
+  from {
+    background: var(--s-ground);
+  }
+  to {
+    background: var(--s-emerald);
+    box-shadow: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── sticky index */
+
+.s-index a {
+  display: block;
+  padding-block: 0.4rem;
+  font-size: 0.9375rem;
+  color: var(--s-faint);
+  transition: color 160ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-index a:hover {
+    color: var(--s-text);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────── reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  .site *,
+  .site *::before,
+  .site *::after {
+    animation: none !important;
+    transition-property: opacity, color, background-color, box-shadow !important;
+  }
+  /* Every demo shows its finished state. */
+  .s-arrive,
+  .s-row--new,
+  .s-words > span,
+  .s-later,
+  .s-cd,
+  .s-pop,
+  .s-page {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .s-cursor-track,
+  .s-cd-typing,
+  .s-typing,
+  .s-caret {
+    display: none !important;
+  }
+  .s-check {
+    background: var(--s-emerald);
+    box-shadow: none;
+  }
+  .s-check svg,
+  .s-ring {
+    stroke-dashoffset: 0 !important;
+  }
+  .s-ring {
+    stroke-dashoffset: 0.42 !important;
+  }
+  .s-loop__fill {
+    transform: none !important;
+  }
+  .s-loop__node {
+    background: var(--s-emerald);
+  }
+  .s-day--fill {
+    background-color: color-mix(in oklab, var(--s-emerald) 15%, transparent);
+  }
+  .s-ticker {
+    transform: none !important;
+  }
+  .s-voice:first-child,
+  .s-voice:first-child * {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+}
+
+/*
+ * Outside the layer on purpose: `label` is a Tailwind utility, and a utility beats any
+ * component rule. The existing diagrams carry their own frame (so .s-figure adds none);
+ * this only brings their wide-tracked capitals into the sentence-case voice of the site.
+ */
+.site .s-figure .label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.8125rem;
+  line-height: 1.3;
+}

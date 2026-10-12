@@ -1,7 +1,7 @@
-import { ProductGroupPage } from "@/components/marketing/ProductGroupPage";
+import { GroupPage } from "@/components/site/ProductPages";
 
 export const metadata = { title: "Growth" };
 
 export default function Page() {
-  return <ProductGroupPage slug="growth" />;
+  return <GroupPage slug="growth" />;
 }

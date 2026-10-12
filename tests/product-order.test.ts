@@ -17,6 +17,8 @@ import { PRODUCT_AREAS, areasInGroup } from "../lib/product-content.ts";
  * silent: nothing breaks when an order drifts, it just starts lying.
  */
 const CANONICAL_TRADING = ["Accounts", "Trades", "Playbook"];
+/* The public Trading group adds the two record views the app has: Calendar and Finance. */
+const PUBLIC_TRADING = ["Accounts", "Trades", "Playbook", "Calendar", "Finance"];
 
 describe("the authenticated rail", () => {
   it("puts Accounts before Trades", () => {
@@ -38,17 +40,17 @@ describe("the authenticated rail", () => {
 });
 
 describe("the public product registry", () => {
-  it("orders the Trading group the same way", () => {
+  it("orders the Trading group the same way, then Calendar and Finance", () => {
     assert.deepEqual(
       areasInGroup("trading").map((area) => area.label),
-      CANONICAL_TRADING,
+      PUBLIC_TRADING,
     );
   });
 
   /* The dropdown, /product, the group page and the breadcrumbs all map this. */
   it("is the order every derived surface inherits", () => {
     const slugs = areasInGroup("trading").map((area) => area.slug);
-    assert.deepEqual(slugs, ["accounts", "trades", "playbook"]);
+    assert.deepEqual(slugs, ["accounts", "trades", "playbook", "calendar", "finance"]);
   });
 
   it("leaves the other two groups alone", () => {
@@ -58,14 +60,14 @@ describe("the public product registry", () => {
     );
     assert.deepEqual(
       areasInGroup("growth").map((area) => area.label),
-      ["Development", "Trading Memory"],
+      ["Development"],
     );
   });
 
   it("still has every area exactly once", () => {
     const slugs = PRODUCT_AREAS.map((area) => area.slug);
     assert.equal(new Set(slugs).size, slugs.length);
-    assert.equal(slugs.length, 7);
+    assert.equal(slugs.length, 8);
   });
 
   it("routes Accounts where the app teaches it", () => {
@@ -76,41 +78,22 @@ describe("the public product registry", () => {
 });
 
 /**
- * The homepage composition is the deliberate exception, and it was reviewed and
- * approved as it stands. It is hand-laid by cell size rather than derived, so a change
- * to the registry order must not move it — this reads the file to prove the approved
- * sequence survived.
+ * The homepage shows the product through the explorer, which is derived from the
+ * registry rather than hand-laid — so an area added to the registry appears there, and
+ * one removed from it (as Trading Memory was) cannot linger on the homepage.
  */
-describe("the approved homepage composition", () => {
-  const source = readFileSync(new URL("../components/marketing/ProductBento.tsx", import.meta.url), "utf8");
-  const layout = source.slice(source.indexOf("const LAYOUT"), source.indexOf("function Cell"));
+describe("the homepage product explorer", () => {
+  const source = readFileSync(new URL("../components/site/ProductExplorer.tsx", import.meta.url), "utf8");
 
-  it("keeps its own order, led by Trades", () => {
-    const keys = [...layout.matchAll(/^ {2}"?([a-z-]+)"?: \{$/gm)].map((match) => match[1]);
-    assert.deepEqual(keys, [
-      "trades",
-      "accounts",
-      "playbook",
-      "insights",
-      "coach",
-      "development",
-      "trading-memory",
-    ]);
+  it("is derived from the registry's own groups", () => {
+    assert.equal(source.includes("PRODUCT_GROUPS.flatMap"), true);
+    assert.equal(source.includes("areasInGroup(group.slug)"), true);
   });
 
-  it("keeps the approved geometry", () => {
-    for (const fragment of [
-      "lg:col-span-4 lg:h-[21rem]",
-      "lg:col-span-2 lg:h-[21rem]",
-      "object-[72%_center]",
-      "sm:col-span-2 lg:col-span-4 lg:h-[15rem]",
-    ]) {
-      assert.equal(layout.includes(fragment), true, fragment);
-    }
-  });
-
-  it("still shows every area the registry has", () => {
-    const keys = [...layout.matchAll(/^ {2}"?([a-z-]+)"?: \{$/gm)].map((match) => match[1]);
+  it("has a demo for every area the registry has", () => {
+    const demos = readFileSync(new URL("../components/site/AreaDemo.tsx", import.meta.url), "utf8");
+    const block = demos.slice(demos.indexOf("export const AREA_DEMOS"), demos.indexOf("export function AreaDemo"));
+    const keys = [...block.matchAll(/^ {2}"?([a-z-]+)"?: /gm)].map((match) => match[1]);
     assert.deepEqual([...keys].sort(), PRODUCT_AREAS.map((area) => area.slug).sort());
   });
 });

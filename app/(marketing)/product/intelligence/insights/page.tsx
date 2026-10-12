@@ -1,7 +1,7 @@
-import { ProductAreaPage } from "@/components/marketing/ProductAreaPage";
+import { AreaPage } from "@/components/site/ProductPages";
 
 export const metadata = { title: "Insights" };
 
 export default function Page() {
-  return <ProductAreaPage slug="insights" />;
+  return <AreaPage slug="insights" />;
 }

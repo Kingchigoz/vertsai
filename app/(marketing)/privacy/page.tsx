@@ -1,37 +1,22 @@
-import { PageHero } from "@/components/marketing/PageHero";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import { PageIntro } from "@/components/site/Parts";
 
 export const metadata = { title: "Privacy Policy" };
 
 /**
- * Intentionally empty of legal text.
- *
- * A privacy policy is a binding document. Writing a plausible-sounding one would be
- * the most harmful invented content on this site — worse than a fake price or a fake
- * statistic, because someone might rely on it. It gets drafted by a person qualified
- * to draft it and pasted in here.
+ * Intentionally empty of legal text. A privacy policy is a binding document, and a plausible-sounding one would be the most harmful invented content on the site. It is written by someone qualified and
+ * pasted in, never drafted here to fill a footer link.
  */
 export default function PrivacyPage() {
   return (
-    <div className="relative overflow-hidden">
-      <div className="relative mx-auto w-full max-w-[1600px] px-6 lg:px-14">
-        <PageHero
-          eyebrow="Privacy Policy"
-          title="Not published"
-          accent="yet."
-          lead="This page will carry how Vertsai collects, stores and protects your trading data, in full, before there is any data to collect."
-        />
-
-        <section className="border-line border-t py-16 lg:py-24">
-          <SectionLabel as="h2" className="block">
-            Where things stand
-          </SectionLabel>
-          <p className="text-muted mt-8 max-w-xl">
-            Vertsai has no accounts and stores no trading data at this stage. There is
-            nothing to create and nothing to collect until the product is live.
-          </p>
-        </section>
+    <PageIntro
+      kicker="Privacy Policy"
+      title="Not published yet."
+      lead="This page will carry how Vertsai collects, stores and protects your trading data, in full, before there is any data to collect."
+    >
+      <div className="mt-12 max-w-xl border-t border-[var(--s-line)] pt-8">
+        <h2 className="text-[1.0625rem] font-medium">Where things stand</h2>
+        <p className="s-body mt-3">Vertsai has no accounts and stores no trading data at this stage. There is nothing to create and nothing to collect until the product is live.</p>
       </div>
-    </div>
+    </PageIntro>
   );
 }

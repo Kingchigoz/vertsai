@@ -1,0 +1,47 @@
+--- a/app/globals.css
++++ b/app/globals.css
+@@ -956,3 +956,44 @@
+     transform: none;
+   }
+ }
++
++/*
++ * ─── The dark theme in the public site's black ──────────────────────────────────────
++ *
++ * Chosen by the owner on 2026-10-12: the signed-in dark theme wears the black the public
++ * site is drawn in (components/site/site.css) instead of the midnight navy above, so
++ * signing in feels like the same place. This block re-points the same token names the
++ * navy uses, for the dark theme only; light is untouched. Deleting it brings the navy
++ * back.
++ */
++[data-environment="depth"]:not([data-theme="light"]) {
++  /* Ground and surfaces: the site's ground, its app-window surface, and one step up. */
++  --color-bg: #0a0b0b;
++  --color-surface: #15191a;
++  --color-surface-raised: #1c2123;
++
++  /* Hairlines, as the site draws them. */
++  --color-line: rgba(245, 247, 250, 0.09);
++  --color-line-strong: rgba(245, 247, 250, 0.16);
++
++  /* Neutral greys instead of blue ones; both clear AA on every surface above. */
++  --color-muted: #9aa3ad;
++  --color-faint: #868f9a;
++  --color-error: #ff7a85;
++
++  /* The selected item is still tinted toward the emerald, now from a neutral surface. */
++  --color-selected: color-mix(in oklab, #14d1a1 10%, #15191a);
++
++  /* The rail is the ground itself; its artwork loses the blue cast so it sits on black. */
++  --color-rail: #0a0b0b;
++  --rail-plate-filter: saturate(0.2) brightness(0.8) contrast(1.15);
++
++  /* The mountain above each workspace in the same grade, so it reads as the rail's own peak. */
++  --workspace-plate-filter: saturate(0.2) brightness(0.8) contrast(1.15);
++
++  /* Ink on an emerald fill, as on the site's buttons. */
++  --color-on-accent: #06120e;
++
++  /* A day with no trading, in a neutral grey rather than slate. */
++  --calendar-flat: #6f7882;
++}

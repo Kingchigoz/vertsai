@@ -1,0 +1,31 @@
+--- a/firestore.indexes.json
++++ b/firestore.indexes.json
+@@ -386,6 +386,28 @@
+         }
+       ]
+     },
++    {
++      "collectionGroup": "importFinancialGroups",
++      "queryScope": "COLLECTION",
++      "fields": [
++        {
++          "fieldPath": "accountId",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "state",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "activeMemberCount",
++          "order": "ASCENDING"
++        },
++        {
++          "fieldPath": "activeNetMinor",
++          "order": "ASCENDING"
++        }
++      ]
++    },
+     {
+       "collectionGroup": "importFinancialGroups",
+       "queryScope": "COLLECTION",

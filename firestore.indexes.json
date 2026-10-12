@@ -395,6 +395,28 @@
           "order": "ASCENDING"
         },
         {
+          "fieldPath": "state",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "activeMemberCount",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "activeNetMinor",
+          "order": "ASCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "importFinancialGroups",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "accountId",
+          "order": "ASCENDING"
+        },
+        {
           "fieldPath": "accountingDay",
           "order": "ASCENDING"
         },

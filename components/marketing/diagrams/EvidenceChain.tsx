@@ -14,7 +14,7 @@ const LINKS = [
   { label: "Behaviour", body: "Something you did, more than once." },
   { label: "Evidence", body: "The specific trades it happened on." },
   { label: "Observation", body: "What Vertsai noticed, shown with its proof." },
-  { label: "You decide", body: "Does this resonate? Yes · Not really · Not sure", gate: true },
+  { label: "You decide", body: "Does this resonate? Yes, not really, or not sure.", gate: true },
   { label: "Meaning", body: "Only what you confirmed becomes development." },
 ];
 
@@ -22,7 +22,7 @@ export function EvidenceChain() {
   return (
     <Figure
       label="How an observation earns its conclusion"
-      caption="Vertsai can reach the fourth step on its own. It cannot pass it — that step belongs to you."
+      caption="Vertsai can reach the fourth step on its own. It cannot pass it. That step belongs to you."
     >
       <ol className="grid gap-3 sm:grid-cols-5">
         {LINKS.map((link, i) => (

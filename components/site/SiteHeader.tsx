@@ -32,6 +32,7 @@ export function SiteHeader() {
   const panelId = useId();
   const sheetId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // A pointer that hovers Product opens the panel; the click that follows must not then
   // toggle it shut again.
@@ -56,13 +57,29 @@ export function SiteHeader() {
     if (!menuOpen && !sheetOpen) return;
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
+      // Focus returns to whichever control opened what was open.
+      if (sheetOpen) menuButtonRef.current?.focus();
+      else triggerRef.current?.focus();
       setMenuOpen(false);
       setSheetOpen(false);
-      triggerRef.current?.focus();
     }
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [menuOpen, sheetOpen]);
+
+  // The sheet only exists below lg. If the screen grows past it (a tablet rotating, a
+  // window resized) while it is open, close it, or the page would stay scroll-locked
+  // with no visible way to unlock it.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const close = () => {
+      if (desktop.matches) setSheetOpen(false);
+    };
+    close();
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, [sheetOpen]);
 
   // The sheet covers the page; the page underneath should not scroll with it.
   useEffect(() => {
@@ -93,144 +110,177 @@ export function SiteHeader() {
   const productActive = pathname.startsWith("/product");
 
   return (
-    <header
-      className="s-header"
-      data-scrolled={scrolled}
-      data-open={sheetOpen}
-    >
-      <div className="s-wrap s-header__bar">
-        <Link href="/" aria-label="Vertsai home" className="shrink-0">
-          <Logo variant="horizontal" className="h-7 w-auto" priority />
-        </Link>
+    <>
+      <header
+        className="s-header"
+        data-scrolled={scrolled}
+        data-open={sheetOpen}
+      >
+        <div className="s-wrap s-header__bar">
+          <Link href="/" aria-label="Vertsai home" className="shrink-0">
+            <Logo variant="horizontal" className="h-7 w-auto" priority />
+          </Link>
 
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-9">
-            <li
-              className="relative"
-              onMouseEnter={() => {
-                cancelClose();
-                if (!menuOpen) openedByHover.current = true;
-                setMenuOpen(true);
-              }}
-              onMouseLeave={() => {
-                openedByHover.current = false;
-                scheduleClose();
-              }}
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node)) setMenuOpen(false);
-              }}
-            >
-              <button
-                ref={triggerRef}
-                type="button"
-                className="s-nav-link flex items-center gap-1.5"
-                data-active={productActive}
-                aria-expanded={menuOpen}
-                aria-controls={panelId}
-                onClick={() => {
-                  if (openedByHover.current) {
-                    openedByHover.current = false;
-                    setMenuOpen(true);
-                  } else {
-                    setMenuOpen((open) => !open);
-                  }
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center gap-9">
+              <li
+                className="relative"
+                onMouseEnter={() => {
+                  cancelClose();
+                  if (!menuOpen) openedByHover.current = true;
+                  setMenuOpen(true);
+                }}
+                onMouseLeave={() => {
+                  openedByHover.current = false;
+                  scheduleClose();
+                }}
+                onBlur={(event) => {
+                  if (
+                    !event.currentTarget.contains(event.relatedTarget as Node)
+                  )
+                    setMenuOpen(false);
                 }}
               >
-                Product
-                <ChevronDown
-                  className={cn("size-4 transition-transform duration-200", menuOpen && "rotate-180")}
+                <button
+                  ref={triggerRef}
+                  type="button"
+                  className="s-nav-link flex items-center gap-1.5"
+                  data-active={productActive}
+                  aria-expanded={menuOpen}
+                  aria-controls={panelId}
+                  onClick={() => {
+                    if (openedByHover.current) {
+                      openedByHover.current = false;
+                      setMenuOpen(true);
+                    } else {
+                      setMenuOpen((open) => !open);
+                    }
+                  }}
+                >
+                  Product
+                  <ChevronDown
+                    className={cn(
+                      "size-4 transition-transform duration-200",
+                      menuOpen && "rotate-180",
+                    )}
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                </button>
+
+                {menuOpen ? (
+                  <div id={panelId} className="s-menu">
+                    <div className="grid grid-cols-3 gap-1">
+                      {PRODUCT_MENU.map((group) => (
+                        <div key={group.label}>
+                          <Link
+                            href={group.href}
+                            className="s-faint block px-3 pt-3 pb-1.5 text-[0.8125rem] transition-colors hover:text-[var(--s-text)]"
+                          >
+                            {group.label}
+                          </Link>
+                          <ul>
+                            {group.items.map((item) => {
+                              const Icon = item.icon;
+                              return (
+                                <li key={item.href}>
+                                  <Link
+                                    href={item.href}
+                                    className="s-menu__item group"
+                                  >
+                                    <Icon
+                                      className="mt-0.5 size-[18px] shrink-0 text-[var(--s-faint)] transition-colors group-hover:text-[var(--s-emerald)]"
+                                      strokeWidth={1.5}
+                                      aria-hidden="true"
+                                    />
+                                    <span>
+                                      <span className="block text-[0.9375rem] font-medium">
+                                        {item.label}
+                                      </span>
+                                      <span className="s-small mt-0.5 block">
+                                        {item.summary}
+                                      </span>
+                                    </span>
+                                  </Link>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                    <Link
+                      href="/product"
+                      className="s-menu__item mt-1 justify-between border-t border-[var(--s-line)] text-[0.9375rem]"
+                    >
+                      How the product fits together
+                      <span className="s-faint">Overview</span>
+                    </Link>
+                  </div>
+                ) : null}
+              </li>
+              {NAV.map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    className="s-nav-link"
+                    aria-current={
+                      pathname.startsWith(item.href) ? "page" : undefined
+                    }
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="ml-auto flex items-center gap-2 sm:gap-5">
+            <Link href="/login" className="s-nav-link hidden sm:inline">
+              Log in
+            </Link>
+            <Link
+              href="/signup"
+              className="s-btn s-btn--primary s-btn--sm hidden sm:inline-flex"
+            >
+              Get started
+            </Link>
+            <button
+              type="button"
+              ref={menuButtonRef}
+              className="s-btn s-btn--ghost s-btn--sm lg:hidden"
+              aria-expanded={sheetOpen}
+              aria-controls={sheetId}
+              onClick={() => setSheetOpen((open) => !open)}
+            >
+              {sheetOpen ? (
+                <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
+              ) : (
+                <Menu
+                  className="size-4"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />
-              </button>
-
-              {menuOpen ? (
-                <div id={panelId} className="s-menu">
-                  <div className="grid grid-cols-3 gap-1">
-                    {PRODUCT_MENU.map((group) => (
-                      <div key={group.label}>
-                        <Link
-                          href={group.href}
-                          className="s-faint block px-3 pt-3 pb-1.5 text-[0.8125rem] transition-colors hover:text-[var(--s-text)]"
-                        >
-                          {group.label}
-                        </Link>
-                        <ul>
-                          {group.items.map((item) => {
-                            const Icon = item.icon;
-                            return (
-                              <li key={item.href}>
-                                <Link href={item.href} className="s-menu__item group">
-                                  <Icon
-                                    className="mt-0.5 size-[18px] shrink-0 text-[var(--s-faint)] transition-colors group-hover:text-[var(--s-emerald)]"
-                                    strokeWidth={1.5}
-                                    aria-hidden="true"
-                                  />
-                                  <span>
-                                    <span className="block text-[0.9375rem] font-medium">{item.label}</span>
-                                    <span className="s-small mt-0.5 block">{item.summary}</span>
-                                  </span>
-                                </Link>
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      </div>
-                    ))}
-                  </div>
-                  <Link
-                    href="/product"
-                    className="s-menu__item mt-1 justify-between border-t border-[var(--s-line)] text-[0.9375rem]"
-                  >
-                    How the product fits together
-                    <span className="s-faint">Overview</span>
-                  </Link>
-                </div>
-              ) : null}
-            </li>
-            {NAV.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="s-nav-link"
-                  aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="ml-auto flex items-center gap-2 sm:gap-5">
-          <Link href="/login" className="s-nav-link hidden sm:inline">
-            Log in
-          </Link>
-          <Link href="/signup" className="s-btn s-btn--primary s-btn--sm hidden sm:inline-flex">
-            Get started
-          </Link>
-          <button
-            type="button"
-            className="s-btn s-btn--ghost s-btn--sm lg:hidden"
-            aria-expanded={sheetOpen}
-            aria-controls={sheetId}
-            onClick={() => setSheetOpen((open) => !open)}
-          >
-            {sheetOpen ? (
-              <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            ) : (
-              <Menu className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            )}
-            Menu
-          </button>
+              )}
+              Menu
+            </button>
+          </div>
         </div>
-      </div>
+      </header>
 
+      {/*
+        The sheet lives beside the header, not inside it: anything that makes the header a
+        containing block (Safari treats its backdrop blur that way while scrolled) would
+        otherwise collapse a fixed sheet to the bar's height.
+      */}
       {sheetOpen ? (
         <div id={sheetId} className="s-sheet lg:hidden">
           <nav aria-label="Main" className="s-wrap pt-6 pb-16">
             {PRODUCT_MENU.map((group) => (
-              <div key={group.label} className="border-b border-[var(--s-line)] py-5">
+              <div
+                key={group.label}
+                className="border-b border-[var(--s-line)] py-5"
+              >
                 <Link href={group.href} className="s-faint text-[0.875rem]">
                   {group.label}
                 </Link>
@@ -240,7 +290,9 @@ export function SiteHeader() {
                       <Link
                         href={item.href}
                         className="block py-2 text-[1.0625rem]"
-                        aria-current={pathname === item.href ? "page" : undefined}
+                        aria-current={
+                          pathname === item.href ? "page" : undefined
+                        }
                       >
                         {item.label}
                       </Link>
@@ -257,7 +309,10 @@ export function SiteHeader() {
               </li>
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="block py-2 text-[1.0625rem]">
+                  <Link
+                    href={item.href}
+                    className="block py-2 text-[1.0625rem]"
+                  >
                     {item.label}
                   </Link>
                 </li>
@@ -274,6 +329,6 @@ export function SiteHeader() {
           </nav>
         </div>
       ) : null}
-    </header>
+    </>
   );
 }

@@ -29,7 +29,7 @@ const QUESTIONS = [
     href: "/product/trading/trades",
   },
   {
-    question: "Would you take your best trade again — or only its result?",
+    question: "Would you take your best trade again, or only its result?",
     answer: "Vertsai Coach",
     href: "/product/intelligence/coach",
   },
@@ -53,7 +53,7 @@ export function Questions() {
 /** The product's loop: a real sequence, so it is numbered and drawn as one line. */
 export const LOOP = [
   { step: "Trade", body: "Capture what you did, and what you were working from." },
-  { step: "Reflect", body: "Record what the data cannot know — intent, doubt, pressure." },
+  { step: "Reflect", body: "Record what the data cannot know: intent, doubt, pressure." },
   { step: "Discover", body: "Find the behaviour that repeats across enough history to matter." },
   { step: "Develop", body: "Turn one recurring pattern into a deliberate focus." },
   { step: "Measure", body: "Track whether the behaviour changed, separately from P&L." },

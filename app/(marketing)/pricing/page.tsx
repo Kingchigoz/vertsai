@@ -20,11 +20,10 @@ export default function PricingPage() {
   return (
     <>
       <header className="s-wrap pt-32 pb-12 lg:pt-40 lg:pb-14">
-        <p className="s-kicker">Pricing</p>
-        <h1 className="s-h2 mt-4 max-w-[22ch]">Seven days free. Then one price, for everything.</h1>
+        <h1 className="s-h2 max-w-[22ch]">Seven days free. Then one price, for everything.</h1>
         <p className="s-lead mt-5">
-          A week of the whole product, then one plan at one price — no tiers, nothing held back,
-          no quote to request.
+          A week of the whole product, then one plan at one price. No tiers, nothing held
+          back, and no quote to request.
         </p>
       </header>
 
@@ -33,7 +32,7 @@ export default function PricingPage() {
         <div className="grid gap-10 rounded-[1.25rem] bg-[var(--s-ground-2)] p-6 shadow-[inset_0_0_0_1px_var(--s-line)] sm:p-8 lg:grid-cols-12 lg:items-center lg:gap-12 lg:p-10">
           <div className="lg:col-span-3">
             <p className="flex items-baseline gap-2.5">
-              <span className="s-num text-[clamp(2.75rem,4.4vw,3.5rem)] leading-none font-medium tracking-[-0.05em]">
+              <span className="s-num text-[clamp(2.75rem,4.4vw,3.5rem)] leading-none font-medium tracking-[-0.04em]">
                 <span className="align-super text-[0.42em] text-[var(--s-emerald-light)]">{PRICE.symbol}</span>
                 {PRICE.amount}
               </span>

@@ -3,6 +3,15 @@ import { SiteHeader } from "@/components/site/SiteHeader";
 import "@/components/site/site.css";
 
 /**
+ * Public tab titles, said without a dash or a middle dot. The root layout's template is
+ * shared with the signed-in app and stays as it is; this one replaces it for every public
+ * page, and the homepage sets its own title outright.
+ */
+export const metadata = {
+  title: { template: "%s | Vertsai" },
+};
+
+/**
  * Public site chrome. `.site` scopes the whole public design system (site.css), so none
  * of it reaches the signed-in app. The header is fixed and floats over each page's
  * opening; every page clears it in its own intro.

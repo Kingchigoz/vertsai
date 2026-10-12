@@ -5,16 +5,14 @@ import { cn } from "@/lib/cn";
 
 /**
  * The opening of every page except the homepage. One scale for all of them, so the site
- * reads as one place: a short kicker naming where you are, a headline, a lead.
+ * reads as one place: a headline that carries its own weight, then a lead. No eyebrow.
  */
 export function PageIntro({
-  kicker,
   title,
   lead,
   aside,
   children,
 }: {
-  kicker?: React.ReactNode;
   title: React.ReactNode;
   lead?: React.ReactNode;
   /** Something that sits beside the text from lg up, e.g. a product window. */
@@ -23,8 +21,7 @@ export function PageIntro({
 }) {
   const text = (
     <div>
-      {kicker ? <p className="s-kicker">{kicker}</p> : null}
-      <h1 className={cn("s-h1 max-w-[18ch]", kicker ? "mt-5" : undefined)}>{title}</h1>
+      <h1 className="s-h1 max-w-[18ch]">{title}</h1>
       {lead ? <p className="s-lead mt-6">{lead}</p> : null}
       {children}
     </div>

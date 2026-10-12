@@ -9,7 +9,7 @@ import { PRODUCT_GROUPS, areaHref, areasInGroup } from "@/lib/product-content";
 export const metadata = {
   title: "Product",
   description:
-    "Vertsai is a trader-development system: trades become evidence, evidence becomes patterns, patterns become one deliberate improvement at a time.",
+    "Vertsai is a system for developing traders: trades become evidence, evidence becomes patterns, patterns become one deliberate improvement at a time.",
 };
 
 /**
@@ -20,9 +20,8 @@ export default function ProductPage() {
   return (
     <>
       <PageIntro
-        kicker="Product"
         title="A system for developing the trader."
-        lead="Vertsai is not a nicer trading journal. It is a loop: your trades become evidence, the evidence reveals how you behave, and that behaviour becomes something you can deliberately work on — then measure."
+        lead="Vertsai is not a nicer trading journal. It is a loop: your trades become evidence, the evidence reveals how you behave, and that behaviour becomes something you can deliberately work on, and then measure."
         aside={<LayersVisual />}
       />
 
@@ -34,7 +33,7 @@ export default function ProductPage() {
         <div className="s-wrap s-section">
           <SectionHead
             title="Every part, running."
-            lead="Choose an area to see its screen. The figures are examples; the screens are the product's own."
+            lead="Choose an area to see what it does. Everything shown is an illustrative example."
             className="mb-14 lg:mb-20"
           />
           <ProductExplorer initial="accounts" />

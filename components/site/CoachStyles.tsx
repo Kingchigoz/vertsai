@@ -58,6 +58,14 @@ export function CoachStyles() {
   const styleDef = STYLES.find((s) => s.id === style)!;
   const latestFocus = focus[focus.length - 1];
   const rhythmDef = RHYTHMS.find((r) => r.id === rhythm)!;
+  /* A preference the coach takes into account, said as one; not a promise of scheduled
+     messages. */
+  const CHECKS_IN: Record<RhythmId, string> = {
+    "after-trade": "after each trade",
+    "end-of-day": "at the end of each trading day",
+    weekly: "once a week",
+    "on-request": "only when you ask",
+  };
 
   function toggleFocus(id: FocusId) {
     setFocus((current) => {
@@ -95,17 +103,17 @@ export function CoachStyles() {
 
         <Chips label="How they talk to you" options={STYLES} isOn={(id) => id === style} onPick={setStyle} />
         <Chips
-          label={`What to focus on — up to ${MAX_FOCUS}`}
+          label={`What to focus on (up to ${MAX_FOCUS})`}
           options={FOCUS_AREAS}
           isOn={(id) => focus.includes(id)}
           onPick={toggleFocus}
         />
-        <Chips label="When they check in" options={RHYTHMS} isOn={(id) => id === rhythm} onPick={setRhythm} />
+        <Chips label="When you want to hear from them" options={RHYTHMS} isOn={(id) => id === rhythm} onPick={setRhythm} />
       </div>
 
       <div className="lg:col-span-6">
         <div className="lg:sticky lg:top-28">
-          <Window title={`Vertsai Coach · ${coach.displayName}`} tag="Example lines from the app">
+          <Window title={`Vertsai Coach / ${coach.displayName}`} tag="Example lines from the app">
             <div className="grid gap-4 p-5 lg:p-6" aria-live="polite">
               <div key={`${coachId}-${style}`} className="s-verdict flex gap-3">
                 <CoachFace id={coachId} size={36} />
@@ -122,11 +130,11 @@ export function CoachStyles() {
               <div className="mt-2 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--s-line)] pt-4 text-[0.8125rem]">
                 <span>
                   <span className="s-faint">Style </span>
-                  {styleDef.label} — {styleDef.hint.toLowerCase()}
+                  {styleDef.label}: {styleDef.hint.toLowerCase()}
                 </span>
                 <span>
-                  <span className="s-faint">Checks in </span>
-                  {rhythmDef.short.toLowerCase()}
+                  <span className="s-faint">You prefer to hear from them </span>
+                  {CHECKS_IN[rhythmDef.id]}
                 </span>
               </div>
             </div>

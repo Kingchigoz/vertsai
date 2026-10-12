@@ -50,9 +50,9 @@ function TradesDemo({ bare = false }: { bare?: boolean }) {
 
 function AccountsDemo({ bare = false }: { bare?: boolean }) {
   const accounts = [
+    ["Personal", "Cash", "Of plan followed", "84%"],
     ["MAX50", "Evaluation", "Profit target", "62%"],
     ["Funded 50K", "Funded", "Daily loss used", "28%"],
-    ["Personal", "Cash", "Of plan followed", "84%"],
   ];
   return (
     <Window bare={bare} title="Accounts">
@@ -85,7 +85,7 @@ function PlaybookDemo({ bare = false }: { bare?: boolean }) {
     "No new trade after two losses",
   ];
   return (
-    <Window bare={bare} title="Playbook · Failed bounce">
+    <Window bare={bare} title="Playbook / Failed bounce">
       <div className="s-mini gap-3">
         <p className="s-faint text-[0.75rem]">How well this trade matched the setup you wrote</p>
         <ul className="grid gap-3">
@@ -134,7 +134,7 @@ const WEEKS = [["+$104", true], ["+$190", true], ["+$63", true], ["+$12", true],
 
 function CalendarDemo({ bare = false }: { bare?: boolean }) {
   return (
-    <Window bare={bare} title="Calendar · October">
+    <Window bare={bare} title="Calendar / October">
       <div className="s-mini">
         <div className="s-month s-num">
           {["Mon", "Tue", "Wed", "Thu", "Fri", "Week"].map((d) => (
@@ -185,39 +185,56 @@ function Week({
 }
 
 function FinanceDemo({ bare = false }: { bare?: boolean }) {
+  /* Your own account first: Vertsai is for every trader, prop firm or not. The labels are
+     the app's own categories; a deposit is your money moved in, so it is never shown as
+     income. */
   const ledger = [
-    ["Aug 1", "Evaluation fee", "−$97.00", false],
-    ["Aug 14", "Reset", "−$75.00", false],
-    ["Sep 30", "Payout recorded", "+$1,200.00", true],
+    ["Oct 1", "Market data", "Platform / Data", "−$45.00", "out"],
+    ["Oct 3", "Charting software", "Software / Tools", "−$30.00", "out"],
+    ["Oct 6", "Deposit", "Your capital", "$2,000.00", "transfer"],
+    ["Oct 20", "Withdrawal", "Your capital", "$500.00", "transfer"],
   ] as const;
   const plan = [
     ["Savings", "50%"],
-    ["Next evaluation", "20%"],
+    ["Back into trading", "20%"],
     ["Yourself", "30%"],
   ];
   return (
-    <Window bare={bare} title="Finance · MAX50">
+    <Window bare={bare} title="Finance / Personal">
       <div className="s-mini gap-5">
-        <ul className="grid gap-0 text-[0.8125rem]">
-          {ledger.map(([day, what, amount, up], i) => (
+        <div className="flex flex-wrap gap-2 text-[0.75rem]" aria-hidden="true">
+          {["Personal", "Evaluation", "Funded"].map((k, i) => (
+            <span
+              key={k}
+              className={`rounded-full px-2.5 py-0.5 ${i === 0 ? "bg-[var(--s-raised)] text-[var(--s-text)]" : "text-[var(--s-faint)] shadow-[inset_0_0_0_1px_var(--s-line-2)]"}`}
+            >
+              {k}
+            </span>
+          ))}
+        </div>
+        <ul className="grid text-[0.8125rem]">
+          {ledger.map(([day, what, kind, amount, dir], i) => (
             <li
               key={what}
               className="s-pop flex items-baseline justify-between gap-4 border-b border-[var(--s-line)] py-2"
-              style={v({ "--i": i * 0.5 })}
+              style={v({ "--i": i * 0.4 })}
             >
-              <span>
-                <span className="s-faint mr-3 s-num">{day}</span>
+              <span className="min-w-0">
+                <span className="s-faint s-num mr-3">{day}</span>
                 {what}
+                <span className="s-faint ml-2 hidden text-[0.75rem] sm:inline">{kind}</span>
               </span>
-              <span className={`s-num font-medium ${up ? "s-up" : "s-down"}`}>{amount}</span>
+              <span className={`s-num font-medium ${dir === "out" ? "s-down" : "text-[var(--s-text)]"}`}>
+                {amount}
+              </span>
             </li>
           ))}
         </ul>
         <div className="s-later" style={v({ "--at": "0.4s" })}>
-          <p className="s-faint text-[0.75rem]">How you plan to split it</p>
+          <p className="s-faint text-[0.75rem]">How you plan to split the withdrawal</p>
           <div className="mt-2 grid gap-2">
             {plan.map(([name, w], i) => (
-              <div key={name} className="grid grid-cols-[7.5rem_1fr_2.5rem] items-center gap-3 text-[0.75rem]">
+              <div key={name} className="grid grid-cols-[8rem_1fr_2.5rem] items-center gap-3 text-[0.75rem]">
                 <span className="s-muted">{name}</span>
                 <div className="s-meter">
                   <i style={v({ "--i": i + 3, "--w": w })} />
@@ -226,6 +243,9 @@ function FinanceDemo({ bare = false }: { bare?: boolean }) {
               </div>
             ))}
           </div>
+          <p className="s-faint mt-3 text-[0.75rem]">
+            Vertsai only records this. It never holds or moves your money.
+          </p>
         </div>
       </div>
     </Window>
@@ -253,7 +273,7 @@ function InsightsDemo({ bare = false }: { bare?: boolean }) {
         </div>
         <div className="s-later flex flex-wrap items-center gap-2 text-[0.75rem]">
           <span className="s-up">Seen across these trades:</span>
-          {["Fri 2 Oct · SYNC", "Fri 25 Sep · SYNA", "Fri 18 Sep · SYNC"].map((t) => (
+          {["SYNC, Fri 2 Oct", "SYNA, Fri 25 Sep", "SYNC, Fri 18 Sep"].map((t) => (
             <span key={t} className="rounded-md bg-[var(--s-raised)] px-2 py-0.5 s-muted">
               {t}
             </span>
@@ -267,13 +287,13 @@ function InsightsDemo({ bare = false }: { bare?: boolean }) {
 function CoachDemo({ bare = false }: { bare?: boolean }) {
   const at = (seconds: number) => ({ "--at": `${seconds}s` }) as React.CSSProperties;
   return (
-    <Window bare={bare} title="Vertsai Coach · Nora">
+    <Window bare={bare} title="Vertsai Coach / Nora">
       <div className="grid gap-3.5 p-1 text-[0.875rem] sm:p-0">
         <div className="flex items-center gap-3">
           <CoachFace id="female" size={34} />
           <div className="leading-tight">
             <p className="font-medium">Nora</p>
-            <p className="s-faint text-[0.75rem]">Direct · checks in at the end of each day</p>
+            <p className="s-faint text-[0.75rem]">Direct style</p>
           </div>
         </div>
 
@@ -295,7 +315,7 @@ function CoachDemo({ bare = false }: { bare?: boolean }) {
 
         <div className="s-cd flex flex-wrap items-center gap-2 text-[0.75rem]" style={at(2.9)}>
           <span className="s-faint">From your trades</span>
-          {["Fri 2 Oct · SYNA", "Wed 30 Sep · SYNC", "Fri 25 Sep · SYNA"].map((t) => (
+          {["SYNA, Fri 2 Oct", "SYNC, Wed 30 Sep", "SYNA, Fri 25 Sep"].map((t) => (
             <span key={t} className="rounded-md bg-[var(--s-raised)] px-2 py-0.5 text-[var(--s-muted)]">
               {t}
             </span>

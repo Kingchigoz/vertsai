@@ -13,9 +13,8 @@ export default function ContactPage() {
   return (
     <>
       <PageIntro
-        kicker="Contact"
         title="Talk to the people building it."
-        lead="Vertsai is being built with a small number of real traders. If you want to be one of them, or you have found something that does not work, we want to hear it."
+        lead="Vertsai is built with the traders who use it. If you have an idea, a question, or you have found something that does not work, we want to hear it."
       >
         <div className="mt-12 border-t border-[var(--s-line)] pt-8">
           {CONTACT_EMAIL ? (
@@ -24,8 +23,7 @@ export default function ContactPage() {
             </a>
           ) : (
             <p className="s-body">
-              A contact address will be published here shortly. Until then, create an account
-              and you will be among the first people we reach out to.
+              A contact address will be published here shortly.
             </p>
           )}
         </div>

@@ -5,11 +5,11 @@ import { COACHES, STYLES, type CoachId } from "@/lib/coach";
 /**
  * The Coach page's opening conversation: one question, four voices.
  *
- * The trader asks what the coach noticed; the coach answers, then answers again in the
+ * The trader asks how the coach will coach them; the coach answers, then answers again in the
  * next style — Supportive, Direct, Analytical, Challenging — with Nora and Theo taking
  * turns. The style row above tracks which voice is speaking. Every answer is the app's
  * own example line for that style (lib/coach.ts), so the page shows exactly the range a
- * trader can choose from. A 16s CSS loop, four seconds a voice; reduced motion shows the
+ * trader can choose from. A 24s CSS loop, six seconds a voice; reduced motion shows the
  * first voice only.
  */
 const VOICES: Array<{ coach: CoachId; style: (typeof STYLES)[number] }> = STYLES.map((style, i) => ({
@@ -40,7 +40,7 @@ export function CoachHero() {
       </div>
 
       <div className="grid gap-4 p-5 lg:p-6">
-        <div className="s-bubble s-bubble--me text-[0.9375rem]">What did you notice?</div>
+        <div className="s-bubble s-bubble--me text-[0.9375rem]">How will you coach me?</div>
 
         <div className="s-voices__stack">
           {VOICES.map((v, n) => {
@@ -56,7 +56,7 @@ export function CoachHero() {
                   <CoachFace id={v.coach} size={40} />
                   <div className="min-w-0">
                     <p className="s-faint text-[0.75rem]">
-                      {coach.displayName} · {v.style.label.toLowerCase()}
+                      {coach.displayName}, {v.style.label.toLowerCase()}
                     </p>
                     <div className="s-stack mt-1.5">
                       <div className="s-typing s-voice__typing" aria-hidden="true">

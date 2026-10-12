@@ -27,16 +27,15 @@ export function ProductExplorer({ initial = "trades" }: { initial?: string }) {
       {/* Phones and tablets: chips. */}
       <div
         className="-mx-[var(--s-gutter)] flex gap-2 overflow-x-auto px-[var(--s-gutter)] pb-1 lg:hidden"
-        role="tablist"
+        role="group"
         aria-label="Product areas"
       >
         {ORDER.map((a) => (
           <button
             key={a.slug}
             type="button"
-            role="tab"
             className="s-chip"
-            aria-selected={a.slug === area.slug}
+            aria-pressed={a.slug === area.slug}
             onClick={() => setSelected(a.slug)}
           >
             {a.label}
@@ -45,7 +44,7 @@ export function ProductExplorer({ initial = "trades" }: { initial?: string }) {
       </div>
 
       {/* Desktop: the grouped list. */}
-      <div className="hidden lg:col-span-4 lg:block" role="tablist" aria-label="Product areas" aria-orientation="vertical">
+      <div className="hidden lg:col-span-4 lg:block" role="group" aria-label="Product areas">
         {PRODUCT_GROUPS.map((group) => (
           <div key={group.slug} className="mb-6 last:mb-0">
             <p className="s-faint mb-1.5 pl-5 text-[0.8125rem]">{group.label}</p>
@@ -53,9 +52,8 @@ export function ProductExplorer({ initial = "trades" }: { initial?: string }) {
               <button
                 key={a.slug}
                 type="button"
-                role="tab"
                 className="s-area-btn"
-                aria-selected={a.slug === area.slug}
+                aria-pressed={a.slug === area.slug}
                 onClick={() => setSelected(a.slug)}
               >
                 <span className="block text-[1.0625rem] font-medium tracking-[-0.015em]">{a.label}</span>
@@ -66,7 +64,7 @@ export function ProductExplorer({ initial = "trades" }: { initial?: string }) {
         ))}
       </div>
 
-      <div className="lg:col-span-8" role="tabpanel" aria-label={area.label}>
+      <div className="lg:col-span-8" aria-live="polite" aria-label={area.label}>
         <Live key={area.slug} className="s-swap">
           {Demo ? <Demo /> : null}
           <div className="mt-8 grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">

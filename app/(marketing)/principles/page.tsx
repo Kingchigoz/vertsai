@@ -22,11 +22,11 @@ const FIGURES: Record<string, React.ReactNode> = {
 const PRINCIPLES = [
   {
     title: "Process over outcome",
-    body: "A profitable trade isn't automatically a good trade, and a losing trade isn't automatically a bad one. Execution matters independently of P&L, so Vertsai measures it independently.",
+    body: "A profitable trade is not automatically a good trade, and a losing trade is not automatically a bad one. Execution matters independently of P&L, so Vertsai measures it independently.",
   },
   {
     title: "Develop the trader, not just the strategy",
-    body: "A strategy still has to be executed by a person — someone who has to wait, decide, manage uncertainty, manage risk, and keep commitments made while calm.",
+    body: "A strategy still has to be executed by a person, someone who has to wait, decide, manage uncertainty, manage risk, and keep commitments made while calm.",
   },
   {
     title: "Evidence before conclusions",
@@ -46,11 +46,11 @@ const PRINCIPLES = [
   },
   {
     title: "One improvement at a time",
-    body: "Twenty weaknesses is not feedback, it's noise. Vertsai identifies the behaviour worth the most to you right now and makes the improvement measurable.",
+    body: "Twenty weaknesses is not feedback. It is noise. Vertsai identifies the behaviour worth the most to you right now and makes the improvement measurable.",
   },
   {
     title: "Useful truth over empty motivation",
-    body: "Calm, direct and evidence-driven. If you made money while breaking your own rules, Vertsai separates the outcome from the execution rather than congratulating you.",
+    body: "Calm, direct and based on evidence. If you made money while breaking your own rules, Vertsai separates the outcome from the execution rather than congratulating you.",
   },
 ];
 
@@ -66,7 +66,6 @@ export default function PrinciplesPage() {
   return (
     <>
       <PageIntro
-        kicker="Principles"
         title="Built around how traders actually develop."
         lead="These are the rules behind every product and AI decision in Vertsai. When a feature conflicts with one of them, the feature is what changes."
         aside={<TruthVisual />}

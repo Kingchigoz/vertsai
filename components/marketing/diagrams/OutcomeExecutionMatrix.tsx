@@ -70,7 +70,7 @@ export function OutcomeExecutionMatrix() {
                 {cell.execution}
               </SectionLabel>
               <span className="text-faint text-small" aria-hidden="true">
-                ·
+                /
               </span>
               <SectionLabel tone="faint">{cell.outcome}</SectionLabel>
             </div>

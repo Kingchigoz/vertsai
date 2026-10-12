@@ -51,17 +51,16 @@ export default function AboutPage() {
   return (
     <>
       <PageIntro
-        kicker="About"
         title="Trading is a mirror."
-        lead="Trading produces more than financial results. It creates a record of how someone behaves under uncertainty — and almost no trading tool is built to read it."
+        lead="Trading produces more than financial results. It creates a record of how someone behaves under uncertainty, and almost no trading tool is built to read it."
         aside={<MirrorVisual />}
       />
 
       <Chapter title="What it records" figure={<Mirror />}>
         <p className="s-statement">Every trade is also a record of the person who took it.</p>
         <p className="s-body mt-7">
-          Equities, futures, options, currencies — whatever is on the screen, the market puts
-          the same questions to whoever is trading it. Your history answers them, whether or
+          Whether you trade equities, futures, options or currencies, the market asks the same
+          questions of whoever is trading it. Your history answers them, whether or
           not anyone is reading.
         </p>
         <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
@@ -76,8 +75,8 @@ export default function AboutPage() {
       <Chapter title="The question" figure={<TwoLayers />}>
         <p className="s-body">
           Most trading tools focus primarily on the trade. What was bought, what was sold,
-          what it returned. Useful, and not nearly enough — because the trade is the output,
-          and the trader is the thing that produced it.
+          what it returned. That is useful, but it is not nearly enough. The trade is the
+          output, and the trader is the one who produced it.
         </p>
         <p className="s-statement mt-8">
           Vertsai is being built around a different question: what can your trading history
@@ -91,7 +90,7 @@ export default function AboutPage() {
       </Chapter>
 
       <Chapter title="The limit" figure={<TheLimit />}>
-        <blockquote className="border-l-2 border-[var(--s-emerald)] pl-6 lg:pl-8">
+        <blockquote className="border-l border-[var(--s-emerald)] pl-6 lg:pl-8">
           <p className="s-statement">
             Trading behaviour can reveal useful patterns. It should never be treated as a
             diagnosis of who someone is.
@@ -99,7 +98,7 @@ export default function AboutPage() {
         </blockquote>
         <p className="s-body mt-8">
           Vertsai shows the evidence and asks whether it resonates. You decide whether the
-          connection is meaningful. It helps you investigate — it does not tell you who you
+          connection is meaningful. It helps you investigate. It does not tell you who you
           are.
         </p>
       </Chapter>
@@ -110,7 +109,7 @@ export default function AboutPage() {
         </p>
         <p className="s-body mt-8">
           A trader who has used Vertsai for years should end up with more than a trade
-          archive. They should have a development history — where hesitation declined, where
+          archive. They should have a development history: where hesitation declined, where
           patience improved, which behaviours return under stress, which rules became
           automatic, and which lessons genuinely changed the process.
         </p>

@@ -36,13 +36,13 @@ export function HeroStage() {
         <span className="s-faint text-[0.8125rem]">Illustrative example</span>
       </div>
 
-      <div className="s-canvas" role="img" aria-label="Example: a short trade on SYNC recorded in Trades, its pre-trade plan in the Journal, the day on the Calendar, and the coach confirming the plan was followed.">
+      <div className="s-canvas" role="img" aria-label="Example: a short trade on SYNC recorded in Trades, the plan written before it in the Journal, the day on the Calendar, and the coach confirming the plan was followed.">
         <Window title="Trades" status="synced" tag={null} className="s-w-trades">
           <div className="s-row s-row--head">
             <span>Day</span>
             <span>Symbol</span>
             <span>
-              Side<span className="hidden sm:inline"> · entry → exit</span>
+              Side<span className="hidden sm:inline">, entry → exit</span>
             </span>
             <span className="text-right">Result</span>
           </div>
@@ -75,9 +75,9 @@ export function HeroStage() {
           </div>
         </Window>
 
-        <Window title="Journal · SYNC short" tag={null} className="s-w-journal">
+        <Window title="Journal / SYNC short" tag={null} className="s-w-journal">
           <div className="p-4">
-            <p className="text-[0.8125rem] font-medium">Pre-trade</p>
+            <p className="text-[0.8125rem] font-medium">Before the trade</p>
             <p className="s-faint mt-0.5 text-[0.75rem]">What were you seeing? What was your plan?</p>
             <p className="s-words mt-3 text-[0.9375rem] leading-[1.55]">
               {NOTE.split(" ").map((word, i) => (
@@ -90,7 +90,7 @@ export function HeroStage() {
           </div>
         </Window>
 
-        <Window title="Calendar · October" tag={null} className="s-w-calendar">
+        <Window title="Calendar / October" tag={null} className="s-w-calendar">
           <div className="s-days s-num">
             <div className="s-day s-day--fill">
               Mon 5<b className="s-up s-arrive" style={at(8.9)}>+CA$71.81</b>
@@ -102,7 +102,7 @@ export function HeroStage() {
           </div>
         </Window>
 
-        <Window title="Vertsai Coach · Nora" tag={null} className="s-w-coach">
+        <Window title="Vertsai Coach / Nora" tag={null} className="s-w-coach">
           <div className="s-chat">
             <div className="s-bubble s-bubble--me s-arrive" style={at(12.4)}>
               How did I do on this trade?
@@ -115,17 +115,17 @@ export function HeroStage() {
               </div>
               <div className="s-bubble s-bubble--coach s-arrive" style={at(14)}>
                 You followed your plan cleanly. In your journal you planned to short the
-                retest and cover into 49.30 — and that is what you did.
+                retest and cover into 49.30, and that is what you did.
               </div>
             </div>
           </div>
         </Window>
 
         <p className="s-note s-hand" style={{ right: "21%", top: "1.5%" }} aria-hidden="true">
-          the plan, written calm
+          the plan, written while calm
         </p>
         <p className="s-note s-hand" style={{ left: "5%", top: "48%" }} aria-hidden="true">
-          what you actually did ↑
+          what you actually did
         </p>
 
         <div className="s-cursor-track" aria-hidden="true">

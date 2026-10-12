@@ -33,14 +33,14 @@ export function TruthVisual() {
   const at = (i: number) => ({ "--i": i }) as React.CSSProperties;
   return (
     <Live>
-      <Window title="Vertsai Coach · Nora">
+      <Window title="Vertsai Coach / Nora">
         <div className="s-chat min-h-[17rem] content-center text-[0.875rem]">
           <span className="s-bubble s-bubble--me s-pop" style={at(0)}>
             Up $400 today. Good day, right?
           </span>
           <span className="s-bubble s-bubble--coach s-pop" style={at(1)}>
             You made money. Two of today&apos;s three trades moved the stop after entry,
-            which your playbook rules out — so the result and the execution tell different
+            which your playbook rules out. The result and the execution tell different
             stories. Want to look at those two?
           </span>
         </div>
@@ -62,7 +62,7 @@ export function MirrorVisual() {
     "Sized within the plan",
   ];
   return (
-    <Window title="SYNC short · Mon 5 Oct">
+    <Window title="SYNC short / Mon 5 Oct">
       <div className="grid sm:grid-cols-2">
         <div className="border-b border-[var(--s-line)] p-5 sm:border-r sm:border-b-0">
           <p className="s-faint text-[0.75rem]">The trade</p>

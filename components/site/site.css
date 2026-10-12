@@ -28,7 +28,7 @@
   --s-line-2: rgba(245, 247, 250, 0.16);
   --s-text: #f5f7fa;
   --s-muted: #9aa3ad;
-  --s-faint: #6f7882;
+  --s-faint: #868f9a;
   --s-emerald: #14d1a1;
   --s-emerald-light: #39e6bc;
   --s-emerald-deep: #079b7d;
@@ -46,6 +46,13 @@
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "ss01", "cv11";
   -webkit-font-smoothing: antialiased;
+}
+
+/* No paragraph ends on a lone word. */
+.site p,
+.site li,
+.site dd {
+  text-wrap: pretty;
 }
 
 .site ::selection {
@@ -149,16 +156,16 @@
   font-size: clamp(2.5rem, 5vw, 4.5rem);
   line-height: 1.02;
   font-weight: 500;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 /* The homepage headline: confident, not a billboard. Sized so headline, lead and both
    buttons sit beside the instrument inside one laptop screen. */
 .s-hero-title {
-  font-size: clamp(2.25rem, 3.6vw, 3.5rem);
+  font-size: clamp(2rem, 3.9vw, 3.75rem);
   line-height: 1.04;
   font-weight: 500;
-  letter-spacing: -0.042em;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 .s-h1 {
@@ -206,12 +213,6 @@
   font-size: 0.875rem;
   line-height: 1.55;
   color: var(--s-muted);
-}
-.s-kicker {
-  font-size: 0.9375rem;
-  color: var(--s-emerald);
-  font-weight: 500;
-  letter-spacing: -0.01em;
 }
 .s-muted {
   color: var(--s-muted);
@@ -408,6 +409,7 @@
 /* Mobile sheet. */
 .s-sheet {
   position: fixed;
+  z-index: 39;
   inset: 4.5rem 0 0 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -610,33 +612,36 @@
   }
 }
 
-/* Each window holds focus for its quarter of the loop. Negative delays (phase - 16s) put
-   all four in step from the first frame. */
-.s-canvas .s-window {
+/* Each window holds focus for its quarter of the loop. The focus ring is an overlay that
+   fades (opacity only — no repaint of the shadow each frame). Negative delays (phase -
+   16s) put all four in step from the first frame. */
+.s-canvas .s-window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--s-emerald) 60%, transparent);
+  opacity: 0;
   animation: s-focus var(--loop) linear infinite both;
 }
-.s-w-journal {
+.s-w-journal::after {
   animation-delay: -12s !important;
 }
-.s-w-calendar {
+.s-w-calendar::after {
   animation-delay: -8s !important;
 }
-.s-w-coach {
+.s-w-coach::after {
   animation-delay: -4s !important;
 }
 @keyframes s-focus {
   0%,
   23% {
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--s-emerald) 55%, transparent),
-      0 0 0 6px color-mix(in oklab, var(--s-emerald) 9%, transparent),
-      0 30px 70px -30px rgba(0, 0, 0, 0.9);
+    opacity: 1;
   }
   27%,
   100% {
-    box-shadow:
-      0 0 0 1px var(--s-line),
-      0 30px 70px -30px rgba(0, 0, 0, 0.9);
+    opacity: 0;
   }
 }
 
@@ -824,7 +829,7 @@
   height: 5px;
   border-radius: 999px;
   background: var(--s-muted);
-  animation: s-bounce 0.9s ease-in-out infinite;
+  animation: s-typing-dot 0.9s ease-in-out infinite;
 }
 .s-typing i:nth-child(2) {
   animation-delay: 0.15s;
@@ -845,7 +850,7 @@
     opacity: 0;
   }
 }
-@keyframes s-bounce {
+@keyframes s-typing-dot {
   50% {
     transform: translateY(-3px);
   }
@@ -937,10 +942,13 @@
 }
 .s-app__body {
   display: grid;
+  /* One column that may not grow past the frame: the rail scrolls inside it instead of
+     widening the pane (a grid item's default minimum is its full content width). */
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 1024px) {
   .s-app__body {
-    grid-template-columns: 13.5rem minmax(0, 1fr);
+    grid-template-columns: 11rem minmax(0, 1fr);
   }
 }
 .s-app__rail {
@@ -955,7 +963,7 @@
 @media (min-width: 1024px) {
   .s-app__rail {
     flex-direction: column;
-    padding: 1.25rem 0.75rem;
+    padding: 1rem 0.625rem;
     border-bottom: 0;
     border-right: 1px solid var(--s-line);
   }
@@ -1012,8 +1020,8 @@
 }
 @media (min-width: 1024px) {
   .s-app__main {
-    min-height: 27rem;
-    padding: 1.75rem 2rem 2rem;
+    min-height: 23rem;
+    padding: 1.5rem 1.75rem 1.75rem;
   }
 }
 .s-app__demo .s-mini {
@@ -1395,8 +1403,7 @@
   left: 0;
   top: 0.9rem;
   bottom: 0.9rem;
-  width: 2px;
-  border-radius: 2px;
+  width: 1px;
   background: var(--s-emerald);
   opacity: 0;
   transform: scaleY(0.4);
@@ -1404,10 +1411,10 @@
     opacity 200ms var(--s-ease-out),
     transform 200ms var(--s-ease-out);
 }
-.s-area-btn[aria-selected="true"] {
+.s-area-btn[aria-pressed="true"] {
   background: var(--s-surface);
 }
-.s-area-btn[aria-selected="true"]::before {
+.s-area-btn[aria-pressed="true"]::before {
   opacity: 1;
   transform: none;
 }
@@ -1707,4 +1714,19 @@
   letter-spacing: 0;
   font-size: 0.8125rem;
   line-height: 1.3;
+}
+
+/*
+ * The parts of the page the browser draws. Scoped with :has(.site) so only the public
+ * site's document is touched: the ground behind an overscroll is the site's black, not
+ * white; scrollbars and the text caret take the palette.
+ */
+html:has(.site) {
+  background: #0a0b0b;
+  color-scheme: dark;
+  scrollbar-color: #2b3234 #0a0b0b;
+}
+.site input,
+.site textarea {
+  caret-color: #14d1a1;
 }

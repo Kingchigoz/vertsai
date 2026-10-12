@@ -75,7 +75,7 @@ export function AppTour() {
       </div>
 
       <div className="s-app__body">
-        <nav className="s-app__rail" aria-label="Areas in the example app">
+        <div className="s-app__rail" role="group" aria-label="Areas in the example app">
           <Image
             src="/brand/vertsai-symbol.svg"
             alt=""
@@ -102,7 +102,7 @@ export function AppTour() {
               </button>
             );
           })}
-        </nav>
+        </div>
 
         <div className="s-app__main" aria-live={touring ? "off" : "polite"}>
           <div key={area.slug} className="s-swap">

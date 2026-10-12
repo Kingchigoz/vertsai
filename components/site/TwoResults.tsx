@@ -31,7 +31,7 @@ const VERDICT: Record<Execution, Record<Outcome, { line: string; detail: string 
     },
     lost: {
       line: "Both the process and the result failed.",
-      detail: "Worth looking at closely — not because of the loss, but because of the rule.",
+      detail: "This one is worth a closer look, because of the broken rule rather than the loss.",
     },
   },
 };
@@ -72,10 +72,10 @@ export function TwoResults() {
   const verdict = VERDICT[execution][outcome];
 
   const cells: Array<{ e: Execution; o: Outcome; label: string }> = [
-    { e: "followed", o: "lost", label: "Followed the plan · lost money" },
-    { e: "followed", o: "made", label: "Followed the plan · made money" },
-    { e: "broke", o: "lost", label: "Broke a rule · lost money" },
-    { e: "broke", o: "made", label: "Broke a rule · made money" },
+    { e: "followed", o: "lost", label: "Followed the plan, lost money" },
+    { e: "followed", o: "made", label: "Followed the plan, made money" },
+    { e: "broke", o: "lost", label: "Broke a rule, lost money" },
+    { e: "broke", o: "made", label: "Broke a rule, made money" },
   ];
 
   return (
@@ -126,7 +126,7 @@ export function TwoResults() {
           ))}
         </div>
         <figcaption className="s-faint mt-4 text-[0.8125rem] leading-relaxed">
-          Emerald marks the row where you followed your own plan — not the column where you
+          Emerald marks the row where you followed your own plan, not the column where you
           made money.
         </figcaption>
       </figure>

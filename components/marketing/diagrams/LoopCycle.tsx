@@ -38,7 +38,7 @@ export function LoopCycle() {
   return (
     <Figure
       label="The loop"
-      caption="Nothing here is a stage you graduate from. The value compounds because it closes — each pass through returns you to the market with something specific to practise."
+      caption="Nothing here is a stage you graduate from. The value builds because the loop closes. Each pass returns you to the market with something specific to practise."
     >
       <svg
         viewBox="0 0 700 530"

@@ -68,14 +68,13 @@ export function AreaPage({ slug }: { slug: string }) {
                conversation beside it answers, four ways. */
             <>
               <div className="lg:col-span-5">
-                <p className="s-kicker">{area.label}</p>
-                <h1 className="s-h1 mt-5">
-                  Your coach has read every trade.{" "}
-                  <span className="s-muted">Ask it what it noticed.</span>
+                <h1 className="s-h1">
+                  Your coach reads your trades.
+              <span className="s-muted block">Ask it what it noticed.</span>
                 </h1>
                 <p className="s-lead mt-6">
-                  Answers grounded in your trades, your reflections and your playbook — not
-                  generic advice — in the voice you choose.
+                  It answers from your own trades, reflections and playbook, never from generic
+                  advice, and it talks to you the way you choose.
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link href="/signup" className="s-btn s-btn--primary">
@@ -93,8 +92,7 @@ export function AreaPage({ slug }: { slug: string }) {
           ) : (
             <>
               <div className="lg:col-span-5">
-                <p className="s-kicker">{area.label}</p>
-                <h1 className="s-h1 mt-5">
+                <h1 className="s-h1">
                   {area.title} {area.accent}
                 </h1>
                 <p className="s-lead mt-6">{area.lead}</p>
@@ -127,7 +125,7 @@ export function AreaPage({ slug }: { slug: string }) {
               <h2 className="s-h2">Make it sound like your coach.</h2>
               <p className="s-lead mt-5">
                 Choose who coaches you, how they talk to you, what they focus on and when they
-                check in. Try the options — the lines are the ones the app uses.
+                check in. Try the options. Every line you see here comes from the app.
               </p>
             </div>
             <CoachStyles />
@@ -183,7 +181,7 @@ export function GroupPage({ slug }: { slug: GroupSlug }) {
   return (
     <>
       <GroupNav group={slug} />
-      <PageIntro kicker={group.label} title={`${group.title} ${group.accent}`} lead={group.lead} />
+      <PageIntro title={`${group.title} ${group.accent}`} lead={group.lead} />
 
       {areas.map((area, i) => (
         <section key={area.slug} className={i % 2 === 0 ? "s-light" : "s-rule"}>

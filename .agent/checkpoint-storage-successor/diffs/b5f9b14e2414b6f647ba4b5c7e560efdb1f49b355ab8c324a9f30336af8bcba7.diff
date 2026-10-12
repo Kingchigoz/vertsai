@@ -1,0 +1,86 @@
+--- a/tests/coach-ai.test.ts
++++ b/tests/coach-ai.test.ts
+@@ -7,6 +7,7 @@ import ts from "typescript";
+ import { coachById, type CoachProfile } from "../lib/coach.ts";
+ import * as ai from "../lib/coach-ai.ts";
+ import * as model from "../lib/coach-model.ts";
++import * as environment from "../lib/environment.ts";
+ import type { CoachMessage, Conversation } from "../lib/coach-room.ts";
+ 
+ const { HISTORY_WINDOW, coachRequest, modelTurns, readGeminiResponse, systemInstruction, tidyReply } = ai;
+@@ -143,6 +144,7 @@ function provider(env: Record<string, string | undefined>, overrides: { enabled?
+     "@/lib/coach-ai": ai,
+     "@/lib/coach-model": { ...model, COACH_REPLIES_ENABLED: overrides.enabled ?? model.COACH_REPLIES_ENABLED },
+     "@/lib/firebase-app-check": { DEVELOPMENT_PROJECT_ID: "vertsai-dev" },
++    "@/lib/environment": environment,
+   };
+   runInNewContext(outputText, {
+     exports,
+@@ -162,11 +164,19 @@ const DEV_ENV = {
+   NEXT_PUBLIC_FIREBASE_PROJECT_ID: "vertsai-dev",
+   NEXT_PUBLIC_FIREBASE_APP_ID: "web-app",
+ };
++const PROD_ENV = {
++  NODE_ENV: "production",
++  VERTSAI_ENV: "production",
++  NEXT_PUBLIC_VERTSAI_ENV: "production",
++  FIREBASE_PROJECT_ID: "vertsai",
++  NEXT_PUBLIC_FIREBASE_PROJECT_ID: "vertsai",
++  NEXT_PUBLIC_FIREBASE_APP_ID: "production-web-app",
++  NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY: "production-site-key",
++};
+ const SAMPLING = ["temperature", "topK", "topP", "frequencyPenalty", "presencePenalty", "candidateCount"];
+ 
+ describe("the model adapter", () => {
+-  it("replies only when enabled, and then only in development against vertsai-dev", () => {
+-    /* Approved for personal development use on 2026-10-06; the environment checks below still bound it. */
++  it("preserves development replies only when enabled and connected to vertsai-dev", () => {
+     assert.equal(model.COACH_REPLIES_ENABLED, true);
+     assert.equal(provider(DEV_ENV, { enabled: false }).p.coachModelConfigured(), false);
+     assert.equal(provider(DEV_ENV, { enabled: true }).p.coachModelConfigured(), true);
+@@ -174,6 +184,45 @@ describe("the model adapter", () => {
+     assert.equal(provider({ ...DEV_ENV, FIREBASE_PROJECT_ID: "vertsai", NEXT_PUBLIC_FIREBASE_PROJECT_ID: "vertsai" }, { enabled: true }).p.coachModelConfigured(), false);
+   });
+ 
++  it("enables configured production, including the browser production fallback, without dispatching a reply", () => {
++    for (const declared of ["production", undefined]) {
++      const { p, calls } = provider({ ...PROD_ENV, NEXT_PUBLIC_VERTSAI_ENV: declared });
++      assert.equal(p.coachModelConfigured(), true);
++      assert.equal(calls.serverApp.length, 0);
++      assert.equal(calls.generateContent.length, 0);
++    }
++    assert.equal(provider(PROD_ENV, { enabled: false }).p.coachModelConfigured(), false);
++  });
++
++  it("refuses preview, mixed environments/projects, missing configuration and blank production site keys", () => {
++    const invalid: Record<string, string | undefined>[] = [
++      { NODE_ENV: "development" }, { NODE_ENV: "test" }, { NODE_ENV: undefined },
++      { VERTSAI_ENV: "development" }, { VERTSAI_ENV: "preview" }, { VERTSAI_ENV: undefined },
++      { NEXT_PUBLIC_VERTSAI_ENV: "development" }, { NEXT_PUBLIC_VERTSAI_ENV: "preview" },
++      { NEXT_PUBLIC_VERTSAI_ENV: "" }, { NEXT_PUBLIC_VERTSAI_ENV: "invalid" },
++      { FIREBASE_PROJECT_ID: "vertsai-dev" }, { FIREBASE_PROJECT_ID: undefined },
++      { NEXT_PUBLIC_FIREBASE_PROJECT_ID: "vertsai-dev" }, { NEXT_PUBLIC_FIREBASE_PROJECT_ID: undefined },
++      { FIREBASE_PROJECT_ID: "vertsai-dev", NEXT_PUBLIC_FIREBASE_PROJECT_ID: "vertsai-dev" },
++      { NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY: undefined },
++      { NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY: "" }, { NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY: "  " },
++    ];
++    for (const override of invalid) {
++      assert.equal(provider({ ...PROD_ENV, ...override, VERTSAI_ALLOW_PRODUCTION: "1" }).p.coachModelConfigured(), false, JSON.stringify(override));
++    }
++  });
++
++  it("production still accepts only its own verified App Check token and rejects SDK verification failures", async () => {
++    const verify = async () => verifiedFor(PROD_ENV.NEXT_PUBLIC_FIREBASE_APP_ID, "vertsai");
++    assert.equal(await provider(PROD_ENV, { verify }).p.verifyCoachAppCheck("production-token"), true);
++    for (const verify of [
++      async () => verifiedFor("other-web-app", "vertsai"),
++      async () => verifiedFor(PROD_ENV.NEXT_PUBLIC_FIREBASE_APP_ID, "vertsai-dev"),
++      async () => { throw new Error("invalid signature or expired token"); },
++    ]) {
++      assert.equal(await provider(PROD_ENV, { verify }).p.verifyCoachAppCheck("invalid-token"), false);
++    }
++  });
++
+   it("calls the one approved model through Firebase AI Logic, carrying the App Check token, with no sampling settings", async () => {
+     const { p, calls } = provider(DEV_ENV);
+     const response = await p.dispatchCoachPrompt({ system: "system text", turns: [{ role: "user", text: "hi" }] }, "app-check-token");

@@ -35,10 +35,9 @@ export const REPLY_STALE_MS = COACH_REQUEST_TIMEOUT_MS * 3;
 /**
  * Whether the real Coach may send anything to Gemini at all.
  *
- * On, approved 2026-10-06 for personal development use: replies carry the trader's fact sheet
- * from vertsai-dev. Still development-only: coachModelConfigured (lib/coach-provider) also
- * requires a development build against vertsai-dev, so production cannot reply until
- * production App Check is configured on purpose.
+ * On for development and production. coachModelConfigured (lib/coach-provider) requires
+ * matching environment/project configuration and a production App Check site key.
+ * Every reply still requires an authenticated session and a verified App Check token.
  */
 export const COACH_REPLIES_ENABLED = true;
 

@@ -8,6 +8,7 @@ import { getAdminApp } from "@/lib/auth/admin";
 import { coachRequest, type CoachPrompt } from "@/lib/coach-ai";
 import { COACH_MODEL, COACH_REPLIES_ENABLED, COACH_REQUEST_TIMEOUT_MS } from "@/lib/coach-model";
 import { DEVELOPMENT_PROJECT_ID } from "@/lib/firebase-app-check";
+import { PRODUCTION_PROJECT_ID } from "@/lib/environment";
 
 /**
  * The coach's language model: Gemini, through Firebase AI Logic, called from the server.
@@ -23,12 +24,24 @@ import { DEVELOPMENT_PROJECT_ID } from "@/lib/firebase-app-check";
 export const DAILY_REPLY_LIMIT = 60;
 
 /**
- * Whether Coach may reach the model here: approved in lib/coach-model, and a development
- * build against vertsai-dev. Production stays unavailable until it is configured on purpose.
+ * Whether Coach may reach the model here: enabled in lib/coach-model, with matching
+ * development or production configuration. Production also needs its App Check site key.
+ * This gate never replaces per-request session and App Check token verification.
  */
 export function coachModelConfigured(): boolean {
+  if (!COACH_REPLIES_ENABLED) return false;
+
+  if (process.env.NODE_ENV === "production") {
+    return (
+      process.env.VERTSAI_ENV === "production" &&
+      (process.env.NEXT_PUBLIC_VERTSAI_ENV ?? "production") === "production" &&
+      process.env.FIREBASE_PROJECT_ID === PRODUCTION_PROJECT_ID &&
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === PRODUCTION_PROJECT_ID &&
+      Boolean(process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY?.trim())
+    );
+  }
+
   return (
-    COACH_REPLIES_ENABLED &&
     process.env.NODE_ENV === "development" &&
     process.env.VERTSAI_ENV === "development" &&
     process.env.FIREBASE_PROJECT_ID === DEVELOPMENT_PROJECT_ID &&

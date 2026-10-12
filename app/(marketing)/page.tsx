@@ -16,15 +16,14 @@ export const metadata = {
  *
  * Vertsai's thesis is a distance: the plan a trader writes while calm against the trade
  * they take under pressure. The opening shows the whole product rather than describing
- * it: the app itself, touring its own areas, under one plain line about what it does.
+ * it: the app itself, large and staged in depth, touring its own areas under one plain
+ * line about what it does.
  * The coach, which visitors most want to try, gets its own section further down. Price
  * is not the first thing a visitor meets; it waits for the close and the pricing page.
  *
  * Then the product, running end to end; the one idea that makes it different (execution
  * scored apart from the result), to try; what it is made of; how it loops; where it
- * stops. The only figures on the page are the survey rating and the trader count
- * (TraderProof), both confirmed by the owner; every product picture is labelled as an
- * example.
+ * stops. Every product picture is labelled as an example.
  */
 export default function HomePage() {
   return (

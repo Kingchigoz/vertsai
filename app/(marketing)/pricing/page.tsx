@@ -74,7 +74,7 @@ export default function PricingPage() {
       <section className="s-rule">
         <ul className="s-wrap grid gap-x-12 gap-y-5 py-10 sm:grid-cols-2 xl:grid-cols-4">
           {PLAN_TERMS.map((term) => (
-            <li key={term} className="flex gap-3 text-[0.9375rem] text-[rgba(245,247,250,0.82)]">
+            <li key={term} className="flex gap-3 text-[0.9375rem] text-[color-mix(in_oklab,var(--s-text)_82%,transparent)]">
               <span className="mt-[0.5em] size-1.5 shrink-0 rounded-full bg-[var(--s-emerald)]" aria-hidden="true" />
               {term}
             </li>

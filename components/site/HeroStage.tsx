@@ -4,7 +4,7 @@ import { Window } from "@/components/site/Window";
 /**
  * One trade, from the plan to the lesson, shown running.
  *
- * Four windows styled after the real app sit on a dotted desk and one 16s CSS loop walks
+ * Four windows styled after the real app sit on a dotted desk and one 13s CSS loop walks
  * a cursor through them: the trade lands in Trades, the pre-trade plan writes itself in
  * the Journal, the day fills on the Calendar, and Nora answers in Coach — citing the
  * plan. Two margin notes in the brand's hand name the thesis without a paragraph: what

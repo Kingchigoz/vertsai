@@ -20,7 +20,7 @@ export const metadata = {
  * Daylight sections on or off, site-wide. "off" is the all-night version of the site,
  * kept as a one-line way back.
  */
-const DAYLIGHT: "on" | "off" = "off";
+const DAYLIGHT: "on" | "off" = "on";
 
 export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (

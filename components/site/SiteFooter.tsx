@@ -56,7 +56,7 @@ export function SiteFooter() {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-[0.9375rem] text-[rgba(245,247,250,0.78)] transition-colors hover:text-[var(--s-text)]"
+                      className="s-nav-link"
                     >
                       {link.label}
                     </Link>

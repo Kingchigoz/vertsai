@@ -9,7 +9,7 @@ import { COACHES, STYLES, type CoachId } from "@/lib/coach";
  * next style — Supportive, Direct, Analytical, Challenging — with Nora and Theo taking
  * turns. The style row above tracks which voice is speaking. Every answer is the app's
  * own example line for that style (lib/coach.ts), so the page shows exactly the range a
- * trader can choose from. A 24s CSS loop, six seconds a voice; reduced motion shows the
+ * trader can choose from. An 18s CSS loop, 4.5 seconds a voice; reduced motion shows the
  * first voice only.
  */
 const VOICES: Array<{ coach: CoachId; style: (typeof STYLES)[number] }> = STYLES.map((style, i) => ({

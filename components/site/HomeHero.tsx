@@ -1,43 +1,106 @@
+"use client";
+
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 import { AppTour } from "@/components/site/AppTour";
-import { TraderProof } from "@/components/site/TraderProof";
+import { CoachFace } from "@/components/site/CoachFace";
 
 /**
- * The homepage opening: headline and product side by side, so a small laptop's first
- * screen holds both, with the rating and trader count under the buttons.
+ * The homepage opening: the product, staged like a product reveal.
+ *
+ * The real app, large. On load it rises out of the dark
+ * tilted back, swings up toward the viewer while a band of light crosses its glass, and
+ * three pieces lift off its surface into the space in front of it. Afterwards the app
+ * keeps touring its own areas, the scene leans a few degrees toward the pointer, and it
+ * settles flat as the page scrolls. Reduced motion shows it settled and still.
+ * Every figure is illustrative.
  */
 export function HomeHero() {
+  const scene = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const node = scene.current;
+    if (!node) return;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!fine.matches || still.matches) return;
+    let frame = 0;
+    const move = (event: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const x = event.clientX / window.innerWidth - 0.5;
+        const y = event.clientY / window.innerHeight - 0.5;
+        node.style.setProperty("--mx", (x * 6).toFixed(2));
+        node.style.setProperty("--my", (y * -4).toFixed(2));
+      });
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("pointermove", move);
+    };
+  }, []);
+
   return (
-    <section className="s-wrap s-glow pt-24 pb-[clamp(4rem,8vw,6.5rem)] lg:pt-[clamp(6rem,15svh,8rem)]">
-      <div className="grid items-center gap-9 lg:grid-cols-12 lg:gap-12">
-        <div className="lg:col-span-5">
-          <h1 className="s-hero-title">See the trader behind your trades.</h1>
-          <p className="s-lead mt-4 leading-[1.55] lg:mt-5 lg:leading-[1.65]">
-            Vertsai brings your trades, your plan, what your trading costs and earns, and your
-            progress into one place, and shows you the patterns in how you trade, one
-            improvement at a time.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-7">
-            <Link href="/signup" className="s-btn s-btn--primary">
-              Get started
-            </Link>
-            <Link href="#see-it-work" className="s-btn s-btn--ghost">
-              See it work
-            </Link>
-          </div>
-          {/* Desktop: proof under the buttons. Phones: after the product, so the product
-              shows in the first screen. */}
-          <div className="mt-8 hidden lg:block">
-            <TraderProof />
+    <section className="s-hx">
+      <div className="s-hx__spot" aria-hidden="true" />
+      <div className="s-wrap relative z-[2] text-center">
+        <h1 className="s-hx__title">Your trading, finally understood.</h1>
+        <p className="s-lead s-hx__lead mx-auto mt-4 max-w-[46rem] leading-[1.55]">
+          Vertsai connects your trades, plans, trading costs, strategies and habits, finds what
+          really drives your results, and coaches you to improve. All in one place.
+        </p>
+        <div className="s-hx__cta mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
+          <Link href="/signup" className="s-btn s-btn--primary">
+            Start improving
+          </Link>
+          <Link href="#see-it-work" className="s-link text-[0.9375rem]">
+            See how it works
+          </Link>
+        </div>
+      </div>
+
+      <div className="s-hx__stage">
+        <div ref={scene} className="s-hx__scene">
+          <div className="s-hx__rise">
+            <div className="s-hx__app">
+              <AppTour />
+              <span className="s-hx__sheen" aria-hidden="true" />
+            </div>
+
+            <div className="s-hx__float s-hx__float--coach" aria-hidden="true">
+              <CoachFace id="female" size={30} />
+              <p>
+                <b>Nora</b>
+                Your plan-followed days average twice the R. Protect your mornings.
+              </p>
+            </div>
+            <div className="s-hx__float s-hx__float--score" aria-hidden="true">
+              <span className="s-hx__ring">
+                <svg viewBox="0 0 44 44">
+                  <circle cx="22" cy="22" r="18" />
+                  <circle cx="22" cy="22" r="18" className="s-hx__ring-fill" />
+                </svg>
+                <b>9</b>
+              </span>
+              <p>
+                <span>Execution</span>
+                ES long, on plan
+                <em>+$310</em>
+              </p>
+            </div>
+            <div className="s-hx__float s-hx__float--week" aria-hidden="true">
+              <p>This week</p>
+              <div>
+                {[1, 2, 1, 1, 1].map((d, i) => (
+                  <i key={i} data-k={d} />
+                ))}
+              </div>
+            </div>
           </div>
         </div>
-        <div className="lg:col-span-7">
-          <AppTour />
-          <div className="mt-6 lg:hidden">
-            <TraderProof />
-          </div>
-        </div>
+        <div className="s-hx__floor" aria-hidden="true" />
       </div>
     </section>
   );

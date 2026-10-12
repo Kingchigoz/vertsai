@@ -1,0 +1,21 @@
+--- a/components/site/AppTour.tsx
++++ b/components/site/AppTour.tsx
+@@ -11,15 +11,15 @@
+  * The homepage opening picture: the Vertsai app, touring itself.
+  *
+  * A frame drawn after the real app — its rail of every area, with the official mark at
+- * the top — and a main pane that shows each area working, one at a time, about five
++ * the top — and a main pane that shows each area working, one at a time, about four
+  * seconds each. A line under the active rail item shows how long it has left. Choosing
+  * an area jumps there and stops the tour for that visitor; it also waits while off
+  * screen and never advances under reduced motion. Everything shown is illustrative.
+  */
+ const TOUR = PRODUCT_GROUPS.flatMap((group) => areasInGroup(group.slug));
+-const STEP_MS = 5200;
++const STEP_MS = 4200;
+ /* The coach's conversation needs longer to play out than a screen does to read. */
+-const stepFor = (slug: string) => (slug === "coach" ? 8200 : STEP_MS);
++const stepFor = (slug: string) => (slug === "coach" ? 6800 : STEP_MS);
+ 
+ export function AppTour() {
+   const [index, setIndex] = useState(0);

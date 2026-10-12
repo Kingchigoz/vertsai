@@ -1,0 +1,300 @@
+--- a/components/site/site.css
++++ b/components/site/site.css
+@@ -511,7 +511,7 @@
+ /* ─────────────────────────────────────────────────────────────── hero stage */
+ 
+ .s-stage {
+-  --loop: 16s;
++  --loop: 13s;
+   position: relative;
+   border-radius: 1.5rem;
+   background-color: var(--s-ground-2);
+@@ -545,13 +545,13 @@
+   animation: s-step var(--loop) linear infinite both;
+ }
+ .s-step:nth-child(2) {
+-  animation-delay: -12s;
++  animation-delay: -9.75s;
+ }
+ .s-step:nth-child(3) {
+-  animation-delay: -8s;
++  animation-delay: -6.5s;
+ }
+ .s-step:nth-child(4) {
+-  animation-delay: -4s;
++  animation-delay: -3.25s;
+ }
+ @keyframes s-step {
+   0%,
+@@ -614,7 +614,7 @@
+ 
+ /* Each window holds focus for its quarter of the loop. The focus ring is an overlay that
+    fades (opacity only — no repaint of the shadow each frame). Negative delays (phase -
+-   16s) put all four in step from the first frame. */
++   13s) put all four in step from the first frame. */
+ .s-canvas .s-window::after {
+   content: "";
+   position: absolute;
+@@ -626,13 +626,13 @@
+   animation: s-focus var(--loop) linear infinite both;
+ }
+ .s-w-journal::after {
+-  animation-delay: -12s !important;
++  animation-delay: -9.75s !important;
+ }
+ .s-w-calendar::after {
+-  animation-delay: -8s !important;
++  animation-delay: -6.5s !important;
+ }
+ .s-w-coach::after {
+-  animation-delay: -4s !important;
++  animation-delay: -3.25s !important;
+ }
+ @keyframes s-focus {
+   0%,
+@@ -770,7 +770,7 @@
+ }
+ .s-day--fill {
+   animation: s-day var(--loop) var(--s-ease-out) infinite both;
+-  animation-delay: 8.6s;
++  animation-delay: 7s;
+ }
+ @keyframes s-day {
+   0% {
+@@ -822,7 +822,7 @@
+   border-radius: 0.875rem;
+   background: var(--s-raised);
+   animation: s-typing var(--loop) linear infinite both;
+-  animation-delay: 12.9s;
++  animation-delay: 10.5s;
+ }
+ .s-typing i {
+   width: 5px;
+@@ -1030,18 +1030,19 @@
+ 
+ /* ─────────────────────────────────────────────────────────────── coach: four voices */
+ 
+-/* Four voices take turns over 24s, six seconds each — long enough to read a line twice.
+-   Voice n runs with delay -(24 - 6n)s so they are in step from the first frame. Each:
++/* Four voices take turns over 18s, 4.5 seconds each, enough to read the line unhurried.
++   Voice n runs with delay -(18 - 4.5n)s so they are in step from the first frame. Each:
+    typing, then the line, then fully out before the next comes in. */
+ .s-voices {
+-  --vloop: 24s;
++  --vloop: 18s;
++  --vstep: 4.5s;
+ }
+ .s-voices__stack {
+   display: grid;
+ }
+ .s-voice {
+   grid-area: 1 / 1;
+-  --d: calc((var(--n) * 6s) - var(--vloop));
++  --d: calc((var(--n) * var(--vstep)) - var(--vloop));
+   animation: s-voice var(--vloop) linear infinite both;
+   animation-delay: var(--d);
+ }
+@@ -1103,7 +1104,7 @@
+   color: var(--s-faint);
+   box-shadow: inset 0 -1px 0 transparent;
+   animation: s-vtab var(--vloop) linear infinite both;
+-  animation-delay: calc((var(--n) * 6s) - var(--vloop));
++  animation-delay: calc((var(--n) * var(--vstep)) - var(--vloop));
+ }
+ @keyframes s-vtab {
+   0%,
+@@ -1730,3 +1731,194 @@
+ .site textarea {
+   caret-color: #14d1a1;
+ }
++
++/* ─────────────────────────────────────────────────────────── homepage opening
++   The reveal: the app rises from the dark tilted back (1.4s), light crosses its glass,
++   three pieces lift off into the space in front (1.1s to 1.5s), then it idles: the
++   pieces drift, the scene leans toward the pointer (--mx, --my from HomeHero). */
++.s-hx {
++  position: relative;
++  overflow: hidden;
++  isolation: isolate;
++  padding-top: clamp(5.5rem, 12svh, 8rem);
++}
++.s-hx__spot {
++  position: absolute;
++  z-index: 0;
++  left: 50%;
++  top: 30%;
++  width: 70rem;
++  height: 40rem;
++  translate: -50% 0;
++  background: radial-gradient(closest-side, rgba(20, 209, 161, 0.22), rgba(20, 209, 161, 0.06) 55%, transparent);
++  filter: blur(20px);
++  pointer-events: none;
++}
++.s-hx__title {
++  /* Sized by the shorter of width and height, so a small laptop gets a smaller line. */
++  font-size: clamp(2.3rem, min(5.6vw, 9.5svh), 5rem);
++  line-height: 1.02;
++  letter-spacing: -0.04em;
++  font-weight: 500;
++  color: var(--s-text);
++  animation: s-hx-in 900ms var(--s-ease-out) both;
++}
++.s-hx__lead { animation: s-hx-in 900ms var(--s-ease-out) 150ms both; }
++.s-hx__cta { animation: s-hx-in 900ms var(--s-ease-out) 280ms both; }
++@keyframes s-hx-in { from { opacity: 0; transform: translateY(12px); filter: blur(6px); } }
++.s-hx__stage {
++  position: relative;
++  z-index: 1;
++  width: min(100% - 2 * var(--s-gutter), 66rem);
++  height: clamp(17rem, 44svh, 28rem);
++  margin: clamp(1.75rem, 4.5svh, 3rem) auto 0;
++  perspective: 1800px;
++  perspective-origin: 50% -20%;
++}
++/* The fade into the page, laid over the scene instead of masking it (a mask would
++   flatten the 3D and clip the floating pieces). */
++.s-hx__stage::after {
++  content: "";
++  position: absolute;
++  z-index: 3;
++  left: -20%;
++  right: -20%;
++  bottom: -1px;
++  height: 45%;
++  background: linear-gradient(to bottom, transparent, var(--s-ground) 92%);
++  pointer-events: none;
++}
++.s-hx__scene {
++  --mx: 0;
++  --my: 0;
++  transform-style: preserve-3d;
++  transform: rotateX(calc(22deg + var(--my) * 1deg)) rotateY(calc(var(--mx) * 1deg));
++  transform-origin: 50% 0;
++  transition: transform 700ms var(--s-ease-out);
++}
++.s-hx__rise {
++  position: relative;
++  transform-style: preserve-3d;
++  animation: s-hx-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
++}
++@keyframes s-hx-rise {
++  from { opacity: 0; transform: translateY(140px) rotateX(38deg) translateZ(-220px); filter: brightness(0.3); }
++  60% { opacity: 1; }
++  to { opacity: 1; transform: none; filter: none; }
++}
++.s-hx__app {
++  position: relative;
++  width: 88%;
++  margin-inline: auto;
++  border-radius: 1rem;
++  box-shadow:
++    0 0 0 1px rgba(57, 230, 188, 0.25),
++    0 -1px 0 0 rgba(57, 230, 188, 0.5),
++    0 60px 120px -50px rgba(0, 0, 0, 0.95),
++    0 0 120px -40px rgba(20, 209, 161, 0.45);
++}
++.s-hx__app .s-app { border-radius: 1rem; }
++/* A band of light crossing the glass: once in the reveal, then every 9 seconds. */
++.s-hx__sheen {
++  position: absolute;
++  inset: 0;
++  border-radius: inherit;
++  overflow: hidden;
++  pointer-events: none;
++}
++.s-hx__sheen::before {
++  content: "";
++  position: absolute;
++  top: -20%;
++  bottom: -20%;
++  width: 30%;
++  left: -40%;
++  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.07) 45%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.07) 55%, transparent);
++  transform: skewX(-12deg);
++  animation: s-hx-sheen 7s ease-in-out 1s infinite;
++}
++@keyframes s-hx-sheen {
++  0% { left: -40%; }
++  22%, 100% { left: 130%; }
++}
++.s-hx__float {
++  position: absolute;
++  display: flex;
++  align-items: center;
++  gap: 0.7rem;
++  padding: 0.75rem 0.9rem;
++  border-radius: 0.95rem;
++  font-size: 0.8125rem;
++  line-height: 1.35;
++  color: var(--s-text);
++  background: linear-gradient(180deg, rgba(30, 36, 38, 0.92), rgba(18, 21, 22, 0.94));
++  backdrop-filter: blur(10px);
++  box-shadow:
++    inset 0 1px 0 rgba(245, 247, 250, 0.08),
++    0 0 0 1px rgba(57, 230, 188, 0.3),
++    0 30px 60px -24px rgba(0, 0, 0, 0.95),
++    0 0 40px -16px rgba(20, 209, 161, 0.5);
++  transform-style: preserve-3d;
++  animation:
++    s-hx-pop 750ms var(--s-ease-out) var(--pop) both,
++    s-hx-drift 6s ease-in-out calc(var(--pop) + 0.75s) infinite;
++}
++@keyframes s-hx-pop {
++  from { opacity: 0; transform: translateZ(0) scale(0.9); }
++  to { opacity: 1; transform: translateZ(var(--z)); }
++}
++@keyframes s-hx-drift {
++  0%, 100% { transform: translateZ(var(--z)) translateY(0); }
++  50% { transform: translateZ(var(--z)) translateY(-8px); }
++}
++.s-hx__float p { display: grid; gap: 0.1rem; }
++.s-hx__float b { font-weight: 500; font-size: 0.75rem; color: var(--s-emerald); }
++.s-hx__float--coach { --pop: 1.1s; --z: 120px; left: -1%; top: 46%; max-width: 17rem; }
++.s-hx__float--score { --pop: 1.3s; --z: 150px; right: -1%; top: 14%; }
++.s-hx__float--week { --pop: 1.5s; --z: 90px; right: 2%; top: 52%; display: grid; gap: 0.45rem; }
++.s-hx__float--week p { font-size: 0.6875rem; color: var(--s-faint); }
++.s-hx__float--week div { display: flex; gap: 0.3rem; }
++.s-hx__float--week i { width: 1.5rem; height: 1.5rem; border-radius: 0.3rem; background: color-mix(in oklab, #14d1a1 75%, transparent); }
++.s-hx__float--week i[data-k="2"] { background: color-mix(in oklab, #ff7a85 70%, transparent); }
++.s-hx__ring { position: relative; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; }
++.s-hx__ring svg { position: absolute; inset: 0; transform: rotate(-90deg); }
++.s-hx__ring circle { fill: none; stroke: rgba(245, 247, 250, 0.1); stroke-width: 4; }
++.s-hx__ring .s-hx__ring-fill { stroke: #14d1a1; stroke-linecap: round; stroke-dasharray: 113; stroke-dashoffset: 11; }
++.s-hx__ring b { font-size: 1rem; color: var(--s-text) !important; }
++.s-hx__float--score span { font-size: 0.6875rem; color: var(--s-faint); }
++.s-hx__float--score em { font-style: normal; color: var(--s-emerald); font-variant-numeric: tabular-nums; }
++.s-hx__floor {
++  position: absolute;
++  left: 10%;
++  right: 10%;
++  bottom: 8%;
++  height: 40%;
++  z-index: -1;
++  background: radial-gradient(50% 50% at 50% 50%, rgba(20, 209, 161, 0.18), transparent 70%);
++  filter: blur(30px);
++}
++@media (max-width: 1023px) {
++  .s-hx__float--coach { left: 2%; top: 60%; max-width: 13rem; }
++  .s-hx__float--score { right: 2%; top: 10%; }
++  .s-hx__float--week { display: none; }
++}
++@media (max-width: 639px) {
++  .s-hx__stage { height: 24rem; }
++  .s-hx__float { font-size: 0.6875rem; padding: 0.5rem 0.6rem; }
++  .s-hx__float--coach { max-width: 11rem; }
++}
++@media (prefers-reduced-motion: reduce) {
++  .s-hx__title,
++  .s-hx__lead,
++  .s-hx__cta,
++  .s-hx__rise,
++  .s-hx__sheen::before,
++  .s-hx__float { animation: none; }
++  .s-hx__float { transform: translateZ(var(--z)); }
++  .s-hx__scene { transition: none; }
++}
++
++/* Large monitors: the page widens, so the product does too. */
++@media (min-width: 1920px) {
++  .s-hx__stage { width: min(100% - 2 * var(--s-gutter), 78rem); height: clamp(20rem, 46svh, 34rem); }
++}

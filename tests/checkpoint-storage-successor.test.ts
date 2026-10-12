@@ -8,7 +8,7 @@ import {readStoragePredecessor,runOriginalCheckpointStorageGuard,STORAGE_PINS,va
 const read=(path:string)=>readCheckpointArtifact(process.cwd(),path);
 it("authenticates every combined continuation, addition and exact09946a4 predecessor before projection",()=>{
  const files=validateCheckpointStorageSuccessor();assert.equal(files.length,2564);assert.equal(new Set(files.map(file=>file.path)).size,2564);
- for(const [path,row] of Object.entries(STORAGE_PINS.rows)){assert.ok(files.some(file=>file.path===path&&file.sha256===row.old));assert.notEqual(row.old,row.current);}
+ for(const [path,row] of Object.entries(STORAGE_PINS.rows)){assert.ok([...files,...Object.values(STORAGE_PINS.laterPredecessor.files)].some(file=>file.path===path&&file.sha256===row.old));assert.notEqual(row.old,row.current);}
 });
 it("rejects changed live source, helper, dispatch, ignore rule, addition, diff and authority bytes",()=>{
  for(const path of [...Object.keys(STORAGE_PINS.rows),...Object.keys(STORAGE_PINS.addedSources),"tests/fixtures/checkpoint-storage-successor-hashes.json",".agent/checkpoint-storage-successor/AUTHORITY.json"]){assert.throws(()=>validateCheckpointStorageSuccessor(process.cwd(),name=>name===path?Buffer.concat([read(name),Buffer.from("tamper")]):read(name)));}
@@ -30,9 +30,9 @@ it("executes all twelve original09946a4 F08 and R3 leaves and rejects skipped, f
 });
 
 it("registered marketing removals retain exact predecessors and reject reappearing files or dangling links",()=>{
- const files=new Map(readStoragePredecessor().map(file=>[file.path,file]));
+ const files=new Map([...readStoragePredecessor(),...Object.values(STORAGE_PINS.laterPredecessor.files)].map(file=>[file.path,file]));
  const directory=mkdtempSync(resolve(tmpdir(),"vertsai-storage-removal-control-"));try{
-  assert.equal(Object.keys(STORAGE_PINS.removed).length,19);
+  assert.equal(Object.keys(STORAGE_PINS.removed).length,20);
   assert.equal(Object.hasOwn(STORAGE_PINS.removed,"app/(marketing)/product/growth/trading-memory/page.tsx"),false);
   for(const [path,pin] of Object.entries(STORAGE_PINS.removed)){
    const prior=files.get(path)!;const original=validateStorageRemoval(directory,path,prior,pin);assert.deepEqual(original,Buffer.from(prior.contentBase64!,"base64"));
@@ -47,4 +47,13 @@ it("an unlisted deletion in the inherited app closure is rejected",()=>{
  const path="lib/trading/trade-entry.ts";assert.equal(Object.hasOwn(STORAGE_PINS.removed,path),false);
  const missing=Object.assign(new Error("unlisted app deletion"),{code:"ENOENT"});
  assert.throws(()=>validateCheckpointStorageSuccessor(process.cwd(),name=>{if(name===path)throw missing;return read(name);}),error=>error===missing);
+});
+
+it("later site sources retain released predecessors without replacing the inherited app closure",()=>{
+ const inherited=new Map(readStoragePredecessor().map(file=>[file.path,file]));
+ assert.equal(STORAGE_PINS.laterPredecessor.commit,"317a8561141956f07d082ae50175f279130b6717");
+ assert.equal(Object.keys(STORAGE_PINS.laterPredecessor.files).length,7);
+ for(const path of Object.keys(STORAGE_PINS.laterPredecessor.files))assert.equal(inherited.has(path),false);
+ assert.equal(STORAGE_PINS.rows["app/globals.css"].old,inherited.get("app/globals.css")!.sha256);
+ assert.throws(()=>validateCheckpointStorageSuccessor(process.cwd(),path=>path==="app/globals.css"?Buffer.concat([read(path),Buffer.from("tamper")]):read(path)),/actual storage successor bytes/);
 });

@@ -36,6 +36,7 @@ function harness() {
         throw new Error(`redirect:${path}`);
       },
     },
+    "@/lib/billing/access": { paidAccessRefusal: async () => null },
     "@/lib/auth/session": {
       getSessionUser: async () => ({ uid: "owner" }),
     },

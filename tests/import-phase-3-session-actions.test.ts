@@ -19,6 +19,7 @@ function setup() {
   const workflow = h.workflow;
   const bindings = {
     "@/lib/auth/session": { getSessionUser: async () => user },
+    "@/lib/billing/access": {requirePaidAccess:async()=>{},paidAccessRefusal:async()=>null},
     "@/lib/server/import-workflow": Object.fromEntries(Object.entries(workflow).map(([key, fn]) => [key, (...args: unknown[]) => { serviceCalls++; return (fn as (...args: unknown[]) => unknown)(...args); }])),
   };
   const load = (key: string) => { assert.ok(Object.hasOwn(bindings, key), key); return bindings[key as keyof typeof bindings]; };

@@ -23,6 +23,7 @@ export function FinanceDialog({
   description,
   children,
   wide = false,
+  variant = "panel",
 }: {
   open: boolean;
   onClose: () => void;
@@ -30,6 +31,11 @@ export function FinanceDialog({
   description?: string;
   children: React.ReactNode;
   wide?: boolean;
+  /**
+   * "panel": a side panel from the right (30rem; a bottom sheet under 640px), for adding and
+   * editing (approved redesign, King 2026-10-14). "dialog": a small centred dialog, for confirming.
+   */
+  variant?: "panel" | "dialog";
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -78,12 +84,18 @@ export function FinanceDialog({
         if (event.target === ref.current) onClose();
       }}
       className={cn(
-        "bg-surface border-line text-text m-auto max-h-[min(92dvh,56rem)] w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border p-0 shadow-2xl",
-        "backdrop:bg-[color-mix(in_oklab,var(--color-bg)_70%,transparent)] backdrop:backdrop-blur-[2px]",
-        wide ? "max-w-[56rem]" : "max-w-[32rem]",
+        "bg-surface-raised border-line-strong text-text overflow-hidden border p-0 shadow-2xl backdrop:bg-black/55",
+        variant === "dialog"
+          ? cn("fn-confirm m-auto max-h-[min(92dvh,56rem)] w-[calc(100vw-2rem)] rounded-2xl", wide ? "max-w-[56rem]" : "max-w-sm")
+          : cn(
+              "fn-panel fixed m-0 ml-auto h-dvh max-h-dvh w-[min(30rem,100vw)] rounded-l-2xl border-r-0",
+              wide && "w-[min(44rem,100vw)]",
+              "max-sm:mt-auto max-sm:ml-0 max-sm:h-auto max-sm:max-h-[92dvh] max-sm:w-full max-sm:max-w-full max-sm:rounded-t-2xl max-sm:rounded-l-none max-sm:border-r max-sm:border-b-0",
+            ),
       )}
     >
-      <div className="flex max-h-[inherit] flex-col">
+      <style>{PANEL_MOTION}</style>
+      <div className={cn("flex flex-col", variant === "panel" ? "h-full max-h-[inherit]" : "max-h-[inherit]")}>
         <div className="border-line flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-6">
           <div className="min-w-0">
             <h2 id={titleId} className="text-[1.125rem] font-semibold tracking-[-0.01em]">{title}</h2>
@@ -103,6 +115,17 @@ export function FinanceDialog({
     </dialog>
   );
 }
+
+/* Panels slide in on the drawer curve (320ms); the confirm dialog fades in (150ms). Reduced motion: no movement. */
+const PANEL_MOTION = `
+.fn-panel[open] { animation: fn-panel-in 320ms cubic-bezier(0.32,0.72,0,1) both; }
+@keyframes fn-panel-in { from { transform: translateX(100%); } }
+@media (max-width: 639px) { .fn-panel[open] { animation-name: fn-sheet-in; } }
+@keyframes fn-sheet-in { from { transform: translateY(100%); } }
+.fn-confirm[open] { animation: fn-confirm-in 150ms cubic-bezier(0.23,1,0.32,1) both; }
+@keyframes fn-confirm-in { from { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .fn-panel[open], .fn-confirm[open] { animation: none; } }
+`;
 
 /** Closes the caller once a save has succeeded, once per success. */
 export function useCloseOnSuccess(state: FinanceActionState, onDone: (message: string | null) => void) {
@@ -152,7 +175,7 @@ export function ConfirmDialog({
   useCloseOnSuccess(state, onDone);
 
   return (
-    <FinanceDialog open={open} onClose={onClose} title={title}>
+    <FinanceDialog open={open} onClose={onClose} title={title} variant="dialog">
       <form action={formAction} className="flex flex-col gap-4 px-5 py-5 sm:px-6">
         {Object.entries(fields).map(([name, value]) => (
           <input key={name} type="hidden" name={name} value={value} />
@@ -166,7 +189,7 @@ export function ConfirmDialog({
           <button
             type="submit"
             disabled={pending}
-            className="bg-error text-bg hover:opacity-90 focus-visible:outline-accent inline-flex h-10 items-center justify-center rounded-full px-5 text-small font-medium transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+            className="bg-error text-white hover:opacity-90 focus-visible:outline-accent inline-flex h-10 items-center justify-center rounded-full px-5 text-small font-medium transition-opacity focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
           >
             {pending ? "Deleting…" : confirmLabel}
           </button>
@@ -180,7 +203,7 @@ export const SECONDARY_BUTTON =
   "border-line-strong text-text hover:bg-surface-raised focus-visible:outline-accent inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border px-5 text-small font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50";
 
 export const PRIMARY_BUTTON =
-  "bg-linear-to-r from-accent to-accent-deep text-on-accent hover:from-accent-light hover:to-accent focus-visible:outline-accent inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-small font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  "bg-text text-bg hover:opacity-90 focus-visible:outline-accent inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full px-5 text-small font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
 
 const CONTROL =
   "bg-surface border-line text-text placeholder:text-faint w-full rounded-xl border px-3.5 text-[0.9375rem] transition-colors duration-150 hover:border-line-strong focus:border-line-strong focus-visible:outline-accent focus-visible:outline-2 aria-invalid:border-error disabled:opacity-55";

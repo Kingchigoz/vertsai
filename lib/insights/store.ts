@@ -122,6 +122,32 @@ export async function loadInsights(uid: string, scope: InsightScope, owned: read
 }
 
 /**
+ * The stored report for a scope, only when it is still current: the same check loadInsights makes
+ * before reusing one (history, setups, accounts and financial basis unchanged, same engine), and
+ * nothing else. Never computes, stores or words a report, so a page that only glances at Insights
+ * (Home) costs what an unchanged Insights visit costs, and shows nothing rather than a stale finding.
+ */
+export async function currentStoredInsights(uid: string, scope: InsightScope, owned: readonly TradingAccount[]): Promise<StoredInsights | null> {
+  const accounts = scope.kind === "all" ? owned : owned.filter((a) => a.id === scope.accountId);
+  if (accounts.length === 0) return null;
+  const guardedAccounts = [...accounts].sort((a,b)=>Number(a.status!=="active")-Number(b.status!=="active")||b.createdAt.localeCompare(a.createdAt)||a.id.localeCompare(b.id)).slice(0,TRADER_VIEW.maxAccounts);
+  try {
+    const basis = await financialBasis(uid, guardedAccounts.map((a) => a.id));
+    const [rawFingerprint, setupList, snapshot] = await Promise.all([tradesFingerprint(uid), listSetups(uid), insightsDoc(uid, scope).get()]);
+    const fingerprint = { ...rawFingerprint, financialBasis: digest(["vertsai.insights.financial-basis", 2, [...basis].sort(([a], [b]) => a.localeCompare(b))]) };
+    const setups = Object.fromEntries(setupList.map((s) => [s.id, s.name]));
+    const version = datasetVersion({ scope, fingerprint, accounts, setups });
+    const stored = readStoredInsights(snapshot.exists ? snapshot.data() : undefined);
+    if (stored?.report.datasetVersion !== version || stored.report.engineVersion !== INSIGHTS_ENGINE_VERSION) return null;
+    await assertCurrentFinancialBasis(uid, basis);
+    return stored;
+  } catch (error) {
+    console.error("[insights] stored report unavailable", error instanceof Error ? error.name : "unknown");
+    return null;
+  }
+}
+
+/**
  * Stores `next` for its scope, unless this version is already stored: two visits computing the
  * same new report at once must not undo each other, and a stored one may already have a wording
  * reserved or written against it. Returns whichever document stands.

@@ -56,11 +56,12 @@ export interface Coach {
   /** Everything the card says, for anyone who cannot see it. */
   alt: string;
   /**
-   * Where the face sits in the artwork, as fractions of its width and height, and how far
-   * to magnify the artwork so the face fills a small round frame. The portrait is that
-   * framing of the same file: nothing is cropped or saved separately.
+   * The small round face used everywhere a coach is shown cropped (Coach, Settings, the site):
+   * the newer picture of the coach (King, 2026-10-14), with where the face sits in it, as
+   * fractions of its width and height, and how far to magnify it so the face fills the
+   * frame. The picture shares the artwork's proportions and is never cropped or re-saved.
    */
-  portrait: { x: number; y: number; zoom: number };
+  portrait: { src: string; x: number; y: number; zoom: number };
   lines: CoachLines;
 }
 
@@ -74,7 +75,7 @@ export const COACHES: readonly Coach[] = [
     tagline: "Supportive. Strategic. Motivating.",
     art: "/brand/coach-theo.png",
     alt: "Theo. Supportive, strategic, motivating. Discipline creates freedom.",
-    portrait: { x: 0.515, y: 0.235, zoom: 2.75 },
+    portrait: { src: "/brand/team-theo-logo.webp", x: 0.535, y: 0.2, zoom: 2.55 },
     lines: {
       you: "Let's start with the basics.",
       focus: "Pick what matters most. Three at most; focus is the point.",
@@ -98,7 +99,7 @@ export const COACHES: readonly Coach[] = [
     tagline: "Insightful. Encouraging. Focused.",
     art: "/brand/coach-nora.png",
     alt: "Nora. Insightful, encouraging, focused. Progress looks good on you.",
-    portrait: { x: 0.425, y: 0.335, zoom: 2.45 },
+    portrait: { src: "/brand/team-nora-logo.webp", x: 0.5, y: 0.245, zoom: 2.3 },
     lines: {
       you: "First, a little about you.",
       focus: "Choose up to three. We'll start there.",

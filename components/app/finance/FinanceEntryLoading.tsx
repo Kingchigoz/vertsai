@@ -6,7 +6,6 @@ import { financeEntryFrame, tabFromPath } from "@/app/app/finance/finance-tabs";
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { usePresenceRaw } from "@/components/app/PresenceStamp";
 import { parsePresence, presenceFor } from "@/lib/presence";
-import type { Theme } from "@/lib/theme";
 
 import { FinancePresenceTag } from "./FinanceLoadingShape";
 
@@ -33,12 +32,10 @@ import { FinancePresenceTag } from "./FinanceLoadingShape";
  * frame is neutral rather than another trader's. Presentation only; the server decides the rest.
  */
 export function FinanceEntryLoading({
-  theme,
   presence,
   sessionTag,
   shell,
 }: {
-  theme: Theme | null;
   presence: string | null;
   sessionTag: string | null;
   shell: React.ReactNode;
@@ -49,15 +46,15 @@ export function FinanceEntryLoading({
 
   if (frame === "shell") return <FinancePresenceTag.Provider value={sessionTag}>{shell}</FinancePresenceTag.Provider>;
 
-  if ((frame === "hero" || frame === "hero-pending") && theme) {
+  if (frame === "hero" || frame === "hero-pending") {
     return (
       <div data-route-loading="Finance">
         <span role="status" aria-live="polite" className="sr-only">Loading Finance…</span>
-        <FinanceFirstRun
-          theme={theme}
-          createHref={frame === "hero" ? "/app/accounts/new" : null}
-          accountSelect={frame === "hero-pending" ? <AccountSelectPlaceholder /> : undefined}
-        />
+        {frame === "hero" ? (
+          <FinanceFirstRun account={null} first={{ primary: { label: "Add an account", href: "/app/accounts/new" }, secondary: null }} />
+        ) : (
+          <FinanceFirstRun account={{ name: null, kind: null }} first={null} accountSelect={<AccountSelectPlaceholder />} />
+        )}
       </div>
     );
   }

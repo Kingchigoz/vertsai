@@ -44,6 +44,7 @@ function harness(authenticated = true) {
 
   const modules: Record<string, unknown> = {
     "next/cache": { revalidatePath: (path: string) => revalidated.push(path) },
+    "@/lib/billing/access": { paidAccessRefusal: async () => null },
     "@/lib/auth/session": {
       getSessionUser: async () => (authenticated ? { uid: "owner" } : null),
     },

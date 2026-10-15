@@ -6,6 +6,8 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Info, Pencil } from "lucide-react
 import { CapitalKindBadge } from "@/components/app/CapitalKindBadge";
 import { buttonClassName } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { glass } from "@/components/app/trades/glass";
+import { TAB_CLASS, TAB_NAV_CLASS, TAB_OFF, TAB_ON } from "@/components/app/trades/TradesStates";
 import type { CapitalKind } from "@/lib/trading/accounts";
 import type { Market } from "@/lib/trading/markets";
 import type { TradeDetailBaseView, TradeMoneyView } from "@/lib/trading/trades-presentation";
@@ -130,22 +132,22 @@ export function TradeDetailShell({
         </p>
       ) : null}
 
-      <section aria-label="Trade summary" className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-0">
+      <section aria-label="Trade summary" className={cn(glass.tile, "mt-4 grid gap-5 overflow-hidden px-5 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-0 lg:py-7")}>
         {/* Below lg the result sits under the identity as one line, so the symbol, chips and
             meta keep the full width instead of wrapping beside a half-width figure. */}
         <div className="min-w-0 lg:pr-10">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-            <h1 className="text-[clamp(1.625rem,2.6vw,2.125rem)] leading-tight font-semibold tracking-[-0.02em] break-words">
+            <h1 className="text-[clamp(1.875rem,3vw,2.625rem)] leading-none font-semibold tracking-[-0.03em] break-words">
               {identity.symbol}
             </h1>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
               <SideChip direction={identity.direction} />
               <StatusChip status={identity.status} />
-              {identity.setupName ? <TagChip title="Setup">{identity.setupName}</TagChip> : null}
+              {identity.setupName ? <TagChip title={`Setup: ${identity.setupName}`}>{identity.setupName}</TagChip> : null}
               <CapitalKindBadge capitalKind={identity.capitalKind} />
             </div>
           </div>
-          <p className="text-muted mt-2 text-small">
+          <p className="text-muted mt-3.5 text-small [overflow-wrap:anywhere]">
             {marketLabel(identity.market)}
             <span aria-hidden="true"> · </span>
             Opened {instantText(identity.openedAt, identity.timezone)}
@@ -181,8 +183,7 @@ export function TradeDetailShell({
       </section>
 
       <div className="relative mt-5">
-        <span aria-hidden="true" className="bg-line absolute inset-x-0 bottom-0 h-px" />
-        <nav aria-label="Trade sections" className="relative flex overflow-x-auto overflow-y-hidden [scrollbar-width:none]">
+        <nav aria-label="Trade sections" className={TAB_NAV_CLASS}>
           {TABS.map(({ tab: id, label }) => {
             const active = id === tab;
             const href = base.tabHrefs[id];
@@ -194,10 +195,7 @@ export function TradeDetailShell({
                 scroll={false}
                 aria-current={active ? "page" : undefined}
                 onClick={(event) => onNavigate(event, href)}
-                className={cn(
-                  "inline-flex h-11 shrink-0 items-center gap-2 border-b-2 px-4 text-small whitespace-nowrap transition-colors duration-150 ease-out-soft",
-                  active ? "border-accent text-text font-medium" : "text-muted hover:text-text border-transparent",
-                )}
+                className={cn(TAB_CLASS, "gap-2", active ? TAB_ON : TAB_OFF)}
               >
                 {label}
                 {id === "fills" ? (
@@ -211,7 +209,7 @@ export function TradeDetailShell({
           })}
         </nav>
         {pending ? (
-          <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-0.5 transition-opacity delay-150 duration-150 starting:opacity-0"><span className="bg-accent/60 block h-full motion-safe:animate-pulse" /></span>
+          <span aria-hidden="true" className="absolute inset-x-0 -bottom-1.5 h-0.5 transition-opacity delay-150 duration-150 starting:opacity-0"><span className="bg-accent/60 block h-full motion-safe:animate-pulse" /></span>
         ) : null}
         {pending ? <span role="status" className="sr-only">Loading</span> : null}
       </div>
@@ -231,12 +229,12 @@ export function TradeDetailShell({
 
 function PanelSkeleton({ rows, className }: { rows: number; className?: string }) {
   return (
-    <div className={cn("bg-surface border-line rounded-2xl border", className)}>
-      <div className="border-line flex items-center gap-3 border-b px-5 py-4 sm:px-6">
-        <SkeletonBar className="size-8 rounded-lg" />
+    <div className={cn(glass.tile, "px-5 py-5 sm:px-6 sm:py-6", className)}>
+      <div className="mb-5 flex items-center gap-2.5">
+        <SkeletonBar className="size-8 rounded-[0.625rem]" />
         <SkeletonBar className="h-4 w-32" />
       </div>
-      <div className="space-y-3.5 px-5 py-4 sm:px-6">
+      <div className="space-y-3.5">
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="flex justify-between gap-6">
             <SkeletonBar className="h-4 w-28" />
@@ -250,14 +248,14 @@ function PanelSkeleton({ rows, className }: { rows: number; className?: string }
 
 export function OverviewSkeleton() {
   return (
-    <div aria-hidden="true" className="grid gap-4 lg:grid-cols-12 lg:gap-5">
-      <div className="space-y-4 lg:col-span-7 lg:space-y-5">
-        <PanelSkeleton rows={5} />
-        <PanelSkeleton rows={8} />
+    <div aria-hidden="true" className="grid gap-4 xl:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-5 2xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+      <div className="space-y-4 xl:space-y-5">
+        <PanelSkeleton rows={3} />
+        <PanelSkeleton rows={3} />
       </div>
-      <div className="space-y-4 lg:col-span-5 lg:space-y-5">
-        <PanelSkeleton rows={7} />
+      <div className="space-y-4 xl:space-y-5">
         <PanelSkeleton rows={5} />
+        <PanelSkeleton rows={4} />
       </div>
     </div>
   );
@@ -277,15 +275,21 @@ export function ChartSkeleton() {
 }
 
 export function FillsSkeleton() {
+  const tile = (key: number, className?: string) => (
+    <div key={key} className={cn(glass.tile, "px-5 py-5 sm:px-6", className)}>
+      <SkeletonBar className="h-4 w-20" />
+      <SkeletonBar className="mt-3 h-7 w-28" />
+      <SkeletonBar className="mt-6 h-4 w-full" />
+    </div>
+  );
   return (
-    <div aria-hidden="true" className="space-y-4">
-      <div className="bg-surface border-line rounded-2xl border">
-        <div className="border-line flex items-center gap-3 border-b px-5 py-4 sm:px-6">
-          <SkeletonBar className="size-8 rounded-lg" />
-          <SkeletonBar className="h-4 w-32" />
-        </div>
-        <div className="space-y-4 px-5 py-4 sm:px-6">
-          {Array.from({ length: 6 }, (_, index) => <SkeletonBar key={index} className="h-5 w-full" />)}
+    <div aria-hidden="true" className="space-y-6">
+      <div className="space-y-3">
+        <SkeletonBar className="h-5 w-32" />
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {tile(1)}
+          {tile(2)}
+          {tile(3, "md:col-span-2 xl:col-span-1")}
         </div>
       </div>
       <PanelSkeleton rows={4} />
@@ -295,13 +299,33 @@ export function FillsSkeleton() {
 
 export function JournalSkeleton() {
   return (
-    <div aria-hidden="true" className="space-y-4">
-      {Array.from({ length: 4 }, (_, index) => (
-        <div key={index} className="bg-surface border-line rounded-2xl border px-5 py-4 sm:px-6">
-          <SkeletonBar className="h-4 w-40" />
-          <SkeletonBar className="mt-4 h-24 w-full" />
+    <div aria-hidden="true">
+      <div className="mb-4 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <SkeletonBar className="size-8 rounded-[0.625rem]" />
+          <SkeletonBar className="h-4 w-32" />
         </div>
-      ))}
+        <SkeletonBar className="h-8 w-28 rounded-full" />
+      </div>
+      <div className="grid gap-5 xl:grid-cols-[15rem_minmax(0,1fr)] 2xl:grid-cols-[17rem_minmax(0,1fr)]">
+        <div className={cn(glass.tile, "space-y-3 px-4 py-4 xl:self-start")}>
+          <SkeletonBar className="h-4 w-24" />
+          <SkeletonBar className="h-1 w-full" />
+          {Array.from({ length: 4 }, (_, index) => <SkeletonBar key={index} className="h-8 w-full rounded-lg" />)}
+        </div>
+        <div className={cn(glass.tile, "divide-line divide-y px-5 py-5 sm:px-8 sm:py-6")}>
+          {Array.from({ length: 4 }, (_, index) => (
+            <div key={index} className="py-7 first:pt-1 last:pb-1">
+              <div className="flex items-center gap-3">
+                <SkeletonBar className="size-8 rounded-[0.625rem]" />
+                <SkeletonBar className="h-4 w-28" />
+              </div>
+              <SkeletonBar className="mt-4 h-4 w-56 max-w-full" />
+              <SkeletonBar className="mt-4 h-4 w-3/4" />
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
@@ -320,7 +344,7 @@ export function TradeDetailSkeleton() {
             <SkeletonBar className="size-11 rounded-full sm:h-8 sm:w-24" />
           </div>
         </div>
-        <div className="mt-3 grid gap-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-0">
+        <div className={cn(glass.tile, "mt-4 grid gap-5 px-5 py-6 sm:px-7 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-0 lg:py-7")}>
           <div className="lg:pr-10">
             <div className="flex flex-wrap items-center gap-3">
               <SkeletonBar className="h-9 w-40" />
@@ -336,9 +360,9 @@ export function TradeDetailSkeleton() {
             <SkeletonBar className="h-4 w-28" />
           </div>
         </div>
-        <div className="border-line mt-5 flex border-b">
+        <div className={cn(TAB_NAV_CLASS, "mt-5")}>
           {TABS.map(({ tab }) => (
-            <div key={tab} className="flex h-11 items-center px-4"><SkeletonBar className="h-4 w-16" /></div>
+            <div key={tab} className={TAB_CLASS}><SkeletonBar className="h-4 w-14" /></div>
           ))}
         </div>
         <div className="mt-4 lg:mt-5"><OverviewSkeleton /></div>

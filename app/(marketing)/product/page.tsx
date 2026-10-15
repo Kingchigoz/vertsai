@@ -1,10 +1,9 @@
 import Link from "next/link";
 
-import { LayersVisual } from "@/components/site/IntroVisuals";
-import { Closing, PageIntro, SectionHead } from "@/components/site/Parts";
+import { Closing, SectionHead } from "@/components/site/Parts";
 import { ProductExplorer } from "@/components/site/ProductExplorer";
+import { ProductMap } from "@/components/site/ProductMap";
 import { LoopLine } from "@/components/site/Sections";
-import { PRODUCT_GROUPS, areaHref, areasInGroup } from "@/lib/product-content";
 
 export const metadata = {
   title: "Product",
@@ -13,23 +12,51 @@ export const metadata = {
 };
 
 /**
- * The product overview: what Vertsai is (a loop, not a journal), each area running in
- * the explorer, and the three layers the areas belong to.
+ * The product overview, in the same compact layout as the area pages and kept light on
+ * the browser: the headline beside a map of the whole product (the one place the three
+ * groups are shown, now that their own pages are gone); the loop the areas make
+ * together; then every area running in the explorer.
  */
 export default function ProductPage() {
   return (
     <>
-      <PageIntro
-        title="A system for developing the trader."
-        lead="Vertsai is not a nicer trading journal. It is a loop: your trades become evidence, the evidence reveals how you behave, and that behaviour becomes something you can deliberately work on, and then measure."
-        aside={<LayersVisual />}
-      />
-
-      <section className="s-wrap pb-[clamp(5rem,11vw,9.5rem)]">
-        <LoopLine />
+      <section className="s-acx s-pbx s-pbx--top">
+        <div className="s-acx__spot s-pbx__spot" aria-hidden="true" />
+        <div className="s-wrap relative z-[2] grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-6">
+            <h1 className="s-h1 s-hx__lead max-w-[16ch]">A system for developing the trader.</h1>
+            <p className="s-lead s-hx__lead mt-6">
+              Vertsai is not a nicer trading journal. Your trades become evidence, the evidence
+              shows how you behave, and that behaviour becomes something you deliberately work
+              on, and then measure.
+            </p>
+            <div className="s-hx__cta mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link href="/signup" className="s-btn s-btn--primary">
+                Get started
+              </Link>
+              <Link href="#running" className="s-link text-[0.9375rem]">
+                See every part running
+              </Link>
+            </div>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <ProductMap />
+          </div>
+        </div>
       </section>
 
-      <section className="s-rule">
+      <section className="s-light">
+        <div className="s-wrap s-section">
+          <SectionHead
+            title="From a trade to a change you can measure."
+            lead="Six steps, and the last one sends you back to the market with something specific to practise."
+            className="mb-14 lg:mb-20"
+          />
+          <LoopLine />
+        </div>
+      </section>
+
+      <section className="s-rule scroll-mt-20" id="running">
         <div className="s-wrap s-section">
           <SectionHead
             title="Every part, running."
@@ -37,34 +64,6 @@ export default function ProductPage() {
             className="mb-14 lg:mb-20"
           />
           <ProductExplorer initial="accounts" />
-        </div>
-      </section>
-
-      <section className="s-light">
-        <div className="s-wrap s-section">
-          <SectionHead title="Three layers, one direction." className="mb-14 lg:mb-20" />
-          <div className="grid gap-14 lg:grid-cols-3 lg:gap-12">
-            {PRODUCT_GROUPS.map((group) => (
-              <div key={group.slug} className="border-t border-[var(--s-line)] pt-7">
-                <Link href={group.href} className="s-h3 hover:text-[var(--s-emerald-light)] transition-colors">
-                  {group.label}
-                </Link>
-                <p className="s-muted mt-2 text-[1.0625rem] leading-snug">
-                  {group.title} {group.accent}
-                </p>
-                <p className="s-small mt-4">{group.lead}</p>
-                <ul className="mt-6 grid gap-1">
-                  {areasInGroup(group.slug).map((area) => (
-                    <li key={area.slug}>
-                      <Link href={areaHref(area)} className="s-link text-[0.9375rem]">
-                        {area.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
         </div>
       </section>
 

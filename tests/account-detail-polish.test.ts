@@ -58,7 +58,7 @@ describe("the equity curve's date labels", () => {
 });
 
 describe("the Account Detail header on a phone", () => {
-  it("shows the status badge exactly once at every width: beside the name on a phone, in the facts line above", () => {
+  it("shows one unbroken status badge beside the name at every width", () => {
     const path = new URL("../components/app/AccountPro.tsx", import.meta.url);
     const file = ts.createSourceFile("AccountPro.tsx", readFileSync(path, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
     const placements: string[] = [];
@@ -70,9 +70,10 @@ describe("the Account Detail header on a phone", () => {
     };
     visit(file);
     const tokens = placements.map((p) => new Set(p.split(/\s+/)));
-    assert.equal(placements.length, 2, `two placements, found ${placements.length}`);
-    assert.equal(tokens.filter((t) => t.has("sm:hidden")).length, 1, "one placement is phone-only");
-    assert.equal(tokens.filter((t) => t.has("max-sm:hidden")).length, 1, "one placement is sm-and-up only");
-    assert.ok(tokens.find((t) => t.has("sm:hidden"))!.has("whitespace-nowrap"), "the phone badge never breaks its label");
+    assert.equal(placements.length, 1, `one shared placement, found ${placements.length}`);
+    assert.ok(tokens[0].has("whitespace-nowrap"), "the badge never breaks its label");
+    assert.ok(!placements[0].split(/\s+/).some((token) => /(?:^|:)hidden$/.test(token)), "the single badge is visible at every breakpoint");
+    const source = readFileSync(path, "utf8");
+    assert.match(source, /<h1[^>]*>\{header\.title\}<\/h1>\s*\{statusBadge\("shrink-0 whitespace-nowrap"\)\}/, "the badge stays beside the account name");
   });
 });

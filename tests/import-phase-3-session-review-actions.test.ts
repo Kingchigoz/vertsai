@@ -87,7 +87,7 @@ function setup() {
   }]));
   const exports = {};
   const code = ts.transpileModule(readFileSync("app/app/trades/import/workflow-actions.ts", "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  const bindings = { "@/lib/auth/session": { getSessionUser: async () => user }, "@/lib/server/import-workflow": service };
+  const bindings = { "@/lib/auth/session": { getSessionUser: async () => user }, "@/lib/billing/access": {requirePaidAccess:async()=>{},paidAccessRefusal:async()=>null}, "@/lib/server/import-workflow": service };
   runInThisContext(`(function(exports, require) {${code}\n})`)(exports, (key: string) => {
     assert.ok(Object.hasOwn(bindings, key), key);
     return bindings[key as keyof typeof bindings];

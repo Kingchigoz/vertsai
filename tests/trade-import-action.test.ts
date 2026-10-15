@@ -47,6 +47,7 @@ function harness(resumeSteps: Array<Error | { created: string[]; alreadyPresent:
       },
     },
     "@/lib/auth/session": { getSessionUser: async () => ({ uid: "owner" }) },
+    "@/lib/billing/access": {requirePaidAccess:async()=>{},paidAccessRefusal:async()=>null},
     "@/lib/firestore/accounts": {
       getAccount: async (uid: string, id: string) =>
         uid === "owner" && id === ACCOUNT.id ? ACCOUNT : null,

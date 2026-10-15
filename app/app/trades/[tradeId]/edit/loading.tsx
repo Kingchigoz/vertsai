@@ -1,4 +1,8 @@
 import { AppPage } from "@/components/layout/AppPage";
+import { glass } from "@/components/app/trades/glass";
+
+/* The same glass card the live form draws each section in. */
+const TRADE_FORM_CARD = `${glass.tile} px-5 py-6 sm:px-6`;
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { SkeletonActions, SkeletonField, SkeletonLine, SkeletonSection } from "@/components/ui/FormSkeleton";
 
@@ -10,7 +14,7 @@ import { SkeletonActions, SkeletonField, SkeletonLine, SkeletonSection } from "@
 export default function TradeEditLoading() {
   return (
     <AppPage>
-      <div className="w-full max-w-3xl pb-4">
+      <div className="w-full max-w-[70rem] pb-4">
         <header className="pt-12 pb-10 lg:pt-14">
           <SectionLabel as="p">
             Trades
@@ -23,25 +27,35 @@ export default function TradeEditLoading() {
           <SkeletonLine className="mt-4 h-4 w-full max-w-xl" />
         </header>
 
-        <div role="status" aria-live="polite" className="max-w-3xl motion-safe:animate-pulse">
+        <div role="status" aria-live="polite" className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 motion-safe:animate-pulse xl:grid-cols-[13rem_minmax(0,52rem)] 2xl:gap-12">
+          <div aria-hidden="true" className="hidden space-y-3 xl:block">
+            {[0, 1, 2, 3].map((step) => (
+              <div key={step} className="flex items-center gap-3 py-1">
+                <span className="bg-surface-raised/70 block size-[1.875rem] shrink-0 rounded-full" />
+                <SkeletonLine className="h-3.5 w-24" />
+              </div>
+            ))}
+          </div>
+          <div className="min-w-0 space-y-5">
           <span className="sr-only">Loading the trade editor…</span>
-          <SkeletonSection legend="w-28">
+          <div className={TRADE_FORM_CARD}><SkeletonSection legend="w-28">
             <div className="grid gap-6 sm:grid-cols-2">
               <SkeletonField label="w-16" />
               <SkeletonField label="w-20" />
             </div>
-          </SkeletonSection>
-          <SkeletonSection legend="w-28" className="mt-10">
+          </SkeletonSection></div>
+          <div className={TRADE_FORM_CARD}><SkeletonSection legend="w-28">
             <div className="grid gap-6 sm:grid-cols-2">
               <SkeletonField label="w-14" />
               <SkeletonField label="w-20" />
             </div>
-          </SkeletonSection>
-          <SkeletonSection legend="w-24" className="mt-10">
+          </SkeletonSection></div>
+          <div className={TRADE_FORM_CARD}><SkeletonSection legend="w-24">
             <SkeletonLine className="h-11 w-full rounded-xl" />
             <SkeletonLine className="mt-3 h-11 w-full rounded-xl" />
-          </SkeletonSection>
+          </SkeletonSection></div>
           <SkeletonActions />
+          </div>
         </div>
       </div>
     </AppPage>

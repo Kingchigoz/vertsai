@@ -597,8 +597,11 @@ describe("the model configuration", () => {
         entry.isDirectory() ? walk(`${dir}/${entry.name}`) : /\.(ts|tsx)$/.test(entry.name) ? [`${dir}/${entry.name}`] : [],
       );
     const naming = [...walk("app"), ...walk("components"), ...walk("lib")].filter((file) => /gemini-\d/.test(readFileSync(new URL(`../${file}`, import.meta.url), "utf8")));
-    /* Insights is a separate AI system with its own single configuration file (lib/insights/model). */
-    assert.deepEqual(naming, ["lib/coach-model.ts", "lib/insights/model.ts"]);
+    /*
+     * Insights and Home's day note (handoff 4ac) are separate AI systems, each with its own single
+     * configuration file (lib/insights/model, lib/home/day-note-model).
+     */
+    assert.deepEqual(naming.sort(), ["lib/coach-model.ts", "lib/home/day-note-model.ts", "lib/insights/model.ts"]);
     assert.equal(model.COACH_MODEL, "gemini-3.8-flash");
   });
 });

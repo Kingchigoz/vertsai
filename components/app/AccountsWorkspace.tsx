@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
-import { Briefcase, GraduationCap, Plus, User, type LucideIcon } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Briefcase, ChevronRight, GraduationCap, LayoutGrid, List, Plus, User, type LucideIcon } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
@@ -13,6 +13,7 @@ import {
   targetProgress,
   type AccountPerformance,
 } from "@/lib/trading/performance";
+import styles from "./AccountPro.module.css";
 
 /**
  * The populated Accounts workspace — the card list "view" describes, standing on the
@@ -83,110 +84,117 @@ const SORT_OPTIONS: { value: SortKey; label: string }[] = [
 ];
 
 /*
- * One column template, shared by the header row and the metrics row of every account
- * card, so the two can never drift out of alignment with each other. Seven columns,
- * now that Actions is gone.
- */
-const GRID_TEMPLATE =
-  "grid-cols-[minmax(16rem,1.6fr)_minmax(7.5rem,0.8fr)_minmax(6.5rem,1fr)_minmax(7rem,1fr)_minmax(6.5rem,1fr)_minmax(6.5rem,1fr)_minmax(5.5rem,0.8fr)]";
-
-const COLUMNS = ["Name", "Type", "Balance", "Profit target", "Daily loss", "Max loss", "Days"];
-
-/*
  * A rule figure is a nominal limit a firm configured, not a realised amount with
  * currency precision — the same distinction formatCapital exists to draw for account
  * size and balance — so it is formatted the same way, without manufacturing cents no
  * one entered.
  */
-function RuleCell({ minor, currency }: { minor: number | null | undefined; currency: string }) {
+function RuleChip({ term, children }: { term: string; children: React.ReactNode }) {
   return (
-    <span className="tabular-nums">
-      {minor != null ? formatCapital({ minor, currency }) : <span className="text-faint">—</span>}
-    </span>
-  );
-}
-
-function DaysCell({
-  tradingDays,
-  minTradingDays,
-}: {
-  tradingDays: number | null | undefined;
-  minTradingDays: number | null;
-}) {
-  if (minTradingDays == null) return <span className="text-faint">—</span>;
-
-  const known = typeof tradingDays === "number";
-  const share = known ? Math.min(Math.max(tradingDays / minTradingDays, 0), 1) : 0;
-
-  return (
-    <div>
-      <span className="tabular-nums">
-        {known ? tradingDays : "—"}
-        <span className="text-faint"> / {minTradingDays}</span>
-      </span>
-      {known ? (
-        <div
-          aria-hidden="true"
-          className="bg-surface-raised mt-1.5 h-1 w-full max-w-16 overflow-hidden rounded-full"
-        >
-          <div className="bg-accent h-full rounded-full" style={{ width: `${share * 100}%` }} />
-        </div>
-      ) : null}
+    <div className="min-w-0">
+      <dt className="text-faint text-[0.75rem] leading-none">{term}</dt>
+      <dd className="text-text mt-2 truncate text-[0.9375rem] leading-none font-medium tabular-nums">{children}</dd>
     </div>
   );
 }
 
+function ruleText(minor: number | null | undefined, currency: string): React.ReactNode {
+  return minor != null ? formatCapital({ minor, currency }) : <span className="text-faint">—</span>;
+}
+
 /**
- * How far along a configured profit target an account is, drawn inside its own card.
- *
- * The figure comes from the same function the account's own detail page uses —
- * targetProgress, fed the account's real rules and its real, Firestore-counted
- * performance. Nothing here divides money by money: the share was already clamped to
- * [0, 1] by targetProgress before this ever sees it, so an abnormal input cannot draw
- * a bar past its own track.
- *
- * Present for any capital kind whose rules actually carry a profit target — evaluation
- * ordinarily, funded wherever a trader's firm set one too — and absent everywhere
- * else, including every cash/Personal account, because validateAccountInput never
- * lets a cash account carry rules at all. Nothing here decides that; it falls out of
- * targetProgress returning null when there is no target to measure.
- *
- * This overview intentionally stops at the target itself. The maximum-loss cushion
- * realisedCushion computes is real and unchanged in lib/trading/performance.ts and on
- * the account's own detail page — it simply is not surfaced in this compact card.
+ * The account's change since it opened, said once: the amount and its share of the opening
+ * balance on one line, as the account's own page says it. An account with no trades says so
+ * in words rather than showing a row of zeros.
  */
-function ProfitTargetProgress({
-  progress,
-}: {
-  progress: NonNullable<ReturnType<typeof targetProgress>>;
-}) {
+function ChangeLine({ performance }: { performance: AccountPerformance | undefined }) {
+  if (!performance || performance.totalsStatus !== "available") return null;
+  if (performance.trades === 0) {
+    return <p className="text-faint mt-2.5 text-small leading-none">No trades yet</p>;
+  }
+  const net = performance.netPnl;
+  const tone = net.minor > 0 ? "text-accent" : net.minor < 0 ? "text-error" : "text-muted";
+  const opening = performance.startingBalance;
+  const share =
+    opening && opening.minor !== 0
+      ? `${net.minor > 0 ? "+" : ""}${((net.minor / opening.minor) * 100).toFixed(2)}%`
+      : null;
   return (
-    <div className="border-line col-span-full mt-1 border-t pt-3">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-muted truncate text-small">Progress to profit target</p>
-        <p className="text-text shrink-0 text-small tabular-nums">
-          {formatPnl(progress.made)}
-          <span className="text-faint"> of {formatMoney(progress.target)}</span>
+    <p className={cn("mt-2.5 flex items-center gap-1.5 text-small leading-none font-medium tabular-nums", tone)}>
+      {net.minor > 0 ? (
+        <ArrowUpRight className="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+      ) : net.minor < 0 ? (
+        <ArrowDownRight className="size-3.5 shrink-0" strokeWidth={2.5} aria-hidden="true" />
+      ) : null}
+      {formatPnl(net)}
+      {share ? <span className="opacity-80">· {share}</span> : null}
+    </p>
+  );
+}
+
+/** Trades and the opening balance, for an account without a target to measure. */
+function RecordStats({ performance }: { performance: Extract<AccountPerformance, { totalsStatus: "available" }> }) {
+  return (
+    <dl className="grid grid-cols-2 gap-4">
+      <RuleChip term="Trades">{performance.trades}</RuleChip>
+      <RuleChip term="Started with">
+        {performance.startingBalance ? formatCapital(performance.startingBalance) : <span className="text-faint">—</span>}
+      </RuleChip>
+    </dl>
+  );
+}
+
+/**
+ * Progress to the profit target as a small dial: the same half circle, red to amber to
+ * emerald, and the same needle the account's own page draws, at a glance size. The share is
+ * targetProgress's, already clamped to [0, 1], so the needle cannot leave its arc.
+ */
+function TargetDial({ progress }: { progress: NonNullable<ReturnType<typeof targetProgress>> }) {
+  const R = 170;
+  const length = Math.PI * R;
+  const arc = `M${200 - R},200 A${R},${R} 0 0 1 ${200 + R},200`;
+  const id = useId().replace(/:/g, "");
+  return (
+    <div className="flex items-end gap-4">
+      <svg viewBox="-20 -10 440 220" className="block h-[4.5rem] w-auto shrink-0 overflow-visible" aria-hidden="true">
+        <defs>
+          <linearGradient id={`dial-${id}`} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="var(--color-error)" />
+            <stop offset="45%" stopColor="var(--color-caution)" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="var(--color-accent)" />
+          </linearGradient>
+        </defs>
+        <path d={arc} fill="none" className="stroke-line-strong" strokeWidth="26" strokeLinecap="round" />
+        <path
+          d={arc}
+          fill="none"
+          stroke={`url(#dial-${id})`}
+          strokeWidth="26"
+          strokeLinecap="round"
+          className={styles.dial}
+          style={{ "--len": `${length}`, "--off": `${length * (1 - progress.share)}` } as React.CSSProperties}
+        />
+        <g className={styles.needle} style={{ "--angle": `${-90 + progress.share * 180}deg` } as React.CSSProperties}>
+          <line x1="200" y1="200" x2="200" y2={200 - R + 40} stroke="var(--color-text)" strokeWidth="10" strokeLinecap="round" />
+        </g>
+        <circle cx="200" cy="200" r="20" fill="var(--color-surface-raised)" stroke="var(--color-accent)" strokeWidth="7" />
+      </svg>
+      <div className="min-w-0 pb-0.5">
+        <p className="text-[1.375rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">{progress.percent}%</p>
+        {/* The amount is never cut short; on a narrow column "to target" takes the next line. */}
+        <p className="text-muted mt-1.5 flex flex-wrap gap-x-1 gap-y-1 text-small leading-none tabular-nums">
+          {progress.reached ? (
+            "Target reached"
+          ) : (
+            <>
+              <span className="whitespace-nowrap">
+                {formatMoney({ minor: Math.max(progress.target.minor - progress.made.minor, 0), currency: progress.target.currency })}
+              </span>
+              <span className="whitespace-nowrap">to target</span>
+            </>
+          )}
         </p>
       </div>
-
-      <div
-        aria-hidden="true"
-        className="bg-surface-raised mt-2 h-1 w-full overflow-hidden rounded-full"
-      >
-        <div
-          className="bg-accent h-full rounded-full transition-[width] duration-500"
-          style={{ width: `${progress.share * 100}%` }}
-        />
-      </div>
-
-      <p className="text-faint mt-2 truncate text-small tabular-nums">
-        {progress.reached
-          ? "Target reached — your firm confirms the outcome"
-          : progress.behind
-            ? "None of the target made yet"
-            : `${progress.percent}% of the target`}
-      </p>
     </div>
   );
 }
@@ -195,71 +203,192 @@ function AccountCard({
   account,
   performance,
   tradingDays,
+  index,
 }: {
   account: TradingAccount;
   performance: AccountPerformance | undefined;
   tradingDays: number | null | undefined;
+  index: number;
 }) {
   const meta = TYPE_META[account.capitalKind];
   const Icon = meta.icon;
   const archived = account.status === "archived";
   const secondary = account.propFirm ?? account.broker;
 
-  const unavailable = performance?.totalsStatus === "unavailable";
-  const balance =
-    performance && !unavailable && performance.currentBalance
-      ? formatCapital(performance.currentBalance)
-      : "—";
-
+  const available = performance?.totalsStatus === "available";
+  const balance = available && performance.currentBalance ? formatCapital(performance.currentBalance) : "—";
   const progress = performance ? targetProgress(performance, account.rules) : null;
+  const rules = account.rules;
+  const hasRules = rules != null && (rules.dailyLossLimitMinor != null || rules.maxLossMinor != null || rules.minTradingDays != null);
 
   return (
     <Link
       href={`/app/accounts/${account.id}`}
       className={cn(
-        "group border-line hover:border-line-strong grid items-center gap-x-4 gap-y-3 rounded-2xl border px-4 py-3.5 transition-colors duration-150",
-        GRID_TEMPLATE,
-        archived && "bg-surface/40",
+        styles.card,
+        styles.rise,
+        "group @container flex min-h-[15rem] flex-col p-6 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5",
+        archived && "opacity-70",
       )}
+      style={{ "--d": `${Math.min(index, 8) * 50}ms` } as React.CSSProperties}
+    >
+      {/* Who it is. */}
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl border", meta.avatar)}>
+            <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="group-hover:text-accent block truncate text-[1rem] font-semibold tracking-[-0.01em] transition-colors duration-150">
+              {account.name}
+            </span>
+            <span className="text-muted block truncate text-small">
+              {secondary ?? account.currency}
+              {archived ? " · Archived" : ""}
+            </span>
+          </span>
+        </span>
+        <span className={cn("label inline-flex shrink-0 items-center rounded-full border px-2.5 py-1", meta.badge)}>
+          {meta.label}
+        </span>
+      </div>
+
+      {/* What it holds. */}
+      <div className="mt-6">
+        <p className="text-muted text-small leading-none">Balance</p>
+        <p className="mt-2.5 text-[clamp(1.25rem,9cqi,1.875rem)] leading-none font-semibold tracking-[-0.03em] tabular-nums">{balance}</p>
+        <ChangeLine performance={performance} />
+        {performance?.coverage?.status === "incomplete" ? (
+          <p className="text-muted mt-2 text-xs">
+            Financial coverage incomplete ({performance.coverage.knownIndividualTrades + performance.coverage.groupCoveredTrades}/{performance.coverage.totalTrades})
+          </p>
+        ) : null}
+      </div>
+
+      {/* Where it stands: the target dial for an account with one, the record for one without. */}
+      <div className="mt-6">
+        {progress ? (
+          <TargetDial progress={progress} />
+        ) : available ? (
+          <RecordStats performance={performance} />
+        ) : null}
+      </div>
+
+      {/* The firm's limits, quietly, at the foot. */}
+      <div className="min-h-5 flex-1" aria-hidden="true" />
+      {hasRules ? (
+        <dl className="border-line grid grid-cols-3 gap-4 border-t pt-4">
+          <RuleChip term="Daily loss">{ruleText(rules?.dailyLossLimitMinor, account.currency)}</RuleChip>
+          <RuleChip term="Max loss">{ruleText(rules?.maxLossMinor, account.currency)}</RuleChip>
+          <RuleChip term="Days">
+            {rules?.minTradingDays != null ? (
+              <>
+                {typeof tradingDays === "number" ? tradingDays : "—"}
+                <span className="text-faint"> / {rules.minTradingDays}</span>
+              </>
+            ) : (
+              <span className="text-faint">—</span>
+            )}
+          </RuleChip>
+        </dl>
+      ) : null}
+    </Link>
+  );
+}
+
+/*
+ * Cards by default; a trader can switch to the list grouped by type. The choice is a
+ * per-device convenience kept in localStorage, so it is read after the page has mounted
+ * (the server cannot know it) and every read and write is guarded: private windows and
+ * blocked storage simply fall back to cards.
+ */
+type ListLook = "cards" | "rows";
+const LOOK_KEY = "vertsai.accounts.view";
+
+/** One account as a wide row: who, what it holds, where it stands, its limits. */
+function AccountRow({
+  account,
+  performance,
+  tradingDays,
+  index,
+}: {
+  account: TradingAccount;
+  performance: AccountPerformance | undefined;
+  tradingDays: number | null | undefined;
+  index: number;
+}) {
+  const meta = TYPE_META[account.capitalKind];
+  const Icon = meta.icon;
+  const archived = account.status === "archived";
+  const secondary = account.propFirm ?? account.broker;
+  const available = performance?.totalsStatus === "available";
+  const balance = available && performance.currentBalance ? formatCapital(performance.currentBalance) : "—";
+  const progress = performance ? targetProgress(performance, account.rules) : null;
+  const rules = account.rules;
+  const hasRules = rules != null && (rules.dailyLossLimitMinor != null || rules.maxLossMinor != null || rules.minTradingDays != null);
+
+  return (
+    <Link
+      href={`/app/accounts/${account.id}`}
+      className={cn(
+        styles.card,
+        styles.rise,
+        "group grid items-center gap-x-8 gap-y-5 px-6 py-5 transition-[transform] duration-200 hover:-translate-y-0.5",
+        "md:grid-cols-[minmax(14rem,1.3fr)_minmax(10rem,1fr)_minmax(13rem,1.2fr)] xl:grid-cols-[minmax(15rem,1.3fr)_minmax(10rem,1fr)_minmax(14rem,1.2fr)_minmax(16rem,1.2fr)_auto]",
+        archived && "opacity-70",
+      )}
+      style={{ "--d": `${Math.min(index, 8) * 50}ms` } as React.CSSProperties}
     >
       <span className="flex min-w-0 items-center gap-3">
-        <span
-          className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-xl border",
-            meta.avatar,
-          )}
-        >
+        <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border", meta.avatar)}>
           <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
         </span>
         <span className="min-w-0">
-          <span className="group-hover:text-accent block truncate text-[0.9375rem] transition-colors duration-150">
-            <span className={archived ? "text-muted" : undefined}>{account.name}</span>
-            {archived ? <span className="text-faint font-normal"> · Archived</span> : null}
+          <span className="group-hover:text-accent block truncate text-[1rem] font-semibold tracking-[-0.01em] transition-colors duration-150">
+            {account.name}
           </span>
-          {secondary ? (
-            <span className="text-muted block truncate text-small">{secondary}</span>
-          ) : null}
+          <span className="text-muted block truncate text-small">
+            {secondary ?? account.currency}
+            {archived ? " · Archived" : ""}
+          </span>
         </span>
       </span>
 
-      <span>
-        <span
-          className={cn(
-            "label inline-flex shrink-0 items-center rounded-full border px-2.5 py-1",
-            meta.badge,
-          )}
-        >
-          {meta.label}
-        </span>
+      <span className="min-w-0">
+        <span className="block text-[1.5rem] leading-none font-semibold tracking-[-0.025em] tabular-nums">{balance}</span>
+        <ChangeLine performance={performance} />
       </span>
 
-      <span className="tabular-nums">{balance}{performance?.coverage?.status==="incomplete"?<span className="mt-1 block text-xs text-muted">Financial coverage incomplete ({performance.coverage.knownIndividualTrades+performance.coverage.groupCoveredTrades}/{performance.coverage.totalTrades})</span>:null}</span>
-      <RuleCell minor={account.rules?.profitTargetMinor} currency={account.currency} />
-      <RuleCell minor={account.rules?.dailyLossLimitMinor} currency={account.currency} />
-      <RuleCell minor={account.rules?.maxLossMinor} currency={account.currency} />
-      <DaysCell tradingDays={tradingDays} minTradingDays={account.rules?.minTradingDays ?? null} />
+      <span className="min-w-0">
+        {progress ? (
+          <TargetDial progress={progress} />
+        ) : available ? (
+          <RecordStats performance={performance} />
+        ) : null}
+      </span>
 
-      {progress ? <ProfitTargetProgress progress={progress} /> : null}
+      <span className="min-w-0 max-xl:hidden">
+        {hasRules ? (
+          <dl className="grid grid-cols-3 gap-4">
+            <RuleChip term="Daily loss">{ruleText(rules?.dailyLossLimitMinor, account.currency)}</RuleChip>
+            <RuleChip term="Max loss">{ruleText(rules?.maxLossMinor, account.currency)}</RuleChip>
+            <RuleChip term="Days">
+              {rules?.minTradingDays != null ? (
+                <>
+                  {typeof tradingDays === "number" ? tradingDays : "—"}
+                  <span className="text-faint"> / {rules.minTradingDays}</span>
+                </>
+              ) : (
+                <span className="text-faint">—</span>
+              )}
+            </RuleChip>
+          </dl>
+        ) : (
+          <span className="text-faint text-small">No firm rules</span>
+        )}
+      </span>
+
+      <ChevronRight className="text-faint group-hover:text-accent size-5 transition-[color,translate] duration-200 group-hover:translate-x-0.5 max-xl:hidden" strokeWidth={2} aria-hidden="true" />
     </Link>
   );
 }
@@ -288,19 +417,6 @@ function AccountsHeader({ newAccountHref }: { newAccountHref: string }) {
   );
 }
 
-/** The column names, said once above the cards. Fixed, so the loading screen draws them too. */
-function AccountsColumns() {
-  return (
-    <div className={cn("grid gap-x-4 px-4", GRID_TEMPLATE)}>
-      {COLUMNS.map((column) => (
-        <span key={column} className="label text-faint pb-3 whitespace-nowrap">
-          {column}
-        </span>
-      ))}
-    </div>
-  );
-}
-
 export function AccountsWorkspace({
   accounts,
   performance,
@@ -317,6 +433,27 @@ export function AccountsWorkspace({
   const [type, setType] = useState<CapitalKind | "all">("all");
   const [market, setMarket] = useState<Market | "all">("all");
   const [sort, setSort] = useState<SortKey>("recent");
+  const [look, setLook] = useState<ListLook>("cards");
+
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      try {
+        if (window.localStorage.getItem(LOOK_KEY) === "rows") setLook("rows");
+      } catch {
+        /* Storage unavailable: stay on cards. */
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  const chooseLook = (next: ListLook) => {
+    setLook(next);
+    try {
+      window.localStorage.setItem(LOOK_KEY, next);
+    } catch {
+      /* Storage unavailable: the choice lasts for this visit only. */
+    }
+  };
 
   const counts = useMemo(() => {
     const result: Record<CapitalKind | "all", number> = {
@@ -398,6 +535,27 @@ export function AccountsWorkspace({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
+          <div role="group" aria-label="Show accounts as" className="border-line bg-surface flex h-10 items-stretch gap-0.5 rounded-lg border p-1">
+            {([
+              { key: "cards", label: "Grid", icon: LayoutGrid },
+              { key: "rows", label: "List", icon: List },
+            ] as const).map((option) => (
+              <button
+                key={option.key}
+                type="button"
+                aria-pressed={look === option.key}
+                onClick={() => chooseLook(option.key)}
+                className={cn(
+                  "flex items-center gap-1.5 rounded-md px-2.5 text-small leading-none transition-colors duration-150",
+                  look === option.key ? "bg-accent/15 text-accent" : "text-muted hover:text-text",
+                )}
+              >
+                <option.icon className="size-4" strokeWidth={2} aria-hidden="true" />
+                {option.label}
+              </button>
+            ))}
+          </div>
+
           <label className="flex items-center gap-2">
             <span className="sr-only">Filter by market</span>
             <select
@@ -431,47 +589,62 @@ export function AccountsWorkspace({
         </div>
       </div>
 
-      {/*
-       * The header names the columns once; the cards below repeat none of it. Sharing
-       * GRID_TEMPLATE with every card is what keeps a column meaning the same thing at
-       * every row without either one being able to drift from the other unnoticed.
-       */}
       <p className="sr-only" role="status">
         {rows.length === 1 ? "1 account shown" : `${rows.length} accounts shown`}
       </p>
 
-      <div className="mt-6 overflow-x-auto">
-        <div className="min-w-[50rem]">
-          <AccountsColumns />
-
-          {rows.length > 0 ? (
-            <div className="space-y-3">
-              {rows.map((account) => (
-                <AccountCard
-                  key={account.id}
-                  account={account}
-                  performance={performance[account.id]}
-                  tradingDays={tradingDays[account.id]}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="border-line rounded-2xl border px-4 py-10 text-center">
-              <p className="text-muted text-small">No accounts match this filter.</p>
-              <button
-                type="button"
-                onClick={() => {
-                  setType("all");
-                  setMarket("all");
-                }}
-                className="text-accent mt-2 inline-flex h-10 items-center text-small underline underline-offset-4"
-              >
-                Clear filters
-              </button>
-            </div>
-          )}
+      {rows.length > 0 && look === "rows" ? (
+        <div className="mt-8 grid gap-10">
+          {TYPE_ORDER.filter((kind) => rows.some((account) => account.capitalKind === kind)).map((kind) => {
+            const group = rows.filter((account) => account.capitalKind === kind);
+            return (
+              <section key={kind} aria-label={TYPE_META[kind].label}>
+                <h2 className="flex items-baseline gap-2.5 text-[1.0625rem] leading-none font-semibold tracking-[-0.015em]">
+                  {TYPE_META[kind].label}
+                  <span className="text-faint text-small font-normal tabular-nums">{group.length}</span>
+                </h2>
+                <div className="mt-4 grid gap-3">
+                  {group.map((account, index) => (
+                    <AccountRow
+                      key={account.id}
+                      account={account}
+                      performance={performance[account.id]}
+                      tradingDays={tradingDays[account.id]}
+                      index={index}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })}
         </div>
-      </div>
+      ) : rows.length > 0 ? (
+        <div className="mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3 min-[2200px]:grid-cols-4">
+          {rows.map((account, index) => (
+            <AccountCard
+              key={account.id}
+              account={account}
+              performance={performance[account.id]}
+              tradingDays={tradingDays[account.id]}
+              index={index}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="border-line mt-6 rounded-2xl border px-4 py-10 text-center">
+          <p className="text-muted text-small">No accounts match this filter.</p>
+          <button
+            type="button"
+            onClick={() => {
+              setType("all");
+              setMarket("all");
+            }}
+            className="text-accent mt-2 inline-flex h-10 items-center text-small underline underline-offset-4"
+          >
+            Clear filters
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -510,29 +683,20 @@ export function AccountsWorkspaceSkeleton() {
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto">
-        <div className="min-w-[50rem]">
-          <AccountsColumns />
-          <div aria-hidden="true" className="motion-safe:animate-pulse space-y-3">
-            {[0, 1, 2].map((row) => (
-              <div key={row} className={cn("border-line grid items-center gap-x-4 rounded-2xl border px-4 py-3.5", GRID_TEMPLATE)}>
-                <span className="flex min-w-0 items-center gap-3">
-                  <span className="bg-surface border-line size-10 shrink-0 rounded-xl border" />
-                  <span className="min-w-0 flex-1">
-                    <span className="bg-surface block h-4 w-40 max-w-full rounded-md" />
-                    <span className="bg-surface mt-2 block h-3 w-24 max-w-full rounded-md" />
-                  </span>
-                </span>
-                <span className="bg-surface block h-6 w-20 rounded-full" />
-                <span className="bg-surface block h-4 w-16 rounded-md" />
-                <span className="bg-surface block h-4 w-12 rounded-md" />
-                <span className="bg-surface block h-4 w-12 rounded-md" />
-                <span className="bg-surface block h-4 w-12 rounded-md" />
-                <span className="bg-surface block h-4 w-8 rounded-md" />
-              </div>
-            ))}
+      <div aria-hidden="true" className="motion-safe:animate-pulse mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3 min-[2200px]:grid-cols-4">
+        {[0, 1, 2].map((card) => (
+          <div key={card} className="border-line min-h-[15rem] rounded-[1.25rem] border p-6">
+            <span className="flex items-center gap-3">
+              <span className="bg-surface border-line size-10 shrink-0 rounded-xl border" />
+              <span className="min-w-0 flex-1">
+                <span className="bg-surface block h-4 w-36 max-w-full rounded-md" />
+                <span className="bg-surface mt-2 block h-3 w-24 max-w-full rounded-md" />
+              </span>
+            </span>
+            <span className="bg-surface mt-8 block h-3 w-16 rounded-md" />
+            <span className="bg-surface mt-3 block h-7 w-40 rounded-md" />
           </div>
-        </div>
+        ))}
       </div>
     </div>
   );

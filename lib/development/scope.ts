@@ -34,15 +34,20 @@ export function resolveScope(requested: { kind: FocusScope["kind"]; accountIds?:
 
 
 /** A manual focus from the start page's choices, or null when the choices do not name one. */
-export function manualInput(family: string, limit: string, account: string, owned: readonly OwnedAccount[]): { rule: FocusRule; scope: FocusScope; source: FocusSource } | null {
+export function manualInput(family: string, limit: string, account: string, owned: readonly OwnedAccount[], hour = ""): { rule: FocusRule; scope: FocusScope; source: FocusSource } | null {
   if (!(MANUAL_FAMILIES as readonly string[]).includes(family)) return null;
   const n = Number(limit);
+  const h = Number(hour);
   const rule: FocusRule | null =
     (family as FocusFamily) === "post-loss-reset"
       ? { family: "post-loss-reset", minutes: RESET_MINUTES }
-      : (SESSION_LIMITS as readonly number[]).includes(n)
-        ? { family: "session-limit", maxTrades: n }
-        : null;
+      : (family as FocusFamily) === "time-window"
+        ? /^\d{1,2}$/u.test(hour) && Number.isInteger(h) && h >= 0 && h <= 23
+          ? { family: "time-window", hour: h }
+          : null
+        : (SESSION_LIMITS as readonly number[]).includes(n)
+          ? { family: "session-limit", maxTrades: n }
+          : null;
   if (!rule) return null;
   const scope = account === "all" ? resolveScope({ kind: "trader" }, owned) : resolveScope({ kind: "account", accountIds: [account] }, owned);
   return scope ? { rule, scope, source: { kind: "manual" } } : null;

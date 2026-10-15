@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "file": "tests/checkpoint-storage-successor.test.ts",
+  "commit": "e5f435a6c34ed2b8269477c57fc802e6741ee2fa",
+  "treeSha256": "edc3a0127f1bd29e0dead696d9abfb26a735843056a9f6d49d94b7ade47687e5",
+  "closureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d",
+  "sourceSha256": "04e18686e91cbd9c48b1b7320e4b554141a19d623a0571044f199da3ebab7c3d",
+  "reporterSha256": "268662782b7422281a1584792ce1bf8a4e694d7d4efdedd5016aa8bf9650861f",
+  "argv": [
+    "--experimental-strip-types",
+    "--experimental-test-isolation=none",
+    "--test-concurrency=1",
+    "--test",
+    "--test-reporter=./.agent/trades-checkpoint-successor/reporter.mjs",
+    "tests/checkpoint-storage-successor.test.ts"
+  ],
+  "environment": {
+    "NODE_ENV": "test",
+    "NODE_DISABLE_COLORS": "1",
+    "NODE_NO_WARNINGS": "1",
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
+  },
+  "exitCode": 0,
+  "stdout": "{\"type\":\"test:pass\",\"data\":{\"name\":\"authenticates every combined continuation, addition and exact09946a4 predecessor before projection\",\"nesting\":0,\"testNumber\":1,\"details\":{\"duration_ms\":1264.762125,\"type\":\"test\"},\"line\":9,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects changed live source, helper, dispatch, ignore rule, addition, diff and authority bytes\",\"nesting\":0,\"testNumber\":2,\"details\":{\"duration_ms\":35400.816917,\"type\":\"test\"},\"line\":13,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects modified modes, symlinks and missing combined or inherited files\",\"nesting\":0,\"testNumber\":3,\"details\":{\"duration_ms\":109.076875,\"type\":\"test\"},\"line\":17,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"preserves each branch historical closure and replay callback byte for byte\",\"nesting\":0,\"testNumber\":4,\"details\":{\"duration_ms\":0.484875,\"type\":\"test\"},\"line\":22,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"executes all twelve original09946a4 F08 and R3 leaves and rejects skipped, filtered or forged evidence\",\"nesting\":0,\"testNumber\":5,\"details\":{\"duration_ms\":440264.840041,\"type\":\"test\"},\"line\":27,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"registered marketing removals retain exact predecessors and reject reappearing files or dangling links\",\"nesting\":0,\"testNumber\":6,\"details\":{\"duration_ms\":149.195459,\"type\":\"test\"},\"line\":32,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"an unlisted deletion in the inherited app closure is rejected\",\"nesting\":0,\"testNumber\":7,\"details\":{\"duration_ms\":1119.95575,\"type\":\"test\"},\"line\":46,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"later site sources retain released predecessors without replacing the inherited app closure\",\"nesting\":0,\"testNumber\":8,\"details\":{\"duration_ms\":225.802125,\"type\":\"test\"},\"line\":52,\"column\":1,\"file\":\"tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"tests 8\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"suites 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"pass 8\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"fail 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"cancelled 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"skipped 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"todo 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"duration_ms 478678.041416\",\"level\":\"info\"}}\n{\"type\":\"test:summary\",\"data\":{\"success\":true,\"counts\":{\"tests\":8,\"failed\":0,\"passed\":8,\"cancelled\":0,\"skipped\":0,\"todo\":0,\"topLevel\":8,\"suites\":0},\"duration_ms\":478678.041416}}\n",
+  "stderr": "",
+  "rawStdout": "{\"type\":\"test:pass\",\"data\":{\"name\":\"authenticates every combined continuation, addition and exact09946a4 predecessor before projection\",\"nesting\":0,\"testNumber\":1,\"details\":{\"duration_ms\":1264.762125,\"type\":\"test\"},\"line\":9,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects changed live source, helper, dispatch, ignore rule, addition, diff and authority bytes\",\"nesting\":0,\"testNumber\":2,\"details\":{\"duration_ms\":35400.816917,\"type\":\"test\"},\"line\":13,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects modified modes, symlinks and missing combined or inherited files\",\"nesting\":0,\"testNumber\":3,\"details\":{\"duration_ms\":109.076875,\"type\":\"test\"},\"line\":17,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"preserves each branch historical closure and replay callback byte for byte\",\"nesting\":0,\"testNumber\":4,\"details\":{\"duration_ms\":0.484875,\"type\":\"test\"},\"line\":22,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"executes all twelve original09946a4 F08 and R3 leaves and rejects skipped, filtered or forged evidence\",\"nesting\":0,\"testNumber\":5,\"details\":{\"duration_ms\":440264.840041,\"type\":\"test\"},\"line\":27,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"registered marketing removals retain exact predecessors and reject reappearing files or dangling links\",\"nesting\":0,\"testNumber\":6,\"details\":{\"duration_ms\":149.195459,\"type\":\"test\"},\"line\":32,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"an unlisted deletion in the inherited app closure is rejected\",\"nesting\":0,\"testNumber\":7,\"details\":{\"duration_ms\":1119.95575,\"type\":\"test\"},\"line\":46,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"later site sources retain released predecessors without replacing the inherited app closure\",\"nesting\":0,\"testNumber\":8,\"details\":{\"duration_ms\":225.802125,\"type\":\"test\"},\"line\":52,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw/tests/checkpoint-storage-successor.test.ts\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"tests 8\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"suites 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"pass 8\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"fail 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"cancelled 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"skipped 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"todo 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"duration_ms 478678.041416\",\"level\":\"info\"}}\n{\"type\":\"test:summary\",\"data\":{\"success\":true,\"counts\":{\"tests\":8,\"failed\":0,\"passed\":8,\"cancelled\":0,\"skipped\":0,\"todo\":0,\"topLevel\":8,\"suites\":0},\"duration_ms\":478678.041416}}\n",
+  "restoredRoot": "/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-5niWtw",
+  "events": [
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "authenticates every combined continuation, addition and exact09946a4 predecessor before projection",
+        "nesting": 0,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 1264.762125,
+          "type": "test"
+        },
+        "line": 9,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects changed live source, helper, dispatch, ignore rule, addition, diff and authority bytes",
+        "nesting": 0,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 35400.816917,
+          "type": "test"
+        },
+        "line": 13,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects modified modes, symlinks and missing combined or inherited files",
+        "nesting": 0,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 109.076875,
+          "type": "test"
+        },
+        "line": 17,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "preserves each branch historical closure and replay callback byte for byte",
+        "nesting": 0,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 0.484875,
+          "type": "test"
+        },
+        "line": 22,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "executes all twelve original09946a4 F08 and R3 leaves and rejects skipped, filtered or forged evidence",
+        "nesting": 0,
+        "testNumber": 5,
+        "details": {
+          "duration_ms": 440264.840041,
+          "type": "test"
+        },
+        "line": 27,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "registered marketing removals retain exact predecessors and reject reappearing files or dangling links",
+        "nesting": 0,
+        "testNumber": 6,
+        "details": {
+          "duration_ms": 149.195459,
+          "type": "test"
+        },
+        "line": 32,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "an unlisted deletion in the inherited app closure is rejected",
+        "nesting": 0,
+        "testNumber": 7,
+        "details": {
+          "duration_ms": 1119.95575,
+          "type": "test"
+        },
+        "line": 46,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "later site sources retain released predecessors without replacing the inherited app closure",
+        "nesting": 0,
+        "testNumber": 8,
+        "details": {
+          "duration_ms": 225.802125,
+          "type": "test"
+        },
+        "line": 52,
+        "column": 1,
+        "file": "tests/checkpoint-storage-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "tests 8",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "suites 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "pass 8",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "fail 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "cancelled 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "skipped 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "todo 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "duration_ms 478678.041416",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 8,
+          "failed": 0,
+          "passed": 8,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 8,
+          "suites": 0
+        },
+        "duration_ms": 478678.041416
+      }
+    }
+  ],
+  "beforeClosureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d",
+  "afterClosureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d"
+}

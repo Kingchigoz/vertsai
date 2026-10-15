@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import {
   JournalConflictError, JournalParentMissingError, MalformedTradeJournalError,
   getTradeJournal, saveTradeJournal,
@@ -11,6 +12,8 @@ import { validateJournalSaveInput, type JournalSaveResult, type JournalLoadResul
 export async function saveJournalAction(tradeId: string, source: unknown): Promise<JournalSaveResult> {
   const user = await getSessionUser();
   if (!user) return { status: "unavailable", message: "Sign in again before saving your journal. Your draft is retained." };
+  const refusal = await paidAccessRefusal(user.uid);
+  if (refusal) return { status: "unavailable", message: refusal };
   const checked = validateJournalSaveInput(source);
   if (!checked.ok) return { status: "invalid", errors: checked.errors, message: "Check the journal fields." };
   try {

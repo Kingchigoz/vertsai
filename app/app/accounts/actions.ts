@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import { markPresence } from "@/lib/presence-server";
 import {
   AccountHasDescendantsError,
@@ -147,6 +148,8 @@ export async function createAccountAction(
   formData: FormData,
 ): Promise<AccountFormState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { errors: {}, message: refusal };
 
   const result = validateAccountInput(readForm(formData));
   if (!result.ok) {
@@ -195,6 +198,8 @@ export async function updateAccountAction(
   formData: FormData,
 ): Promise<AccountFormState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { errors: {}, message: refusal };
 
   // Confirms the account is the caller's before anything is written to it.
   const existing = await getAccount(uid, accountId);
@@ -274,6 +279,7 @@ export async function rebuildAccountDaysAction(
 
 export async function archiveAccountAction(formData: FormData) {
   const uid = await requireUid();
+  if (await paidAccessRefusal(uid)) return;
   const accountId = String(formData.get("accountId") ?? "");
   const next = formData.get("status") === "active" ? "active" : "archived";
 
@@ -335,6 +341,12 @@ export async function deleteAccountAction(
   });
 
   if (!check.ok) return { message: describeDeletionRefusal(check) };
+
+  if ((usage.financeRecordCount ?? 0) > 0) {
+    return {
+      message: "This account still holds records (Finance records), so it cannot be deleted. Archive it instead.",
+    };
+  }
 
   try {
     await deleteAccount(uid, account.id);

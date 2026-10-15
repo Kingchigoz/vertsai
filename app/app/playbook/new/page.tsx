@@ -11,10 +11,8 @@ import {
 import { getSessionUser } from "@/lib/auth/session";
 import { listSetups } from "@/lib/firestore/setups";
 import { detailsOf } from "@/lib/trading/playbook";
-import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
-import { workspaceTheme } from "@/components/app/workspace-theme";
 
-export const metadata = { title: "Add setup" };
+export const metadata = { title: "New setup" };
 
 /**
  * Writing a setup down for the first time.
@@ -29,23 +27,20 @@ export default async function NewSetupPage() {
 
   const setups = await listSetups(user.uid).catch(() => []);
 
-  const theme = await workspaceTheme(user.uid);
-
   return (
-    <WorkspaceBackdrop theme={theme}>
-      <AppPage className="pb-10">
-        <SetupForm
-          mode="create"
-          action={createSetupAction}
-          knownStyles={setups.map((setup) => detailsOf(setup).tradingStyle ?? "")}
-          cancelHref="/app/playbook"
-          chartActions={{
-            reserve: reserveExampleAction,
-            finalize: finalizeExampleAction,
-            abandon: abandonExampleAction,
-          }}
-        />
-      </AppPage>
-    </WorkspaceBackdrop>
+    <AppPage>
+      <SetupForm
+        mode="create"
+        action={createSetupAction}
+        knownStyles={setups.map((setup) => detailsOf(setup).tradingStyle ?? "")}
+        knownTypes={setups.map((setup) => detailsOf(setup).setupType ?? "")}
+        cancelHref="/app/playbook"
+        chartActions={{
+          reserve: reserveExampleAction,
+          finalize: finalizeExampleAction,
+          abandon: abandonExampleAction,
+        }}
+      />
+    </AppPage>
   );
 }

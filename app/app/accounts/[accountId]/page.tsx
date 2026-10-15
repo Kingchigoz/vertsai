@@ -169,7 +169,7 @@ export default async function AccountOverviewPage({
   /* Said once, plainly, rather than left for a row of dashes to imply. */
   const metricsNote =
     summary.coverage?.status==="incomplete"?`${summary.coverage.knownIndividualTrades+summary.coverage.groupCoveredTrades} of ${summary.coverage.totalTrades} trades have financial coverage. Known subtotal: ${summary.coverage.knownSubtotalMinor===null?"unavailable":formatPnl({minor:summary.coverage.knownSubtotalMinor,currency:account.currency})}. Full net and current balance are unavailable.`:summary.coverage?.groupCount?`Lifetime net includes ${summary.coverage.groupCount} combined results. Individual outcome comparisons remain unavailable when their allocation is unknown.`:summary.totalsStatus === "unavailable"
-      ? "Performance is unavailable right now — no Trade totals or current balance have been assumed."
+      ? "Performance is unavailable right now. No trade totals or current balance have been assumed."
       : null;
 
   const dayState = accountTradingDaysState(
@@ -557,6 +557,16 @@ export default async function AccountOverviewPage({
         /* The account's own name only: the prop firm is already a row in Account Details. */
         header={{ title: account.name, facts, status }}
         curve={curve}
+        /*
+         * Where the line sets off from, when the range shows the account from its first trading
+         * day: the opening balance, or zero for net P&L. Otherwise the range starts mid-way and
+         * the line simply begins at its first day.
+         */
+        curveOpening={
+          curve && full && !full.truncated && curve.points.length > 0 && curve.points[0]?.tradingDay === full.points[0]?.tradingDay
+            ? basis === "pnl" ? 0 : (summary.startingBalance?.minor ?? null)
+            : null
+        }
         curveNote={curveNote}
         range={range}
         basis={{ current: basis, switchable: summary.startingBalance !== null }}

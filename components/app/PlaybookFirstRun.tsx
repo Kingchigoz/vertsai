@@ -1,431 +1,315 @@
-import Image from "next/image";
-import { BarChart3, FileText, Plus, Target } from "lucide-react";
-
-import { ButtonLink } from "@/components/ui/Button";
-import type { Theme } from "@/lib/theme";
-import playbookDesk from "@/public/brand/playbook-desk.png";
-import playbookDeskLight from "@/public/brand/playbook-desk-light.png";
+"use client";
 
 /*
- * Next fingerprints an imported asset and serves it immutably, which is what production
- * wants. The dev server does not fingerprint, and a stale entry for the old file is the
- * usual cause of "the artwork did not change" — so development asks for the file by path
- * and skips the optimiser. Same picture, two ways of fetching it.
+ * Playbook before the first setup (4k, second redesign, King approved 2026-10-13; preview
+ * `app/app/zz-play-first`), in the same family as the Calendar and Finance first runs: a short line
+ * and the real action beside a small replica that fills itself in once. An example setup writes its
+ * rules one by one, under the product's own six rule sections in the order the form asks them
+ * (RULE_SECTION_SPECS in lib/trading/playbook.ts); then the trades tagged to it add up and the
+ * verdict appears, which is what a playbook is for. Then it stays. One case only: the playbook is
+ * the trader's, not an account's. Reduced motion shows it finished. Replaces "rules on the chart".
  */
-const PLAYBOOK_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
 
-/**
- * Two desks, not one desk and a filter.
- *
- * The same page of the same notebook, photographed twice: once by lamplight against a
- * navy wall, once in daylight against a white one. Neither is derived from the other.
- * What separates them is not brightness — it is the window's shadow falling across the
- * light wall and the lamp's pool spilling down the dark desk — and a filtered copy of
- * either would keep the wrong light and merely raise it. The rail and the Development
- * room are arranged the same way, for the same reason.
- */
-const PLAYBOOK_DESK = {
-  dark: { asset: playbookDesk, path: "/brand/playbook-desk.png" },
-  light: { asset: playbookDeskLight, path: "/brand/playbook-desk-light.png" },
-} as const;
+import { BookOpen, Check, Plus } from "lucide-react";
 
-function deskFor(theme: Theme) {
-  const desk = PLAYBOOK_DESK[theme];
-  return PLAYBOOK_ARTWORK_IS_DIRECT ? desk.path : desk.asset;
-}
+import { glass } from "@/components/app/trades/glass";
+import { AppPage } from "@/components/layout/AppPage";
+import { ButtonLink } from "@/components/ui/Button";
+import { ART, FirstRunCursor, FirstRunSteps, PRESS_AFTER } from "@/components/app/FirstRunSteps";
+import { FirstRunMotion, useFirstRunCount } from "@/components/app/FirstRunMotion";
+import { cn } from "@/lib/cn";
+import type { Theme } from "@/lib/theme";
 
-/**
- * Three things a written playbook gives back. Short enough to be read in one pass, and
- * claims about the practice rather than about the product — nothing here is a number
- * Vertsai would have to know.
- */
-const BENEFITS = [
-  { icon: FileText, first: "Capture", second: "your rules" },
-  { icon: Target, first: "Stay", second: "consistent" },
-  { icon: BarChart3, first: "Trade", second: "with clarity" },
+const RULES = [
+  {
+    section: "Conditions",
+    rule: "Price breaks out of the first 15 minutes' range",
+  },
+  { section: "Entry", rule: "Enter on a close above the range high" },
+  { section: "Invalidation", rule: "Back inside the range means I'm wrong" },
+  { section: "Risk / Position Size", rule: "Risk 1% of the account" },
+  { section: "Management", rule: "Move the stop to break-even at 1R" },
+  { section: "Exit / Take Profit", rule: "Take half at 2R, trail the rest" },
 ] as const;
 
-/**
- * The Playbook, before there is a playbook.
- *
- * ─── What this screen is ───────────────────────────────────────────────────────────
- *
- * The state a trader is in before they have written anything down. It is not the
- * Playbook — it is the invitation to start one, and it exists because an empty library
- * is the least persuasive possible argument for keeping a library.
- *
- * So the argument is made by the desk rather than by the copy. The notebook is open, the
- * plan is already written in it, and the page it is open at is the one this product is
- * asking the trader to write. The words underneath only name what the picture is already
- * showing.
- *
- * ─── Why the whole screen is this component ────────────────────────────────────────
- *
- * Because the reference gives the plate the top of the page, the full width of it, and
- * the room behind the heading and the subtitle. That is the reason
- * it has no seam to solve: there is no band of page above the picture to join it to, and
- * the header is simply lit by the same room it is standing in. Leaving the header outside
- * this component would put a strip of page ground above the plate and reintroduce exactly
- * the edge this composition does not have.
- *
- * Nothing is baked in. The heading, the subtitle, every word underneath and the button
- * are all real markup over the picture — which is also why they can be read in
- * both themes without the artwork being touched.
- */
+/* What the trades tagged to it came to (example). */
+const TAGGED = 12;
+const WON = 7;
+const NET = 1240;
+
+/* The cursor ticks the first rule as it is written in; the rest follow. */
+const CURSOR_AT = 460;
+const START = CURSOR_AT + PRESS_AFTER - 160;
+const STEP = 280;
+const RESULTS_AT = START + RULES.length * STEP + 200;
+
+const MOTION = `
+.pf-in { animation: pf-rise 520ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: var(--d, 0ms); }
+.pf-rule { animation: pf-row 380ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: var(--d); }
+.pf-tick { animation: pf-tick 300ms cubic-bezier(0.23,1,0.32,1) both; animation-delay: var(--d); }
+@keyframes pf-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes pf-row { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+@keyframes pf-tick { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pf-in, .pf-rule, .pf-tick { animation: none; } }
+`;
+
+const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
+const SHORT = "[@media(max-height:700px)]";
+
 export function PlaybookFirstRun({
-  theme,
   createHref,
 }: {
-  /*
-   * The one thing this component is told about the theme, and the only thing it could not
-   * work out from tokens: which desk it is standing at. Ink, hairlines, the accent and the
-   * button are tokens that re-point themselves, which is why the branch below reaches the
-   * plate, the veil and the page's own surface and nothing else — one header, one copy
-   * block, one button, one layout, in both themes.
-   */
+  /* Kept for the callers: the screen is drawn from theme tokens and reads the same in both. */
   theme: Theme;
-  /**
-   * Where the one action goes. Passed in rather than written here because it is the
-   * product's existing route, not this screen's invention — the same /app/playbook/new
-   * the populated library's button links to.
-   */
+  /** The product's existing create route, the same one the filled library links to. */
   createHref: string;
 }) {
-  const light = theme === "light";
-
   return (
-    /*
-     * The screen owns the content area.
-     *
-     * The negative margins cancel the shell's own padding on both sides and below, so the
-     * desk reaches the window and the top of the page in one piece. A viewport tall,
-     * because the reference is a composed single screen: the plate, the words and the
-     * three notes under them are meant to be taken in together rather than scrolled
-     * through, and every measure below is a share of that screen rather than a number.
-     *
-     * In daylight the page underneath is the room's own surface rather than the product's
-     * near-white ground — stated beside the token, and the reason the desk can fade into
-     * the page at its foot instead of stopping on it.
-     */
-    <section
-      className={
-        light
-          ? "bg-[var(--playbook-surface)] relative isolate -mx-5 -mb-24 flex min-h-dvh flex-col overflow-hidden sm:-mx-10"
-          : "relative isolate -mx-5 -mb-24 flex min-h-dvh flex-col overflow-hidden sm:-mx-10"
-      }
-    >
-      {/*
-       * The real header, standing in the room rather than above it: the heading and the
-       * line under it, and nothing on the right.
-       *
-       * ─── Why there is no account chooser here ─────────────────────────────────────
-       *
-       * Because a playbook is not an account's. A setup is the trader's strategy — it is
-       * stored at users/{uid}/setups with no account on it, deliberately, and one setup
-       * is taken on as many accounts as the trader holds. A chooser in this corner would
-       * say the opposite: that switching it would show a different playbook. It would
-       * not, so it is not here, and the room the picture has in that corner is simply
-       * the room.
-       *
-       * It also means this screen needs no account at all. A trader who has not added
-       * one yet can open it, read it and start writing, which is the right order: the
-       * plan comes before the account it is traded on.
-       */}
-      {/*
-        * In daylight the top of the photograph is the darkest part of the room, and the
-        * page's ink heading sat straight on it. A wash of the room's own surface behind the
-        * header band, on a wide window where the header stands over the plate, gives the
-        * words the page back without covering the scene. The dark room needs none.
-        */}
-      {light ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-52 bg-linear-to-b from-[var(--playbook-surface)] from-55% to-transparent lg:block"
-        />
-      ) : null}
-      <header className="relative px-5 pt-6 sm:px-10">
-        <h1 className="text-text text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
-          Playbook
-        </h1>
-        <p className="text-muted mt-1 text-[0.9375rem]">Turn your trading plan into action.</p>
-      </header>
-
-      {/*
-       * ─── The plate ───────────────────────────────────────────────────────────────
-       *
-       * Full width, its own proportions, anchored to the top of the page — which is the
-       * reference's arrangement read back off it rather than a choice. Measured there,
-       * the notebook is about four fifths the size it is in the source file, and four
-       * fifths is exactly what the content column does to a picture this wide; and the
-       * notebook's top edge lands where it would if the picture began at the very top of
-       * the content area. So the plate is given the width and allowed to take the height
-       * that follows, and nothing about it is positioned by eye.
-       *
-       * Stating it as an aspect rather than a height is what makes that hold at every
-       * window: the scene keeps its proportions and its scale relative to the column, so
-       * the notebook never becomes a stamp on a wide screen or a wall on a narrow one.
-       *
-       * The sliver of negative offset is the reference's too, and measured off it: there
-       * the picture begins a fraction above the content area rather than exactly at it,
-       * which is what puts the notebook's top edge where it is. Stated as a share of the
-       * screen rather than a count of pixels, so it is the same fraction at every window
-       * instead of a number borrowed from one screenshot.
-       *
-       * ─── And why it stops being that below a wide window ──────────────────────────
-       *
-       * Two things break at once when the column narrows, and they break together. A
-       * picture this wide laid across a phone is two hundred pixels tall: the notebook
-       * becomes a stamp, and the heading, the subtitle and the chooser — which on a wide
-       * screen stand in the room's empty upper wall — land on the notebook instead,
-       * because there is no longer any empty wall up there to stand in.
-       *
-       * So below a wide window the plate stops being a backdrop and becomes a picture in
-       * the page: it takes its place in the flow, under the header and above the words,
-       * and it is given a taller frame so the crop is driven by height instead of width.
-       * That keeps the whole height of the scene — the wall above the notebook included —
-       * and draws the notebook two and a half times the size the wide crop would. The
-       * reference's composition is a wide-window composition; this is what it becomes when
-       * the room will not fit, rather than a smaller copy of it that no longer works.
-       */}
-      <div
-        aria-hidden="true"
-        className="relative aspect-[5/6] w-full sm:aspect-[4/3] lg:absolute lg:inset-x-0 lg:-top-[1.6%] lg:-z-20 lg:aspect-[1672/941]"
-      >
-        <Image
-          src={deskFor(theme)}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          /*
-           * The plate is given its own width, so there is nothing to crop horizontally and
-           * nothing to choose: object-cover only has work to do at the extremes, where the
-           * column is far narrower than the scene, and there it keeps the middle — the
-           * notebook — rather than an edge.
-           */
-          className="object-cover object-center"
-          unoptimized={PLAYBOOK_ARTWORK_IS_DIRECT}
-        />
-
-        {/*
-         * The plate's head, taken into the page.
-         *
-         * On a wide window this sits above the top of the screen and does nothing. Below
-         * one, where the plate has come down into the flow and has a top edge for the
-         * first time, it is what stops that edge being a line: the wall at the top of the
-         * picture and the page behind the header are close in both themes — some seventeen
-         * levels in one, forty in the other — and this takes the difference out over the
-         * first tenth of the plate, which is bare wall in both.
-         */}
-        <div
-          aria-hidden="true"
-          className={
-            light
-              ? "from-[var(--playbook-surface)] pointer-events-none absolute inset-0 bg-linear-to-b to-transparent to-10%"
-              : "from-bg pointer-events-none absolute inset-0 bg-linear-to-b to-transparent to-10%"
-          }
-        />
-
-        {/*
-         * ─── The veil ──────────────────────────────────────────────────────────────
-         *
-         * One gradient doing two jobs, because they are the same job.
-         *
-         * It settles the desk under the words — the lamp throws a band of reflection down
-         * the wood in one render and daylight throws a bright specular one down it in the
-         * other, and neither is a surface type can be set on unaided — and it dissolves
-         * the plate's own foot into the page, so the picture has no bottom edge either.
-         *
-         * It lives inside the plate rather than over the section, and that is the whole of
-         * why it works at every width. Stated against the section it was a share of the
-         * screen's height while the plate's foot is a share of the column's width, and the
-         * two only agree on a wide window: at 1100 the plate ended a third of the way
-         * through the fade and left a twenty-five level step across the page. Measured
-         * from the plate, the fade is finished exactly where the picture is, by
-         * construction, whatever shape the window is.
-         *
-         * It begins below everything the room is made of — the notebook's lower edge, the
-         * mug, the books and the laptop are all above it — so nothing drawn is dimmed.
-         *
-         * It has two jobs on a wide window and one on a narrow one, which is why it starts
-         * later there. With the plate down in the flow the words are underneath it rather
-         * than on it, so there is no desk to settle beneath them — all that is left to do
-         * is take the plate's own bottom edge away, and a fade that still began half way
-         * up would erase the lower half of the scene to solve a problem it no longer has.
-         * What it crosses is bare desk, which reads as the wood falling away rather than
-         * as a panel laid over it, and it ends on exactly the colour the page is, so the
-         * join is not a join.
-         */}
-        <div
-          aria-hidden="true"
-          className={
-            light
-              ? "to-[var(--playbook-surface)] pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-80% lg:from-44%"
-              : "to-bg pointer-events-none absolute inset-0 bg-linear-to-b from-transparent from-80% lg:from-52%"
-          }
-        />
-      </div>
-
-      {/*
-       * The copy, centred and below the notebook.
-       *
-       * ─── Why it is measured from the width and not from the foot of the screen ────
-       *
-       * Taking the bottom of the screen was the obvious arrangement and it was wrong,
-       * because it anchored the words to the wrong thing. The notebook's position is set
-       * by the column's *width* — the plate fills it and everything in the picture follows
-       * from that — while the foot of the screen is set by its *height*, and the two are
-       * independent. On a tall window they happened to agree. On a laptop they did not:
-       * measured at 1440 by 900 the gap under the notebook fell from seventy-six pixels to
-       * forty-seven, and at 1280 by 800 to five, at which point the heading is written
-       * across the bottom of the notebook.
-       *
-       * So the block now clears the picture by a share of the width, which is the same
-       * thing the notebook's own position is a share of: in the reference the notebook
-       * ends at thirty-four per cent of the column's width from the top and the heading
-       * begins a little under forty, and that relationship is what is stated here. It
-       * holds at every window because both sides of it now move together, where before
-       * the gap under the notebook ran from ninety-one pixels down to five.
-       *
-       * The share is tuned to the reference's *gap*, not to its heading's absolute
-       * position. The plate here sits a few pixels higher than the reference's does — part
-       * of the approved artwork, and left alone — so matching the heading's position would
-       * leave more desk under the notebook than the reference has. What the reference
-       * actually shows is the notebook finishing and the heading following it closely, and
-       * that is the relationship kept.
-       *
-       * The share is smaller than the reference's own figure because it is measured from
-       * where this block starts rather than from the top of the page, and the header sits
-       * above it. That is the one thing here that is not pure proportion: the header is
-       * type at a fixed size, so it is the same height at every width, and the share is
-       * the reference's position less that constant.
-       *
-       * The auto margin is dropped where that share applies, and has to be: the two do not
-       * cooperate, they add. Left in place it pushed the block to the foot of the screen
-       * and *then* indented it again by the share, which put the heading a hundred and
-       * seventy pixels below the notebook instead of seventy-six. One rule at a time — a
-       * share of the width on a wide window, the foot of the screen on a narrow one, where
-       * the plate is in the flow above and there is nothing to clear.
-       *
-       * Its own horizontal padding, because the section gave the shell's away to reach the
-       * edges.
-       */}
-      <div
-        className="relative mt-auto w-full px-5 pt-10 pb-[6.5rem] text-center sm:px-10 lg:mt-0 lg:pt-[32%] lg:pb-4"
-        /*
-         * ─── One unit, measured from the room that is actually left ─────────────────
-         *
-         * The reference is one screen, 1584 by 993, and on that screen these words were
-         * matched to it within a few pixels. On a laptop they were not: a 1512 by 860
-         * window scrolled ninety pixels to reach the three notes, a 1280 by 720 one a
-         * hundred and fifty-five. Nothing had grown — the same pixels were simply taking a
-         * larger share of a shorter screen, which is exactly what "too large" looks like.
-         *
-         * The picture cannot give way: its size is set by the column's width and it is
-         * the approved part. So the words give way instead, and by the one measure that
-         * matters — how much of the screen is left below the notebook. That is the whole
-         * height, less the header, less the share of the width the notebook takes. On the
-         * reference screen it comes to 475 pixels, so this unit is exactly one pixel
-         * there, and every size below is written as a count of it: the reference's own
-         * number at the reference size, proportionally less on a shorter screen.
-         *
-         * Each is clamped. The ceiling is the reference's value, so nothing ever grows
-         * past it on a tall monitor; the floor is a size that is still plainly readable —
-         * sixteen-pixel copy, a forty-four-pixel button — so a short screen gets a tighter
-         * composition rather than a miniature one.
-         *
-         * The heading is the exception, and gives way least. It is the one line the whole
-         * lower half hangs from, and scaled at the same rate as everything else it fell to
-         * thirty pixels on a laptop and stopped reading as a heading. So only half of it
-         * scales — twenty-two fixed pixels plus twenty-two of the unit — and its floor is
-         * thirty-six: about thirty-nine on a 14-inch laptop against the reference's
-         * forty-four, where the copy and the button beside it are allowed to go further. The space
-         * under the three notes is not given a size at all: it is whatever is left, which
-         * on the reference screen is the reference's margin, and which is the first thing
-         * to go when there is less.
-         *
-         * Only the wide layout reads it. Below that the plate is in the flow and the page
-         * is allowed to scroll, so the sizes there are the fixed ones.
-         */
-        style={
-          {
-            "--pb-u": "calc((100dvh - 5.8125rem - 0.32 * (100vw - 16rem)) / 475)",
-          } as React.CSSProperties
-        }
-      >
-        <h2 className="text-text text-[clamp(1.875rem,3.4vw,2.75rem)] leading-[1.1] font-bold tracking-[-0.03em] lg:text-[length:clamp(2.25rem,calc(1.375rem+var(--pb-u)*22),2.75rem)]">
-          Create your <span className="text-accent">playbook</span>
-        </h2>
-
-        <p className="text-muted mx-auto mt-3 max-w-[23.5em] text-[1.125rem] leading-[1.65] lg:mt-[calc(var(--pb-u)*12)] lg:text-[length:clamp(1rem,calc(var(--pb-u)*18),1.125rem)]">
-          Document your setups, rules, and execution steps so you can trade with clarity.
-        </p>
-
-        {/*
-         * ─── The one action, and what it does ────────────────────────────────────────
-         *
-         * The product's own create route, unchanged. This screen replaces what an empty
-         * playbook looked like and nothing about what writing one does: the link goes
-         * where the populated library's button goes, to the same form, through the same
-         * server action, into the same document. Nothing here is a new workflow.
-         *
-         * Its size and shape are this screen's, not the shared button's: the reference
-         * draws a medium rectangle with modest corners and a bold label, 331 by 52, against
-         * the product's large button, a pill at 263 by 48 in a medium weight. The weight
-         * and the corners are the two overrides marked important, and have to be — the
-         * shared class string is joined rather than merged, and measured in the browser
-         * the base values were winning over the local ones.
-         */}
-        <ButtonLink
-          href={createHref}
-          variant="primary"
-          size="lg"
-          className="mt-6 h-[3.25rem] gap-4 rounded-lg! px-11 text-[1.0625rem] font-bold! lg:mt-[calc(var(--pb-u)*24)] lg:h-[clamp(2.75rem,calc(var(--pb-u)*52),3.25rem)] lg:px-[clamp(1.75rem,calc(var(--pb-u)*44),2.75rem)] lg:text-[length:clamp(0.9375rem,calc(var(--pb-u)*17),1.0625rem)]"
+    <FirstRunMotion screen="playbook">
+      <AppPage className="py-6">
+        <section
+          className={cn("relative pt-6 pb-16", `${SHORT}:pt-2 ${SHORT}:pb-6`)}
         >
-          <Plus className="size-4" strokeWidth={3} aria-hidden="true" />
-          Create your first setup
-        </ButtonLink>
-
-        {/*
-         * The three, as one row that becomes one column.
-         *
-         * Separated by a drawn rule rather than bordered, so that when the row stacks the
-         * rule goes with it instead of being left hanging off the end.
-         */}
-        <ul className="mx-auto mt-9 grid max-w-[49rem] grid-cols-1 gap-y-8 sm:grid-cols-3 sm:gap-y-0 lg:mt-[calc(var(--pb-u)*36)]">
-          {BENEFITS.map(({ icon: Icon, first, second }, index) => (
-            <li key={first} className="relative flex flex-col items-center">
-              {/*
-               * The rule between them is drawn rather than bordered, and it is shorter
-               * than the column it divides — measured off the reference, seventy-eight
-               * pixels against a hundred and eighteen of content, so it reads as a mark
-               * between two things rather than as the edge of a cell. A border on the
-               * item would have to be the item's full height, and would be left hanging
-               * off the end of the row when it stacks.
-               */}
-              {index > 0 ? (
-                <span
-                  aria-hidden="true"
-                  className="bg-[var(--playbook-rule)] absolute inset-y-5 left-0 hidden w-px sm:block"
-                />
-              ) : null}
-
-              <span className="border-[var(--playbook-rule)] text-text flex size-15 items-center justify-center rounded-xl border lg:size-[clamp(3rem,calc(var(--pb-u)*60),3.75rem)]">
-                <Icon
-                  className="size-9 lg:size-[clamp(1.75rem,calc(var(--pb-u)*36),2.25rem)]"
+          <style>{MOTION}</style>
+          <p className="label text-muted">Playbook</p>
+          <div className="mt-6 grid items-center gap-x-16 gap-y-12 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] 2xl:gap-x-24 xl:min-[2200px]:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+            <div className="max-w-xl">
+              <h1
+                className={cn(
+                  "text-[clamp(2.5rem,5vw,4.25rem)] leading-[0.98] font-semibold tracking-[-0.045em]",
+                  `${SHORT}:text-[clamp(2.25rem,4vw,3.25rem)]`,
+                )}
+              >
+                Your rules.
+                <span className="text-muted block text-balance">
+                  Do they pay?
+                </span>
+              </h1>
+              <p
+                className={cn(
+                  "text-muted mt-7 text-[1.0625rem] leading-relaxed",
+                  `${SHORT}:mt-4`,
+                )}
+              >
+                Write down how you trade a setup: when it&apos;s on, how you get
+                in, where you&apos;re wrong, what you risk, how you manage it and
+                how you get out. Tag your trades to it, and Vertsai shows you
+                whether it pays.
+              </p>
+              <div
+                className={cn(
+                  "mt-9 flex flex-wrap items-center gap-x-6 gap-y-3",
+                  `${SHORT}:mt-5`,
+                )}
+              >
+                <ButtonLink href={createHref} variant="primary" size="lg">
+                  <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
+                  Write your first setup
+                </ButtonLink>
+              </div>
+              <p
+                className={cn(
+                  "text-faint mt-6 inline-flex items-center gap-2 text-small",
+                  `${SHORT}:mt-4`,
+                )}
+              >
+                <BookOpen
+                  className="size-3.5"
                   strokeWidth={2}
                   aria-hidden="true"
                 />
+                One playbook, for every account.
+              </p>
+            </div>
+            <SetupReplica />
+          </div>
+          <FirstRunSteps
+            steps={[
+              { title: "Write the setup's rules", text: "In your own words: when you take it, how you enter, where you're wrong, how you manage it and get out.", art: <StepRules /> },
+              { title: "Tag trades with it", text: "Pick the setup when you log a trade, then say whether you followed it.", art: <StepTagged /> },
+              { title: "See whether it pays", text: "Each setup's trades, wins and net result, from the trades tagged to it.", art: <StepPays /> },
+            ]}
+          />
+        </section>
+      </AppPage>
+    </FirstRunMotion>
+  );
+}
+
+
+/* A setup, small: its rules write themselves in, section by section; then its tagged trades add up. */
+function SetupReplica() {
+  const tagged = Math.round(useFirstRunCount(TAGGED, RESULTS_AT, 800));
+  const won = Math.round(useFirstRunCount(WON, RESULTS_AT, 800));
+  const net = useFirstRunCount(NET, RESULTS_AT, 900);
+  return (
+    <figure
+      className="pf-in m-0 w-full min-w-0 xl:max-w-[46rem] xl:justify-self-end 2xl:max-w-[52rem] 2xl:min-[2200px]:max-w-[62rem]"
+      style={d(120)}
+    >
+      <div aria-hidden="true" className={cn(glass.tile, "relative overflow-hidden [container-type:inline-size]")}>
+        <FirstRunCursor x="1.35rem" y="6.55rem" at={CURSOR_AT} />
+        <div
+          className={cn(
+            "border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b px-5 py-4",
+            `${SHORT}:py-3`,
+          )}
+        >
+          <div className="min-w-0">
+            <p className="text-text text-[1.0625rem] font-semibold sm:truncate">
+              Opening range breakout
+            </p>
+            <p className="text-faint text-[0.75rem]">Example setup</p>
+          </div>
+          <span
+            className="pf-tick bg-accent/12 text-accent-ink ring-accent/30 inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.75rem] font-medium ring-1"
+            style={d(RESULTS_AT + 500)}
+          >
+            <span className="bg-accent size-1.5 rounded-full" />
+            Making money
+          </span>
+        </div>
+
+        <ol className={cn("grid gap-0.5 px-3 py-3", `${SHORT}:py-2`)}>
+          {RULES.map((r, i) => (
+            <li
+              key={r.section}
+              className={cn(
+                "pf-rule grid grid-cols-[1.25rem_minmax(0,9.5rem)_minmax(0,1fr)] items-baseline gap-x-3 rounded-lg px-2 py-2 max-sm:grid-cols-[1.25rem_minmax(0,1fr)]",
+                `${SHORT}:py-1.5`,
+              )}
+              style={d(START + i * STEP)}
+            >
+              <span
+                className="pf-tick ring-accent/60 inline-flex size-4 translate-y-[3px] items-center justify-center rounded-[5px] ring-1"
+                style={d(START + i * STEP + 160)}
+              >
+                <Check
+                  className="text-accent size-3"
+                  strokeWidth={3}
+                  aria-hidden="true"
+                />
               </span>
-              <span className="text-text mt-3 block text-[1.0625rem] leading-[1.5] lg:mt-[calc(var(--pb-u)*12)] lg:text-[length:clamp(0.9375rem,calc(var(--pb-u)*17),1.0625rem)]">
-                {first}
-                <br />
-                {second}
+              <span className="text-faint text-[0.75rem] max-sm:hidden">
+                {r.section}
+              </span>
+              <span className="text-text min-w-0 text-[0.875rem] leading-snug">
+                <span className="text-faint block text-[0.6875rem] sm:hidden">
+                  {r.section}
+                </span>
+                {r.rule}
               </span>
             </li>
           ))}
-        </ul>
+        </ol>
+
+        <div
+          className={cn("border-line grid grid-cols-3 border-t", "pf-in")}
+          style={d(RESULTS_AT)}
+        >
+          {[
+            ["Trades tagged", String(tagged)],
+            ["Won", `${won} of ${TAGGED}`],
+            [
+              "Net result",
+              `+$${net.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+            ],
+          ].map(([label, value], i) => (
+            <div
+              key={label}
+              className={cn(
+                "min-w-0 px-4 py-4 sm:px-5",
+                i > 0 && "border-line border-l",
+                `${SHORT}:py-3`,
+              )}
+            >
+              <p className="text-faint text-[0.6875rem]">{label}</p>
+              <p
+                className={cn(
+                  "mt-0.5 text-[0.9375rem] font-semibold tabular-nums sm:text-[1.0625rem]",
+                  i === 2 ? "text-accent-ink" : "text-text",
+                )}
+              >
+                {value}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
-    </section>
+      <figcaption className={cn("text-faint mt-3 text-small", `${SHORT}:mt-2`)}>
+        Example setup. Your own rules, in your words, go here.
+      </figcaption>
+    </figure>
+  );
+}
+
+/* The strip's pictures: the same example setup, so its figures agree. */
+function StepRules() {
+  return (
+    <div className={ART}>
+      <p className="text-small font-semibold">Opening range breakout</p>
+      <ul className="mt-3 space-y-2">
+        {RULES.slice(0, 3).map((r) => (
+          <li key={r.section} className="flex items-start gap-2.5">
+            <span className="ring-accent/60 mt-[3px] inline-flex size-3.5 shrink-0 items-center justify-center rounded-[4px] ring-1">
+              <Check className="text-accent size-2.5" strokeWidth={3} />
+            </span>
+            <span className="min-w-0">
+              <span className="text-faint block text-[0.625rem]">{r.section}</span>
+              <span className="text-text block text-[0.75rem] leading-snug">{r.rule}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function StepTagged() {
+  return (
+    <div className={ART}>
+      <div className="flex items-center gap-3">
+        <span className="bg-accent h-8 w-[3px] shrink-0 rounded-full" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-small font-semibold">NQ</span>
+          <span className="text-faint block text-[0.6875rem]">Futures, 2 contracts</span>
+        </span>
+        <span className="text-accent-ink text-small font-semibold tabular-nums">+$412.50</span>
+      </div>
+      <div className="border-line mt-3 space-y-2 border-t pt-3 text-[0.75rem]">
+        <p className="flex items-center justify-between gap-3">
+          <span className="text-muted">Setup</span>
+          <span className="bg-accent/10 text-accent-ink truncate rounded-full px-2.5 py-0.5 font-medium">Opening range breakout</span>
+        </p>
+        <p className="flex items-center justify-between gap-3">
+          <span className="text-muted">Followed it?</span>
+          <span className="text-text">Yes</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function StepPays() {
+  const setups = [
+    { name: "Opening range breakout", trades: TAGGED, won: WON, net: NET },
+    { name: "Midday fade", trades: 9, won: 3, net: -318.4 },
+  ];
+  return (
+    <div className={ART}>
+      {setups.map((x, i) => (
+        <div key={x.name} className={cn("flex items-center gap-3", i > 0 && "border-line mt-3 border-t pt-3")}>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-[0.8125rem] font-semibold">{x.name}</span>
+            <span className="text-faint block text-[0.6875rem] tabular-nums">
+              {x.trades} trades, won {x.won}
+            </span>
+          </span>
+          <span className={cn("text-small font-semibold tabular-nums", x.net >= 0 ? "text-accent-ink" : "text-error")}>
+            {x.net >= 0 ? "+" : "−"}${Math.abs(x.net).toLocaleString("en-US", { minimumFractionDigits: 2 })}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }

@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "file": "tests/accounts-name-successor.test.ts",
+  "commit": "e5f435a6c34ed2b8269477c57fc802e6741ee2fa",
+  "treeSha256": "edc3a0127f1bd29e0dead696d9abfb26a735843056a9f6d49d94b7ade47687e5",
+  "closureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d",
+  "sourceSha256": "033e5d243c2430d092714e0bc8f83cfe0c5ae2c0bcdf6d71c76e5eec6fb60608",
+  "reporterSha256": "268662782b7422281a1584792ce1bf8a4e694d7d4efdedd5016aa8bf9650861f",
+  "argv": [
+    "--experimental-strip-types",
+    "--experimental-test-isolation=none",
+    "--test-concurrency=1",
+    "--test",
+    "--test-reporter=./.agent/trades-checkpoint-successor/reporter.mjs",
+    "tests/accounts-name-successor.test.ts"
+  ],
+  "environment": {
+    "NODE_ENV": "test",
+    "NODE_DISABLE_COLORS": "1",
+    "NODE_NO_WARNINGS": "1",
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
+  },
+  "exitCode": 0,
+  "stdout": "{\"type\":\"test:pass\",\"data\":{\"name\":\"authenticates live bytes and the one-line GRID_TEMPLATE change before unchanged Accounts grid and earlier guards\",\"nesting\":1,\"testNumber\":1,\"details\":{\"duration_ms\":438896.166958,\"type\":\"test\"},\"line\":9,\"column\":2,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection\",\"nesting\":1,\"testNumber\":2,\"details\":{\"duration_ms\":1.127,\"type\":\"test\"},\"line\":12,\"column\":2,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits\",\"nesting\":1,\"testNumber\":3,\"details\":{\"duration_ms\":0.73275,\"type\":\"test\"},\"line\":15,\"column\":2,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects modified modes, symlinks and missing current or inherited files\",\"nesting\":1,\"testNumber\":4,\"details\":{\"duration_ms\":0.525375,\"type\":\"test\"},\"line\":18,\"column\":2,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"seals the authentic complete2585-file predecessor closure and rejects content, metadata, private paths or extras\",\"nesting\":1,\"testNumber\":5,\"details\":{\"duration_ms\":1194.930375,\"type\":\"test\"},\"line\":22,\"column\":2,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"replays all six authentic original Accounts grid leaves with exact provenance and rejects filtered or incomplete evidence\",\"nesting\":1,\"testNumber\":6,\"details\":{\"duration_ms\":385613.36775,\"type\":\"test\"},\"line\":27,\"column\":2,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"computes unchanged narrow minimum-bound tracks and reduced wide Name spans without a browser\",\"nesting\":1,\"testNumber\":7,\"details\":{\"duration_ms\":0.842667,\"type\":\"test\"},\"line\":31,\"column\":2,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"Accounts name-column successor preserves accepted history and authenticates the exact approved fractions\",\"nesting\":0,\"testNumber\":1,\"details\":{\"duration_ms\":825709.320709,\"type\":\"suite\"},\"line\":8,\"column\":1,\"file\":\"tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"tests 7\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"suites 1\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"pass 7\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"fail 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"cancelled 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"skipped 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"todo 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"duration_ms 825849.688291\",\"level\":\"info\"}}\n{\"type\":\"test:summary\",\"data\":{\"success\":true,\"counts\":{\"tests\":7,\"failed\":0,\"passed\":7,\"cancelled\":0,\"skipped\":0,\"todo\":0,\"topLevel\":1,\"suites\":1},\"duration_ms\":825849.688291}}\n",
+  "stderr": "",
+  "rawStdout": "{\"type\":\"test:pass\",\"data\":{\"name\":\"authenticates live bytes and the one-line GRID_TEMPLATE change before unchanged Accounts grid and earlier guards\",\"nesting\":1,\"testNumber\":1,\"details\":{\"duration_ms\":438896.166958,\"type\":\"test\"},\"line\":9,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection\",\"nesting\":1,\"testNumber\":2,\"details\":{\"duration_ms\":1.127,\"type\":\"test\"},\"line\":12,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits\",\"nesting\":1,\"testNumber\":3,\"details\":{\"duration_ms\":0.73275,\"type\":\"test\"},\"line\":15,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects modified modes, symlinks and missing current or inherited files\",\"nesting\":1,\"testNumber\":4,\"details\":{\"duration_ms\":0.525375,\"type\":\"test\"},\"line\":18,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"seals the authentic complete2585-file predecessor closure and rejects content, metadata, private paths or extras\",\"nesting\":1,\"testNumber\":5,\"details\":{\"duration_ms\":1194.930375,\"type\":\"test\"},\"line\":22,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"replays all six authentic original Accounts grid leaves with exact provenance and rejects filtered or incomplete evidence\",\"nesting\":1,\"testNumber\":6,\"details\":{\"duration_ms\":385613.36775,\"type\":\"test\"},\"line\":27,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"computes unchanged narrow minimum-bound tracks and reduced wide Name spans without a browser\",\"nesting\":1,\"testNumber\":7,\"details\":{\"duration_ms\":0.842667,\"type\":\"test\"},\"line\":31,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"Accounts name-column successor preserves accepted history and authenticates the exact approved fractions\",\"nesting\":0,\"testNumber\":1,\"details\":{\"duration_ms\":825709.320709,\"type\":\"suite\"},\"line\":8,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC/tests/accounts-name-successor.test.ts\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"tests 7\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"suites 1\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"pass 7\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"fail 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"cancelled 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"skipped 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"todo 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"duration_ms 825849.688291\",\"level\":\"info\"}}\n{\"type\":\"test:summary\",\"data\":{\"success\":true,\"counts\":{\"tests\":7,\"failed\":0,\"passed\":7,\"cancelled\":0,\"skipped\":0,\"todo\":0,\"topLevel\":1,\"suites\":1},\"duration_ms\":825849.688291}}\n",
+  "restoredRoot": "/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-k7tmyC",
+  "events": [
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "authenticates live bytes and the one-line GRID_TEMPLATE change before unchanged Accounts grid and earlier guards",
+        "nesting": 1,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 438896.166958,
+          "type": "test"
+        },
+        "line": 9,
+        "column": 2,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects scope, source, evidence, stale pin and inverse tampering before any predecessor projection",
+        "nesting": 1,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 1.127,
+          "type": "test"
+        },
+        "line": 12,
+        "column": 2,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "retains the complete inherited financial and immutable artifact protection while allowing unrelated source edits",
+        "nesting": 1,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 0.73275,
+          "type": "test"
+        },
+        "line": 15,
+        "column": 2,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects modified modes, symlinks and missing current or inherited files",
+        "nesting": 1,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 0.525375,
+          "type": "test"
+        },
+        "line": 18,
+        "column": 2,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "seals the authentic complete2585-file predecessor closure and rejects content, metadata, private paths or extras",
+        "nesting": 1,
+        "testNumber": 5,
+        "details": {
+          "duration_ms": 1194.930375,
+          "type": "test"
+        },
+        "line": 22,
+        "column": 2,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "replays all six authentic original Accounts grid leaves with exact provenance and rejects filtered or incomplete evidence",
+        "nesting": 1,
+        "testNumber": 6,
+        "details": {
+          "duration_ms": 385613.36775,
+          "type": "test"
+        },
+        "line": 27,
+        "column": 2,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "computes unchanged narrow minimum-bound tracks and reduced wide Name spans without a browser",
+        "nesting": 1,
+        "testNumber": 7,
+        "details": {
+          "duration_ms": 0.842667,
+          "type": "test"
+        },
+        "line": 31,
+        "column": 2,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "Accounts name-column successor preserves accepted history and authenticates the exact approved fractions",
+        "nesting": 0,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 825709.320709,
+          "type": "suite"
+        },
+        "line": 8,
+        "column": 1,
+        "file": "tests/accounts-name-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "tests 7",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "suites 1",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "pass 7",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "fail 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "cancelled 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "skipped 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "todo 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "duration_ms 825849.688291",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 7,
+          "failed": 0,
+          "passed": 7,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 1,
+          "suites": 1
+        },
+        "duration_ms": 825849.688291
+      }
+    }
+  ],
+  "beforeClosureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d",
+  "afterClosureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d"
+}

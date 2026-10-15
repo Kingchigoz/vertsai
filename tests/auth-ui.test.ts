@@ -59,6 +59,8 @@ function hooks() {
         return [values[slot], (value: T) => { values[slot] = value; }];
       },
       useEffect(effect: Effect) { effects.push(effect); },
+      /* The name editor's save (Settings, Edit name): idle, never submitted in these tests. */
+      useActionState<T>(_action: unknown, initial: T) { return [initial, () => {}, false]; },
       useId: () => "drawer",
       useRef<T>(initial: T) {
         const slot = index++;
@@ -319,14 +321,15 @@ test("the Settings account action keeps DELETE then Firebase sign-out then navig
   const { SidebarUser } = load<{ SidebarUser: (props: object) => Element }>("components/layout/SidebarUser.tsx", {
     react: hook.react,
     "next/navigation": { useRouter: () => ({ replace: (path: string) => h.events.push(path), refresh: () => h.events.push("refresh") }) },
-    "lucide-react": { LogOut: "LogOut" },
+    "lucide-react": { Check: "Check", LogOut: "LogOut" },
     "@/lib/auth/client": h.client,
+    "@/lib/display-name": { checkDisplayName: () => ({ ok: true }), DISPLAY_NAME_MAX: 60 },
     "@/lib/cn": { cn: (...parts: unknown[]) => parts.filter(Boolean).join(" ") },
   });
   const render = () => hook.render(() => SidebarUser({ name: "Trader", email: "test@example.invalid" }));
-  const click = find(render(), (el) => el.type === "button").props.onClick as () => Promise<void>;
+  const click = find(render(), (el) => el.type === "button" && "aria-busy" in el.props).props.onClick as () => Promise<void>;
   const exiting = click();
-  assert.equal(find(render(), (el) => el.type === "button").props.disabled, true);
+  assert.equal(find(render(), (el) => el.type === "button" && "aria-busy" in el.props).props.disabled, true);
   await exiting;
   assert.deepEqual(h.events, ["DELETE", "sign-out", "/login", "refresh"]);
 });
@@ -337,16 +340,17 @@ test("a failed sign-out says so and can be tried again, instead of quietly reset
   const { SidebarUser } = load<{ SidebarUser: (props: object) => Element }>("components/layout/SidebarUser.tsx", {
     react: hook.react,
     "next/navigation": { useRouter: () => ({ replace: (path: string) => events.push(path), refresh: () => events.push("refresh") }) },
-    "lucide-react": { LogOut: "LogOut" },
+    "lucide-react": { Check: "Check", LogOut: "LogOut" },
+    "@/lib/display-name": { checkDisplayName: () => ({ ok: true }), DISPLAY_NAME_MAX: 60 },
     "@/lib/auth/client": { signOutEverywhereOnThisDevice: async () => { throw new Error("offline"); } },
     "@/lib/cn": { cn: (...parts: unknown[]) => parts.filter(Boolean).join(" ") },
   });
   const render = () => hook.render(() => SidebarUser({ name: "Trader", email: "test@example.invalid" }));
   assert.ok(!elements(render()).some((el) => el.props.role === "alert"));
-  await (find(render(), (el) => el.type === "button").props.onClick as () => Promise<void>)();
+  await (find(render(), (el) => el.type === "button" && "aria-busy" in el.props).props.onClick as () => Promise<void>)();
   const tree = render();
   assert.match(String(find(tree, (el) => el.props.role === "alert").props.children), /Could not sign out/);
-  assert.equal(find(tree, (el) => el.type === "button").props.disabled, false);
+  assert.equal(find(tree, (el) => el.type === "button" && "aria-busy" in el.props).props.disabled, false);
   assert.deepEqual(events, [], "never leaves for /login when the session was not ended");
 });
 

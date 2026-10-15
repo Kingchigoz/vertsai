@@ -338,7 +338,7 @@ describe("Account Detail performance states", () => {
   it("renders unavailable core totals as unavailable rather than zero", () => {
     assert.match(page, /summary\.totalsStatus === "unavailable"/);
     assert.match(page, /Performance is unavailable right now/);
-    assert.match(page, /no Trade totals or current balance have been assumed/);
+    assert.match(page, /No trade totals or current balance have been assumed/);
     assert.match(page, /summary\.netPnl \? formatPnl\(summary\.netPnl\) : "—"/);
     assert.match(page, /summary\.trades === null \? "—" : String\(summary\.trades\)/);
   });

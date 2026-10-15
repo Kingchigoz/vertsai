@@ -1,32 +1,26 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AccountForm } from "@/components/app/AccountForm";
-import { DeleteAccountForm } from "@/components/app/DeleteAccountForm";
+import { AccountManage } from "@/components/app/AccountManage";
 import {
   archiveAccountAction,
   deleteAccountAction,
   updateAccountAction,
 } from "@/app/app/accounts/actions";
-import { Button } from "@/components/ui/Button";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import { AppPage } from "@/components/layout/AppPage";
 import { getSessionUser } from "@/lib/auth/session";
 import { getAccountUsage, listAccounts } from "@/lib/firestore/accounts";
-import { accountDisplayName, accountsDerivedFrom } from "@/lib/trading/accounts";
+import { accountsDerivedFrom } from "@/lib/trading/accounts";
+import { hasFinanceRecords } from "@/lib/trading/account-lifecycle";
 import { currencyOptions } from "@/lib/trading/money";
 import { timezoneOptions } from "@/lib/trading/timezone";
-import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
-import { workspaceTheme } from "@/components/app/workspace-theme";
 
 export const metadata = { title: "Edit account" };
 
 /**
- * Edit account — and the only place account management lives.
- *
- * Reaching this screen is a decision: the overview is what a trader opens to look at an
- * account, and nobody should have to enter edit mode to read a number. Archive, restore
- * and permanent deletion sit at the bottom, below the form and behind a rule, because a
- * destructive control should never share a resting place with the eye.
+ * Edit account, and the only place account management lives: archive, restore and
+ * permanent deletion sit under the form (AccountManage), in the approved redesign
+ * (King, 2026-10-14).
  *
  * The account is found by filtering the caller's own accounts, so a foreign id is a 404
  * rather than a permission error.
@@ -62,109 +56,39 @@ export default async function EditAccountPage({
   const currencies = currencyOptions();
   const zones = timezoneOptions();
 
-  const theme = await workspaceTheme(user.uid);
+  const trades = usage.tradeCount;
 
   return (
-    <WorkspaceBackdrop theme={theme}>
-      <div className="mx-auto w-full max-w-4xl">
-        <header className="pt-12 pb-10 lg:pt-14">
-          <SectionLabel as="p">
-            <Link
-              href="/app/accounts"
-              className="hover:text-text transition-colors duration-150"
-            >
-              Accounts
-            </Link>
-            <span className="text-faint mx-2" aria-hidden="true">
-              ›
-            </span>
-            <Link
-              href={`/app/accounts/${account.id}`}
-              className="hover:text-text transition-colors duration-150"
-            >
-              {account.name}
-            </Link>
-            <span className="text-faint mx-2" aria-hidden="true">
-              ›
-            </span>
-            Edit
-          </SectionLabel>
-
-          <h1 className="mt-5 text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
-            Edit account
-          </h1>
-          <p className="text-muted mt-4 text-small">{accountDisplayName(account)}</p>
-        </header>
-
-        <AccountForm
-          action={updateWithId}
-          account={account}
-          passedEvaluations={passedEvaluations}
-          submitLabel="Save changes"
-          mode="edit"
-          currencies={currencies}
-          zones={zones}
-          usage={usage}
-          cancelHref={`/app/accounts/${account.id}`}
+    <AppPage className="py-6">
+      <AccountForm
+        title="Edit account"
+        lead={
+          trades > 0
+            ? `${trades === 1 ? "One trade is" : `${trades} trades are`} filed in this account. What they depend on is locked, and says why.`
+            : "Change anything; nothing is recorded in it yet that depends on these settings."
+        }
+        back={{ href: `/app/accounts/${account.id}`, label: account.name }}
+        action={updateWithId}
+        account={account}
+        passedEvaluations={passedEvaluations}
+        submitLabel="Save changes"
+        mode="edit"
+        currencies={currencies}
+        zones={zones}
+        usage={usage}
+        cancelHref={`/app/accounts/${account.id}`}
+      >
+        <AccountManage
+          accountId={account.id}
+          accountName={account.name}
+          archived={account.status === "archived"}
+          tradeCount={trades}
+          hasFinance={hasFinanceRecords(usage)}
+          dependents={dependents.map((a) => a.name)}
+          archiveAction={archiveAccountAction}
+          deleteAction={deleteAccountAction}
         />
-
-        {/* ───────────────────────────────────────────────────────── management ── */}
-        <section className="border-line mt-16 border-t pt-10">
-          <SectionLabel as="h2" className="block">
-            Management
-          </SectionLabel>
-
-          {/* Reversible first, and visually plain. */}
-          <div className="mt-6">
-            <p className="text-[1.0625rem]">
-              {account.status === "archived" ? "Restore account" : "Archive account"}
-            </p>
-            <p className="text-muted mt-2.5 max-w-xl text-small">
-              {account.status === "archived"
-                ? "Bring this account back into the active list and into scope selection. Nothing about its history changes."
-                : "Hides the account from pickers and scope selection. Nothing is deleted — its trades, its statistics, its phase and its capital kind are all kept, because a retired evaluation is still part of how you got here. Reversible at any time."}
-            </p>
-
-            <form action={archiveAccountAction} className="mt-5">
-              <input type="hidden" name="accountId" value={account.id} />
-              <input
-                type="hidden"
-                name="status"
-                value={account.status === "archived" ? "active" : "archived"}
-              />
-              <Button type="submit" variant="secondary" size="md">
-                {account.status === "archived" ? "Restore account" : "Archive account"}
-              </Button>
-            </form>
-          </div>
-
-          {/* Irreversible, separated by its own rule. */}
-          <div className="border-line mt-10 border-t pt-10">
-            <p className="text-[1.0625rem]">Delete permanently</p>
-            <p className="text-muted mt-2.5 max-w-xl text-small">
-              Removes the account and everything it holds. This cannot be undone, and it is
-              not the same as archiving.
-            </p>
-
-            {dependents.length > 0 ? (
-              <p className="border-line text-muted mt-5 max-w-xl border-l-2 py-1 pl-4 text-small">
-                {dependents.length === 1 ? "One account was" : `${dependents.length} accounts were`}{" "}
-                created from this one ({dependents.map((a) => a.name).join(", ")}), so it
-                cannot be deleted — that would leave their lineage pointing at nothing.
-                Archive it instead.
-              </p>
-            ) : null}
-
-            <div className="mt-5">
-              <DeleteAccountForm
-                accountId={account.id}
-                accountName={account.name}
-                action={deleteAccountAction}
-              />
-            </div>
-          </div>
-        </section>
-      </div>
-    </WorkspaceBackdrop>
+      </AccountForm>
+    </AppPage>
   );
 }

@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "file": "tests/trades-f08-successor.test.ts",
+  "commit": "e5f435a6c34ed2b8269477c57fc802e6741ee2fa",
+  "treeSha256": "edc3a0127f1bd29e0dead696d9abfb26a735843056a9f6d49d94b7ade47687e5",
+  "closureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d",
+  "sourceSha256": "6c2a60460156551887e579f607506bb07779c6191c996c689693eb473d66a1fc",
+  "reporterSha256": "268662782b7422281a1584792ce1bf8a4e694d7d4efdedd5016aa8bf9650861f",
+  "argv": [
+    "--experimental-strip-types",
+    "--experimental-test-isolation=none",
+    "--test-concurrency=1",
+    "--test",
+    "--test-reporter=./.agent/trades-checkpoint-successor/reporter.mjs",
+    "tests/trades-f08-successor.test.ts"
+  ],
+  "environment": {
+    "NODE_ENV": "test",
+    "NODE_DISABLE_COLORS": "1",
+    "NODE_NO_WARNINGS": "1",
+    "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"
+  },
+  "exitCode": 0,
+  "stdout": "{\"type\":\"test:pass\",\"data\":{\"name\":\"authenticates actual sources before exact projection into unchanged F04 and earlier contracts\",\"nesting\":1,\"testNumber\":1,\"details\":{\"duration_ms\":444982.747625,\"type\":\"test\"},\"line\":9,\"column\":2,\"file\":\"tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects self-authorized scope, actual bytes, archives, diffs and forged inverses\",\"nesting\":1,\"testNumber\":2,\"details\":{\"duration_ms\":1.048375,\"type\":\"test\"},\"line\":12,\"column\":2,\"file\":\"tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"preserves complete inherited financial protection and old artifacts without freezing unrelated work\",\"nesting\":1,\"testNumber\":3,\"details\":{\"duration_ms\":0.694209,\"type\":\"test\"},\"line\":15,\"column\":2,\"file\":\"tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects actual modes, symlinks and missing files before inherited projection\",\"nesting\":1,\"testNumber\":4,\"details\":{\"duration_ms\":0.495583,\"type\":\"test\"},\"line\":18,\"column\":2,\"file\":\"tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"seals authentic complete2526-file source closure and refuses content, metadata, private paths or extras\",\"nesting\":1,\"testNumber\":5,\"details\":{\"duration_ms\":1100.069333,\"type\":\"test\"},\"line\":21,\"column\":2,\"file\":\"tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"replays whole authentic original F04 seven and symbols thirteen with provenance and no filtering\",\"nesting\":1,\"testNumber\":6,\"details\":{\"duration_ms\":265102.602417,\"type\":\"test\"},\"line\":22,\"column\":2,\"file\":\"tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"F08 exact identity successor retains all accepted historical evidence\",\"nesting\":0,\"testNumber\":1,\"details\":{\"duration_ms\":711189.078875,\"type\":\"suite\"},\"line\":8,\"column\":1,\"file\":\"tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"tests 6\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"suites 1\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"pass 6\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"fail 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"cancelled 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"skipped 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"todo 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"duration_ms 711332.971292\",\"level\":\"info\"}}\n{\"type\":\"test:summary\",\"data\":{\"success\":true,\"counts\":{\"tests\":6,\"failed\":0,\"passed\":6,\"cancelled\":0,\"skipped\":0,\"todo\":0,\"topLevel\":1,\"suites\":1},\"duration_ms\":711332.971292}}\n",
+  "stderr": "",
+  "rawStdout": "{\"type\":\"test:pass\",\"data\":{\"name\":\"authenticates actual sources before exact projection into unchanged F04 and earlier contracts\",\"nesting\":1,\"testNumber\":1,\"details\":{\"duration_ms\":444982.747625,\"type\":\"test\"},\"line\":9,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ/tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects self-authorized scope, actual bytes, archives, diffs and forged inverses\",\"nesting\":1,\"testNumber\":2,\"details\":{\"duration_ms\":1.048375,\"type\":\"test\"},\"line\":12,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ/tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"preserves complete inherited financial protection and old artifacts without freezing unrelated work\",\"nesting\":1,\"testNumber\":3,\"details\":{\"duration_ms\":0.694209,\"type\":\"test\"},\"line\":15,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ/tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"rejects actual modes, symlinks and missing files before inherited projection\",\"nesting\":1,\"testNumber\":4,\"details\":{\"duration_ms\":0.495583,\"type\":\"test\"},\"line\":18,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ/tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"seals authentic complete2526-file source closure and refuses content, metadata, private paths or extras\",\"nesting\":1,\"testNumber\":5,\"details\":{\"duration_ms\":1100.069333,\"type\":\"test\"},\"line\":21,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ/tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"replays whole authentic original F04 seven and symbols thirteen with provenance and no filtering\",\"nesting\":1,\"testNumber\":6,\"details\":{\"duration_ms\":265102.602417,\"type\":\"test\"},\"line\":22,\"column\":2,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ/tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:pass\",\"data\":{\"name\":\"F08 exact identity successor retains all accepted historical evidence\",\"nesting\":0,\"testNumber\":1,\"details\":{\"duration_ms\":711189.078875,\"type\":\"suite\"},\"line\":8,\"column\":1,\"file\":\"/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ/tests/trades-f08-successor.test.ts\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"tests 6\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"suites 1\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"pass 6\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"fail 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"cancelled 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"skipped 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"todo 0\",\"level\":\"info\"}}\n{\"type\":\"test:diagnostic\",\"data\":{\"nesting\":0,\"message\":\"duration_ms 711332.971292\",\"level\":\"info\"}}\n{\"type\":\"test:summary\",\"data\":{\"success\":true,\"counts\":{\"tests\":6,\"failed\":0,\"passed\":6,\"cancelled\":0,\"skipped\":0,\"todo\":0,\"topLevel\":1,\"suites\":1},\"duration_ms\":711332.971292}}\n",
+  "restoredRoot": "/Users/king/Developer/vertsai-app-dark/.next/release-change-verification/head-replay-d0uRDJ",
+  "events": [
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "authenticates actual sources before exact projection into unchanged F04 and earlier contracts",
+        "nesting": 1,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 444982.747625,
+          "type": "test"
+        },
+        "line": 9,
+        "column": 2,
+        "file": "tests/trades-f08-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects self-authorized scope, actual bytes, archives, diffs and forged inverses",
+        "nesting": 1,
+        "testNumber": 2,
+        "details": {
+          "duration_ms": 1.048375,
+          "type": "test"
+        },
+        "line": 12,
+        "column": 2,
+        "file": "tests/trades-f08-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "preserves complete inherited financial protection and old artifacts without freezing unrelated work",
+        "nesting": 1,
+        "testNumber": 3,
+        "details": {
+          "duration_ms": 0.694209,
+          "type": "test"
+        },
+        "line": 15,
+        "column": 2,
+        "file": "tests/trades-f08-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "rejects actual modes, symlinks and missing files before inherited projection",
+        "nesting": 1,
+        "testNumber": 4,
+        "details": {
+          "duration_ms": 0.495583,
+          "type": "test"
+        },
+        "line": 18,
+        "column": 2,
+        "file": "tests/trades-f08-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "seals authentic complete2526-file source closure and refuses content, metadata, private paths or extras",
+        "nesting": 1,
+        "testNumber": 5,
+        "details": {
+          "duration_ms": 1100.069333,
+          "type": "test"
+        },
+        "line": 21,
+        "column": 2,
+        "file": "tests/trades-f08-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "replays whole authentic original F04 seven and symbols thirteen with provenance and no filtering",
+        "nesting": 1,
+        "testNumber": 6,
+        "details": {
+          "duration_ms": 265102.602417,
+          "type": "test"
+        },
+        "line": 22,
+        "column": 2,
+        "file": "tests/trades-f08-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:pass",
+      "data": {
+        "name": "F08 exact identity successor retains all accepted historical evidence",
+        "nesting": 0,
+        "testNumber": 1,
+        "details": {
+          "duration_ms": 711189.078875,
+          "type": "suite"
+        },
+        "line": 8,
+        "column": 1,
+        "file": "tests/trades-f08-successor.test.ts"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "tests 6",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "suites 1",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "pass 6",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "fail 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "cancelled 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "skipped 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "todo 0",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:diagnostic",
+      "data": {
+        "nesting": 0,
+        "message": "duration_ms 711332.971292",
+        "level": "info"
+      }
+    },
+    {
+      "type": "test:summary",
+      "data": {
+        "success": true,
+        "counts": {
+          "tests": 6,
+          "failed": 0,
+          "passed": 6,
+          "cancelled": 0,
+          "skipped": 0,
+          "todo": 0,
+          "topLevel": 1,
+          "suites": 1
+        },
+        "duration_ms": 711332.971292
+      }
+    }
+  ],
+  "beforeClosureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d",
+  "afterClosureSha256": "0e4882d245fba218a53dcce85a1b28a6aef01ce8cdbc839e19afe198b43e2c3d"
+}

@@ -1,0 +1,327 @@
+ M app/(auth)/layout.tsx
+ M app/(marketing)/about/page.tsx
+ M app/(marketing)/contact/page.tsx
+ M app/(marketing)/pricing/page.tsx
+ M app/(marketing)/principles/page.tsx
+ M app/(marketing)/privacy/page.tsx
+ M app/(marketing)/product/growth/development/page.tsx
+ M app/(marketing)/product/growth/page.tsx
+ M app/(marketing)/product/growth/trading-memory/page.tsx
+ M app/(marketing)/product/intelligence/coach/page.tsx
+ M app/(marketing)/product/intelligence/insights/page.tsx
+ M app/(marketing)/product/intelligence/page.tsx
+ M app/(marketing)/product/page.tsx
+ M app/(marketing)/product/trading/accounts/page.tsx
+ M app/(marketing)/product/trading/calendar/page.tsx
+ M app/(marketing)/product/trading/finance/page.tsx
+ M app/(marketing)/product/trading/page.tsx
+ M app/(marketing)/product/trading/playbook/page.tsx
+ M app/(marketing)/product/trading/trades/page.tsx
+ M app/(marketing)/terms/page.tsx
+ M app/api/auth/session/route.ts
+ M app/app/(home)/loading.tsx
+ M app/app/(home)/page.tsx
+ M app/app/accounts/[accountId]/edit/page.tsx
+ M app/app/accounts/[accountId]/page.tsx
+ M app/app/accounts/actions.ts
+ M app/app/accounts/new/loading.tsx
+ M app/app/accounts/new/page.tsx
+ M app/app/ai-coach/(workspace)/layout.tsx
+ M app/app/ai-coach/conversation-actions.ts
+ M app/app/calendar/actions.ts
+ M app/app/calendar/loading.tsx
+ M app/app/calendar/page.tsx
+ M app/app/development/actions.ts
+ M app/app/development/loading.tsx
+ M app/app/development/new/loading.tsx
+ M app/app/development/new/page.tsx
+ M app/app/development/page.tsx
+ M app/app/finance/(workspace)/allocation/page.tsx
+ M app/app/finance/(workspace)/evaluations/page.tsx
+ M app/app/finance/(workspace)/layout.tsx
+ M app/app/finance/(workspace)/page.tsx
+ M app/app/finance/(workspace)/payouts/page.tsx
+ M app/app/finance/(workspace)/transactions/page.tsx
+ M app/app/finance/(workspace)/withdrawals/page.tsx
+ M app/app/finance/actions.ts
+ M app/app/finance/loading.tsx
+ M app/app/insights/actions.ts
+ M app/app/insights/loading.tsx
+ M app/app/insights/page.tsx
+ M app/app/layout.tsx
+ M app/app/playbook/[setupId]/edit/page.tsx
+ M app/app/playbook/[setupId]/page.tsx
+ M app/app/playbook/actions.ts
+ M app/app/playbook/loading.tsx
+ M app/app/playbook/new/page.tsx
+ M app/app/playbook/page.tsx
+ M app/app/settings/actions.ts
+ M app/app/settings/loading.tsx
+ M app/app/settings/page.tsx
+ M app/app/settings/settings-screen.tsx
+ M app/app/trades/[tradeId]/edit/loading.tsx
+ M app/app/trades/[tradeId]/edit/page.tsx
+ M app/app/trades/[tradeId]/journal-actions.ts
+ M app/app/trades/[tradeId]/page.tsx
+ M app/app/trades/actions.ts
+ M app/app/trades/import/actions.ts
+ M app/app/trades/import/enrichment-actions.ts
+ M app/app/trades/import/handoff-actions.ts
+ M app/app/trades/import/job-actions.ts
+ M app/app/trades/import/mapping-actions.ts
+ M app/app/trades/import/preset-actions.ts
+ M app/app/trades/import/preview-actions.ts
+ M app/app/trades/import/workflow-actions.ts
+ M app/app/trades/loading.tsx
+ M app/app/trades/new/loading.tsx
+ M app/app/trades/new/page.tsx
+ M app/app/trades/page.tsx
+ M app/layout.tsx
+ M components/app/AccountEquityPro.tsx
+ M components/app/AccountForm.tsx
+ M components/app/AccountPro.tsx
+ M components/app/AccountProPanels.tsx
+ M components/app/AccountRecentTrades.tsx
+ M components/app/AccountsEntryLoading.tsx
+ M components/app/AccountsFirstRun.tsx
+ M components/app/AccountsWorkspace.tsx
+ D components/app/AppHeroField.tsx
+ M components/app/AppRouteLoading.tsx
+ M components/app/CalendarChrome.tsx
+ M components/app/CalendarEntryLoading.tsx
+ M components/app/CalendarLayout.tsx
+ M components/app/CalendarMonthPicker.tsx
+ M components/app/CalendarToolbar.tsx
+ D components/app/ConsistencyFrame.tsx
+ D components/app/DeleteAccountForm.tsx
+ D components/app/DeleteSetupForm.tsx
+ M components/app/DevelopmentEntryLoading.tsx
+ M components/app/DevelopmentFirstRun.tsx
+ M components/app/DevelopmentScreen.tsx
+ M components/app/FinanceFirstRun.tsx
+ M components/app/InsightsFirstRun.tsx
+ M components/app/PlaybookChrome.tsx
+ M components/app/PlaybookFirstRun.tsx
+ M components/app/PlaybookParts.tsx
+ D components/app/RecentTradesTable.tsx
+ M components/app/SetupForm.tsx
+ D components/app/StartSteps.tsx
+ M components/app/TradeScreenshots.tsx
+ M components/app/TradesChrome.tsx
+ M components/app/TradesEntryLoading.tsx
+ M components/app/WorkspaceMountain.tsx
+ M components/app/coach/CoachPortrait.tsx
+ M components/app/development/DevelopmentSkeleton.tsx
+ M components/app/development/FocusWorkspace.tsx
+ D components/app/finance/ActiveTabIntoView.tsx
+ M components/app/finance/AllocationView.tsx
+ M components/app/finance/EntryForm.tsx
+ M components/app/finance/EvaluationsView.tsx
+ D components/app/finance/FinanceCharts.tsx
+ M components/app/finance/FinanceChrome.tsx
+ M components/app/finance/FinanceDialog.tsx
+ M components/app/finance/FinanceEntryLoading.tsx
+ M components/app/finance/FinanceLoadingShape.tsx
+ M components/app/finance/FinanceWorkspace.tsx
+ M components/app/finance/TransactionsView.tsx
+ D components/app/finance/WithdrawalsView.tsx
+ M components/app/import/GenericTradeImport.tsx
+ M components/app/import/ImportFields.tsx
+ M components/app/import/TradeImportEntry.tsx
+ M components/app/insights/InsightCharts.tsx
+ M components/app/insights/InsightsScreen.tsx
+ M components/app/insights/InsightsSkeleton.tsx
+ M components/app/trades/TradeChartPanel.tsx
+ M components/app/trades/TradeDetail.tsx
+ M components/app/trades/TradeFills.tsx
+ M components/app/trades/TradeJournalForm.tsx
+ M components/app/trades/TradeOverview.tsx
+ M components/app/trades/TradesFilters.tsx
+ M components/app/trades/TradesList.tsx
+ M components/app/trades/TradesStates.tsx
+ M components/app/trades/TradesSummaryBand.tsx
+ M components/app/trades/TradesSummaryClosed.tsx
+ M components/app/trades/TradesSummaryOpen.tsx
+ M components/app/trades/TradesSummaryParts.tsx
+ M components/app/trades/TradesSummaryShell.tsx
+ M components/app/trades/trades-ui.tsx
+ M components/auth/AuthForm.tsx
+ M components/brand/Logo.tsx
+ M components/layout/MobileNav.tsx
+ M components/layout/Sidebar.tsx
+ M components/layout/SidebarUser.tsx
+ M components/marketing/diagrams/EdgeOwnership.tsx
+ M components/marketing/diagrams/EvidenceChain.tsx
+ D components/marketing/diagrams/Mirror.tsx
+ D components/marketing/diagrams/TheLimit.tsx
+ M components/site/AreaDemo.tsx
+ M components/site/CoachFace.tsx
+ M components/site/HomeHero.tsx
+ M components/site/IntroVisuals.tsx
+ M components/site/Parts.tsx
+ D components/site/ProductPages.tsx
+ M components/site/SiteFooter.tsx
+ M components/site/SiteHeader.tsx
+ M components/site/site.css
+ M lib/auth/client.ts
+ M lib/coach.ts
+ M lib/development/directive.ts
+ M lib/development/scope.ts
+ M lib/development/view.ts
+ M lib/firestore/preferences.ts
+ M lib/insights/store.ts
+ M lib/insights/view.ts
+ M lib/navigation.ts
+ M lib/pricing.ts
+ M lib/theme.ts
+ M lib/trading/calendar-stats.ts
+ M lib/trading/evaluation-rules.ts
+ M lib/trading/finance-metrics.ts
+ M lib/trading/finance-period.ts
+ M lib/trading/onboarding.ts
+ M next.config.ts
+ M package-lock.json
+ M package.json
+ M tests/account-analytics.test.ts
+ M tests/account-detail-polish.test.ts
+ M tests/account-edit-form.test.ts
+ M tests/account-performance.test.ts
+ M tests/account-starting-balance.test.ts
+ M tests/accounts-loading-state.test.ts
+ M tests/auth-ui.test.ts
+ M tests/calendar-actions.test.ts
+ M tests/calendar-entries.test.ts
+ M tests/calendar-loading-state.test.ts
+ M tests/coach-named-journal.test.ts
+ M tests/coach-reply-pipeline.test.ts
+ M tests/coach-subject-journal-r4.test.ts
+ M tests/development.test.ts
+ M tests/finance-account-types.test.ts
+ M tests/finance-loading-state.test.ts
+ M tests/finance-repository.test.ts
+ M tests/finance-responsive.test.ts
+ M tests/finance.test.ts
+ M tests/helpers/import-phase-3-slice-12.ts
+ M tests/helpers/import-phase-5.ts
+ M tests/helpers/trades-financial-action.ts
+ M tests/import-phase-3-handoff-actions.test.ts
+ M tests/import-phase-3-saved-mapping-actions.test.ts
+ M tests/import-phase-3-session-actions.test.ts
+ M tests/import-phase-3-session-preview-actions.test.ts
+ M tests/import-phase-3-session-review-actions.test.ts
+ M tests/import-phase-4-progress.test.ts
+ M tests/insights.test.ts
+ M tests/navigation-loading.test.ts
+ M tests/onboarding.test.ts
+ M tests/playbook-loading-state.test.ts
+ M tests/playbook-presentation.test.ts
+ M tests/playbook-screenshots.test.ts
+ M tests/screen-loading-state.test.ts
+ M tests/theme.test.ts
+ M tests/trade-create-action.test.ts
+ M tests/trade-forms-frame.test.ts
+ M tests/trade-import-action.test.ts
+ M tests/trade-journal-repository.test.ts
+ M tests/trade-list-actions.test.ts
+ M tests/trade-overview-presentation.test.ts
+ M tests/trade-playbook-ux.test.ts
+ M tests/trades-loading-state.test.ts
+ M tests/trades-ux.test.ts
+ M tests/workspace-mountain.test.ts
+?? app/(auth)/forgot-password/
+?? app/api/billing/
+?? app/api/stripe/
+?? app/app/(home)/day-note-actions.ts
+?? app/app/accounts/[accountId]/edit/loading.tsx
+?? app/app/calendar/review-actions.ts
+?? app/app/development/history/
+?? app/app/development/review/
+?? app/app/finance/finance-standing.ts
+?? app/app/playbook/[setupId]/edit/loading.tsx
+?? app/app/playbook/[setupId]/loading.tsx
+?? app/app/playbook/new/loading.tsx
+?? app/app/trial-note-actions.ts
+?? app/dev/email/
+?? components/app/AccountFormLoading.tsx
+?? components/app/AccountFormPreview.tsx
+?? components/app/AccountManage.tsx
+?? components/app/AccountPageLoading.tsx
+?? components/app/AccountPro.module.css
+?? components/app/CalendarFaceOff.tsx
+?? components/app/CalendarFirstRun.tsx
+?? components/app/CalendarMonth.tsx
+?? components/app/FirstRunMotion.tsx
+?? components/app/FirstRunSteps.tsx
+?? components/app/LinkPendingIcon.tsx
+?? components/app/NestedRouteLoading.tsx
+?? components/app/PlaybookList.tsx
+?? components/app/RouteFreshness.tsx
+?? components/app/SetupLoading.tsx
+?? components/app/SetupView.tsx
+?? components/app/TransitionStyles.tsx
+?? components/app/development/FocusParts.tsx
+?? components/app/development/FocusRing.tsx
+?? components/app/development/ReviewWorkspace.tsx
+?? components/app/development/StartPanel.tsx
+?? components/app/development/card-styles.ts
+?? components/app/finance/FinanceHeader.tsx
+?? components/app/finance/MoneyFlowView.tsx
+?? components/app/finance/OverviewParts.tsx
+?? components/app/finance/shell-accounts.tsx
+?? components/app/home/
+?? components/app/import/import-glass.ts
+?? components/app/insights/InsightsLedger.tsx
+?? components/app/playbook-view.ts
+?? components/app/trades/TradeFormGuide.tsx
+?? components/app/trades/TradeFormPreview.tsx
+?? components/app/trades/TradeImportLoading.tsx
+?? components/app/trades/TradesFirstRun.tsx
+?? components/app/trades/glass.ts
+?? components/app/trial/
+?? components/auth/AuthAside.tsx
+?? components/auth/ResetForm.tsx
+?? components/brand/ContourArt.module.css
+?? components/brand/ContourArt.tsx
+?? components/site/AreaParts.tsx
+?? components/site/PlayOnce.tsx
+?? components/site/ProductMap.tsx
+?? components/site/about/
+?? components/site/accounts/
+?? components/site/calendar/
+?? components/site/contact/
+?? components/site/finance/
+?? components/site/intelligence/
+?? components/site/legal/
+?? components/site/playbook/
+?? components/site/pricing/
+?? components/site/principles/
+?? components/site/trades/
+?? docs/billing/
+?? lib/billing/
+?? lib/contact.ts
+?? lib/display-name.ts
+?? lib/email/
+?? lib/firestore/billing.ts
+?? lib/first-run.ts
+?? lib/home/
+?? lib/route-pattern.ts
+?? lib/server/day-reviews.ts
+?? lib/trading/calendar-face-groups.ts
+?? public/brand/team-king-logo.webp
+?? public/brand/team-nora-logo.webp
+?? public/brand/team-sophia.webp
+?? public/brand/team-theo-logo.webp
+?? tests/account-delete-action.test.ts
+?? tests/billing-entitlement.test.ts
+?? tests/billing-switch.test.ts
+?? tests/calendar-face-side.test.ts
+?? tests/day-note.test.ts
+?? tests/day-reviews.test.ts
+?? tests/display-name.test.ts
+?? tests/finance-break-even-since.test.ts
+?? tests/paid-actions.test.ts
+?? tests/password-reset.test.ts
+?? tests/screen-transitions.test.ts
+?? tests/settings-coach.test.ts
+?? tests/theme-sign-in.test.ts
+?? tests/trial-note.test.ts

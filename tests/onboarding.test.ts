@@ -90,7 +90,7 @@ describe("the getting-started rail", () => {
 
   it("says what each step is for", () => {
     const [account, trade, setup] = onboardingSteps({ hasAccounts: false, hasTrades: false });
-    assert.equal(account.body, "Evaluation, funded or cash — give your trades somewhere to belong.");
+    assert.equal(account.body, "Evaluation, funded or cash. Give your trades somewhere to belong.");
     assert.equal(trade.body, "What you did, and the account you traded from.");
     assert.equal(setup.body, "Your rules, in your words, before the pressure.");
   });

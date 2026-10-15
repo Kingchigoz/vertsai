@@ -9,10 +9,9 @@ import type { TradingAccount } from "@/lib/trading/accounts";
 import type { InsightScope } from "@/lib/insights/types";
 import { AppPage } from "@/components/layout/AppPage";
 import { buttonClassName } from "@/components/ui/Button";
-import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
 import { insightIdFromRef } from "@/lib/insights/handoff-ref";
 import { InsightsFirstRun } from "@/components/app/InsightsFirstRun";
-import { InsightsScreen } from "@/components/app/insights/InsightsScreen";
+import { InsightsLedger } from "@/components/app/insights/InsightsLedger";
 import { InsightsScopeSelect, type ScopeOption } from "@/components/app/insights/InsightsScopeSelect";
 import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { DIRECTIVE } from "@/lib/insights/directive";
@@ -121,14 +120,15 @@ async function populated(uid: string, scope: InsightScope, accounts: readonly Tr
   const askWording = Boolean(report && !worded && loaded.ok && loaded.settled && report.insights.length > 0 && insightsModelConfigured()) && !(await wordingAllowanceSpent(uid));
 
   /*
-   * The same shell as Calendar and Finance: the mountain across the top, the workspace's own
-   * width and gutters, the title and selector where they are on every other page.
+   * The redesign "the ledger" (2026-10-14), in the same frame as Calendar and Finance: the
+   * workspace's own width and gutters, the title and selector where they are on every other page,
+   * and, like them since their redesigns, no mountain.
    */
   return (
-    <WorkspaceBackdrop theme={theme}>
+    <>
       <AppPage className="py-6">
         {report ? (
-          <InsightsScreen
+          <InsightsLedger
             key={report.datasetVersion}
             report={report}
             accountNames={Object.fromEntries(accounts.map((a) => [a.id, a.name]))}
@@ -145,7 +145,7 @@ async function populated(uid: string, scope: InsightScope, accounts: readonly Tr
           <InsightsUnavailable chooser={chooser} retryHref={`/app/insights?account=${encodeURIComponent(scopeParam(scope))}`} />
         )}
       </AppPage>
-    </WorkspaceBackdrop>
+    </>
   );
 }
 

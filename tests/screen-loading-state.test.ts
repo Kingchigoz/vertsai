@@ -42,16 +42,17 @@ describe("Insights and Development: the screen that is coming, from the signed-i
     const entry = src("components/app/InsightsEntryLoading.tsx");
     const firstRun = src("components/app/InsightsFirstRun.tsx");
     assert.match(entry, /frame === "with-account" \? \(\s*workspace/);
-    /* Populated Insights lives in the shared workspace shell, mountain included, and so does its loading shape. */
-    assert.match(src("app/app/insights/loading.tsx"), /<WorkspaceLoadingBackdrop>\s*<InsightsSkeleton \/>\s*<\/WorkspaceLoadingBackdrop>/);
+    /* Populated Insights (redesign "the ledger", 2026-10-14) has no mountain, and neither has its loading shape. */
+    assert.match(src("app/app/insights/loading.tsx"), /workspace=\{<InsightsSkeleton \/>\}/);
     assert.match(src("components/app/insights/InsightsSkeleton.tsx"), /<AccountSelectPlaceholder \/>/);
-    assert.match(src("app/app/insights/page.tsx"), /<WorkspaceBackdrop theme=\{theme\}>\s*<AppPage className="py-6">/);
+    assert.match(src("app/app/insights/page.tsx"), /<>\s*<AppPage className="py-6">\s*\{report \? \(\s*<InsightsLedger/);
+    assert.doesNotMatch(src("app/app/insights/page.tsx"), /WorkspaceBackdrop/);
     assert.match(entry, /<InsightsFirstRun theme=\{theme\} accounts=\{\[\]\} account=\{undefined\} accountHref=\{noHref\} \/>/);
     assert.match(firstRun, /\{chooser \?\? \(account \? \(\s*<CalendarAccountSelect accounts=\{accounts\} account=\{account\} href=\{accountHref\} \/>\s*\) : null\)\}/, "the first-run's own chooser is unchanged");
     const page = src("app/app/insights/page.tsx");
     assert.doesNotMatch(page, /AccountSelectPlaceholder/, "the page never passes a stand-in");
     assert.match(page, /const chooser = <InsightsScopeSelect options=\{options\} current=\{scopeParam\(scope\)\} \/>;/);
-    assert.match(page, /<InsightsScreen[\s\S]*?chooser=\{chooser\}/);
+    assert.match(page, /<InsightsLedger[\s\S]*?chooser=\{chooser\}/);
   });
 
   it("Development: the workspace for a trader with a focus, the first run without one, neutral when unknown", () => {
@@ -69,14 +70,24 @@ describe("Insights and Development: the screen that is coming, from the signed-i
     assert.equal(frame(presenceTag("trader-b")), "neutral", "another trader's hint is ignored");
   });
 
-  it("Development's loading frames are the screens themselves: the first run, or the workspace's shape in the mountain shell", () => {
+  it("Development's loading frames are the screens themselves: the first run, or the workspace's shape in the page's own frame", () => {
     const page = src("app/app/development/page.tsx");
     const entry = src("components/app/DevelopmentEntryLoading.tsx");
-    assert.match(entry, /<DevelopmentScreen theme=\{theme\} action=\{null\} \/>/);
-    assert.match(page, /<DevelopmentScreen theme=\{theme\} action=\{/);
-    assert.match(src("app/app/development/loading.tsx"), /<WorkspaceLoadingBackdrop>\s*<DevelopmentSkeleton \/>\s*<\/WorkspaceLoadingBackdrop>/);
-    assert.match(page, /<WorkspaceBackdrop theme=\{theme\}>\s*<AppPage className="py-6">/);
-    assert.match(src("components/app/DevelopmentScreen.tsx"), /<DevelopmentFirstRun theme=\{theme\} action=\{action\}>/);
+    /* 4l (King, 2026-10-14): the loading frame draws the same first run, with no destination and no suggestion. */
+    assert.match(entry, /<DevelopmentScreen start=\{\{ hasAccount: known\.accounts === false \? false : null, suggestion: null \}\} \/>/);
+    assert.match(page, /<DevelopmentScreen start=\{\{ hasAccount: accounts\.length > 0, suggestion:/);
+    /* Option C (King, 2026-10-14): no backdrop on the page or its loading frame; both in AppPage. */
+    assert.match(src("app/app/development/loading.tsx"), /workspace=\{<DevelopmentSkeleton \/>\}/);
+    assert.doesNotMatch(src("app/app/development/loading.tsx"), /WorkspaceLoadingBackdrop/);
+    assert.doesNotMatch(page, /WorkspaceBackdrop/);
+    assert.match(page, /<AppPage className="py-6">\s*\{already \?/);
+    assert.match(src("components/app/development/DevelopmentSkeleton.tsx"), /<AppPage className="py-6">/);
+    for (const path of ["app/app/development/new/loading.tsx", "app/app/development/review/loading.tsx", "app/app/development/history/loading.tsx"]) {
+      assert.match(src(path), /<AppPage className="py-6">/, path);
+      assert.doesNotMatch(src(path), /WorkspaceLoadingBackdrop|cookies\(|firestore/, `${path}: no backdrop, reads nothing`);
+    }
+    assert.match(src("components/app/DevelopmentScreen.tsx"), /<DevelopmentFirstRun start=\{start\} \/>/);
+    assert.match(src("components/app/DevelopmentFirstRun.tsx"), /hasAccount: boolean \| null;/);
   });
 
   it("neither invents data, draws a mountain, or reads anything but cookies while loading", () => {
@@ -88,7 +99,9 @@ describe("Insights and Development: the screen that is coming, from the signed-i
     for (const path of ["components/app/InsightsEntryLoading.tsx", "components/app/DevelopmentEntryLoading.tsx"]) {
       const entry = src(path);
       assert.doesNotMatch(entry, /WorkspaceMountain|WorkspaceBackdrop|WorkspaceLoadingBackdrop/, path);
-      assert.match(entry, /if \(frame === "neutral" \|\| !theme\)/, `${path}: no theme cookie, no guessed artwork`);
+      /* Insights' first run has artwork per theme; Development's (4l) is drawn in tokens and needs none. */
+      if (path.includes("Insights")) assert.match(entry, /if \(frame === "neutral" \|\| !theme\)/, `${path}: no theme cookie, no guessed artwork`);
+      else assert.doesNotMatch(entry.replace(/\/\*[\s\S]*?\*\//g, ""), /theme/iu, `${path}: no theme needed, so none read`);
     }
   });
 
@@ -113,22 +126,26 @@ describe("Settings: the page itself, with only the signed-in identity held", () 
   const page = src("app/app/settings/page.tsx");
 
   it("draws the page's own sections, in the page's own order", () => {
-    const order = (source: string) => ["<SettingsHeader />", "<SettingsAccount>", "<SettingsAppearance", "<SettingsUpcoming />"].map((tag) => source.indexOf(tag));
+    const order = (source: string) => ["<SettingsHeader />", "<SettingsAccount>", "<SettingsAppearance", "<SettingsCoach", "<SettingsHelp />"].map((tag) => source.indexOf(tag));
     for (const source of [loading, page]) {
       const at = order(source);
-      assert.ok(at.every((i) => i >= 0) && at.every((i, n) => n === 0 || i > at[n - 1]!), "header, account, appearance, upcoming");
+      assert.ok(at.every((i) => i >= 0) && at.every((i, n) => n === 0 || i > at[n - 1]!), "header, account, appearance, coach, help");
     }
     assert.match(loading, /<div data-route-loading="Settings" className=\{SETTINGS_COLUMN\}>/);
     assert.match(page, /<div className=\{SETTINGS_COLUMN\}>/);
   });
 
-  it("holds only who is signed in, in the identity row's own shape, and never touches the sign-out itself", () => {
+  it("holds only who is signed in and their coach, each in its own shape, and never touches the sign-out itself", () => {
     assert.match(loading, /<SettingsAccount>\s*<IdentityPlaceholder \/>\s*<\/SettingsAccount>/);
-    assert.match(page, /<SettingsAccount>\s*<SidebarUser name=\{user\.name\} email=\{user\.email\} \/>\s*<\/SettingsAccount>/);
+    assert.match(page, /<SettingsAccount>\s*<SidebarUser name=\{name\} email=\{user\.email\} saveName=\{saveDisplayNameAction\} \/>\s*<\/SettingsAccount>/);
+    assert.match(loading, /<SettingsCoach coach=\{undefined\} style=\{null\} \/>/);
     assert.doesNotMatch(loading, /SidebarUser|signOut/);
     const screen = src("app/app/settings/settings-screen.tsx");
-    assert.match(screen, /size-10 shrink-0 rounded-full border/, "the initials disc");
-    assert.match(screen, /h-11 shrink-0 items-center gap-2 rounded-full border px-5 text-small/, "the sign-out button's box");
+    const identity = src("components/layout/SidebarUser.tsx");
+    assert.match(screen, /bg-surface-raised size-14 shrink-0 rounded-full/, "the initials disc");
+    assert.match(identity, /size-14 shrink-0 place-items-center rounded-full/, "the same disc in the real row");
+    assert.match(screen, /h-11 shrink-0 items-center gap-2 rounded-full border px-5 text-small font-medium/, "the sign-out button's box");
+    assert.match(identity, /h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full border px-5 text-small font-medium/, "the same box in the real row");
   });
 
   it("sets the theme control from the cookie the page starts from, and reads nothing else", () => {

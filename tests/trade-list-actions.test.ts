@@ -87,6 +87,7 @@ function harness(trades: StoredTrade[] = [trade()]) {
       },
     },
     "@/lib/auth/session": { getSessionUser: async () => ({ uid: "owner" }) },
+    "@/lib/billing/access": { paidAccessRefusal: async () => null },
     "@/lib/firestore/accounts": { getAccount: async () => ({ id: "account-1" }) },
     "@/lib/firestore/trades": {
       MalformedTradeError,

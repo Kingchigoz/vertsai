@@ -242,6 +242,9 @@ describe("the account dashboard", () => {
    */
   it("shows firm rules only where the account actually has them", () => {
     assert.match(page, /rules=\{rulesPresentation \? rules : \[\]\}/);
-    assert.match(pro, /\{primaryRules\.length > 0 \? \(/);
+    assert.match(pro, /const targetRule = primaryRules\.find\(\(rule\) => rule\.term === "Profit target"\)/);
+    assert.match(pro, /const lossRules = primaryRules\.filter\(\(rule\) => rule\.term !== "Profit target"\)/);
+    assert.match(pro, /\{lossRules\.length > 0 \? \(/);
+    assert.match(pro, /\{lossRules\.map\(\(rule\) => \(/);
   });
 });

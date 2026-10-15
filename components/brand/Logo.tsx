@@ -57,10 +57,26 @@ export function Logo({
    * wordmark inside it is made to be read against a dark rail and all but disappears on a
    * white one, which is a legibility fault rather than a stylistic preference.
    */
-  theme?: Theme;
+  theme?: Theme | "follow";
   className?: string;
   priority?: boolean;
 }) {
+  /*
+   * In the app, follow the page's own theme (King, 2026-10-14: in light the top logo lost its
+   * letters). Both lockups are drawn and the one for the other theme is hidden by the
+   * `data-theme` the app sets on <html>, so the mark is right on the first paint, right
+   * after the theme changes, and in the phone bar, which is never told the theme.
+   */
+  if (variant === "horizontal" && theme === "follow") {
+    return (
+      <>
+        <Logo variant="horizontal" theme="dark" className={`in-[[data-theme=light]]:hidden ${className ?? ""}`} priority={priority} />
+        <span className="hidden in-[[data-theme=light]]:block">
+          <Logo variant="horizontal" theme="light" className={className} priority={priority} />
+        </span>
+      </>
+    );
+  }
   if (variant === "horizontal" && theme === "light") {
     /*
      * Block-level, capped at its own content. Left to stretch it reports a footprint far

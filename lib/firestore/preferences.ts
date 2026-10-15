@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getAdminDb } from "@/lib/firestore/admin";
+import { readDisplayName } from "@/lib/display-name";
 import { readTheme, type Theme } from "@/lib/theme";
 import { parseScope, serialiseScope, type AccountScope } from "@/lib/trading/scope";
 
@@ -53,6 +54,23 @@ export async function getThemePreference(uid: string): Promise<Theme | null> {
 export async function setThemePreference(uid: string, theme: Theme): Promise<void> {
   await preferencesDoc(uid).set(
     { theme, updatedAt: new Date().toISOString() },
+    { merge: true },
+  );
+}
+
+/**
+ * The name Vertsai shows this trader by, when they have set one in Settings. Null means
+ * they never have, and the name from how they signed in is used. Coach keeps its own
+ * "what should I call you" answer and does not read this.
+ */
+export async function getDisplayNamePreference(uid: string): Promise<string | null> {
+  const doc = await preferencesDoc(uid).get();
+  return readDisplayName(doc.exists ? doc.data()?.displayName : undefined);
+}
+
+export async function setDisplayNamePreference(uid: string, name: string): Promise<void> {
+  await preferencesDoc(uid).set(
+    { displayName: name, updatedAt: new Date().toISOString() },
     { merge: true },
   );
 }

@@ -118,8 +118,6 @@ describe("the Calendar loading frames", () => {
   const entry = src("components/app/CalendarEntryLoading.tsx");
   const chrome = src("components/app/CalendarChrome.tsx");
   const page = src("app/app/calendar/page.tsx");
-  const grid = src("components/app/CalendarMonthGrid.tsx");
-  const stats = src("components/app/CalendarMonthStats.tsx");
 
   it("decides in the browser at the click, from the signed-in trader's hint, reading cookies only", () => {
     assert.match(entry, /const known = presenceFor\(parsePresence\(usePresenceRaw\(presence\)\), sessionTag\);/);
@@ -132,34 +130,34 @@ describe("the Calendar loading frames", () => {
     assert.match(page, /<CalendarNoAccount \/>/, "the same component as the page");
     const noAccount = entry.slice(entry.indexOf('if (frame === "no-account")'), entry.indexOf("return (\n    <div data-route-loading=\"Calendar\" role=\"status\""));
     assert.doesNotMatch(noAccount, /WorkspaceBackdrop|WorkspaceMountain|WorkspaceLoadingBackdrop/);
-    assert.match(loading, /workspace=\{\s*<WorkspaceLoadingBackdrop>/, "the mountain only with the Calendar itself");
+    /* Since the redesign the Calendar itself has no mountain either, so neither has its frame. */
+    assert.doesNotMatch(loading, /WorkspaceBackdrop|WorkspaceMountain|WorkspaceLoadingBackdrop/);
   });
 
   it("B — draws the page's own heading, tabs and grid structure", () => {
     assert.match(chrome, /<header className=\{CALENDAR_HEADER\}>\s*<CalendarHeading \/>\s*<CalendarAccountSelect/, "the page's header");
     assert.match(entry, /<header className=\{CALENDAR_HEADER\}>\s*<CalendarHeading \/>/, "the same header");
-    assert.match(entry, /<CalendarLayout tabs=\{tabs\} activeTab=\{tab\} toolbarInline=\{tab === "stats"\}/, "the page's own tabs and control row");
+    assert.match(entry, /<CalendarLayout tabs=\{tabs\} activeTab=\{tab\} toolbar=\{null\}>/, "the page's own tabs, with the controls inside the month as on the page");
     assert.match(entry, /<AppPage className="flex flex-col gap-5 py-6">/);
     assert.match(page, /<AppPage className="flex flex-col gap-5 py-6">/);
-    for (const shared of ["GRID_CARD", "ROW", "WEEKDAY_ROW", "WEEKDAY_CELL", "WEEK_HEADING", "DAY_CELL"]) {
-      assert.match(grid, new RegExp(`export const ${shared} =`), `${shared} is the grid's own`);
+    /* Since the redesign (2026-10-14) the month's own layout classes are shared with the frame. */
+    const month = src("components/app/CalendarMonth.tsx");
+    for (const shared of ["ROW_COLS", "WEEK_HEAD", "WEEK_CELL", "DAY_BOX", "WEEKDAYS"]) {
+      assert.match(month, new RegExp(`export const ${shared} =`), `${shared} is the month's own`);
       assert.match(entry, new RegExp(`\\b${shared}\\b`), `the skeleton uses ${shared}`);
     }
-    assert.match(stats, /export const WEEK_BAND = /);
-    assert.match(stats, /<div className=\{WEEK_BAND\}>/, "the real band uses it");
-    assert.match(entry, /<div className=\{WEEK_BAND\}>/, "and so does the skeleton");
   });
 
-  it("B — invents nothing: no day numbers, no figures, no stats panel", () => {
-    const placeholder = entry.slice(entry.indexOf("function GridPlaceholder"));
-    assert.match(placeholder, /<div key=\{weekday\} className=\{cn\(DAY_CELL, column < 6 && "border-r"\)\} \/>/, "empty days");
+  it("B — invents nothing: no day numbers, no figures, no side panel", () => {
+    const placeholder = entry.slice(entry.indexOf("function MonthPlaceholder"));
+    assert.match(placeholder, /<div key=\{weekday\} className=\{cn\(DAY_BOX, column < 6 && "border-line border-r"\)\} \/>/, "empty days");
     /* Text reserved only for its width is invisible and inside an aria-hidden block: never shown, never announced. */
     const shown = entry.replace(/<span className="invisible[^"]*">[^<]*<\/span>/g, "");
     assert.doesNotMatch(shown, /tradingDay|netPnl|formatPnl|formatMoney|totals|\$\d/);
-    assert.match(entry, /<div aria-hidden="true" className="motion-safe:animate-pulse flex flex-wrap items-center gap-x-3 gap-y-2">/, "the control row's reservations are hidden");
-    assert.match(entry, /<div aria-hidden="true" className=\{GRID_CARD\}>/, "the grid's reservations are hidden");
-    assert.doesNotMatch(entry, /22rem|Panel\b/, "no side panel the page does not have");
-    assert.match(entry, /\{tab === "calendar" \? <GridPlaceholder weeks=\{weeks\} \/> : null\}/, "Stats holds nothing beneath its controls");
+    assert.match(entry, /<section aria-hidden="true" className="relative motion-safe:animate-pulse">/, "the month's reservations are hidden");
+    assert.match(entry, /<section aria-hidden="true" className="relative pb-16 motion-safe:animate-pulse">/, "and Stats' too");
+    assert.doesNotMatch(entry, /22rem|23rem|Panel\b/, "no day panel: it starts hidden on the page");
+    assert.match(entry, /\{tab === "calendar" \? <MonthPlaceholder weeks=\{weeks\} \/> : <StatsPlaceholder \/>\}/);
   });
 
   it("C — draws nothing when the state is not known", () => {
@@ -168,7 +166,7 @@ describe("the Calendar loading frames", () => {
 
   it("is told by the page what is true, from the read it already makes", () => {
     assert.match(page, /<PresenceStamp tag=\{presenceTag\(user\.uid\)\} accounts=\{false\} \/>\s*<CalendarNoAccount \/>/);
-    assert.equal(page.match(/<PresenceStamp tag=\{presenceTag\(user\.uid\)\} accounts \/>/g)?.length, 2, "both tabs");
+    assert.equal(page.match(/<PresenceStamp tag=\{presenceTag\(user\.uid\)\} accounts \/>/g)?.length, 3, "both tabs, and the no-trades first run");
     assert.equal(page.match(/listAccounts\(/g)?.length, 1, "no new read");
   });
 });

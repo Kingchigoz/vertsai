@@ -39,9 +39,11 @@ describe("Account picker hydration", () => {
     assert.doesNotMatch(source, /\bcurrencyOptions\(\)/);
     assert.doesNotMatch(source, /\btimezoneOptions\(\)/);
 
-    // The existing Common / All grouping still renders directly from that snapshot.
-    assert.match(source, /currencies\.common\.map/);
-    assert.match(source, /currencies\.others\.map/);
+    // The Common / All grouping still renders directly from that snapshot (the currency
+    // picker receives it as `options`).
+    assert.match(source, /options=\{currencies\}/);
+    assert.match(source, /options\.common\.filter/);
+    assert.match(source, /options\.others\.filter/);
     assert.match(source, /zones\.common\.map/);
     assert.match(source, /zones\.others\.map/);
   });
@@ -98,27 +100,29 @@ describe("Account field-validation presentation", () => {
 
   it("marks ordinary, grouped and advanced Account errors at their own fields", () => {
     for (const mapping of [
-      /error=\{state\.errors\.name\}/,
-      /error=\{amountError\("accountSize", state\.errors\.accountSize\)\}/,
-      /error=\{state\.errors\.phase\}/,
-      /error=\{amountError\("startingBalance", state\.errors\.startingBalance\)\}/,
-      /error=\{state\.errors\.currency\}/,
-      /error=\{state\.errors\.timezone\}/,
-      /error=\{state\.errors\.dayBoundary\}/,
-      /error=\{amountError\([\s\S]*?"dailyLossLimit",[\s\S]*?state\.errors\["rules\.dailyLossLimit"\]/,
-      /error=\{state\.errors\.sourceAccountId\}/,
+      /const err = \(key: string\) => state\.errors\[key as keyof typeof state\.errors\]/,
+      /error=\{err\("name"\)\}/,
+      /error=\{amountError\("accountSize", err\("accountSize"\) \?\? undefined\)\}/,
+      /\{err\("phase"\) \? <Err>\{err\("phase"\)\}<\/Err> : null\}/,
+      /error=\{amountError\("startingBalance", err\("startingBalance"\) \?\? undefined\)\}/,
+      /label="Currency" error=\{err\("currency"\)\}/,
+      /error=\{err\("timezone"\)\}/,
+      /error=\{err\("dayBoundary"\)\}/,
+      /error=\{amountError\("dailyLossLimit", err\("rules\.dailyLossLimit"\) \?\? undefined\)\}/,
+      /err\("sourceAccountId"\)/,
     ]) {
       assert.match(source, mapping);
     }
 
     for (const group of ["category", "markets", "externalIds"]) {
-      assert.match(source, new RegExp(`aria-describedby=\\{state\\.errors\\.${group}`));
+      assert.match(source, new RegExp(`aria-describedby=\\{err\\("${group}"\\) \\? "${group}-error"`));
       assert.match(source, new RegExp(`id="${group}-error"`));
     }
   });
 
   it("opens Advanced settings and moves focus to the first invalid field", () => {
-    assert.match(source, /open=\{mode === "edit" \|\| hasAdvancedErrors\}/);
+    // Folded unless it holds an error (approved redesign, 2026-10-14).
+    assert.match(source, /open=\{hasAdvancedErrors \|\| undefined\}/);
     assert.match(source, /querySelector<HTMLElement>\([\s\S]*aria-invalid/);
     assert.match(source, /invalid\.focus\(\{ preventScroll: true \}\)/);
     assert.match(source, /invalid\.scrollIntoView/);
@@ -155,28 +159,26 @@ describe("what the account form asks for", () => {
 
   it("offers rules to every prop account, named for what it is", () => {
     assert.match(form, /const ruleCapitalKind =/);
-    assert.match(form, /category === "prop" && phase !== "" && capitalKind !== "cash"/);
+    assert.match(form, /prop && phase !== "" \? deriveCapitalKind\(\{ category: "prop", phase \}\) : null/);
+    assert.match(form, /capitalKind && capitalKind !== "cash" \? capitalKind : null/);
     assert.match(form, /const hasRules = ruleCapitalKind !== null;/);
     assert.match(form, /const ruleHeading = ruleCapitalKind \? rulesLabel\(ruleCapitalKind\) : "";/);
     assert.match(form, /const ruleDescription = ruleCapitalKind \? rulesDescription\(ruleCapitalKind\) : "";/);
     assert.match(form, /\{hasRules \? \(/);
-    assert.match(form, /<legend className="sr-only">\{ruleHeading\}<\/legend>/);
-    assert.match(form, /\{ruleHeading\} \(optional\)/);
+    assert.match(form, /<Group title=\{ruleHeading\} note=\{ruleDescription\}>/);
 
     // The evaluation-only gate is gone, and no heading is hard-coded.
     assert.equal(form.includes("const isEvaluation ="), false);
     assert.equal(form.includes("Evaluation rules (optional)"), false);
-    assert.match(form, /\{ruleDescription\}/);
+    assert.match(form, /note=\{ruleDescription\}/);
     assert.equal(form.includes("rules.drawdownType"), false);
     assert.equal(form.includes("Drawdown type"), false);
   });
 
   it("describes advanced settings for the account in front of the trader", () => {
-    assert.match(
-      form,
-      /Timezone, trading day\s*\{ruleCapitalKind \? `, \$\{rulesPhrase\(ruleCapitalKind\)\}` : ""\},/,
-    );
-    // A cash account is not advertised rules it cannot have.
+    // Rules have their own section now, so Advanced never advertises them, and a cash
+    // account is not offered rules it cannot have.
+    assert.match(form, /Timezone, when the trading day starts, broker account numbers\./);
     assert.equal(form.includes('", evaluation rules"'), false);
   });
 
@@ -210,14 +212,15 @@ describe("Account Detail firm rules", () => {
 
   /*
    * What must not move is where its words come from: a funded account's rules are not an
-   * evaluation's, and the title is still the contextual one rather than a heading typed
-   * into the layout.
+   * evaluation's. The target gauge uses that contextual title; accounts without a
+   * target use the approved Standing heading while retaining their real rule rows.
    */
   it("keeps the rules panel contextual wherever it is drawn", () => {
     assert.match(accountDetailPage, /rulesTitle=\{rulesPresentation\?\.title/);
     assert.match(accountDetailPage, /rules=\{rulesPresentation \? rules : \[\]\}/,
-      "a cash account has no firm rules, so it gets no panel");
-    assert.match(dashboardView, /\{rulesTitle\}/);
+      "a cash account supplies no firm rules to the standing panel");
+    assert.match(dashboardView, /aria-label=\{rulesTitle \|\| "Standing"\}/);
+    assert.match(dashboardView, /\{targetRule \? rulesTitle : "Standing"\}/);
   });
 
   it("renders the shared saved values rather than rewording them", () => {

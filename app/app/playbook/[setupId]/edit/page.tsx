@@ -3,7 +3,6 @@ import { notFound, redirect } from "next/navigation";
 import { AppPage } from "@/components/layout/AppPage";
 import { SetupForm } from "@/components/app/SetupForm";
 import { SetupExamples } from "@/components/app/SetupExamples";
-import { ExampleTrades } from "@/components/app/PlaybookParts";
 import {
   abandonExampleAction,
   deleteExampleAction,
@@ -14,12 +13,17 @@ import {
   updateSetupAction,
 } from "@/app/app/playbook/actions";
 import { getSessionUser } from "@/lib/auth/session";
-import { MalformedSetupError, getSetup, listSetups } from "@/lib/firestore/setups";
-import { listSetupExamples, signSetupExamplePreviews } from "@/lib/firestore/setup-examples";
-import { firstTradeScreenshots, readSetupPerformance } from "@/lib/firestore/playbook-performance";
+import {
+  MalformedSetupError,
+  getSetup,
+  listSetups,
+} from "@/lib/firestore/setups";
+import {
+  listSetupExamples,
+  signSetupExamplePreviews,
+} from "@/lib/firestore/setup-examples";
+import { readSetupPerformance } from "@/lib/firestore/playbook-performance";
 import { detailsOf } from "@/lib/trading/playbook";
-import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
-import { workspaceTheme } from "@/components/app/workspace-theme";
 
 export const metadata = { title: "Edit setup" };
 
@@ -34,7 +38,11 @@ export const metadata = { title: "Edit setup" };
  * Charts upload straight to the setup here, through the same gallery the setup has
  * always used, because the setup already exists.
  */
-export default async function EditSetupPage({ params }: { params: Promise<{ setupId: string }> }) {
+export default async function EditSetupPage({
+  params,
+}: {
+  params: Promise<{ setupId: string }>;
+}) {
   const { setupId } = await params;
 
   const user = await getSessionUser();
@@ -56,47 +64,42 @@ export default async function EditSetupPage({ params }: { params: Promise<{ setu
   ]);
   const previews = await signSetupExamplePreviews(examples);
 
-  const recent = performance.status === "read" ? performance.trades.slice(0, 3) : performance.status === "too-many" ? performance.recent.slice(0, 3) : [];
-  const thumbnails = await firstTradeScreenshots(user.uid, recent);
-  const total = performance.status === "read" ? performance.stats.trades : undefined;
-
-  const theme = await workspaceTheme(user.uid);
+  const traded = performance.status !== "read" || performance.stats.trades > 0;
 
   return (
-    <WorkspaceBackdrop theme={theme}>
-      <AppPage className="pb-10">
-        <SetupForm
-          mode="edit"
-          action={updateSetupAction.bind(null, setup.id)}
-          setup={setup}
-          knownStyles={setups.map((s) => detailsOf(s).tradingStyle ?? "")}
-          cancelHref={`/app/playbook/${setup.id}`}
-          exampleTrades={<ExampleTrades trades={recent} thumbnails={thumbnails} total={total} />}
-          chartSlot={
-            <SetupExamples
-              setupId={setup.id}
-              examples={examples.map((example) => ({
-                id: example.id,
-                width: example.width,
-                height: example.height,
-                byteSize: example.byteSize,
-                originalFilename: example.originalFilename,
-                classification: example.classification,
-                caption: example.caption,
-                previewUrl: previews.get(example.id) ?? null,
-              }))}
-              actions={{
-                reserve: reserveExampleAction,
-                finalize: finalizeExampleAction,
-                abandon: abandonExampleAction,
-                update: updateExampleAction,
-                remove: deleteExampleAction,
-                signOriginal: signExampleAction,
-              }}
-            />
-          }
-        />
-      </AppPage>
-    </WorkspaceBackdrop>
+    <AppPage>
+      <SetupForm
+        mode="edit"
+        action={updateSetupAction.bind(null, setup.id)}
+        setup={setup}
+        knownStyles={setups.map((s) => detailsOf(s).tradingStyle ?? "")}
+        knownTypes={setups.map((s) => detailsOf(s).setupType ?? "")}
+        cancelHref={`/app/playbook/${setup.id}`}
+        traded={traded}
+        chartSlot={
+          <SetupExamples
+            setupId={setup.id}
+            examples={examples.map((example) => ({
+              id: example.id,
+              width: example.width,
+              height: example.height,
+              byteSize: example.byteSize,
+              originalFilename: example.originalFilename,
+              classification: example.classification,
+              caption: example.caption,
+              previewUrl: previews.get(example.id) ?? null,
+            }))}
+            actions={{
+              reserve: reserveExampleAction,
+              finalize: finalizeExampleAction,
+              abandon: abandonExampleAction,
+              update: updateExampleAction,
+              remove: deleteExampleAction,
+              signOriginal: signExampleAction,
+            }}
+          />
+        }
+      />
+    </AppPage>
   );
 }

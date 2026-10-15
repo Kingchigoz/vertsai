@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import { getAccount } from "@/lib/firestore/accounts";
 import { commitImport, knownFingerprints, resumeImport } from "@/lib/firestore/imports";
 import { getImportTimezone, setImportTimezone } from "@/lib/firestore/preferences";
@@ -97,6 +98,8 @@ export async function previewImportAction(
   formData: FormData,
 ): Promise<ImportState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ..._previous, message: refusal };
 
   const accountId = String(formData.get("accountId") ?? "");
   if (accountId === "") return fail("Choose which account these trades belong to.");
@@ -235,6 +238,8 @@ export async function importAction(
 
 async function resumeImportAction(previous: ImportState, formData: FormData): Promise<ImportState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ...previous, message: refusal };
   const accountId = formData.get("accountId");
   const importId = formData.get("jobId");
   if (typeof accountId !== "string" || typeof importId !== "string" || !accountId || !importId) {
@@ -272,6 +277,8 @@ export async function commitImportAction(
   formData: FormData,
 ): Promise<ImportState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ..._previous, message: refusal };
 
   /*
    * The whole preview is produced again from the file rather than trusted from the

@@ -71,7 +71,8 @@ export default async function TradesPage({ searchParams }: { searchParams: Promi
     <div className={TRADES_COLUMN}>
       <PresenceStamp tag={presenceTag(user.uid)} accounts={accounts.length > 0} />
       <div data-trades-heading tabIndex={-1}>
-        <TradesHeader addTradeHref={accounts.length === 0 ? null : newTradeHref(accountFilter)} />
+        {/* With no account the welcome below is the whole screen, heading included. */}
+        {accounts.length === 0 ? null : <TradesHeader addTradeHref={newTradeHref(accountFilter)} />}
       </div>
       {params.deleted === "1" ? <p role="status" className="border-line bg-surface/40 text-muted mb-5 rounded-xl border px-4 py-3 text-small">The trade was deleted.</p> : null}
       {accounts.length === 0 ? (

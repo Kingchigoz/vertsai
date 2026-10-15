@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import {
   MalformedReviewError,
   ReviewConflictError,
@@ -188,6 +189,8 @@ export async function createTradeAction(
   formData: FormData,
 ): Promise<TradeFormState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { errors: {}, message: refusal };
   const requestId = text(formData, "createRequestId");
 
   if (!isTradeCreateRequestId(requestId)) {
@@ -251,6 +254,8 @@ export async function updateTradeAction(
   formData: FormData,
 ): Promise<TradeFormState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { errors: {}, message: refusal };
 
   if (!isSafeTradeId(tradeId)) return { errors: {}, message: "That trade is unavailable." };
 
@@ -562,6 +567,8 @@ export async function saveTradeReviewAction(
   expectedRevision: number | null,
 ): Promise<ReviewFormState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, errors: {}, message: refusal };
 
   if (!isSafeTradeId(tradeId)) {
     return { ok: false, errors: {}, message: "That trade no longer exists." };
@@ -607,6 +614,8 @@ export async function reserveScreenshotAction(
   | { ok: false; message: string }
 > {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, message: refusal };
 
   try {
     const result = await reserveScreenshotUpload(uid, tradeId, input);
@@ -621,6 +630,8 @@ export async function finalizeScreenshotAction(
   screenshotId: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, message: refusal };
 
   try {
     const result = await finalizeScreenshotUpload(uid, tradeId, screenshotId);

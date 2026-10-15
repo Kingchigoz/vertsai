@@ -62,13 +62,13 @@ function SymbolDonut({ summary }: { summary: OpenPositionsSummaryView }) {
 function Realized({ summary, g, multi }: { summary: OpenPositionsSummaryView; g: Group; multi: boolean }) {
   return (
     <div>
-      <div className="text-[1.5rem] leading-tight font-semibold tracking-[-0.02em]">
+      <div className="text-[clamp(1.625rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.025em]">
         <MoneyValue money={g.realizedGrossToDate} />
       </div>
       <p className="text-faint mt-1 text-[0.75rem]">
         Gross from recorded partial exits, before costs{multi ? ` · ${g.positions} of these positions` : ""}
       </p>
-      <dl className="border-line mt-3.5 grid grid-cols-2 gap-x-6 gap-y-3 border-t pt-3.5">
+      <dl className="border-line mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5">
         <Stat label="Long / Short">
           {summary.long}
           <span className="text-faint"> / </span>

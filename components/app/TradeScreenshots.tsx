@@ -65,9 +65,16 @@ export function TradeScreenshots({
   tradeId,
   screenshots,
   actions,
+  preview,
 }: {
   tradeId: string;
   screenshots: ScreenshotView[];
+  /**
+   * In a narrow rail: two across, only the first `preview` shown, and a tile that opens the
+   * viewer on the rest. Up to 20 are allowed per trade, so a full rail would otherwise be
+   * taller than the screen with thumbnails too small to read.
+   */
+  preview?: number;
   actions: {
     reserve: (
       tradeId: string,
@@ -273,8 +280,8 @@ export function TradeScreenshots({
         ) : null}
 
         {screenshots.length > 0 ? (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            {screenshots.map((screenshot, index) => (
+          <ul className={cn("grid grid-cols-2 gap-3", preview === undefined && "sm:grid-cols-3 lg:grid-cols-4", preview !== undefined && "sm:grid-cols-3 xl:grid-cols-2")}>
+            {(preview === undefined ? screenshots : screenshots.slice(0, preview)).map((screenshot, index) => (
               <li key={screenshot.id}>
                 <Thumbnail
                   screenshot={screenshot}
@@ -283,6 +290,19 @@ export function TradeScreenshots({
                 />
               </li>
             ))}
+            {preview !== undefined && screenshots.length > preview ? (
+              <li>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={(event) => { opener.current = event.currentTarget; setOpen(preview); }}
+                  className="border-line bg-bg/40 hover:border-accent/40 hover:text-text text-muted flex aspect-video min-h-11 w-full flex-col items-center justify-center gap-0.5 rounded-xl border text-small transition-colors duration-150"
+                >
+                  <span className="text-text text-[1.125rem] leading-none font-semibold tabular-nums">+{screenshots.length - preview}</span>
+                  <span>View all {screenshots.length}</span>
+                </button>
+              </li>
+            ) : null}
             {!full ? (
               <li>
                 <button

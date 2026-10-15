@@ -5,13 +5,9 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import {
   financeComposition,
-  financeHeading,
   financeHref,
   firstAction,
-  tabAfterSwitch,
   tabFromPath,
-  tabsFor,
-  FINANCE_TABS,
   type FinanceTab,
   type FirstAction,
 } from "@/app/app/finance/finance-tabs";
@@ -19,11 +15,12 @@ import { CalendarAccountSelect } from "@/components/app/CalendarAccountSelect";
 import { FinanceFirstRun } from "@/components/app/FinanceFirstRun";
 import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { SkeletonLine } from "@/components/ui/FormSkeleton";
-import type { Theme } from "@/lib/theme";
 import type { TradingAccount } from "@/lib/trading/accounts";
-import { parsePeriodKey, resolvePeriod, todayIn, type FinancePeriodKey } from "@/lib/trading/finance-period";
+import { parsePeriodKey, resolvePeriod, todayIn } from "@/lib/trading/finance-period";
 
 import { AccountEmpty } from "./AccountEmpty";
+import { FinanceHeader, FinanceHeaderSkeleton, rememberedHeader } from "./FinanceHeader";
+import { ShellAccountsProvider } from "./shell-accounts";
 import { FinanceShell } from "./FinanceChrome";
 import { FinanceLoadingLowerRow, FinancePresenceTag, useLoadingRecords } from "./FinanceLoadingShape";
 
@@ -59,14 +56,12 @@ const Shell = createContext<ShellState>({ shown: false, account: null, tab: null
  * server on every visit.
  */
 export function FinanceWorkspace({
-  theme,
   accounts,
   defaultAccountId,
   started,
   presenceTag,
   children,
 }: {
-  theme: Theme;
   accounts: readonly TradingAccount[];
   defaultAccountId: string | null;
   /** True once the trader has a Finance record on any account. */
@@ -84,8 +79,16 @@ export function FinanceWorkspace({
 
   /* What the next Finance loading screen may assume, as this read established it. */
   const stamp = <PresenceStamp tag={presenceTag} accounts={accounts.length > 0} finance={accounts.length > 0 ? started : false} />;
-  /* The skeleton memory inside reads and writes only this trader's own (the layout verified who they are). */
-  const owned = (node: React.ReactNode) => <FinancePresenceTag.Provider value={presenceTag}>{node}</FinancePresenceTag.Provider>;
+  /*
+   * The skeleton memory inside reads and writes only this trader's own (the layout verified who
+   * they are). The header's account switcher lists the accounts the layout read (shell-accounts).
+   */
+  const listed = accounts.map((a) => ({ id: a.id, name: a.name, kind: a.capitalKind }));
+  const owned = (node: React.ReactNode) => (
+    <FinancePresenceTag.Provider value={presenceTag}>
+      <ShellAccountsProvider accounts={listed}>{node}</ShellAccountsProvider>
+    </FinancePresenceTag.Provider>
+  );
 
   if (composition === "bare" || !tab) {
     return owned(
@@ -100,34 +103,19 @@ export function FinanceWorkspace({
     return owned(
       <Shell.Provider value={{ shown: false, account: null, tab, first: null }}>
         {stamp}
-        {account ? <StartedNowhere theme={theme} accounts={accounts} account={account} period={params.get("period")} /> : <FinanceFirstRun theme={theme} createHref="/app/accounts/new" />}
+        {account ? <StartedNowhere accounts={accounts} account={account} period={params.get("period")} /> : <FinanceFirstRun account={null} first={{ primary: { label: "Add an account", href: "/app/accounts/new" }, secondary: null }} />}
         <div hidden>{children}</div>
       </Shell.Provider>,
     );
   }
 
   const period = resolvePeriod(parsePeriodKey(params.get("period") ?? ""), todayIn(account.timezone));
-  const kindOf = (id: string) => accounts.find((a) => a.id === id)?.capitalKind ?? account.capitalKind;
-  const href = (to: FinanceTab, next: { account?: string; period?: FinancePeriodKey } = {}) =>
-    financeHref(to, { account: next.account ?? account.id, period: next.period ?? period.key });
-  const heading = financeHeading(tab, account.capitalKind);
   const first = firstAction(account.capitalKind, (to, extra) => financeHref(to, { account: account.id, period: period.key, extra }));
 
   return owned(
     <Shell.Provider value={{ shown: true, account, tab, first }}>
       {stamp}
-      <FinanceShell
-        theme={theme}
-        title={heading.title}
-        description={heading.description}
-        accounts={accounts}
-        account={account}
-        period={period}
-        tab={tab}
-        tabs={tabsFor(account.capitalKind).map((id) => ({ id, label: FINANCE_TABS.find((t) => t.id === id)!.label, href: href(id) }))}
-        accountHref={(next) => href(tabAfterSwitch(tab, kindOf(next.account)), { account: next.account })}
-        periodHref={(key) => href(tab, { period: key })}
-      >
+      <FinanceShell accounts={accounts} account={account}>
         {children}
       </FinanceShell>
     </Shell.Provider>,
@@ -139,12 +127,10 @@ export function FinanceWorkspace({
  * it is for, which they can change, and that account's own first action.
  */
 function StartedNowhere({
-  theme,
   accounts,
   account,
   period,
 }: {
-  theme: Theme;
   accounts: readonly TradingAccount[];
   account: TradingAccount;
   period: string | null;
@@ -152,7 +138,13 @@ function StartedNowhere({
   const key = resolvePeriod(parsePeriodKey(period ?? ""), todayIn(account.timezone)).key;
   const first = firstAction(account.capitalKind, (to, extra) => financeHref(to, { account: account.id, period: key, extra }));
   const accountSelect = <CalendarAccountSelect accounts={accounts} account={account} href={(next) => financeHref("overview", { account: next.account, period: key })} />;
-  return <FinanceFirstRun theme={theme} createHref={first.href} accountSelect={accountSelect} />;
+  return (
+    <FinanceFirstRun
+      account={{ name: account.name, kind: account.capitalKind }}
+      first={{ primary: { label: first.label, href: first.href }, secondary: first.secondary }}
+      accountSelect={accountSelect}
+    />
+  );
 }
 
 /**
@@ -190,33 +182,37 @@ export function FinanceShellExpected({ shown }: { shown: boolean }) {
  *   nothing but the page's ground: neither shape would be honest.
  * - Every other tab keeps the figures' footprint.
  */
+/* How many tabs the account has: funded and cash accounts have no Evaluations (as the entry frame counts them). */
+const tabsFor = (kind: string | null | undefined) => (kind === "funded" || kind === "cash" ? 4 : 5);
+
 export function FinanceContentLoading() {
   const { shown, account, tab, first } = useContext(Shell);
   const records = useLoadingRecords(account?.id ?? null);
   if (!shown) return null;
 
   if (tab === "overview" && records !== true) {
+    const seenHeader = account ? rememberedHeader(account.id) : null;
     return (
       <div data-route-loading="Finance content">
         <span role="status" aria-live="polite" className="sr-only">Loading…</span>
+        {/* The heading just seen for this account, or the entry frame's own placeholder for it, so nothing the entry frame drew disappears. */}
+        {seenHeader ? <FinanceHeader view={{ ...seenHeader, tab }} loading /> : <FinanceHeaderSkeleton tabs={tabsFor(account?.capitalKind)} />}
+        {seenHeader ? <div aria-hidden="true" className="h-6" /> : null}
         {records === false && account && first ? <AccountEmpty accountName={account.name} kind={account.capitalKind} first={first} /> : null}
       </div>
     );
   }
 
+  /* The header the trader just saw for this account, on the tab they are going to: nothing above the content moves. */
+  const seen = account ? rememberedHeader(account.id) : null;
   return (
     <div data-route-loading="Finance content" role="status" aria-live="polite">
       <span className="sr-only">Loading…</span>
-      <div aria-hidden="true" className="motion-safe:animate-pulse">
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <SkeletonLine key={i} className="h-[5.75rem] rounded-2xl" />
-          ))}
-        </div>
-        <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
-          <SkeletonLine className="h-56 rounded-2xl lg:col-span-2 xl:col-span-1" />
-          <SkeletonLine className="h-56 rounded-2xl" />
-          <SkeletonLine className="h-56 rounded-2xl" />
+      {seen && tab ? <FinanceHeader view={{ ...seen, tab }} loading /> : <FinanceHeaderSkeleton tabs={tabsFor(account?.capitalKind)} />}
+      <div aria-hidden="true" className="mt-5 motion-safe:animate-pulse">
+        <div className="grid gap-4 xl:grid-cols-12 xl:gap-5">
+          <SkeletonLine className="h-80 rounded-[1.25rem] xl:col-span-8" />
+          <SkeletonLine className="h-80 rounded-[1.25rem] xl:col-span-4" />
         </div>
         <FinanceLoadingLowerRow />
       </div>

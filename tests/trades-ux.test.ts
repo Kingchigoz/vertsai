@@ -108,15 +108,21 @@ describe("the checkbox is drawn in Vertsai's own materials", () => {
 
   /* One definition, so the table and the two forms cannot drift apart. */
   it("is the only checkbox styling in the product", () => {
-    for (const file of [
-      "components/app/TradeTable.tsx",
-      "components/app/TradeForm.tsx",
-      "components/app/AccountForm.tsx",
-    ]) {
+    for (const file of ["components/app/TradeTable.tsx", "components/app/TradeForm.tsx"]) {
       const source = read(file);
       assert.equal(source.includes("accent-accent"), false, `${file} still styles natively`);
       assert.equal(source.includes('from "@/components/ui/Checkbox"'), true, file);
       assert.equal(source.includes('type="checkbox"'), false, `${file} still hand-rolls one`);
+    }
+    /*
+     * Add/Edit account (redesign 4w, 2026-10-14) draws its markets as choice cards: the native
+     * checkbox is only visually hidden inside the card's label, never styled as a checkbox.
+     */
+    const account = read("components/app/AccountForm.tsx");
+    assert.equal(account.includes("accent-accent"), false, "AccountForm still styles natively");
+    for (const at of [...account.matchAll(/type="checkbox"/gu)].map((m) => m.index!)) {
+      const input = account.slice(at, account.indexOf("/>", at));
+      assert.match(input, /className="sr-only"/u, "a checkbox in AccountForm is only the card's hidden input");
     }
   });
 });

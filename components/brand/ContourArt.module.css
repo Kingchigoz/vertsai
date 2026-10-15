@@ -1,0 +1,22 @@
+/* The aurora's light drifts very slowly, so it reads as atmosphere rather than motion. */
+.aurora {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(48px);
+  animation: drift 22s ease-in-out infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(-6%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(6%, -4%, 0) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora {
+    animation: none;
+  }
+}

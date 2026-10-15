@@ -5,19 +5,78 @@ import { Activity, BookOpen, ClipboardCheck, Lightbulb, Pencil, Target, Triangle
 
 import { buttonClassName } from "@/components/ui/Button";
 import { JournalController, type JournalControllerState } from "@/components/app/trades/JournalController";
-import { TradePanel, instantText } from "@/components/app/trades/trades-ui";
+import { instantText } from "@/components/app/trades/trades-ui";
+import { glass } from "@/components/app/trades/glass";
 import { cn } from "@/lib/cn";
 import {
   JOURNAL_FIELDS, JOURNAL_FIELD_LABELS, MAX_JOURNAL_TEXT,
   type JournalField, type TradeJournalView,
 } from "@/lib/trading/trade-journal";
 
-const SECTIONS: Record<JournalField, { icon: LucideIcon; prompt: string }> = {
-  preTrade: { icon: Target, prompt: "What were you seeing? What was your plan?" },
-  duringTrade: { icon: Activity, prompt: "How did the trade play out?" },
-  postTrade: { icon: ClipboardCheck, prompt: "What did you do well? What could be improved?" },
-  keyTakeaway: { icon: Lightbulb, prompt: "What will you remember next time?" },
+const SECTIONS: Record<JournalField, { icon: LucideIcon; prompt: string; step: string }> = {
+  preTrade: { icon: Target, prompt: "What were you seeing? What was your plan?", step: "Before" },
+  duringTrade: { icon: Activity, prompt: "How did the trade play out?", step: "During" },
+  postTrade: { icon: ClipboardCheck, prompt: "What did you do well? What could be improved?", step: "After" },
+  keyTakeaway: { icon: Lightbulb, prompt: "What will you remember next time?", step: "Remember" },
 };
+
+/* A notebook: the entries read as one document, each section a page break apart. */
+const CARD_GRID = "divide-line divide-y";
+const cardClass = (field: JournalField) =>
+  cn(
+    "flex scroll-mt-6 flex-col py-7 first:pt-1 last:pb-1",
+    field === "keyTakeaway" && "relative",
+  );
+
+/** The notebook's contents: each section, whether it is written, and how far along the journal is. */
+function JournalIndex({ written, onOpen }: { written: Record<JournalField, boolean>; onOpen: (field: JournalField) => void }) {
+  const count = JOURNAL_FIELDS.filter((field) => written[field]).length;
+  return (
+    <nav aria-label="Journal sections" className={cn(glass.tile, "px-4 py-4 xl:sticky xl:top-6 xl:self-start")}>
+      <p className="text-muted px-1 text-small tabular-nums">{count} of {JOURNAL_FIELDS.length} written</p>
+      <span aria-hidden="true" className="bg-line mx-1 mt-2.5 block h-1 overflow-hidden rounded-full">
+        <span className="bg-accent block h-full rounded-full" style={{ width: `${(count / JOURNAL_FIELDS.length) * 100}%` }} />
+      </span>
+      <ol className="mt-3 grid gap-1 sm:grid-cols-2 xl:grid-cols-1">
+        {JOURNAL_FIELDS.map((field) => (
+          <li key={field}>
+            <button
+              type="button"
+              onClick={() => onOpen(field)}
+              className="hover:bg-surface-raised/60 ease-out-soft flex min-h-11 w-full items-center gap-3 rounded-lg px-2 text-left transition-colors duration-150"
+            >
+              <span aria-hidden="true" className={cn("size-2 shrink-0 rounded-full", written[field] ? "bg-accent" : "border-line-strong border")} />
+              <span className="min-w-0">
+                <span className="text-faint block text-[0.6875rem] leading-none">{SECTIONS[field].step}</span>
+                <span className="text-text mt-1 block truncate text-small">{JOURNAL_FIELD_LABELS[field]}</span>
+              </span>
+              <span className="sr-only">{written[field] ? ", written" : ", not written yet"}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function CardHead({ field, labelFor }: { field: JournalField; labelFor?: string }) {
+  const section = SECTIONS[field];
+  const Label = labelFor ? "label" : "h3";
+  return (
+    <div className="flex items-start gap-3">
+      <SectionMark icon={section.icon} />
+      <div className="min-w-0">
+        <p className="text-faint text-[0.6875rem] leading-none font-medium tracking-[0.04em]">{section.step}</p>
+        <Label
+          {...(labelFor ? { htmlFor: labelFor } : { id: `journal-read-${field}` })}
+          className="mt-1.5 block text-[1.0625rem] leading-snug font-semibold tracking-[-0.01em]"
+        >
+          {JOURNAL_FIELD_LABELS[field]}
+        </Label>
+      </div>
+    </div>
+  );
+}
 
 /** The Journal tab. Behaviour lives in JournalController; this file is presentation only. */
 export function TradeJournalForm({ tradeId, initial, timezone }: { tradeId: string; initial: TradeJournalView; timezone: string }) {
@@ -30,7 +89,7 @@ export function TradeJournalForm({ tradeId, initial, timezone }: { tradeId: stri
 
 function SectionMark({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="border-accent/20 bg-accent/[0.08] text-accent mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border">
+    <span className={cn(glass.mono, "text-accent-ink flex size-8 shrink-0 items-center justify-center rounded-[0.625rem]")}>
       <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
     </span>
   );
@@ -60,15 +119,21 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
     return () => window.clearTimeout(timer);
   }, [justSaved]);
 
+  const focusField = useRef<JournalField | null>(null);
   useEffect(() => {
-    if (editing) firstField.current?.focus();
+    if (editing) {
+      const target = focusField.current ? document.getElementById(`journal-${focusField.current}`) : null;
+      focusField.current = null;
+      (target ?? firstField.current)?.focus();
+    }
     else if (wasEditing.current) editButton.current?.focus();
     wasEditing.current = editing;
   }, [editing]);
 
   const isEmpty = saved.revision === null && JOURNAL_FIELDS.every((field) => saved[field] === null);
 
-  const startEditing = () => {
+  const startEditing = (field?: JournalField) => {
+    focusField.current = field ?? null;
     setJustSaved(false);
     setEditing(true);
   };
@@ -91,7 +156,7 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
         <button
           ref={editButton}
           type="button"
-          onClick={startEditing}
+          onClick={() => startEditing()}
           className={buttonClassName({ variant: isEmpty ? "primary" : "secondary", size: "sm", className: "min-h-11 sm:min-h-8" })}
         >
           {isEmpty ? null : <Pencil className="size-3.5" strokeWidth={1.75} aria-hidden="true" />}
@@ -104,35 +169,56 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
   const saveMessage = result && result.status !== "saved" && result.status !== "conflict" && result.status !== "invalid" ? result.message : null;
 
   return (
-    <TradePanel
-      icon={BookOpen}
-      title="Trade journal"
-      description="Your plan, what happened, and what you take from it."
-      action={action}
-      bodyClassName="pb-0"
-      className="overflow-clip"
-    >
+    <section aria-labelledby="panel-trade-journal">
+      <header className="mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <span aria-hidden="true" className={cn(glass.mono, "text-accent-ink mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[0.625rem]")}>
+            <BookOpen className="size-4" strokeWidth={1.75} />
+          </span>
+          <div className="min-w-0">
+            <h2 id="panel-trade-journal" className="text-[0.9375rem] leading-snug font-medium">Trade journal</h2>
+            <p className="text-muted mt-0.5 text-small">Your plan, what happened, and what you take from it.</p>
+          </div>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-3">{action}</div>
+      </header>
       {justSaved && !editing ? (
         <p role="status" className="text-accent-ink mb-4 text-small">Journal saved</p>
       ) : null}
 
+      <div className="grid gap-5 xl:grid-cols-[15rem_minmax(0,1fr)] 2xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <JournalIndex
+        written={Object.fromEntries(JOURNAL_FIELDS.map((field) => [field, Boolean(editing ? draft[field].trim() : saved[field])])) as Record<JournalField, boolean>}
+        onOpen={(field) => {
+          if (editing) document.getElementById(`journal-${field}`)?.focus();
+          else if (saved[field]) document.getElementById(`journal-entry-${field}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+          else startEditing(field);
+        }}
+      />
+      <div className={cn(glass.tile, "min-w-0 px-5 py-5 sm:px-8 sm:py-6")}>
       {!editing ? (
-        <div className="divide-line divide-y pb-4">
+        <div className={CARD_GRID}>
           {JOURNAL_FIELDS.map((field) => {
             const section = SECTIONS[field];
             const text = saved[field];
             return (
-              <section key={field} aria-labelledby={`journal-read-${field}`} className="flex gap-3 py-5 first:pt-1">
-                <SectionMark icon={section.icon} />
-                <div className="min-w-0 flex-1">
-                  <h3 id={`journal-read-${field}`} className="text-[0.9375rem] leading-snug font-medium">{JOURNAL_FIELD_LABELS[field]}</h3>
-                  <p className="text-muted text-small">{section.prompt}</p>
-                  {text ? (
-                    <p className="text-body mt-3 max-w-[72ch] leading-relaxed whitespace-pre-wrap">{text}</p>
-                  ) : (
-                    <p className="text-faint mt-3 text-small">Not written yet</p>
-                  )}
-                </div>
+              <section key={field} id={`journal-entry-${field}`} aria-labelledby={`journal-read-${field}`} className={cardClass(field)}>
+                <CardHead field={field} />
+                <p className="text-muted mt-3 text-small">{section.prompt}</p>
+                {text ? (
+                  <p className="text-text mt-4 max-w-[68ch] text-[1rem] leading-7 whitespace-pre-wrap [overflow-wrap:anywhere]">{text}</p>
+                ) : (
+                  /* An empty section is an invitation: it opens the editor on that very field. */
+                  <button
+                    type="button"
+                    onClick={() => startEditing(field)}
+                    className="text-faint hover:text-text mt-3 inline-flex min-h-11 items-center gap-2 self-start text-small transition-colors duration-150"
+                  >
+                    <Pencil className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+                    Not written yet
+                    <span className="sr-only">: write {JOURNAL_FIELD_LABELS[field]}</span>
+                  </button>
+                )}
               </section>
             );
           })}
@@ -173,7 +259,7 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
                     {JOURNAL_FIELDS.map((field) => (
                       <div key={field} className="px-3 py-2.5">
                         <dt className="text-faint text-[0.75rem]">{JOURNAL_FIELD_LABELS[field]}</dt>
-                        <dd className={cn("mt-0.5 text-small whitespace-pre-wrap", latest[field] ? "text-text" : "text-faint")}>
+                        <dd className={cn("mt-0.5 text-small whitespace-pre-wrap [overflow-wrap:anywhere]", latest[field] ? "text-text" : "text-faint")}>
                           {latest[field] ?? "Not written yet"}
                         </dd>
                       </div>
@@ -202,17 +288,16 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
             </div>
           ) : null}
 
-          <div className="divide-line divide-y">
+          <div className={CARD_GRID}>
             {JOURNAL_FIELDS.map((field, position) => {
               const section = SECTIONS[field];
               const id = `journal-${field}`;
               const length = draft[field].length;
               const error = result?.status === "invalid" ? result.errors[field] : undefined;
               return (
-                <div key={field} className="flex gap-3 py-5 first:pt-1">
-                  <SectionMark icon={section.icon} />
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor={id} className="block text-[0.9375rem] leading-snug font-medium">{JOURNAL_FIELD_LABELS[field]}</label>
+                <div key={field} className={cardClass(field)}>
+                  <CardHead field={field} labelFor={id} />
+                  <div className="mt-3 flex min-w-0 flex-1 flex-col">
                     <p id={`${id}-prompt`} className="text-muted text-small">{section.prompt}</p>
                     <textarea
                       ref={position === 0 ? firstField : undefined}
@@ -223,7 +308,7 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
                       onChange={(event) => state.setField(field, event.target.value)}
                       aria-describedby={`${id}-prompt ${id}-count`}
                       aria-invalid={error ? true : undefined}
-                      className="border-line-strong bg-bg/40 placeholder:text-faint focus-visible:border-accent/60 mt-3 min-h-28 w-full resize-y rounded-lg border px-3 py-2.5 text-body leading-relaxed"
+                      className="border-line-strong bg-bg/40 placeholder:text-faint focus-visible:border-accent/60 mt-3 min-h-36 w-full flex-1 resize-y rounded-xl border px-3.5 py-3 text-body leading-relaxed"
                     />
                     <div className="mt-1.5 flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -239,7 +324,7 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
             })}
           </div>
 
-          <div className="border-line bg-surface -mx-5 flex flex-wrap items-center justify-between gap-3 border-t px-5 py-3 sticky bottom-0 z-10 sm:-mx-6 sm:px-6">
+          <div className={cn(glass.tile, "sticky bottom-4 z-10 mt-4 flex flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6")}>
             <p aria-live="polite" className={cn("min-w-0 text-small", saveMessage || result?.status === "invalid" || result?.status === "conflict" ? "text-error" : dirty ? "text-muted" : "text-faint")}>
               {pending
                 ? "Saving…"
@@ -269,6 +354,8 @@ function JournalSurface({ state, timezone }: { state: JournalControllerState; ti
           </div>
         </form>
       ) : null}
-    </TradePanel>
+      </div>
+      </div>
+    </section>
   );
 }

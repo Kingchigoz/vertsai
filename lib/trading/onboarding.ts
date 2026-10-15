@@ -84,7 +84,7 @@ export function onboardingSteps(facts: OnboardingFacts): OnboardingStep[] {
     {
       icon: Wallet,
       title: "Create an account",
-      body: "Evaluation, funded or cash — give your trades somewhere to belong.",
+      body: "Evaluation, funded or cash. Give your trades somewhere to belong.",
       href: "/app/accounts/new",
       done: facts.hasAccounts,
     },

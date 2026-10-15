@@ -302,7 +302,9 @@ describe("the trades a setup was used for", () => {
   it("never adds money across currencies", () => {
     const parts = read("components/app/PlaybookParts.tsx");
     assert.match(parts, /const one = stats\.single;/);
+    // Per-currency figures on the setup's page, never added together.
     assert.match(setupPage, /CurrencyBreakdown/);
+    assert.match(setupPage, /stats && !one \? stats\.currencies : \[\]/);
   });
 });
 

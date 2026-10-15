@@ -380,8 +380,9 @@ describe("what the screen says", () => {
   it("uses no psychological labels, no judgement and no em dashes in anything Development writes", async () => {
     const view = await import("../lib/development/view.ts");
     const words = [RESET, LIMIT3, { family: "time-window" as const, hour: 13 }].flatMap((r) => Object.values(view.ruleCopy(r)).flatMap((v) => (typeof v === "string" ? [v] : Object.values(v))));
-    const sources = [read("lib/development/view.ts"), read("components/app/development/FocusWorkspace.tsx"), read("components/app/development/ProposalPanel.tsx"), read("app/app/development/new/page.tsx"), ...words];
-    const visible = sources.join("\n").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+    const sources = [read("lib/development/view.ts"), read("components/app/development/FocusWorkspace.tsx"), read("components/app/development/ProposalPanel.tsx"), read("app/app/development/new/page.tsx"), read("components/app/development/StartPanel.tsx"), read("components/app/development/ReviewWorkspace.tsx"), read("app/app/development/history/page.tsx"), read("components/app/development/FocusParts.tsx"), ...words];
+    /* "Emotional regulation" is the name of a skill in the approved design (King, 2026-10-13), never a label on the trader. */
+    const visible = sources.join("\n").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "").replaceAll('"Emotional regulation"', "");
     assert.doesNotMatch(visible, /revenge|fomo|greed|fear|emotional|undisciplined|lack of discipline|failing|bad trader/iu);
     for (const r of [RESET, LIMIT3]) for (const s of Object.values(view.ruleCopy(r))) if (typeof s === "string") assert.doesNotMatch(s, /[–—]/u);
   });
@@ -393,6 +394,9 @@ describe("what the screen says", () => {
     assert.match(read("lib/firestore/coach-handoff.ts"), /case "development":\s*return developmentHandoff\(uid, subject\.focusId\);/);
     assert.match(read("lib/firestore/coach-conversations.ts"), /case "development":\s*query = query\.where\("subject\.focusId", "==", subject\.focusId\)\.where\("subject\.stamp", "==", subject\.stamp\);/);
     assert.match(read("app/app/development/page.tsx"), /process\.env\.NODE_ENV === "development" && \(PREVIEW_STATES/);
+    /* The review and history previews are development-only too (nothing read or written). */
+    assert.match(read("app/app/development/review/page.tsx"), /process\.env\.NODE_ENV === "development" && \(PREVIEW_STATES/);
+    assert.match(read("app/app/development/history/page.tsx"), /process\.env\.NODE_ENV === "development" && params\.preview === "1"/);
   });
 
   it("offers Work on this only where Development can follow the Insight, decided by Development", () => {
@@ -400,5 +404,77 @@ describe("what the screen says", () => {
     assert.match(page, /insightEligibility\(insight, report\.scope\)/);
     assert.match(page, /\{ kind: "view", href: "\/app\/development" \}/);
     assert.doesNotMatch(read("lib/insights/orchestrator.ts"), /lib\/development/, "the Insights engine never imports Development");
+  });
+});
+
+describe("Start a focus, the counted habits (King, 2026-10-14)", () => {
+  const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
+  const OWNED = [
+    { id: "a1", status: "active", createdAt: "2026-01-01T00:00:00.000Z" },
+    { id: "a2", status: "active", createdAt: "2026-02-01T00:00:00.000Z" },
+  ];
+
+  it("lets the trader choose the hour to keep clear by hand, and refuses anything that is not an hour", async () => {
+    const { manualInput } = await import("../lib/development/scope.ts");
+    assert.deepEqual(manualInput("time-window", "", "a1", OWNED, "13")?.rule, { family: "time-window", hour: 13 });
+    assert.deepEqual(manualInput("time-window", "", "all", OWNED, "0")?.rule, { family: "time-window", hour: 0 });
+    for (const bad of ["", "24", "-1", "9.5", "1e1", "abc", "123"]) assert.equal(manualInput("time-window", "", "a1", OWNED, bad), null, bad);
+    assert.equal(manualInput("time-window", "", "someone-else", OWNED, "13"), null, "only the trader's own accounts");
+  });
+
+  it("keeps the other counted habits as they were", async () => {
+    const { manualInput } = await import("../lib/development/scope.ts");
+    assert.deepEqual(manualInput("session-limit", "4", "a1", OWNED)?.rule, { family: "session-limit", maxTrades: 4 });
+    assert.equal(manualInput("session-limit", "9", "a1", OWNED), null);
+    assert.equal(manualInput("post-loss-reset", "", "all", OWNED)?.rule.family, "post-loss-reset");
+    assert.equal(manualInput("plan-adherence", "", "a1", OWNED), null, "check-in habits are not startable yet");
+  });
+
+  it("names each goal, its rule and its skill in the trader's words", async () => {
+    const { goalName, ruleSentence, suggestedSkill } = await import("../lib/development/view.ts");
+    assert.equal(ruleSentence({ family: "time-window", hour: 9 }), "I don't open trades between 09:00 and 10:00.");
+    assert.equal(ruleSentence(LIMIT3), "I stop after 3 trades a day.");
+    assert.match(ruleSentence(RESET), /^After a losing trade, I wait \d+ minutes before the next one\.$/u);
+    assert.equal(goalName({ family: "time-window", hour: 9 }), "Trading at my worst hour");
+    assert.equal(suggestedSkill(RESET), "Emotional regulation");
+    assert.equal(suggestedSkill(LIMIT3), "Patience");
+  });
+
+  it("never hands the server page a constant from a client module", () => {
+    const page = read("app/app/development/new/page.tsx");
+    assert.doesNotMatch(page, /import \{[^}]*\b(CARD|CARD_SELECTED)\b[^}]*\} from "@\/components\/app\/development\/StartPanel"/u);
+    assert.doesNotMatch(read("components/app/development/card-styles.ts"), /^\s*["']use client["'];?\s*$/mu);
+  });
+
+  it("starts nothing on its own: the only write is the confirmed start", () => {
+    const page = read("app/app/development/new/page.tsx");
+    assert.doesNotMatch(page.replace(/\/\*[\s\S]*?\*\//g, ""), /startFocusAction|saveFocus|setDoc|addDoc|firebase-admin|\.collection\(/u);
+    assert.match(read("components/app/development/StartPanel.tsx"), /useActionState\(startFocusAction/u);
+  });
+
+  it("draws the current focus, its review and history from Vertsai's figures only, and closes nothing on its own", () => {
+    const workspace = read("components/app/development/FocusWorkspace.tsx");
+    const review = read("components/app/development/ReviewWorkspace.tsx");
+    for (const [path, source] of [["FocusWorkspace", workspace], ["ReviewWorkspace", review]] as const) {
+      assert.doesNotMatch(source, /coach-model|generative|gemini|fetch\(/iu, `${path}: no model`);
+      assert.match(source, /changeFocusAction\(view\.id, revision,/u, `${path}: the existing lifecycle action, against the drawn revision`);
+    }
+    /* Finishing and switching are the trader's decision on the review, never a single click in Manage. */
+    assert.match(workspace, /href="\/app\/development\/review\?choice=finish"/u);
+    assert.match(workspace, /href="\/app\/development\/review\?choice=switch"/u);
+    assert.doesNotMatch(workspace, /act\("complete"\)|act\("set-aside"\)/u);
+    assert.match(review, /disabled=\{!choice \|\| pending\}/u, "nothing until a choice is made");
+    /* Keep going only when Vertsai suggested the review. */
+    assert.match(review, /const canKeep = view\.review !== null;/u);
+    const history = read("app/app/development/history/page.tsx");
+    assert.match(history, /focusById\(user\.uid, opened\)/u, "a past focus is read under the trader's own path");
+    assert.doesNotMatch(history, /changeFocusAction|startFocusAction/u, "history only reads");
+  });
+
+  it("names each recent situation by its day and account, newest first", async () => {
+    const { dayLabel } = await import("../lib/development/view.ts");
+    assert.equal(dayLabel("2026-10-12"), "Mon 12 Oct");
+    assert.equal(dayLabel("2026-02-28"), "Sat 28 Feb");
+    assert.equal(dayLabel("nonsense"), "nonsense");
   });
 });

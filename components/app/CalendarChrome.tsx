@@ -1,9 +1,7 @@
-import { CalendarRange } from "lucide-react";
-
 import type { TradingAccount } from "@/lib/trading/accounts";
 import { CalendarAccountSelect } from "@/components/app/CalendarAccountSelect";
-import { ButtonLink } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { CalendarFirstRun } from "@/components/app/CalendarFirstRun";
+import { AppPage } from "@/components/layout/AppPage";
 
 /** The header's own row: the title on the left, the account it is about on the right (below it on a phone). */
 export const CALENDAR_HEADER = "flex flex-wrap items-start justify-between gap-4";
@@ -15,12 +13,9 @@ export const CALENDAR_HEADER = "flex flex-wrap items-start justify-between gap-4
 export function CalendarHeading() {
   return (
     <div className="min-w-0">
-      <h1 className="text-text text-[2rem] leading-tight font-semibold tracking-[-0.02em]">
+      <h1 className="text-text text-[clamp(1.75rem,3vw,2.25rem)] leading-tight font-semibold tracking-[-0.03em]">
         Calendar
       </h1>
-      <p className="text-muted mt-1 text-[0.9375rem]">
-        Your trading history and performance — all in one place.
-      </p>
     </div>
   );
 }
@@ -51,23 +46,13 @@ export function CalendarHeader({
 }
 
 /**
- * Calendar for a trader with no account yet: it needs one, and says why. Drawn by the page and,
- * when the trader is known to have none, by the loading screen — the same screen either way.
+ * Calendar for a trader with no account yet (4i): it needs one, and says why. Drawn by the page and,
+ * when the trader is known to have none, by the loading screen: the same screen either way.
  */
 export function CalendarNoAccount() {
   return (
-    <div className="mx-auto max-w-2xl py-16">
-      <EmptyState
-        icon={CalendarRange}
-        label="Calendar"
-        title="Add an account to start your calendar"
-        description="The calendar arranges your trades by date and shows what each month came to. It needs an account first, because a trading day — and the currency its results are counted in — is defined by the account it belongs to."
-        action={
-          <ButtonLink href="/app/accounts/new" variant="primary">
-            Add an account
-          </ButtonLink>
-        }
-      />
-    </div>
+    <AppPage className="py-6">
+      <CalendarFirstRun variant="no-account" />
+    </AppPage>
   );
 }

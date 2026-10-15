@@ -229,7 +229,9 @@ describe("the Trades loading frames", () => {
     assert.match(page, /<div className=\{TRADES_COLUMN\}>/);
     assert.match(entry, /<TradesHeader addTradeHref=\{frame === "workspace" \? newTradeHref\(requestedAccount\) : null\} \/>/);
     assert.match(entry, /const requestedAccount = requestedTradesAccount\(useSearchParams\(\)\.getAll\("account"\)\);/);
-    assert.match(page, /<TradesHeader addTradeHref=\{accounts\.length === 0 \? null : newTradeHref\(accountFilter\)\} \/>/, "the page's header is the same component, linked the same way");
+    /* With no account the welcome is the whole screen, heading included, so the page draws no header then; the loading frame matches (no header for "no-account"). */
+    assert.match(page, /\{accounts\.length === 0 \? null : <TradesHeader addTradeHref=\{newTradeHref\(accountFilter\)\} \/>\}/, "the page's header is the same component, linked the same way");
+    assert.match(entry, /\{frame === "no-account" \? null : <TradesHeader/);
   });
 
   it("A — draws the page's own no-account block", () => {

@@ -39,7 +39,7 @@ export function TradesEntryLoading({ presence, sessionTag, other, theme = null }
     <div data-route-loading="Trades" className={TRADES_COLUMN}>
       <span role="status" aria-live="polite" className="sr-only">Loading Trades…</span>
       {/* The page's own actions. Add trade carries the account the address asks for, which New Trade checks. */}
-      <TradesHeader addTradeHref={frame === "workspace" ? newTradeHref(requestedAccount) : null} />
+      {frame === "no-account" ? null : <TradesHeader addTradeHref={frame === "workspace" ? newTradeHref(requestedAccount) : null} />}
       {frame === "workspace" ? <TradesListSkeleton view={view} /> : null}
       {frame === "no-account" ? <TradesNoAccount /> : null}
     </div>

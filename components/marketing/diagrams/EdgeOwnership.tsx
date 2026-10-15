@@ -43,7 +43,7 @@ export function EdgeOwnership() {
 
       <div className="border-accent/30 bg-accent/5 rounded-xl border p-5">
         <SectionLabel tone="accent" className="block">
-          Vertsai&rsquo;s
+          Vertsai&apos;s
         </SectionLabel>
         <p className="mt-4 text-title">Did you follow it?</p>
       </div>

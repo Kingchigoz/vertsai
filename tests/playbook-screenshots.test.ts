@@ -241,9 +241,10 @@ describe("the Playbook's stable preview links", () => {
     const cover = read("components/app/SetupCover.tsx");
     assert.match(cover, /loading=\{priority \? "eager" : "lazy"\}/);
     assert.match(cover, /fetchPriority=\{priority \? "high" : "auto"\}/);
-    const page = read("app/app/playbook/page.tsx");
-    assert.match(page, /const FIRST_ROW = 4;/);
-    assert.equal(page.match(/priority=\{index < FIRST_ROW\}/g)?.length, 2, "the grid and the list");
+    // The redesigned list (2026-10-14): the first rows and the first cards load at once.
+    const list = read("components/app/PlaybookList.tsx");
+    assert.match(list, /priority=\{i < 6\}/, "the list's first rows");
+    assert.match(list, /priority=\{i < 4\}/, "the first row of cards");
   });
 });
 

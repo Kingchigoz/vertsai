@@ -266,3 +266,58 @@ export function sideSplit(month: MonthKey, trades: readonly Trade[]): SideSplit 
   }
   return split;
 }
+
+/* ─────────────────────────────────────────────── one side of the face-off ───── */
+
+/** A group's own figures on a face-off row: its net, its trades and how many won. */
+export interface FaceGroup {
+  key?: string;
+  label: string;
+  netPnlMinor: number | null;
+  trades: number;
+  won: number;
+}
+
+/**
+ * One month as a side of Stats' face-off (redesign E, King approved 2026-10-14): the month's
+ * own figures from monthStats, plus the trades grouped by weekday (Monday to Friday), by
+ * direction and by setup. Every group sums the same canonical Trade.netPnlMinor monthStats
+ * uses; a group with any unknown result reads null rather than a partial sum.
+ */
+export interface FaceSide {
+  month: MonthKey;
+  stats: MonthStats;
+  weekdays: FaceGroup[];
+  sides: FaceGroup[];
+  setups: FaceGroup[];
+}
+
+const FACE_WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"] as const;
+
+export function faceSide(
+  month: MonthKey,
+  trades: readonly Trade[],
+  setupName: (setupId: string) => string,
+  options: Parameters<typeof aggregateDays>[1] = {},
+): FaceSide {
+  const inMonth = trades.filter((trade) => monthOf(trade.tradingDay) === month);
+  const group = (label: string, list: readonly Trade[]): FaceGroup => ({
+    label,
+    netPnlMinor: list.some((t) => t.netPnlMinor === null) ? null : list.reduce((sum, t) => sum + t.netPnlMinor!, 0),
+    trades: list.length,
+    won: list.filter((t) => t.status === "closed" && t.netPnlMinor !== null && t.netPnlMinor > 0).length,
+  });
+  const weekdayOf = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
+  const bySetup = new Map<string, Trade[]>();
+  for (const trade of inMonth) {
+    const key = trade.setup ? `setup:${trade.setup.setupId}` : "none";
+    bySetup.set(key, [...(bySetup.get(key) ?? []), trade]);
+  }
+  return {
+    month,
+    stats: monthStats(month, inMonth, options),
+    weekdays: FACE_WEEKDAYS.map((name, i) => group(name, inMonth.filter((t) => weekdayOf(t.tradingDay) === i + 1))),
+    sides: [group("Long", inMonth.filter((t) => t.direction === "long")), group("Short", inMonth.filter((t) => t.direction === "short"))],
+    setups: [...bySetup].map(([key, list]) => ({ ...group(list[0].setup ? setupName(list[0].setup.setupId) : "No setup", list), key })),
+  };
+}

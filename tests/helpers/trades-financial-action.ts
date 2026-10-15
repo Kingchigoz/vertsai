@@ -15,7 +15,7 @@ export function loadCurrentFinancialEditAction(h:ReturnType<typeof import("./imp
   const db={collection:(name:string)=>{assert.equal(name,"users");return {doc:(uid:string)=>({collection:(child:string)=>{assert.equal(child,"trades");return {doc:(id:string)=>({get:async()=>{const path=`users/${uid}/trades/${id}`;h.reads.push(path);const data=h.store.get(path);return {id,exists:!!data,data:()=>structuredClone(data)};}})};}})};}};
   const mocks:Record<string,unknown>={"server-only":{},"firebase-admin/firestore":{FieldPath:{documentId:()=>"__name__"}},
     "next/cache":{revalidatePath:(path:string)=>revalidated.push(path)},"next/navigation":{redirect:(path:string)=>{throw Error("redirect:"+path);}},
-    "@/lib/auth/session":{getSessionUser:async()=>signedIn?{uid:"owner"}:null},"@/lib/firestore/admin":{getAdminDb:()=>db},
+    "@/lib/auth/session":{getSessionUser:async()=>signedIn?{uid:"owner"}:null},"@/lib/billing/access":{paidAccessRefusal:async()=>null},"@/lib/firestore/admin":{getAdminDb:()=>db},
     "@/lib/firestore/trades":h.trades,"@/lib/firestore/accounts":h.accounts,
     "@/lib/firestore/reviews":{MalformedReviewError:class extends Error{},ReviewConflictError:class extends Error{},ReviewTradeMissingError:class extends Error{},saveReview:forbidden},
     "@/lib/firestore/screenshots":{ScreenshotStorageError:class extends Error{},abandonScreenshotUpload:forbidden,deleteScreenshot:forbidden,finalizeScreenshotUpload:forbidden,purgeTradeScreenshots:forbidden,reserveScreenshotUpload:forbidden,signScreenshot:forbidden}};

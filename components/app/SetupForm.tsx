@@ -1,37 +1,57 @@
 "use client";
 
-import { startTransition, useActionState, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+/*
+ * Create or edit a setup: the approved redesign (King, 2026-10-14; preview `app/app/zz-playbook`).
+ *
+ * One page, not steps, because a setup has more parts than a panel can hold: the setup itself,
+ * its rules in the six parts a trade is checked against, when it works and when to stay out,
+ * notes and a screenshot. The form is on the left; from xl its card is drawn live beside it, as
+ * it will look in the Playbook. Cancel and Save stay in reach at the foot of the window, and
+ * leaving with changes asks first.
+ *
+ * Today's rules, kept (lib/trading/playbook.ts, checked again on the server): a name is required,
+ * 80 characters at most; the description is one line (80) with the detail in notes; a rule is 300
+ * characters at most and a part holds 40; best conditions and "avoid when" are short tags (12 at
+ * most, 20 characters each); time frames come from the fixed list; a setup type is 20 characters.
+ * Rules move up and down within their own part only (King, 2026-10-14).
+ *
+ * Kept from the form it replaces: every rule carries its stored id in a hidden field, so rewording
+ * a rule keeps it the same rule; the revision guards against overwriting a newer version; a
+ * screenshot chosen while creating is uploaded once the setup exists, and only then does the setup
+ * open (a failed upload offers a retry against the same setup); editing manages screenshots in the
+ * setup's own gallery (`chartSlot`).
+ *
+ * Motion: none on arrival. A rule moved up or down swaps instantly.
+ */
+
+import {
+  startTransition,
+  useActionState,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowDown,
   ArrowLeft,
   ArrowUp,
-  ChevronDown,
-  FileText,
   ImagePlus,
-  LineChart,
-  ListChecks,
-  NotebookPen,
   Plus,
-  Tag,
-  Trash2,
-  Upload,
   X,
 } from "lucide-react";
 
-import { Button } from "@/components/ui/Button";
-import { Dropdown } from "@/components/ui/Dropdown";
-import { ExampleTrades, SECTION_WIDTH } from "@/components/app/PlaybookParts";
-import { MARKETS, MARKET_SPECS } from "@/lib/trading/markets";
-import { MAX_SCREENSHOT_BYTES, SCREENSHOT_TYPES, formatBytes } from "@/lib/trading/screenshots";
+import { glass } from "@/components/app/trades/glass";
+import { MARKETS, MARKET_SPECS, type Market } from "@/lib/trading/markets";
 import { putSigned } from "@/lib/upload-put";
 import {
   EMPTY_SETUP_FORM_STATE,
   MAX_RULE_TEXT,
   MAX_RULES_PER_SECTION,
   MAX_SETUP_DESCRIPTION,
-  MAX_SETUP_LABEL,
   MAX_SETUP_NAME,
   MAX_SETUP_NOTES,
   MAX_SETUP_TAG,
@@ -49,31 +69,13 @@ import {
   distinctLabels,
   finishNewSetup,
   type RuleSection,
-  type Setup,
-  type SetupFormState,
   type ScreenshotUploadSteps,
+  type Setup,
+  type SetupDirection,
+  type SetupFormState,
   type SetupTimeframe,
 } from "@/lib/trading/playbook";
 import { cn } from "@/lib/cn";
-
-/**
- * Writing a setup down, and changing it later. One form for both, deliberately: a second,
- * edit-only form would be a second definition of what a setup may be.
- *
- * ─── Rules are one checklist, stored in their sections ─────────────────────────────
- *
- * The trader sees a single Rules & Checklist, as the Playbook reference draws it. Each
- * row carries the part of the trade it governs (conditions, entry, invalidation, risk,
- * management, exit), which is how rules have always been stored; the list is shown in
- * that order, so "move up" and "move down" act within a rule's own part. No row is ever
- * ticked: a checklist here is what the trader intends to check, not a record that they
- * did, and nothing about completion is stored.
- *
- * ─── Identity survives editing ─────────────────────────────────────────────────────
- *
- * Every rule carries its stored id in a hidden field, so rewording a rule keeps it the
- * same rule. New rules submit an empty id and the server names them.
- */
 
 interface DraftRule {
   key: string;
@@ -85,31 +87,50 @@ interface DraftRule {
 let localKeys = 0;
 const nextKey = () => `rule-${++localKeys}`;
 
-const SECTION_SHORT: Record<RuleSection, string> = {
-  conditions: "Conditions",
-  entry: "Entry",
-  invalidation: "Invalidation",
-  risk: "Risk",
-  management: "Management",
-  exit: "Exit",
+/* Each part's question, in the trader's words. */
+const PART_HINT: Record<RuleSection, string> = {
+  conditions: "What has to be true before you even look for it",
+  entry: "Exactly what gets you in",
+  invalidation: "What tells you it has failed",
+  risk: "How much you risk on it",
+  management: "What you do while it runs",
+  exit: "Where and how you get out",
 };
+/* "Add a condition", "Add an entry rule", "Add another exit rule": each part's own words. */
+const NOUN: Record<RuleSection, string> = {
+  conditions: "condition",
+  entry: "entry rule",
+  invalidation: "invalidation rule",
+  risk: "risk rule",
+  management: "management rule",
+  exit: "exit rule",
+};
+const addLabel = (section: RuleSection, more: boolean) => {
+  const noun = NOUN[section];
+  return `Add ${more ? "another" : /^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
+};
+const tidy = (v: string) => v.trim().replace(/\s+/g, " ");
 
 function initialRules(setup?: Setup): DraftRule[] {
-  const stored = RULE_SECTIONS.flatMap((section) =>
-    (setup?.rules[section] ?? []).map((rule) => ({ key: nextKey(), id: rule.id, text: rule.text, section })),
+  return RULE_SECTIONS.flatMap((section) =>
+    (setup?.rules[section] ?? []).map((rule) => ({
+      key: nextKey(),
+      id: rule.id,
+      text: rule.text,
+      section,
+    })),
   );
-  if (stored.length > 0) return stored;
-  // A new setup starts with a few empty rows to write into; blank rows are never saved.
-  return Array.from({ length: setup ? 1 : 3 }, () => ({ key: nextKey(), id: "", text: "", section: "entry" as RuleSection }));
 }
 
 /** The screenshot steps a new setup needs once it exists; the bytes go by putSigned. */
-export type DeferredScreenshotActions = Omit<ScreenshotUploadSteps<File>, "put">;
+export type DeferredScreenshotActions = Omit<
+  ScreenshotUploadSteps<File>,
+  "put"
+>;
 
 /**
- * Where a new setup is after Create is pressed. Each phase is a real one: "saving" is the
- * server action writing the setup, "uploading" is its screenshot being sent and confirmed,
- * "opening" is navigation to the stored setup. Nothing opens before the upload is stored.
+ * Where a new setup is after Create is pressed. "uploading" is its screenshot being sent and
+ * confirmed, "opening" is navigation to the stored setup. Nothing opens before the upload is stored.
  */
 type CreatePhase =
   | { status: "idle" }
@@ -122,83 +143,78 @@ export function SetupForm({
   action,
   setup,
   knownStyles,
+  knownTypes = [],
   cancelHref,
   chartSlot,
-  exampleTrades,
   chartActions,
+  traded = false,
 }: {
   mode: "create" | "edit";
-  action: (state: SetupFormState, formData: FormData) => Promise<SetupFormState>;
+  action: (
+    state: SetupFormState,
+    formData: FormData,
+  ) => Promise<SetupFormState>;
   setup?: Setup;
-  /** The trader's own trading styles, offered back beside the usual ones. */
+  /** The trader's own trading styles, offered beside the usual ones. */
   knownStyles: readonly string[];
+  /** The trader's own setup types, suggested as they type. */
+  knownTypes?: readonly string[];
   cancelHref: string;
   /** Editing: the setup's screenshot gallery, which uploads straight to the setup. */
   chartSlot?: React.ReactNode;
-  /** Editing: the trades filed under the setup. */
-  exampleTrades?: React.ReactNode;
   /** Creating: how a screenshot chosen here is uploaded once the setup exists. */
   chartActions?: DeferredScreenshotActions;
+  /** Editing: whether trades are filed under it (the line under the live card). */
+  traded?: boolean;
 }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState(action, EMPTY_SETUP_FORM_STATE);
+  const [state, formAction, pending] = useActionState(
+    action,
+    EMPTY_SETUP_FORM_STATE,
+  );
   const details = setup ? detailsOf(setup) : null;
+  const formRef = useRef<HTMLFormElement>(null);
+  const top = useRef<HTMLDivElement>(null);
 
+  const [name, setName] = useState(setup?.name ?? "");
+  const [market, setMarket] = useState<Market | null>(setup?.market ?? null);
+  const [direction, setDirection] = useState<SetupDirection | null>(
+    setup?.direction ?? null,
+  );
+  const [type, setType] = useState(details?.setupType ?? "");
+  const [style, setStyle] = useState(details?.tradingStyle ?? "");
+  const [frames, setFrames] = useState<SetupTimeframe[]>(
+    details?.timeframes ?? [],
+  );
+  // A one-line field would drop line breaks from an older description; they read as spaces instead.
+  const [description, setDescription] = useState(
+    (setup?.description ?? "").replace(/\s*\n\s*/g, " "),
+  );
   const [rules, setRules] = useState<DraftRule[]>(() => initialRules(setup));
-  const [timeframes, setTimeframes] = useState<SetupTimeframe[]>(details?.timeframes ?? []);
   const [best, setBest] = useState<string[]>(details?.bestConditions ?? []);
   const [avoid, setAvoid] = useState<string[]>(details?.avoidWhen ?? []);
-  const [name, setName] = useState(setup?.name ?? "");
-  // A one-line field would drop line breaks from an older description; they read as spaces instead.
-  const [description, setDescription] = useState((setup?.description ?? "").replace(/\s*\n\s*/g, " "));
   const [notes, setNotes] = useState(details?.notes ?? "");
-  const [setupTypeLength, setSetupTypeLength] = useState((details?.setupType ?? "").length);
+  const [tried, setTried] = useState(false);
+  const [focusKey, setFocusKey] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState<string | null>(null);
 
   /* ── a screenshot chosen before the setup exists ── */
   const [chart, setChart] = useState<File | null>(null);
   const [chartError, setChartError] = useState<string | null>(null);
-  const chartPreview = useMemo(() => (chart ? URL.createObjectURL(chart) : null), [chart]);
-  useEffect(() => () => void (chartPreview && URL.revokeObjectURL(chartPreview)), [chartPreview]);
-  const chooseChart = (file: File | null, error: string | null) => {
-    setChart(file);
-    setChartError(error);
-  };
-
-  /*
-   * ─── After the setup is saved ───────────────────────────────────────────────────
-   *
-   * With a screenshot waiting, the create action saves the setup and returns its id
-   * instead of redirecting, because Storage paths need that id. The screenshot is then
-   * uploaded and confirmed, and only after that is the setup opened. If the upload fails
-   * the setup stays saved, the form says so and offers the retry, and from then on
-   * submitting retries the screenshot against this setup rather than creating another.
-   */
-  const savedId = state.createdId ?? null;
-  const [phase, setPhase] = useState<CreatePhase>({ status: "idle" });
-
-  const finish = useCallback(
-    (setupId: string, file: File | null) => {
-      if (!chartActions) return;
-      void finishNewSetup(setupId, file, { ...chartActions, put: putSigned }, {
-        uploading: () => setPhase({ status: "uploading", progress: 0 }),
-        progress: (fraction) => setPhase({ status: "uploading", progress: fraction }),
-        open: (id) => {
-          setPhase({ status: "opening" });
-          router.push(`/app/playbook/${id}?created=1`);
-        },
-      }).then((result) => {
-        if (!result.ok) setPhase({ status: "failed", message: result.message });
-      });
-    },
-    [chartActions, router],
+  const chartPreview = useMemo(
+    () => (chart ? URL.createObjectURL(chart) : null),
+    [chart],
   );
-
-  const finishedFor = useRef<string | null>(null);
-  useEffect(() => {
-    if (!savedId || finishedFor.current === savedId) return;
-    finishedFor.current = savedId;
-    finish(savedId, chart);
-  }, [savedId, finish, chart]);
+  useEffect(
+    () => () => void (chartPreview && URL.revokeObjectURL(chartPreview)),
+    [chartPreview],
+  );
+  const chooseChart = (file: File | undefined) => {
+    if (!file) return;
+    const check = checkScreenshotFile(file);
+    setChart(check.ok ? file : null);
+    setChartError(check.ok ? null : check.message);
+  };
 
   /* Paste a screenshot straight onto a new setup, as the edit gallery allows. */
   useEffect(() => {
@@ -206,7 +222,9 @@ export function SetupForm({
     const onPaste = (event: ClipboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, [contenteditable='true']")) return;
-      const file = Array.from(event.clipboardData?.files ?? []).find((f) => f.type.startsWith("image/"));
+      const file = Array.from(event.clipboardData?.files ?? []).find((f) =>
+        f.type.startsWith("image/"),
+      );
       if (!file) return;
       event.preventDefault();
       const check = checkScreenshotFile(file);
@@ -217,24 +235,182 @@ export function SetupForm({
     return () => window.removeEventListener("paste", onPaste);
   }, [mode]);
 
+  /*
+   * After the setup is saved: with a screenshot waiting, the create action saves the setup and
+   * returns its id instead of redirecting, because Storage paths need that id. The screenshot is
+   * uploaded and confirmed, and only then is the setup opened. If the upload fails the setup stays
+   * saved, the form says so and offers the retry; submitting again retries the screenshot against
+   * this setup rather than creating another.
+   */
+  const savedId = state.createdId ?? null;
+  const [phase, setPhase] = useState<CreatePhase>({ status: "idle" });
+  const finish = useCallback(
+    (setupId: string, file: File | null) => {
+      if (!chartActions) return;
+      void finishNewSetup(
+        setupId,
+        file,
+        { ...chartActions, put: putSigned },
+        {
+          uploading: () => setPhase({ status: "uploading", progress: 0 }),
+          progress: (fraction) =>
+            setPhase({ status: "uploading", progress: fraction }),
+          open: (id) => {
+            setPhase({ status: "opening" });
+            router.push(`/app/playbook/${id}?created=1`);
+          },
+        },
+      ).then((result) => {
+        if (!result.ok) setPhase({ status: "failed", message: result.message });
+      });
+    },
+    [chartActions, router],
+  );
+  const finishedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!savedId || finishedFor.current === savedId) return;
+    finishedFor.current = savedId;
+    finish(savedId, chart);
+  }, [savedId, finish, chart]);
   const retry = () => {
     if (savedId) finish(savedId, chart);
   };
-
-  /*
-   * The saved id arrives one render before the effect starts the upload. That render is
-   * already the upload phase, so it must not read as a retry, even for a frame.
-   */
-  const uploading = phase.status === "uploading" || (savedId !== null && phase.status === "idle");
+  const uploading =
+    phase.status === "uploading" ||
+    (savedId !== null && phase.status === "idle");
   const busy = pending || uploading || phase.status === "opening";
+
+  /* ── checks the trader can see before saving (the server checks them all again) ── */
+  const server = state.errors as Record<string, string | undefined>;
+  const local = {
+    name: !tidy(name)
+      ? "Give this setup a name you will recognise."
+      : name.length > MAX_SETUP_NAME
+        ? `Names are at most ${MAX_SETUP_NAME} characters.`
+        : null,
+    market: market ? null : "Choose the market this setup trades.",
+    direction: direction ? null : "Choose long, short, or both.",
+    setupType:
+      type.trim().length > MAX_SETUP_TYPE
+        ? `Shorten this to ${MAX_SETUP_TYPE} characters to save. A short category, e.g. Breakout.`
+        : null,
+    description:
+      description.trim().length > MAX_SETUP_DESCRIPTION
+        ? `Keep the description to ${MAX_SETUP_DESCRIPTION} characters. Put the detail in notes.`
+        : null,
+    rules: rules.some((r) => r.text.length > MAX_RULE_TEXT)
+      ? `Each rule is at most ${MAX_RULE_TEXT} characters.`
+      : null,
+    notes:
+      notes.length > MAX_SETUP_NOTES
+        ? `Notes are at most ${MAX_SETUP_NOTES} characters.`
+        : null,
+  };
+  const failing = Object.values(local).filter(Boolean).length;
+  const fieldError = (key: keyof typeof local | string) =>
+    (tried ? (local as Record<string, string | null>)[key] : null) ??
+    server[key] ??
+    null;
+  const serverCount = Object.values(server).filter(Boolean).length;
+  const showSummary = (tried && failing > 0) || serverCount > 0;
+  const summaryCount = tried && failing > 0 ? failing : serverCount;
+
+  const initialDirty = useMemo(
+    () =>
+      JSON.stringify([
+        setup?.name ?? "",
+        setup?.market ?? null,
+        setup?.direction ?? null,
+        details?.setupType ?? "",
+        details?.tradingStyle ?? "",
+        details?.timeframes ?? [],
+        (setup?.description ?? "").replace(/\s*\n\s*/g, " "),
+        initialRules(setup).map((r) => [r.section, r.text]),
+        details?.bestConditions ?? [],
+        details?.avoidWhen ?? [],
+        details?.notes ?? "",
+      ]),
+    // The starting point is fixed for the life of the form.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
+  const dirty =
+    initialDirty !==
+      JSON.stringify([
+        name,
+        market,
+        direction,
+        type,
+        style,
+        frames,
+        description,
+        rules.map((r) => [r.section, r.text]),
+        best,
+        avoid,
+        notes,
+      ]) || chart !== null;
+
+  /* The browser's own Leave dialog for a reload or a closed tab, while there are changes. */
+  useEffect(() => {
+    if (!dirty || busy) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty, busy]);
+
+  const leave = (href: string) =>
+    dirty && !busy ? setLeaving(href) : router.push(href);
+
+  const submit = () => {
+    if (busy) return;
+    // Once the setup exists, submitting retries its screenshot; it never saves a second setup.
+    if (createFormIntent(savedId) === "retry-screenshot") return retry();
+    setTried(true);
+    if (failing > 0) {
+      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    const data = new FormData(formRef.current!);
+    startTransition(() => formAction(data));
+  };
+
+  /* A server refusal scrolls to the summary, so the marks below are found. */
+  useEffect(() => {
+    if (serverCount > 0 || state.message)
+      top.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [state, serverCount]);
+
+  const move = (key: string, by: -1 | 1) =>
+    setRules((all) => {
+      const i = all.findIndex((r) => r.key === key);
+      let j = i + by;
+      while (j >= 0 && j < all.length && all[j]!.section !== all[i]!.section)
+        j += by;
+      if (j < 0 || j >= all.length) return all;
+      const next = [...all];
+      [next[i], next[j]] = [next[j]!, next[i]!];
+      return next;
+    });
+
+  /* The usual four in their own order, then any the trader has used, then the one being typed. */
+  const styles = [
+    ...TRADING_STYLE_SUGGESTIONS,
+    ...distinctLabels([...knownStyles, style]).filter(
+      (s) =>
+        !TRADING_STYLE_SUGGESTIONS.some(
+          (t) => t.toLowerCase() === s.toLowerCase(),
+        ),
+    ),
+  ];
+  const types = distinctLabels(knownTypes);
   const submitLabel = pending
     ? mode === "create"
-      ? "Saving setup…"
-      : "Saving…"
+      ? "Saving setup"
+      : "Saving"
     : uploading
-      ? "Uploading screenshot…"
+      ? "Uploading screenshot"
       : phase.status === "opening"
-        ? "Opening setup…"
+        ? "Opening setup"
         : savedId
           ? chart
             ? "Retry screenshot upload"
@@ -242,69 +418,112 @@ export function SetupForm({
           : mode === "create"
             ? "Create setup"
             : "Save changes";
-
-  const styles = distinctLabels([...TRADING_STYLE_SUGGESTIONS, ...knownStyles]);
+  const ruleCount = rules.filter((r) => tidy(r.text)).length;
 
   return (
     <form
+      ref={formRef}
       onSubmit={(event) => {
         /*
-         * Submitted by hand rather than through the form's action prop. React resets a form's
-         * uncontrolled fields after an action succeeds; here that would blank the market and
-         * direction while the new setup's screenshot uploads, as if the saved setup were lost.
+         * Submitted by hand rather than through the form's action prop: React resets a form's
+         * uncontrolled fields after an action succeeds, which would blank the form while the new
+         * setup's screenshot uploads.
          */
         event.preventDefault();
-        if (busy) return;
-        // Once the setup exists, submitting retries its screenshot; it never saves a second setup.
-        if (createFormIntent(savedId) === "retry-screenshot") return retry();
-        const data = new FormData(event.currentTarget);
-        startTransition(() => formAction(data));
+        submit();
       }}
-      className={SECTION_WIDTH}
+      noValidate
+      className="pt-6"
     >
-      {setup ? <input type="hidden" name="revision" value={setup.revision} /> : null}
+      {setup ? (
+        <input type="hidden" name="revision" value={setup.revision} />
+      ) : null}
       {chart ? <input type="hidden" name="chartPending" value="1" /> : null}
+      <input type="hidden" name="market" value={market ?? ""} />
+      <input type="hidden" name="direction" value={direction ?? ""} />
+      <input type="hidden" name="tradingStyle" value={style} />
+      {frames.map((frame) => (
+        <input key={frame} type="hidden" name="timeframe" value={frame} />
+      ))}
+      {best.map((tag) => (
+        <input
+          key={`b-${tag}`}
+          type="hidden"
+          name="bestCondition"
+          value={tag}
+        />
+      ))}
+      {avoid.map((tag) => (
+        <input key={`a-${tag}`} type="hidden" name="avoidWhen" value={tag} />
+      ))}
 
-      {/* ──────────────────────────────────────────────────────────── heading ── */}
-      <header className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5 pt-8 pb-6 lg:pt-10">
-        <div className="min-w-0">
-          <Link
-            href={cancelHref}
-            className="text-muted hover:text-text -my-2 inline-flex items-center gap-2 py-2 text-small transition-colors duration-150 max-sm:py-3"
-          >
-            <ArrowLeft className="size-4" strokeWidth={1.75} aria-hidden="true" />
-            {mode === "create" ? "Back to Playbook" : "Back to setup"}
-          </Link>
-          <h1 className="mt-4 text-[clamp(1.75rem,3vw,2.375rem)] leading-[1.08] font-semibold tracking-[-0.03em]">
-            {mode === "create" ? "Add setup" : "Edit setup"}
-          </h1>
-          <p className="text-muted mt-2.5 text-body">
-            {mode === "create"
-              ? "Create a new trading setup. Add the details, screenshot, rules and notes."
-              : "Change what this setup says. Trades filed under earlier versions keep the version they were filed under."}
-          </p>
-        </div>
-        <div className="flex items-center gap-2.5">
-          <Link
-            href={cancelHref}
-            className="border-line-strong text-text hover:bg-surface-raised inline-flex h-10 items-center rounded-full border px-5 text-small font-medium transition-colors duration-150 max-sm:h-11"
-          >
-            Cancel
-          </Link>
-          <Button type="submit" variant="primary" size="md" disabled={busy} className="min-w-[9.5rem] max-sm:h-11">
-            {submitLabel}
-          </Button>
-        </div>
-      </header>
+      <button
+        type="button"
+        onClick={() => leave(cancelHref)}
+        className="text-muted hover:text-text inline-flex max-w-full items-center gap-1.5 text-small transition-colors duration-150"
+      >
+        <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
+        <span className="truncate">{setup ? setup.name : "Playbook"}</span>
+      </button>
+      <div ref={top} className="scroll-mt-6">
+        <h1 className="mt-4 text-[clamp(1.75rem,2.8vw,2.375rem)] leading-[1.1] font-semibold tracking-[-0.03em]">
+          {setup ? "Edit setup" : "New setup"}
+        </h1>
+        <p className="text-muted mt-2 text-[0.9375rem]">
+          {setup
+            ? "Change what you need. Its trades and results stay as they are."
+            : "Name it, write down its rules, and tag trades with it to see how it does."}
+        </p>
+      </div>
+
+      {showSummary ? (
+        <p
+          role="alert"
+          className="border-error/40 bg-error/10 text-text mt-5 max-w-2xl rounded-xl border px-4 py-3 text-small"
+        >
+          {summaryCount === 1
+            ? "One thing needs fixing"
+            : `${summaryCount} things need fixing`}{" "}
+          before it can be saved. They are marked below.
+        </p>
+      ) : state.message ? (
+        <p
+          role="alert"
+          className={cn(
+            "mt-5 max-w-2xl rounded-xl border px-4 py-3 text-small",
+            state.conflict
+              ? "border-accent/50 bg-accent/[0.06] text-text"
+              : "border-error/40 bg-error/[0.06] text-text",
+          )}
+        >
+          {state.message}
+          {state.conflict ? (
+            <>
+              {" "}
+              <Link
+                href={`${cancelHref}/edit`}
+                className="text-accent underline"
+              >
+                Reload this setup
+              </Link>{" "}
+              and make the change again. Saving now would overwrite the newer
+              version.
+            </>
+          ) : null}
+        </p>
+      ) : null}
 
       {savedId && phase.status === "failed" ? (
-        <div role="alert" className="border-error/40 bg-error/[0.06] mb-5 rounded-xl border px-4 py-3 text-small">
+        <div
+          role="alert"
+          className="border-error/40 bg-error/[0.06] mt-5 max-w-2xl rounded-xl border px-4 py-3 text-small"
+        >
           <p className="text-text">
             The setup was saved, but its screenshot was not. {phase.message}
           </p>
           <p className="text-muted mt-1">
-            Retrying uploads the screenshot to this same setup. Other changes on this page are not saved again; make
-            them from Edit setup.
+            Retrying uploads the screenshot to this same setup. Other changes on
+            this page are not saved again; make them from Edit setup.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
             <button
@@ -315,645 +534,597 @@ export function SetupForm({
             >
               Retry screenshot upload
             </button>
-            <Link href={`/app/playbook/${savedId}?created=1`} className="text-muted hover:text-text underline underline-offset-4">
+            <Link
+              href={`/app/playbook/${savedId}?created=1`}
+              className="text-muted hover:text-text underline underline-offset-4"
+            >
               Open the setup without a screenshot
             </Link>
           </div>
         </div>
       ) : null}
 
-      {state.message ? (
-        <p
-          role="alert"
-          className={cn(
-            "mb-5 rounded-xl border px-4 py-3 text-small",
-            state.conflict ? "border-accent/50 bg-accent/[0.06] text-text" : "border-error/40 bg-error/[0.06] text-text",
-          )}
-        >
-          {state.message}
-          {state.conflict ? (
-            <>
-              {" "}
-              <Link href={`${cancelHref}/edit`} className="text-accent underline">
-                Reload this setup
-              </Link>{" "}
-              and make the change again. Saving now would overwrite the newer version.
-            </>
-          ) : null}
-        </p>
-      ) : null}
-
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(24rem,30rem)] min-[1760px]:grid-cols-[minmax(0,1fr)_34rem]">
-        {/* ═════════════════════════════════════════════════════════ left ═══ */}
-        <div className="grid min-w-0 gap-5">
-          <Card icon={FileText} title="Basic information">
-            <div className="grid gap-x-5 gap-y-4 @min-[34rem]:grid-cols-2">
-              <FieldBlock id="name" label="Setup name" error={state.errors.name} count={`${name.length}/${MAX_SETUP_NAME}`}>
-                <input
-                  id="name"
-                  name="name"
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  maxLength={MAX_SETUP_NAME}
-                  required
-                  autoComplete="off"
-                  placeholder="e.g. Opening range"
-                  className={INPUT}
-                />
-              </FieldBlock>
-              <FieldBlock
+      <div className="mt-8 grid gap-10 xl:grid-cols-[minmax(0,46rem)_minmax(18rem,22rem)] xl:justify-start xl:gap-x-16">
+        <div className="flex min-w-0 flex-col gap-10">
+          {/* The setup itself. */}
+          <Group id="details" title="The setup">
+            <Field
+              id="name"
+              label="Name"
+              error={fieldError("name")}
+              counter={[name.length, MAX_SETUP_NAME]}
+            >
+              <input
+                id="name"
+                name="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={MAX_SETUP_NAME + 20}
+                autoComplete="off"
+                placeholder="e.g. Opening range breakout"
+                className={INPUT}
+                aria-invalid={!!fieldError("name")}
+              />
+            </Field>
+            <Field id="market" label="Market" error={fieldError("market")}>
+              <Chips
+                label="Market"
+                options={MARKETS.map((m) => [m, MARKET_SPECS[m].label])}
+                value={market ? [market] : []}
+                onToggle={(m) => setMarket(m as Market)}
+              />
+            </Field>
+            <Field
+              id="direction"
+              label="Direction"
+              error={fieldError("direction")}
+            >
+              <Chips
+                label="Direction"
+                options={SETUP_DIRECTIONS.map((d) => [
+                  d,
+                  SETUP_DIRECTION_LABELS[d],
+                ])}
+                value={direction ? [direction] : []}
+                onToggle={(d) => setDirection(d as SetupDirection)}
+              />
+            </Field>
+            <Field
+              id="setupType"
+              label="Setup type"
+              hint={`Optional. Pick one you use, or name a new one (${MAX_SETUP_TYPE} characters).`}
+              error={fieldError("setupType")}
+              counter={[type.trim().length, MAX_SETUP_TYPE]}
+            >
+              <input
                 id="setupType"
-                label="Setup type"
-                error={
-                  state.errors.setupType ??
-                  (setupTypeLength > MAX_SETUP_TYPE
-                    ? `Shorten this to ${MAX_SETUP_TYPE} characters to save. A short category, e.g. Breakout.`
-                    : undefined)
+                name="setupType"
+                value={type}
+                onChange={(e) => setType(e.target.value)}
+                maxLength={MAX_SETUP_TYPE}
+                autoComplete="off"
+                placeholder="e.g. Breakout"
+                className={INPUT}
+                list={types.length ? "pb-types" : undefined}
+                aria-invalid={!!fieldError("setupType")}
+              />
+              {types.length ? (
+                <datalist id="pb-types">
+                  {types.map((t) => (
+                    <option key={t} value={t} />
+                  ))}
+                </datalist>
+              ) : null}
+            </Field>
+            <Field
+              id="tradingStyle"
+              label="Trading style"
+              hint="Optional."
+              error={fieldError("tradingStyle")}
+            >
+              <Chips
+                label="Trading style"
+                options={styles.map((s) => [s, s])}
+                value={style ? [style] : []}
+                onToggle={(v) => setStyle(style === v ? "" : v)}
+              />
+            </Field>
+            <Field
+              id="timeframes"
+              label="Time frames"
+              hint="Optional. Choose every chart you read it on."
+              error={fieldError("timeframes")}
+            >
+              <Chips
+                label="Time frames"
+                multi
+                options={SETUP_TIMEFRAMES.map((f) => [f, f])}
+                value={frames}
+                onToggle={(f) =>
+                  setFrames((all) =>
+                    all.includes(f as SetupTimeframe)
+                      ? all.filter((x) => x !== f)
+                      : SETUP_TIMEFRAMES.filter(
+                          (x) => x === f || all.includes(x),
+                        ),
+                  )
                 }
-                hint="A short category, e.g. Breakout or Pullback."
-                count={`${setupTypeLength}/${MAX_SETUP_TYPE}`}
-              >
-                {/*
-                  * Plain text: the trader's own word for it. The server still files a type under
-                  * the spelling the trader already uses, so "breakout" joins "Breakout".
-                  */}
-                <input
-                  id="setupType"
-                  name="setupType"
-                  defaultValue={details?.setupType ?? ""}
-                  maxLength={MAX_SETUP_TYPE}
-                  onChange={(event) => setSetupTypeLength(event.target.value.trim().length)}
-                  autoComplete="off"
-                  placeholder="e.g. Breakout"
-                  className={INPUT}
-                />
-              </FieldBlock>
-            </div>
-
-            {/*
-              * One line, directly under the name, in the order the saved card reads: name, then
-              * the setup in a sentence. The thinking behind it goes in Personal notes.
-              */}
-            <FieldBlock
+              />
+            </Field>
+            <Field
               id="description"
               label="Description"
-              className="mt-4"
-              error={
-                state.errors.description ??
-                (description.trim().length > MAX_SETUP_DESCRIPTION
-                  ? `Shorten this to ${MAX_SETUP_DESCRIPTION} characters to save. Move the detail to Personal notes.`
-                  : undefined)
-              }
-              hint="Briefly describe the setup. Add detailed observations to Personal notes."
-              count={`${description.length}/${MAX_SETUP_DESCRIPTION}`}
+              hint="Optional. One line; the detail goes in notes."
+              error={fieldError("description")}
+              counter={[description.trim().length, MAX_SETUP_DESCRIPTION]}
             >
               <input
                 id="description"
                 name="description"
                 value={description}
-                onChange={(event) => setDescription(event.target.value)}
-                maxLength={MAX_SETUP_DESCRIPTION}
+                onChange={(e) => setDescription(e.target.value)}
+                maxLength={MAX_SETUP_DESCRIPTION + 40}
                 autoComplete="off"
-                placeholder="e.g. Opening range break with volume, entered on the retest."
+                placeholder="e.g. The break of the first 15 minutes, with the trend"
                 className={INPUT}
+                aria-invalid={!!fieldError("description")}
               />
-            </FieldBlock>
+            </Field>
+          </Group>
 
-            {/* Four across only when each field has room for its own label and value (about 12rem). */}
-            <div className="mt-4 grid gap-x-5 gap-y-4 @min-[34rem]:grid-cols-2 @min-[54rem]:grid-cols-4">
-              <FieldBlock id="market" label="Market" error={state.errors.market}>
-                <SelectShell>
-                  <select id="market" name="market" defaultValue={setup?.market ?? ""} required className={SELECT}>
-                    <option value="" disabled>
-                      Choose a market
-                    </option>
-                    {MARKETS.map((market) => (
-                      <option key={market} value={market}>
-                        {MARKET_SPECS[market].label}
-                      </option>
-                    ))}
-                  </select>
-                </SelectShell>
-              </FieldBlock>
-              <FieldBlock id="direction" label="Direction" error={state.errors.direction}>
-                <SelectShell>
-                  <select id="direction" name="direction" defaultValue={setup?.direction ?? "both"} required className={SELECT}>
-                    {SETUP_DIRECTIONS.map((direction) => (
-                      <option key={direction} value={direction}>
-                        {SETUP_DIRECTION_LABELS[direction]}
-                      </option>
-                    ))}
-                  </select>
-                </SelectShell>
-              </FieldBlock>
-              <FieldBlock id="tradingStyle" label="Trading style" error={state.errors.tradingStyle}>
-                <ComboInput
-                  id="tradingStyle"
-                  name="tradingStyle"
-                  defaultValue={details?.tradingStyle ?? ""}
-                  options={styles}
-                  placeholder="e.g. Day Trade"
-                />
-              </FieldBlock>
-              <FieldBlock id="timeframes" label="Chart time frame(s)" error={state.errors.timeframes}>
-                <TimeframePicker value={timeframes} onChange={setTimeframes} />
-                {timeframes.map((timeframe) => (
-                  <input key={timeframe} type="hidden" name="timeframe" value={timeframe} />
-                ))}
-              </FieldBlock>
-            </div>
-
-            <div className="mt-4 grid gap-x-5 gap-y-4 @min-[34rem]:grid-cols-2">
-              <FieldBlock
-                id="bestCondition"
-                label="Best conditions (optional)"
-                error={state.errors.bestConditions}
-                hint="Your own tags, e.g. High volume, Trending."
-              >
-                <TagInput id="bestCondition" name="bestCondition" tags={best} onChange={setBest} tone="good" />
-              </FieldBlock>
-              <FieldBlock
-                id="avoidWhen"
-                label="Avoid when (optional)"
-                error={state.errors.avoidWhen}
-                hint="e.g. Low volume, Choppy, Wide spread."
-              >
-                <TagInput id="avoidWhen" name="avoidWhen" tags={avoid} onChange={setAvoid} tone="avoid" />
-              </FieldBlock>
-            </div>
-
-          </Card>
-
-          <Card
-            id="screenshot"
-            icon={ImagePlus}
-            title="Setup screenshot"
-            optional
-            action={mode === "create" && !busy ? <ChartPicker chart={chart} onChart={chooseChart} /> : null}
+          {/* The rules, in the six parts every trade is checked against. */}
+          <Group
+            id="rules"
+            title="Rules"
+            note="Each rule is something you can answer yes or no to on a trade. Leave a part empty if it does not apply."
           >
-            {mode === "edit" ? (
-              chartSlot
-            ) : chartPreview ? (
-              <>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={chartPreview} alt="The screenshot you chose for this setup" className="border-line bg-hero-ground max-h-80 w-full rounded-lg border object-contain" />
-                {phase.status === "uploading" ? (
-                  <div className="mt-3" role="status">
-                    <p className="text-muted text-small">Uploading screenshot… {Math.round(phase.progress * 100)}%</p>
-                    <span aria-hidden="true" className="bg-surface-raised mt-2 block h-1 rounded-full">
-                      <span className="bg-accent block h-full rounded-full transition-[width] duration-200" style={{ width: `${Math.round(phase.progress * 100)}%` }} />
-                    </span>
-                  </div>
-                ) : null}
-              </>
-            ) : (
-              <ChartDrop error={chartError} onChart={chooseChart} />
-            )}
-          </Card>
-
-          <Card icon={NotebookPen} title="Personal notes" optional>
-            <FieldBlock id="notes" label="Notes" hideLabel error={state.errors.notes} count={`${notes.length}/${MAX_SETUP_NOTES}`}>
-              <textarea
-                id="notes"
-                name="notes"
-                rows={3}
-                value={notes}
-                onChange={(event) => setNotes(event.target.value)}
-                maxLength={MAX_SETUP_NOTES}
-                placeholder="Add any additional notes, observations or reminders for this setup."
-                className={cn(INPUT, "h-auto min-h-[5.5rem] resize-y py-3")}
-              />
-            </FieldBlock>
-          </Card>
-        </div>
-
-        {/* ════════════════════════════════════════════════════════ right ═══ */}
-        <div className="grid min-w-0 gap-5">
-          <Card id="rules" icon={ListChecks} title="Rules & checklist">
-            {state.errors.rules ? (
-              <p role="alert" className="text-error mb-3 text-small">
-                {state.errors.rules}
+            {fieldError("rules") ? (
+              <p className="text-error text-[0.8125rem]">
+                {fieldError("rules")}
               </p>
             ) : null}
-            <RulesEditor rules={rules} onChange={setRules} />
-          </Card>
+            <div className="flex flex-col gap-6">
+              {RULE_SECTIONS.map((section) => {
+                const list = rules.filter((r) => r.section === section);
+                const label = RULE_SECTION_SPECS[section].label;
+                return (
+                  <div key={section}>
+                    <p className="text-text text-small font-medium">{label}</p>
+                    <p className="text-faint text-[0.75rem]">
+                      {PART_HINT[section]}
+                    </p>
+                    {list.length ? (
+                      <ol className="mt-2 flex flex-col gap-2">
+                        {list.map((r, i) => (
+                          <li key={r.key} className="flex items-start gap-2">
+                            <span className="text-faint mt-3 w-4 shrink-0 text-right text-[0.75rem] tabular-nums">
+                              {i + 1}
+                            </span>
+                            <input
+                              type="hidden"
+                              name={`rule.${section}.id`}
+                              value={r.id}
+                            />
+                            <AutoText
+                              name={`rule.${section}.text`}
+                              value={r.text}
+                              onChange={(v) =>
+                                setRules((all) =>
+                                  all.map((x) =>
+                                    x.key === r.key ? { ...x, text: v } : x,
+                                  ),
+                                )
+                              }
+                              label={`${label} rule ${i + 1}`}
+                              invalid={r.text.length > MAX_RULE_TEXT}
+                              focus={r.key === focusKey}
+                            />
+                            <span className="mt-1 flex shrink-0">
+                              <Icon
+                                label="Move up"
+                                disabled={i === 0}
+                                onClick={() => move(r.key, -1)}
+                              >
+                                <ArrowUp className="size-4" />
+                              </Icon>
+                              <Icon
+                                label="Move down"
+                                disabled={i === list.length - 1}
+                                onClick={() => move(r.key, 1)}
+                              >
+                                <ArrowDown className="size-4" />
+                              </Icon>
+                              <Icon
+                                label="Remove rule"
+                                danger
+                                onClick={() =>
+                                  setRules((all) =>
+                                    all.filter((x) => x.key !== r.key),
+                                  )
+                                }
+                              >
+                                <X className="size-4" />
+                              </Icon>
+                            </span>
+                          </li>
+                        ))}
+                      </ol>
+                    ) : null}
+                    {list.length < MAX_RULES_PER_SECTION ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          /* The new rule's box takes the focus, so typing goes straight into it. */
+                          const key = nextKey();
+                          setRules((all) => [
+                            ...all,
+                            { key, id: "", section, text: "" },
+                          ]);
+                          setFocusKey(key);
+                        }}
+                        className="text-muted hover:text-text mt-2 inline-flex items-center gap-1.5 text-[0.8125rem] transition-colors duration-150"
+                      >
+                        <Plus className="size-3.5" aria-hidden="true" />
+                        {addLabel(section, list.length > 0)}
+                      </button>
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </Group>
 
-          <Card icon={LineChart} title="Example trades" optional>
-            {exampleTrades ?? <ExampleTrades trades={[]} thumbnails={new Map()} />}
-          </Card>
+          {/* When it works, and when to stay out. */}
+          <Group id="conditions" title="When it works">
+            <Tags
+              id="bestCondition"
+              label="Best conditions"
+              hint="Short tags, e.g. Trend day, High volume. Press Enter to add."
+              value={best}
+              onChange={setBest}
+              error={fieldError("bestConditions")}
+            />
+            <Tags
+              id="avoidWhen"
+              label="Avoid when"
+              hint="e.g. News, Lunch hour."
+              value={avoid}
+              onChange={setAvoid}
+              error={fieldError("avoidWhen")}
+            />
+          </Group>
+
+          <Group id="notes" title="Notes and screenshot">
+            <Field
+              id="notes-field"
+              label="Notes"
+              hint="Optional. What you have noticed: when it works, when it does not."
+              error={fieldError("notes")}
+              counter={[notes.length, MAX_SETUP_NOTES]}
+            >
+              <textarea
+                id="notes-field"
+                name="notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={4}
+                className={cn(INPUT, "h-auto py-2.5 leading-relaxed")}
+                aria-invalid={!!fieldError("notes")}
+              />
+            </Field>
+            <div id="screenshot" className="scroll-mt-6">
+              <p className="text-muted text-[0.8125rem]">Screenshot</p>
+              {mode === "edit" ? (
+                <div className="mt-1.5">{chartSlot}</div>
+              ) : (
+                <>
+                  <label
+                    className={cn(
+                      "border-line-strong hover:border-text/40 mt-1.5 flex items-center gap-4 rounded-xl border border-dashed p-4 transition-colors duration-150",
+                      busy
+                        ? "pointer-events-none opacity-60"
+                        : "cursor-pointer",
+                    )}
+                  >
+                    {chartPreview ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={chartPreview}
+                        alt=""
+                        className="h-16 w-28 shrink-0 rounded-lg object-cover"
+                      />
+                    ) : (
+                      <span className="bg-surface-raised text-muted grid size-12 shrink-0 place-items-center rounded-xl">
+                        <ImagePlus
+                          className="size-5"
+                          strokeWidth={1.75}
+                          aria-hidden="true"
+                        />
+                      </span>
+                    )}
+                    <span>
+                      <span className="text-text block text-small font-medium">
+                        {chart ? "Replace the screenshot" : "Add a screenshot"}
+                      </span>
+                      <span className="text-faint block text-[0.75rem]">
+                        A clear example, so you recognise it when it forms. PNG
+                        or JPG; you can also paste one.
+                      </span>
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      className="sr-only"
+                      disabled={busy}
+                      onChange={(e) => chooseChart(e.target.files?.[0])}
+                    />
+                  </label>
+                  {chartError ? (
+                    <p className="text-error mt-1 text-[0.75rem]">
+                      {chartError}
+                    </p>
+                  ) : null}
+                  {chart && !busy ? (
+                    <button
+                      type="button"
+                      onClick={() => setChart(null)}
+                      className="text-muted hover:text-text mt-1.5 text-[0.75rem]"
+                    >
+                      Remove this screenshot
+                    </button>
+                  ) : null}
+                  {phase.status === "uploading" ? (
+                    <div className="mt-3" role="status">
+                      <p className="text-muted text-small">
+                        Uploading screenshot {Math.round(phase.progress * 100)}%
+                      </p>
+                      <span
+                        aria-hidden="true"
+                        className="bg-surface-raised mt-2 block h-1 rounded-full"
+                      >
+                        <span
+                          className="bg-accent block h-full rounded-full transition-[width] duration-200"
+                          style={{
+                            width: `${Math.round(phase.progress * 100)}%`,
+                          }}
+                        />
+                      </span>
+                    </div>
+                  ) : null}
+                </>
+              )}
+            </div>
+          </Group>
+        </div>
+
+        {/* Wide screens: the card as it will look in the Playbook, drawn as you type. */}
+        <aside className="hidden xl:block">
+          <div className="sticky top-6">
+            <p className="text-faint text-[0.75rem]">In your Playbook</p>
+            <div className={cn(glass.tile, "mt-2 p-4")}>
+              <p className="text-text line-clamp-2 text-[0.9375rem] leading-snug font-medium [overflow-wrap:anywhere]">
+                {tidy(name) || "Your setup's name"}
+              </p>
+              <p className="text-faint mt-0.5 truncate text-[0.75rem]">
+                {[
+                  market ? MARKET_SPECS[market].label : "Market",
+                  direction
+                    ? direction === "both"
+                      ? "both directions"
+                      : SETUP_DIRECTION_LABELS[direction].toLowerCase()
+                    : "direction",
+                  tidy(type).toLowerCase() || null,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </p>
+              <p className="text-muted mt-3 text-[0.75rem]">
+                {ruleCount
+                  ? `${ruleCount} rule${ruleCount === 1 ? "" : "s"}`
+                  : "No rules yet"}
+                {frames.length ? `, ${frames.join(", ")}` : ""}
+              </p>
+            </div>
+            <p className="text-faint mt-3 text-[0.75rem] leading-relaxed">
+              {traded
+                ? "Its trades and results stay as they are."
+                : "It joins Not traded yet, and moves into the ranking once a trade is tagged with it."}
+            </p>
+          </div>
+        </aside>
+      </div>
+
+      {/* Always in reach: cancel and save. */}
+      <div className="border-line bg-bg/90 sticky bottom-0 z-40 mt-10 border-t backdrop-blur">
+        <div className="flex items-center justify-end gap-2 py-3">
+          <span className="text-faint mr-auto hidden text-[0.75rem] sm:inline">
+            {dirty ? "Unsaved changes" : "No changes yet"}
+          </span>
+          <button
+            type="button"
+            onClick={() => leave(cancelHref)}
+            className="border-line-strong text-text hover:bg-text/5 h-10 rounded-full border px-4 text-small font-medium"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={busy && !savedId}
+            className="bg-text text-bg h-10 min-w-[8.5rem] rounded-full px-5 text-small font-semibold disabled:opacity-60"
+          >
+            {submitLabel}
+          </button>
         </div>
       </div>
+
+      {leaving ? (
+        <Discard
+          onStay={() => setLeaving(null)}
+          onLeave={() => router.push(leaving)}
+        />
+      ) : null}
     </form>
   );
 }
 
-/* ──────────────────────────────────────────────────────────────── pieces ───── */
-
-/* A 2px focus ring on every field, drawn in the app's focus colour and keeping the field's own corners. */
-/* outline-none sets the outline style to none, so the focus ring restates it as solid. */
-const FOCUS = "focus-visible:outline-solid focus-visible:outline-accent focus-visible:rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2";
-const INPUT = cn(
-  "bg-bg/40 border-line text-text placeholder:text-faint hover:border-line-strong focus:border-accent/60 h-11 w-full rounded-lg border px-3.5 text-body transition-colors duration-150 outline-none",
-  FOCUS,
-);
-const SELECT = cn(INPUT, "cursor-pointer appearance-none pr-9");
-
-function Card({
-  id,
-  icon: Icon,
-  title,
-  optional,
-  action,
-  children,
-}: {
-  id?: string;
-  icon: typeof FileText;
-  title: string;
-  optional?: boolean;
-  action?: React.ReactNode;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} className="border-line bg-surface @container min-w-0 scroll-mt-6 rounded-xl border p-4 sm:p-5">
-      <div className="mb-4 flex min-h-8 items-center justify-between gap-3">
-        <h2 className="flex min-w-0 items-center gap-2.5 text-[1rem] leading-none font-semibold whitespace-nowrap">
-          <Icon className="text-muted size-[1.125rem]" strokeWidth={1.75} aria-hidden="true" />
-          {title}
-          {optional ? <span className="text-faint text-small font-normal">(optional)</span> : null}
-        </h2>
-        {action}
-      </div>
-      {children}
-    </section>
-  );
-}
-
-function FieldBlock({
-  id,
-  label,
-  hint,
-  error,
-  count,
-  hideLabel,
-  className,
-  children,
-}: {
-  id: string;
-  label: string;
-  hint?: string;
-  error?: string;
-  count?: string;
-  hideLabel?: boolean;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className={cn("flex min-w-0 flex-col", className)}>
-      <label htmlFor={id} className={cn("text-muted mb-1.5 text-small", hideLabel && "sr-only")}>
-        {label}
-      </label>
-      {children}
-      {error || hint || count ? (
-        <div className="mt-1.5 flex items-start justify-between gap-3 text-[0.75rem] leading-snug">
-          {error ? (
-            <span role="alert" className="text-error">
-              {error}
-            </span>
-          ) : (
-            <span className="text-faint">{hint}</span>
-          )}
-          {count ? <span className="text-faint shrink-0 tabular-nums">{count}</span> : null}
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function SelectShell({ children }: { children: React.ReactNode }) {
-  return (
-    <span className="relative block">
-      {children}
-      <ChevronDown className="text-faint pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2" strokeWidth={1.75} aria-hidden="true" />
-    </span>
-  );
-}
-
-/** Pick one of the trader's own values, or type a new one: a text field with suggestions. */
-function ComboInput({
-  id,
-  name,
-  defaultValue,
-  options,
-  placeholder,
-}: {
-  id: string;
-  name: string;
-  defaultValue: string;
-  options: readonly string[];
-  placeholder: string;
-}) {
-  const listId = `${id}-options`;
-  return (
-    <SelectShell>
-      <input
-        id={id}
-        name={name}
-        list={listId}
-        defaultValue={defaultValue}
-        maxLength={MAX_SETUP_LABEL}
-        autoComplete="off"
-        placeholder={placeholder}
-        className={cn(INPUT, "pr-9 [&::-webkit-calendar-picker-indicator]:opacity-0")}
-      />
-      <datalist id={listId}>
-        {options.map((option) => (
-          <option key={option} value={option} />
-        ))}
-      </datalist>
-    </SelectShell>
-  );
-}
-
-function TimeframePicker({ value, onChange }: { value: SetupTimeframe[]; onChange: (next: SetupTimeframe[]) => void }) {
-  const toggle = (timeframe: SetupTimeframe) =>
-    onChange(
-      value.includes(timeframe)
-        ? value.filter((t) => t !== timeframe)
-        : SETUP_TIMEFRAMES.filter((t) => t === timeframe || value.includes(t)),
-    );
-
-  return (
-    <Dropdown
-      label={value.length > 0 ? `Chart time frames: ${value.join(", ")}` : "Choose chart time frames"}
-      className="w-full"
-      trigger={
-        <>
-          <span className="flex min-w-0 flex-1 flex-wrap gap-1">
-            {value.length === 0 ? (
-              <span className="text-faint truncate whitespace-nowrap">Select time frames</span>
-            ) : (
-              value.map((timeframe) => (
-                <span key={timeframe} className="border-accent/35 bg-accent/[0.08] text-accent rounded-full border px-2 py-0.5 text-[0.75rem] leading-none">
-                  {timeframe}
-                </span>
-              ))
-            )}
-          </span>
-          <ChevronDown className="text-faint size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-        </>
-      }
-      triggerClassName={cn(INPUT, "flex h-auto min-h-11 items-center gap-2 py-2 text-left")}
-      panelClassName="border-line bg-surface absolute top-full right-0 left-0 z-20 mt-1.5 grid grid-cols-2 gap-0.5 rounded-xl border p-1.5 shadow-[0_16px_40px_-18px_rgb(0_0_0/0.55)]"
-    >
-      {SETUP_TIMEFRAMES.map((timeframe) => {
-        const checked = value.includes(timeframe);
-        return (
-          <label
-            key={timeframe}
-            className="hover:bg-surface-raised flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-small"
-          >
-            <input
-              type="checkbox"
-              checked={checked}
-              onChange={() => toggle(timeframe)}
-              className="accent-[var(--color-accent)] size-4"
-            />
-            {timeframe}
-          </label>
-        );
-      })}
-    </Dropdown>
-  );
-}
-
-/** Tags typed and confirmed with Enter or a comma; Backspace in an empty field removes the last. */
-function TagInput({
-  id,
-  name,
-  tags,
-  onChange,
-  tone,
-}: {
-  id: string;
-  name: string;
-  tags: string[];
-  onChange: (next: string[]) => void;
-  tone: "good" | "avoid";
-}) {
-  const [draft, setDraft] = useState("");
-  const full = tags.length >= MAX_SETUP_TAGS;
-
-  const commit = () => {
-    const tag = draft.trim().replace(/\s+/g, " ").slice(0, MAX_SETUP_TAG);
-    if (tag && !full && !tags.some((t) => t.toLowerCase() === tag.toLowerCase())) onChange([...tags, tag]);
-    setDraft("");
-  };
-
-  return (
-    <div
-      className={cn(
-        INPUT,
-        "flex h-auto min-h-11 flex-wrap items-center gap-1.5 py-1.5 focus-within:border-accent/60",
-        "focus-within:outline-solid focus-within:outline-accent focus-within:outline-2 focus-within:outline-offset-2",
-      )}
-    >
-      <Tag className="text-faint size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-      {tags.map((tag) => (
-        <span
-          key={tag}
-          className={cn(
-            "inline-flex h-8 items-center gap-0.5 rounded-full border pr-1 pl-3 text-small max-sm:h-10",
-            tone === "good" ? "border-accent/40 bg-accent/[0.08] text-accent" : "border-error/40 bg-error/[0.08] text-error",
-            "in-[[data-environment=depth][data-theme=light]]:text-text",
-          )}
-        >
-          {tag}
-          <input type="hidden" name={name} value={tag} />
-          <button
-            type="button"
-            onClick={() => onChange(tags.filter((t) => t !== tag))}
-            aria-label={`Remove ${tag}`}
-            className="flex size-6 items-center justify-center rounded-full opacity-70 hover:opacity-100 focus-visible:opacity-100 max-sm:size-9"
-          >
-            <X className="size-3" strokeWidth={2} aria-hidden="true" />
-          </button>
-        </span>
-      ))}
-      <input
-        id={id}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Enter" || event.key === ",") {
-            event.preventDefault();
-            commit();
-          } else if (event.key === "Backspace" && draft === "" && tags.length > 0) {
-            onChange(tags.slice(0, -1));
-          }
-        }}
-        onBlur={commit}
-        disabled={full}
-        maxLength={MAX_SETUP_TAG}
-        placeholder={full ? `${MAX_SETUP_TAGS} tags` : tags.length === 0 ? "Type a condition and press Enter" : ""}
-        className="text-text placeholder:text-faint min-w-[8rem] flex-1 bg-transparent py-1 text-body outline-none focus-visible:outline-none"
-      />
-    </div>
-  );
-}
-
-function RulesEditor({ rules, onChange }: { rules: DraftRule[]; onChange: (next: DraftRule[]) => void }) {
-  const selectId = useId();
-  /* Shown in the order a trade happens; within a part, in the order the trader set. */
-  const ordered = RULE_SECTIONS.flatMap((section) => rules.filter((rule) => rule.section === section));
-  const lastSection = ordered.at(-1)?.section ?? "entry";
-  const countIn = (section: RuleSection) => rules.filter((rule) => rule.section === section).length;
-
-  const patch = (key: string, next: Partial<DraftRule>) =>
-    onChange(rules.map((rule) => (rule.key === key ? { ...rule, ...next } : rule)));
-
-  const setSection = (key: string, section: RuleSection) => {
-    if (countIn(section) >= MAX_RULES_PER_SECTION) return;
-    const rule = rules.find((r) => r.key === key);
-    if (!rule) return;
-    // Moves to the end of its new part, which is where the trader will look for it.
-    onChange([...rules.filter((r) => r.key !== key), { ...rule, section }]);
-  };
-
-  const move = (key: string, offset: -1 | 1) => {
-    const rule = rules.find((r) => r.key === key);
-    if (!rule) return;
-    const peers = rules.filter((r) => r.section === rule.section);
-    const at = peers.findIndex((r) => r.key === key);
-    const swapWith = peers[at + offset];
-    if (!swapWith) return;
-    onChange(
-      rules.map((r) => (r.key === key ? swapWith : r.key === swapWith.key ? rule : r)),
-    );
-  };
-
-  return (
-    <div>
-      {ordered.length > 0 ? (
-        <ol className="space-y-2">
-          {ordered.map((rule, index) => {
-            const peers = ordered.filter((r) => r.section === rule.section);
-            const place = peers.findIndex((r) => r.key === rule.key);
-            return (
-              <li key={rule.key} className="bg-bg/30 border-line rounded-lg border p-1.5">
-                <input type="hidden" name={`rule.${rule.section}.id`} value={rule.id} />
-                <div className="flex items-center gap-1">
-                  <span className="relative shrink-0">
-                    {/* Ids from the row's position: local keys differ between server and browser. */}
-                    <label htmlFor={`${selectId}-${index}`} className="sr-only">
-                      Part of the trade for rule {index + 1}
-                    </label>
-                    <select
-                      id={`${selectId}-${index}`}
-                      value={rule.section}
-                      onChange={(event) => setSection(rule.key, event.target.value as RuleSection)}
-                      title={RULE_SECTION_SPECS[rule.section].helper}
-                      className="border-line-strong bg-surface-raised/60 text-muted hover:text-text h-8 w-[7.5rem] cursor-pointer appearance-none rounded-md border pr-6 pl-2 text-[0.75rem] transition-colors duration-150 max-sm:h-11"
-                    >
-                      {RULE_SECTIONS.map((section) => (
-                        <option key={section} value={section}>
-                          {SECTION_SHORT[section]}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="text-faint pointer-events-none absolute top-1/2 right-1.5 size-3.5 -translate-y-1/2" strokeWidth={1.75} aria-hidden="true" />
-                  </span>
-                  <span className="flex-1" />
-                  <RowButton label="Move up" onClick={() => move(rule.key, -1)} disabled={place === 0}>
-                    <ArrowUp className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </RowButton>
-                  <RowButton label="Move down" onClick={() => move(rule.key, 1)} disabled={place === peers.length - 1}>
-                    <ArrowDown className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </RowButton>
-                  <RowButton label="Remove rule" onClick={() => onChange(rules.filter((r) => r.key !== rule.key))} danger>
-                    <Trash2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-                  </RowButton>
-                </div>
-                <RuleText
-                  name={`rule.${rule.section}.text`}
-                  value={rule.text}
-                  label={`Rule ${index + 1}`}
-                  onChange={(text) => patch(rule.key, { text })}
-                />
-              </li>
-            );
-          })}
-        </ol>
-      ) : (
-        <p className="text-muted text-small">No rules yet. Write down what has to be true before you take this trade.</p>
-      )}
-
-      <button
-        type="button"
-        onClick={() =>
-          countIn(lastSection) < MAX_RULES_PER_SECTION &&
-          onChange([...rules, { key: nextKey(), id: "", text: "", section: lastSection }])
-        }
-        className="border-accent/45 text-accent hover:bg-accent/[0.08] in-[[data-environment=depth][data-theme=light]]:text-text mt-3 flex h-10 w-full items-center justify-center gap-2 rounded-lg border text-small font-medium transition-colors duration-150 active:translate-y-px max-sm:h-11"
-      >
-        {/* In daylight the words take ink and the accent stays on the glyph, where it is not text. */}
-        <Plus className="in-[[data-environment=depth][data-theme=light]]:text-accent-deep size-4" strokeWidth={2} aria-hidden="true" />
-        Add rule
-      </button>
-      <p className="text-faint mt-2 text-[0.75rem] leading-snug">
-        Each rule belongs to a part of the trade. Empty rows are not saved.
-      </p>
-    </div>
-  );
-}
-
-/**
- * A rule's words, on their own line and as tall as they need to be, so a rule can be read
- * whole while it is being written. One line of text: Enter and pasted line breaks become
- * spaces, because a rule is a sentence, not a paragraph.
- */
-function RuleText({
+/* A rule's box grows with its text, so a long rule is never cut off (phones especially). */
+function AutoText({
   name,
   value,
-  label,
   onChange,
+  label,
+  invalid,
+  focus,
 }: {
   name: string;
   value: string;
+  onChange: (v: string) => void;
   label: string;
-  onChange: (text: string) => void;
+  invalid: boolean;
+  focus: boolean;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
-  useLayoutEffect(() => {
-    const field = ref.current;
-    if (!field) return;
-    field.style.height = "auto";
-    field.style.height = `${field.scrollHeight}px`;
+  useEffect(() => {
+    if (focus) ref.current?.focus();
+  }, [focus]);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
   }, [value]);
-
   return (
     <textarea
       ref={ref}
       name={name}
       value={value}
       rows={1}
-      onChange={(event) => onChange(event.target.value.replace(/[\r\n]+/g, " "))}
-      onKeyDown={(event) => {
-        if (event.key === "Enter") event.preventDefault();
-      }}
-      maxLength={MAX_RULE_TEXT}
-      placeholder="Add a rule or checklist item…"
+      onChange={(e) => onChange(e.target.value)}
       aria-label={label}
-      autoComplete="off"
+      aria-invalid={invalid}
       className={cn(
-        "text-text placeholder:text-faint mt-1 block w-full resize-none overflow-hidden rounded-md bg-transparent px-2 py-1.5 text-body leading-snug outline-none",
-        FOCUS,
-        "focus-visible:outline-offset-0 focus-visible:rounded-md",
+        INPUT,
+        "min-h-11 min-w-0 flex-1 resize-none overflow-hidden py-2.5 leading-snug",
       )}
     />
   );
 }
 
-function RowButton({
+const INPUT =
+  "bg-bg border-line text-text placeholder:text-faint hover:border-line-strong focus:border-line-strong focus-visible:outline-accent aria-invalid:border-error h-11 w-full rounded-xl border px-3.5 text-[0.9375rem] transition-colors duration-150 focus-visible:outline-2";
+
+function Group({
+  id,
+  title,
+  note,
+  children,
+}: {
+  id: string;
+  title: string;
+  note?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className="border-line scroll-mt-6 border-t pt-6">
+      <h2 className="text-text text-[1.0625rem] font-semibold">{title}</h2>
+      {note ? (
+        <p className="text-muted mt-1 max-w-[60ch] text-small leading-relaxed">
+          {note}
+        </p>
+      ) : null}
+      <div className="mt-5 flex flex-col gap-5">{children}</div>
+    </section>
+  );
+}
+
+function Field({
+  id,
+  label,
+  hint,
+  error,
+  counter,
+  children,
+}: {
+  id: string;
+  label: string;
+  hint?: string;
+  error?: string | null;
+  counter?: [number, number];
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="flex items-baseline justify-between gap-3">
+        <label htmlFor={id} className="text-muted text-[0.8125rem]">
+          {label}
+        </label>
+        {/* The counter turns red the moment it is over, not only on save. */}
+        {counter ? (
+          <span
+            className={cn(
+              "text-[0.6875rem] tabular-nums",
+              counter[0] > counter[1] ? "text-error" : "text-faint",
+            )}
+          >{`${counter[0]} of ${counter[1]}`}</span>
+        ) : null}
+      </div>
+      <div className="mt-1.5">{children}</div>
+      {error ? (
+        <p id={`${id}-error`} className="text-error mt-1 text-[0.75rem]">
+          {error}
+        </p>
+      ) : hint ? (
+        <p className="text-faint mt-1 text-[0.75rem]">{hint}</p>
+      ) : null}
+    </div>
+  );
+}
+
+function Chips({
+  label,
+  options,
+  value,
+  onToggle,
+  multi,
+}: {
+  label: string;
+  options: [string, string][];
+  value: string[];
+  onToggle: (v: string) => void;
+  multi?: boolean;
+}) {
+  return (
+    <div
+      role={multi ? "group" : "radiogroup"}
+      aria-label={label}
+      className="flex flex-wrap gap-1.5"
+    >
+      {options.map(([id, text]) => {
+        const on = value.includes(id);
+        return (
+          <button
+            key={id}
+            type="button"
+            role={multi ? undefined : "radio"}
+            aria-checked={multi ? undefined : on}
+            aria-pressed={multi ? on : undefined}
+            onClick={() => onToggle(id)}
+            className={cn(
+              "h-9 max-w-full truncate rounded-full border px-3.5 text-[0.8125rem] font-medium transition-colors duration-150",
+              on
+                ? "bg-text text-bg border-transparent"
+                : "border-line text-muted hover:text-text hover:border-line-strong",
+            )}
+          >
+            {text}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function Icon({
   label,
   onClick,
   disabled,
@@ -969,13 +1140,15 @@ function RowButton({
   return (
     <button
       type="button"
-      onClick={onClick}
-      disabled={disabled}
       aria-label={label}
       title={label}
+      disabled={disabled}
+      onClick={onClick}
       className={cn(
-        "text-faint flex size-8 shrink-0 items-center justify-center rounded-md transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-30 max-sm:size-11",
-        danger ? "hover:text-error" : "hover:text-text",
+        "text-faint grid size-9 place-items-center rounded-full transition-colors duration-150 disabled:opacity-30",
+        danger
+          ? "hover:text-error hover:bg-error/10"
+          : "hover:text-text hover:bg-text/5",
       )}
     >
       {children}
@@ -983,97 +1156,154 @@ function RowButton({
   );
 }
 
-function checkChart(file: File | undefined): { file: File | null; error: string | null } {
-  if (!file) return { file: null, error: null };
-  const check = checkScreenshotFile(file);
-  return check.ok ? { file, error: null } : { file: null, error: check.message };
-}
-
-function ChartPicker({ chart, onChart }: { chart: File | null; onChart: (file: File | null, error: string | null) => void }) {
-  const input = useRef<HTMLInputElement>(null);
+/* Short tags: type and press Enter or a comma; 12 at most, 20 characters each; Backspace removes the last. */
+function TagInput({
+  id,
+  label,
+  value,
+  onChange,
+  onNote,
+}: {
+  id: string;
+  label: string;
+  value: string[];
+  onChange: (v: string[]) => void;
+  onNote: (note: string | null) => void;
+}) {
+  const [draft, setDraft] = useState("");
+  const add = () => {
+    const t = tidy(draft).slice(0, MAX_SETUP_TAG);
+    if (!t) return;
+    if (value.length >= MAX_SETUP_TAGS)
+      return onNote(`${MAX_SETUP_TAGS} tags at most.`);
+    if (value.some((v) => v.toLowerCase() === t.toLowerCase()))
+      return onNote("Already added.");
+    onChange([...value, t]);
+    setDraft("");
+    onNote(null);
+  };
   return (
-    <div className="flex items-center gap-2">
-      <input
-        ref={input}
-        type="file"
-        accept={SCREENSHOT_TYPES.join(",")}
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => {
-          const { file, error } = checkChart(event.target.files?.[0]);
-          onChart(file, error);
-          event.target.value = "";
-        }}
-      />
-      <button
-        type="button"
-        onClick={() => input.current?.click()}
-        className="border-line-strong text-text hover:bg-surface-raised inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-small transition-colors duration-150"
-      >
-        <Upload className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-        {/* One text run, so the flex gap never lands between the two words. */}
-        <span>{chart ? "Replace" : <>Upload<span className="max-sm:hidden"> image</span></>}</span>
-      </button>
-      {chart ? (
-        <button
-          type="button"
-          onClick={() => onChart(null, null)}
-          className="text-muted hover:text-error inline-flex h-8 items-center gap-1.5 rounded-lg px-2 text-small transition-colors duration-150"
+    <div className="border-line focus-within:border-line-strong flex min-h-11 flex-wrap items-center gap-1.5 rounded-xl border px-2 py-1.5">
+      {value.map((t) => (
+        <span
+          key={t}
+          className="bg-surface-raised text-text inline-flex h-7 max-w-full items-center gap-1 rounded-full pr-1 pl-3 text-[0.8125rem]"
         >
-          <Trash2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
-          Remove
-        </button>
-      ) : null}
+          <span className="truncate">{t}</span>
+          <button
+            type="button"
+            aria-label={`Remove ${t}`}
+            onClick={() => onChange(value.filter((v) => v !== t))}
+            className="text-faint hover:text-text grid size-5 shrink-0 place-items-center rounded-full"
+          >
+            <X className="size-3" aria-hidden="true" />
+          </button>
+        </span>
+      ))}
+      <input
+        id={id}
+        value={draft}
+        maxLength={MAX_SETUP_TAG}
+        onChange={(e) => setDraft(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            add();
+          } else if (e.key === "Backspace" && !draft && value.length)
+            onChange(value.slice(0, -1));
+        }}
+        onBlur={add}
+        aria-label={label}
+        className="text-text placeholder:text-faint h-7 min-w-24 flex-1 bg-transparent px-1.5 text-[0.875rem] outline-none"
+        placeholder={value.length ? "" : "Add a tag"}
+      />
     </div>
   );
 }
 
-function ChartDrop({ error, onChart }: { error: string | null; onChart: (file: File | null, error: string | null) => void }) {
-  const input = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
+function Tags({
+  id,
+  label,
+  hint,
+  value,
+  onChange,
+  error,
+}: {
+  id: string;
+  label: string;
+  hint: string;
+  value: string[];
+  onChange: (v: string[]) => void;
+  error?: string | null;
+}) {
+  const [note, setNote] = useState<string | null>(null);
   return (
-    <div
-      onDragOver={(event) => {
-        event.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(event) => {
-        event.preventDefault();
-        setDragging(false);
-        const { file, error: problem } = checkChart(event.dataTransfer?.files?.[0]);
-        onChart(file, problem);
-      }}
-      className={cn(
-        "flex flex-col items-center rounded-lg border border-dashed px-5 py-5 text-center transition-colors duration-150",
-        dragging ? "border-accent bg-accent/[0.06]" : "border-line-strong",
-      )}
-    >
-      <input
-        ref={input}
-        type="file"
-        accept={SCREENSHOT_TYPES.join(",")}
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => {
-          const { file, error: problem } = checkChart(event.target.files?.[0]);
-          onChart(file, problem);
-          event.target.value = "";
-        }}
+    <Field id={id} label={label} hint={note ?? hint} error={error}>
+      <TagInput
+        id={id}
+        label={label}
+        value={value}
+        onChange={onChange}
+        onNote={setNote}
       />
-      <ImagePlus className="text-muted size-7" strokeWidth={1.5} aria-hidden="true" />
-      <button type="button" onClick={() => input.current?.click()} className="text-text hover:text-accent mt-1 py-2.5 text-body font-medium transition-colors duration-150">
-        Add screenshot
-      </button>
-      <p className="text-muted mt-1 max-w-[38ch] text-small">
-        Upload or paste a screenshot that shows this setup clearly. You can also drop it here.
-      </p>
-      <p className="text-faint mt-2 text-[0.75rem]">PNG, JPEG or WEBP, up to {formatBytes(MAX_SCREENSHOT_BYTES)}</p>
-      {error ? (
-        <p role="alert" className="text-error mt-2 text-small">
-          {error}
+    </Field>
+  );
+}
+
+function Discard({
+  onStay,
+  onLeave,
+}: {
+  onStay: () => void;
+  onLeave: () => void;
+}) {
+  const stay = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    stay.current?.focus();
+    const key = (e: KeyboardEvent) => e.key === "Escape" && onStay();
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [onStay]);
+  return (
+    <div className="fixed inset-0 z-[70] grid place-items-center px-4">
+      <div
+        className="absolute inset-0 bg-black/55"
+        onClick={onStay}
+        aria-hidden="true"
+      />
+      <div
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="pb-leave-title"
+        className="bg-surface-raised border-line-strong relative w-full max-w-sm rounded-2xl border p-6 shadow-2xl"
+      >
+        <p
+          id="pb-leave-title"
+          className="text-text text-[1.0625rem] font-semibold"
+        >
+          Leave without saving?
         </p>
-      ) : null}
+        <p className="text-muted mt-2 text-small leading-relaxed">
+          Your changes to this setup will be lost.
+        </p>
+        <div className="mt-6 flex justify-end gap-2">
+          <button
+            ref={stay}
+            type="button"
+            onClick={onStay}
+            className="border-line-strong text-text hover:bg-text/5 h-10 rounded-full border px-4 text-small font-medium"
+          >
+            Keep editing
+          </button>
+          <button
+            type="button"
+            onClick={onLeave}
+            className="bg-error h-10 rounded-full px-4 text-small font-semibold text-white"
+          >
+            Leave
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import { markPresence } from "@/lib/presence-server";
 import { getAccount } from "@/lib/firestore/accounts";
 import {
@@ -81,6 +82,8 @@ async function guard(run: () => Promise<FinanceActionState>): Promise<FinanceAct
 export async function saveEntryAction(_: FinanceActionState, form: FormData): Promise<FinanceActionState> {
   const scope = await owned(form);
   if (!scope.ok) return scope.error;
+  const refusal = await paidAccessRefusal(scope.uid);
+  if (refusal) return refused(refusal);
   const result = validateEntryInput(
     {
       category: field(form, "category"),
@@ -135,6 +138,8 @@ export async function deleteEntryAction(_: FinanceActionState, form: FormData): 
 export async function saveEvaluationAction(_: FinanceActionState, form: FormData): Promise<FinanceActionState> {
   const scope = await owned(form);
   if (!scope.ok) return scope.error;
+  const refusal = await paidAccessRefusal(scope.uid);
+  if (refusal) return refused(refusal);
   const result = validateEvaluationInput(
     {
       startedOn: field(form, "startedOn"),
@@ -193,6 +198,8 @@ function readLines(form: FormData, mode: "percent" | "amount"): LineInput[] {
 export async function saveAllocationAction(_: FinanceActionState, form: FormData): Promise<FinanceActionState> {
   const scope = await owned(form);
   if (!scope.ok) return scope.error;
+  const refusal = await paidAccessRefusal(scope.uid);
+  if (refusal) return refused(refusal);
   const payoutId = field(form, "payoutId");
   /* What is being allocated, in the account's own words: a personal account allocates withdrawals. */
   const noun = scope.account.capitalKind === "cash" ? "withdrawal" : "payout";
@@ -236,6 +243,8 @@ export async function deleteAllocationAction(_: FinanceActionState, form: FormDa
 export async function savePlanAction(_: FinanceActionState, form: FormData): Promise<FinanceActionState> {
   const scope = await owned(form);
   if (!scope.ok) return scope.error;
+  const refusal = await paidAccessRefusal(scope.uid);
+  if (refusal) return refused(refusal);
   const result = validatePlan(readLines(form, "percent"));
   if (!result.ok) {
     return {

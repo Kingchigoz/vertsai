@@ -2,8 +2,6 @@ import { redirect } from "next/navigation";
 
 import { CoachChoiceScreen } from "@/components/app/coach/CoachChoiceScreen";
 import { CoachRoom } from "@/components/app/coach/room/CoachRoom";
-import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
-import { workspaceTheme } from "@/components/app/workspace-theme";
 import { AppPage } from "@/components/layout/AppPage";
 import { getRequestSessionUser } from "@/lib/auth/session";
 import { coachById, profileComplete } from "@/lib/coach";
@@ -43,13 +41,12 @@ export default async function CoachFrontDoor({ children }: { children: React.Rea
     return <CoachChoiceScreen mode={profile.coachId ? "resume" : "start"} chosen={profile.coachId} />;
   }
 
+  /* No mountain behind the room (King, 2026-10-14), like every other workspace since the redesigns. */
   return (
-    <WorkspaceBackdrop theme={await workspaceTheme(user.uid)}>
-      <AppPage>
-        <CoachRoom uid={user.uid} coach={coachById(profile.coachId)!}>
-          {children}
-        </CoachRoom>
-      </AppPage>
-    </WorkspaceBackdrop>
+    <AppPage>
+      <CoachRoom uid={user.uid} coach={coachById(profile.coachId)!}>
+        {children}
+      </CoachRoom>
+    </AppPage>
   );
 }

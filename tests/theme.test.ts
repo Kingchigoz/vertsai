@@ -26,9 +26,9 @@ const session = read("lib/auth/session.ts");
 const themeCookie = read("lib/theme-cookie.ts");
 
 describe("the two themes", () => {
-  it("offers exactly light and dark, and opens in light", () => {
+  it("offers exactly light and dark, and opens in dark", () => {
     assert.deepEqual([...THEMES], ["light", "dark"]);
-    assert.equal(DEFAULT_THEME, "light");
+    assert.equal(DEFAULT_THEME, "dark");
   });
 
   it("accepts the ids it issued", () => {
@@ -60,9 +60,9 @@ describe("deciding which theme to render", () => {
     assert.equal(resolveTheme("nonsense", "dark"), "dark");
   });
 
-  it("gives light to someone who has never chosen anywhere", () => {
-    assert.equal(resolveTheme(undefined, null), "light");
-    assert.equal(resolveTheme(undefined, undefined), "light");
+  it("gives dark to someone who has never chosen anywhere", () => {
+    assert.equal(resolveTheme(undefined, null), "dark");
+    assert.equal(resolveTheme(undefined, undefined), "dark");
   });
 
   /*
@@ -183,58 +183,19 @@ describe("the two sets of artwork", () => {
   });
 
   /*
-   * The same reasoning as the rail's, for the same kind of subject. The Development room is
-   * a place, not a person: a night room lit by its lamp and a day room lit through its
-   * window, which differ by where the light comes from and not by how much of it there is.
-   * A filtered copy of either would keep the other's shadows, so this asserts that the
-   * choice is made from two files and that no filter is reachable from this component.
+   * The Development and Playbook first runs used to stand on photographs (a room and a desk, one
+   * plate per theme). Their redesigns (4l and 4k, King approved 2026-10-13) draw a small example
+   * from the app's own tokens instead, so they read the same in both themes with no plate to
+   * choose and no filter to apply.
    */
-  it("chooses a Development room per theme instead of filtering one into the other", () => {
-    assert.match(
-      developmentFirstRun,
-      /import developmentRoom from "@\/public\/brand\/development-room\.png"/,
-    );
-    assert.match(
-      developmentFirstRun,
-      /import developmentRoomLight from "@\/public\/brand\/development-room-light\.png"/,
-    );
-    assert.match(developmentFirstRun, /dark: \{ asset: developmentRoom,/);
-    assert.match(developmentFirstRun, /light: \{ asset: developmentRoomLight,/);
-    /* The code, not the prose: a filter would arrive as a utility or an inline style. */
-    assert.doesNotMatch(
-      developmentFirstRun,
-      /\[filter|filter:|\bgrayscale-|\binvert-|\bsaturate-|\bbrightness-|\bcontrast-/,
-    );
-  });
-
-  /*
-   * The Playbook desk, on the same terms as the Development room. One plate per theme:
-   * the notebook photographed by lamplight and the same notebook in daylight, which
-   * differ by where the light falls rather than by how much of it there is.
-   */
-  it("chooses a Playbook desk per theme instead of filtering one into the other", () => {
-    assert.match(
-      playbookFirstRun,
-      /import playbookDesk from "@\/public\/brand\/playbook-desk\.png"/,
-    );
-    assert.match(
-      playbookFirstRun,
-      /import playbookDeskLight from "@\/public\/brand\/playbook-desk-light\.png"/,
-    );
-    assert.match(playbookFirstRun, /dark: \{ asset: playbookDesk,/);
-    assert.match(playbookFirstRun, /light: \{ asset: playbookDeskLight,/);
-    /* The code, not the prose: a filter would arrive as a utility or an inline style. */
-    assert.doesNotMatch(
-      playbookFirstRun,
-      /\[filter|filter:|\bgrayscale-|\binvert-|\bsaturate-|\bbrightness-|\bcontrast-/,
-    );
-    assert.match(playbookFirstRun, /unoptimized=\{PLAYBOOK_ARTWORK_IS_DIRECT\}/);
+  it("draws the Development and Playbook first runs from tokens: no plate, no filter", () => {
+    for (const [name, source] of [["Development", developmentFirstRun], ["Playbook", playbookFirstRun]] as const) {
+      assert.doesNotMatch(source, /\.png"|\.webp"|<Image/, `${name}: no photograph`);
+      assert.doesNotMatch(source, /\[filter|filter:|\bgrayscale-|\binvert-|\bsaturate-|\bbrightness-|\bcontrast-/, `${name}: no filter`);
+    }
   });
 
   it("content-hashes fixed artwork in production and serves it directly in development", () => {
-    assert.match(developmentFirstRun, /DEVELOPMENT_ARTWORK_IS_DIRECT \? room\.path : room\.asset/);
-    assert.doesNotMatch(developmentFirstRun, /src="\/brand\/development-room/);
-    assert.match(developmentFirstRun, /unoptimized=\{DEVELOPMENT_ARTWORK_IS_DIRECT\}/);
     assert.match(sidebar, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);
     assert.match(chooser, /unoptimized=\{FIXED_ARTWORK_IS_DIRECT\}/);
   });
@@ -302,7 +263,8 @@ describe("choosing a theme", () => {
   it("reads no theme for the choice, because the artwork does not depend on one", () => {
     assert.match(coachPage, /<CoachChooser initial=\{chosen\} mode=\{mode\} briefPresentation=\{briefPresentation\} \/>/);
     assert.doesNotMatch(coachPage, /getThemePreference|readTheme|resolveTheme|THEME_COOKIE/);
-    assert.match(read("app/app/ai-coach/(workspace)/layout.tsx"), /<WorkspaceBackdrop theme=\{await workspaceTheme\(user\.uid\)\}>/);
+    /* Since 2026-10-14 the room has no mountain, so it reads no theme either. */
+    assert.doesNotMatch(read("app/app/ai-coach/(workspace)/layout.tsx"), /WorkspaceBackdrop|workspaceTheme/);
   });
 
   it("does not read Firestore when a valid cookie has already decided the shell", () => {

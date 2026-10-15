@@ -330,10 +330,10 @@ describe("Calendar route wiring", () => {
     const picker = read("components/app/CalendarMonthPicker.tsx");
     assert.doesNotMatch(toolbar, /todayHref|>\s*Today\s*</u);
     assert.doesNotMatch(page, /todayHref/u);
-    /* Previous, next, both year arrows and all twelve months keep the page where it was. */
-    assert.equal(toolbar.match(/<Link/gu)?.length, 2);
+    /* Previous, next, both year arrows and all twelve months keep the page where it was. (`<Link\s`: LinkPendingIcon is not a link.) */
+    assert.equal(toolbar.match(/<Link\s/gu)?.length, 2);
     assert.equal(toolbar.match(/scroll=\{false\}/gu)?.length, 2);
-    assert.equal(picker.match(/<Link/gu)?.length, 3);
+    assert.equal(picker.match(/<Link\s/gu)?.length, 3);
     assert.equal(picker.match(/scroll=\{false\}/gu)?.length, 3);
   });
 
@@ -385,14 +385,20 @@ describe("Calendar route wiring", () => {
   it("builds the month rail from separate account-scoped month and edge reads", () => {
     assert.match(page, /readCalendarTrades\(user\.uid, account\.id, tradeRanges\)/u);
     assert.match(page, /const financials = buildCalendarFinancials\(month, tradeReads\)/u);
-    assert.match(page, /weekSummaries=\{financials\.weeks\}/u);
-    assert.match(page, /totals=\{totals\}/u);
+    // Since the redesign (2026-10-14) a week counts this month's days only, summed from the
+    // month's own days in CalendarMonth, so the weeks add up to the month.
+    assert.match(page, /monthNetMinor=\{totals\.netPnlMinor\}/u);
     assert.match(page, /currency=\{account\.currency\}/u);
+    const month = read("components/app/CalendarMonth.tsx");
+    assert.match(month, /const traded = week\.filter\(\(k\) => inMonth\(k\) && days\[k\]\);/u);
   });
 
   it("separates month availability from each weekly row's completeness", () => {
-    assert.match(page, /monthAvailable=\{tradeDataAvailable\}/u);
-    assert.match(page, /weekAvailability=\{financials\.weekAvailability\}/u);
+    assert.match(page, /available=\{tradeDataAvailable\}/u);
+    // A month that could not be read completely shows no figures at all, days or weeks.
+    const month = read("components/app/CalendarMonth.tsx");
+    assert.match(month, /const day = available \? days\[key\] : undefined;/u);
+    assert.match(month, /\{!available \? null : traded\.length \?/u);
   });
 
   /*
@@ -403,9 +409,9 @@ describe("Calendar route wiring", () => {
    * directly beneath its days below. Never a separate list, never a link, never the dates.
    */
   it("shows the month as a P&L reading, leaving trade counts and ratios to Stats", () => {
-    const rail = read("components/app/CalendarMonthStats.tsx");
-    assert.match(page, /<CalendarToolbar links=\{toolbarLinks\}>\s*<CalendarMonthResult totals=\{totals\}/u);
-    assert.doesNotMatch(rail, /Month stats|Total trades|Win rate|Profit factor|winRate|profitFactor/u);
+    const month = read("components/app/CalendarMonth.tsx");
+    assert.match(month, /Month P&amp;L/u);
+    assert.doesNotMatch(month, /Month stats|Total trades|Win rate|Profit factor|winRate|profitFactor/u);
     assert.doesNotMatch(page, /<CalendarMonthStats|rail=\{|weekRows=/u);
   });
 
@@ -467,22 +473,30 @@ describe("Calendar route wiring", () => {
   /*
    * ─── Stats, as the page wires it ─────────────────────────────────────────────────
    *
-   * Four account-scoped reads, in parallel, and no others: the selected month's Trades, the
-   * previous month's, the day rollups and the setup names. A month not read completely is
-   * handed over as null so its figures are withheld rather than shown partial.
+   * Redesign E: three account-scoped reads, in parallel: the month on show, the month it is set
+   * against (the one before unless the trader picks another), and the traded span for how far
+   * back the choices go; the setup names only when needed. A month not read completely is held
+   * back, so its figures are withheld rather than shown partial.
    */
-  it("reads Stats from four account-scoped sources, once each", () => {
+  it("reads Stats from the two months and the traded span, once each", () => {
     assert.match(page, /readMonthTrades\(user\.uid, account\.id, bounds\.from, bounds\.to\)/u);
-    assert.match(page, /readMonthTrades\(user\.uid, account\.id, previousBounds\.from, previousBounds\.to\)/u);
-    assert.match(page, /listAccountDays\(user\.uid, account\.id, generation\)/u);
-    assert.match(page, /listSetups\(user\.uid\)/u);
-    const stats = read("components/app/CalendarStats.tsx");
+    assert.match(page, /readMonthTrades\(user\.uid, account\.id, againstBounds\.from, againstBounds\.to\)/u);
+    assert.match(page, /readAccountTradedSpan\(user\.uid, account\.id\)/u);
+    assert.match(page, /read\.some\(\(t\) => t\.setup\)\s*\?\s*new Map/u, "setup names only when a trade is filed under one");
+    const stats = read("components/app/CalendarFaceOff.tsx");
     assert.doesNotMatch(stats, /@\/lib\/firestore/u, "no panel reads for itself");
   });
 
+  it("sets the month only against an earlier month inside the window", () => {
+    assert.match(page, /requestedAgainst < month && requestedAgainst >= shiftMonth\(month, -STATS_WINDOW\)/u);
+    assert.match(page, /: previousMonth;/u, "the month before by default");
+  });
+
   it("withholds a month that was not read completely", () => {
-    assert.match(page, /monthRead\.status === "complete" \? monthStats\(month, monthRead\.trades\) : null/u);
-    assert.match(page, /previousRead\.status === "complete" \? monthStats\(previousMonth, previousRead\.trades\) : null/u);
+    assert.match(page, /if \(r\.status !== "complete"\) \{\s*return \{ name, year, held: true, count: 0, netMinor: null/u);
+    const stats = read("components/app/CalendarFaceOff.tsx");
+    assert.match(stats, /\) : held \? \(|held \? \(/u);
+    assert.match(stats, /could not all be read/u);
   });
 });
 
@@ -506,6 +520,7 @@ describe("no reference data reached the product", () => {
     "components/app/CalendarMonthStats.tsx",
     "components/app/CalendarChrome.tsx",
     "components/app/CalendarStats.tsx",
+    "components/app/CalendarFaceOff.tsx",
     "lib/trading/calendar-stats.ts",
     "components/app/CalendarAccountSelect.tsx",
     "components/app/CalendarMonthPicker.tsx",

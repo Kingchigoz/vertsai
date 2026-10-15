@@ -95,8 +95,14 @@ export function readRule(raw: unknown): FocusRule | null {
   }
 }
 
-/** Families a trader may start without an Insight: the hour of a time window has to come from evidence. */
-export const MANUAL_FAMILIES: readonly FocusFamily[] = ["post-loss-reset", "session-limit"];
+/**
+ * Families a trader may start without an Insight. Since King's decision (2026-10-14, Development
+ * brief section 9) the hour habit is choosable by hand too; the start page offers Insights'
+ * suggested hour first when there is one.
+ */
+export const MANUAL_FAMILIES: readonly FocusFamily[] = ["post-loss-reset", "session-limit", "time-window"];
+/** The hours the start page offers for keeping an hour clear by hand (an Insight may suggest any). */
+export const MANUAL_HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16] as const;
 
 export const ruleKey = (rule: FocusRule): string =>
   rule.family === "post-loss-reset" ? `reset-${rule.minutes}` : rule.family === "session-limit" ? `limit-${rule.maxTrades}` : `hour-${rule.hour}`;

@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { getBillingAccess } from "@/lib/billing/access";
 import { getAdminDb } from "@/lib/firestore/admin";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { buildInterpretationPrompt, readInterpretation } from "@/lib/insights/interpret";
@@ -40,6 +41,8 @@ const note = (outcome: string) => console.info(`[insights] wording: ${outcome}`)
 export async function wordInsightsAction(account: string, datasetVersion: string, appCheckToken?: string): Promise<WordingResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, reason: "unavailable" };
+  /* No AI for a trader whose trial or subscription has ended (lib/billing; open while billing is off). */
+  if (!(await getBillingAccess(user.uid)).hasPaidAccess) return { ok: false, reason: "unavailable" };
   if (typeof account !== "string" || typeof datasetVersion !== "string" || datasetVersion.length > 64) return { ok: false, reason: "stale" };
   if (!insightsModelConfigured()) return { ok: false, reason: "unavailable" };
 

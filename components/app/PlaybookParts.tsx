@@ -21,11 +21,11 @@ export const SURFACE = "border-line bg-surface min-w-0 rounded-xl border";
  * The Playbook's one content width, inside the app's AppPage workspace.
  *
  * Every Playbook page (the library, a setup, its form) sits in the same column, so moving
- * between them never shifts the heading. Below about 2250px the workspace is narrower
- * than this and nothing changes; beyond it, the section stops at 120rem and is centred
- * rather than drawing a 2,200px form.
+ * between them never shifts the heading. It starts at the workspace's left edge, like every
+ * other page, and stops at 150rem rather than drawing rows thousands of pixels long; it is
+ * never centred, so a big screen never starts the page in the middle.
  */
-export const SECTION_WIDTH = "mx-auto w-full max-w-[120rem]";
+export const SECTION_WIDTH = "w-full max-w-[150rem]";
 
 /**
  * Emerald used as text is legible on the dark ground and too pale on white, so in daylight

@@ -32,6 +32,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     "email" | "google" | "session" | "redirect" | null
   >("redirect");
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -104,7 +105,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
   const switchHref = `${isSignup ? "/login" : "/signup"}?${new URLSearchParams({ next: destination })}`;
 
   return (
-    <div className="mt-12">
+    <div className="mt-7 lg:mt-0">
       <div role="status" aria-live="polite" aria-atomic="true">
         {googlePending ? (
           <div className="min-h-[420px]">
@@ -133,17 +134,17 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             : "Continue developing the trader behind the trade."}
         </p>
 
-        <div className="mt-10">
+        <div className="mt-6">
           <GoogleButton onClick={handleGoogle} disabled={pending !== null} />
         </div>
 
-        <div className="my-7 flex items-center gap-4" aria-hidden="true">
+        <div className="my-5 flex items-center gap-4" aria-hidden="true">
           <span className="bg-line h-px flex-1" />
           <span className="text-faint text-small">or</span>
           <span className="bg-line h-px flex-1" />
         </div>
 
-        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           {isSignup ? (
             <Field id="name" label="Name">
               <Input
@@ -173,24 +174,46 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             label="Password"
             hint={isSignup ? "At least 8 characters." : undefined}
           >
+            <div className="relative">
             <Input
               id="password"
               name="password"
-              type="password"
+              type={showPassword ? "text" : "password"}
+              className="w-full pr-16"
               autoComplete={isSignup ? "new-password" : "current-password"}
               minLength={isSignup ? 8 : undefined}
               aria-describedby={isSignup ? "password-hint" : undefined}
               required
               disabled={pending !== null}
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((shown) => !shown)}
+              aria-pressed={showPassword}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              className="text-muted hover:text-text text-small absolute inset-y-0 right-0 px-3 transition-colors duration-150"
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
+            </div>
           </Field>
+
+          {isSignup ? null : (
+            // A plain link, not next/link: tests/auth-ui.test.ts reads the first Link as the switch.
+            <a
+              href="/forgot-password"
+              className="text-muted hover:text-text text-small -mt-1 self-end transition-colors duration-150"
+            >
+              Forgot password?
+            </a>
+          )}
 
           <Button
             type="submit"
             variant="primary"
             size="lg"
             disabled={pending !== null}
-            className="mt-2"
+            className="mt-1"
           >
             {pending === "email"
               ? isSignup
@@ -211,7 +234,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
           </p>
         </form>
 
-        <p className="text-muted text-small mt-8 text-center">
+        <p className="text-muted text-small mt-5 text-center">
           {isSignup ? "Already have an account? " : "New to Vertsai? "}
           <Link
             href={switchHref}
@@ -220,6 +243,20 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
             {isSignup ? "Log in" : "Create an account"}
           </Link>
         </p>
+        {/* After the switch link: the auth tests read the first link as the switch. */}
+        {isSignup ? (
+          <p className="text-faint text-small mt-3 text-center">
+            Signing up means you agree to our{" "}
+            <Link href="/terms" className="text-muted hover:text-text underline underline-offset-2">
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="text-muted hover:text-text underline underline-offset-2">
+              Privacy Policy
+            </Link>
+            .
+          </p>
+        ) : null}
       </div>
     </div>
   );

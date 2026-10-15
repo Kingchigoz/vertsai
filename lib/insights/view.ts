@@ -20,6 +20,64 @@ export const moneyTone = (minor: number | null | undefined): MoneyTone => (minor
 /** A fact's value is money when it is a signed amount ("+$27.10", "-$684.00"), not a share or a count. */
 const factTone = (value: string): MoneyTone => (/%$/u.test(value.trim()) ? null : /^-\D{0,4}\d/u.test(value.trim()) ? "loss" : /^\+\D{0,4}\d/u.test(value.trim()) ? "gain" : null);
 
+/**
+ * The line under a finding's figures, in fewer words (King, 2026-10-14; preview
+ * `app/app/zz-ins-words`): it adds only what the big figures do not show (win rates and
+ * trade counts, or the span of days) instead of repeating them.
+ *
+ * Built here, when the finding is shown, from what the stored finding already holds, so a
+ * saved report is never re-analysed or re-worded to get it. Anything it does not recognise
+ * keeps the stored observation.
+ */
+export function briefObservation(insight: Pick<Insight, "detector" | "observation" | "evidence" | "visual" | "statistics">): string {
+  const { subject, baseline } = insight.evidence;
+  const share = (g: InsightGroup) => (g.winRate === null ? null : `${Math.round(g.winRate * 100)}%`);
+
+  /* Seen in several accounts: the figures say where; this says what, in each. */
+  if (insight.visual?.kind === "accounts") {
+    const each = /In each one, (.+?) in that account\.$/u.exec(insight.observation);
+    if (!each) return insight.observation;
+    const phrase = insight.statistics.metric === "average-result" ? each[1]!.replace(/did clearly (worse|better) than the other trades$/u, "averaged clearly $1 than the rest") : each[1]!;
+    return `In each, ${phrase}.`;
+    return insight.observation;
+  }
+
+  /* A green run: the figures give its length; this gives its span. */
+  if (insight.detector === "consistency.green-run") {
+    const span = /days, (.+?) to (.+?), all finished green/u.exec(insight.observation);
+    const looked = insight.evidence.facts.find((f) => f.label === "Trading days looked at")?.value;
+    return span && looked ? `${span[1]} to ${span[2]}, out of ${looked} trading days looked at.` : insight.observation;
+  }
+
+  if (!baseline) return insight.observation;
+  const a = share(subject);
+  const b = share(baseline);
+  if (!a || !b) return insight.observation;
+  const lower = (label: string) => label.charAt(0).toLowerCase() + label.slice(1);
+
+  switch (insight.detector) {
+    case "shift.recent":
+      return `Won ${a} of your last ${subject.trades} trades, against ${b} of the ${baseline.trades} before.`;
+    case "timing.weekday":
+      return `Won ${a} of ${subject.trades} trades on ${subject.label}, against ${b} of ${baseline.trades} on other days.`;
+    case "timing.hour":
+      return `Won ${a} of ${subject.trades} trades ${lower(subject.label)}, against ${b} of ${baseline.trades} at other hours.`;
+    case "behaviour.after-loss":
+      return `Won ${a} of ${subject.trades} trades right after a loss, against ${b} of ${baseline.trades} other trades.`;
+    case "behaviour.session-depth":
+      return `Won ${a} of ${subject.trades} trades after your third of a session, against ${b} of ${baseline.trades} in your first three.`;
+    case "consistency.after-red-day":
+      return `Won ${a} of ${subject.trades} trades on the day after a red day, against ${b} of ${baseline.trades} on other days.`;
+    case "instrument.symbol":
+      return `Won ${a} of ${subject.trades} trades on ${subject.label}, against ${b} of ${baseline.trades} on other symbols.`;
+    case "setup.edge":
+      return `Won ${a} of ${subject.trades} trades with ${subject.label}, against ${b} of ${baseline.trades} other trades.`;
+    default:
+      /* Labels as the detector wrote them (direction words differ by market). */
+      return `${subject.label}: won ${a} of ${subject.trades}. ${baseline.label}: ${b} of ${baseline.trades}.`;
+  }
+}
+
 export interface FigureView {
   label: string;
   value: string;
@@ -243,7 +301,7 @@ function toView(insight: Insight, scopeMoney: MoneyBasis | null, wording: Insigh
     isNew,
     title: insight.title,
     /* In All accounts, one account's finding says whose it is before it says anything else. */
-    observation: acrossAccounts && insight.origin?.kind === "account" ? `Found in ${accountNames[insight.origin.accountId] ?? "one of your accounts"}. ${insight.observation}` : insight.observation,
+    observation: briefObservation(insight),
     why: wording?.why ?? insight.whyItMatters,
     compare,
     highlight: comparing ? null : highlight,

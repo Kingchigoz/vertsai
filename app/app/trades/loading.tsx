@@ -1,11 +1,18 @@
 import { cookies } from "next/headers";
 
 import { TradesLoading } from "@/components/app/AppRouteLoading";
+import { NestedRouteLoading } from "@/components/app/NestedRouteLoading";
 import { TradesEntryLoading } from "@/components/app/TradesEntryLoading";
+import { TradeImportLoading } from "@/components/app/trades/TradeImportLoading";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { PRESENCE_COOKIE } from "@/lib/presence";
 import { THEME_COOKIE, readTheme } from "@/lib/theme";
 import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
+import { importWorkerEnabled } from "@/lib/server/import-worker";
+
+import TradeEditLoading from "./[tradeId]/edit/loading";
+import TradeDetailLoading from "./[tradeId]/loading";
+import LoadingNewTrade from "./new/loading";
 
 /*
  * Trades' loading boundary: the frame for the screen that is actually coming.
@@ -23,12 +30,22 @@ import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
  */
 export default async function Loading() {
   const store = await cookies();
+  /* Add trade, the importer, a trade and its edit form in their own frames (NestedRouteLoading). */
   return (
-    <TradesEntryLoading
-      presence={store.get(PRESENCE_COOKIE)?.value ?? null}
-      sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
-      other={<TradesLoading />}
-      theme={readTheme(store.get(THEME_COOKIE)?.value)}
-    />
+    <NestedRouteLoading
+      routes={[
+        { pattern: "/app/trades/new", label: "Add a trade", frame: <LoadingNewTrade /> },
+        { pattern: "/app/trades/import", label: "Import trades", frame: <TradeImportLoading workerEnabled={importWorkerEnabled()} /> },
+        { pattern: "/app/trades/*/edit", label: "Edit trade", frame: <TradeEditLoading /> },
+        { pattern: "/app/trades/*", label: "Trade", frame: <TradeDetailLoading /> },
+      ]}
+    >
+      <TradesEntryLoading
+        presence={store.get(PRESENCE_COOKIE)?.value ?? null}
+        sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
+        other={<TradesLoading />}
+        theme={readTheme(store.get(THEME_COOKIE)?.value)}
+      />
+    </NestedRouteLoading>
   );
 }

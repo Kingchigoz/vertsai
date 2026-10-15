@@ -9,10 +9,10 @@
  * and the order of precedence live together, and nothing else in the product decides what a
  * theme is.
  *
- * ─── Why light is the default and the operating system is never asked ─────────────
+ * ─── Why dark is the default and the operating system is never asked ──────────────
  *
- * A trader opening Vertsai for the first time gets the light system, because that is the
- * product's primary reading. `prefers-color-scheme` is deliberately not consulted at any
+ * A trader opening Vertsai for the first time gets the dark system (King, 2026-10-14: the
+ * app is dark the first time anyone opens it; choose light and it stays light). `prefers-color-scheme` is deliberately not consulted at any
  * point: someone who has chosen dark here has chosen it for Vertsai, and a laptop that
  * switches itself at sunset must not quietly overrule them. The only thing that changes a
  * saved preference is the person changing it.
@@ -22,7 +22,7 @@ export const THEMES = ["light", "dark"] as const;
 export type Theme = (typeof THEMES)[number];
 
 /** What a trader who has never chosen sees. */
-export const DEFAULT_THEME: Theme = "light";
+export const DEFAULT_THEME: Theme = "dark";
 
 /**
  * Readable by the server on the very first request, which is the whole point of it: the

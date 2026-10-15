@@ -33,7 +33,7 @@ export function loadUi(react: typeof React = React) {
 export function loadAction(path: string, dependencies: Record<string, unknown>) {
   const exports: Record<string, (...args: unknown[]) => Promise<unknown>> = {};
   const code = ts.transpileModule(readFileSync(path,"utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
-  runInThisContext(`(function(exports,require){${code}\n})`, {filename:path})(exports, (name:string)=> { assert.ok(Object.hasOwn(dependencies,name),`Unexpected action dependency ${name}`); return dependencies[name]; }); return exports;
+  runInThisContext(`(function(exports,require){${code}\n})`, {filename:path})(exports, (name:string)=> { if(name==="@/lib/billing/access")return {requirePaidAccess:async()=>{},paidAccessRefusal:async()=>null}; assert.ok(Object.hasOwn(dependencies,name),`Unexpected action dependency ${name}`); return dependencies[name]; }); return exports;
 }
 export function realPort(h = importHarness(), uid = "owner"): { h: ReturnType<typeof importHarness>; port: ImportClientPort; calls: {method:string;args:unknown[]}[] } {
   const calls: {method:string;args:unknown[]}[] = [];

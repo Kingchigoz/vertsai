@@ -30,7 +30,7 @@ const caveat = Caveat({
 
 export const metadata: Metadata = {
   title: {
-    default: "Vertsai — Develop the trader behind the trade.",
+    default: "Vertsai: develop the trader behind the trade",
     template: "%s · Vertsai",
   },
   description:

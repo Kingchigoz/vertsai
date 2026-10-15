@@ -38,38 +38,52 @@ export function AccountEquityPro({
   curve,
   levels,
   currency,
+  opening = null,
 }: {
   curve: EquityCurve;
   levels: readonly RuleLevel[];
   currency: string;
+  /**
+   * Where the line starts, when the curve shown begins at the account's first trading day:
+   * the opening balance (or zero for net P&L). Drawn as the line's first point so a single
+   * day reads as a move from the opening, not as a flat line that was always there.
+   */
+  opening?: number | null;
 }) {
   const points = curve.points;
   if (points.length === 0) return null;
+  const shift = opening === null ? 0 : 1;
+  const values = [...(opening === null ? [] : [opening]), ...points.map((point) => point.valueMinor)];
 
   /* The scale must hold the curve and every rule, or a rule would be drawn at the frame. */
   const scale = niceScale([
-    ...points.map((point) => point.valueMinor),
+    ...values,
     ...levels.map((level) => level.valueMinor),
   ]);
   if (!scale) return null;
 
   const span = scale.max - scale.min || 1;
   const yOf = (minor: number) => H - ((minor - scale.min) / span) * H;
-  const xOf = (index: number) => (points.length === 1 ? W : (index / (points.length - 1)) * W);
+  /* Positions run across every drawn value; a real day's position is its index plus `shift`. */
+  const xOf = (index: number) => (values.length === 1 ? W : (index / (values.length - 1)) * W);
+  const xDay = (index: number) => xOf(index + shift);
 
-  const steps = points.map((point, index) => `${xOf(index).toFixed(1)},${yOf(point.valueMinor).toFixed(1)}`);
-  const line = points.length === 1
-    ? `M0,${yOf(points[0]!.valueMinor)} L${W},${yOf(points[0]!.valueMinor)}`
+  const steps = values.map((value, index) => `${xOf(index).toFixed(1)},${yOf(value).toFixed(1)}`);
+  const line = values.length === 1
+    ? `M0,${yOf(values[0]!)} L${W},${yOf(values[0]!)}`
     : `M${steps.join(" L")}`;
   const area = `${line} L${W},${H} L0,${H} Z`;
 
   const last = points[points.length - 1]!;
   const money = (minor: number) => formatCapital({ minor, currency });
-  const lastX = xOf(points.length - 1).toFixed(1);
+  const lastX = xOf(values.length - 1).toFixed(1);
   const lastY = yOf(last.valueMinor).toFixed(1);
 
   /* Enough dates to read the span without crowding the axis at any width (see equityDateTicks). */
-  const dateTicks = equityDateTicks(points.length).map((tick) => ({ ...tick, point: points[tick.index]! }));
+  /* The first day gives way to "Opened" where the two would touch at the left edge. */
+  const dateTicks = equityDateTicks(points.length)
+    .map((tick) => ({ ...tick, point: points[tick.index]! }))
+    .filter((tick) => opening === null || tick.index > 0 || xDay(0) / W >= 0.12);
 
   /*
    * Every figure pinned to the right edge, on its own line. The account's own value is
@@ -133,8 +147,8 @@ export function AccountEquityPro({
           {dateTicks.map(({ point, index }) => (
             <line
               key={`v-${point.tradingDay}`}
-              x1={xOf(index)}
-              x2={xOf(index)}
+              x1={xDay(index)}
+              x2={xDay(index)}
               y1={0}
               y2={H}
               className="stroke-line-strong opacity-20"
@@ -185,7 +199,7 @@ export function AccountEquityPro({
           {points.length <= 60 ? (
             <>
               <path
-                d={points.map((point, index) => `M${xOf(index).toFixed(1)},${yOf(point.valueMinor).toFixed(1)}l0,0`).join("")}
+                d={points.map((point, index) => `M${xDay(index).toFixed(1)},${yOf(point.valueMinor).toFixed(1)}l0,0`).join("")}
                 fill="none"
                 stroke="var(--color-accent-light)"
                 strokeWidth="7"
@@ -193,7 +207,7 @@ export function AccountEquityPro({
                 vectorEffect="non-scaling-stroke"
               />
               <path
-                d={points.map((point, index) => `M${xOf(index).toFixed(1)},${yOf(point.valueMinor).toFixed(1)}l0,0`).join("")}
+                d={points.map((point, index) => `M${xDay(index).toFixed(1)},${yOf(point.valueMinor).toFixed(1)}l0,0`).join("")}
                 fill="none"
                 stroke="var(--color-surface)"
                 strokeWidth="3"
@@ -203,6 +217,13 @@ export function AccountEquityPro({
             </>
           ) : null}
 
+          {/* The opening: a hollow ring at the left edge, where the line sets off from. */}
+          {opening !== null ? (
+            <>
+              <path d={`M0,${yOf(opening).toFixed(1)}l0,0`} fill="none" stroke="var(--color-line-strong)" strokeWidth="9" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+              <path d={`M0,${yOf(opening).toFixed(1)}l0,0`} fill="none" stroke="var(--color-surface)" strokeWidth="4" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+            </>
+          ) : null}
           {/* Where the account stands now — a ring, so it reads as the end and not a day. */}
           {/* Where the account stands now: a soft halo, then a solid ring, so it reads as the end. */}
           <path
@@ -244,6 +265,9 @@ export function AccountEquityPro({
             </span>
           ))}
 
+          {opening !== null ? (
+            <span className="text-faint absolute top-full left-0 mt-2.5 text-[11px] leading-none whitespace-nowrap">Opened</span>
+          ) : null}
           {dateTicks.map(({ point, index, onPhone, belowLaptop }) => (
             <span
               key={point.tradingDay}
@@ -254,9 +278,9 @@ export function AccountEquityPro({
                 !belowLaptop && "max-lg:hidden",
               )}
               style={{
-                left: `${(xOf(index) / W) * 100}%`,
+                left: `${(xDay(index) / W) * 100}%`,
                 transform:
-                  index === 0 ? "none" : index === points.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
+                  index + shift === 0 ? "none" : index === points.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
               }}
             >
               {shortDay(point.tradingDay)}
@@ -301,7 +325,7 @@ export function AccountEquityPro({
 
       <figcaption className="sr-only">
         {curve.basis === "balance" ? "Balance" : "Cumulative profit and loss"} against this
-        account&rsquo;s rules.
+        account&apos;s rules.
       </figcaption>
     </figure>
   );

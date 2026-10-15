@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { cn } from "@/lib/cn";
+import { TAB_OFF, TAB_ON } from "@/components/app/trades/TradesStates";
 
 /* The only client piece of the summary band: it toggles which pre-rendered group's cards are
  * shown. Every figure inside `panels[].node` was formatted on the server, and money from
@@ -37,7 +38,7 @@ export function TradesSummaryShell({
         </p>
         {panels.length > 1 ? (
           <div role="group" aria-label="Currency and capital" className="-mx-1 max-w-full overflow-x-auto px-1 [scrollbar-width:none]">
-            <div className="border-line bg-surface inline-flex gap-1 rounded-xl border p-1">
+            <div className="bg-surface/60 inline-flex gap-1 rounded-xl p-1 shadow-[0_0_0_1px_var(--color-line)]">
               {panels.map((p) => {
                 const on = p.key === current?.key;
                 return (
@@ -47,8 +48,8 @@ export function TradesSummaryShell({
                     aria-pressed={on}
                     onClick={() => setSelected(p.key)}
                     className={cn(
-                      "h-10 shrink-0 rounded-lg px-3 text-small whitespace-nowrap transition-[transform,background-color,color] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100",
-                      on ? "bg-surface-raised text-text" : "text-muted hover:text-text",
+                      "h-9 shrink-0 rounded-lg px-3.5 text-small whitespace-nowrap transition-[transform,background-color,color,box-shadow] duration-150 active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100 max-md:h-10",
+                      on ? TAB_ON : TAB_OFF,
                     )}
                   >
                     {p.label}

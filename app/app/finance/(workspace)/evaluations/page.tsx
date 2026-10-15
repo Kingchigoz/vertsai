@@ -1,19 +1,13 @@
-import { ClipboardCheck, Coins, Flag, Target, Trophy } from "lucide-react";
-
-import { MonthlyBars } from "@/components/app/finance/FinanceCharts";
-import { FinanceMetric, FinancePanel, PanelEmpty } from "@/components/app/finance/FinanceChrome";
-import { ExcludedNotice } from "@/components/app/finance/FinanceLedger";
-import { BreakdownRows, Donut, ShareBar } from "@/components/app/finance/FinanceParts";
+import { FinanceHeader } from "@/components/app/finance/FinanceHeader";
 import { EvaluationsView, type EvaluationRow } from "@/components/app/finance/EvaluationsView";
-import { money, percent } from "@/components/app/finance/format";
 import { listAccountDays } from "@/lib/firestore/account-days";
 import { listAccountsLinkedTo } from "@/lib/firestore/accounts";
-import { formatCapital } from "@/lib/trading/money";
-import { FINANCE_CATEGORY_LABELS, isAcquisitionCategory, type Evaluation } from "@/lib/trading/finance";
+import { type Evaluation } from "@/lib/trading/finance";
 import { entriesInPeriod, evaluationCostMinor, evaluationSummary } from "@/lib/trading/finance-metrics";
-import { inPeriod, monthLabel, monthsBetween } from "@/lib/trading/finance-period";
+import { inPeriod } from "@/lib/trading/finance-period";
 
 import { isFinanceContext, loadFinance, paramOf, requireTab, resolveFinanceContext } from "../../finance-context";
+import { financeHeaderView } from "../../finance-standing";
 
 export const metadata = { title: "Evaluations · Finance" };
 
@@ -64,6 +58,7 @@ export default async function EvaluationsPage({
 
   /* The funded accounts that came from this evaluation, read narrowly alongside its records. */
   const [data, linked] = await Promise.all([loadFinance(ctx), listAccountsLinkedTo(ctx.uid, account.id)]);
+  const header = await financeHeaderView(ctx, data, "evaluations");
   const currency = account.currency;
   const periodEntries = entriesInPeriod(data.entries, period);
   const evaluations = data.evaluations.filter((e) => inPeriod(e.startedOn, period));
@@ -83,94 +78,19 @@ export default async function EvaluationsPage({
     };
   });
 
-  const acquisition = periodEntries.filter((e) => e.direction === "out" && isAcquisitionCategory(e.category));
-  const firstMonth = period.from ?? acquisition.map((e) => e.occurredOn).sort()[0];
-  const spend = firstMonth
-    ? monthsBetween(firstMonth, period.to ?? ctx.today).map((month) => ({
-        month,
-        label: monthLabel(month),
-        longLabel: `${monthLabel(month, "long")} ${month.slice(0, 4)}`,
-        amountMinor: acquisition.filter((e) => e.occurredOn.startsWith(month)).reduce((sum, e) => sum + e.amountMinor, 0),
-      }))
-    : [];
-
-  const results = [
-    { key: "passed", label: "Passed", amountMinor: s.passed, color: "var(--fin-1)" },
-    { key: "failed", label: "Failed", amountMinor: s.failed, color: "var(--fin-other)" },
-    { key: "active", label: "Active", amountMinor: s.active, color: "var(--fin-4)" },
-  ];
-  const costs = (["evaluation", "reset", "activation"] as const).map((c, i) => ({
-    key: c,
-    label: FINANCE_CATEGORY_LABELS[c],
-    amountMinor: s.costByCategory[c],
-    color: [`var(--fin-1)`, `var(--fin-2)`, `var(--fin-3)`][i],
-  }));
-
   return (
     <>
-      {data.excludedCount > 0 ? <ExcludedNotice count={data.excludedCount} currency={currency} /> : null}
-
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <FinanceMetric icon={Coins} label="Evaluation costs" value={money(s.costMinor, currency)} detail="Fees, resets, activations" />
-        <FinanceMetric icon={ClipboardCheck} label="Attempts" value={String(s.attempts)} detail={`${s.passed} passed, ${s.failed} failed, ${s.active} active`} />
-        <FinanceMetric icon={Target} label="Pass rate" value={s.passRate === null ? "Undecided" : percent(s.passRate)} tone={s.passRate === null ? "unavailable" : "plain"} detail="Of passed and failed" />
-        <FinanceMetric icon={Flag} label="Average per attempt" value={s.averagePerAttemptMinor === null ? "Unavailable" : money(s.averagePerAttemptMinor, currency)} tone={s.averagePerAttemptMinor === null ? "unavailable" : "plain"} detail="Costs per attempt" />
-        <FinanceMetric
-          icon={Trophy}
-          label="Cost per funded account"
-          value={s.averagePerFundedMinor === null ? "None linked" : money(s.averagePerFundedMinor, currency)}
-          tone={s.averagePerFundedMinor === null ? "unavailable" : "plain"}
-          detail={s.fundedCount === 0 ? "No linked funded account" : `Across ${s.fundedCount} linked funded account${s.fundedCount === 1 ? "" : "s"}`}
-        />
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <FinancePanel title="Evaluation spend by month" className="lg:col-span-2 xl:col-span-1">
-          {s.costMinor > 0 ? (
-            <MonthlyBars data={spend} currency={currency} label={`Evaluation costs by month, ${period.label.toLowerCase()}`} seriesLabel="Evaluation costs" height={170} />
-          ) : (
-            <PanelEmpty title="No evaluation costs in this period" />
-          )}
-        </FinancePanel>
-        <FinancePanel title="Evaluation results">
-          {s.attempts > 0 ? (
-            <div className="flex items-center gap-5">
-              <Donut segments={results} size={116} thickness={12} centre={String(s.attempts)} caption={s.attempts === 1 ? "Attempt" : "Attempts"} label="Evaluation results" />
-              <ul className="flex min-w-0 flex-1 flex-col gap-2 text-[0.8125rem]">
-                {results.map((r) => (
-                  <li key={r.key} className="flex items-center gap-2">
-                    <span aria-hidden="true" className="size-2 shrink-0 rounded-[3px]" style={{ background: r.color }} />
-                    <span className="text-muted flex-1">{r.label}</span>
-                    <span className="text-text tabular-nums">{r.amountMinor}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : (
-            <PanelEmpty title="No evaluations started in this period" />
-          )}
-        </FinancePanel>
-        <FinancePanel title="Costs by type">
-          {s.costMinor > 0 ? (
-            <div className="flex flex-1 flex-col justify-between gap-4">
-              <BreakdownRows rows={costs} currency={currency} total={s.costMinor} />
-              <ShareBar parts={costs} label="Evaluation costs by type" />
-            </div>
-          ) : (
-            <PanelEmpty title="No costs in this period" />
-          )}
-        </FinancePanel>
-      </div>
-
-      <div className="mt-5">
-        <EvaluationsView
-          account={{ id: account.id, currency, propFirm: account.propFirm, name: account.name }}
-          rows={rows}
-          accountSize={account.accountSizeMinor ? formatCapital({ minor: account.accountSizeMinor, currency }) : null}
-          today={ctx.today}
-          initialAdd={paramOf(ctx.params, "add") === "evaluation"}
-        />
-      </div>
+      <FinanceHeader view={header} />
+      <div aria-hidden="true" className="h-5" />
+      <EvaluationsView
+        account={{ id: account.id, currency, propFirm: account.propFirm, name: account.name }}
+        rows={rows}
+        summary={{ attempts: s.attempts, passed: s.passed, failed: s.failed, passRate: s.passRate, costMinor: s.costMinor }}
+        became={funded[0]?.name ?? null}
+        today={ctx.today}
+        initialAdd={paramOf(ctx.params, "add") === "evaluation"}
+        initialEdit={paramOf(ctx.params, "edit") || null}
+      />
     </>
   );
 }

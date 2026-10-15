@@ -1922,3 +1922,1653 @@ html:has(.site) {
 @media (min-width: 1920px) {
   .s-hx__stage { width: min(100% - 2 * var(--s-gutter), 78rem); height: clamp(20rem, 46svh, 34rem); }
 }
+
+/* ─────────────────────────────────────────────────────────────── about: the bill */
+/* Played once as it comes into view (FounderBill.tsx sets data-shown). The prices arrive
+   line by line, a red line strikes them out, Vertsai's price rises in their place.
+   "static" (server, no JavaScript) and "played" both show the finished bill. */
+
+.s-bill {
+  border-radius: 1.25rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+}
+.s-bill__lines {
+  position: relative;
+}
+.s-bill__line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.875rem;
+  border-bottom: 1px dashed var(--s-line-2);
+  font-size: 1.0625rem;
+  color: var(--s-muted);
+  transition:
+    transform 400ms var(--s-ease-out) calc(var(--i) * 140ms),
+    opacity 300ms var(--s-ease-out) calc(var(--i) * 140ms),
+    color 300ms ease 900ms;
+}
+/* Each price is struck out in turn, after all three have arrived. */
+.s-bill__line > span:last-child {
+  position: relative;
+}
+.s-bill__line::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) 0 auto 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--s-loss);
+  transform-origin: left center;
+  transition: transform 350ms var(--s-ease-in-out) calc(650ms + var(--i) * 120ms);
+}
+.s-bill__line {
+  position: relative;
+}
+.s-bill__ours {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1.75rem;
+  transition:
+    transform 450ms var(--s-ease-out) 1200ms,
+    opacity 300ms var(--s-ease-out) 1200ms;
+}
+div.s-bill__ours {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--s-emerald);
+}
+p.s-bill__ours {
+  display: block;
+  margin-top: 0.5rem;
+}
+
+.s-bill[data-shown="waiting"] .s-bill__line {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+.s-bill[data-shown="waiting"] .s-bill__line::after {
+  transform: scaleX(0);
+}
+.s-bill[data-shown="waiting"] .s-bill__ours {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+.s-bill:not([data-shown="waiting"]) .s-bill__line {
+  color: var(--s-faint);
+}
+
+/* Team portraits: one frame for the founder and both coaches; the coach artwork's own
+   name band is cropped off, since the name is set beneath. */
+.s-portrait {
+  width: 100%;
+  aspect-ratio: 1145 / 1100;
+  border-radius: 1.25rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+
+/* ─────────────────────────────────────────────────────────────── about opening
+   Staged like the homepage (shares its spot, title, lead and floor): the three AI
+   teammates rise from the dark as portraits standing in depth, staggered 120ms, Theo a
+   step forward in the middle; name tags lift off a beat later; the scene leans toward
+   the pointer (--mx, --my from AboutHero). */
+.s-ax {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: clamp(6.5rem, 14svh, 9rem);
+}
+.s-ax__byline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.375rem 1rem 0.375rem 0.375rem;
+  border-radius: 999px;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+.s-ax__stage {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2 * var(--s-gutter), 60rem);
+  margin: clamp(2.5rem, 6svh, 4rem) auto 0;
+  perspective: 1800px;
+  perspective-origin: 50% -10%;
+}
+.s-ax__scene {
+  --mx: 0;
+  --my: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(8deg + var(--my) * 1deg)) rotateY(calc(var(--mx) * 1deg));
+  transform-origin: 50% 100%;
+  transition: transform 700ms var(--s-ease-out);
+}
+.s-ax__row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2.5vw, 2rem);
+  transform-style: preserve-3d;
+}
+.s-ax__card {
+  --z: 0px;
+  --lift: 0px;
+  position: relative;
+  transform-style: preserve-3d;
+  transform: translateY(var(--lift)) translateZ(var(--z));
+  animation: s-ax-rise 1.2s cubic-bezier(0.16, 1, 0.3, 1) calc(0.2s + var(--i) * 120ms) both;
+}
+.s-ax__card:nth-child(2) {
+  --z: 70px;
+  --lift: -1.25rem;
+}
+@keyframes s-ax-rise {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--lift) + 120px)) translateZ(calc(var(--z) - 200px)) rotateX(24deg);
+  }
+  60% { opacity: 1; }
+}
+.s-ax__img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 0;
+  border-radius: 1.25rem;
+  box-shadow:
+    0 0 0 1px rgba(57, 230, 188, 0.22),
+    0 -1px 0 0 rgba(57, 230, 188, 0.45),
+    0 50px 100px -50px rgba(0, 0, 0, 0.95);
+}
+/* The name tag, lifted off the portrait's glass like the homepage's floating pieces. */
+.s-ax__tag {
+  --pop: calc(1.05s + var(--i) * 120ms);
+  --tz: 50px;
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  display: grid;
+  gap: 0.05rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 0.8rem;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--s-muted);
+  background: linear-gradient(180deg, #1e2426, #121516);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 247, 250, 0.08),
+    0 0 0 1px rgba(57, 230, 188, 0.28),
+    0 24px 48px -24px rgba(0, 0, 0, 0.95);
+  animation: s-ax-tag 650ms var(--s-ease-out) var(--pop) both;
+  transform: translateZ(var(--tz));
+}
+.s-ax__tag b {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--s-text);
+}
+@keyframes s-ax-tag {
+  from { opacity: 0; transform: translateZ(0) scale(0.92); }
+}
+/* The fade into the page under the portraits, as on the homepage. */
+.s-ax__stage::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: -20%;
+  right: -20%;
+  bottom: -1px;
+  height: 22%;
+  background: linear-gradient(to bottom, transparent, var(--s-ground) 95%);
+  pointer-events: none;
+}
+.s-ax__lines {
+  position: relative;
+  z-index: 4;
+  display: grid;
+  gap: 2rem;
+  max-width: calc(60rem + 2 * var(--s-gutter));
+  margin-top: 1.5rem;
+  padding-bottom: clamp(4rem, 9vw, 7rem);
+  text-align: left;
+}
+@media (min-width: 768px) {
+  .s-ax__lines {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(0.75rem, 2.5vw, 2rem);
+  }
+}
+/* On a phone the portraits are too small for a tag without covering a face; the names
+   are set right beneath them. */
+@media (max-width: 639px) {
+  .s-ax__tag { display: none; }
+  .s-ax__img { border-radius: 0.875rem; }
+}
+@media (min-width: 1920px) {
+  .s-ax__stage { width: min(100% - 2 * var(--s-gutter), 70rem); }
+  .s-ax__lines { max-width: calc(70rem + 2 * var(--s-gutter)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-ax__card,
+  .s-ax__tag { animation: none; }
+  .s-ax__scene { transition: none; }
+}
+
+/* ─────────────────────────────────────────────────────────────── pricing opening
+   Staged like the homepage (shares its spot, title, lead, sheen and floor): the plan card
+   rises from the dark, the trial dot travels day 0 to day 7, and every product area
+   lifts off around the card in two columns (from lg). The scene leans toward the pointer
+   (--mx, --my from PricingHero). */
+.s-px {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: clamp(6.5rem, 14svh, 9rem);
+  padding-bottom: clamp(4rem, 9vw, 7rem);
+}
+.s-px__stage {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2 * var(--s-gutter), 64rem);
+  margin: clamp(2.25rem, 5svh, 3.5rem) auto 0;
+  perspective: 1800px;
+  perspective-origin: 50% -10%;
+}
+.s-px__scene {
+  --mx: 0;
+  --my: 0;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(6deg + var(--my) * 1deg)) rotateY(calc(var(--mx) * 1deg));
+  transform-origin: 50% 100%;
+  transition: transform 700ms var(--s-ease-out);
+}
+.s-px__rise {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: s-hx-rise 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+.s-px__card {
+  position: relative;
+  width: min(100%, 27rem);
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.25rem);
+  border-radius: 1.5rem;
+  text-align: center;
+  background: linear-gradient(180deg, var(--s-surface), var(--s-ground-2));
+  box-shadow:
+    0 0 0 1px rgba(57, 230, 188, 0.25),
+    0 -1px 0 0 rgba(57, 230, 188, 0.5),
+    0 60px 120px -50px rgba(0, 0, 0, 0.95),
+    0 0 120px -40px rgba(20, 209, 161, 0.4);
+}
+.s-px__price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.15em;
+  font-size: clamp(3.5rem, 7vw, 5rem);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+}
+.s-px__sym {
+  align-self: flex-start;
+  margin-top: 0.12em;
+  font-size: 0.42em;
+  color: var(--s-emerald-light);
+}
+.s-px__per {
+  margin-left: 0.35em;
+  font-size: 0.24em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--s-muted);
+}
+.s-px__trial {
+  position: relative;
+  height: 0.5rem;
+}
+.s-px__track,
+.s-px__fill {
+  position: absolute;
+  inset: calc(50% - 0.5px) 0 auto 0;
+  height: 1px;
+  background: var(--s-line-2);
+}
+.s-px__fill {
+  background: var(--s-emerald);
+  transform-origin: left center;
+  animation: s-px-fill 1.6s var(--s-ease-in-out) 1.3s both;
+}
+/* The dot rides a box one dot narrower than the track, moved by its own width, so it
+   travels by transform and stops exactly at the end. */
+.s-px__run {
+  position: absolute;
+  inset: 0 0.5rem 0 0;
+  animation: s-px-run 1.6s var(--s-ease-in-out) 1.3s both;
+  transform: translateX(100%);
+}
+.s-px__dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--s-emerald);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--s-emerald) 22%, transparent);
+}
+@keyframes s-px-fill {
+  from { transform: scaleX(0); }
+}
+@keyframes s-px-run {
+  from { transform: translateX(0); }
+}
+/* The product areas, two columns either side of the card, lifting off in turn. */
+.s-px__chip {
+  --pop: calc(1.1s + var(--i) * 90ms);
+  --z: calc(60px + var(--row) * 18px);
+  position: absolute;
+  top: calc(8% + var(--row) * 22%);
+  display: none;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.85rem;
+  font-size: 0.875rem;
+  color: var(--s-text);
+  /* Solid, not a backdrop blur: eight blurs over a moving scene cost a repaint each
+     frame, and the fill was already near-opaque. */
+  background: linear-gradient(180deg, #1e2426, #121516);
+  box-shadow:
+    inset 0 1px 0 rgba(245, 247, 250, 0.08),
+    0 0 0 1px rgba(57, 230, 188, 0.28),
+    0 30px 60px -24px rgba(0, 0, 0, 0.95);
+  transform: translateZ(var(--z));
+  /* Pops in once and stays still: no endless drift (King: nothing that slows the
+     browser). */
+  animation: s-hx-pop 700ms var(--s-ease-out) var(--pop) both;
+}
+.s-px__chip[data-side="left"] {
+  right: calc(50% + 15.5rem + var(--row) * 0.9rem);
+}
+.s-px__chip[data-side="right"] {
+  left: calc(50% + 15.5rem + var(--row) * 0.9rem);
+}
+@media (min-width: 1024px) {
+  .s-px__chip { display: inline-flex; }
+}
+/* The card's light sweep crosses once, not every few seconds. */
+.s-px__card .s-hx__sheen::before {
+  animation-iteration-count: 1;
+}
+@media (min-width: 1920px) {
+  .s-px__stage { width: min(100% - 2 * var(--s-gutter), 72rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-px__rise,
+  .s-px__fill,
+  .s-px__run,
+  .s-px__chip { animation: none; }
+  .s-px__scene { transition: none; }
+}
+
+/* ─────────────────────────────────────────────────────────────── pricing: compare */
+/* What one price brings together (PriceCompare sets data-shown): each part rises in turn with its
+   tick, then the price. "static" and "played" both show the finished list. Play once only. */
+.s-cmp__row {
+  transition: opacity 400ms var(--s-ease-out) calc(var(--i) * 120ms), transform 400ms var(--s-ease-out) calc(var(--i) * 120ms);
+}
+.s-cmp[data-shown="waiting"] .s-cmp__row {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.s-cmp__tick {
+  transition: transform 300ms var(--s-ease-out) calc(200ms + var(--i) * 120ms);
+}
+.s-cmp[data-shown="waiting"] .s-cmp__tick {
+  transform: scale(0.6);
+}
+.s-cmp__years {
+  transition: opacity 400ms var(--s-ease-out) 700ms;
+}
+.s-cmp[data-shown="waiting"] .s-cmp__years {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-cmp__row,
+  .s-cmp__tick { transform: none !important; }
+}
+
+/* ─────────────────────────────────────────────────────────────── pricing: included */
+.s-inc {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.125rem;
+  border-radius: 1rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  transition:
+    box-shadow 200ms ease,
+    background-color 200ms ease;
+}
+.s-inc__icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 0.7rem;
+  color: var(--s-emerald);
+  background: color-mix(in oklab, var(--s-emerald) 12%, transparent);
+}
+.s-inc__label {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  transition: color 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-inc:hover {
+    background: var(--s-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+  }
+  .s-inc:hover .s-inc__label {
+    color: var(--s-emerald-light);
+  }
+}
+.s-inc:focus-visible {
+  outline: 2px solid var(--s-emerald);
+  outline-offset: 2px;
+}
+
+/* ─────────────────────────────────────────────────────────────── principles opening
+   Staged like the homepage (shares its spot, title, lead and floor): the eight rules
+   rise as a stacked deck and fan into a hand (from lg), each dealt 70ms after the last.
+   Dealing uses fill-mode backwards only, so once dealt the card's own transform takes
+   over and hover can lift it with a transition. Below lg: a plain two-column list. */
+.s-pr {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: clamp(6.5rem, 14svh, 9rem);
+  padding-bottom: clamp(3rem, 7vw, 5rem);
+}
+.s-pr__stage {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 2 * var(--s-gutter), 72rem);
+  margin: clamp(2.5rem, 6svh, 4rem) auto 0;
+  perspective: 1800px;
+  perspective-origin: 50% -10%;
+}
+.s-pr__scene {
+  --mx: 0;
+  --my: 0;
+  /* Flat, not preserve-3d: in a 3D context Chrome re-sorts the overlapping cards by
+     depth while hovering, and the hover jumped between them. */
+  transform-style: flat;
+  transform: rotateX(calc(8deg + var(--my) * 1deg)) rotateY(calc(var(--mx) * 1deg));
+  transform-origin: 50% 100%;
+  transition: transform 700ms var(--s-ease-out);
+}
+.s-pr__hand {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+.s-pr__face {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.125rem 1.125rem 1.25rem;
+  border-radius: 1.125rem;
+  text-align: left;
+  background: linear-gradient(180deg, var(--s-surface), var(--s-ground-2));
+  box-shadow:
+    0 0 0 1px rgba(57, 230, 188, 0.22),
+    0 -1px 0 0 rgba(57, 230, 188, 0.4),
+    0 40px 80px -40px rgba(0, 0, 0, 0.95);
+  transition: box-shadow 200ms ease;
+}
+.s-pr__face:focus-visible {
+  outline: 2px solid var(--s-emerald);
+  outline-offset: 3px;
+}
+.s-pr__title {
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--s-text);
+}
+.s-pr__short {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--s-muted);
+}
+@media (min-width: 1024px) {
+  .s-pr__hand {
+    --step: clamp(6.5rem, 8.4vw, 9.5rem);
+    position: relative;
+    display: block;
+    height: clamp(17rem, 34svh, 21rem);
+  }
+  /* The card (its hover area) never moves once dealt; only its face lifts. Lifting the
+     whole card moved it out from under the pointer, which dropped it, which put it back
+     under the pointer: a flicker. */
+  .s-pr__card {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: clamp(10.5rem, 12vw, 13rem);
+    height: clamp(13.5rem, 27svh, 16rem);
+    margin-left: calc(clamp(10.5rem, 12vw, 13rem) / -2);
+    transform-origin: 50% 130%;
+    transform:
+      translateX(calc(var(--k) * var(--step)))
+      translateY(calc(var(--k2) * 0.42rem))
+      rotate(calc(var(--k) * 3.5deg));
+    animation: s-pr-deal 900ms var(--s-ease-out) calc(0.35s + var(--i) * 70ms) backwards;
+  }
+  .s-pr__face {
+    transition:
+      transform 260ms var(--s-ease-out),
+      box-shadow 200ms ease;
+  }
+  @keyframes s-pr-deal {
+    from {
+      opacity: 0;
+      transform: translateY(4rem) rotate(0deg);
+    }
+  }
+}
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .s-pr__card:hover,
+  .s-pr__card:focus-within {
+    z-index: 2;
+  }
+  .s-pr__card:hover .s-pr__face,
+  .s-pr__card:focus-within .s-pr__face {
+    transform: translateY(-1.5rem);
+  }
+  .s-pr__card:hover .s-pr__face {
+    box-shadow:
+      0 0 0 1px rgba(57, 230, 188, 0.6),
+      0 -1px 0 0 rgba(57, 230, 188, 0.7),
+      0 40px 80px -40px rgba(0, 0, 0, 0.95);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-pr__card { animation: none !important; }
+  .s-pr__scene { transition: none; }
+}
+
+/* ─────────────────────────────────────────────────────────────── principles: exchange
+   Played once in view (CoachExchange sets data-shown): the trader's message lands, Nora
+   types for under a second, her reply flows in word by word (22ms apart), then two
+   answers appear. "static" (server, reduced motion) shows the finished exchange. */
+.s-cx__me,
+.s-cx__reply,
+.s-cx__answers {
+  transition:
+    opacity 300ms var(--s-ease-out),
+    transform 300ms var(--s-ease-out);
+}
+.s-cx__word {
+  transition: opacity 220ms var(--s-ease-out) calc(1.25s + var(--w) * 22ms);
+}
+.s-cx__reply {
+  transition-delay: 1.2s;
+}
+.s-cx__answers {
+  transition-delay: 2.4s;
+}
+.s-cx__typing {
+  align-self: start;
+  display: inline-flex;
+  gap: 4px;
+  width: max-content;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.875rem;
+  background: var(--s-raised);
+  opacity: 0;
+}
+.s-cx__typing i {
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--s-muted);
+}
+/* The dots bounce only while Nora is typing, then stop for good. */
+.s-cx[data-shown="played"] .s-cx__typing i {
+  animation: s-typing-dot 0.9s ease-in-out 2;
+}
+.s-cx__typing i:nth-child(2) { animation-delay: 0.15s; }
+.s-cx__typing i:nth-child(3) { animation-delay: 0.3s; }
+.s-cx[data-shown="played"] .s-cx__typing {
+  animation: s-cx-typing 1.25s linear forwards;
+}
+@keyframes s-cx-typing {
+  0%, 30% { opacity: 0; }
+  38%, 92% { opacity: 1; }
+  100% { opacity: 0; }
+}
+.s-cx__answer {
+  padding: 0.45rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--s-emerald-light);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+}
+.s-cx[data-shown="waiting"] .s-cx__me,
+.s-cx[data-shown="waiting"] .s-cx__answers {
+  opacity: 0;
+  transform: translateY(8px);
+}
+.s-cx[data-shown="waiting"] .s-cx__reply,
+.s-cx[data-shown="waiting"] .s-cx__word {
+  opacity: 0;
+}
+
+/* Play-once blocks hide instantly while waiting; their delays are for the reveal only.
+   (With the delays applied to hiding too, a late piece was still showing when it played.) */
+.s-cx[data-shown="waiting"] *,
+.s-bill[data-shown="waiting"] *,
+.s-bill[data-shown="waiting"] *::after,
+.s-cmp[data-shown="waiting"] * {
+  transition: none !important;
+}
+.s-cx[data-shown="waiting"] .s-cx__typing i {
+  animation: none;
+}
+
+/* ─────────────────────────────────────────────────────────────── accounts (product)
+   Kept light on purpose (King: nothing that slows the browser): every motion plays once,
+   moves only transform or opacity, and there are no loops, filters, backdrop blurs or
+   pointer tracking. The opening: three accounts rise as one pile and pull apart. */
+.s-acx-nav {
+  position: relative;
+  z-index: 3;
+}
+.s-acx {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding-top: clamp(2.5rem, 6svh, 4rem);
+  padding-bottom: clamp(4rem, 9vw, 7rem);
+}
+/* A painted wash, not a blurred one: no filter to recomposite. */
+.s-acx__spot {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: 25%;
+  width: 70rem;
+  height: 40rem;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgba(20, 209, 161, 0.16), rgba(20, 209, 161, 0.04) 60%, transparent);
+  pointer-events: none;
+}
+@keyframes s-acx-in {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+.s-acx__kind {
+  flex-shrink: 0;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--s-muted);
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+.s-acx__kind[data-kind="Evaluation"] {
+  color: #f5c46b;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, #f5c46b 45%, transparent);
+}
+.s-acx__kind[data-kind="Funded"] {
+  color: var(--s-emerald-light);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+}
+.s-acx__bar {
+  display: block;
+  height: 0.375rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--s-line);
+}
+.s-acx__bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--s-emerald);
+}
+
+/* The blended number and the three it hides: a crossfade with a short slide. */
+.s-split__stage {
+  display: grid;
+  min-height: 15rem;
+}
+.s-split__together,
+.s-split__apart {
+  grid-area: 1 / 1;
+  transition:
+    opacity 300ms var(--s-ease-out),
+    transform 300ms var(--s-ease-out);
+}
+.s-split__apart {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+.s-split__part {
+  padding-top: 1rem;
+  border-top: 1px solid var(--s-line);
+  transition:
+    opacity 300ms var(--s-ease-out) calc(var(--i) * 60ms),
+    transform 300ms var(--s-ease-out) calc(var(--i) * 60ms);
+}
+.s-split[data-apart="false"] .s-split__apart,
+.s-split[data-apart="true"] .s-split__together {
+  opacity: 0;
+  pointer-events: none;
+}
+.s-split[data-apart="false"] .s-split__part {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+.s-split[data-apart="true"] .s-split__together {
+  transform: scale(0.97);
+}
+
+/* Evaluation to funded: two accounts and the link drawn between them, once. */
+.s-link-ev {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+}
+@media (min-width: 640px) {
+  .s-link-ev {
+    grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1fr);
+    gap: 0;
+  }
+}
+.s-link-ev__node {
+  padding: 1.125rem;
+  border-radius: 1rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  transition:
+    opacity 400ms var(--s-ease-out),
+    transform 400ms var(--s-ease-out);
+}
+.s-link-ev__node--funded {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+  transition-delay: 900ms;
+}
+.s-link-ev__badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: #f5c46b;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, #f5c46b 45%, transparent);
+}
+.s-link-ev__badge--live {
+  color: var(--s-emerald-light);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+}
+.s-link-ev__wire {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+}
+.s-link-ev__line {
+  position: absolute;
+  inset: calc(50% - 0.5px) 0 auto;
+  height: 1px;
+  background: var(--s-emerald);
+  transform-origin: left center;
+  transition: transform 500ms var(--s-ease-in-out) 400ms;
+}
+@media (max-width: 639px) {
+  .s-link-ev__line {
+    inset: 0 auto 0 calc(50% - 0.5px);
+    width: 1px;
+    height: auto;
+    transform-origin: center top;
+  }
+}
+.s-link-ev__tag {
+  position: relative;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--s-emerald-light);
+  background: var(--s-surface);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+  transition: opacity 300ms var(--s-ease-out) 700ms;
+}
+.s-link-ev[data-shown="waiting"] .s-link-ev__node {
+  opacity: 0;
+  transform: translateY(0.75rem);
+}
+.s-link-ev[data-shown="waiting"] .s-link-ev__line {
+  transform: scaleX(0);
+}
+@media (max-width: 639px) {
+  .s-link-ev[data-shown="waiting"] .s-link-ev__line { transform: scaleY(0); }
+}
+.s-link-ev[data-shown="waiting"] .s-link-ev__tag {
+  opacity: 0;
+}
+.s-once[data-shown="waiting"] * {
+  transition: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────── trades (product)
+   Light on purpose, like Accounts: play once, transform and opacity only, nothing loops.
+   The opening: the fill lands, then each piece of evidence attaches in turn. */
+.s-tx__fill {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.25rem;
+  padding: 1.125rem 1.25rem;
+  border-bottom: 1px solid var(--s-line);
+  animation: s-acx-in 600ms var(--s-ease-out) 0.25s backwards;
+}
+.s-tx__side {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  color: var(--s-emerald-light);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 45%, transparent);
+}
+.s-tx__side[data-side="Short"] {
+  color: var(--s-loss);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-loss) 45%, transparent);
+}
+.s-tx__evidence {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+@media (min-width: 640px) {
+  .s-tx__evidence {
+    grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+}
+/* Each piece snaps on in turn after the fill: a short drop and fade. */
+.s-tx__shot,
+.s-tx__fact {
+  animation: s-tx-attach 500ms var(--s-ease-out) calc(0.95s + var(--i) * 0.28s) backwards;
+}
+@keyframes s-tx-attach {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6rem) scale(0.98);
+  }
+}
+.s-tx__shot {
+  display: grid;
+  gap: 0.5rem;
+}
+.s-tx__shot svg {
+  width: 100%;
+  height: 7.5rem;
+  border-radius: 0.75rem;
+  background: var(--s-ground);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+.s-tx__range {
+  fill: color-mix(in oklab, var(--s-emerald) 10%, transparent);
+}
+.s-tx__price {
+  fill: none;
+  stroke: var(--s-muted);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.s-tx__entry {
+  fill: var(--s-emerald);
+}
+.s-tx__facts {
+  display: grid;
+  gap: 0.875rem;
+  align-content: start;
+}
+.s-tx__fact {
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--s-line);
+}
+.s-tx__fact:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.s-tx__fact dd {
+  margin-top: 0.15rem;
+  font-size: 0.9375rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-tx__fill,
+  .s-tx__shot,
+  .s-tx__fact { animation: none !important; }
+}
+
+/* Import: each column is matched to its field in turn; then the format is saved. */
+.s-map__col,
+.s-map__field {
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  font-size: 0.9375rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+.s-map__field {
+  color: var(--s-text);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 40%, transparent);
+  transition: opacity 300ms var(--s-ease-out) calc(0.35s + var(--i) * 160ms);
+}
+.s-map__wire {
+  height: 1px;
+  margin-inline: 0.5rem;
+  background: var(--s-emerald);
+  transform-origin: left center;
+  transition: transform 300ms var(--s-ease-out) calc(var(--i) * 160ms);
+}
+.s-map__saved {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9375rem;
+  transition: opacity 300ms var(--s-ease-out) 1.3s;
+}
+.s-map__tick {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+}
+.s-map__tick circle {
+  fill: var(--s-emerald);
+}
+.s-map__tick path {
+  fill: none;
+  stroke: var(--s-on-emerald);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.s-map[data-shown="waiting"] .s-map__wire { transform: scaleX(0); }
+.s-map[data-shown="waiting"] .s-map__field,
+.s-map[data-shown="waiting"] .s-map__saved { opacity: 0; }
+
+/* A trading day: its trades arrive in order, then the reflection. */
+.s-day-x__trade {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.75rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  transition:
+    opacity 300ms var(--s-ease-out) calc(var(--i) * 120ms),
+    transform 300ms var(--s-ease-out) calc(var(--i) * 120ms);
+}
+.s-day-x__note {
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 35%, transparent);
+  background: color-mix(in oklab, var(--s-emerald) 6%, transparent);
+  transition:
+    opacity 350ms var(--s-ease-out) 0.55s,
+    transform 350ms var(--s-ease-out) 0.55s;
+}
+.s-day-x[data-shown="waiting"] .s-day-x__trade,
+.s-day-x[data-shown="waiting"] .s-day-x__note {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+/* ─────────────────────────────────────────────────────────────── playbook (product)
+   Light on purpose: play once, transform and opacity only. The opening writes a setup's
+   rules part by part; the check reads one winning trade against them, rule by rule. */
+/* The opening: headline left, a compact setup card right, the whole of it inside one
+   laptop screen. */
+.s-pbx {
+  padding-top: clamp(2.5rem, 7svh, 4.5rem);
+  padding-bottom: clamp(4rem, 9vw, 6.5rem);
+}
+.s-pbx__spot {
+  left: 72%;
+  top: 0;
+  width: 48rem;
+  height: 34rem;
+}
+.s-pbx__card {
+  padding: 1.125rem 1.25rem 1rem;
+  border-radius: 1.125rem;
+  background: linear-gradient(180deg, var(--s-surface), var(--s-ground-2));
+  box-shadow:
+    0 0 0 1px rgba(57, 230, 188, 0.22),
+    0 -1px 0 0 rgba(57, 230, 188, 0.4),
+    0 40px 80px -40px rgba(0, 0, 0, 0.9);
+  animation: s-acx-in 600ms var(--s-ease-out) 0.25s backwards;
+}
+.s-pbx__rule {
+  display: grid;
+  grid-template-columns: 6.25rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding-block: 0.55rem;
+  border-top: 1px solid var(--s-line);
+  font-size: 0.875rem;
+  animation: s-tx-attach 450ms var(--s-ease-out) calc(0.7s + var(--i) * 0.16s) backwards;
+}
+.s-pbx__rule dt {
+  font-size: 0.8125rem;
+  color: var(--s-faint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-pbx__card,
+  .s-pbx__rule { animation: none !important; }
+}
+
+.s-chk__row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.875rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  transition:
+    opacity 280ms var(--s-ease-out) calc(var(--i) * 220ms),
+    transform 280ms var(--s-ease-out) calc(var(--i) * 220ms);
+}
+.s-chk__row[data-kept="false"] {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-loss) 45%, transparent);
+}
+.s-chk__mark {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+.s-chk__mark circle {
+  fill: var(--s-emerald);
+}
+.s-chk__row[data-kept="false"] .s-chk__mark circle {
+  fill: var(--s-loss);
+}
+.s-chk__mark path {
+  fill: none;
+  stroke: var(--s-on-emerald);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.s-chk__verdict {
+  font-size: 1rem;
+  color: var(--s-muted);
+  transition:
+    opacity 320ms var(--s-ease-out) 1.05s,
+    transform 320ms var(--s-ease-out) 1.05s;
+}
+.s-chk__verdict b {
+  font-weight: 500;
+  color: var(--s-text);
+}
+.s-chk[data-shown="waiting"] .s-chk__row,
+.s-chk[data-shown="waiting"] .s-chk__verdict {
+  opacity: 0;
+  transform: translateY(0.4rem);
+}
+
+/* Accounts opening (compact): three account rows arrive as one pile on the middle row,
+   then part into their own rows. Play once; transform and opacity only. */
+.s-acx__stack {
+  display: grid;
+  gap: 0.75rem;
+}
+.s-acx__mini {
+  --gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, var(--s-surface), var(--s-ground-2));
+  box-shadow:
+    0 0 0 1px rgba(57, 230, 188, 0.22),
+    0 -1px 0 0 rgba(57, 230, 188, 0.4),
+    0 30px 60px -36px rgba(0, 0, 0, 0.9);
+  animation:
+    s-acx-pile 600ms var(--s-ease-out) 0.25s backwards,
+    s-acx-unpile 800ms var(--s-ease-in-out) 0.95s backwards;
+}
+.s-acx__mini:nth-child(1) { --from: calc(100% + var(--gap)); --tilt: -1.5deg; }
+.s-acx__mini:nth-child(2) { --from: 0px; --tilt: 0deg; }
+.s-acx__mini:nth-child(3) { --from: calc(-100% - var(--gap)); --tilt: 1.5deg; }
+@keyframes s-acx-pile {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--from) + 1.5rem)) rotate(var(--tilt));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--from)) rotate(var(--tilt));
+  }
+}
+@keyframes s-acx-unpile {
+  from {
+    transform: translateY(var(--from)) rotate(var(--tilt));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-acx__mini { animation: none !important; }
+}
+
+/* Trades opening (compact): the same card pieces, smaller. */
+.s-tx__mini {
+  padding: 0;
+  overflow: hidden;
+}
+.s-tx__mini .s-tx__fill {
+  padding: 0.9rem 1.1rem;
+}
+.s-tx__mini .s-tx__evidence {
+  padding: 1rem 1.1rem 1.1rem;
+}
+@media (min-width: 640px) {
+  .s-tx__mini .s-tx__evidence {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr);
+    gap: 1.1rem;
+  }
+}
+.s-tx__mini .s-tx__shot svg {
+  height: 6.25rem;
+}
+.s-tx__mini .s-tx__facts {
+  gap: 0.6rem;
+}
+.s-tx__mini .s-tx__fact {
+  padding-top: 0.55rem;
+  font-size: 0.875rem;
+}
+.s-tx__mini .s-tx__fact dd {
+  font-size: 0.875rem;
+}
+
+/* ─────────────────────────────────────────────────────────────── calendar (product)
+   Light on purpose: play once, opacity and transform only, nothing loops. */
+.s-cal__grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(3.5rem, 0.8fr);
+  gap: 0.3rem;
+}
+.s-cal__head {
+  padding-bottom: 0.2rem;
+  font-size: 0.6875rem;
+  color: var(--s-faint);
+}
+.s-cal__day {
+  display: flex;
+  min-height: 3.6rem;
+  flex-direction: column;
+  gap: 0.05rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 0.5rem;
+  background: var(--s-ground);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  animation: s-cal-in 360ms var(--s-ease-out) calc(0.55s + var(--i) * 30ms) backwards;
+}
+.s-cal__day--out {
+  background: none;
+  box-shadow: none;
+  animation: none;
+}
+.s-cal__day[data-tone="up"] {
+  background: color-mix(in oklab, var(--s-emerald) 12%, var(--s-ground));
+}
+.s-cal__day[data-tone="down"] {
+  background: color-mix(in oklab, var(--s-loss) 12%, var(--s-ground));
+}
+.s-cal__date {
+  font-size: 0.6875rem;
+  color: var(--s-faint);
+}
+.s-cal__pnl {
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.s-cal__day[data-tone="up"] .s-cal__pnl { color: var(--s-emerald-light); }
+.s-cal__day[data-tone="down"] .s-cal__pnl { color: var(--s-loss); }
+.s-cal__count {
+  font-size: 0.625rem;
+  color: var(--s-faint);
+  white-space: nowrap;
+}
+.s-cal__week {
+  display: grid;
+  place-items: center end;
+  font-size: 0.75rem;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: s-cal-in 360ms var(--s-ease-out) calc(0.55s + var(--i) * 30ms) backwards;
+}
+@keyframes s-cal-in {
+  from { opacity: 0; }
+}
+@media (max-width: 479px) {
+  .s-cal__count { display: none; }
+  .s-cal__day { min-height: 2.9rem; padding: 0.3rem; }
+  .s-cal__pnl { font-size: 0.625rem; }
+  .s-cal__week { font-size: 0.625rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-cal__day,
+  .s-cal__week { animation: none !important; }
+}
+.s-empty__day {
+  min-height: 6.5rem;
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  animation: none;
+}
+.s-empty__day[data-tone="zero"] .s-cal__pnl {
+  margin-top: auto;
+  font-size: 1.25rem;
+  color: var(--s-muted);
+}
+.s-empty__day[data-tone="zero"] .s-cal__count {
+  font-size: 0.75rem;
+}
+.s-empty__day .s-cal__date {
+  font-size: 0.8125rem;
+}
+
+/* Stats by weekday: the bars grow once. */
+.s-stx__track {
+  display: block;
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--s-line);
+}
+.s-stx__bar {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--s-emerald);
+  transform-origin: left center;
+  transition: transform 600ms var(--s-ease-out) calc(var(--i) * 90ms);
+}
+.s-stx__bar[data-tone="down"] {
+  background: var(--s-loss);
+}
+.s-stx[data-shown="waiting"] .s-stx__bar {
+  transform: scaleX(0);
+}
+
+/* ─────────────────────────────────────────────────────────────── finance (product)
+   Light on purpose: play once, opacity and transform only, nothing loops. */
+.s-ldg__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 0.65rem;
+  border-top: 1px solid var(--s-line);
+  animation: s-tx-attach 450ms var(--s-ease-out) calc(0.65s + var(--i) * 0.18s) backwards;
+}
+.s-ldg__apart {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  color: var(--s-muted);
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+.s-ldg__row[data-counts="false"] {
+  opacity: 0.7;
+}
+.s-ldg__net {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--s-emerald);
+  color: var(--s-text);
+  animation: s-tx-attach 450ms var(--s-ease-out) 1.5s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-ldg__row,
+  .s-ldg__net { animation: none !important; }
+}
+
+.s-sort__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 0.65rem;
+  font-size: 0.9375rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  transition:
+    opacity 300ms var(--s-ease-out) calc(var(--i) * 140ms),
+    transform 300ms var(--s-ease-out) calc(var(--i) * 140ms);
+}
+.s-sort__item--apart {
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+  background: none;
+}
+.s-sort[data-shown="waiting"] .s-sort__item {
+  opacity: 0;
+  transform: translateY(0.5rem);
+}
+
+.s-plan__bar {
+  display: flex;
+  gap: 3px;
+  height: 0.75rem;
+  overflow: hidden;
+  border-radius: 999px;
+}
+.s-plan__bar i {
+  display: block;
+  width: var(--w);
+  transform-origin: left center;
+  transition: transform 450ms var(--s-ease-out) calc(var(--i) * 180ms);
+}
+.s-plan__bar i:nth-child(1),
+.s-plan__row:nth-child(1) .s-plan__swatch { background: #f5c46b; }
+.s-plan__bar i:nth-child(2),
+.s-plan__row:nth-child(2) .s-plan__swatch { background: var(--s-emerald); }
+.s-plan__bar i:nth-child(3),
+.s-plan__row:nth-child(3) .s-plan__swatch { background: #7aa7ff; }
+.s-plan__row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.9375rem;
+  transition: opacity 300ms var(--s-ease-out) calc(0.3s + var(--i) * 180ms);
+}
+.s-plan__swatch {
+  width: 0.625rem;
+  height: 0.625rem;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+.s-plan[data-shown="waiting"] .s-plan__bar i {
+  transform: scaleX(0);
+}
+.s-plan[data-shown="waiting"] .s-plan__row {
+  opacity: 0;
+}
+
+/* ─────────────────────────────────────────────────────────────── insights (product)
+   Light on purpose: play once, opacity and transform only, nothing loops. */
+.s-ins__dots {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.s-ins__dots i {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--s-line-2);
+}
+.s-ins__dots i[data-on="true"] {
+  background: #f5c46b;
+  animation: s-cal-in 300ms var(--s-ease-out) calc(0.7s + var(--i) * 70ms) backwards;
+}
+.s-ins__trades {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-size: 0.8125rem;
+}
+.s-ins__trades li {
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--s-line-2);
+}
+.s-ins__trades li.s-faint {
+  box-shadow: none;
+  padding-inline: 0.2rem;
+}
+.s-ins__ask {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--s-line);
+  animation: s-tx-attach 450ms var(--s-ease-out) 1.6s backwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-ins__dots i,
+  .s-ins__ask { animation: none !important; }
+}
+
+/* A label against the evidence: the label shows, is struck out, then the evidence. */
+.s-lbl__item {
+  padding: 1rem 1.1rem;
+  border-radius: 0.875rem;
+  background: var(--s-ground-2);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+}
+.s-lbl__item--evidence {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 40%, transparent);
+  transition:
+    opacity 400ms var(--s-ease-out) 0.9s,
+    transform 400ms var(--s-ease-out) 0.9s;
+}
+.s-lbl__strike {
+  position: relative;
+  display: inline-block;
+  color: var(--s-muted);
+}
+.s-lbl__strike::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 1px) -0.2rem auto;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--s-loss);
+  transform-origin: left center;
+  transition: transform 400ms var(--s-ease-in-out) 0.35s;
+}
+.s-lbl[data-shown="waiting"] .s-lbl__strike::after {
+  transform: scaleX(0);
+}
+.s-lbl[data-shown="waiting"] .s-lbl__item--evidence {
+  opacity: 0;
+  transform: translateY(0.6rem);
+}
+.s-once[data-shown="waiting"] *::after {
+  transition: none !important;
+}
+
+/* ─────────────────────────────────────────────────────────────── development (product) */
+.s-dev__weeks {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+.s-dev__week {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  color: var(--s-muted);
+}
+.s-dev__col {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 6rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: var(--s-line);
+}
+.s-dev__col i {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--h);
+  border-radius: 0.5rem;
+  background: var(--s-emerald);
+  transform-origin: bottom center;
+  animation: s-dev-grow 600ms var(--s-ease-out) calc(0.7s + var(--i) * 110ms) backwards;
+}
+@keyframes s-dev-grow {
+  from { transform: scaleY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-dev__col i { animation: none !important; }
+}
+.s-ask__answer {
+  transition:
+    opacity 300ms var(--s-ease-out) calc(0.4s + var(--i) * 120ms),
+    transform 300ms var(--s-ease-out) calc(0.4s + var(--i) * 120ms);
+}
+.s-ask[data-shown="waiting"] .s-ask__answer {
+  opacity: 0;
+  transform: translateY(0.4rem);
+}
+
+/* ─────────────────────────────────────────────────────────────── product overview map
+   The whole product as three bands, appearing once in order. Light on purpose. */
+.s-map-x {
+  display: grid;
+  gap: 0;
+  padding: 1rem 1.1rem 1.1rem;
+}
+.s-map-x__band {
+  position: relative;
+  animation: s-tx-attach 500ms var(--s-ease-out) calc(0.4s + var(--i) * 0.32s) backwards;
+}
+.s-map-x__band + .s-map-x__band {
+  margin-top: 1.6rem;
+}
+/* The arrow between bands: records lead to patterns, patterns to change. */
+.s-map-x__arrow {
+  position: absolute;
+  top: -1.45rem;
+  left: 1.1rem;
+  width: 1px;
+  height: 1.25rem;
+  background: var(--s-emerald);
+}
+.s-map-x__arrow::after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  left: -3px;
+  border: 3.5px solid transparent;
+  border-top-color: var(--s-emerald);
+  border-bottom: 0;
+}
+.s-map-x__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.4rem;
+}
+.s-map-x__tile {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.7rem;
+  font-size: 0.875rem;
+  background: var(--s-ground);
+  box-shadow: inset 0 0 0 1px var(--s-line);
+  transition:
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  .s-map-x__tile:hover {
+    color: var(--s-emerald-light);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--s-emerald) 50%, transparent);
+  }
+}
+.s-map-x__tile:focus-visible {
+  outline: 2px solid var(--s-emerald);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-map-x__band { animation: none !important; }
+}
+/* An opening with no area row above it clears the fixed header itself. */
+.s-pbx--top {
+  padding-top: clamp(7.5rem, 17svh, 10rem);
+}
+/* The area row scrolls sideways on narrow screens by swipe or trackpad; no bar under it. */
+.s-area-row {
+  scrollbar-width: none;
+}
+.s-area-row::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─────────────────────────────────────────────────────────────── contact
+   Light: the help list crossfades when the reason changes; nothing else moves. */
+.s-ct__helps {
+  animation: s-cal-in 220ms var(--s-ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  .s-ct__helps { animation: none; }
+}
+
+/* ─────────────────────────────────────────────────────────────── legal pages
+   Read, not watched: a reading measure, quiet lists, nothing moves. */
+.s-legal__body {
+  max-width: 44rem;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--s-muted);
+}
+.s-legal__body > * + * {
+  margin-top: 1rem;
+}
+.s-legal__body b {
+  font-weight: 500;
+  color: var(--s-text);
+}
+.s-legal__body ul {
+  display: grid;
+  gap: 0.6rem;
+}
+.s-legal__body li {
+  position: relative;
+  padding-left: 1.25rem;
+}
+.s-legal__body li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.72em;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--s-emerald);
+}
+.s-legal__summary {
+  animation: none;
+}

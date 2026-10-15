@@ -234,29 +234,33 @@ describe("Finance draws the shared workspace mountain", () => {
   const loadingFile = "app/app/finance/loading.tsx";
   const chromeFile = "components/app/finance/FinanceChrome.tsx";
 
-  it("draws it at the root of the shell, and nothing else of its own", () => {
+  it("draws no mountain since the redesign (King approved, 2026-10-14), and no image of its own", () => {
     const shell = parse(chromeFile, readFileSync(join(ROOT, chromeFile), "utf8")).get("FinanceShell");
     assert.ok(shell, "FinanceShell is checked");
-    const root = shell[0];
-    assert.ok(root.classes.has("relative") && root.classes.has("isolate"), "the shell's root is the mountain's box");
-    assert.ok(root.children.some((c) => c.tag === "WorkspaceMountain"), "the shell draws the shared mountain");
+    let mountains = 0;
     let images = 0;
-    walk(shell, (n) => (images += n.tag === "Image" ? 1 : 0));
-    assert.equal(images, 0, "the shell must not draw a second mountain of its own");
+    walk(shell, (n) => {
+      mountains += n.tag === "WorkspaceMountain" ? 1 : 0;
+      images += n.tag === "Image" ? 1 : 0;
+    });
+    assert.equal(mountains, 0);
+    assert.equal(images, 0);
   });
 
   it("draws it with the workspace's loading skeleton, and with nothing else", () => {
     const loading = parse(loadingFile, readFileSync(join(ROOT, loadingFile), "utf8")).get("FinanceLoading");
     assert.equal(loading?.[0]?.tag, "FinanceEntryLoading");
     // The workspace's skeleton is the one frame with the mountain; the first-run frames have none.
-    assert.match(readFileSync(join(ROOT, loadingFile), "utf8"), /shell=\{\s*<WorkspaceLoadingBackdrop>/);
+    // Since the redesign the workspace frame has no mountain either, so the page arrives on the same ground.
+    assert.match(readFileSync(join(ROOT, loadingFile), "utf8"), /shell=\{\s*<div data-route-loading="Finance"/);
+    assert.doesNotMatch(readFileSync(join(ROOT, loadingFile), "utf8"), /WorkspaceLoadingBackdrop/);
   });
 });
 
 describe("Finance responsive containment", () => {
   it("keeps out-of-flow content inside every Finance scroll container", () => {
     const files = FINANCE_SOURCES.map((file) => ({ file, source: readFileSync(join(ROOT, file), "utf8") }));
-    for (const view of ["TransactionsView", "PayoutsView", "EvaluationsView", "AllocationView", "FinanceCharts"]) {
+    for (const view of ["TransactionsView", "PayoutsView", "EvaluationsView", "AllocationView"]) {
       assert.ok(files.some(({ file }) => file.endsWith(`/${view}.tsx`)), `${view} is not being checked`);
     }
     assert.deepEqual(check(files), []);

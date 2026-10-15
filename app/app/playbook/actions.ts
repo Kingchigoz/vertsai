@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import { markPresence } from "@/lib/presence-server";
 import {
   MalformedSetupError,
@@ -31,6 +32,7 @@ import { ScreenshotStorageError } from "@/lib/firestore/screenshots";
 import { countTradesForSetup } from "@/lib/firestore/trades";
 import { describeRefusal } from "@/lib/trading/screenshots";
 import {
+  MAX_SETUP_NOTES,
   RULE_SECTIONS,
   detailsOf,
   distinctLabels,
@@ -153,6 +155,8 @@ export async function createSetupAction(
   formData: FormData,
 ): Promise<SetupFormState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { errors: {}, message: refusal };
 
   const result = validateSetupInput(readSetupForm(formData));
   if (!result.ok) return { errors: result.errors, message: "Check the highlighted fields." };
@@ -184,6 +188,8 @@ export async function updateSetupAction(
   formData: FormData,
 ): Promise<SetupFormState> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { errors: {}, message: refusal };
   if (!isSafeId(setupId)) return { errors: {}, message: "That setup no longer exists." };
 
   const revision = Number(text(formData, "revision"));
@@ -210,10 +216,67 @@ export async function updateSetupAction(
 }
 
 /**
+ * Saves a setup's notes from its own page (edited in place, approved redesign 2026-10-14).
+ *
+ * Everything else about the setup is written back exactly as read, through the same
+ * revision check the edit form uses, so notes typed here can never overwrite an edit made
+ * in another tab: that is refused with "Reload".
+ */
+export async function saveSetupNotesAction(
+  _previous: { message: string | null; saved: boolean },
+  formData: FormData,
+): Promise<{ message: string | null; saved: boolean }> {
+  const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { message: refusal, saved: false };
+  const setupId = text(formData, "setupId");
+  if (!isSafeId(setupId)) return { message: "That setup no longer exists.", saved: false };
+
+  const setup = await getSetup(uid, setupId).catch(() => null);
+  if (!setup) return { message: "That setup no longer exists.", saved: false };
+
+  const revision = Number(text(formData, "revision"));
+  if (!Number.isSafeInteger(revision) || revision < 1) {
+    return { message: "Reload this setup before saving.", saved: false };
+  }
+
+  const notes = text(formData, "notes").trim();
+  if (notes.length > MAX_SETUP_NOTES) {
+    return { message: `Notes are at most ${MAX_SETUP_NOTES} characters.`, saved: false };
+  }
+
+  try {
+    await updateSetup(
+      uid,
+      setupId,
+      {
+        name: setup.name,
+        market: setup.market,
+        direction: setup.direction,
+        description: setup.description,
+        rules: setup.rules,
+        details: { ...detailsOf(setup), notes: notes === "" ? null : notes },
+      },
+      revision,
+    );
+  } catch (error) {
+    if (error instanceof SetupConflictError) {
+      return { message: "This setup changed somewhere else. Reload the page, then save your notes again.", saved: false };
+    }
+    return { message: describeFailure(error), saved: false };
+  }
+
+  revalidatePath(`/app/playbook/${setupId}`);
+  revalidatePath(`/app/playbook/${setupId}/edit`);
+  return { message: null, saved: true };
+}
+
+/**
  * Stars a setup, or clears it. Never moves the setup's revision; see setSetupFavorite.
  */
 export async function setSetupFavoriteAction(formData: FormData): Promise<void> {
   const uid = await requireUid();
+  if (await paidAccessRefusal(uid)) return;
   const setupId = text(formData, "setupId");
   if (!isSafeId(setupId)) return;
 
@@ -237,6 +300,7 @@ export async function setSetupFavoriteAction(formData: FormData): Promise<void> 
  */
 export async function setSetupStatusAction(formData: FormData): Promise<void> {
   const uid = await requireUid();
+  if (await paidAccessRefusal(uid)) return;
   const setupId = text(formData, "setupId");
   const status = text(formData, "status") === "archived" ? "archived" : "active";
 
@@ -383,6 +447,8 @@ export async function reserveExampleAction(
   | { ok: false; message: string }
 > {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, message: refusal };
   if (!isSafeId(setupId)) return { ok: false, message: "That setup no longer exists." };
 
   try {
@@ -398,6 +464,8 @@ export async function finalizeExampleAction(
   exampleId: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, message: refusal };
   if (!isSafeId(setupId)) return { ok: false, message: "That setup no longer exists." };
 
   try {
@@ -432,6 +500,8 @@ export async function updateExampleAction(
   input: { classification: string; caption: string },
 ): Promise<{ ok: true } | { ok: false; message: string }> {
   const uid = await requireUid();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, message: refusal };
   if (!isSafeId(setupId)) return { ok: false, message: "That setup no longer exists." };
 
   try {

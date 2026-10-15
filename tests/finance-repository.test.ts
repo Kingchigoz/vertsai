@@ -439,7 +439,7 @@ describe("evaluations and their fees", () => {
 });
 
 describe("the one cross-account read", () => {
-  it("is imported by nothing in Finance except the Overview's break-even", () => {
+  it("is imported by nothing in Finance except the break-even (finance-standing, shared by the header and Overview)", () => {
     const importers: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true })) {
@@ -451,6 +451,6 @@ describe("the one cross-account read", () => {
       }
     };
     for (const dir of ["app", "components", "lib"]) walk(dir);
-    assert.deepEqual(importers.sort(), ["app/app/finance/(workspace)/page.tsx", "lib/firestore/finance.ts"]);
+    assert.deepEqual(importers.sort(), ["app/app/finance/finance-standing.ts", "lib/firestore/finance.ts"]);
   });
 });

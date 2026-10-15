@@ -1,7 +1,7 @@
-import { Plus, Upload, Wallet } from "lucide-react";
+import { Plus, Upload } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
-import { EmptyState } from "@/components/ui/EmptyState";
+import { TradesWelcome } from "@/components/app/trades/TradesFirstRun";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
 /**
@@ -56,28 +56,5 @@ export function TradesHeader({ addTradeHref }: { /** Null when the trader has no
  * Drawn by the page and, when the trader is known to have none, by the loading screen.
  */
 export function TradesNoAccount() {
-  return (
-    <div className="border-line rounded-2xl border p-8">
-      {/*
-       * Add Trade is not offered here, because it cannot be completed. The header
-       * button is already conditional on having an account; this states the reason
-       * and sends the trader somewhere that works.
-       *
-       * ?next=trade is an intent, not a destination: the server maps that one
-       * literal onto a route it chooses itself, so nothing here can be pointed at
-       * an address a caller supplies.
-       */}
-      <EmptyState
-        icon={Wallet}
-        label="No accounts yet"
-        title="Create an account to start recording trades."
-        description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate. Make one and you will come straight back here to record your first trade."
-        action={
-          <ButtonLink href="/app/accounts/new?next=trade" variant="primary" size="sm">
-            Create account
-          </ButtonLink>
-        }
-      />
-    </div>
-  );
+  return <TradesWelcome createAccountHref="/app/accounts/new?next=trade" />;
 }

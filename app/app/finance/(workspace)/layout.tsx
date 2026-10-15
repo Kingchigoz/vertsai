@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { FinanceWorkspace } from "@/components/app/finance/FinanceWorkspace";
@@ -7,10 +6,8 @@ import {
   getRequestAccounts,
   getRequestFinanceStarted,
   getRequestScopePreference,
-  getRequestThemePreference,
 } from "@/lib/firestore/request-reads";
 import { presenceTag } from "@/lib/presence-server";
-import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
 
 import { defaultAccount } from "../finance-context";
 
@@ -42,28 +39,21 @@ export default async function FinanceWorkspaceLayout({ children }: { children: R
   const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Ffinance");
 
-  const [accounts, cookieStore] = await Promise.all([getRequestAccounts(user.uid), cookies()]);
-  const cookieTheme = cookieStore.get(THEME_COOKIE)?.value;
-  const storedTheme = readTheme(cookieTheme) ? Promise.resolve(null) : getRequestThemePreference(user.uid);
+  const accounts = await getRequestAccounts(user.uid);
 
   if (accounts.length === 0) {
     /* No accounts: every Finance address is the first-run that sends the trader to create one. */
     return (
-      <FinanceWorkspace theme={resolveTheme(cookieTheme, await storedTheme)} accounts={[]} defaultAccountId={null} started={false} presenceTag={presenceTag(user.uid)}>
+      <FinanceWorkspace accounts={[]} defaultAccountId={null} started={false} presenceTag={presenceTag(user.uid)}>
         {children}
       </FinanceWorkspace>
     );
   }
 
-  const [scope, started, theme] = await Promise.all([
-    getRequestScopePreference(user.uid),
-    getRequestFinanceStarted(user.uid),
-    storedTheme,
-  ]);
+  const [scope, started] = await Promise.all([getRequestScopePreference(user.uid), getRequestFinanceStarted(user.uid)]);
 
   return (
     <FinanceWorkspace
-      theme={resolveTheme(cookieTheme, theme)}
       accounts={accounts}
       defaultAccountId={defaultAccount(accounts, scope)?.id ?? null}
       started={started}

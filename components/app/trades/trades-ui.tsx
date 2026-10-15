@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { glass } from "@/components/app/trades/glass";
 import { formatPrice, formatQuantity } from "@/lib/trading/formatting";
 import { MARKET_SPECS, type Market } from "@/lib/trading/markets";
 import { formatMoney, formatPnl } from "@/lib/trading/money";
@@ -183,7 +184,8 @@ export function TagChip({ children, className, title }: { children: React.ReactN
     <span
       title={title}
       className={cn(
-        "border-line-strong text-muted inline-flex h-6 max-w-full shrink-0 items-center truncate rounded-md border px-2 text-[0.75rem]",
+        /* A block, not a flex box, so a long name truncates with an ellipsis instead of pushing the page wide. */
+        "border-line-strong text-muted inline-block h-6 max-w-full min-w-0 truncate rounded-md border px-2 align-middle text-[0.75rem] leading-[1.375rem]",
         className,
       )}
     >
@@ -266,11 +268,11 @@ export function TradePanel({
 }) {
   const id = labelledBy ?? `panel-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
   return (
-    <section aria-labelledby={id} className={cn("bg-surface border-line rounded-2xl border", className)}>
-      <header className="border-line flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b px-5 py-4 sm:px-6">
+    <section aria-labelledby={id} className={cn(glass.tile, className)}>
+      <header className="border-line flex flex-wrap items-start justify-between gap-x-4 gap-y-3 border-b px-5 py-4 sm:px-6 sm:py-5">
         <div className="flex min-w-0 items-start gap-3">
           {Icon ? (
-            <span className="border-line bg-bg/40 text-accent mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border">
+            <span className={cn(glass.mono, "text-accent-ink mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-[0.625rem]")}>
               <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />
             </span>
           ) : null}
@@ -281,7 +283,7 @@ export function TradePanel({
         </div>
         {action ? <div className="flex shrink-0 items-center gap-2">{action}</div> : null}
       </header>
-      <div className={cn("px-5 py-4 sm:px-6", bodyClassName)}>{children}</div>
+      <div className={cn("px-5 py-5 sm:px-6", bodyClassName)}>{children}</div>
     </section>
   );
 }

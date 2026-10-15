@@ -183,6 +183,7 @@ function actionHarness(signedIn = true) {
     switch (name) {
       case "next/cache": return { revalidatePath: (path: string) => revalidated.push(path) };
       case "@/lib/auth/session": return { getSessionUser: async () => { sessionCalls.push("verified"); return signedIn ? { uid: "owner" } : null; } };
+      case "@/lib/billing/access": return { paidAccessRefusal: async () => null };
       case "@/lib/firestore/trade-journals": return h.repo;
       case "@/lib/trading/trade-journal": return journal;
       default: throw new Error(`Unexpected import ${name}`);

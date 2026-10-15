@@ -1,226 +1,369 @@
-import Image from "next/image";
-import { Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight, Briefcase, GraduationCap, Plus, User, type LucideIcon } from "lucide-react";
 
-import { cn } from "@/lib/cn";
+import { AppPage } from "@/components/layout/AppPage";
 import { ButtonLink } from "@/components/ui/Button";
+import { FirstRunMotion } from "@/components/app/FirstRunMotion";
+import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
-import accountsDesk from "@/public/brand/accounts-desk.png";
-import accountsDeskLight from "@/public/brand/accounts-desk-light.png";
-
-/*
- * Next fingerprints an imported asset and serves it immutably, which is what production
- * wants. The dev server does not fingerprint, and a stale entry for the old file is the
- * usual cause of "the artwork did not change" — so development asks for the file by path
- * and skips the optimiser. Same picture, two ways of fetching it.
- */
-const ACCOUNTS_ARTWORK_IS_DIRECT = process.env.NODE_ENV === "development";
+import styles from "./AccountPro.module.css";
 
 /**
- * Two desks, not one desk and a filter.
+ * Accounts, before there are any.
  *
- * The same three plates photographed twice: once by lamplight against a night window,
- * once in daylight against a plaster wall. Neither is derived from the other — the
- * Development room, the Playbook desk and the Insights desk are all arranged this same
- * way, for the same reason.
+ * ─── Composition ───────────────────────────────────────────────────────────────────
+ *
+ * Aligned to the workspace's own left edge, where every other page's heading begins, not
+ * floated in a centred box. Two columns that use the width: the story on the left (what an
+ * account is, the three steps that follow, the one action) and, on the right, the page this
+ * becomes, drawn as a fanned stack of example account cards. The three kinds of account sit
+ * in one strip beneath, kept with the rest rather than spread apart. On a phone it is one
+ * column in the same order.
+ *
+ * Every figure on the cards is an example and is labelled as one. Every action goes to the
+ * product's existing create route, unchanged.
  */
-const ACCOUNTS_DESK = {
-  dark: { asset: accountsDesk, path: "/brand/accounts-desk.png" },
-  light: { asset: accountsDeskLight, path: "/brand/accounts-desk-light.png" },
-} as const;
-
-function deskFor(theme: Theme) {
-  const desk = ACCOUNTS_DESK[theme];
-  return ACCOUNTS_ARTWORK_IS_DIRECT ? desk.path : desk.asset;
-}
-
-/**
- * Accounts, before there is one.
- *
- * ─── What this screen is ───────────────────────────────────────────────────────────
- *
- * A trade belongs to one account, and an account is the one thing every other section
- * of this product reads by. Nothing else can be shown correctly until at least one
- * exists — not a calendar, not a setup's performance, not an insight — so this is the
- * single most load-bearing empty state in the product, and the copy says exactly that:
- * one account, one clear history.
- *
- * ─── The desk, and why the copy stands beside it rather than on it ─────────────────
- *
- * Three plates stand on a slab to the right of an open desk, lit or lamplit the same
- * way Insights' bulb is — evidence of the shape this feature already has, not a chart
- * of numbers that do not exist yet. The copy stands in the empty wall to their left,
- * the same arrangement Insights uses and for the same reason: the plate is not cropped
- * down to make room for a column, it is the same full-bleed photograph with its own
- * empty wall doing that work.
- *
- * ─── Why there is no header here ────────────────────────────────────────────────────
- *
- * Every other first-run screen that keeps a header keeps it for an account chooser —
- * Insights and Calendar read one account's history and need the control even before
- * there is anything to show for it. This screen is what stands in for every account a
- * trader could choose between; there is nothing yet to choose, so there is nothing to
- * put in that corner, and no header is drawn rather than one drawn empty.
- */
-export function AccountsFirstRun({
-  theme,
-  createHref,
-}: {
-  /*
-   * The one thing this component is told about the theme, and the only thing it could
-   * not work out from tokens: which desk it is standing at. Ink, hairlines, the accent
-   * and the button are all tokens that re-point themselves, which is why the branch
-   * below reaches only the plate and the veil laid over it.
-   */
+export function AccountsFirstRun(props: {
+  /* Kept for the callers that pass it; this screen draws from tokens in both themes. */
   theme: Theme;
-  /**
-   * Where the one action goes. Passed in rather than written here because it is the
-   * product's existing route, not this screen's invention — the same /app/accounts/new
-   * the populated list's own button links to.
-   */
+  /** Where every action goes: the existing create route. */
   createHref: string;
 }) {
-  const light = theme === "light";
+  const { createHref } = props;
 
   return (
-    /*
-     * The hero owns the whole window, not the remainder of it — the same reasoning as
-     * Insights' own section: there is no external header above this one to subtract, so
-     * its floor is the viewport's own height, full stop.
-     *
-     * The negative margins cancel the shell's own padding on every side that needs it,
-     * so the plate reaches the window and the rail alike; the header and the content
-     * column each carry their own px-5 sm:px-10 back, so they land where the shell's
-     * padding would have put them.
-     */
-    <section
-      className={cn(
-        "relative isolate -mx-5 -mb-24 flex min-h-[max(32rem,100dvh)] flex-col overflow-hidden sm:-mx-10",
-        light && "bg-[var(--accounts-wall)]",
-      )}
-    >
-      <Image
-        src={deskFor(theme)}
-        alt=""
-        aria-hidden="true"
-        fill
-        priority
-        sizes="100vw"
-        /*
-         * The same box this plate is photographed to fit: 1672 by 941, narrower relative
-         * to its height than the section is, which makes object-cover scale by height
-         * alone and leaves object-position's vertical half nothing to move — the same
-         * proof Insights' own plate rests on, at the same source dimensions. What is
-         * left to choose is only ever the column: far enough toward the slab of plates
-         * that the crop does not lose the laptop past its right edge, at every width
-         * this section is asked to be.
-         */
-        className="-z-20 object-cover object-[78%_50%]"
-        unoptimized={ACCOUNTS_ARTWORK_IS_DIRECT}
-      />
+    <FirstRunMotion screen="accounts">
+      <AppPage className="pt-10 pb-24 lg:pt-14">
+        <div className="max-w-[150rem]">
+          <div className="grid items-center gap-x-16 gap-y-14 xl:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] 2xl:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] 2xl:gap-x-24">
+            {/* ── the story ─────────────────────────────────────────────── */}
+            <section className={cn(styles.rise, "max-w-xl")}>
+              <h1 className="text-[clamp(2.25rem,4.4vw,3.5rem)] leading-[1.02] font-semibold tracking-[-0.04em]">
+                Every account,
+                <br />
+                <span className="text-muted">its own story.</span>
+              </h1>
+              <p className="text-muted mt-6 text-[1.0625rem] leading-relaxed">
+                Add the accounts you trade, and Vertsai keeps each one&apos;s balance, rules and
+                history apart, so every result you read has the right context.
+              </p>
 
-      {light ? (
-        <>
-          {/*
-           * ─── The day wall's top blend ─────────────────────────────────────────────
-           *
-           * Measured, this plate's wall near the ceiling averages rgb(133, 146, 165) —
-           * nothing like the product's own rgb(252, 252, 254) ground, the same gap
-           * Development and Insights each met and answered the same way: the page wears
-           * the wall instead of the plate trying to arrive out of paper.
-           */}
-          <div
-            aria-hidden="true"
-            className="from-[var(--accounts-wall)] via-[var(--accounts-wall-soft)] absolute inset-0 -z-10 bg-linear-to-b via-6% to-transparent to-16%"
-          />
+              <ol className="mt-10 grid gap-6">
+                {[
+                  { title: "Add an account", text: "An evaluation, a funded account or your own money at a broker." },
+                  { title: "Record or import its trades", text: "Each trade belongs to one account, so nothing gets mixed up." },
+                  { title: "Watch it come alive", text: "Balance, progress to target, limits and patterns, all in one place." },
+                ].map((step, index) => (
+                  <li key={step.title} className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-4">
+                    <span className="border-line-strong text-muted flex size-9 items-center justify-center rounded-full border text-small font-medium tabular-nums">
+                      {index + 1}
+                    </span>
+                    <span>
+                      <span className="block text-[1rem] leading-snug font-semibold">{step.title}</span>
+                      <span className="text-muted mt-1 block text-[0.9375rem] leading-relaxed">{step.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
 
-          {/*
-           * ─── The day wall's reading wash ──────────────────────────────────────────
-           *
-           * Full at the left edge, where the column begins, and cleared well before the
-           * plant and the window so nothing actually drawn in the room is dimmed.
-           */}
-          <div
-            aria-hidden="true"
-            className="from-[var(--accounts-wall)] via-[var(--accounts-wall-soft)] absolute inset-0 -z-10 bg-linear-to-r via-38% to-[var(--accounts-room-veil)] md:via-38% md:to-[var(--accounts-room-veil)] xl:via-22% xl:to-transparent xl:to-46%"
-          />
-        </>
-      ) : (
-        <>
-          {/*
-           * ─── The top blend ────────────────────────────────────────────────────────
-           *
-           * Measured, this plate's own wall averages rgb(0, 13, 24) and the ground
-           * behind this theme is rgb(0, 17, 25) — a few levels apart at most, closer
-           * than either Development's or Playbook's plate came without any blend.
-           */}
-          <div
-            aria-hidden="true"
-            className="from-bg absolute inset-0 -z-10 bg-linear-to-b to-transparent to-16%"
-          />
+              <ButtonLink href={createHref} variant="primary" size="lg" className="mt-10">
+                <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
+                Add your first account
+              </ButtonLink>
+            </section>
 
-          {/*
-           * ─── The reading wash ─────────────────────────────────────────────────────
-           *
-           * Doing almost no colour correction, for the reason above — mostly settling
-           * the slab's own lit edge and the window behind it out from under the type.
-           */}
-          <div
-            aria-hidden="true"
-            className="from-bg via-bg/85 absolute inset-0 -z-10 bg-linear-to-r via-38% to-[var(--accounts-room-veil)] md:via-38% md:to-[var(--accounts-room-veil)] xl:via-22% xl:to-transparent xl:to-46%"
-          />
-        </>
-      )}
+            {/* ── the page this becomes ─────────────────────────────────── */}
+            <section aria-label="Example accounts" className="relative">
+              <p className="text-faint mb-4 text-small md:hidden">Examples of how your accounts will look</p>
+              <style>{MOTION}</style>
+              <div className="ac-deck group grid gap-4 md:relative md:block md:h-[29rem] md:max-w-[38rem] xl:h-[28.5rem] 2xl:ml-auto 2xl:h-[30rem] 2xl:max-w-[44rem]">
+                <DeckCard
+                  className="md:absolute md:top-16 md:left-0 md:-rotate-6 md:group-hover:-translate-x-3 md:group-hover:-rotate-8"
+                  order={0}
+                  icon={User}
+                  tone="personal"
+                  title="Personal"
+                  name="Main brokerage"
+                  firm="Interactive Brokers"
+                >
+                  <ExampleReturn />
+                </DeckCard>
+                <DeckCard
+                  className="md:absolute md:top-6 md:left-[22%] md:-rotate-1 md:group-hover:-translate-y-2"
+                  order={1}
+                  icon={Briefcase}
+                  tone="funded"
+                  title="Funded"
+                  name="100K Funded"
+                  firm="Prop firm"
+                >
+                  <ExampleRules />
+                </DeckCard>
+                <DeckCard
+                  className="md:absolute md:top-24 md:left-[44%] md:rotate-5 md:group-hover:translate-x-3 md:group-hover:rotate-7"
+                  order={2}
+                  icon={GraduationCap}
+                  tone="evaluation"
+                  title="Evaluation"
+                  name="50K Evaluation"
+                  firm="Prop firm"
+                  front
+                >
+                  <ExampleDial />
+                </DeckCard>
+                <span className="text-faint absolute -bottom-2 left-0 hidden text-small md:block">Examples of how your accounts will look</span>
+              </div>
+            </section>
+          </div>
 
-      {/*
-       * The copy column, set against the wall rather than the desk — the same column
-       * Insights stands, taking the space a header would otherwise leave rather than a
-       * fixed offset, so it centres in whatever room a given window actually has.
-       */}
-      <div className="relative flex flex-1 items-center px-5 pt-6 sm:px-10">
-        <div className="max-w-[26rem] pt-0 pb-20 md:max-w-[20rem] xl:max-w-[26rem]">
-          <span aria-hidden="true" className="bg-accent mb-8 block h-px w-10" />
-
-          <p className="label text-accent">Accounts</p>
-
-          <h1 className="text-text mt-9 text-[clamp(1.875rem,3.6vw,2.75rem)] leading-[1.12] font-bold tracking-[-0.03em]">
-            One account.
-            <br />
-            {/*
-             * In daylight, plain --color-accent sits on the plate's own bright window
-             * light behind it rather than on a flat wall, and reads soft there in a way
-             * it does not in the night theme. --color-accent-deep is the same family's
-             * own next step down — already in the palette for exactly this, nowhere
-             * else invented — used locally to this one line rather than by changing the
-             * shared token every other accent on the page still reads correctly at.
-             */}
-            <span className={light ? "text-accent-deep" : "text-accent"}>
-              One clear history.
-            </span>
-          </h1>
-
-          <p className="text-muted mt-6 max-w-[19.5rem] text-[1.0625rem] leading-[1.6]">
-            Keep your trades separated by where you trade.
-          </p>
-
-          {/*
-           * ─── The one action, and what it does ────────────────────────────────────
-           *
-           * The product's existing create route, unchanged — the same
-           * /app/accounts/new the populated list's own "Add account" button already
-           * goes to. This screen replaces what an empty account list looked like and
-           * nothing about what adding one does.
-           */}
-          <ButtonLink
-            href={createHref}
-            variant="primary"
-            size="lg"
-            className="mt-11 h-[3.25rem] gap-3 rounded-lg! px-9 text-[1.0625rem] font-bold! whitespace-normal"
-          >
-            <Plus className="size-4 shrink-0" strokeWidth={3} aria-hidden="true" />
-            Add your first account
-          </ButtonLink>
+          {/* ── the three kinds, kept together beneath ──────────────────── */}
+          <section aria-label="Kinds of account" className="border-line mt-16 grid gap-px overflow-hidden rounded-[1.25rem] border bg-[var(--color-line)] md:grid-cols-3 lg:mt-20">
+            {(
+              [
+                { icon: GraduationCap, tone: "evaluation", title: "Evaluation", text: "A prop firm challenge. Track progress to the profit target against the firm's limits." },
+                { icon: Briefcase, tone: "funded", title: "Funded", text: "A funded prop account. Keep its daily and maximum loss limits in view." },
+                { icon: User, tone: "personal", title: "Personal", text: "Your own money at a broker. See your balance and return since you started." },
+              ] as const
+            ).map((kind) => (
+              <Link key={kind.title} href={createHref} className="group bg-surface hover:bg-surface-raised flex items-start gap-4 p-6 transition-colors duration-150">
+                <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl border", TONES[kind.tone].avatar)}>
+                  <kind.icon className="size-5" strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="flex items-center gap-1.5 text-[1rem] font-semibold">
+                    {kind.title}
+                    <ArrowRight className="text-faint group-hover:text-accent size-3.5 transition-[color,translate] duration-200 group-hover:translate-x-0.5" strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <span className="text-muted mt-1.5 block text-[0.9375rem] leading-relaxed">{kind.text}</span>
+                </span>
+              </Link>
+            ))}
+          </section>
         </div>
+      </AppPage>
+    </FirstRunMotion>
+  );
+}
+
+
+/*
+ * The example cards come together once, the way the Trades first run brings in its deck: each
+ * drifts in from apart and settles into the fan, solid as soon as it moves, then the personal
+ * balance line draws and the evaluation dial sweeps to its share, and everything stays. Transform
+ * and opacity only; reduced motion shows the finished fan, still.
+ */
+const MOTION = `
+.ac-deck { --ac: 3.5s; }
+.ac-card { animation: ac-gather-0 var(--ac) cubic-bezier(0.23,1,0.32,1) both; }
+.ac-card-1 { animation-name: ac-gather-1; }
+.ac-card-2 { animation-name: ac-gather-2; }
+.ac-line { stroke-dasharray: 1; animation: ac-line var(--ac) cubic-bezier(0.23,1,0.32,1) both; }
+.ac-dial { stroke-dasharray: var(--len); animation: ac-dial var(--ac) cubic-bezier(0.23,1,0.32,1) both; }
+.ac-needle { transform-box: view-box; transform-origin: 200px 200px; animation: ac-needle var(--ac) cubic-bezier(0.23,1,0.32,1) both; }
+@keyframes ac-gather-0 { 0% { opacity: 0; transform: translate(-3.5rem, 1.75rem) rotate(-8deg); } 8% { opacity: 1; } 40%, 100% { opacity: 1; transform: none; } }
+@keyframes ac-gather-1 { 0%, 10% { opacity: 0; transform: translateY(-2.75rem); } 18% { opacity: 1; } 50%, 100% { opacity: 1; transform: none; } }
+@keyframes ac-gather-2 { 0%, 20% { opacity: 0; transform: translate(1.25rem, 2.75rem) rotate(6deg); } 28% { opacity: 1; } 60%, 100% { opacity: 1; transform: none; } }
+@keyframes ac-line { 0%, 40% { stroke-dashoffset: 1; } 80%, 100% { stroke-dashoffset: 0; } }
+@keyframes ac-dial { 0%, 55% { stroke-dashoffset: var(--len); } 100% { stroke-dashoffset: var(--off); } }
+@keyframes ac-needle { 0%, 55% { transform: rotate(-90deg); } 100% { transform: rotate(var(--angle)); } }
+/* Stacked on a phone, so the cards rise into place rather than gathering from the sides. */
+@media (max-width: 47.99rem) {
+  .ac-card { animation-name: ac-rise-0; }
+  .ac-card-1 { animation-name: ac-rise-1; }
+  .ac-card-2 { animation-name: ac-rise-2; }
+}
+@keyframes ac-rise-0 { 0% { opacity: 0; transform: translateY(1.5rem); } 30%, 100% { opacity: 1; transform: none; } }
+@keyframes ac-rise-1 { 0%, 10% { opacity: 0; transform: translateY(1.5rem); } 40%, 100% { opacity: 1; transform: none; } }
+@keyframes ac-rise-2 { 0%, 20% { opacity: 0; transform: translateY(1.5rem); } 50%, 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ac-card, .ac-line, .ac-dial, .ac-needle { animation: none; }
+  .ac-line { stroke-dashoffset: 0; }
+  .ac-dial { stroke-dashoffset: var(--off); }
+  .ac-needle { transform: rotate(var(--angle)); }
+}
+`;
+
+const TONES = {
+  evaluation: {
+    avatar: "text-text border-line-strong bg-surface-raised",
+    badge: "border-line-strong text-muted bg-surface-raised",
+    glow: "bg-[radial-gradient(120%_70%_at_0%_0%,color-mix(in_oklab,var(--color-text)_9%,transparent),transparent_60%)]",
+    edge: "via-[color-mix(in_oklab,var(--color-text)_45%,transparent)]",
+  },
+  funded: {
+    avatar: "text-accent border-accent/50 bg-accent/10",
+    badge: "border-accent/40 text-accent bg-accent/10",
+    glow: "bg-[radial-gradient(120%_70%_at_0%_0%,color-mix(in_oklab,var(--color-accent)_16%,transparent),transparent_60%)]",
+    edge: "via-accent/70",
+  },
+  personal: {
+    avatar: "text-caution border-caution/50 bg-caution/10",
+    badge: "border-caution/40 text-caution bg-caution/10",
+    glow: "bg-[radial-gradient(120%_70%_at_0%_0%,color-mix(in_oklab,var(--color-caution)_15%,transparent),transparent_60%)]",
+    edge: "via-caution/70",
+  },
+} as const;
+
+/** One example account card in the fanned stack: the card Your accounts draws, at rest. */
+function DeckCard({
+  className,
+  order,
+  icon: Icon,
+  tone,
+  title,
+  name,
+  firm,
+  front = false,
+  children,
+}: {
+  className?: string;
+  /** Its place in the gathering: 0 arrives first, from the left. */
+  order: 0 | 1 | 2;
+  icon: LucideIcon;
+  tone: keyof typeof TONES;
+  title: string;
+  name: string;
+  firm: string;
+  front?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    /*
+     * The holder places and turns the card; the card inside carries the glass. Kept apart
+     * because the glass sets its own position, which would otherwise undo the placement.
+     */
+    <div
+      aria-hidden={front ? undefined : "true"}
+      className={cn("ac-card w-full transition-[translate,rotate] duration-500 ease-out md:w-[58%] md:min-w-[19rem]", order === 1 && "ac-card-1", order === 2 && "ac-card-2", front && "md:z-10", className)}
+    >
+    <div className={cn(styles.card, "isolate overflow-hidden p-6")}>
+      {/* The kind of account, as light: a soft glow from the corner and a lit top edge in its colour. */}
+      <span aria-hidden="true" className={cn("pointer-events-none absolute inset-0 -z-10", TONES[tone].glow)} />
+      <span aria-hidden="true" className={cn("pointer-events-none absolute inset-x-6 top-0 h-px bg-linear-to-r from-transparent to-transparent", TONES[tone].edge)} />
+      <div className="flex items-start justify-between gap-3">
+        <span className="flex min-w-0 items-center gap-3">
+          <span className={cn("flex size-11 shrink-0 items-center justify-center rounded-xl border shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-text)_10%,transparent)]", TONES[tone].avatar)}>
+            <Icon className="size-5" strokeWidth={2} aria-hidden="true" />
+          </span>
+          <span className="min-w-0">
+            <span className="block truncate text-[1rem] font-semibold tracking-[-0.01em]">{name}</span>
+            <span className="text-muted block truncate text-small">{firm}</span>
+          </span>
+        </span>
+        <span className={cn("label inline-flex shrink-0 items-center rounded-full border px-2.5 py-1", TONES[tone].badge)}>{title}</span>
       </div>
-    </section>
+      {children}
+    </div>
+    </div>
+  );
+}
+
+function Balance({ value }: { value: string }) {
+  return (
+    <>
+      <span className="text-muted mt-6 block text-small leading-none">Balance</span>
+      <span className="mt-2.5 block text-[2rem] leading-none font-semibold tracking-[-0.035em] tabular-nums">{value}</span>
+    </>
+  );
+}
+
+/** An evaluation partway to its target: the same dial Your accounts draws. */
+function ExampleDial() {
+  const R = 170;
+  const length = Math.PI * R;
+  const share = 0.53;
+  const arc = `M${200 - R},200 A${R},${R} 0 0 1 ${200 + R},200`;
+  return (
+    <>
+      <Balance value="$51,600" />
+      <span className="text-accent bg-accent/10 mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-small leading-none font-medium tabular-nums">
+        <ArrowUpRight className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+        +$1,600 <span className="opacity-80">· +3.20%</span>
+      </span>
+      <span className="mt-6 flex items-end gap-4">
+        <svg viewBox="-20 -10 440 220" className="block h-[4.25rem] w-auto shrink-0 overflow-visible" aria-hidden="true">
+          <defs>
+            <linearGradient id="first-run-dial" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="var(--color-error)" />
+              <stop offset="45%" stopColor="var(--color-caution)" stopOpacity="0.8" />
+              <stop offset="100%" stopColor="var(--color-accent)" />
+            </linearGradient>
+          </defs>
+          <path d={arc} fill="none" className="stroke-line-strong" strokeWidth="26" strokeLinecap="round" />
+          <path
+            d={arc}
+            fill="none"
+            stroke="url(#first-run-dial)"
+            strokeWidth="26"
+            strokeLinecap="round"
+            className="ac-dial"
+            style={{ "--len": `${length}`, "--off": `${length * (1 - share)}` } as React.CSSProperties}
+          />
+          <g className="ac-needle" style={{ "--angle": `${-90 + share * 180}deg` } as React.CSSProperties}>
+            <line x1="200" y1="200" x2="200" y2={200 - R + 40} stroke="var(--color-text)" strokeWidth="10" strokeLinecap="round" />
+          </g>
+          <circle cx="200" cy="200" r="20" fill="var(--color-surface-raised)" stroke="var(--color-accent)" strokeWidth="7" />
+        </svg>
+        <span className="pb-0.5">
+          <span className="block text-[1.375rem] leading-none font-semibold tabular-nums">53%</span>
+          <span className="text-muted mt-1.5 block text-small leading-none">$1,400 to target</span>
+        </span>
+      </span>
+    </>
+  );
+}
+
+/** A funded account's limits, the way its card shows them: each one a meter, none used yet. */
+function ExampleRules() {
+  return (
+    <>
+      <Balance value="$100,000" />
+      <span className="text-faint mt-3 block text-small leading-none">No trades yet</span>
+      <span className="border-line mt-5 grid gap-3 border-t pt-4">
+        {[
+          ["Daily loss", "$0 of $2,000", 0],
+          ["Max loss", "$0 of $3,000", 0],
+          ["Trading days", "0 of 10", 0],
+        ].map(([term, value, used]) => (
+          <span key={term as string} className="block">
+            <span className="flex items-baseline justify-between gap-3 text-[0.75rem] leading-none">
+              <span className="text-faint">{term}</span>
+              <span className="text-muted tabular-nums">{value}</span>
+            </span>
+            <span aria-hidden="true" className="bg-surface-raised mt-1.5 block h-1 overflow-hidden rounded-full">
+              <span className="bg-accent block h-full rounded-full" style={{ width: `${used}%` }} />
+            </span>
+          </span>
+        ))}
+      </span>
+    </>
+  );
+}
+
+/** A personal account's change since it opened. */
+function ExampleReturn() {
+  return (
+    <>
+      <Balance value="$26,250" />
+      <span className="text-accent bg-accent/10 mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-small leading-none font-medium tabular-nums">
+        <ArrowUpRight className="size-3.5" strokeWidth={2.5} aria-hidden="true" />
+        +$1,250 <span className="opacity-80">· +5.00%</span>
+      </span>
+      <svg viewBox="0 0 200 44" preserveAspectRatio="none" className="text-accent mt-5 block h-11 w-full" aria-hidden="true">
+        <path d="M0 38 L18 35 L34 37 L52 29 L70 31 L88 23 L106 25 L124 17 L142 19 L160 11 L178 13 L200 5 L200 44 L0 44 Z" fill="currentColor" fillOpacity="0.12" />
+        {/* No non-scaling stroke here: it measures the dash in screen pixels and breaks the draw-in. */}
+        <path className="ac-line" pathLength={1} d="M0 38 L18 35 L34 37 L52 29 L70 31 L88 23 L106 25 L124 17 L142 19 L160 11 L178 13 L200 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
+      </svg>
+      <span className="border-line mt-4 grid grid-cols-2 gap-3 border-t pt-4">
+        <span>
+          <span className="text-faint block text-[0.75rem] leading-none">Trades</span>
+          <span className="mt-2 block text-[0.9375rem] leading-none font-medium tabular-nums">48</span>
+        </span>
+        <span>
+          <span className="text-faint block text-[0.75rem] leading-none">Started with</span>
+          <span className="mt-2 block text-[0.9375rem] leading-none font-medium tabular-nums">$25,000</span>
+        </span>
+      </span>
+    </>
   );
 }

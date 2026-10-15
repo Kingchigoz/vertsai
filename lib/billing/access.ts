@@ -1,0 +1,146 @@
+import "server-only";
+
+import { createHash } from "node:crypto";
+
+import { cache } from "react";
+
+import { getAdminAuth } from "@/lib/auth/admin";
+import {
+  normaliseTrialEmail,
+  noticeToShow,
+  resolveAccess,
+  type Access,
+  type TrialReminder,
+} from "@/lib/billing/entitlement";
+import { getAdminDb } from "@/lib/firestore/admin";
+import { getBillingRecord, subscriptionFacts } from "@/lib/firestore/billing";
+import { billingEnabled } from "@/lib/billing/enabled";
+
+/**
+ * The trial ledger: trialLedger/{sha256 of the normalised email}.
+ *
+ * One trial per person. It holds the hash and the trial's start and nothing else, and it
+ * is deliberately NOT removed with the account, so deleting an account and signing up
+ * again with the same address (or a +tag, or a dotted Gmail) continues the old trial
+ * instead of starting a new one. The privacy page must mention it (handoff 4ai, item 7).
+ *
+ * Only verified addresses are recorded, so nobody can use up someone else's trial by
+ * signing up with their address. Google sign-ins are always verified.
+ * Codex/King: Vertsai does not require email verification today, so password sign-ups
+ * with unverified addresses are not covered yet.
+ */
+function ledgerDoc(email: string) {
+  const key = createHash("sha256").update(normaliseTrialEmail(email)).digest("hex");
+  return getAdminDb().collection("trialLedger").doc(key);
+}
+
+/**
+ * When the trial clock starts for a trader who has none recorded yet.
+ *
+ * Normally the moment the account was created. BILLING_TRIAL_FLOOR (an ISO date) moves
+ * that later for accounts made before billing launched, so early traders get their seven
+ * days from launch. Codex: confirm the launch date with King before production.
+ *
+ * A verified address that already had a trial gets that trial's start back.
+ */
+async function firstTrialStart(uid: string): Promise<number> {
+  const user = await getAdminAuth().getUser(uid);
+  const created = Date.parse(user.metadata.creationTime);
+  const floor = process.env.BILLING_TRIAL_FLOOR
+    ? Date.parse(process.env.BILLING_TRIAL_FLOOR)
+    : Number.NaN;
+  const base = Number.isFinite(created) ? created : Date.now();
+  const start = Number.isFinite(floor) ? Math.max(base, floor) : base;
+
+  if (!user.email || !user.emailVerified) return start;
+
+  const ledger = ledgerDoc(user.email);
+  return getAdminDb().runTransaction(async (tx) => {
+    const existing = await tx.get(ledger);
+    const recorded = existing.exists
+      ? (existing.data() as { trialStartedAtMs?: number }).trialStartedAtMs
+      : undefined;
+    if (typeof recorded === "number") return recorded;
+
+    tx.set(ledger, { trialStartedAtMs: start, createdAtMs: Date.now() });
+    return start;
+  });
+}
+
+export interface BillingState {
+  access: Access;
+  /** Today's reminder if it has not been dismissed: the in-app notice to show, once. */
+  notice: TrialReminder | null;
+}
+
+/**
+ * The signed-in trader's billing state, once per request. This is what the UI reads.
+ *
+ * The trial start is written the first time it is needed and read from the billing record
+ * after that, so it is fixed once and never recalculated, and later requests cost one
+ * document read instead of an Auth lookup.
+ */
+export const getBillingState = cache(async (uid: string): Promise<BillingState> => {
+  /* Switched off: no read, no write, no trial start recorded. */
+  if (!billingEnabled()) return { access: { kind: "open", hasPaidAccess: true }, notice: null };
+  const record = await getBillingRecord(uid);
+
+  let trialStartedAtMs = record.trialStartedAtMs;
+  if (trialStartedAtMs === null) {
+    trialStartedAtMs = await firstTrialStart(uid);
+    await getAdminDb()
+      .collection("users")
+      .doc(uid)
+      .collection("billing")
+      .doc("current")
+      .set({ trialStartedAtMs, updatedAtMs: Date.now() }, { merge: true });
+  }
+
+  const access = resolveAccess({
+    trialStartedAtMs,
+    nowMs: Date.now(),
+    subscription: subscriptionFacts(record),
+  });
+
+  return { access, notice: noticeToShow(access, record.dismissedNotices) };
+});
+
+export async function getBillingAccess(uid: string): Promise<Access> {
+  return (await getBillingState(uid)).access;
+}
+
+export class PaidAccessRequired extends Error {
+  constructor() {
+    super("A Vertsai subscription is required for this.");
+    this.name = "PaidAccessRequired";
+  }
+}
+
+/**
+ * The server-side lock for paid work (every action that writes trading data, and Coach
+ * generations beyond the trial allowance). The screen-level gate keeps the interface
+ * honest; this is what stops a request that skips the interface.
+ */
+export async function requirePaidAccess(uid: string): Promise<void> {
+  const access = await getBillingAccess(uid);
+  if (!access.hasPaidAccess) throw new PaidAccessRequired();
+}
+
+/** One sentence for every refused action, so a locked trader always reads the same thing. */
+export const PAID_ACCESS_MESSAGE = "Your trial has ended. Subscribe in Settings to keep going.";
+
+/** The machine-readable twin, for actions that answer with { ok: false, code }. */
+export const PAID_ACCESS_CODE = "paid-access-required" as const;
+
+/**
+ * The same lock for actions that answer with a result instead of throwing: null when the
+ * trader may do paid work, the message to show when not. While BILLING_ENABLED is off,
+ * getBillingState reports open access, so this is always null and costs no read.
+ *
+ * Called right after each action's own session check, before any read, write or model
+ * call. tests/paid-actions.test.ts holds every paid action in the app to that.
+ */
+export async function paidAccessRefusal(uid: string): Promise<string | null> {
+  const access = await getBillingAccess(uid);
+  return access.hasPaidAccess ? null : PAID_ACCESS_MESSAGE;
+}

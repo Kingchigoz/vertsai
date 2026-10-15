@@ -1,4 +1,5 @@
 import { AREA_DEMOS } from "@/components/site/AreaDemo";
+import { CoachFace } from "@/components/site/CoachFace";
 import { Live } from "@/components/site/Live";
 import { Window } from "@/components/site/Window";
 
@@ -35,6 +36,14 @@ export function TruthVisual() {
     <Live>
       <Window title="Vertsai Coach / Nora">
         <div className="s-chat min-h-[17rem] content-center text-[0.875rem]">
+          {/* Who is answering, as in the site's other Coach demos (AreaDemo): Nora's face and name. */}
+          <div className="flex items-center gap-3">
+            <CoachFace id="female" size={34} />
+            <div className="leading-tight">
+              <p className="font-medium">Nora</p>
+              <p className="s-faint text-[0.75rem]">Direct style</p>
+            </div>
+          </div>
           <span className="s-bubble s-bubble--me s-pop" style={at(0)}>
             Up $400 today. Good day, right?
           </span>

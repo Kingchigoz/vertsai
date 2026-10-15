@@ -3,6 +3,7 @@ import {
   getRedirectResult,
   createUserWithEmailAndPassword,
   sendEmailVerification,
+  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signInWithRedirect,
@@ -125,6 +126,39 @@ export async function signOutEverywhereOnThisDevice(): Promise<void> {
  * single message on purpose: distinguishing "no such user" from "wrong password" turns
  * the form into a way of discovering who has an account here.
  */
+/**
+ * Ask Firebase to email a password reset link. Firebase sends the email from its own
+ * template (Authentication > Templates in the Firebase console) and hosts the page where
+ * the new password is chosen.
+ *
+ * An unknown address resolves the same as a known one, so this cannot be used to find
+ * out who has an account; only a malformed address, rate limiting or a network failure
+ * reaches the caller.
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  try {
+    await sendPasswordResetEmail(getFirebaseAuth(), email);
+  } catch (error) {
+    if ((error as { code?: string })?.code === "auth/user-not-found") return;
+    throw error;
+  }
+}
+
+/** Messages for the password reset request, which has its own few failures. */
+export function toResetMessage(error: unknown): string {
+  switch ((error as { code?: string })?.code ?? "") {
+    case "auth/invalid-email":
+    case "auth/missing-email":
+      return "Enter the email address you sign in with.";
+    case "auth/too-many-requests":
+      return "Too many requests. Wait a few minutes and try again.";
+    case "auth/network-request-failed":
+      return "Network problem. Check your connection and try again.";
+    default:
+      return "We could not send a reset link just now. Please try again.";
+  }
+}
+
 export function toAuthMessage(error: unknown): string {
   const code = (error as { code?: string })?.code ?? "";
   const message = (error as { message?: string })?.message ?? "";

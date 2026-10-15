@@ -16,10 +16,19 @@ function Cards({ g }: { g: Group }) {
   return (
     <div className={CARDS_CLASS}>
       <SummaryCard icon={BarChart3} title="Closed Positions Performance">
-        <dl className="grid max-w-xl grid-cols-2 gap-x-6 gap-y-4 @[15rem]:grid-cols-3 @[15rem]:gap-x-3 @[15rem]:[&_dd]:text-base @[21rem]:grid-cols-4">
+        {/* Net P&L leads: it is the one figure a trader opens this tab for. */}
+        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+          <div className="min-w-0">
+            <p className="text-faint text-[0.75rem] leading-none">Net P&amp;L</p>
+            <MoneyValue money={g.netPnl} className="mt-2 text-[clamp(1.625rem,2.2vw,2rem)] leading-none font-semibold tracking-[-0.025em]" />
+          </div>
+          <div className="text-right">
+            <p className="text-faint text-[0.75rem] leading-none">Win Rate</p>
+            <p className="text-accent-ink mt-2 text-[1.25rem] leading-none font-semibold"><WinRateValue ratio={g.winRate} /></p>
+          </div>
+        </div>
+        <dl className="border-line mt-5 grid grid-cols-2 gap-x-6 gap-y-4 border-t pt-5 @[21rem]:grid-cols-3">
           <Stat label="Total Trades">{g.closedTrades}</Stat>
-          <Stat label="Win Rate"><span className="text-accent-ink"><WinRateValue ratio={g.winRate} /></span></Stat>
-          <Stat label="Net P&L"><MoneyValue money={g.netPnl} /></Stat>
           <Stat label="Profit Factor"><span className="text-accent-ink"><ProfitFactorValue factor={g.profitFactor} /></span></Stat>
           <Stat label="Avg. Win"><AverageValue average={g.averageWin} forceTone="gain" /></Stat>
           <Stat label="Avg. Loss"><AverageValue average={g.averageLoss} forceTone="loss" /></Stat>

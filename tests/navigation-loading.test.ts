@@ -9,9 +9,22 @@ function source(path: string) {
 }
 
 const boundaries = [
-  ["app/app/(home)/loading.tsx", "HomeLoading"],
   ["app/app/ai-coach/choose/loading.tsx", "CoachLoading"],
 ] as const;
+
+/*
+ * Home chooses its frame from the trader's own presentation hint, as Calendar does: the first run
+ * with no account, the dashboard's frame (HomeLoading) with accounts, nothing when not known.
+ */
+test("Home owns a loading boundary drawn from its own destination", () => {
+  const file = source("app/app/(home)/loading.tsx");
+  assert.match(file, /export default async function Loading\(\)/);
+  assert.match(file, /<HomeEntryLoading presence=/);
+  const entry = source("components/app/home/HomeEntryLoading.tsx");
+  assert.match(entry, /if \(known\.accounts === true\) return <HomeLoading \/>;/);
+  assert.match(entry, /<HomeFirstRun firstName=\{null\} stage="no-accounts" tag=\{sessionTag\} \/>/);
+  assert.doesNotMatch(file, /prefetch|router\.prefetch|getSessionUser|firestore/);
+});
 
 test("every primary app destination owns a loading boundary", () => {
   for (const [path, component] of boundaries) {
@@ -50,7 +63,7 @@ test("Calendar owns a loading boundary drawn from its own destination", () => {
   const file = source("app/app/calendar/loading.tsx");
   assert.match(file, /export default async function Loading\(\)/);
   assert.match(file, /<CalendarEntryLoading\b/);
-  assert.match(file, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<CalendarWorkspaceSkeleton serverToday=\{utcDay\(new Date\(\)\)\} \/>\s*<\/WorkspaceLoadingBackdrop>/);
+  assert.match(file, /workspace=\{<CalendarWorkspaceSkeleton serverToday=\{utcDay\(new Date\(\)\)\} \/>\}/);
   assert.doesNotMatch(file, /prefetch|router\.prefetch/);
 });
 
@@ -76,7 +89,7 @@ test("Playbook owns a loading boundary drawn from its own destination", () => {
   const file = source("app/app/playbook/loading.tsx");
   assert.match(file, /export default async function Loading\(\)/);
   assert.match(file, /<PlaybookEntryLoading\b/);
-  assert.match(file, /other=\{\s*<WorkspaceLoadingBackdrop>\s*<PlaybookLoading \/>\s*<\/WorkspaceLoadingBackdrop>/);
+  assert.match(file, /other=\{<PlaybookLoading \/>\}/);
   assert.doesNotMatch(file, /prefetch|router\.prefetch/);
 });
 
@@ -113,7 +126,7 @@ test("primary loading compositions are static, accessible, and destination-speci
   // Route-specific structural anchors: dashboard, table, the Playbook shell while its
   // design is replaced, and the coach cards.
   for (const marker of [
-    "Discipline today. A better tomorrow.",
+    '<LoadingRegion label="Home"',
     '<PageHeading label="Accounts"',
     '<PageHeading label="Trades"',
     '<LoadingRegion label="Playbook"',

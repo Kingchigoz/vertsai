@@ -15,7 +15,7 @@ import type { StoredInsights } from "../lib/insights/stored.ts";
 import { readStoredInsights } from "../lib/insights/stored.ts";
 import type { InsightsReport } from "../lib/insights/types.ts";
 import { datasetVersion } from "../lib/insights/version.ts";
-import { insightsView } from "../lib/insights/view.ts";
+import { briefObservation, insightsView } from "../lib/insights/view.ts";
 import { NY, history, noise } from "./helpers/insights-data.ts";
 
 /*
@@ -303,10 +303,32 @@ describe("view", () => {
     const view = insightsView(report, { [id]: { why: "Worded why, long enough." } }, {}, false);
     assert.equal(view.lead!.title, report.insights[0]!.title, "the title is always Vertsai's own");
     assert.equal(view.lead!.why, "Worded why, long enough.");
-    assert.equal(view.lead!.observation, report.insights[0]!.observation);
+    /* The line under the figures is Vertsai's own, built from the stored finding, never the model's. */
+    assert.equal(view.lead!.observation, briefObservation(report.insights[0]!));
     /* "View evidence" adds only what the figures do not already show, and nothing Vertsai did not compute. */
     for (const fact of view.lead!.facts) assert.ok(report.insights[0]!.evidence.facts.some((f) => f.label === fact.label && f.value === fact.value));
     assert.ok(view.lead!.facts.every((f) => !f.label.startsWith(`${report.insights[0]!.evidence.subject.label}:`)));
+  });
+});
+
+describe("the line under a finding's figures (fewer words)", () => {
+  it("adds counts and win rates without repeating the money figures above it", () => {
+    const report = readyReport();
+    for (const insight of report.insights) {
+      const line = briefObservation(insight);
+      assert.ok(line.length > 0 && line.length <= insight.observation.length + 40, line);
+      const { subject, baseline } = insight.evidence;
+      if (baseline && subject.winRate !== null && baseline.winRate !== null) {
+        assert.match(line, new RegExp(`${Math.round(subject.winRate * 100)}% of ${subject.trades}\\b`));
+        assert.match(line, new RegExp(`${Math.round(baseline.winRate * 100)}% of (the )?${baseline.trades}\\b`));
+        assert.doesNotMatch(line, /averaged [+−-]/u, "the average is already the big figure");
+      }
+    }
+  });
+
+  it("keeps the stored observation for anything it does not recognise", () => {
+    const insight = { ...readyReport().insights[0]!, detector: "unknown.kind", evidence: { ...readyReport().insights[0]!.evidence, baseline: null } };
+    assert.equal(briefObservation(insight), insight.observation);
   });
 });
 

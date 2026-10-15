@@ -58,7 +58,7 @@ export function AccountRecentTrades({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[40rem] border-collapse text-[0.75rem] leading-5">
+      <table className="w-full min-w-[40rem] border-collapse text-[0.8125rem] leading-5">
         <thead>
           <tr className="text-muted text-left">
             <th className="px-4 pb-2 font-normal">Date</th>
@@ -82,34 +82,34 @@ export function AccountRecentTrades({
                 key={trade.id}
                 className="border-line/70 hover:bg-surface-raised/60 border-t transition-colors duration-150"
               >
-                <td className="px-4 py-[3px] whitespace-nowrap tabular-nums">
+                <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">
                   <Link href={`/app/trades/${trade.id}`} className="hover:text-accent transition-colors duration-150">
                     {readableDay(trade.tradingDay)}
                   </Link>
                 </td>
-                <td className="px-3 py-[3px] font-medium whitespace-nowrap">{trade.symbol}</td>
-                <td className="px-3 py-[3px] whitespace-nowrap">
+                <td className="px-3 py-2.5 font-medium whitespace-nowrap">{trade.symbol}</td>
+                <td className="px-3 py-2.5 whitespace-nowrap">
                   <span className={cn(trade.direction === "long" ? "text-accent" : "text-error")}>
                     {trade.direction === "long" ? "Buy" : "Sell"}
                   </span>
                 </td>
-                <td className="text-muted max-w-[12rem] truncate px-3 py-[3px]">
+                <td className="text-muted max-w-[12rem] truncate px-3 py-2.5">
                   {setup ?? <span className="text-faint">—</span>}
                 </td>
-                <td className="px-3 py-[3px] text-right whitespace-nowrap tabular-nums">
+                <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
                   {formatQuantity(trade.quantity)}
                 </td>
-                <td className="px-3 py-[3px] text-right whitespace-nowrap tabular-nums">
+                <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
                   {formatPrice(trade.avgEntry, trade.market, trade.instrument)}
                 </td>
-                <td className="px-3 py-[3px] text-right whitespace-nowrap tabular-nums">
+                <td className="px-3 py-2.5 text-right whitespace-nowrap tabular-nums">
                   {trade.avgExit
                     ? formatPrice(trade.avgExit, trade.market, trade.instrument)
                     : <span className="text-faint">open</span>}
                 </td>
                 <td
                   className={cn(
-                    "px-4 py-[3px] text-right font-medium whitespace-nowrap tabular-nums",
+                    "px-4 py-2.5 text-right font-medium whitespace-nowrap tabular-nums",
                     trade.netPnlMinor===null || flat ? "text-muted" : gain ? "text-accent" : "text-error",
                   )}
                 >

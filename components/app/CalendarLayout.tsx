@@ -85,9 +85,9 @@ export function CalendarLayout({
         {toolbarInline ? <div className="pb-2">{toolbar}</div> : null}
       </div>
 
-      {toolbarInline ? null : <div className="pt-4">{toolbar}</div>}
+      {toolbarInline || !toolbar ? null : <div className="pt-4">{toolbar}</div>}
 
-      <div className="min-w-0 pt-4">{children}</div>
+      <div className="min-w-0 pt-5">{children}</div>
     </div>
   );
 }

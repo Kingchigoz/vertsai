@@ -35,7 +35,7 @@ export function PerformanceByDay({
   const top = niceCeiling(widestMagnitude(traded.map((day) => day.netPnlMinor)));
 
   return (
-    <div className="flex min-h-[7.5rem] flex-1 flex-col px-4 pt-2 pb-3 xl:min-h-0">
+    <div className="flex min-h-[9rem] flex-1 flex-col px-6 pt-2 pb-5">
       <div className="flex min-h-0 flex-1 gap-2.5">
         {/* The scale: the frame's top, the zero line, the frame's bottom. */}
         <div className="text-faint relative w-9 shrink-0 text-right text-[0.75rem] leading-none tabular-nums">
@@ -189,7 +189,7 @@ export function WinLossDistribution({
   trades: number | null;
 }) {
   if (trades === null || winning === null || losing === null) {
-    return <Vacant>Vertsai could not read this account&rsquo;s outcome counts right now.</Vacant>;
+    return <Vacant>Vertsai could not read this account&apos;s outcome counts right now.</Vacant>;
   }
   if (trades === 0) {
     return <Vacant>No trades recorded against this account yet.</Vacant>;
@@ -207,7 +207,7 @@ export function WinLossDistribution({
    * things pushed to its edges.
    */
   return (
-    <div className="flex flex-1 items-center justify-center gap-6 px-4 pb-3">
+    <div className="flex flex-1 items-center justify-center gap-8 px-6 pb-5">
       <Donut
         segments={[
           { share: share(losing), tone: "error" },
@@ -215,11 +215,11 @@ export function WinLossDistribution({
         ]}
         centre={String(trades)}
         caption={trades === 1 ? "Trade" : "Trades"}
-        size={90}
-        thickness={11}
+        size={124}
+        thickness={13}
       />
 
-      <dl className="space-y-3 text-small leading-none">
+      <dl className="space-y-4 text-small leading-none">
         <Legend tone="accent" term="Wins" value={`${winning} (${percent(winning)}%)`} />
         <Legend tone="error" term="Losses" value={`${losing} (${percent(losing)}%)`} />
         {flat > 0 ? (
@@ -299,7 +299,7 @@ export function PerformanceBySetup({
   const crowded = all.length > 5;
 
   return (
-    <ul className="divide-line/70 flex min-h-0 flex-1 flex-col divide-y px-4 pt-0.5 pb-2">
+    <ul className="divide-line/70 flex min-h-0 flex-1 flex-col divide-y px-6 pt-0.5 pb-4">
       {all.map((row) => {
         const gain = row.netPnlMinor > 0;
         const loss = row.netPnlMinor < 0;
@@ -319,9 +319,7 @@ export function PerformanceBySetup({
                */
               "grid grid-cols-[minmax(0,1fr)_clamp(3rem,100%_-_13rem,10.5rem)_5.75rem] items-center gap-x-4 text-small leading-none",
               "min-[2200px]:grid-cols-[minmax(0,10rem)_minmax(0,1fr)_6.5rem] min-[2200px]:gap-x-5",
-              crowded ? "min-h-0 flex-1" : "h-[1.1875rem] box-content",
-              /* A tall wide panel shares its height across the rows, never more than 2.25rem each. */
-              "min-[2200px]:h-auto min-[2200px]:max-h-9 min-[2200px]:min-h-0 min-[2200px]:flex-1",
+              crowded ? "min-h-0 flex-1" : "h-11",
             )}
           >
             <span className="text-muted truncate" title={row.name}>
@@ -364,7 +362,7 @@ export function PerformanceBySetup({
  */
 function Vacant({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-0 flex-1 items-center justify-center px-6 pb-4">
+    <div className="flex min-h-0 flex-1 items-center justify-center px-6 pb-6">
       <p className="text-faint max-w-[34ch] text-center text-small">{children}</p>
     </div>
   );

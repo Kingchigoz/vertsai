@@ -1,6 +1,5 @@
 import { cookies } from "next/headers";
 
-import { WorkspaceLoadingBackdrop } from "@/components/app/WorkspaceLoadingBackdrop";
 import { FinanceEntryLoading } from "@/components/app/finance/FinanceEntryLoading";
 import { FinanceLoadingFrame } from "@/components/app/finance/FinanceLoadingShape";
 import { AppPage } from "@/components/layout/AppPage";
@@ -8,7 +7,6 @@ import { SkeletonLine } from "@/components/ui/FormSkeleton";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { PRESENCE_COOKIE } from "@/lib/presence";
 import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
-import { THEME_COOKIE, readTheme } from "@/lib/theme";
 
 /**
  * Finance's loading boundary: the frame for the screen that is actually coming.
@@ -39,42 +37,22 @@ export default async function FinanceLoading() {
   const store = await cookies();
   return (
     <FinanceEntryLoading
-      theme={readTheme(store.get(THEME_COOKIE)?.value)}
       presence={store.get(PRESENCE_COOKIE)?.value ?? null}
       sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
       shell={
-        <WorkspaceLoadingBackdrop>
-          <div data-route-loading="Finance" role="status" aria-live="polite">
-            <span className="sr-only">Loading Finance…</span>
-            <AppPage>
-              <div aria-hidden="true" className="motion-safe:animate-pulse">
-                <div className="flex flex-col gap-4 pt-6 lg:flex-row lg:items-start lg:justify-between lg:pt-7">
-                  <div>
-                    <p className="label text-muted">Finance</p>
-                    <SkeletonLine className="mt-3 h-8 w-64" />
-                    <SkeletonLine className="mt-3 h-4 w-96 max-w-full" />
-                  </div>
-                  <div className="flex gap-2.5">
-                    <SkeletonLine className="h-12 w-60 rounded-xl" />
-                    <SkeletonLine className="hidden h-12 w-60 rounded-xl sm:block" />
-                  </div>
+        <div data-route-loading="Finance" role="status" aria-live="polite">
+          <span className="sr-only">Loading Finance…</span>
+          <AppPage>
+            <div aria-hidden="true" className="pt-6 pb-16 motion-safe:animate-pulse">
+              <FinanceLoadingFrame>
+                <div className="mt-5 grid gap-4 xl:grid-cols-12 xl:gap-5">
+                  <SkeletonLine className="h-80 rounded-[1.25rem] xl:col-span-8" />
+                  <SkeletonLine className="h-80 rounded-[1.25rem] xl:col-span-4" />
                 </div>
-                <FinanceLoadingFrame>
-                <div className="mt-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
-                  {[0, 1, 2, 3].map((i) => (
-                    <SkeletonLine key={i} className="h-[5.75rem] rounded-2xl" />
-                  ))}
-                </div>
-                <div className="mt-3 grid gap-3 lg:grid-cols-2 xl:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)_minmax(0,1fr)]">
-                  <SkeletonLine className="h-56 rounded-2xl lg:col-span-2 xl:col-span-1" />
-                  <SkeletonLine className="h-56 rounded-2xl" />
-                  <SkeletonLine className="h-56 rounded-2xl" />
-                </div>
-                </FinanceLoadingFrame>
-              </div>
-            </AppPage>
-          </div>
-        </WorkspaceLoadingBackdrop>
+              </FinanceLoadingFrame>
+            </div>
+          </AppPage>
+        </div>
       }
     />
   );

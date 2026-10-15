@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ListOrdered, Pencil, SlidersHorizontal } from "lucide-react";
 
 import { buttonClassName } from "@/components/ui/Button";
+import { cn } from "@/lib/cn";
+import { glass } from "@/components/app/trades/glass";
 import { formatMoney } from "@/lib/trading/money";
 import type { Market } from "@/lib/trading/markets";
 import type { TradeFillsView } from "@/lib/trading/trades-presentation";
@@ -24,16 +26,17 @@ function Fee({ feeMinor, currency }: { feeMinor: number | null; currency: string
   return <span className="tabular-nums">{formatMoney({ minor: feeMinor, currency })}</span>;
 }
 
+/** One side's totals as its own glass card: the size large, its average price beneath. */
 function SummaryGroup({
-  label, value, average, averageValue, className,
-}: { label: string; value: string; average: string; averageValue: React.ReactNode; className?: string }) {
+  label, value, average, averageValue, tone,
+}: { label: string; value: string; average: string; averageValue: React.ReactNode; tone: "buy" | "sell" }) {
   return (
-    <div className={className}>
-      <p className="label text-faint">{label}</p>
-      <p className="mt-2 text-[1.125rem] font-medium tabular-nums">{value}</p>
-      <div className="border-line mt-4 border-t pt-3">
-        <p className="text-muted text-small">{average}</p>
-        <p className="mt-0.5 text-small tabular-nums">{averageValue}</p>
+    <div className={cn(glass.tile, "px-5 py-5 sm:px-6")}>
+      <p className={cn("text-muted flex items-center gap-2 text-small before:size-2 before:rounded-full before:content-['']", tone === "buy" ? "before:bg-accent" : "before:bg-error")}>{label}</p>
+      <p className="mt-3 text-[1.625rem] leading-none font-semibold tracking-[-0.02em] tabular-nums">{value}</p>
+      <div className="border-line mt-5 flex items-baseline justify-between gap-4 border-t pt-4">
+        <p className="text-faint text-[0.75rem]">{average}</p>
+        <p className="text-small font-medium tabular-nums">{averageValue}</p>
       </div>
     </div>
   );
@@ -58,7 +61,60 @@ export function TradeFills({
   const fees = summary.fees;
 
   return (
-    <div className="space-y-4 lg:space-y-5">
+    <div className="space-y-6">
+      {/* The totals lead: what was bought, what was sold, and what it cost. The rows below are the evidence. */}
+      <section aria-labelledby="fill-summary" className="space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h2 id="fill-summary" className="flex items-center gap-2 text-[0.9375rem] font-medium">
+            <SlidersHorizontal className="text-accent-ink size-4" strokeWidth={1.75} aria-hidden="true" />
+            Fill summary
+          </h2>
+          <p className="text-faint text-[0.75rem]">Totals by side from the fills below. Side averages are not the position&apos;s entry or exit basis.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <SummaryGroup
+            tone="buy"
+            label="Bought"
+            value={`${quantityText(summary.totalBought)} ${quantityUnitFor(summary.totalBought, quantityUnit)}`}
+            average="Average buy price"
+            averageValue={summary.averageBuy === null ? <span className="text-faint">No buys</span> : priceText(summary.averageBuy, market)}
+          />
+          <SummaryGroup
+            tone="sell"
+            label="Sold"
+            value={`${quantityText(summary.totalSold)} ${quantityUnitFor(summary.totalSold, quantityUnit)}`}
+            average="Average sell price"
+            averageValue={summary.averageSell === null ? <span className="text-faint">No sells</span> : priceText(summary.averageSell, market)}
+          />
+          <div className={cn(glass.tile, "px-5 py-5 sm:px-6 md:col-span-2 xl:col-span-1")}>
+            <p className="text-muted text-small">Fees and result</p>
+            <FactList
+              className="mt-3"
+              facts={[
+                {
+                  label: "Fill fees",
+                  hint: fees.state === "known" ? undefined : `${fees.unknownCount} of ${summary.count} fees not provided`,
+                  value:
+                    fees.state === "known" ? (
+                      formatMoney({ minor: fees.amountMinor, currency })
+                    ) : (
+                      <>
+                        <span className="text-faint">Partly known</span>
+                        <span className="block">{formatMoney({ minor: fees.knownSubtotalMinor, currency })} known</span>
+                      </>
+                    ),
+                },
+                { label: "Trade total costs", hint: "From the trade's financial record", value: <AmountFigure value={view.costs.totalCosts} /> },
+              ]}
+            />
+            <div className="border-line mt-3 flex items-baseline justify-between gap-6 border-t pt-3">
+              <p className="text-muted text-small">{resultLabel}</p>
+              <PnlFigure value={view.costs.net} size="panel" />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <TradePanel
         icon={ListOrdered}
         title="Executions"
@@ -76,7 +132,7 @@ export function TradeFills({
             <caption className="sr-only">Fills for this trade</caption>
             <thead>
               <tr className="border-line border-b">
-                <th scope="col" className="label text-faint py-3 pl-6 font-medium">#</th>
+                <th scope="col" className="label text-faint w-16 py-3 pl-6 font-medium">#</th>
                 <th scope="col" className="label text-faint py-3 font-medium">Time</th>
                 <th scope="col" className="label text-faint py-3 font-medium">Side</th>
                 <th scope="col" className="label text-faint py-3 text-right font-medium">Quantity</th>
@@ -85,17 +141,23 @@ export function TradeFills({
                 {hasBrokerId ? <th scope="col" className="label text-faint py-3 pr-6 pl-6 font-medium">Broker ID</th> : null}
               </tr>
             </thead>
-            <tbody className="divide-line divide-y">
+            <tbody>
               {rows.map((fill, index) => (
-                <tr key={fill.sequence}>
-                  <td className="text-faint py-3 pl-6 tabular-nums">{view.offset + index + 1}</td>
-                  <td className="py-3 tabular-nums">
+                <tr key={fill.sequence} className="hover:bg-surface-raised/30 transition-colors duration-150">
+                  <td className="relative py-3.5 pl-6">
+                    {/* A thread through the fills, in order: each one a bead, emerald buys and red sells. */}
+                    <span aria-hidden="true" className={cn("bg-line absolute left-[2.0625rem] w-px", index === 0 ? "top-1/2" : "top-0", index === rows.length - 1 ? "bottom-1/2" : "bottom-0")} />
+                    <span className={cn("relative flex size-6 items-center justify-center rounded-full text-[0.6875rem] font-semibold tabular-nums", fill.side === "buy" ? "bg-accent/15 text-accent-ink shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-accent)_35%,transparent)]" : "bg-error/15 text-error shadow-[0_0_0_1px_color-mix(in_oklab,var(--color-error)_35%,transparent)]")}>
+                      {view.offset + index + 1}
+                    </span>
+                  </td>
+                  <td className="py-3.5 tabular-nums">
                     {multiDay ? <span className="text-faint mr-2">{dayText(localDay(fill.at, timezone))}</span> : null}
                     {timeText(fill.at, timezone)}
                   </td>
-                  <td className="py-3"><FillSideChip side={fill.side} /></td>
-                  <td className="py-3 text-right tabular-nums">{quantityText(fill.quantity)}</td>
-                  <td className="py-3 text-right tabular-nums">{priceText(fill.price, market)}</td>
+                  <td className="py-3.5"><FillSideChip side={fill.side} /></td>
+                  <td className="py-3.5 text-right font-medium tabular-nums">{quantityText(fill.quantity)}</td>
+                  <td className="py-3.5 text-right font-medium tabular-nums">{priceText(fill.price, market)}</td>
                   <td className={`py-3 text-right ${hasBrokerId ? "" : "pr-6"}`}><Fee feeMinor={fill.feeMinor} currency={currency} /></td>
                   {hasBrokerId ? (
                     <td className="text-faint max-w-40 truncate py-3 pr-6 pl-6 font-mono text-[0.75rem]" title={fill.externalId ?? undefined}>
@@ -137,54 +199,6 @@ export function TradeFills({
         ) : null}
       </TradePanel>
 
-      <TradePanel
-        icon={SlidersHorizontal}
-        title="Fill summary"
-        description="Totals by side from the fills above. Side averages are not the position's entry or exit basis."
-      >
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-0">
-          <SummaryGroup
-            label="Bought"
-            value={`${quantityText(summary.totalBought)} ${quantityUnitFor(summary.totalBought, quantityUnit)}`}
-            average="Average buy price"
-            averageValue={summary.averageBuy === null ? <span className="text-faint">No buys</span> : priceText(summary.averageBuy, market)}
-            className="md:pr-8"
-          />
-          <SummaryGroup
-            label="Sold"
-            value={`${quantityText(summary.totalSold)} ${quantityUnitFor(summary.totalSold, quantityUnit)}`}
-            average="Average sell price"
-            averageValue={summary.averageSell === null ? <span className="text-faint">No sells</span> : priceText(summary.averageSell, market)}
-            className="md:border-line md:border-l md:pl-8 lg:border-r lg:px-8"
-          />
-          <div className="border-line md:col-span-2 md:border-t md:pt-6 lg:col-span-1 lg:border-t-0 lg:pt-0 lg:pl-8">
-            <p className="label text-faint">Fees and result</p>
-            <FactList
-              className="mt-3"
-              facts={[
-                {
-                  label: "Fill fees",
-                  hint: fees.state === "known" ? undefined : `${fees.unknownCount} of ${summary.count} fees not provided`,
-                  value:
-                    fees.state === "known" ? (
-                      formatMoney({ minor: fees.amountMinor, currency })
-                    ) : (
-                      <>
-                        <span className="text-faint">Partly known</span>
-                        <span className="block">{formatMoney({ minor: fees.knownSubtotalMinor, currency })} known</span>
-                      </>
-                    ),
-                },
-                { label: "Trade total costs", hint: "From the trade's financial record", value: <AmountFigure value={view.costs.totalCosts} /> },
-              ]}
-            />
-            <div className="border-line mt-3 flex items-baseline justify-between gap-6 border-t pt-3">
-              <p className="text-muted text-small">{resultLabel}</p>
-              <PnlFigure value={view.costs.net} size="row" />
-            </div>
-          </div>
-        </div>
-      </TradePanel>
     </div>
   );
 }

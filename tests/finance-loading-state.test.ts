@@ -139,6 +139,7 @@ describe("the presence hint", () => {
       .map((path) => relative(ROOT, join(ROOT, path)))
       .sort();
     assert.deepEqual(readers, [
+      "app/app/(home)/loading.tsx",
       "app/app/(home)/page.tsx",
       "app/app/accounts/actions.ts",
       "app/app/accounts/loading.tsx",
@@ -167,11 +168,12 @@ describe("the presence hint", () => {
       "components/app/TradesEntryLoading.tsx",
       "components/app/finance/FinanceEntryLoading.tsx",
       "components/app/finance/FinanceLoadingShape.tsx",
+      "components/app/home/HomeEntryLoading.tsx",
       "lib/presence-server.ts",
     ]);
     /* The session-cookie tag is server code: no client component may reach it. */
     const identityUsers = [...files("app"), ...files("components"), ...files("lib")].filter((path) => src(path).includes('"@/lib/presence-identity"')).map((path) => relative(ROOT, join(ROOT, path))).sort();
-    assert.deepEqual(identityUsers, ["app/app/accounts/loading.tsx", "app/app/calendar/loading.tsx", "app/app/development/loading.tsx", "app/app/finance/loading.tsx", "app/app/insights/loading.tsx", "app/app/playbook/loading.tsx", "app/app/trades/loading.tsx", "lib/presence-server.ts"]);
+    assert.deepEqual(identityUsers, ["app/app/(home)/loading.tsx", "app/app/accounts/loading.tsx", "app/app/calendar/loading.tsx", "app/app/development/loading.tsx", "app/app/finance/loading.tsx", "app/app/insights/loading.tsx", "app/app/playbook/loading.tsx", "app/app/trades/loading.tsx", "lib/presence-server.ts"]);
     for (const path of identityUsers) assert.doesNotMatch(src(path), /^"use client"/);
     /* The layout only names whose browser it is; it never reads the hint. */
     assert.doesNotMatch(src("app/app/finance/(workspace)/layout.tsx"), /PRESENCE_COOKIE|parsePresence/);
@@ -210,8 +212,8 @@ describe("where each composition is drawn", () => {
   }));
 
   it("draws the first-run in the persistent workspace, with the page still rendered out of sight", () => {
-    assert.match(workspace, /<FinanceFirstRun theme=\{theme\} createHref="\/app\/accounts\/new" \/>/, "A");
-    assert.match(workspace, /<FinanceFirstRun theme=\{theme\} createHref=\{first\.href\} accountSelect=\{accountSelect\} \/>/, "B, led by the account's own first action");
+    assert.match(workspace, /<FinanceFirstRun account=\{null\} first=\{\{ primary: \{ label: "Add an account", href: "\/app\/accounts\/new" \}, secondary: null \}\} \/>/, "A");
+    assert.match(workspace, /first=\{\{ primary: \{ label: first\.label, href: first\.href \}, secondary: first\.secondary \}\}\s*accountSelect=\{accountSelect\}/, "B, led by the account's own first actions");
     assert.match(workspace, /<div hidden>\{children\}<\/div>/);
     for (const { name, source } of pages) assert.doesNotMatch(source, /FinanceFirstRun/, `${name} draws no first-run of its own`);
     for (const { name, source } of pages) assert.match(source, /if \(!isFinanceContext\(ctx\)\) return null;/, `${name}: no accounts is the workspace's first-run`);
@@ -221,15 +223,18 @@ describe("where each composition is drawn", () => {
     const hero = workspace.slice(workspace.indexOf('if (composition === "hero"'), workspace.indexOf("const period = resolvePeriod"));
     assert.doesNotMatch(hero, /FinanceShell|WorkspaceMountain|WorkspaceBackdrop/);
     assert.doesNotMatch(entry, /WorkspaceMountain|WorkspaceBackdrop|WorkspaceLoadingBackdrop/);
-    assert.match(src("app/app/finance/loading.tsx"), /shell=\{\s*<WorkspaceLoadingBackdrop>/, "the mountain only with the workspace's skeleton");
+    // Since the redesign (2026-10-14) the workspace's skeleton has no mountain either.
+    assert.doesNotMatch(src("app/app/finance/loading.tsx"), /WorkspaceLoadingBackdrop|WorkspaceMountain/);
   });
 
   it("holds the first-run's action, and its account chooser's place, until the account is known", () => {
-    assert.match(entry, /createHref=\{frame === "hero" \? "\/app\/accounts\/new" : null\}/);
-    assert.match(entry, /accountSelect=\{frame === "hero-pending" \? <AccountSelectPlaceholder \/> : undefined\}/);
+    assert.match(entry, /frame === "hero" \? \(\s*<FinanceFirstRun account=\{null\} first=\{\{ primary: \{ label: "Add an account", href: "\/app\/accounts\/new" \}, secondary: null \}\} \/>/);
+    assert.match(entry, /<FinanceFirstRun account=\{\{ name: null, kind: null \}\} first=\{null\} accountSelect=\{<AccountSelectPlaceholder \/>\} \/>/);
     assert.match(entry, /className="border-line bg-surface w-full rounded-xl border px-3\.5 py-2 sm:w-60"/, "the chooser's own box");
+    /* Unknown actions are placeholders; an action with no destination yet goes nowhere. */
     const hero = src("components/app/FinanceFirstRun.tsx");
-    assert.match(hero, /<span aria-hidden="true" className=\{buttonClassName\(\{ variant: "primary", size: "lg", className: `\$\{CTA\} pointer-events-none` \}\)\}>/);
+    assert.match(hero, /<SkeletonLine className="h-12 w-40 rounded-full" \/>/);
+    assert.match(hero, /<span aria-disabled="true" className=\{buttonClassName\(/);
   });
 
   it("decides the entry frame in the browser at the moment of the click, and from cookies alone", () => {
@@ -282,10 +287,12 @@ describe("Finance's reads, once per request", () => {
   it("the layout and the page ask the same questions through the request's own cache", () => {
     const layout = src("app/app/finance/(workspace)/layout.tsx");
     const context = src("app/app/finance/finance-context.ts");
-    for (const read of ["getRequestAccounts(user.uid)", "getRequestScopePreference(user.uid)", "getRequestThemePreference(user.uid)"]) {
+    for (const read of ["getRequestAccounts(user.uid)", "getRequestScopePreference(user.uid)"]) {
       assert.ok(layout.includes(read), `layout: ${read}`);
       assert.ok(context.includes(read), `context: ${read}`);
     }
+    /* The first run no longer depends on the theme (2026-10-14), so the layout no longer reads it. */
+    assert.doesNotMatch(layout, /getRequestThemePreference|THEME_COOKIE/);
     assert.match(layout, /getRequestFinanceStarted\(user\.uid\)/);
     for (const [name, source] of [["layout", layout], ["context", context]] as const) {
       assert.doesNotMatch(source, /\blistAccounts\(|\bgetScopePreference\(|\bgetThemePreference\(|\bhasFinanceRecords\(/, `${name} reads nothing uncached`);

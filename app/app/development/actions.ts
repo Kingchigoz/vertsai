@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { insightProposalInput } from "@/lib/development/insight-source";
 import { manualInput } from "@/lib/development/scope";
@@ -36,12 +37,14 @@ const text = (form: FormData, name: string) => {
 export async function startFocusAction(_state: StartFocusState, form: FormData): Promise<StartFocusState> {
   const user = await getSessionUser();
   if (!user) return { error: "Your session has ended. Sign in again to start a focus." };
+  const refusal = await paidAccessRefusal(user.uid);
+  if (refusal) return { error: refusal };
   const owned = await listAccounts(user.uid);
 
   const input =
     text(form, "source") === "insight"
       ? await insightProposalInput(user.uid, text(form, "scope"), text(form, "ref"), owned)
-      : manualInput(text(form, "family"), text(form, "limit"), text(form, "account"), owned);
+      : manualInput(text(form, "family"), text(form, "limit"), text(form, "account"), owned, text(form, "hour"));
   if (!input) return { error: "That focus can't be started any more. Go back to Development and choose again." };
 
   const replace = text(form, "replace");
@@ -71,6 +74,8 @@ const ACTIONS: readonly LifecycleAction[] = ["pause", "resume", "complete", "set
 export async function changeFocusAction(focusId: string, revision: number, action: LifecycleAction): Promise<ChangeFocusResult> {
   const user = await getSessionUser();
   if (!user) return { ok: false, error: "Your session has ended. Sign in again." };
+  const refusal = await paidAccessRefusal(user.uid);
+  if (refusal) return { ok: false, error: refusal };
   if (!isSafeFocusId(focusId) || !Number.isSafeInteger(revision) || !ACTIONS.includes(action)) return { ok: false, error: "That can't be done." };
   try {
     await changeFocus(user.uid, focusId, revision, action, await listAccounts(user.uid));

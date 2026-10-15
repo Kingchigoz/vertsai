@@ -66,7 +66,7 @@ export const APP_NAV: NavItem[] = [
     group: "product",
     icon: BookOpen,
     summary:
-      "Your setups in your own words — rules, ideal entry, invalidation, risk, timing, and both A+ and tricky examples.",
+      "Your setups in your own words: rules, ideal entry, invalidation, risk, timing, and both A+ and tricky examples.",
   },
   {
     label: "Insights",
@@ -82,7 +82,7 @@ export const APP_NAV: NavItem[] = [
     group: "product",
     icon: Compass,
     summary:
-      "One deliberate focus at a time — the evidence behind it, whether it resonates beyond trading, and whether it is actually changing.",
+      "One deliberate focus at a time: the evidence behind it, whether it resonates beyond trading, and whether it is actually changing.",
   },
   {
     label: "Vertsai Coach",
@@ -98,7 +98,7 @@ export const APP_NAV: NavItem[] = [
     group: "product",
     icon: CalendarDays,
     summary:
-      "Your trading days over time — execution, discipline and reflection, with P&L as one view among several.",
+      "Your trading days over time: execution, discipline and reflection, with P&L as one view among several.",
   },
   {
     label: "Finance",

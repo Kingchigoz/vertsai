@@ -8,6 +8,7 @@ import { ArrowRight, CalendarDays, Check, ChevronDown, Compass, Crosshair, Layer
 import { wordInsightsAction } from "@/app/app/insights/actions";
 import { StartForm } from "@/components/app/coach/room/StartForm";
 import { buttonClassName } from "@/components/ui/Button";
+import { glass } from "@/components/app/trades/glass";
 import { cn } from "@/lib/cn";
 import { insightsAppCheckToken } from "@/lib/insights/app-check-client";
 import { insightIdFromRef } from "@/lib/insights/handoff-ref";
@@ -172,7 +173,7 @@ export function InsightsScreen({
         const query = new URLSearchParams({ account: scopeParam, insight: insight.coach.ref });
         window.history.replaceState(null, "", `/app/insights?${query.toString()}`);
       }
-      /* Stacked, the stage sits above the list: bring it back into view. Side by side, it already is. */
+      /* A new finding starts at its top: if the old one was read part-way down, come back up. The list stays put beside it. */
       const box = stage.current?.getBoundingClientRect();
       if (box && box.top < 0) stage.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     },
@@ -196,31 +197,32 @@ export function InsightsScreen({
       ) : null}
 
       {selected ? (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] xl:items-start 2xl:grid-cols-[minmax(0,1fr)_25rem]">
-          {/* Top-aligned: the stage keeps its own height, not the list's, so a long list never leaves the evidence half empty. */}
-          <div className="flex min-w-0 flex-col gap-6">
-            <section ref={stage} aria-label="Selected finding" className="scroll-mt-6">
+        <>
+          {/*
+            * Every finding listed down the left, held in place while the chosen one is read beside it,
+            * so moving between findings never needs a scroll. On narrower screens the list becomes a
+            * row across the top.
+            */}
+          <div className={cn("grid items-start gap-5", view.all.length > 1 && "lg:grid-cols-[minmax(17rem,19rem)_minmax(0,1fr)] lg:gap-6 2xl:grid-cols-[minmax(19rem,22rem)_minmax(0,1fr)]")}>
+            {/* A single finding needs no list beside it: it takes the width. */}
+            {view.all.length > 1 ? <Discoveries all={view.all} selected={selected.id} onSelect={select} acrossAccounts={view.scope.kind === "all"} /> : null}
+            <section ref={stage} aria-label="Selected finding" className="min-w-0 scroll-mt-6">
               <Stage key={selected.id} insight={selected} next={nextOf(view.all, selected.id)} onSelect={select} development={development[selected.id] ?? null} />
             </section>
-            {/* Side by side, the explanations follow the finding, not the longer list beside it. */}
-            <Explanations className="hidden xl:flex" view={view} several={several} />
           </div>
-          <Discoveries all={view.all} selected={selected.id} onSelect={select} acrossAccounts={view.scope.kind === "all"} />
-        </div>
+        </>
       ) : (
         <NothingYet trades={report.coverage.trades} method={view.method} addHref={scopeParam === "all" ? "/app/trades/new" : `/app/trades/new?account=${encodeURIComponent(scopeParam)}`} />
       )}
 
-      {/* Stacked, they come after everything else: the other findings matter more on a phone. */}
-      <Explanations className={selected ? "xl:hidden" : undefined} view={view} several={several} />
+      <Explanations view={view} several={several} />
     </div>
   );
 }
 
 /* ─────────────────────────────────────────────────────────────────── stage ───── */
 
-const SURFACE =
-  "border-line bg-surface relative overflow-hidden rounded-2xl border shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-text)_6%,transparent),0_30px_60px_-40px_rgb(0_0_0/0.7)] in-[[data-theme=light]]:shadow-[inset_0_1px_0_#fff,0_24px_48px_-36px_rgb(15_40_60/0.3)]";
+const SURFACE = `${glass.tile} overflow-hidden`;
 
 /** The findings in the order the rail lists them: Lately, then Working for you, then Worth a look. */
 function railOrder(all: InsightView[]): InsightView[] {
@@ -239,36 +241,51 @@ function Stage({ insight, next, onSelect, development }: { insight: InsightView;
   const strength = insight.polarity === "strength";
   return (
     /*
-     * Arrives in place when a different finding is chosen: a short settle, none with reduced motion.
-     * Its height is its content's: a fixed one left bands of nothing under shorter findings. Opening
-     * "How Vertsai arrived at this" only ever adds below, never re-lays the top.
+     * The spotlight: the finding's words and its numbers on the left, large; its picture framed on
+     * the right. Arrives in place when a different finding is chosen; none with reduced motion.
      */
     <article className={cn(SURFACE, "@container flex flex-col transition-[opacity,translate] duration-300 ease-out motion-safe:starting:translate-y-1 motion-safe:starting:opacity-0")}>
-      {/* Light from the finding itself: green where something is working, neutral where it could improve. */}
-      <span aria-hidden="true" className={cn("pointer-events-none absolute -top-48 -left-40 size-[34rem] rounded-full blur-3xl", strength ? "bg-accent/[0.09]" : "bg-text/[0.035]")} />
+      <span aria-hidden="true" className={cn("pointer-events-none absolute -top-40 -left-24 size-[28rem] rounded-full blur-3xl", strength ? "bg-accent/[0.07]" : "bg-caution/[0.05]")} />
 
-      {/* Side by side only when the stage itself has room for both, not merely a wide window: beside the rail at 2xl the stage can be under 900px. */}
-      <div className="relative grid @5xl:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
-        {/* What Vertsai noticed, and what it means. */}
-        <div className="flex min-w-0 flex-col px-6 pt-6 pb-7 sm:px-8 sm:pt-7">
+      <div className="relative grid gap-7 p-5 sm:p-7 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] @3xl:gap-8 @6xl:gap-12">
+        <div className="flex min-w-0 flex-col">
           <StatusLine insight={insight} />
-          <h2 className="text-text mt-5 max-w-[22ch] text-[1.75rem] leading-[1.12] font-semibold tracking-[-0.025em] text-balance sm:text-[2.125rem]">{insight.title}</h2>
-          <p className="text-text/85 mt-4 max-w-[60ch] text-[0.9375rem] leading-relaxed">{insight.observation}</p>
-          <Why text={insight.why} className="mt-6" />
-          <Actions insight={insight} development={development} className="mt-7" />
+          <h2 className="text-text mt-4 max-w-[22ch] text-[clamp(1.5rem,1.1rem+1.1vw,2.5rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance [overflow-wrap:anywhere]">{insight.title}</h2>
+
+          {/* The finding's own number, large, set against what it is compared with. */}
+          {insight.compare ? (
+            <dl className="mt-5 flex flex-wrap items-end gap-x-8 gap-y-4">
+              <Figure figure={insight.compare.subject} emphasis={insight.polarity} />
+              <Figure figure={insight.compare.baseline} secondary />
+            </dl>
+          ) : insight.highlight ? (
+            <dl className="mt-5">
+              <Figure figure={insight.highlight} emphasis={insight.polarity} />
+            </dl>
+          ) : null}
+
+          <p className="text-muted mt-5 max-w-[60ch] text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]">{insight.observation}</p>
+          <Why text={insight.why} className="mt-4" />
+          <Actions insight={insight} development={development} className="mt-6" />
         </div>
 
-        {/* The evidence it rests on: a tinted panel of its own, where the picture has room. */}
-        <div className="border-line from-surface-raised/50 relative min-w-0 border-t bg-linear-to-b to-transparent px-6 py-6 sm:px-8 sm:py-7 @5xl:border-t-0 @5xl:border-l">
-          <Evidence insight={insight} />
+        {/* The evidence it rests on, framed on its own. */}
+        <div className="flex min-w-0 flex-col self-start rounded-2xl bg-[color-mix(in_oklab,var(--color-bg)_45%,transparent)] p-5 shadow-[inset_0_0_0_1px_var(--color-line)] sm:p-6">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className="text-muted text-small font-medium">{insight.compare?.metric ?? insight.highlight?.label ?? "Evidence"}</p>
+            <Strength insight={insight} />
+          </div>
+          <div className="mt-5 flex-1">
+            {insight.visual ? <InsightVisualFor insight={insight} currency={insight.currency} animate tall /> : <CompareBars insight={insight} />}
+          </div>
+          <p className="text-faint mt-4 text-[0.75rem]">{insight.visual?.kind === "days" ? `This run: ${insight.dates}` : insight.dates}</p>
         </div>
       </div>
 
       <HowVertsaiArrived insight={insight} />
 
-      {/* Stacked, the other findings sit below the whole stage: after this one's evidence, step to the next. */}
       {next ? (
-        <div className="border-line border-t px-6 py-4 sm:px-8 xl:hidden">
+        <div className="border-line border-t px-5 py-3 sm:px-7">
           <button
             type="button"
             onClick={() => onSelect(next)}
@@ -276,7 +293,7 @@ function Stage({ insight, next, onSelect, development }: { insight: InsightView;
           >
             <span className="min-w-0 flex-1">
               <span className="text-faint block text-[0.75rem]">Next finding</span>
-              <span className="text-text line-clamp-2 block text-small font-medium">{next.title}</span>
+              <span className="text-text line-clamp-1 block text-small font-medium">{next.title}</span>
             </span>
             <ArrowRight className="text-muted size-4 shrink-0 transition-transform duration-150 group-hover/next:translate-x-0.5" aria-hidden="true" />
           </button>
@@ -298,7 +315,8 @@ function StatusLine({ insight }: { insight: InsightView }) {
         <PolarityMark polarity={insight.polarity} size="chip" />
         {insight.group}
       </span>
-      {insight.origin ? <OriginLabel origin={insight.origin} /> : null}
+      {/* "Seen in 2 of 4" already says it was found across accounts; the list on the left keeps the label. */}
+      {insight.origin && insight.highlight?.label !== "Seen in" ? <OriginLabel origin={insight.origin} /> : null}
       <span className="text-faint hidden text-[0.75rem] sm:inline">{insight.family}</span>
       {insight.isNew ? <span className="border-accent/40 text-accent-ink rounded-full border px-2 py-px text-[0.75rem] font-medium">New</span> : null}
     </div>
@@ -317,32 +335,6 @@ function OriginLabel({ origin, compact = false }: { origin: NonNullable<InsightV
   );
 }
 
-function Evidence({ insight }: { insight: InsightView }) {
-  return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-muted text-small font-medium">{insight.compare?.metric ?? insight.highlight?.label ?? "Evidence"}</p>
-        <Strength insight={insight} />
-      </div>
-      {insight.compare ? (
-        <dl className="mt-4 grid max-w-[34rem] grid-cols-2 items-start gap-x-10">
-          <Figure figure={insight.compare.subject} emphasis={insight.polarity} />
-          <Figure figure={insight.compare.baseline} secondary />
-        </dl>
-      ) : insight.highlight ? (
-        <dl className="mt-4">
-          <Figure figure={insight.highlight} emphasis={insight.polarity} hideLabel />
-        </dl>
-      ) : null}
-      <div className="mt-7">
-        {insight.visual ? <InsightVisualFor insight={insight} currency={insight.currency} animate tall /> : <CompareBars insight={insight} />}
-      </div>
-      <p className="text-faint mt-6 text-[0.75rem]">{insight.visual?.kind === "days" ? `This run: ${insight.dates}` : insight.dates}</p>
-    </div>
-  );
-}
-
-/** How strong the evidence is: three marks and the words for them. */
 function Strength({ insight }: { insight: InsightView }) {
   return (
     <span className="text-faint inline-flex items-center gap-2 text-[0.75rem]">
@@ -355,12 +347,12 @@ function Strength({ insight }: { insight: InsightView }) {
 function HowVertsaiArrived({ insight }: { insight: InsightView }) {
   return (
     <details className="group border-line relative border-t">
-      <summary className="text-muted hover:text-text focus-visible:outline-accent-ink flex cursor-pointer list-none items-center gap-2 px-6 py-4 text-small font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-8 [&::-webkit-details-marker]:hidden">
+      <summary className="text-muted hover:text-text focus-visible:outline-accent-ink flex cursor-pointer list-none items-center gap-2 px-5 py-4 text-small font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-7 [&::-webkit-details-marker]:hidden">
         <ChevronDown className="size-4 transition-transform duration-200 group-open:rotate-180" aria-hidden="true" />
         How Vertsai arrived at this
         <span className="text-faint border-line ml-1 hidden border-l pl-3 text-[0.75rem] font-normal sm:inline">{insight.sample}</span>
       </summary>
-      <div className="grid gap-6 px-6 pb-7 transition-opacity duration-300 motion-safe:starting:opacity-0 sm:px-8 lg:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] lg:gap-12">
+      <div className="grid gap-6 px-5 pb-7 transition-opacity duration-300 motion-safe:starting:opacity-0 sm:px-7 @3xl:grid-cols-[minmax(0,40rem)_minmax(0,1fr)] @3xl:gap-12">
         <p className="text-text/85 max-w-[56ch] text-[0.9375rem] leading-relaxed">{insight.method}</p>
         <div className="min-w-0">
           {insight.facts.length ? (
@@ -567,56 +559,86 @@ const GROUPS = [
 
 function Discoveries({ all, selected, onSelect, acrossAccounts }: { all: InsightView[]; selected: string; onSelect: (insight: InsightView) => void; acrossAccounts: boolean }) {
   const list = useRef<HTMLDivElement>(null);
-  /* Up and down move between findings, as in any list; Enter or Space chooses. */
+  /* Arrow keys move between findings across the board; Enter or Space chooses. */
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
     const buttons = [...(list.current?.querySelectorAll<HTMLButtonElement>("button[data-finding]") ?? [])];
     const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
     if (at < 0) return;
     event.preventDefault();
-    buttons[(at + (event.key === "ArrowDown" ? 1 : buttons.length - 1)) % buttons.length]?.focus();
+    buttons[(at + step + buttons.length) % buttons.length]?.focus();
   };
+  const lanes = GROUPS.map((group) => ({ ...group, items: all.filter((i) => i.group === group.name) })).filter((lane) => lane.items.length > 0);
+  /*
+   * The list holds still beside the finding. A list taller than the window would hide its last
+   * findings if pinned by its top, so it pins by whichever edge keeps all of it reachable: its top
+   * when it fits, its foot when it doesn't (it scrolls with the page until its last finding shows).
+   */
+  const rail = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const element = rail.current;
+    if (!element) return;
+    const place = () => {
+      element.style.top = `${Math.min(24, window.innerHeight - element.offsetHeight - 24)}px`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(element);
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, []);
+  /* As a row (narrower screens), slide the chosen finding into view; the page itself never moves. */
+  useEffect(() => {
+    const row = list.current;
+    const chosen = row?.querySelector<HTMLElement>("button[aria-current]");
+    if (!row || !chosen || row.scrollWidth <= row.clientWidth) return;
+    const left = chosen.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+    if (left < row.scrollLeft || left + chosen.offsetWidth > row.scrollLeft + row.clientWidth) row.scrollLeft = left - 4;
+  }, [selected]);
   return (
-    <aside aria-label="Discoveries" className={cn(SURFACE, "flex flex-col xl:sticky xl:top-6")}>
-      <div className="border-line flex items-baseline justify-between gap-4 border-b px-5 py-4">
-        <h2 className="text-text text-[0.9375rem] font-semibold">Discoveries</h2>
-        <span className="text-faint text-[0.75rem]">
-          {all.length} {all.length === 1 ? "finding" : "findings"}
-        </span>
+    <section ref={rail} aria-label="Discoveries" className="min-w-0 lg:sticky lg:top-6">
+      <div className="mb-3 flex items-baseline justify-between gap-4 lg:px-1">
+        <h2 className="text-text text-[0.9375rem] font-semibold">
+          All findings <span className="text-faint ml-1 font-normal tabular-nums">{all.length}</span>
+        </h2>
+        <p className="text-faint text-[0.75rem] max-lg:hidden" title={acrossAccounts ? "The strongest findings from each of your accounts, and patterns that repeat across them." : "Only patterns with enough evidence behind them appear here."}>
+          {acrossAccounts ? "All accounts" : "This account"}
+        </p>
       </div>
-      <div ref={list} onKeyDown={onKeyDown}>
-        {GROUPS.map((group) => {
-          const items = all.filter((i) => i.group === group.name);
-          if (!items.length) return null;
-          return (
-            <section key={group.name} aria-label={group.name} className="border-line border-t first:border-t-0">
-              <div className="flex items-baseline gap-2 px-5 pt-4 pb-1.5">
-                <h3 className="text-text shrink-0 text-[0.8125rem] font-semibold">{group.name}</h3>
-                <p className="text-faint truncate text-[0.75rem]">{group.note}</p>
-              </div>
-              {/* Stacked under the stage (tablet), two to a row: a full-width row holding one short title is mostly empty. */}
-              <ul className="px-2 pb-2 md:grid md:grid-cols-2 md:gap-x-1 xl:block">
-                {items.map((item) => (
-                  <li key={item.id}>
-                    <DiscoveryItem insight={item} selected={item.id === selected} onSelect={onSelect} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
+      <div
+        ref={list}
+        onKeyDown={onKeyDown}
+        className="max-lg:flex max-lg:snap-x max-lg:snap-mandatory max-lg:gap-3 max-lg:overflow-x-auto max-lg:pb-2 lg:grid lg:grid-cols-[minmax(0,1fr)] lg:gap-5"
+      >
+        {lanes.map((lane) => (
+          <section key={lane.name} aria-label={lane.name} className="max-lg:contents">
+            <header className="flex items-baseline justify-between gap-3 px-1 pb-2 max-lg:hidden">
+              <h3 className={cn("text-[0.8125rem] font-semibold", GROUP_TONE[lane.name] ?? "text-text")}>{lane.name}</h3>
+              <span className="text-faint text-[0.75rem] tabular-nums">{lane.items.length}</span>
+            </header>
+            <ul className="max-lg:contents lg:grid lg:grid-cols-[minmax(0,1fr)] lg:gap-2">
+              {lane.items.map((item) => (
+                <li key={item.id} className="min-w-0 max-lg:w-[15.5rem] max-lg:shrink-0 max-lg:snap-start">
+                  <DiscoveryItem insight={item} selected={item.id === selected} onSelect={onSelect} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
-      {/* Why the list is this short, and (in All accounts) how to read where each one came from. */}
-      <p className="border-line text-faint mt-auto border-t px-5 py-4 text-[0.75rem] leading-relaxed">
-        {!acrossAccounts
-          ? "Only patterns with enough evidence behind them appear here."
-          : all.some((i) => i.origin?.kind === "trader")
-            ? "Findings without an account label are about your trading as a whole."
-            : "The strongest findings from each of your accounts, and patterns that repeat across them."}
-      </p>
-    </aside>
+    </section>
   );
 }
+
+const GROUP_TONE: Record<string, string> = {
+  Lately: "text-text/80",
+  "Working for you": "text-accent-ink",
+  "Worth a look": "text-caution",
+};
 
 function DiscoveryItem({ insight, selected, onSelect }: { insight: InsightView; selected: boolean; onSelect: (insight: InsightView) => void }) {
   return (
@@ -626,33 +648,31 @@ function DiscoveryItem({ insight, selected, onSelect }: { insight: InsightView; 
       aria-current={selected ? "true" : undefined}
       onClick={() => onSelect(insight)}
       className={cn(
-        "group/item relative flex w-full cursor-pointer items-start gap-3 rounded-xl px-3 py-3 text-left transition-colors duration-150",
-        "focus-visible:outline-accent-ink focus-visible:outline-2 focus-visible:-outline-offset-2",
-        selected ? "bg-selected" : "hover:bg-surface-raised/55",
+        "group/item relative flex h-full w-full cursor-pointer flex-col rounded-xl p-3.5 text-left transition-[background-color,box-shadow,translate] duration-200",
+        "focus-visible:outline-accent-ink focus-visible:outline-2 focus-visible:outline-offset-2",
+        selected
+          ? "bg-surface-raised shadow-[inset_0_1px_0_color-mix(in_oklab,var(--color-text)_8%,transparent),0_0_0_1px_color-mix(in_oklab,var(--color-accent)_55%,transparent),0_18px_40px_-28px_rgb(0_0_0/0.8)]"
+          : "bg-surface/60 hover:bg-surface-raised/70 shadow-[0_0_0_1px_var(--color-line)]",
       )}
     >
-      {/* The chosen one is marked in place, the way the sidebar marks the page you are on. */}
-      <span aria-hidden="true" className={cn("bg-accent absolute top-3 bottom-3 left-0 w-0.5 rounded-full transition-opacity duration-150", selected ? "opacity-100" : "opacity-0")} />
-      <PolarityMark polarity={insight.polarity} size="item" />
-      <span className="min-w-0 flex-1">
-        {/* Labelled where it is not the trader's trading as a whole, which is what All accounts is about by default. */}
+      <span className="flex min-w-0 items-center gap-2">
+        <PolarityMark polarity={insight.polarity} size="chip" />
+        <span className={cn("shrink-0 text-[0.75rem] font-medium lg:hidden", GROUP_TONE[insight.group] ?? "text-muted")}>{insight.group}</span>
         {insight.origin && insight.origin.kind !== "trader" ? (
-          <span className="mb-0.5 flex">
+          <span className="flex min-w-0">
             <OriginLabel origin={insight.origin} compact />
           </span>
         ) : null}
-        <span className={cn("line-clamp-2 text-small leading-snug font-medium", selected ? "text-text" : "text-text/85 group-hover/item:text-text")}>{insight.title}</span>
-        {insight.key ? (
-          <span className="mt-1 flex items-baseline gap-1.5">
-            <span className={cn("text-[0.8125rem] font-semibold tabular-nums", toneClass(insight.key.tone) ?? (insight.polarity === "strength" ? "text-accent-ink" : "text-text"))}>{insight.key.value}</span>
-            <span className="text-faint truncate text-[0.75rem]">{insight.key.label}</span>
-          </span>
-        ) : null}
       </span>
-      <ArrowRight
-        aria-hidden="true"
-        className={cn("mt-0.5 size-3.5 shrink-0 transition-[opacity,translate] duration-150", selected ? "text-accent opacity-100" : "text-faint opacity-40 group-hover/item:translate-x-0.5 group-hover/item:opacity-100")}
-      />
+      <span className={cn("mt-2 line-clamp-2 text-small leading-snug font-medium [overflow-wrap:anywhere]", selected ? "text-text" : "text-text/85 group-hover/item:text-text")}>{insight.title}</span>
+      {insight.key ? (
+        <span className="mt-auto flex items-baseline gap-1.5 pt-2.5">
+          <span className={cn("text-[0.9375rem] font-semibold tabular-nums", toneClass(insight.key.tone) ?? (insight.polarity === "strength" ? "text-accent-ink" : "text-text"))}>{insight.key.value}</span>
+          <span className="text-faint truncate text-[0.75rem]">{insight.key.label}</span>
+        </span>
+      ) : null}
+      {/* The chosen one is marked along its edge, beside the reading it opens. */}
+      <span aria-hidden="true" className={cn("bg-accent absolute top-4 bottom-4 left-0 w-0.5 rounded-full transition-opacity duration-200", selected ? "opacity-100" : "opacity-0")} />
     </button>
   );
 }
@@ -779,7 +799,7 @@ function Why({ text, className }: { text: string; className?: string }) {
   return (
     <div className={cn("border-accent/60 max-w-[60ch] border-l pl-4", className)}>
       <p className="text-faint text-[0.75rem] font-medium">Why it matters</p>
-      <p className="text-text/85 mt-1 text-[0.9375rem] leading-relaxed">{text}</p>
+      <p className="text-text/85 mt-1 text-[0.9375rem] leading-relaxed [overflow-wrap:anywhere]">{text}</p>
     </div>
   );
 }

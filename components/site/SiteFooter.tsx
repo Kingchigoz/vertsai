@@ -36,7 +36,7 @@ export function SiteFooter() {
         <div className="lg:col-span-5">
           <Logo variant="horizontal" className="h-7 w-auto" />
           <p className="s-body mt-6 max-w-sm">
-            Vertsai helps traders understand their behaviour, execution, and development
+            Vertsai helps traders understand their behaviour, execution and development
             through their own trading data.
           </p>
           <p className="s-faint mt-8 max-w-md text-[0.8125rem] leading-relaxed">

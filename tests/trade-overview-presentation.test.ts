@@ -28,6 +28,7 @@ function load(file:string):Record<string,unknown>{
 }
 const {TradeOverview}=load("components/app/trades/TradeOverview.tsx") as typeof import("../components/app/trades/TradeOverview");
 const {TradeDetailShell}=load("components/app/trades/TradeDetail.tsx") as typeof import("../components/app/trades/TradeDetail");
+const {priceText}=load("components/app/trades/trades-ui.tsx") as typeof import("../components/app/trades/trades-ui");
 const known=(amountMinor:number):TradeMoneyView=>({state:"known",amountMinor,currency:"USD",basis:"calculated"});
 const unknown=(reason="not-provided"):TradeMoneyView=>({state:"unavailable",currency:"USD",reason});
 function view():TradeOverviewView{return {
@@ -36,7 +37,15 @@ function view():TradeOverviewView{return {
  instrument:{market:"stocks",settlementCurrency:"USD"},openTradingDay:"2026-10-08",dayBoundaryMinutes:0,createdAt:"2026-10-08T14:01:00.000Z",updatedAt:"2026-10-08T14:02:00.000Z",importId:null,grouping:{strategy:"manual",version:1},auditHref:"/app/trades/trade?tab=overview&audit=1",
 };}
 function render(v:TradeOverviewView){const before=JSON.stringify(v);const html=renderToStaticMarkup(createElement(TradeOverview,{view:v}));assert.equal(JSON.stringify(v),before,"render leaves server financial projection unchanged");return html;}
-function figure(html:string,label:string){const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");const match=html.match(new RegExp(`<p class="text-muted text-small">${escaped}</p><p class="mt-1 text-body">(.*?)</p>`));assert.ok(match,`Missing figure ${label}`);return match[1];}
+function figure(html:string,label:string){
+ const escaped=label.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+ // Statement amounts are semantic dt/dd pairs. Source-reported money is the quiet
+ // line below the statement, outside its dl, and has its own label/value pair.
+ const pattern=label==="Reported by source"
+  ? `<span>${escaped}</span>(.*?)</p>`
+  : `<dt[^>]*>${escaped}</dt><span[^>]*></span><dd[^>]*>(.*?)</dd>`;
+ const match=html.match(new RegExp(pattern));assert.ok(match,`Missing figure ${label}`);return match[1];
+}
 
 describe("R3 Overview presents the recorded financial facts without duplicate header facts",()=>{
  it("open positions without exits say No exits yet rather than display a gross zero, retaining costs and audit access",()=>{
@@ -55,7 +64,11 @@ describe("R3 Overview presents the recorded financial facts without duplicate he
  });
  it("direction, account, market and fills remain in the shared header across all tabs after duplicate Overview rows are removed",()=>{
   const v=view(),overview=render(v);for(const label of ["Direction","Fills","Account","Market"])assert.doesNotMatch(overview,new RegExp(`<dt[^>]*>${label}(?:<|$)`));
-  for(const label of ["Total opened","Current size","Entry basis","Exit average","Capital","Currency","Trading day","Source","Fill grouping","Created","Last edited"])assert.ok(overview.includes(label),label);
+  for(const label of ["Total opened","Current size","Entry basis","Capital","Currency","Trading day","Source","Fill grouping","Created","Last edited"])assert.ok(overview.includes(label),label);
+  assert.match(overview,/No exits yet/);assert.doesNotMatch(overview,/Exit average/);
+  const partial=view();partial.exitBasis="21";partial.remainingQuantity="50";
+  const position=render(partial).match(/<section aria-labelledby="overview-position"[^>]*>([\s\S]*?)<\/section>/);assert.ok(position,"Position section");
+  assert.match(position[1],/Exit average/);assert.ok(position[1].includes(priceText("21","stocks")),"Position shows the recorded exit average price");
   const base:TradeDetailBaseView={id:v.id,revision:1,symbol:v.symbol,status:v.status,direction:v.direction,account:v.account,returnHref:"/app/trades",editHref:"/app/trades/trade/edit",tabHrefs:{overview:"/app/trades/trade",chart:"/app/trades/trade?tab=chart",fills:"/app/trades/trade?tab=fills",journal:"/app/trades/trade?tab=journal"},neighbours:{state:"matched",previousHref:null,nextHref:null}};
   const identity:TradeIdentityView={symbol:v.symbol,market:v.market,direction:v.direction,status:v.status,tradingDay:v.tradingDay,openedAt:v.openedAt,closedAt:v.closedAt,timezone:v.account.timezone,accountName:v.account.name,capitalKind:v.account.capitalKind,currency:v.account.currency,setupName:null,result:v.net,resultLabel:v.resultLabel,fillCount:v.fillCount};
   for(const tab of ["overview","chart","fills","journal"] as const){const before=JSON.stringify({base,identity});const shellProps:Parameters<typeof TradeDetailShell>[0]={base,identity,tab,pending:false,onNavigate:()=>{},children:createElement(TradeOverview,{view:v})};const html=renderToStaticMarkup(jsx(TradeDetailShell,shellProps));assert.match(html,/>Long</);assert.match(html,/Stocks/);assert.match(html,/Owned account/);assert.match(html,/Fills<span[^>]*>3<\/span><span class="sr-only">\(3\)<\/span>/);assert.equal(JSON.stringify({base,identity}),before);}

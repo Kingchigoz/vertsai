@@ -1,27 +1,28 @@
 import { cookies } from "next/headers";
 
+import { BillingPanelPlaceholder } from "@/components/app/trial/BillingScreen";
 import { AppPage } from "@/components/layout/AppPage";
+import { billingEnabled } from "@/lib/billing/enabled";
 import { THEME_COOKIE, readTheme } from "@/lib/theme";
 
 import {
   IdentityPlaceholder,
   SETTINGS_COLUMN,
   SETTINGS_GROUPS,
+  SETTINGS_MORE,
   SETTINGS_NOW,
   SettingsAccount,
   SettingsAppearance,
+  SettingsBilling,
+  SettingsCoach,
   SettingsHeader,
-  SettingsUpcoming,
+  SettingsHelp,
 } from "./settings-screen";
 
 /*
- * Settings while the session is read: the page itself, with only the signed-in identity held.
- *
- * Settings is the same page for every trader, so there is no state to choose between: its
- * heading, its Account section (whose one row — who is signed in, and the way out — is the
- * only thing that depends on the session), its Appearance control set from the theme cookie
- * the page itself starts from, and the list of what is still to come. It reads that cookie and
- * nothing else: no session, no database.
+ * Settings while the session is read: the page itself, with only the signed-in identity and
+ * the coach held (each a placeholder of its own shape). It reads the theme cookie the page
+ * starts from and nothing else: no session, no database.
  */
 export default async function Loading() {
   const theme = readTheme((await cookies()).get(THEME_COOKIE)?.value);
@@ -35,9 +36,18 @@ export default async function Loading() {
             <SettingsAccount>
               <IdentityPlaceholder />
             </SettingsAccount>
+            {/* Billing's box when billing is on (configuration, not a read), so Appearance does not move when the page arrives. */}
+            {billingEnabled() ? (
+              <SettingsBilling>
+                <BillingPanelPlaceholder />
+              </SettingsBilling>
+            ) : null}
             <SettingsAppearance theme={theme} />
           </div>
-          <SettingsUpcoming />
+          <div className={SETTINGS_MORE}>
+            <SettingsCoach coach={undefined} style={null} />
+            <SettingsHelp />
+          </div>
         </div>
       </div>
     </AppPage>

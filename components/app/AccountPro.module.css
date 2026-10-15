@@ -1,0 +1,132 @@
+/*
+ * Account Details: the public site's product language brought into the app.
+ *
+ * Cards are lit from above (an inset top highlight over a faint vertical gradient), sit on a
+ * hairline ring rather than a border, and cast one soft shadow. Emerald is an accent, never the
+ * ground: in the black dark theme the page must still read as black, so the hero card's bloom
+ * is a trace of light and the notes carry a fine emerald ring with no halo. Everything is drawn
+ * from the theme's own tokens, so light and dark both hold.
+ *
+ * Motion is one entrance, played once: cards rise in a short stagger, the curve draws itself
+ * in from the left, the dial's needle sweeps to where the account stands and the bars fill.
+ * Reduced motion shows the finished state.
+ */
+
+.card {
+  position: relative;
+  min-width: 0;
+  border-radius: 1.25rem;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--color-surface-raised) 70%, var(--color-surface)), var(--color-surface));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-text) 7%, transparent),
+    0 0 0 1px var(--color-line),
+    0 28px 56px -36px rgb(0 0 0 / 0.75);
+}
+
+/* On white the black-tuned shadow reads as a smudge; daylight gets a light lift instead. */
+:global([data-theme="light"]) .card {
+  box-shadow:
+    0 0 0 1px var(--color-line),
+    0 1px 2px rgb(16 24 40 / 0.04),
+    0 12px 32px -20px rgb(16 24 40 / 0.18);
+}
+
+.hero {
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* A trace of emerald light from the upper left, behind everything in the card. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -45% 45% 45% -20%;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--color-accent) 8%, transparent), transparent);
+  pointer-events: none;
+}
+
+/* A note from Vertsai: a fine emerald ring, no halo. */
+.note {
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, var(--color-text) 7%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--color-accent) 16%, var(--color-line)),
+    0 24px 48px -30px rgb(0 0 0 / 0.75);
+}
+
+.mark {
+  background: color-mix(in oklab, var(--color-accent) 9%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--color-accent) 22%, transparent);
+}
+
+.rise {
+  animation: rise 700ms cubic-bezier(0.23, 1, 0.32, 1) var(--d, 0ms) both;
+}
+
+.reveal {
+  animation: reveal 1500ms cubic-bezier(0.23, 1, 0.32, 1) 300ms both;
+}
+
+/* The dial's arc fills to the share; its needle pivots on the dial's centre, (200, 200) in its view box. */
+.dial {
+  stroke-dasharray: var(--len);
+  stroke-dashoffset: var(--off);
+  animation: dial 1600ms cubic-bezier(0.23, 1, 0.32, 1) 350ms both;
+}
+
+.needle {
+  transform-box: view-box;
+  transform-origin: 200px 200px;
+  transform: rotate(var(--angle));
+  animation: sweep 1600ms cubic-bezier(0.23, 1, 0.32, 1) 350ms both;
+}
+
+.bar {
+  transform-origin: left center;
+  animation: bar 1000ms cubic-bezier(0.23, 1, 0.32, 1) 600ms both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+}
+
+@keyframes reveal {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes dial {
+  from {
+    stroke-dashoffset: var(--len);
+  }
+}
+
+@keyframes sweep {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+
+@keyframes bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .reveal,
+  .dial,
+  .needle,
+  .bar {
+    animation: none;
+  }
+}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import { listAccounts } from "@/lib/firestore/accounts";
 import {
   createEvent,
@@ -64,6 +65,8 @@ export async function addEventAction(
 ): Promise<CalendarFormState> {
   const user = await getSessionUser();
   if (!user) return { error: "Sign in to add an event." };
+  const refusal = await paidAccessRefusal(user.uid);
+  if (refusal) return { error: refusal };
 
   const accounts = await listAccounts(user.uid);
   const eventTradeIds = parseTradeIds(form.getAll("tradeIds"));
@@ -102,6 +105,8 @@ export async function addNoteAction(
 ): Promise<CalendarFormState> {
   const user = await getSessionUser();
   if (!user) return { error: "Sign in to add a note." };
+  const refusal = await paidAccessRefusal(user.uid);
+  if (refusal) return { error: refusal };
 
   /*
    * The owned ids are read here rather than passed in: a note's account link is a
@@ -174,6 +179,8 @@ export async function editEventAction(
 ): Promise<CalendarFormState> {
   const user = await getSessionUser();
   if (!user) return { error: "Sign in to edit an event." };
+  const refusal = await paidAccessRefusal(user.uid);
+  if (refusal) return { error: refusal };
 
   const id = form.get("eventId");
   if (!isCalendarEntryId(id)) return { error: "That event could not be found." };
@@ -214,6 +221,8 @@ export async function editNoteAction(
 ): Promise<CalendarFormState> {
   const user = await getSessionUser();
   if (!user) return { error: "Sign in to edit a note." };
+  const refusal = await paidAccessRefusal(user.uid);
+  if (refusal) return { error: refusal };
 
   const id = form.get("noteId");
   if (!isCalendarEntryId(id)) return { error: "That note could not be found." };

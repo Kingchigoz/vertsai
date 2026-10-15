@@ -3,7 +3,10 @@
 import { usePathname } from "next/navigation";
 
 import { accountsEntryFrame } from "@/app/app/accounts/accounts-loading";
+import { AccountFormLoading } from "@/components/app/AccountFormLoading";
+import { AccountPageLoading } from "@/components/app/AccountPageLoading";
 import { AccountsFirstRun } from "@/components/app/AccountsFirstRun";
+import { firstMatchingRoute } from "@/lib/route-pattern";
 import { usePresenceRaw } from "@/components/app/PresenceStamp";
 import { parsePresence, presenceFor } from "@/lib/presence";
 import type { Theme } from "@/lib/theme";
@@ -20,11 +23,17 @@ import type { Theme } from "@/lib/theme";
  * - accounts: the workspace's own header and placeholders under the mountain (`workspace`,
  *   drawn on the server so the plate starts downloading with the first paint);
  * - not known: the page's own ground and nothing on it;
- * - an account or its edit form: the skeleton those have always had (`other`).
+ * - Add account, Edit account and an account: their own frames (NESTED below). Next draws this
+ *   boundary first on the way to them from anywhere else (it prefetches only down to the first
+ *   loading boundary), so without these the old Accounts skeleton flashed before them;
+ * - anything else under /app/accounts: the skeleton it has always had (`other`).
  *
  * The first-run needs the theme to choose its desk; without a readable theme cookie it is
  * left out rather than guessed, and the frame is neutral.
  */
+/* Tried in order: fixed names before "*" (lib/route-pattern). */
+const NESTED = ["/app/accounts/new", "/app/accounts/*/edit", "/app/accounts/*"] as const;
+
 export function AccountsEntryLoading({
   theme,
   presence,
@@ -40,6 +49,12 @@ export function AccountsEntryLoading({
 }) {
   const known = presenceFor(parsePresence(usePresenceRaw(presence)), sessionTag);
   const frame = accountsEntryFrame({ accounts: known.accounts, pathname: usePathname() });
+
+  /* The nested pages' own frames, the same ones their own loading screens draw. */
+  const nested = firstMatchingRoute(usePathname(), NESTED);
+  if (nested === 0) return <AccountFormLoading title="Add an account" back="Accounts" />;
+  if (nested === 1) return <AccountFormLoading title="Edit account" back="Account" />;
+  if (nested === 2) return <AccountPageLoading theme={theme} />;
 
   if (frame === "other") return other;
   if (frame === "workspace") return workspace;

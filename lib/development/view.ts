@@ -61,6 +61,39 @@ export function ruleCopy(rule: FocusRule): RuleCopy {
   }
 }
 
+/**
+ * The skill a counted habit builds, as the start page suggests it (option C, approved 2026-10-13):
+ * waiting out a loss is emotional regulation; trading less, or not at a set hour, is patience.
+ * Display only for now: choosing another skill and storing it come with the brief's section 8.
+ */
+export function suggestedSkill(rule: FocusRule): string {
+  return rule.family === "post-loss-reset" ? "Emotional regulation" : "Patience";
+}
+
+/** The habit as the trader would say it to themselves, first person (the start page's rule line). */
+export function ruleSentence(rule: FocusRule): string {
+  switch (rule.family) {
+    case "post-loss-reset":
+      return `After a losing trade, I wait ${rule.minutes} minutes before the next one.`;
+    case "session-limit":
+      return `I stop after ${rule.maxTrades} trades a day.`;
+    case "time-window":
+      return `I don't open trades between ${hh(rule.hour)} and ${hh((rule.hour + 1) % 24)}.`;
+  }
+}
+
+/** The problem a counted habit answers, in the trader's words: the start page's goal names. */
+export function goalName(rule: FocusRule): string {
+  switch (rule.family) {
+    case "post-loss-reset":
+      return "Jumping straight back in after a loss";
+    case "session-limit":
+      return "Overtrading";
+    case "time-window":
+      return "Trading at my worst hour";
+  }
+}
+
 /** "You reset after 9 of 11 losses", in the rule's own words. */
 export function countSentence(rule: FocusRule, followed: number, situations: number): string {
   const c = ruleCopy(rule);
@@ -83,6 +116,15 @@ const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "
 export function shortDate(value: string): string {
   const [y, m, d] = value.slice(0, 10).split("-").map(Number) as [number, number, number];
   return Number.isFinite(y) ? `${d} ${MONTHS[m - 1]}` : value;
+}
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/** "Mon 12 Oct" from a trading day ("2026-10-12"). */
+export function dayLabel(day: string): string {
+  const [y, m, d] = day.slice(0, 10).split("-").map(Number) as [number, number, number];
+  if (!Number.isFinite(y) || !Number.isFinite(m) || !Number.isFinite(d)) return day;
+  return `${WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]} ${d} ${MONTHS[m - 1]}`;
 }
 
 export const pct = (rate: number | null) => (rate === null ? "None" : `${Math.round(rate * 100)}%`);
@@ -197,6 +239,16 @@ export interface OutcomeRow {
 
 export interface FocusView {
   id: string;
+  /** The skill the habit builds (suggestedSkill), the goal it answers and the rule, as the start page named them. */
+  skill: string;
+  goal: string;
+  ruleLine: string;
+  /** How full the focus ring is: how often it has held since the start, once that is a rate; empty until then. */
+  ring: number;
+  /** Why this focus: the Insight it came from, or the trader's own choice. */
+  why: { source: string; text: string };
+  /** The latest situations, newest first: the day, its account and whether it was followed. */
+  recent: { key: string; day: string; account: string; followed: boolean; label: string }[];
   title: string;
   behaviour: string;
   definition: string;
@@ -335,8 +387,22 @@ export function focusView(focus: Focus, names: Readonly<Record<string, string>>,
 
   const openPause = focus.status === "paused" ? focus.pauses.findLast((p) => p.to === null) : undefined;
 
+  const recent = [...(e?.outcomes ?? [])]
+    .slice(-5)
+    .reverse()
+    .map((o) => ({ key: o.k, day: dayLabel(o.day), account: names[o.acc] ?? "An account no longer in Vertsai", followed: o.f, label: o.f ? c.followed : c.missed }));
+
   return {
     id: focus.id,
+    skill: suggestedSkill(focus.rule),
+    goal: goalName(focus.rule),
+    ruleLine: ruleSentence(focus.rule),
+    ring: settled && tracked.rate !== null ? tracked.rate : 0,
+    why:
+      focus.source.kind === "insight"
+        ? { source: "Insights noticed", text: focus.source.observation }
+        : { source: "You chose this", text: `You picked it from the common goals. Vertsai counts it from your trades, so there is nothing for you to log.` },
+    recent,
     title: c.title,
     behaviour: c.behaviour,
     definition: c.definition,
@@ -417,6 +483,14 @@ export interface PastFocusInput {
 
 export interface PastFocusView {
   id: string;
+  /** As the start page named them (suggestedSkill, goalName). */
+  skill: string;
+  goal: string;
+  /** How often it held at the start and over the focus, as 0 to 1; null when there was none. */
+  startRate: number | null;
+  endRate: number | null;
+  /** "16 of 17 losses", or that none were counted. */
+  count: string;
   title: string;
   status: string;
   period: string;
@@ -432,6 +506,11 @@ export function pastFocusView(p: PastFocusInput, names: Readonly<Record<string, 
     : `No ${c.situation.many} counted`;
   return {
     id: p.id,
+    skill: suggestedSkill(p.rule),
+    goal: goalName(p.rule),
+    startRate: p.baselineRate,
+    endRate: t && t.situations ? t.followed / t.situations : null,
+    count: t && t.situations ? `${t.followed} of ${t.situations} ${t.situations === 1 ? c.situation.one : c.situation.many}` : `No ${c.situation.many} counted`,
     title: c.title,
     status: p.status === "completed" ? "Done" : "Set aside",
     period: `${shortDate(p.activatedAt)} to ${p.endedAt ? shortDate(p.endedAt) : "now"}`,

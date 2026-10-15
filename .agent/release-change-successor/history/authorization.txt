@@ -1,0 +1,1 @@
+King explicitly authorizes reviewed checkpoint reconciliation. Astra defines and independently reviews; Sol implements/fixes; repeat until Astra approves. Preserve new design and historical evidence. No production deployment. Existing protected trades fixture, billing/pricing/settings and serial verification restrictions remain.

@@ -9,7 +9,7 @@ import { CAPITAL_KINDS, CAPITAL_KIND_LABELS } from "@/lib/trading/accounts";
 import { MARKETS } from "@/lib/trading/markets";
 import { marketLabel } from "@/components/app/trades/trades-ui";
 import type { TradesListContext } from "@/lib/trades-navigation";
-import { FIELD_CLASS, TabLabel, TAB_CLASS, TAB_NAV_CLASS, VIEW_TABS, viewTabHref } from "@/components/app/trades/TradesStates";
+import { FIELD_CLASS, TabLabel, TAB_CLASS, TAB_NAV_CLASS, TAB_OFF, TAB_ON, VIEW_TABS, viewTabHref } from "@/components/app/trades/TradesStates";
 
 /*
  * The Trades list's view tabs and filter toolbar.
@@ -72,7 +72,7 @@ export function TradesViewTabs({
             aria-label={tab.label}
             aria-current={active ? "page" : undefined}
             onClick={onLinkClick ? (event) => onLinkClick(event, href) : undefined}
-            className={cn(TAB_CLASS, active ? "border-accent text-text" : "text-muted hover:text-text border-transparent")}
+            className={cn(TAB_CLASS, active ? TAB_ON : TAB_OFF)}
           >
             <TabLabel tab={tab} />
           </Link>
@@ -85,7 +85,7 @@ export function TradesViewTabs({
 function Field({ label, htmlFor, className, children }: { label: string; htmlFor: string; className?: string; children: React.ReactNode }) {
   return (
     <div className={className}>
-      <label htmlFor={htmlFor} className="sr-only">{label}</label>
+      <label htmlFor={htmlFor} className="text-faint sr-only text-[0.75rem] xl:not-sr-only xl:mb-1.5 xl:block">{label}</label>
       {children}
     </div>
   );
@@ -135,7 +135,12 @@ export function TradesFilters({
 
   return (
     <div className="mt-5">
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Tablet: one toolbar holding every filter. Desktop: a rail beside the ledger, each control under its label. */}
+      <div className="flex flex-wrap items-center gap-2 md:rounded-2xl md:bg-surface/40 md:p-2 md:shadow-[0_0_0_1px_var(--color-line)] xl:flex-col xl:flex-nowrap xl:items-stretch xl:gap-4 xl:p-5">
+        <p className="hidden items-center gap-2 text-small font-medium xl:flex">
+          <ListFilter className="text-muted size-4" strokeWidth={1.75} aria-hidden="true" />
+          Filter trades
+        </p>
         {/* Phones fold the narrowing filters behind one button; sort stays in reach. */}
         <button
           type="button"
@@ -149,39 +154,39 @@ export function TradesFilters({
         </button>
 
         <div id={idOf("panel")} className={cn("w-full flex-wrap items-center gap-2 max-md:order-last md:contents", open ? "flex" : "hidden")}>
-          <Field label="Account" htmlFor={idOf("account")} className="max-md:w-full">
-            <select id={idOf("account")} value={context.account ?? ""} onChange={(e) => apply({ account: e.target.value })} className={cn(fieldClass(Boolean(context.account)), "w-full max-md:h-11 md:w-36")}>
+          <Field label="Account" htmlFor={idOf("account")} className="max-md:w-full xl:w-full">
+            <select id={idOf("account")} value={context.account ?? ""} onChange={(e) => apply({ account: e.target.value })} className={cn(fieldClass(Boolean(context.account)), "w-full max-md:h-11 md:w-36 xl:w-full")}>
               <option value="">All accounts</option>
               {accounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}
             </select>
           </Field>
-          <Field label="Capital" htmlFor={idOf("capital")} className="max-md:w-full">
-            <select id={idOf("capital")} value={context.capital ?? ""} onChange={(e) => apply({ capital: e.target.value })} className={cn(fieldClass(Boolean(context.capital)), "w-full max-md:h-11 md:w-32")}>
+          <Field label="Capital" htmlFor={idOf("capital")} className="max-md:w-full xl:w-full">
+            <select id={idOf("capital")} value={context.capital ?? ""} onChange={(e) => apply({ capital: e.target.value })} className={cn(fieldClass(Boolean(context.capital)), "w-full max-md:h-11 md:w-32 xl:w-full")}>
               <option value="">All capital</option>
               {CAPITAL_KINDS.map((kind) => <option key={kind} value={kind}>{CAPITAL_KIND_LABELS[kind]}</option>)}
             </select>
           </Field>
-          <Field label="Market" htmlFor={idOf("market")} className="max-md:w-full">
-            <select id={idOf("market")} value={context.market ?? ""} onChange={(e) => apply({ market: e.target.value })} className={cn(fieldClass(Boolean(context.market)), "w-full max-md:h-11 md:w-32")}>
+          <Field label="Market" htmlFor={idOf("market")} className="max-md:w-full xl:w-full">
+            <select id={idOf("market")} value={context.market ?? ""} onChange={(e) => apply({ market: e.target.value })} className={cn(fieldClass(Boolean(context.market)), "w-full max-md:h-11 md:w-32 xl:w-full")}>
               <option value="">All markets</option>
               {MARKETS.map((market) => <option key={market} value={market}>{marketLabel(market)}</option>)}
             </select>
           </Field>
           {context.view === "log" ? (
-            <Field label="Status" htmlFor={idOf("status")} className="max-md:w-full">
-              <select id={idOf("status")} value={context.status ?? ""} onChange={(e) => apply({ status: e.target.value })} className={cn(fieldClass(Boolean(context.status)), "w-full max-md:h-11 md:w-32")}>
+            <Field label="Status" htmlFor={idOf("status")} className="max-md:w-full xl:w-full">
+              <select id={idOf("status")} value={context.status ?? ""} onChange={(e) => apply({ status: e.target.value })} className={cn(fieldClass(Boolean(context.status)), "w-full max-md:h-11 md:w-32 xl:w-full")}>
                 <option value="">Any status</option>
                 <option value="open">Open</option>
                 <option value="closed">Closed</option>
               </select>
             </Field>
           ) : null}
-          <div role="group" aria-label="Date range" className="flex shrink-0 items-center gap-2 max-md:w-full">
-            <span aria-hidden="true" className="label text-faint max-md:hidden">Days</span>
+          <div role="group" aria-label="Date range" className="flex shrink-0 items-center gap-2 max-md:w-full xl:flex-col xl:items-stretch xl:gap-4">
+            <span aria-hidden="true" className="label text-faint max-md:hidden xl:hidden">Days</span>
             <Field label="From day" htmlFor={idOf("from")} className="max-md:flex-1">
-              <input id={idOf("from")} type="date" value={from} max={to || undefined} onChange={(e) => dateChange("from", e.target.value)} onBlur={(e) => dateBlur("from", e.target.value)} className={cn(fieldClass(Boolean(context.from)), "w-full max-md:h-11 md:w-36")} />
+              <input id={idOf("from")} type="date" value={from} max={to || undefined} onChange={(e) => dateChange("from", e.target.value)} onBlur={(e) => dateBlur("from", e.target.value)} className={cn(fieldClass(Boolean(context.from)), "w-full max-md:h-11 md:w-36 xl:w-full")} />
             </Field>
-            <span aria-hidden="true" className="text-faint text-small">to</span>
+            <span aria-hidden="true" className="text-faint text-small xl:hidden">to</span>
             <Field label="To day" htmlFor={idOf("to")} className="max-md:flex-1">
               <input
                 id={idOf("to")}
@@ -192,19 +197,19 @@ export function TradesFilters({
                 aria-describedby={rangeError ? errorId : undefined}
                 onChange={(e) => dateChange("to", e.target.value)}
                 onBlur={(e) => dateBlur("to", e.target.value)}
-                className={cn(fieldClass(Boolean(context.to)), "w-full max-md:h-11 md:w-36", rangeError && "border-error")}
+                className={cn(fieldClass(Boolean(context.to)), "w-full max-md:h-11 md:w-36 xl:w-full", rangeError && "border-error")}
               />
             </Field>
           </div>
           {active > 0 && !hideClear ? (
-            <button type="button" onClick={clear} className="text-muted hover:text-text ease-out-soft h-10 cursor-pointer rounded-lg px-2 text-small underline-offset-4 transition-colors duration-150 hover:underline max-md:h-11">
+            <button type="button" onClick={clear} className="text-muted hover:text-text ease-out-soft h-10 cursor-pointer rounded-lg px-2 text-small underline-offset-4 transition-colors duration-150 hover:underline max-md:h-11 xl:self-start xl:px-0">
               Clear filters
             </button>
           ) : null}
         </div>
 
-        <Field label="Sort" htmlFor={idOf("sort")} className="ml-auto">
-          <select id={idOf("sort")} value={context.sort} onChange={(e) => apply({ sort: e.target.value === "newest" ? "" : e.target.value })} className={cn(FIELD_CLASS, "max-md:h-11 md:w-36")}>
+        <Field label="Sort" htmlFor={idOf("sort")} className="ml-auto xl:ml-0 xl:border-line xl:border-t xl:pt-4">
+          <select id={idOf("sort")} value={context.sort} onChange={(e) => apply({ sort: e.target.value === "newest" ? "" : e.target.value })} className={cn(FIELD_CLASS, "max-md:h-11 md:w-36 xl:w-full")}>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
           </select>

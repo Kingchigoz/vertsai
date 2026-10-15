@@ -91,9 +91,10 @@ export function monthLabel(month: string, style: "short" | "long" = "short"): st
   return new Intl.DateTimeFormat("en-US", { month: style, timeZone: "UTC" }).format(date);
 }
 
+/** "14 Oct", or "14 Oct 2026" in full: day first, as every other date in Vertsai is written. */
 export function formatFinanceDate(date: string, style: "short" | "long" = "short"): string {
   const [y, m, d] = date.split("-").map(Number);
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat("en-GB", {
     month: "short",
     day: "numeric",
     year: style === "long" ? "numeric" : undefined,

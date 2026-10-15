@@ -8,6 +8,7 @@ import type { CapitalKind } from "@/lib/trading/accounts";
 import { PRESENCE_COOKIE, parsePresence, readCookie } from "@/lib/presence";
 import { SkeletonLine } from "@/components/ui/FormSkeleton";
 
+import { FinanceHeaderSkeleton } from "./FinanceHeader";
 import { FINANCE_MEMORY_KEY, kindFrom, memoryFor, recordsFrom, withKinds, withRecords } from "./presentation-memory";
 
 /*
@@ -115,13 +116,10 @@ export function FinanceLoadingFrame({ children }: { children: React.ReactNode })
   const records = useLoadingRecords(accountId);
   const overview = tabFromPath(usePathname()) === "overview";
   const tabs = kind === "funded" || kind === "cash" ? 4 : 5;
+  /* The redesigned header's own shape (2026-10-14): no mountain, tabs and period on one rule. */
   return (
     <>
-      <div className="border-line mt-5 flex h-11 items-center gap-8 border-b">
-        {Array.from({ length: tabs }, (_, i) => (
-          <SkeletonLine key={i} className="h-4 w-20" />
-        ))}
-      </div>
+      <FinanceHeaderSkeleton tabs={tabs} />
       {overview && records !== true ? null : (
         <>
           {children}
@@ -137,23 +135,12 @@ export function FinanceLoadingFrame({ children }: { children: React.ReactNode })
  * the content-only skeleton a tab change shows inside the persistent shell.
  */
 export function FinanceLoadingLowerRow() {
-  const kind = useLoadingKind();
-  /* A funded Overview closes with four panels; an evaluation or personal one with two. Unknown keeps the original four. */
-  const lower = kind === "evaluation" || kind === "cash" ? 2 : 4;
+  /* The Overview's lower row in the redesign: three panels side by side from xl. */
   return (
-    <>
-      {lower === 2 ? (
-        <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-          <SkeletonLine className="h-64 rounded-2xl" />
-          <SkeletonLine className="h-64 rounded-2xl" />
-        </div>
-      ) : (
-        <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((i) => (
-            <SkeletonLine key={i} className="h-64 rounded-2xl" />
-          ))}
-        </div>
-      )}
-    </>
+    <div className="mt-4 grid gap-4 xl:grid-cols-12 xl:gap-5">
+      <SkeletonLine className="h-64 rounded-[1.25rem] xl:col-span-4" />
+      <SkeletonLine className="h-64 rounded-[1.25rem] xl:col-span-4" />
+      <SkeletonLine className="h-64 rounded-[1.25rem] xl:col-span-4" />
+    </div>
   );
 }

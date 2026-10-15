@@ -50,7 +50,7 @@ function TradesDemo({ bare = false }: { bare?: boolean }) {
 
 function AccountsDemo({ bare = false }: { bare?: boolean }) {
   const accounts = [
-    ["Personal", "Cash", "Of plan followed", "84%"],
+    ["Personal", "Cash", "Plan followed", "84%"],
     ["MAX50", "Evaluation", "Profit target", "62%"],
     ["Funded 50K", "Funded", "Daily loss used", "28%"],
   ];

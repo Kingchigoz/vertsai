@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { paidAccessRefusal } from "@/lib/billing/access";
 import { coachById, profileComplete, type CoachProfile } from "@/lib/coach";
 import type { ReplyProblem } from "@/lib/coach-errors";
 import { DAILY_REPLY_LIMIT, coachModelConfigured, dispatchCoachPrompt, verifyCoachAppCheck } from "@/lib/coach-provider";
@@ -124,6 +125,8 @@ export interface StartState {
  */
 export async function startConversationAction(_state: StartState, formData: FormData): Promise<StartState> {
   const { uid, profile } = await requireTrader();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { error: refusal };
   const subject = subjectFromForm(formData);
   if (!subject) return { error: "That can't be started. Try again from Coach." };
 
@@ -180,6 +183,8 @@ export type ConversationResult =
  */
 export async function sendMessageAction(conversationId: string, expectedCount: number, text: string, appCheckToken?: string): Promise<ConversationResult> {
   const { uid, profile } = await requireTrader();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, error: refusal };
   const message = readMessageText(text);
   if (!message.ok) return { ok: false, error: message.reason };
   if (!isSafeRecordId(conversationId) || !Number.isInteger(expectedCount)) return { ok: false, error: "That conversation isn't available." };
@@ -220,6 +225,8 @@ export async function sendMessageAction(conversationId: string, expectedCount: n
  */
 export async function requestReplyAction(conversationId: string, retryOf: string | null, appCheckToken?: string): Promise<ConversationResult> {
   const { uid, profile } = await requireTrader();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { ok: false, error: refusal };
   const conversation = await getConversation(uid, conversationId);
   if (!conversation) return { ok: false, error: "That conversation isn't available." };
   try {
@@ -296,6 +303,8 @@ export interface CommitmentState {
 
 export async function addCommitmentAction(state: CommitmentState, formData: FormData): Promise<CommitmentState> {
   const { uid } = await requireTrader();
+  const refusal = await paidAccessRefusal(uid);
+  if (refusal) return { error: refusal, saved: state.saved };
   const text = readCommitmentText(formData.get("text"));
   if (!text.ok) return { error: text.reason, saved: state.saved };
   const conversationId = formData.get("conversationId");
@@ -312,6 +321,7 @@ export async function addCommitmentAction(state: CommitmentState, formData: Form
 
 export async function settleCommitmentAction(formData: FormData): Promise<void> {
   const { uid } = await requireTrader();
+  if (await paidAccessRefusal(uid)) return;
   const id = formData.get("commitmentId");
   const status = formData.get("status");
   if (typeof id !== "string" || (status !== "kept" && status !== "released")) return;

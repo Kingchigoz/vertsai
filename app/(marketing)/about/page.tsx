@@ -1,119 +1,147 @@
-import { LoopCycle } from "@/components/marketing/diagrams/LoopCycle";
-import { Mirror } from "@/components/marketing/diagrams/Mirror";
-import { TheLimit } from "@/components/marketing/diagrams/TheLimit";
-import { TwoLayers } from "@/components/marketing/diagrams/TwoLayers";
-import { MirrorVisual } from "@/components/site/IntroVisuals";
-import { Closing, PageIntro } from "@/components/site/Parts";
+import Image from "next/image";
+
+import { AboutHero } from "@/components/site/about/AboutHero";
+import { FounderBill } from "@/components/site/about/FounderBill";
+import { TruthVisual } from "@/components/site/IntroVisuals";
+import { Closing } from "@/components/site/Parts";
+import { PRICE, PRICE_LABEL } from "@/lib/pricing";
 
 export const metadata = {
   title: "About",
-  description:
-    "Why Vertsai exists: most trading tools focus on the trade. Vertsai is built around what your trading history can teach you about the trader making the decisions.",
+  description: `Meet the team behind Vertsai, and why a trader built a trading performance and development platform that costs ${PRICE_LABEL} for the full platform.`,
 };
 
-const UNDER_UNCERTAINTY = [
-  "How you wait.",
-  "How you decide.",
-  "How you handle risk.",
-  "How you respond to mistakes.",
-  "How you keep commitments.",
-  "How you adapt when the information changes.",
+const FOUNDER = {
+  name: "Emmanuel",
+  role: "Founder and CEO",
+  line: "A trader first. Started Vertsai to build the journal that was missing.",
+  src: "/brand/team-king-logo.webp",
+  alt: "Emmanuel, founder and CEO of Vertsai",
+};
+
+/* Theo stands between Nora and Sophia. */
+const TEAM = [
+  {
+    name: "Nora",
+    role: "AI coach",
+    line: "Insightful, encouraging, focused. Spots what keeps repeating and asks whether it rings true.",
+    src: "/brand/team-nora-logo.webp",
+    alt: "Nora, a Vertsai AI coach",
+  },
+  {
+    name: "Theo",
+    role: "AI coach",
+    line: "Supportive, strategic, motivating. Turns what your trades show into a plan for the next session.",
+    src: "/brand/team-theo-logo.webp",
+    alt: "Theo, a Vertsai AI coach",
+  },
+  /* Codex/King: Vertsai has no support assistant yet; until it does, Sophia's line must
+     not promise a chat or say how to reach her. */
+  {
+    name: "Sophia",
+    role: "AI support specialist",
+    line: "Helps with questions about your account and how Vertsai works.",
+    src: "/brand/team-sophia.webp",
+    alt: "Sophia, Vertsai's AI support specialist",
+  },
 ];
 
 /**
- * About, set as an essay: four short chapters, each a statement, its reasoning, and the
- * diagram that makes it concrete. Read in one column at a reading measure, because it is
- * read rather than scanned.
+ * About: the team first, staged like the homepage; then the founder's story in four
+ * chapters that alternate night and daylight as the homepage does. The bill is the one
+ * moment that plays; the coach exchange is the product saying chapter three's point.
  */
-function Chapter({
-  title,
-  children,
-  figure,
-}: {
-  title: string;
-  children: React.ReactNode;
-  figure?: React.ReactNode;
-}) {
-  return (
-    <section className="s-rule">
-      <div className="s-wrap s-section grid gap-10 lg:grid-cols-12 lg:gap-16">
-        <h2 className="s-faint text-[0.9375rem] lg:col-span-3 lg:pt-3">{title}</h2>
-        <div className="lg:col-span-8">
-          {children}
-          {figure ? <div className="s-figure mt-12">{figure}</div> : null}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 export default function AboutPage() {
   return (
     <>
-      <PageIntro
-        title="Trading is a mirror."
-        lead="Trading produces more than financial results. It creates a record of how someone behaves under uncertainty, and almost no trading tool is built to read it."
-        aside={<MirrorVisual />}
-      />
+      <AboutHero founder={FOUNDER} team={TEAM} />
 
-      <Chapter title="What it records" figure={<Mirror />}>
-        <p className="s-statement">Every trade is also a record of the person who took it.</p>
-        <p className="s-body mt-7">
-          Whether you trade equities, futures, options or currencies, the market asks the same
-          questions of whoever is trading it. Your history answers them, whether or
-          not anyone is reading.
-        </p>
-        <ul className="mt-10 grid gap-x-10 sm:grid-cols-2">
-          {UNDER_UNCERTAINTY.map((item) => (
-            <li key={item} className="border-t border-[var(--s-line)] py-4 text-[1.0625rem]">
-              {item}
-            </li>
-          ))}
-        </ul>
-      </Chapter>
-
-      <Chapter title="The question" figure={<TwoLayers />}>
-        <p className="s-body">
-          Most trading tools focus primarily on the trade. What was bought, what was sold,
-          what it returned. That is useful, but it is not nearly enough. The trade is the
-          output, and the trader is the one who produced it.
-        </p>
-        <p className="s-statement mt-8">
-          Vertsai is being built around a different question: what can your trading history
-          teach you about the trader making those decisions?
-        </p>
-        <p className="s-body mt-8">
-          Trades, playbooks, reflections, execution data and AI, used together to help you
-          understand recurring behaviour, improve your process, and deliberately develop the
-          person behind the decisions.
-        </p>
-      </Chapter>
-
-      <Chapter title="The limit" figure={<TheLimit />}>
-        <blockquote className="border-l border-[var(--s-emerald)] pl-6 lg:pl-8">
-          <p className="s-statement">
-            Trading behaviour can reveal useful patterns. It should never be treated as a
-            diagnosis of who someone is.
+      {/* ─────────────────────────────────────────── one: the effort */}
+      <section className="s-rule">
+        <div className="s-wrap s-section grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <p className="s-statement lg:col-span-8">
+            I wasn&apos;t short on effort.{" "}
+            <span className="s-muted">I was short on a clear picture of myself.</span>
           </p>
-        </blockquote>
-        <p className="s-body mt-8">
-          Vertsai shows the evidence and asks whether it resonates. You decide whether the
-          connection is meaningful. It helps you investigate. It does not tell you who you
-          are.
-        </p>
-      </Chapter>
+          <div className="lg:col-span-4 lg:pt-2">
+            <p className="s-body">
+              When I started trading I watched the charts, took the trades and wrote them down.
+              The numbers told me I was losing. Nothing told me why: why the same mistakes kept
+              coming back, which days I traded my plan and which days I traded my mood.
+            </p>
+          </div>
+        </div>
+      </section>
 
-      <Chapter title="The long term" figure={<LoopCycle />}>
-        <p className="s-statement">
-          Use trading as a mirror to help develop the person behind the trades.
-        </p>
-        <p className="s-body mt-8">
-          A trader who has used Vertsai for years should end up with more than a trade
-          archive. They should have a development history: where hesitation declined, where
-          patience improved, which behaviours return under stress, which rules became
-          automatic, and which lessons genuinely changed the process.
-        </p>
-      </Chapter>
+      {/* ─────────────────────────────────────────── two: the bill */}
+      <section className="s-light">
+        <div className="s-wrap s-section grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-6">
+            <h2 className="s-h2">The help existed. It just cost more than I could justify.</h2>
+            <p className="s-body mt-6">
+              Tools for understanding my trading often came with subscriptions I struggled to
+              justify while I was still learning and losing money. Even then, tracking my trades
+              was only part of what I needed. I wanted to understand my patterns, learn from my
+              decisions and know what to work on next.
+            </p>
+            <p className="s-body mt-4">
+              That&apos;s why I started building Vertsai: to make that support more accessible and
+              bring performance analysis, reflection and development into one place.
+            </p>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8">
+            <FounderBill />
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────── three: the build */}
+      <section className="s-rule">
+        <div className="s-wrap s-section grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <h2 className="s-h2">
+              So I built the platform I was looking for.
+              <span className="s-muted block">One that helps you understand how you trade.</span>
+            </h2>
+            <p className="s-body mt-6">
+              Vertsai brings your plans, trades and reflections together so you can see where your
+              execution matched your intentions and where it didn&apos;t. It looks beyond profit and
+              loss to highlight recurring patterns, while AI-assisted coaching helps you reflect on
+              what they mean and decide what to work on next.
+            </p>
+            <p className="s-body mt-4">You bring the context. Vertsai helps you see the connections.</p>
+          </div>
+          <div className="lg:col-span-7">
+            <TruthVisual />
+          </div>
+        </div>
+      </section>
+
+      {/* ─────────────────────────────────────────── four: the price, signed */}
+      <section className="s-rule">
+        <div className="s-wrap s-section grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+          <blockquote className="lg:col-span-7">
+            <p className="s-display">
+              The full Vertsai platform is {PRICE.symbol}
+              {PRICE.amount} a {PRICE.period}.{" "}
+              <span className="s-muted">
+                Getting better shouldn&apos;t depend on already being profitable.
+              </span>
+            </p>
+            <footer className="mt-10 flex items-baseline gap-4">
+              <span className="s-hand text-[2.5rem] leading-none text-[var(--s-emerald-light)]">Emmanuel</span>
+              <span className="s-small">Founder and CEO, Vertsai</span>
+            </footer>
+          </blockquote>
+          <Image
+            src={FOUNDER.src}
+            alt={FOUNDER.alt}
+            width={1145}
+            height={1374}
+            className="s-portrait w-full max-w-[18rem] object-cover sm:max-w-[26rem] object-top lg:col-span-4 lg:col-start-9 lg:justify-self-end"
+          />
+        </div>
+      </section>
 
       <Closing />
     </>

@@ -5,8 +5,8 @@ import { describe, it } from "node:test";
 import ts from "typescript";
 
 /*
- * The mountain behind the major workspaces — Finance, Calendar and Stats, Playbook,
- * Accounts and Account Detail — is one component, drawn by a page and by the loading
+ * The mountain behind the workspaces that keep it (Accounts and Account Detail; Finance, Calendar,
+ * Playbook, Insights, the account forms and Coach dropped it on 2026-10-14) is one component, drawn by a page and by the loading
  * boundary it streams in behind. Two failures are invisible in a still frame and obvious
  * in motion: a page with a mountain behind a skeleton without one (the mountain pops in
  * after the heading on a cold visit), and a skeleton with a mountain in front of a page
@@ -48,11 +48,11 @@ function boundaryOf(page: string): string | null {
   return null;
 }
 
-const MOUNTAIN_PAGE_TAGS = ["WorkspaceBackdrop", "FinanceShell", "FinanceWorkspace"];
+const MOUNTAIN_PAGE_TAGS = ["WorkspaceBackdrop"];
 const drawsMountain = (tags: Set<string>) => MOUNTAIN_PAGE_TAGS.some((tag) => tags.has(tag));
 
 /*
- * A workspace whose shell persists across its tabs (Finance) draws the mountain in a layout
+ * A workspace whose shell persists across its pages (Coach) draws the mountain in a layout
  * rather than in each page. Such a page is drawn with the mountain, and the skeleton that
  * matters for it is the one ABOVE that layout: a loading file in the layout's own folder is
  * nested inside the layout and never stands in for it.
@@ -70,7 +70,7 @@ const pages = files(APP, "page.tsx").map((path) => {
   const own = read(path);
   const layout = layoutAbove(path);
   /* Drawn by its persistent layout: tagged as drawing it, and arriving behind the skeleton above that layout. */
-  return layout ? { path, imports: own.imports, tags: new Set([...own.tags, "FinanceWorkspace"]), boundary: boundaryAbove(layout) } : { path, ...own, boundary: undefined };
+  return layout ? { path, imports: own.imports, tags: new Set([...own.tags, "WorkspaceBackdrop"]), boundary: boundaryAbove(layout) } : { path, ...own, boundary: undefined };
 });
 /*
  * Trades' boundary also serves the importer, which has no mountain, so it cannot wrap every
@@ -85,12 +85,8 @@ const name = (path: string) => relative(ROOT, path);
 describe("the workspace mountain", () => {
   it("is drawn by every workspace this treatment was approved for", () => {
     const expected = [
-      "app/app/finance/(workspace)/page.tsx",
-      "app/app/calendar/page.tsx",
-      "app/app/playbook/page.tsx",
       "app/app/accounts/page.tsx",
       "app/app/accounts/[accountId]/page.tsx",
-      "app/app/ai-coach/(workspace)/page.tsx",
     ];
     for (const path of expected) {
       const page = pages.find((p) => name(p.path) === path);

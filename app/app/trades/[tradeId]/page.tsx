@@ -19,7 +19,7 @@ import { TradeFills } from "@/components/app/trades/TradeFills";
 import { TradeChartPanel } from "@/components/app/trades/TradeChartPanel";
 import { TradeJournalForm } from "@/components/app/trades/TradeJournalForm";
 import { ChartSkeleton, FillsSkeleton, JournalSkeleton, OverviewSkeleton, type TradeIdentityView } from "@/components/app/trades/TradeDetail";
-import { TradePanel, SkeletonBar, quantityText } from "@/components/app/trades/trades-ui";
+import { TradePanel, SkeletonBar, heldText, priceText, quantityText } from "@/components/app/trades/trades-ui";
 import { buttonClassName } from "@/components/ui/Button";
 import { workspaceTheme } from "@/components/app/workspace-theme";
 import { WorkspaceBackdrop } from "@/components/app/WorkspaceMountain";
@@ -57,7 +57,7 @@ async function Audit({uid,trade,hideHref}:{uid:string;trade:Trade;hideHref:strin
 async function Chart({uid,trade,account}:{uid:string;trade:Trade;account:TradingAccount}) {
   const [screenshots,theme]=await Promise.all([getScreenshotPreviews(uid,trade.id),workspaceTheme(uid)]);
   const resolution=resolveTradingViewSymbol({symbol:trade.symbol,instrument:trade.instrument});
-  return <TradeChartPanel resolution={resolution} symbol={trade.symbol} theme={theme} openedAt={trade.openedAt} closedAt={trade.closedAt} timezone={account.timezone} screenshots={<TradeScreenshots tradeId={trade.id} screenshots={screenshots} actions={{reserve:reserveScreenshotAction,finalize:finalizeScreenshotAction,abandon:abandonScreenshotAction,remove:deleteScreenshotAction,signOriginal:signScreenshotOriginalAction}}/>}/>;
+  return <TradeChartPanel resolution={resolution} symbol={trade.symbol} theme={theme} openedAt={trade.openedAt} closedAt={trade.closedAt} timezone={account.timezone} trade={{direction:trade.direction,size:`${quantityText(trade.quantity)} ${quantityUnitFor(trade.quantity,trade.quantityUnit)}`,entry:priceText(trade.avgEntry,trade.market),exit:trade.avgExit?priceText(trade.avgExit,trade.market):null,held:heldText(trade.openedAt,trade.closedAt)}} screenshots={<TradeScreenshots tradeId={trade.id} screenshots={screenshots} preview={4} actions={{reserve:reserveScreenshotAction,finalize:finalizeScreenshotAction,abandon:abandonScreenshotAction,remove:deleteScreenshotAction,signOriginal:signScreenshotOriginalAction}}/>}/>;
 }
 async function Journal({uid,trade,timezone}:{uid:string;trade:Trade;timezone:string}) { return <TradeJournalForm key={trade.id} tradeId={trade.id} timezone={timezone} initial={await getTradeJournal(uid,trade.id,trade)}/>; }
 function Fills({trade,row,base,offset,note}:{trade:Trade;row:TradeRowView;base:TradeDetailBaseView;offset:unknown;note?:string|null}) {

@@ -88,10 +88,11 @@ describe("Finance tab pages", () => {
   it("renders Payouts and Allocation on an evaluation as a funded-only explanation, never the real screens", () => {
     const payouts = readFileSync(new URL("../app/app/finance/(workspace)/payouts/page.tsx", import.meta.url), "utf8");
     const allocation = readFileSync(new URL("../app/app/finance/(workspace)/allocation/page.tsx", import.meta.url), "utf8");
-    // The guard comes before any data is loaded, so nothing payout-shaped is rendered or offered.
-    assert.ok(payouts.indexOf("if (!acceptsPayouts(account))") < payouts.indexOf("loadFinance(ctx)"));
+    // The guard comes before anything payout-shaped is rendered or offered. The records are read
+    // first only for the header's standing (redesign, 2026-10-14).
+    assert.ok(payouts.indexOf("if (!acceptsPayouts(account))") < payouts.indexOf("<MoneyFlowView"));
     assert.match(payouts, /An evaluation does not pay out\. Payouts are recorded on the funded account it leads to\./);
-    assert.ok(allocation.indexOf('if (account.capitalKind === "evaluation")') < allocation.indexOf("loadFinance(ctx)"));
+    assert.ok(allocation.indexOf('if (account.capitalKind === "evaluation")') < allocation.indexOf("<AllocationView"));
     assert.match(allocation, /Only funded accounts receive payouts/);
   });
 });
@@ -123,43 +124,43 @@ describe("switching between accounts never returns an active trader to the first
 });
 
 describe("a personal Overview speaks of capital, never of payouts or profit", () => {
-  const personal = ["PersonalFigures", "WithdrawalsPanel", "ExpensesPanel"].map((name) => declaration("app/app/finance/(workspace)/page.tsx", name));
+  /* The redesigned Overview (2026-10-14): one page, with a personal branch inside it. */
+  const page = readFileSync(new URL("../app/app/finance/(workspace)/page.tsx", import.meta.url), "utf8");
+  const personalLabels = [...page.matchAll(/personal \? "([^"]+)"/g)].map((m) => m[1]!);
 
-  it("names its figures Deposited, Withdrawn, Expenses and Net cash flow", () => {
-    const figures = personal[0];
-    for (const label of ["Deposited", "Withdrawn", "Expenses", "Net cash flow"]) assert.match(figures, new RegExp(`label="${label}"`));
-    assert.match(figures, /Not trading P&L\./);
-    // Net cash flow is cash movement: never coloured as a gain or a loss.
-    assert.doesNotMatch(figures, /tone=/);
+  it("names its figures Taken out, Put in and spent, and Net cash flow, never coloured as a gain or a loss", () => {
+    for (const label of ["Taken out", "Put in and spent", "Net cash flow"]) assert.ok(personalLabels.includes(label), label);
+    assert.match(page, /tone=\{personal \? "plain" : "in"\}/);
+    assert.match(page, /tone=\{personal \? "plain" : inMinor - outMinor >= 0 \? "in" : "out"\}/);
+    assert.match(page, /Below: deposits and expenses\. Not trading P&L\./);
   });
 
   it("uses none of the words that would make a deposit income or a withdrawal profit", () => {
-    for (const source of personal) {
-      assert.doesNotMatch(source, /[Pp]ayout|[Pp]rofit|Money in|Money out|Net result|[Tt]rading return|ROI/);
-      // P&L appears only to say what net cash flow is not.
-      for (const match of source.matchAll(/P&L/g)) assert.equal(source.slice(match.index! - 12, match.index), "Not trading ");
-    }
+    for (const label of personalLabels) assert.doesNotMatch(label, /[Pp]ayout|[Pp]rofit|Money in|Money out|Net result|[Tt]rading return|ROI/);
   });
 
   it("draws a deposit in the neutral slate, never the loss red", () => {
-    const charts = readFileSync(new URL("../components/app/finance/FinanceCharts.tsx", import.meta.url), "utf8");
-    assert.match(charts, /const DEPOSIT_COLOR = "var\(--fin-other\)";/);
-    assert.match(charts, /const EXPENSE_COLOR = "var\(--color-error\)";/);
+    // The month chart draws a personal account's bars in neutral tones only.
+    const parts = readFileSync(new URL("../components/app/finance/OverviewParts.tsx", import.meta.url), "utf8");
+    assert.match(parts, /personal \? "bg-text\/60" : "bg-accent"/);
+    assert.match(parts, /personal \? "bg-text\/25" : "bg-error\/80"/);
   });
 
-  it("says withdrawal, not payout, when a personal account has nothing allocated", () => {
-    const summary = declaration("app/app/finance/(workspace)/page.tsx", "AllocationSummary");
-    assert.match(summary, /No allocated \$\{noun\}s in this period/);
-    assert.match(summary, /Completed withdrawals appear in Allocation/);
+  it("says withdrawal, not payout, when a personal account has something to allocate", () => {
+    assert.match(page, /const noun = personal \? "withdrawal" : "payout";/);
+    assert.match(page, /personal \? "No withdrawals in this period\." : "No payouts in this period\."/);
   });
 });
 
 describe("recording a deposit", () => {
   it("groups every personal category, keeping a deposit with withdrawals and apart from expenses", () => {
-    const groups = declaration("components/app/finance/EntryForm.tsx", "PERSONAL_GROUPS");
-    const listed = [...groups.matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
-    assert.deepEqual([...listed].sort(), [...categoriesFor("cash")].sort(), "each personal category appears exactly once");
-    assert.match(groups, /label: "Your capital", categories: \["deposit", "withdrawal"\]/);
+    // "What is it?" (redesign, 2026-10-14): deposit and withdrawal are their own kinds, apart from expenses and credits.
+    const kindOf = declaration("components/app/finance/EntryForm.tsx", "kindOf");
+    assert.match(kindOf, /if \(category === "deposit" \|\| category === "withdrawal"\) return category;/);
+    assert.match(kindOf, /return category === "refund" \|\| category === "other_income" \? "credit" : "expense";/);
+    const form = readFileSync(new URL("../components/app/finance/EntryForm.tsx", import.meta.url), "utf8");
+    assert.match(form, /personal \? \["deposit", "withdrawal", "expense", "credit"\]/);
+    assert.ok(categoriesFor("cash").every((c) => ["deposit", "withdrawal", "platform_data", "software_tools", "other_cost", "refund", "other_income"].includes(c)), "every personal category has a kind");
   });
 
   it("starts a new personal account with a deposit", () => {
@@ -178,7 +179,7 @@ describe("cancelling an Add dialog", () => {
   });
 
   it("returns to the launching Overview on cancel and stays put on save, in every Add dialog", () => {
-    for (const name of ["TransactionsView", "EvaluationsView", "WithdrawalsView", "PayoutsView"]) {
+    for (const name of ["TransactionsView", "EvaluationsView", "PayoutsView"]) {
       const source = view(name);
       assert.match(source, /const exit = useAddExit\(\);/, name);
       assert.match(source, /setAdding\((false|null)\);\s*exit\.cancel\(\);/, `${name}: Cancel, ×, Escape and the backdrop all return to the launch context`);
@@ -205,8 +206,9 @@ describe("the Finance loading skeleton follows the kind of account", () => {
   const shape = readFileSync(new URL("../components/app/finance/FinanceLoadingShape.tsx", import.meta.url), "utf8");
   const chrome = readFileSync(new URL("../components/app/finance/FinanceChrome.tsx", import.meta.url), "utf8");
 
-  it("ends with two panels for an evaluation or personal Overview, four for funded or unknown", () => {
-    assert.match(shape, /const lower = kind === "evaluation" \|\| kind === "cash" \? 2 : 4;/);
+  it("ends with the Overview\u2019s three panels, and the account\u2019s own number of tabs", () => {
+    // The redesigned Overview closes with the same three panels for every kind (2026-10-14).
+    assert.match(shape, /export function FinanceLoadingLowerRow\(\) \{[\s\S]*?xl:col-span-4[\s\S]*?xl:col-span-4[\s\S]*?xl:col-span-4/);
     assert.match(shape, /const tabs = kind === "funded" \|\| kind === "cash" \? 4 : 5;/);
     for (const kind of ["evaluation", "funded", "cash"] as const) {
       assert.equal(kind === "funded" || kind === "cash" ? 4 : 5, tabsFor(kind).length, `${kind}'s skeleton has its own number of tabs`);
@@ -278,7 +280,8 @@ describe("the persistent Finance workspace", () => {
     assert.match(workspace, /<FinanceShell\b/);
     assert.match(workspace, /usePathname\(\)/);
     assert.match(workspace, /useSearchParams\(\)/);
-    assert.match(workspace, /accountHref=\{\(next\) => href\(tabAfterSwitch\(tab, kindOf\(next\.account\)\), \{ account: next\.account \}\)\}/, "switching keeps the tab when the next account has it");
+    assert.match(src("components/app/finance/FinanceHeader.tsx"), /financeHref\(tabAfterSwitch\(view\.tab, a\.kind\)/, "switching keeps the tab when the next account has it");
+    assert.match(workspace, /<ShellAccountsProvider accounts=\{listed\}>/, "the switcher lists the accounts the layout read");
     for (const { name, source } of pages) {
       assert.doesNotMatch(source, /FinanceShell\b|shellLinks|WorkspaceMountain|WorkspaceBackdrop/, `${name} draws no shell of its own`);
     }
@@ -287,7 +290,7 @@ describe("the persistent Finance workspace", () => {
   it("asks for a fresh layout when the page and the shell disagree about the first-run", () => {
     const overview = pages[0].source;
     assert.match(overview, /if \(mode === "first-run"\) return <FinanceShellExpected shown=\{false\} \/>;/);
-    assert.equal(overview.match(/<FinanceShellExpected shown \/>/g)?.length, 2, "the empty account and the workspace both expect the shell");
+    assert.equal(overview.match(/<FinanceShellExpected shown \/>/g)?.length, 3, "the empty account and the workspace (evaluation, and funded or personal) all expect the shell");
     assert.match(src("components/app/finance/FinanceWorkspace.tsx"), /if \(actual === shown \|\| asked\.current\) return;\s*asked\.current = true;\s*router\.refresh\(\);/);
   });
 
@@ -299,7 +302,7 @@ describe("the persistent Finance workspace", () => {
     assert.match(tab, /data-route-loading="Finance content"/);
     assert.doesNotMatch(tab, /WorkspaceLoadingBackdrop|WorkspaceMountain|FinanceLoadingFrame|<h1/, "nothing the shell already shows");
     assert.match(tab, /<FinanceLoadingLowerRow \/>/);
-    assert.match(entry, /<WorkspaceLoadingBackdrop>/);
+    assert.doesNotMatch(entry, /WorkspaceLoadingBackdrop/, "no mountain since the redesign");
     assert.match(entry, /<FinanceLoadingFrame>/);
   });
 
@@ -311,7 +314,8 @@ describe("the persistent Finance workspace", () => {
     const overview = pages[0].source;
     assert.match(overview, /accountHasRecords \|\| \(await financeStartedElsewhere\(ctx\.uid, account\.id\)\)/, "only an empty account asks about the others");
     assert.match(overview, /listAccountsLinkedTo\(ctx\.uid, account\.id\)/);
-    assert.match(overview, /getAccount\(ctx\.uid, account\.sourceAccountId\)/);
+    assert.match(src("app/app/finance/finance-standing.ts"), /getAccount\(ctx\.uid, account\.sourceAccountId\)/, "the break-even source, read once for the header and Overview");
+    assert.doesNotMatch(src("app/app/finance/finance-standing.ts"), /getRequestAccounts|listAccounts\(/, "the header never reads every account");
     const evaluations = pages.find((p) => p.name === "evaluations/page")!.source;
     assert.match(evaluations, /listAccountsLinkedTo\(ctx\.uid, account\.id\)/);
     for (const { name, source } of pages.slice(1)) assert.doesNotMatch(source, /allAccounts|listAccounts\(/, `${name} never reads every account`);

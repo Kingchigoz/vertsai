@@ -77,15 +77,17 @@ describe("the Playbook loading frames", () => {
     assert.doesNotMatch(entry, /WorkspaceMountain|WorkspaceBackdrop|WorkspaceLoadingBackdrop/);
   });
 
-  it("setups — draws the Playbook's own header, in its own column, under the mountain", () => {
-    assert.match(loading, /library=\{\s*<WorkspaceLoadingBackdrop>[\s\S]*?<AppPage className="pb-8">\s*<div className=\{SECTION_WIDTH\}>\s*<PlaybookHeader \/>/);
+  it("setups — draws the Playbook's own header, in its own column, without the mountain (as the page)", () => {
+    assert.match(loading, /library=\{\s*<div data-route-loading="Playbook">[\s\S]*?<AppPage className="pb-8">\s*<div className=\{SECTION_WIDTH\}>\s*<PlaybookHeader \/>/);
+    assert.doesNotMatch(loading, /WorkspaceLoadingBackdrop/);
+    assert.doesNotMatch(page, /WorkspaceBackdrop/);
     assert.match(page, /<AppPage className="pb-8">\s*<div className=\{SECTION_WIDTH\}>[\s\S]*?<PlaybookHeader \/>/, "the page's header is the same component");
     const library = loading.slice(loading.indexOf("library={"), loading.indexOf("other={"));
     assert.doesNotMatch(library, /FilterMenu|SetupCard|Skeleton|grid-cols/, "nothing below the header that depends on the setups");
   });
 
   it("keeps the setup, new-setup and edit frame — without an account chooser", () => {
-    assert.match(loading, /other=\{\s*<WorkspaceLoadingBackdrop>\s*<PlaybookLoading \/>\s*<\/WorkspaceLoadingBackdrop>/);
+    assert.match(loading, /other=\{<PlaybookLoading \/>\}/);
     /* Exactly PlaybookLoading's own body, from its declaration to its closing brace — nothing before or after it. */
     const start = routeLoading.indexOf("export function PlaybookLoading()");
     assert.ok(start >= 0, "PlaybookLoading still exists");

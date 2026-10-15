@@ -3,7 +3,6 @@
 import { quantityUnitFor } from "@/lib/trading/execution-language";
 
 import Link from "next/link";
-import { Info } from "lucide-react";
 
 import { newTradeHref } from "@/app/app/trades/trades-loading";
 import { cn } from "@/lib/cn";
@@ -13,6 +12,9 @@ import { Button, ButtonLink } from "@/components/ui/Button";
 import { Checkbox } from "@/components/ui/Checkbox";
 import { TradesFilters, TradesViewTabs, activeFilterCount, rawFilterParams } from "@/components/app/trades/TradesFilters";
 import { TradesPager } from "@/components/app/trades/TradesPager";
+import { TradesFirstRun } from "@/components/app/trades/TradesFirstRun";
+import { OpenPositionsNote } from "@/components/app/trades/TradesStates";
+import { glass } from "@/components/app/trades/glass";
 import {
   AmountFigure, Dash, PnlFigure, SideChip, StatusChip,
   dayText, heldText, marketLabel, priceText, quantityText,
@@ -108,7 +110,7 @@ function buildColumns(view: View, accountScoped: boolean): Column[] {
             key: "result", header: "Result", show: "always", align: "right",
             cell: (row) => (
               <div className="whitespace-nowrap">
-                <PnlFigure value={row.net} />
+                <PnlFigure value={row.net} className="text-[0.9375rem] font-semibold" />
                 {row.status === "open" ? <div className={SECOND}>Realized to date</div> : null}
               </div>
             ),
@@ -127,7 +129,7 @@ function buildColumns(view: View, accountScoped: boolean): Column[] {
             { key: "exits", header: "Partial exits", show: "2xl", align: "right", cell: (row) => (exit(row) ? <span className="tabular-nums">{exit(row)}</span> : <span className="text-faint">None yet</span>) },
             { key: "fills", header: "Fills", show: "2xl", align: "right", cell: (row) => <span className="tabular-nums">{row.fillCount.toLocaleString("en-US")}</span> },
             { key: "setup", header: "Setup", show: "2xl", cell: setup },
-            { key: "realized", header: "Realized to date", show: "always", align: "right", cell: (row) => <PnlFigure value={row.net} className="whitespace-nowrap" /> },
+            { key: "realized", header: "Realized to date", show: "always", align: "right", cell: (row) => <PnlFigure value={row.net} className="text-[0.9375rem] font-semibold whitespace-nowrap" /> },
           ]
         : [
             { key: "closed", header: "Closed", show: "always", cell: (row) => <span className="whitespace-nowrap tabular-nums">{dayText(row.tradingDay)}</span> },
@@ -138,12 +140,44 @@ function buildColumns(view: View, accountScoped: boolean): Column[] {
             { key: "size", header: "Size", show: "always", align: "right", cell: (row) => <Stack top={<span className="whitespace-nowrap tabular-nums">{sizeText(row)}</span>} bottom={heldText(row.openedAt, row.closedAt) ? <span className="2xl:hidden">Held {heldText(row.openedAt, row.closedAt)}</span> : null} /> },
             { key: "held", header: "Held", show: "2xl", align: "right", cell: (row) => <span className="whitespace-nowrap tabular-nums">{heldText(row.openedAt, row.closedAt) ?? <Dash label="Unknown" />}</span> },
             { key: "costs", header: "Costs", show: "2xl", align: "right", cell: (row) => <AmountFigure value={row.totalCosts} className="text-muted whitespace-nowrap" /> },
-            { key: "net", header: "Net P&L", show: "always", align: "right", cell: (row) => <PnlFigure value={row.net} className="whitespace-nowrap" /> },
+            { key: "net", header: "Net P&L", show: "always", align: "right", cell: (row) => <PnlFigure value={row.net} className="text-[0.9375rem] font-semibold whitespace-nowrap" /> },
           ];
-  return accountScoped ? columns.filter((column) => column.key !== "account") : columns;
+  /* The ledger groups rows under their day, so the day is a heading, not a column. */
+  const ledger = columns.filter((column) => !DAY_KEYS.has(column.key));
+  return accountScoped ? ledger.filter((column) => column.key !== "account") : ledger;
 }
 
-const ROW_FOCUS = "focus:outline-none focus:bg-surface/60 focus:shadow-[inset_2px_0_0_var(--color-accent)]";
+const DAY_KEYS = new Set(["day", "opened", "closed"]);
+
+/** Rows in list order, cut into runs that share a trading day. */
+function byDay(rows: TradeRowView[]): { day: string; rows: TradeRowView[] }[] {
+  const groups: { day: string; rows: TradeRowView[] }[] = [];
+  for (const row of rows) {
+    const last = groups.at(-1);
+    if (last && last.day === row.tradingDay) last.rows.push(row);
+    else groups.push({ day: row.tradingDay, rows: [row] });
+  }
+  return groups;
+}
+
+function weekday(day: string): string {
+  const [year, month, date] = day.split("-").map(Number);
+  if (!year || !month || !date) return "";
+  return new Intl.DateTimeFormat("en-US", { weekday: "long", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, date)));
+}
+
+/** A day's heading in the ledger: the date large, the weekday and how many trades beside it. */
+function DayHeading({ day, count, view }: { day: string; count: number; view: View }) {
+  const noun = view === "open" ? (count === 1 ? "position opened" : "positions opened") : view === "closed" ? (count === 1 ? "position closed" : "positions closed") : count === 1 ? "trade" : "trades";
+  return (
+    <div className="flex items-baseline gap-3">
+      <span className="text-text text-[0.9375rem] font-semibold tracking-[-0.01em] tabular-nums">{dayText(day)}</span>
+      <span className="text-faint text-[0.75rem]">{weekday(day)} · {count} {noun}</span>
+    </div>
+  );
+}
+
+const ROW_FOCUS = "focus:outline-none focus:bg-surface-raised/50 focus:shadow-[inset_2px_0_0_var(--color-accent)]";
 
 export function TradesListView(props: TradesListViewProps) {
   const { containerRef, page, accounts, pending, actionPending, message, selected, onToggle, onSelectPage, onClearSelection, onDelete, onApplyFilters, onLinkClick, onRowClick, count } = props;
@@ -159,11 +193,14 @@ export function TradesListView(props: TradesListViewProps) {
   const visibleMessage = message && message !== "End day must be on or after start day." ? message : null;
 
   const rangeInverted = Boolean(context.from && context.to && context.from > context.to);
+  /* The whole log is empty with nothing narrowing it: this trader has not recorded a trade yet. */
+  const firstRun = view === "log" && rows.length === 0 && !filtered && !rangeInverted && !page.previousHref;
 
   const clearAll = () =>
     onApplyFilters(rawFilterParams(context, { account: "", capital: "", market: "", status: "", from: "", to: "" }));
 
   const symbol = (row: TradeRowView) => (
+    <div className="min-w-0">
     <div className="max-w-44 min-w-0 2xl:max-w-56">
       <Link
         href={row.detailHref}
@@ -179,6 +216,7 @@ export function TradesListView(props: TradesListViewProps) {
         {view !== "log" && row.setup ? <span className="2xl:hidden"> · {row.setup.name}</span> : null}
       </div>
     </div>
+    </div>
   );
 
   const rowLabel = (row: TradeRowView) => `Select ${row.symbol} trade from ${dayText(row.tradingDay)}`;
@@ -186,13 +224,27 @@ export function TradesListView(props: TradesListViewProps) {
   return (
     <div ref={containerRef} aria-busy={pending} className="pb-8">
       <TradesViewTabs context={context} onLinkClick={onLinkClick} />
-      <TradesFilters context={context} accounts={accounts} onApplyFilters={onApplyFilters} hideClear={rows.length === 0 && filtered && !rangeInverted} />
+      {/* No trades at all yet: the first-run screen stands in for the filters and the ledger. */}
+      {firstRun ? (
+        <div className="mt-8">
+          <TradesFirstRun variant="no-trades" addTradeHref={newTradeHref(context.account)} importHref="/app/trades/import" />
+        </div>
+      ) : (
+      <>
+      {/* Desktop: the filters stand as a rail on the left and the ledger takes the rest of the width. */}
+      <div className="xl:grid xl:grid-cols-[15rem_minmax(0,1fr)] xl:items-start xl:gap-8 2xl:grid-cols-[16.5rem_minmax(0,1fr)] 2xl:gap-10">
+      <div className="xl:sticky xl:top-6">
+        <TradesFilters context={context} accounts={accounts} onApplyFilters={onApplyFilters} hideClear={rows.length === 0 && filtered && !rangeInverted} />
+      </div>
+      <div className="min-w-0 xl:pt-5 xl:[&>*:first-child]:mt-0">
 
-      {view === "open" ? (
-        <p className="text-muted mt-5 flex items-start gap-2 text-small">
-          <Info className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          Vertsai has no live price feed, so open positions show what you recorded: no current price or open profit and loss.
-        </p>
+      {view === "open" ? <OpenPositionsNote /> : null}
+
+      {/* The summary describes the same scope as the table, so it leads the page and dims with it while a new scope loads. */}
+      {props.summary ? (
+        <div inert={pending} className={cn("transition-opacity duration-150", pending && "opacity-60 delay-150")}>
+          {props.summary}
+        </div>
       ) : null}
 
       {page.cursorReset ? <p role="status" className="text-muted mt-4 text-small">This list changed, so the first page is shown.</p> : null}
@@ -215,7 +267,7 @@ export function TradesListView(props: TradesListViewProps) {
       <div
         inert={busy}
         className={cn(
-          "border-line relative mt-5 transition-opacity duration-150 md:overflow-hidden md:rounded-2xl md:border",
+          glass.panel, "relative mt-6 transition-opacity duration-150 md:overflow-hidden",
           busy && "opacity-60 delay-150",
         )}
       >
@@ -235,10 +287,10 @@ export function TradesListView(props: TradesListViewProps) {
             <div className="hidden md:block md:overflow-x-auto">
             <table className="w-full text-left text-small leading-5">
               <caption className="sr-only">{view === "log" ? "Trade log" : view === "open" ? "Open positions" : "Closed positions"}</caption>
-              <thead className="bg-surface/40 border-line border-b">
+              <thead className="border-line border-b">
                 <tr>
-                  <th scope="col" className="w-11 p-0">
-                    <label className="flex h-10 w-11 cursor-pointer items-center justify-center">
+                  <th scope="col" className="w-12 p-0">
+                    <label className="flex h-11 w-12 cursor-pointer items-center justify-center pl-1">
                       <span className="sr-only">Select all trades on this page</span>
                       <Checkbox
                         checked={allSelected}
@@ -247,13 +299,18 @@ export function TradesListView(props: TradesListViewProps) {
                       />
                     </label>
                   </th>
-                  {columns.slice(0, 1).map((column) => <Header key={column.key} column={column} className="pl-1" />)}
-                  <th scope="col" className="label text-faint px-3 py-2.5 font-normal">Symbol</th>
-                  {columns.slice(1).map((column) => <Header key={column.key} column={column} />)}
+                  <th scope="col" className="label text-faint py-3 pr-3 pl-1 font-normal">Symbol</th>
+                  {columns.map((column) => <Header key={column.key} column={column} />)}
                 </tr>
               </thead>
-              <tbody className="divide-line divide-y">
-                {rows.map((row) => {
+              {byDay(rows).map((group) => (
+              <tbody key={group.day} className="border-line border-t first:border-t-0">
+                <tr>
+                  <th scope="rowgroup" colSpan={99} className="bg-bg/30 px-5 pt-5 pb-2.5 text-left font-normal">
+                    <DayHeading day={group.day} count={group.rows.length} view={view} />
+                  </th>
+                </tr>
+                {group.rows.map((row) => {
                   const isSelected = selected.has(row.id);
                   return (
                     <tr
@@ -261,18 +318,19 @@ export function TradesListView(props: TradesListViewProps) {
                       data-trade-id={row.id}
                       tabIndex={-1}
                       onClick={(event) => onRowClick(event, row)}
-                      className={cn("group ease-out-soft cursor-pointer transition-colors duration-150", ROW_FOCUS, isSelected ? "bg-accent/[0.06]" : "hover:bg-surface/50")}
+                      className={cn("group border-line ease-out-soft cursor-pointer border-t transition-colors duration-150 first:border-t-0", ROW_FOCUS, isSelected ? "bg-accent/[0.06]" : "hover:bg-surface-raised/40")}
                     >
-                      <td className="w-11 p-0">
-                        <label className="flex h-full min-h-12 w-11 cursor-pointer items-center justify-center">
+                      <td className="relative w-12 p-0">
+                        {/* The trade's direction as a rail down its left edge: emerald long, red short. */}
+                        <span aria-hidden="true" className={cn("absolute inset-y-2.5 left-0 w-[3px] rounded-r-full", row.direction === "long" ? "bg-accent/70" : "bg-error/70")} />
+                        <label className="flex h-full min-h-16 w-12 cursor-pointer items-center justify-center pl-1">
                           <span className="sr-only">{rowLabel(row)}</span>
                           <Checkbox checked={isSelected} onChange={(event) => onToggle(row.id, event.target.checked)} />
                         </label>
                       </td>
-                      {columns.slice(0, 1).map((column) => <td key={column.key} className={cn("py-2.5 pr-3 pl-1 align-middle", SHOW_CLASS[column.show])}>{column.cell(row)}</td>)}
-                      <td className="px-3 py-2.5 align-middle">{symbol(row)}</td>
-                      {columns.slice(1).map((column) => (
-                        <td key={column.key} className={cn("px-3 py-2.5 align-middle last:pr-4", column.align === "right" && "text-right", SHOW_CLASS[column.show])}>
+                      <td className="py-3 pr-3 pl-1 align-middle">{symbol(row)}</td>
+                      {columns.map((column) => (
+                        <td key={column.key} className={cn("px-3 py-3.5 align-middle last:pr-5", column.align === "right" && "text-right", SHOW_CLASS[column.show])}>
                           {column.cell(row)}
                         </td>
                       ))}
@@ -280,66 +338,71 @@ export function TradesListView(props: TradesListViewProps) {
                   );
                 })}
               </tbody>
+              ))}
             </table>
             </div>
 
             {/* Phones: stacked rows, not squeezed columns. */}
-            <ul className="space-y-2 md:hidden">
-              {rows.map((row) => {
-                const isSelected = selected.has(row.id);
-                return (
-                  <li
-                    key={row.id}
-                    data-trade-id={row.id}
-                    tabIndex={-1}
-                    onClick={(event) => onRowClick(event, row)}
-                    className={cn("border-line ease-out-soft cursor-pointer rounded-2xl border py-2 pr-4 pl-1 transition-colors duration-150", ROW_FOCUS, isSelected ? "bg-accent/[0.06]" : "bg-surface/30")}
-                  >
-                    <div className="flex items-center gap-1">
-                      <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
-                        <span className="sr-only">{rowLabel(row)}</span>
-                        <Checkbox checked={isSelected} onChange={(event) => onToggle(row.id, event.target.checked)} />
-                      </label>
-                      <div className="flex min-w-0 flex-1 items-center gap-2">
-                        <Link href={row.detailHref} prefetch={false} onClick={(event) => onLinkClick(event, row.detailHref, row.id)} className="min-w-0 truncate font-medium">
-                          {row.symbol}
-                        </Link>
-                        <SideChip direction={row.direction} />
-                        {view === "log" ? <StatusChip status={row.status} /> : null}
+            <div className="space-y-6 md:hidden">
+            {byDay(rows).map((group) => (
+            <section key={group.day} aria-label={dayText(group.day)}>
+            <DayHeading day={group.day} count={group.rows.length} view={view} />
+            <ul className="mt-2.5 space-y-2.5">
+                {group.rows.map((row) => {
+                  const isSelected = selected.has(row.id);
+                  return (
+                    <li
+                      key={row.id}
+                      data-trade-id={row.id}
+                      tabIndex={-1}
+                      onClick={(event) => onRowClick(event, row)}
+                      className={cn(glass.phoneTile, "relative ease-out-soft cursor-pointer overflow-hidden py-3 pr-4 pl-1 transition-colors duration-150", ROW_FOCUS, isSelected && "bg-accent/[0.06]")}
+                    >
+                      <div className="flex items-center gap-1">
+                        <label className="flex size-11 shrink-0 cursor-pointer items-center justify-center">
+                          <span className="sr-only">{rowLabel(row)}</span>
+                          <Checkbox checked={isSelected} onChange={(event) => onToggle(row.id, event.target.checked)} />
+                        </label>
+                        <div className="flex min-w-0 flex-1 items-center gap-2">
+                          <Link href={row.detailHref} prefetch={false} onClick={(event) => onLinkClick(event, row.detailHref, row.id)} className="min-w-0 truncate font-medium">
+                            {row.symbol}
+                          </Link>
+                          <SideChip direction={row.direction} />
+                          {view === "log" ? <StatusChip status={row.status} /> : null}
+                        </div>
+                        <div className="shrink-0 text-right whitespace-nowrap">
+                          <PnlFigure value={row.net} className="font-semibold" />
+                          {row.status === "open" ? <div className={SECOND}>Realized to date</div> : null}
+                        </div>
                       </div>
-                      <div className="shrink-0 text-right whitespace-nowrap">
-                        <PnlFigure value={row.net} />
-                        {row.status === "open" ? <div className={SECOND}>Realized to date</div> : null}
-                      </div>
-                    </div>
-                    <p className={cn(SECOND, "line-clamp-2 pl-11")}>
-                      {dayText(row.tradingDay)}
-                      {!accountScoped ? ` · ${row.account.name}` : ""}
-                      {` · ${sizeText(row)} @ ${priceText(row.entryBasis, row.market)}`}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
+                      <p className={cn(SECOND, "line-clamp-2 pl-11")}>
+                          {!accountScoped ? `${row.account.name} · ` : ""}
+                        {`${sizeText(row)} @ ${priceText(row.entryBasis, row.market)}`}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+            ))}
+            </div>
 
-            <TradesPager page={page} onApplyFilters={onApplyFilters} onLinkClick={onLinkClick} count={count} className="md:border-line max-md:mt-2 max-md:px-0 md:border-t" />
+            <TradesPager page={page} onApplyFilters={onApplyFilters} onLinkClick={onLinkClick} count={count} className="md:border-line max-md:mt-3 max-md:px-0 md:border-t md:px-5" />
           </>
         )}
       </div>
 
-      {/* The summary describes the same scope as the table, so it dims with it while a new scope loads. */}
-      {props.summary ? (
-        <div inert={pending} className={cn("transition-opacity duration-150", pending && "opacity-60 delay-150")}>
-          {props.summary}
-        </div>
-      ) : null}
+      </div>
+      </div>
+      </>
+      )}
     </div>
   );
 }
 
 function Header({ column, className }: { column: Column; className?: string }) {
   return (
-    <th scope="col" className={cn("label text-faint px-3 py-2.5 font-normal whitespace-nowrap", column.align === "right" && "text-right", SHOW_CLASS[column.show], className)}>
+    <th scope="col" className={cn("label text-faint px-3 py-3 font-normal whitespace-nowrap last:pr-5", column.align === "right" && "text-right", SHOW_CLASS[column.show], className)}>
       {column.header}
     </th>
   );
@@ -388,7 +451,7 @@ function EmptyBlock({ view, filtered, context, accounts, onClear }: { view: View
     );
   }
   return (
-    <div className="max-md:border-line px-6 py-14 max-md:rounded-2xl max-md:border sm:px-10">
+    <div className={cn(glass.phoneTile, "px-6 py-14 sm:px-10")}>
       <p className="text-title">{title}</p>
       <p className="text-muted mt-3 max-w-prose text-small">{description}</p>
       {action ? <div className="mt-6">{action}</div> : null}

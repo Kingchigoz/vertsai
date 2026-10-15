@@ -550,6 +550,26 @@ export function breakEven(allOwnEntries: readonly FinanceEntry[], linked: Linked
   };
 }
 
+/**
+ * The day the account most recently reached break-even and has stayed there: the "since" in
+ * "+$3,039.00 past it, since 18 Apr" (Finance header, King approved 2026-10-14). Null while it
+ * has not broken even, or with nothing invested.
+ *
+ * Measured with breakEven itself on everything recorded up to each day, so it can never
+ * disagree with the figure beside it. The linked evaluation's acquisition counts from the start.
+ */
+export function breakEvenSince(allOwnEntries: readonly FinanceEntry[], linked: LinkedAcquisition): string | null {
+  const days = [...new Set(allOwnEntries.map((entry) => entry.occurredOn))].sort();
+  let since: string | null = null;
+  for (const day of days) {
+    const even = breakEven(allOwnEntries.filter((entry) => entry.occurredOn <= day), linked);
+    const past = even.progress !== null && even.remainingMinor === 0;
+    if (past && since === null) since = day;
+    if (!past) since = null;
+  }
+  return since;
+}
+
 /* ───────────────────────────────────────────────────────────── allocation ───── */
 
 export interface AllocatedPayout {

@@ -174,8 +174,8 @@ export function rulesDescription(
   capitalKind: RulesCapitalKind,
 ): string {
   return capitalKind === "funded"
-    ? "Your firm's targets and limits. Vertsai will use them to track progress and flag possible breaches — your firm's status is always the one that counts."
-    : "Your firm's targets and limits. Vertsai will use them to show progress and flag a possible breach — it will never mark the evaluation passed or failed for you, because your firm's status is the one that counts.";
+    ? "Your firm's targets and limits. Vertsai uses them to track progress and flag a possible breach. Your firm's status is always the one that counts."
+    : "Your firm's targets and limits. Vertsai uses them to show progress and flag a possible breach. It never marks the evaluation passed or failed for you: your firm's status is the one that counts.";
 }
 
 export interface RulesDetailPresentation {

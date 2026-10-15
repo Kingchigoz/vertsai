@@ -1,7 +1,9 @@
+import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { SessionError, clearSession, createSession } from "@/lib/auth/session";
 import { getThemePreference } from "@/lib/firestore/preferences";
+import { FIRST_RUN_COOKIE } from "@/lib/first-run";
 import { DEFAULT_THEME } from "@/lib/theme";
 import { clearThemeCookie, setThemeCookie } from "@/lib/theme-cookie";
 
@@ -104,6 +106,8 @@ export async function DELETE(request: NextRequest) {
   // devices stay signed in; revoking everywhere is a separate, deliberate action.
   await clearSession();
   await clearThemeCookie();
+  // The next sign-in is a new visit: empty-screen examples play again (lib/first-run.ts).
+  (await cookies()).delete(FIRST_RUN_COOKIE);
 
   return NextResponse.json({ ok: true });
 }

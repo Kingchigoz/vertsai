@@ -1,9 +1,8 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AccountForm } from "@/components/app/AccountForm";
 import { createAccountAction } from "@/app/app/accounts/actions";
-import { SectionLabel } from "@/components/ui/SectionLabel";
+import { AppPage } from "@/components/layout/AppPage";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { accountsDerivedFrom, seedFundedFrom } from "@/lib/trading/accounts";
@@ -69,36 +68,19 @@ export default async function NewAccountPage({
   const zones = timezoneOptions();
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      <header className="pt-12 pb-10 lg:pt-14">
-        <SectionLabel as="p">
-          <Link
-            href={continuesToTrade ? "/app/trades" : "/app/accounts"}
-            className="hover:text-text transition-colors duration-150"
-          >
-            {continuesToTrade ? "Trades" : "Accounts"}
-          </Link>
-          <span className="text-faint mx-2" aria-hidden="true">
-            ›
-          </span>
-          New account
-        </SectionLabel>
-
-        <h1 className="mt-5 text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">
-          {seed ? "Add a funded account" : "Add an account"}
-        </h1>
-
-        {/* Says where this ends, so creating an account does not feel like a detour. */}
-        {continuesToTrade ? (
-          <p className="text-muted mt-4 max-w-xl text-small">
-            Evaluation, funded or cash — whichever this is. When you save it, Vertsai
-            takes you straight back to recording your trade with this account already
-            selected.
-          </p>
-        ) : null}
-      </header>
-
+    <AppPage className="py-6">
       <AccountForm
+        title={seed ? "Add a funded account" : "Add an account"}
+        lead={
+          continuesToTrade
+            ? "Evaluation, funded or cash: whichever this is. When you save it, Vertsai takes you straight back to recording your trade with this account already selected."
+            : "Your own money at a broker, or a prop firm's account. Vertsai never assumes which."
+        }
+        back={
+          continuesToTrade
+            ? { href: "/app/trades/new?restore=1", label: "Trades" }
+            : { href: "/app/accounts", label: "Accounts" }
+        }
         action={createAccountAction}
         passedEvaluations={passedEvaluations}
         seed={seed}
@@ -107,7 +89,7 @@ export default async function NewAccountPage({
             ? "Create account and continue"
             : seed
               ? "Create funded account"
-              : "Create account"
+              : "Add account"
         }
         mode="create"
         currencies={currencies}
@@ -115,6 +97,6 @@ export default async function NewAccountPage({
         intent={continuesToTrade ? TRADE_INTENT : undefined}
         cancelHref={continuesToTrade ? "/app/trades/new?restore=1" : "/app/accounts"}
       />
-    </div>
+    </AppPage>
   );
 }

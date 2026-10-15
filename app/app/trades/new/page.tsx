@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Wallet } from "lucide-react";
 
 import { AppPage } from "@/components/layout/AppPage";
+import { TRADE_FORM_AREA_GUIDED, TradeFormSteps, TradeFormSummaryBar } from "@/components/app/trades/TradeFormGuide";
 import { TradeForm } from "@/components/app/TradeForm";
 import { createTradeAction } from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
@@ -92,7 +93,7 @@ export default async function NewTradePage({
               icon={Wallet}
               label="No active accounts"
               title="Create an account to start recording trades."
-              description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate — the account decides whose capital was at risk, which currency the figures are in and which trading day the fills land on. Creating one brings you straight back here."
+              description="Trades belong to an account so Vertsai can keep evaluation, funded and cash performance separate. The account decides whose capital was at risk, which currency the figures are in and which trading day the fills land on. Creating one brings you straight back here."
               action={
                 <ButtonLink href="/app/accounts/new?next=trade" variant="primary" size="sm">
                   Create account
@@ -120,7 +121,7 @@ export default async function NewTradePage({
 
   return (
     <AppPage>
-      <div className="w-full max-w-3xl pb-4">
+      <div className="w-full max-w-[70rem] pb-4">
         <header className="pt-12 pb-10 lg:pt-14">
           <SectionLabel as="p">
             <Link href="/app/trades" className="hover:text-text transition-colors duration-150">
@@ -140,7 +141,10 @@ export default async function NewTradePage({
           </p>
         </header>
 
-        <TradeForm
+        <div data-trade-form-area className={TRADE_FORM_AREA_GUIDED}>
+          <TradeFormSteps />
+          <div className="min-w-0">
+          <TradeForm
           action={createTradeAction}
           accounts={accounts}
           setups={setups.map(toTradeFormSetup)}
@@ -151,6 +155,9 @@ export default async function NewTradePage({
           cancelHref="/app/trades"
           restore={restore}
         />
+          <TradeFormSummaryBar />
+          </div>
+        </div>
       </div>
     </AppPage>
   );

@@ -1,46 +1,13 @@
 import Link from "next/link";
-import {
-  ArrowDownToLine,
-  CalendarRange,
-  ChartColumnBig,
-  ChartPie,
-  Check,
-  ChevronDown,
-  ClipboardCheck,
-  ListOrdered,
-  Wallet,
-  type LucideIcon,
-} from "lucide-react";
+import { type LucideIcon } from "lucide-react";
 
-import { CalendarAccountSelect } from "@/components/app/CalendarAccountSelect";
-import { WorkspaceMountain } from "@/components/app/WorkspaceMountain";
 import { AppPage } from "@/components/layout/AppPage";
-import { Dropdown } from "@/components/ui/Dropdown";
 import { cn } from "@/lib/cn";
-import type { Theme } from "@/lib/theme";
 import type { TradingAccount } from "@/lib/trading/accounts";
-import {
-  FINANCE_PERIODS,
-  FINANCE_PERIOD_LABELS,
-  describePeriod,
-  type FinancePeriod,
-  type FinancePeriodKey,
-} from "@/lib/trading/finance-period";
 
-import type { FinanceTab } from "@/app/app/finance/finance-tabs";
-
-import { ActiveTabIntoView } from "./ActiveTabIntoView";
 import { FINANCE_SERIES_TOKENS } from "./format";
 import { RememberAccountKinds } from "./FinanceLoadingShape";
 
-const TAB_ICONS: Record<FinanceTab, LucideIcon> = {
-  overview: ChartColumnBig,
-  transactions: ListOrdered,
-  payouts: Wallet,
-  withdrawals: ArrowDownToLine,
-  evaluations: ClipboardCheck,
-  allocation: ChartPie,
-};
 
 /**
  * The top of every populated Finance screen.
@@ -61,137 +28,27 @@ const TAB_ICONS: Record<FinanceTab, LucideIcon> = {
  * is marked changes. Each link carries the selected account and period.
  */
 export function FinanceShell({
-  theme,
-  title,
-  description,
-  tab,
-  tabs,
   accounts,
   account,
-  accountHref,
-  period,
-  periodHref,
   children,
 }: {
-  theme: Theme;
-  title: string;
-  description: string;
-  tab: FinanceTab;
-  tabs: readonly { id: FinanceTab; label: string; href: string }[];
   accounts: readonly TradingAccount[];
   account: TradingAccount;
-  accountHref: (next: { account: string }) => string;
-  /** Omitted on screens where a period would mean nothing. */
-  period?: FinancePeriod;
-  periodHref?: (key: FinancePeriodKey) => string;
   children: React.ReactNode;
 }) {
-  const light = theme === "light";
-
+  /*
+   * The approved redesign (King, 2026-10-14) draws the header, tabs and period on each tab
+   * (FinanceHeader, from the page's own data), so the shell is only the page's frame, with no
+   * mountain, as the approved preview.
+   */
   return (
-    <div className={cn("relative isolate -mx-5 sm:-mx-10", FINANCE_SERIES_TOKENS)}>
-      <WorkspaceMountain theme={theme} />
+    <div className={FINANCE_SERIES_TOKENS}>
       {/* Lets the next Finance loading skeleton take this account's shape (kinds only, this tab only). */}
       <RememberAccountKinds kinds={Object.fromEntries(accounts.map((a) => [a.id, a.capitalKind]))} current={account.id} />
-
-      <div className="px-5 sm:px-10">
       <AppPage>
-        <header className="flex flex-col gap-4 pt-6 lg:flex-row lg:items-start lg:justify-between lg:gap-8 lg:pt-7">
-          <div className="min-w-0">
-            <p className={light ? "label text-text" : "label text-accent"}>Finance</p>
-            <h1 className="text-text mt-2 text-[clamp(1.75rem,2.3vw,2.375rem)] leading-[1.1] font-semibold tracking-[-0.025em]">
-              {title}
-            </h1>
-            <p className="text-muted mt-1.5 max-w-[44rem] text-[0.9375rem] leading-relaxed text-pretty">{description}</p>
-          </div>
-          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center lg:shrink-0 lg:pt-1 [&_button]:text-left">
-            <CalendarAccountSelect accounts={accounts} account={account} href={accountHref} />
-            {period && periodHref ? <PeriodSelect period={period} href={periodHref} /> : null}
-          </div>
-        </header>
-
-        <nav aria-label="Finance" className="border-line mt-5 -mx-5 border-b px-5 sm:mx-0 sm:px-0">
-          <ActiveTabIntoView />
-          <ul className="-mb-px flex gap-1 overflow-x-auto [mask-image:linear-gradient(to_right,#000_92%,transparent)] [scrollbar-width:none] sm:gap-2 sm:[mask-image:none]">
-            {tabs.map((item) => {
-              const Icon = TAB_ICONS[item.id];
-              const active = item.id === tab;
-              return (
-                <li key={item.id} className="shrink-0">
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "ease-out-soft relative flex h-11 items-center gap-2 rounded-t-lg px-3 text-[0.9375rem] transition-colors duration-150 sm:px-4",
-                      "focus-visible:outline-accent focus-visible:outline-2 focus-visible:-outline-offset-2",
-                      active ? "text-text font-medium" : "text-muted hover:text-text",
-                    )}
-                  >
-                    <Icon
-                      className={cn("size-4 shrink-0", active ? (light ? "text-accent-deep" : "text-accent") : "")}
-                      strokeWidth={1.75}
-                      aria-hidden="true"
-                    />
-                    {item.label}
-                    {active ? (
-                      <span aria-hidden="true" className={cn("absolute inset-x-2 bottom-0 h-0.5 rounded-full", light ? "bg-accent-deep" : "bg-accent")} />
-                    ) : null}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-
-        <div className="pt-4 pb-10">{children}</div>
+        <div className="pt-6 pb-16">{children}</div>
       </AppPage>
-      </div>
     </div>
-  );
-}
-
-function PeriodSelect({ period, href }: { period: FinancePeriod; href: (key: FinancePeriodKey) => string }) {
-  return (
-    <Dropdown
-      className="w-full sm:w-auto"
-      label={`Period: ${period.label}. Choose a different period`}
-      trigger={
-        <>
-          <CalendarRange className="text-muted size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
-          <span className="min-w-0 flex-1 text-left">
-            <span className="text-text block truncate text-[0.875rem] leading-tight font-medium">{period.label}</span>
-            <span className="text-faint block truncate text-[0.75rem] leading-tight">{describePeriod(period)}</span>
-          </span>
-          <ChevronDown className="text-muted size-4 shrink-0" aria-hidden="true" />
-        </>
-      }
-      triggerClassName={cn(
-        "flex w-full cursor-pointer items-center gap-3 sm:w-60",
-        "border-line bg-surface hover:border-line-strong rounded-xl border px-3.5 py-2",
-        "ease-out-soft transition-colors duration-150",
-        "focus-visible:outline-accent focus-visible:outline-2",
-      )}
-      panelClassName="border-line bg-surface absolute right-0 z-20 mt-1.5 w-full min-w-[15rem] rounded-xl border p-1 shadow-lg"
-    >
-      {FINANCE_PERIODS.map((key) => {
-        const active = key === period.key;
-        return (
-          <Link
-            key={key}
-            href={href(key)}
-            data-dismiss
-            aria-current={active ? "true" : undefined}
-            className={cn(
-              "ease-out-soft flex items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-[0.875rem] transition-colors duration-150",
-              active ? "bg-selected text-text" : "text-muted hover:bg-surface-raised hover:text-text",
-            )}
-          >
-            {FINANCE_PERIOD_LABELS[key]}
-            {active ? <Check className="text-accent size-4 shrink-0" aria-hidden="true" /> : null}
-          </Link>
-        );
-      })}
-    </Dropdown>
   );
 }
 

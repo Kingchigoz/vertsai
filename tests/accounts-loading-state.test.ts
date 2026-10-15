@@ -72,15 +72,16 @@ describe("the Accounts loading frames", () => {
     assert.match(entry, /if \(frame === "first-run" && theme\)/, "no theme cookie: neutral rather than a guessed desk");
   });
 
-  it("B — draws the workspace's own header and columns, in the page's own column, under the mountain", () => {
+  it("B — draws the workspace's own header and cards, in the page's own column, under the mountain", () => {
     assert.match(loading, /workspace=\{\s*<WorkspaceLoadingBackdrop>\s*<AppPage>\s*<AccountsWorkspaceSkeleton \/>/);
     assert.match(page, /<AppPage>\s*<AccountsWorkspace\b/, "the page's frame is the skeleton's: the shared AppPage, like Trades");
     assert.match(skeleton, /<AccountsHeader newAccountHref="\/app\/accounts\/new" \/>/);
-    assert.match(skeleton, /<AccountsColumns \/>/);
     const live = workspace.slice(workspace.indexOf("export function AccountsWorkspace("), workspace.indexOf("export function AccountsWorkspaceSkeleton"));
     assert.match(live, /<AccountsHeader newAccountHref=\{newAccountHref\} \/>/, "the workspace draws the very same header");
-    assert.match(live, /<AccountsColumns \/>/);
-    assert.match(skeleton, /GRID_TEMPLATE/, "cards in the cards' own grid");
+    /* Since the Accounts redesign (cards, not table columns), the placeholders sit in the cards' own grid. */
+    const grid = "mt-6 grid gap-5 md:grid-cols-2 xl:grid-cols-3 min-[2200px]:grid-cols-4";
+    assert.ok(live.includes(`className="${grid}"`), "the list's card grid");
+    assert.ok(skeleton.includes(`className="motion-safe:animate-pulse ${grid}"`), "the skeleton's cards in the same grid");
   });
 
   it("B — holds only what depends on the accounts, and holds no user data", () => {

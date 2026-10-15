@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { LinkPendingIcon } from "@/components/app/LinkPendingIcon";
 import { CalendarMonthPicker, type MonthPickerLinks } from "@/components/app/CalendarMonthPicker";
 
 /**
@@ -41,7 +42,7 @@ export function CalendarToolbar({
           aria-label="Previous month"
           className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150 max-sm:size-11"
         >
-          <ChevronLeft className="size-4" aria-hidden="true" />
+          <LinkPendingIcon><ChevronLeft className="size-4" aria-hidden="true" /></LinkPendingIcon>
         </Link>
         <CalendarMonthPicker links={links.picker} />
         <Link
@@ -50,7 +51,7 @@ export function CalendarToolbar({
           aria-label="Next month"
           className="border-line-strong text-muted hover:text-text hover:bg-surface-raised ease-out-soft inline-flex size-9 items-center justify-center rounded-lg border transition-colors duration-150 max-sm:size-11"
         >
-          <ChevronRight className="size-4" aria-hidden="true" />
+          <LinkPendingIcon><ChevronRight className="size-4" aria-hidden="true" /></LinkPendingIcon>
         </Link>
       </div>
 

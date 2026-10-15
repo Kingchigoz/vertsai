@@ -1,6 +1,8 @@
 import { useId, useState, type ReactNode, type Dispatch, type SetStateAction } from "react";
-export const inputClass = "min-h-10 w-full min-w-0 rounded-lg border border-line-strong bg-bg px-3 py-2 text-small text-text placeholder:text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
-export const sectionClass = "space-y-5 border-t border-line pt-6";
+import { glass } from "./import-glass";
+export const inputClass = "min-h-11 w-full min-w-0 rounded-xl border border-line-strong bg-bg/60 px-3.5 py-2.5 text-small text-text placeholder:text-muted transition-colors duration-150 hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
+/* Each import section is its own glass card, the same family as the Trades pages. */
+export const sectionClass = `${glass.tile} space-y-5 px-5 py-6 sm:px-7`;
 export function Field({ label, children, help }: { label: string; children: ReactNode; help?: string }) { const id = useId(); return <label className="block min-w-0 space-y-2"><span className="block text-small font-medium text-text">{label}</span>{children}{help && <span id={id} className="block text-small text-muted">{help}</span>}</label>; }
 export function Choices({ label, value, options, onChange, required = false }: { label: string; value: string; options: readonly string[]; onChange(value: string): void; required?: boolean }) { return <Field label={label}><select className={inputClass} value={value} onChange={event => onChange(event.target.value)} required={required}><option value="">Choose explicitly</option>{options.map(option => <option key={option} value={option}>{option.replaceAll("-", " ")}</option>)}</select></Field>; }
 /** Keep unsaved input unless its authoritative server field actually changes. */

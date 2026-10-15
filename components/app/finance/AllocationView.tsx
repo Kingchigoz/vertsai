@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowDownToLine, CircleCheck, Pencil, Plus, Trash2, Wallet, X } from "lucide-react";
+import { ArrowDownToLine, Pencil, Plus, Trash2, Wallet, X } from "lucide-react";
 
 import { deleteAllocationAction, saveAllocationAction, savePlanAction } from "@/app/app/finance/actions";
 import { INITIAL_ACTION_STATE } from "@/app/app/finance/finance-action-state";
@@ -26,6 +26,8 @@ import { useFormSubmit } from "./EntryForm";
 import { ConfirmDialog, FinanceDialog, FormMessage, PRIMARY_BUTTON, SECONDARY_BUTTON, TextArea, useCloseOnSuccess } from "./FinanceDialog";
 import { Badge, Donut } from "./FinanceParts";
 import { ICON_BUTTON, useNotice } from "./TransactionsView";
+import { glass } from "@/components/app/trades/glass";
+
 import { categoryColour, money } from "./format";
 import { PAYOUT_TRIGGER, returnFocusToPayout } from "./focus-return";
 
@@ -122,7 +124,6 @@ export function AllocationView({
   awaiting,
   allocated,
   plan,
-  overview,
   initialPayout,
   moneyKind,
 }: {
@@ -131,15 +132,15 @@ export function AllocationView({
   awaiting: readonly FinanceEntry[];
   allocated: readonly AllocatedRow[];
   plan: AllocationPlan | null;
-  overview: React.ReactNode;
   initialPayout: string | null;
   moneyKind: AllocationSource;
 }) {
   const t = TERMS[moneyKind];
-  const [editingState, setEditing] = useState<{ payout: FinanceEntry; allocation: PayoutAllocation | null } | null>(() => {
+  const [editingState, setEditing] = useState<{ payout: FinanceEntry; allocation: PayoutAllocation | null; start?: "plan" | "blank" } | null>(() => {
     const payout = unallocated.find((p) => p.id === initialPayout);
-    return payout ? { payout, allocation: null } : null;
+    return payout ? { payout, allocation: null, start: "plan" } : null;
   });
+  const [showAll, setShowAll] = useState(false);
   const [viewing, setViewing] = useState<AllocatedRow | null>(null);
   const [deleting, setDeleting] = useState<AllocatedRow | null>(null);
   const [planOpen, setPlanOpen] = useState(false);
@@ -148,7 +149,6 @@ export function AllocationView({
   // A first-time editor whose payout is no longer unallocated (saved elsewhere, deleted) is not shown.
   const editing =
     editingState && (editingState.allocation || unallocated.some((p) => p.id === editingState.payout.id)) ? editingState : null;
-  const source = account.propFirm ?? account.name;
   // Where focus goes when a flow on a payout ends: back to that payout's Allocate or View.
   const backToPayout = (payoutId: string) => returnFocusToPayout(document, payoutId);
 
@@ -156,159 +156,185 @@ export function AllocationView({
     if (editing) editorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [editing]);
 
+  const editor = (row: FinanceEntry) =>
+    editing && editing.payout.id === row.id ? (
+      <section ref={editorRef} aria-label="Allocate" className="border-line-strong bg-bg/40 mt-3 scroll-mt-4 rounded-2xl border">
+        <AllocationEditor
+          key={`${editing.payout.id}-${editing.allocation?.revision ?? "new"}-${editing.start ?? "plan"}`}
+          account={account}
+          payout={editing.payout}
+          existing={editing.allocation}
+          plan={plan}
+          start={editing.start ?? "plan"}
+          onCancel={() => {
+            setEditing(null);
+            backToPayout(editing.payout.id);
+          }}
+          onDone={(message) => {
+            setEditing(null);
+            showNotice(message);
+            backToPayout(editing.payout.id);
+          }}
+        />
+      </section>
+    ) : null;
+  /* What the plan would do with this payout: the same split the editor starts from. */
+  const byPlan = (amountMinor: number) =>
+    plan && plan.lines.length
+      ? largestRemainder(amountMinor, plan.lines.map((l) => l.bps))
+          .map((minor, i) => `${plan.lines[i]!.label} ${money(minor, account.currency)}`)
+          .join(", ")
+      : null;
+  const shown = showAll ? unallocated : unallocated.slice(0, 8);
+  const reconciled = allocated.filter((row) => row.reconciles);
+  const totals = new Map<string, { label: string; amountMinor: number }>();
+  for (const row of reconciled) for (const line of row.allocation.lines) {
+    const current = totals.get(line.key) ?? { label: line.label, amountMinor: 0 };
+    current.amountMinor += line.amountMinor;
+    totals.set(line.key, current);
+  }
+  const parts = [...totals.entries()].map(([key, v]) => ({ key, ...v, color: categoryColour(key) })).sort((a, b) => b.amountMinor - a.amountMinor);
+  const allocatedMinor = parts.reduce((a, p) => a + p.amountMinor, 0);
+  const needsAttention = allocated.length - reconciled.length;
+
   return (
-    <div className="flex flex-col gap-4">
-      <section aria-labelledby="unallocated-title" className="bg-surface border-line rounded-2xl border">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-4 sm:px-5">
-          <div>
-            <h2 id="unallocated-title" className="text-text text-[1rem] font-medium">Unallocated {t.one}s</h2>
-            <p className="text-muted text-[0.8125rem]">Every {t.ready} {t.one} arrives here on its own, ready to be split.</p>
-          </div>
+    <div className="flex flex-col gap-4 xl:gap-5">
+      <section aria-labelledby="unallocated-title" className={cn(glass.tile, "p-5 sm:p-6")}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="unallocated-title" className="text-text text-[1rem] font-semibold tracking-[-0.01em]">
+            To allocate {unallocated.length ? <span className="text-caution ml-1 font-normal tabular-nums">{unallocated.length}</span> : null}
+          </h2>
           {notice}
         </div>
         {unallocated.length === 0 ? (
-          <div className="flex items-center gap-3 px-4 py-5 sm:px-5">
-            <span className="bg-surface-raised text-muted flex size-10 shrink-0 items-center justify-center rounded-xl">
-              <CircleCheck className="size-5" strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <div>
-              <p className="text-text text-[0.9375rem] font-medium">No unallocated {t.one}s</p>
-              <p className="text-muted text-[0.8125rem]">
-                {allocated.length > 0
-                  ? `Every ${t.ready} ${t.one} on this account has been allocated.`
-                  : moneyKind === "withdrawal"
-                    ? "When you record a completed withdrawal, it appears here."
-                    : "When this account receives a payout, it appears here."}
-                {awaiting.length > 0 ? ` ${awaiting.length} pending ${t.one}${awaiting.length === 1 ? "" : "s"} will join ${t.pendingJoins}.` : ""}
-              </p>
-            </div>
-          </div>
+          <p className="text-faint mt-3 text-[0.875rem] leading-relaxed">
+            {allocated.length > 0
+              ? `Every ${t.ready} ${t.one} on this account has been allocated.`
+              : moneyKind === "withdrawal"
+                ? "When you record a completed withdrawal, it appears here."
+                : "When this account receives a payout, it appears here."}
+            {awaiting.length > 0 ? ` ${awaiting.length} pending ${t.one}${awaiting.length === 1 ? "" : "s"} will join ${t.pendingJoins}.` : ""}
+          </p>
         ) : (
-          <ul className="flex flex-col px-2 pt-2 pb-2 sm:px-3">
-            {unallocated.map((payout) => {
-              const selected = editing?.payout.id === payout.id;
+          <ul className="mt-3">
+            {shown.map((payout) => {
+              const open = editing?.payout.id === payout.id;
+              const planLine = byPlan(payout.amountMinor);
               return (
-                <li key={payout.id} className={cn("flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl px-2 py-2.5 sm:flex-nowrap sm:px-3", selected && "bg-selected")}>
-                  <span className="text-muted w-24 shrink-0 text-[0.8125rem] tabular-nums">{formatFinanceDate(payout.occurredOn, "long")}</span>
-                  <span className="flex min-w-0 flex-1 items-center gap-2.5">
-                    <span className="bg-surface-raised text-muted flex size-8 shrink-0 items-center justify-center rounded-lg">
-                      <SourceIcon entry={payout} className="size-4" />
+                <li key={payout.id} className="border-line border-b py-3.5 last:border-b-0">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                    <span className="text-faint w-24 shrink-0 text-[0.8125rem] tabular-nums">{formatFinanceDate(payout.occurredOn, "long")}</span>
+                    <span className="min-w-0 flex-1 basis-48">
+                      <span className="text-text block truncate text-[0.875rem]">{payout.description || t.One}</span>
+                      <span className="text-faint block truncate text-[0.75rem]" title={planLine ?? undefined}>
+                        {planLine ? `By plan: ${planLine}` : "No plan yet: split it yourself, or make a plan below."}
+                      </span>
                     </span>
-                    <span className="min-w-0">
-                      <span className="text-text block truncate text-[0.875rem]">{payout.description}</span>
-                      <span className="text-faint block truncate text-[0.75rem]">{source}, {t.one}</span>
+                    <span className="text-text text-[1rem] font-semibold tabular-nums">{money(payout.amountMinor, account.currency)}</span>
+                    <span className="flex gap-2">
+                      {plan ? (
+                        <button
+                          type="button"
+                          className="bg-text text-bg h-9 rounded-full px-4 text-[0.8125rem] font-semibold"
+                          aria-pressed={open && editing?.start !== "blank"}
+                          {...{ [PAYOUT_TRIGGER]: payout.id }}
+                          onClick={() => setEditing(open && editing?.start !== "blank" ? null : { payout, allocation: null, start: "plan" })}
+                        >
+                          Allocate by plan
+                        </button>
+                      ) : null}
+                      <button
+                        type="button"
+                        className={cn(SECONDARY_BUTTON, "h-9 px-4")}
+                        aria-pressed={open && editing?.start === "blank"}
+                        {...(plan ? {} : { [PAYOUT_TRIGGER]: payout.id })}
+                        onClick={() => setEditing(open && editing?.start === "blank" ? null : { payout, allocation: null, start: "blank" })}
+                      >
+                        Split myself
+                      </button>
                     </span>
-                  </span>
-                  <span className="text-text text-[1rem] font-semibold tabular-nums">{money(payout.amountMinor, account.currency)}</span>
-                  <Badge tone="caution">Unallocated</Badge>
-                  <button
-                    type="button"
-                    className={cn(SECONDARY_BUTTON, "h-9 px-4")}
-                    aria-pressed={selected}
-                    {...{ [PAYOUT_TRIGGER]: payout.id }}
-                    onClick={() => setEditing(selected ? null : { payout, allocation: null })}
-                  >
-                    {selected ? "Close" : "Allocate"}
-                  </button>
+                  </div>
+                  {editor(payout)}
                 </li>
               );
             })}
           </ul>
         )}
+        {unallocated.length > 8 ? (
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="text-muted hover:text-text mt-3 text-[0.8125rem]">
+            {showAll ? "Show fewer" : `Show all ${unallocated.length}`}
+          </button>
+        ) : null}
         {unallocated.length > 0 && awaiting.length > 0 ? (
-          <p className="text-faint px-4 pb-4 text-[0.75rem] sm:px-5">{awaiting.length} pending {t.one}{awaiting.length === 1 ? "" : "s"} will appear here {t.pendingJoins}.</p>
+          <p className="text-faint mt-3 text-[0.75rem]">
+            {awaiting.length} pending {t.one}
+            {awaiting.length === 1 ? "" : "s"} will appear here {t.pendingJoins}.
+          </p>
         ) : null}
       </section>
 
-      {editing ? (
-        <section ref={editorRef} aria-labelledby="editor-title" className="bg-surface border-line-strong scroll-mt-4 rounded-2xl border">
-          <AllocationEditor
-            key={`${editing.payout.id}-${editing.allocation?.revision ?? "new"}`}
-            account={account}
-            payout={editing.payout}
-            existing={editing.allocation}
-            plan={plan}
-            onCancel={() => {
-              setEditing(null);
-              backToPayout(editing.payout.id);
-            }}
-            onDone={(message) => {
-              setEditing(null);
-              showNotice(message);
-              backToPayout(editing.payout.id);
-            }}
-          />
-        </section>
-      ) : null}
-
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
-        {overview}
-        <PlanPanel noun={t.one} plan={plan} onEdit={() => setPlanOpen(true)} />
-      </div>
-
-      <section aria-labelledby="history-title" className="bg-surface border-line rounded-2xl border">
-        <div className="px-4 pt-4 sm:px-5">
-          <h2 id="history-title" className="text-text text-[1rem] font-medium">Allocation history</h2>
-          <p className="text-muted text-[0.8125rem]">How each {t.one} in this period was split.</p>
-        </div>
-        {allocated.length === 0 ? (
-          <p className="text-muted px-4 py-6 text-[0.875rem] sm:px-5">No allocations yet. Allocate a {t.ready} {t.one} above and it will be listed here.</p>
-        ) : (
-          <div className="relative mt-2 overflow-x-auto">
-            <table className="w-full min-w-[52rem] border-separate border-spacing-0 text-[0.875rem]">
-              <caption className="sr-only">Allocation history for {account.name}</caption>
-              <thead>
-                <tr className="text-faint text-left text-[0.75rem]">
-                  <th scope="col" className="border-line border-b px-5 py-2.5 font-normal">Date</th>
-                  <th scope="col" className="border-line border-b px-3 py-2.5 font-normal">{t.One}</th>
-                  <th scope="col" className="border-line border-b px-3 py-2.5 text-right font-normal">Amount</th>
-                  <th scope="col" className="border-line border-b px-3 py-2.5 font-normal">Breakdown</th>
-                  <th scope="col" className="border-line border-b px-3 py-2.5 font-normal">Status</th>
-                  <th scope="col" className="border-line border-b py-2.5 pr-5 pl-3 text-right font-normal"><span className="sr-only">Actions</span></th>
-                </tr>
-              </thead>
-              <tbody>
-                {allocated.map((row) => (
-                  <tr key={row.payout.id}>
-                    <td className="border-line text-muted border-b px-5 py-3 whitespace-nowrap tabular-nums">{formatFinanceDate(row.payout.occurredOn, "long")}</td>
-                    <td className="border-line border-b px-3 py-3">
-                      <span className="text-text block max-w-[14rem] truncate">{row.payout.description}</span>
-                      <span className="text-faint block text-[0.75rem]">{source}</span>
-                    </td>
-                    <td className="border-line text-text border-b px-3 py-3 text-right font-medium tabular-nums">{money(row.payout.amountMinor, account.currency)}</td>
-                    <td className="border-line border-b px-3 py-3">
-                      {/* Where each payout went, by name and amount; the shares are in the plan and in View. */}
-                      <ul className="flex flex-wrap gap-x-5 gap-y-1.5" aria-label="Breakdown">
-                        {row.allocation.lines.map((line) => (
-                          <li key={line.key} className="flex items-start gap-1.5 text-[0.75rem] leading-tight">
-                            <span aria-hidden="true" className="mt-0.5 size-2 shrink-0 rounded-[3px]" style={{ background: categoryColour(line.key) }} />
-                            <span>
-                              <span className="text-muted block">{line.label}</span>
-                              <span className="text-text block tabular-nums">{money(line.amountMinor, account.currency)}</span>
-                            </span>
-                          </li>
-                        ))}
-                      </ul>
-                    </td>
-                    <td className="border-line border-b px-3 py-3">{row.reconciles ? <Badge tone="neutral">Allocated</Badge> : <Badge tone="caution">Needs attention</Badge>}</td>
-                    <td className="border-line border-b py-2 pr-4 pl-3 text-right">
-                      <button
-                        type="button"
-                        className={cn(SECONDARY_BUTTON, "h-9 px-4")}
-                        onClick={() => setViewing(row)}
-                        aria-label={`View allocation of ${row.payout.description}`}
-                        {...{ [PAYOUT_TRIGGER]: row.payout.id }}
-                      >
-                        View
-                      </button>
-                    </td>
-                  </tr>
+      <div className="grid gap-4 xl:grid-cols-12 xl:gap-5">
+        <section aria-labelledby="history-title" className={cn(glass.tile, "p-5 sm:p-6 xl:col-span-8")}>
+          <h2 id="history-title" className="text-text text-[1rem] font-semibold tracking-[-0.01em]">Allocated in this period</h2>
+          {allocated.length === 0 ? (
+            <p className="text-faint mt-3 text-[0.875rem]">Nothing allocated in this period.</p>
+          ) : (
+            <>
+              <p className="text-text mt-3 text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{money(allocatedMinor, account.currency)}</p>
+              <div className="mt-3 flex h-2.5 gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                {parts.map((p) => (
+                  <span key={p.key} className="h-full" style={{ width: `${(p.amountMinor / (allocatedMinor || 1)) * 100}%`, background: p.color }} />
                 ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+              </div>
+              <ul className="mt-3 grid gap-x-8 gap-y-1.5 sm:grid-cols-2">
+                {parts.map((p) => (
+                  <li key={p.key} className="flex items-center gap-2 text-[0.8125rem]">
+                    <span className="size-2 shrink-0 rounded-[3px]" style={{ background: p.color }} />
+                    <span className="text-muted min-w-0 flex-1 truncate" title={p.label}>
+                      {p.label}
+                    </span>
+                    <span className="text-text tabular-nums">{money(p.amountMinor, account.currency)}</span>
+                  </li>
+                ))}
+              </ul>
+              {needsAttention > 0 ? (
+                <p className="text-caution mt-3 text-[0.75rem]">
+                  {needsAttention} allocation{needsAttention === 1 ? " does" : "s do"} not add up to {needsAttention === 1 ? "its" : "their"} {t.one} and {needsAttention === 1 ? "is" : "are"} left out of this total.
+                </p>
+              ) : null}
+              <ul className="border-line mt-5 border-t">
+                {allocated.map((row) => (
+                  <li key={row.payout.id} className="border-line border-b last:border-b-0">
+                    <button
+                      type="button"
+                      onClick={() => setViewing(row)}
+                      aria-label={`Open the allocation of ${row.payout.description || t.one}`}
+                      {...{ [PAYOUT_TRIGGER]: row.payout.id }}
+                      className="fn-row focus-visible:outline-line-strong -mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-md px-2 py-2.5 text-left text-[0.8125rem] focus-visible:outline-1"
+                    >
+                      <span className="text-faint w-24 shrink-0 tabular-nums">{formatFinanceDate(row.payout.occurredOn, "long")}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="text-text block truncate">{row.payout.description || t.One}</span>
+                        <span className="mt-1 flex h-1.5 max-w-xs gap-0.5 overflow-hidden rounded-full" aria-hidden="true">
+                          {row.allocation.lines.map((line) => (
+                            <span key={line.key} className="h-full" style={{ width: `${line.bps / 100}%`, background: categoryColour(line.key) }} />
+                          ))}
+                        </span>
+                      </span>
+                      <span className="text-text shrink-0 tabular-nums">{money(row.payout.amountMinor, account.currency)}</span>
+                      {row.reconciles ? null : <span className="text-caution shrink-0 text-[0.75rem]">Needs attention</span>}
+                    </button>
+                    {editor(row.payout)}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+        <div className="xl:col-span-4">
+          <PlanPanel noun={t.one} plan={plan} onEdit={() => setPlanOpen(true)} />
+        </div>
+      </div>
 
       <FinanceDialog open={viewing !== null} onClose={() => setViewing(null)} title={`${t.One} allocation`} description={`How this ${t.one} was allocated.`} wide>
         {viewing ? (
@@ -380,6 +406,7 @@ function AllocationEditor({
   payout,
   existing,
   plan,
+  start = "plan",
   onCancel,
   onDone,
 }: {
@@ -387,12 +414,14 @@ function AllocationEditor({
   payout: FinanceEntry;
   existing: PayoutAllocation | null;
   plan: AllocationPlan | null;
+  /** "plan": start from the plan's split (Allocate by plan). "blank": the categories, no figures (Split myself). */
+  start?: "plan" | "blank";
   onCancel: () => void;
   onDone: (message: string | null) => void;
 }) {
   const [state, formAction, pending] = useActionState(saveAllocationAction, INITIAL_ACTION_STATE);
   const [mode, setMode] = useState<AllocationMode>(existing?.mode ?? "percent");
-  const [lines, setLines] = useState<DraftLine[]>(() => (existing ? linesFromAllocation(existing, account.currency) : linesFromPlan(plan, sourceNoun(payout))));
+  const [lines, setLines] = useState<DraftLine[]>(() => (existing ? linesFromAllocation(existing, account.currency) : linesFromPlan(start === "plan" ? plan : null, sourceNoun(payout))));
   useCloseOnSuccess(state, onDone);
   const submit = useFormSubmit(formAction);
   const currency = account.currency;
@@ -709,15 +738,14 @@ function AllocationDetail({
 
 function PlanPanel({ plan, onEdit, noun }: { plan: AllocationPlan | null; onEdit: () => void; noun: string }) {
   return (
-    <section aria-labelledby="plan-title" className="bg-surface border-line flex flex-col rounded-2xl border">
-      <div className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-5">
-        <h2 id="plan-title" className="text-text text-[1rem] font-medium">Default allocation plan</h2>
-        <button type="button" onClick={onEdit} className={cn(SECONDARY_BUTTON, "h-9 px-4")}>
-          <Pencil className="size-3.5" aria-hidden="true" />
-          {plan ? "Edit plan" : "Set up plan"}
+    <section aria-labelledby="plan-title" className={cn(glass.tile, "flex flex-col p-5 sm:p-6")}>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 id="plan-title" className="text-text text-[1rem] font-semibold tracking-[-0.01em]">Your plan</h2>
+        <button type="button" onClick={onEdit} className="text-muted hover:text-text text-[0.8125rem] transition-colors duration-150">
+          {plan ? "Edit plan" : "Make a plan"}
         </button>
       </div>
-      <div className="px-4 pt-3 pb-4 sm:px-5">
+      <div className="pt-4">
         {plan ? (
           <ul className="flex flex-col gap-2">
             {plan.lines.map((line) => (
@@ -732,7 +760,7 @@ function PlanPanel({ plan, onEdit, noun }: { plan: AllocationPlan | null; onEdit
             ))}
           </ul>
         ) : (
-          <p className="text-muted text-[0.875rem]">No plan yet. A plan is a set of percentages for this account, offered as the starting point whenever you allocate a {noun}.</p>
+          <p className="text-faint text-[0.875rem] leading-relaxed">No plan yet. A plan is a set of percentages for this account, the starting point whenever you allocate a {noun}. It never allocates anything by itself.</p>
         )}
       </div>
     </section>

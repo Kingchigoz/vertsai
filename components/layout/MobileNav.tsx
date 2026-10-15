@@ -74,7 +74,7 @@ export function MobileNav() {
     <>
       <header className="border-line bg-bg sticky top-0 z-30 flex h-16 items-center justify-between border-b px-5 lg:hidden">
         <Link href="/app" aria-label="Vertsai home">
-          <Logo variant="horizontal" className="h-6 w-auto" priority />
+          <Logo variant="horizontal" theme="follow" className="h-6 w-auto" priority />
         </Link>
 
         <button
@@ -112,7 +112,7 @@ export function MobileNav() {
             className="bg-bg border-line absolute inset-y-0 left-0 flex w-[280px] max-w-[85vw] flex-col overflow-y-auto overscroll-contain border-r pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)]"
           >
             <div className="flex h-16 shrink-0 items-center justify-between px-5">
-              <Logo variant="horizontal" className="h-6 w-auto" />
+              <Logo variant="horizontal" theme="follow" className="h-6 w-auto" />
               <button
                 type="button"
                 onClick={() => {

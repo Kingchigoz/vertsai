@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { parseTradeReturnTo, parseTradeTab, parseTradesContext, safeTradeId, tradeDetailHref, tradesContextHref } from "@/lib/trades-navigation";
 import { validateTradeOrigin } from "@/lib/firestore/trades-view";
 import { AppPage } from "@/components/layout/AppPage";
+import { TRADE_FORM_AREA_GUIDED, TradeFormSteps, TradeFormSummaryBar } from "@/components/app/trades/TradeFormGuide";
 import { TradeForm } from "@/components/app/TradeForm";
 import { updateTradeAction } from "@/app/app/trades/actions";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -92,7 +93,7 @@ export default async function EditTradePage({
 
   return (
     <AppPage>
-      <div className="w-full max-w-3xl pb-4">
+      <div className="w-full max-w-[70rem] pb-4">
         <header className="pt-12 pb-10 lg:pt-14">
           <SectionLabel as="p">
             <Link href={returnTo} className="hover:text-text transition-colors duration-150">
@@ -120,7 +121,10 @@ export default async function EditTradePage({
           </p>
         </header>
 
-        <TradeForm
+        <div data-trade-form-area className={TRADE_FORM_AREA_GUIDED}>
+          <TradeFormSteps />
+          <div className="min-w-0">
+          <TradeForm
           action={updateWithId}
           accounts={selectable}
           setups={setups.map(toTradeFormSetup)}
@@ -134,6 +138,9 @@ export default async function EditTradePage({
           existingAccountId={trade.accountId}
           existingCapitalKind={trade.capitalKind}
         />
+          <TradeFormSummaryBar />
+          </div>
+        </div>
       </div>
     </AppPage>
   );

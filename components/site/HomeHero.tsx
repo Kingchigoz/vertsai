@@ -55,7 +55,7 @@ export function HomeHero() {
           <Link href="/signup" className="s-btn s-btn--primary">
             Start improving
           </Link>
-          <Link href="#see-it-work" className="s-link text-[0.9375rem]">
+          <Link href="/product" className="s-link text-[0.9375rem]">
             See how it works
           </Link>
         </div>

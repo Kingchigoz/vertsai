@@ -1,0 +1,170 @@
+[
+  {
+    "path": "app/app/zz-account-form/AccountFormPreview.tsx",
+    "sha256": "4771e73fefc3c92221bf2f87c11256f37e201ac87061596f398693099f26410b"
+  },
+  {
+    "path": "app/app/zz-account-form/page.tsx",
+    "sha256": "8bf63abe90ee593a66693f5079ad53e1457f1449c3e1554b988f3abe284101c6"
+  },
+  {
+    "path": "app/app/zz-cal-filled/CalendarFilledPreview.tsx",
+    "sha256": "3110e923d5c4321fd396d3640b0d4cedceac3178e6482c853d4c50b403f88b5e"
+  },
+  {
+    "path": "app/app/zz-cal-filled/page.tsx",
+    "sha256": "13bd1ac6f1a1502385214794d8300dcc676c424487a25b26b845d36ec0081bb9"
+  },
+  {
+    "path": "app/app/zz-cal-first/page.tsx",
+    "sha256": "ed9ddd68242451dbeac6cab87c63756fe4a885c120b78137c67e49ae71514c40"
+  },
+  {
+    "path": "app/app/zz-cal-stats-d/StatsReplayPreview.tsx",
+    "sha256": "3f4ce2ed4982c5da98302a3a27e8609b1863816ce0c2a919f3453b6cf4c5e653"
+  },
+  {
+    "path": "app/app/zz-cal-stats-d/page.tsx",
+    "sha256": "21165823fd2be9c6f5660098f8bb8a03c6c81fa857e9cf44f1e0a5e15855594a"
+  },
+  {
+    "path": "app/app/zz-cal-stats-e/StatsFaceOffPreview.tsx",
+    "sha256": "3f79d848b9ab9553ac05b5e0947a0035ce3a1a4d6e939e038c25cf8db8992755"
+  },
+  {
+    "path": "app/app/zz-cal-stats-e/page.tsx",
+    "sha256": "31042178e508589c8019353ea36972bc30894f41c603ddef8b36be533a60116d"
+  },
+  {
+    "path": "app/app/zz-dev-focus/FocusPreview.tsx",
+    "sha256": "1c526fc09cb722230cc432df7fb94a37a92ed25f56fb86d7dc844ac56ef0594e"
+  },
+  {
+    "path": "app/app/zz-dev-focus/page.tsx",
+    "sha256": "69bfeceb44e5370780cbc0ee3e42b1239610a28a807e806842d0fcf508662475"
+  },
+  {
+    "path": "app/app/zz-dev-review/ReviewPreview.tsx",
+    "sha256": "6dc258c232c3e7bf637846aaa843930421a2407cf71929d4fdeccf4181006ebe"
+  },
+  {
+    "path": "app/app/zz-dev-review/page.tsx",
+    "sha256": "8a18f35a9e28d099cd6d774560c84a728a86bb195fc01a6195e37a9640a694dc"
+  },
+  {
+    "path": "app/app/zz-dev-start/StartFocusPreview.tsx",
+    "sha256": "42cd26f6f9dd74f72da238676c080e861f73ed0532e9a2a864164ee947b65c11"
+  },
+  {
+    "path": "app/app/zz-dev-start/page.tsx",
+    "sha256": "9af0a2c6ac5cca42fdd76bf6c229dc0085a80258553b3ec81e7b79aa6de68eeb"
+  },
+  {
+    "path": "app/app/zz-devfr-next/page.tsx",
+    "sha256": "a2f28ad3a0be3766bfce40a746491843597c2c0be107e1e41ac49a9b6a22ef3a"
+  },
+  {
+    "path": "app/app/zz-fin-first/FinanceFirstRunPreview.tsx",
+    "sha256": "1ba9ae04c3f38d4eee30acd5eb16b89f9ca668ab19b9aafc93f586d611b2ca26"
+  },
+  {
+    "path": "app/app/zz-fin-first/page.tsx",
+    "sha256": "096ed5850335b9c0ceae28809109f03a95f7c06c85576276572c1e6857f3a573"
+  },
+  {
+    "path": "app/app/zz-fin-overview/FinanceActions.tsx",
+    "sha256": "529de50aa2d86080fc5f9b060942bdd88980be6ea86486df0b25bf97d3567a0c"
+  },
+  {
+    "path": "app/app/zz-fin-overview/FinanceOverviewPreview.tsx",
+    "sha256": "82f0b6ad7975e19780db96a5dec1591620c96844d2690398b94ca46f0bb99134"
+  },
+  {
+    "path": "app/app/zz-fin-overview/finance-data.ts",
+    "sha256": "206dade77aa2b3b78b6acdc5cf0744451f62f9edd3ea0ee09f79f661324ab47e"
+  },
+  {
+    "path": "app/app/zz-fin-overview/page.tsx",
+    "sha256": "866d8462a2b74122e318073ab5cc7c53161c3a473e01100fe92e4ed4056b1ec6"
+  },
+  {
+    "path": "app/app/zz-home-filled/HomeFilledPreview.tsx",
+    "sha256": "634efc0a98f1c95351113de5e098bb8c1cfa7e843cab0d922528d788b51d620f"
+  },
+  {
+    "path": "app/app/zz-home-filled/page.tsx",
+    "sha256": "d9d0684c02cc4e310779226f1d360bb89799b401a2cda6eec8a14120d3968008"
+  },
+  {
+    "path": "app/app/zz-home-first/HomeFirstRunPreview.tsx",
+    "sha256": "6bbe2fb34502a8c9084f2979b25ac69e48ad84341941e00147f406575f877cc7"
+  },
+  {
+    "path": "app/app/zz-home-first/page.tsx",
+    "sha256": "dc5598112dfdaf98e944ce8577a0a99cf94c9f9db651a5c9960d0addf0a19204"
+  },
+  {
+    "path": "app/app/zz-ins-first/InsightsFirstRunPreview.tsx",
+    "sha256": "0376fb235e0e2a86ff443dbc6f6c6dc023cefb4855945a3626da28db24e5fea5"
+  },
+  {
+    "path": "app/app/zz-ins-first/page.tsx",
+    "sha256": "e50ec8e156d4d2abfba6893a328fcd6cd2cc9709da7721baf8dc5a4e5bec4b5c"
+  },
+  {
+    "path": "app/app/zz-ins-redesign/InsightsLedgerPreview.tsx",
+    "sha256": "eb28fc8fe5de72e2192141d3f9780f3586f9c2856f5344307e223624ac522d93"
+  },
+  {
+    "path": "app/app/zz-ins-redesign/page.tsx",
+    "sha256": "7d2ea34a542d680cb2a3e75bcd70ae02defce606655681e7f067cd62b7e5d9bb"
+  },
+  {
+    "path": "app/app/zz-ins-words/InsightWordsPreview.tsx",
+    "sha256": "df322a1134dbffbedd9f8b45424cd9b785ecede5328a53d0799b0506fbef525e"
+  },
+  {
+    "path": "app/app/zz-ins-words/page.tsx",
+    "sha256": "ab44fa56ce3bb05c66da63f1cda49381e6dfb7ab8ba6941d1d4d85c2be9be0ab"
+  },
+  {
+    "path": "app/app/zz-play-first/PlaybookFirstRunPreview.tsx",
+    "sha256": "83728c87d2a391255b3061620f9b592738d5f3f3d6458b71f45757c6e8e11226"
+  },
+  {
+    "path": "app/app/zz-play-first/page.tsx",
+    "sha256": "576977c3fc4e760cb442e1703dd5841684d0be38ef61194911dbc9f54a705910"
+  },
+  {
+    "path": "app/app/zz-playbook/PlaybookPreview.tsx",
+    "sha256": "08bbfdfba1e07aa9ef8e0174673c708801dd9f6e6abd431e637963365bd6b611"
+  },
+  {
+    "path": "app/app/zz-playbook/SetupForm.tsx",
+    "sha256": "d47402a97375c16e2c77621ea9ca1fe88d22d4e509e4c7c86c8073e1cbf52f03"
+  },
+  {
+    "path": "app/app/zz-playbook/SetupPage.tsx",
+    "sha256": "ccfc7c5dc495418d3040b67ae63f48186436fdebe0c9dc61c8c03cfdf344c752"
+  },
+  {
+    "path": "app/app/zz-playbook/page.tsx",
+    "sha256": "5cc7756fc4c6e9981ca82025265c901b40f6dd7483c3bcf293e0b30517d9d18b"
+  },
+  {
+    "path": "app/app/zz-playbook/playbook-data.ts",
+    "sha256": "33893099ebc595513ef4392b511bdb54411acf7f1f11a92430458d3882fdfc5d"
+  },
+  {
+    "path": "app/app/zz-settings/SettingsPreview.tsx",
+    "sha256": "69e250f7c3b2131bd5aa3d3419e556a106b8cc1911dc86b2d9ed4f85afb682bc"
+  },
+  {
+    "path": "app/app/zz-settings/page.tsx",
+    "sha256": "6124eee7110caae7c45f32312853f561159b099d2bf0e1724b7c7e2a48ca188e"
+  },
+  {
+    "path": "app/app/zz-trial/page.tsx",
+    "sha256": "3b0ac35a97c21ceeae5b0221441fc2aade4fd0d28f9034ae238f96edeedebdb7"
+  }
+]

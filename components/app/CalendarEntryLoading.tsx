@@ -7,8 +7,8 @@ import { calendarEntryFrame, calendarGridWeeks, calendarTab, utcDay } from "@/ap
 import { AccountSelectPlaceholder } from "@/components/app/CalendarAccountSelect";
 import { CALENDAR_HEADER, CalendarHeading, CalendarNoAccount } from "@/components/app/CalendarChrome";
 import { CalendarLayout } from "@/components/app/CalendarLayout";
-import { DAY_CELL, GRID_CARD, ROW, WEEKDAYS, WEEKDAY_CELL, WEEKDAY_ROW, WEEK_HEADING } from "@/components/app/CalendarMonthGrid";
-import { WEEK_BAND } from "@/components/app/CalendarMonthStats";
+import { DAY_BOX, ROW_COLS, WEEKDAYS, WEEK_CELL, WEEK_HEAD } from "@/components/app/CalendarMonth";
+import { glass } from "@/components/app/trades/glass";
 import { usePresenceRaw } from "@/components/app/PresenceStamp";
 import { AppPage } from "@/components/layout/AppPage";
 import { cn } from "@/lib/cn";
@@ -22,7 +22,7 @@ import { parsePresence, presenceFor } from "@/lib/presence";
  * `sessionTag` is unknown, is ignored. calendarEntryFrame decides:
  *
  * - no account: the page's own "add an account" screen, with no mountain behind it;
- * - accounts: the Calendar itself (`workspace`, under the mountain), with only what depends
+ * - accounts: the Calendar itself (`workspace`), with only what depends
  *   on the account held;
  * - not known: the page's own ground and nothing on it.
  *
@@ -97,19 +97,19 @@ export function CalendarWorkspaceSkeleton({ serverToday }: { serverToday: string
           </div>
         </header>
 
-        <CalendarLayout tabs={tabs} activeTab={tab} toolbarInline={tab === "stats"} toolbar={<ToolbarPlaceholder result={tab === "calendar"} />}>
-          {tab === "calendar" ? <GridPlaceholder weeks={weeks} /> : null}
+        <CalendarLayout tabs={tabs} activeTab={tab} toolbar={null}>
+          {tab === "calendar" ? <MonthPlaceholder weeks={weeks} /> : <StatsPlaceholder />}
         </CalendarLayout>
       </AppPage>
     </div>
   );
 }
 
-/** CalendarToolbar's own row: the two month arrows, the month picker between them, the month's result at the right. */
-function ToolbarPlaceholder({ result }: { result: boolean }) {
+/** CalendarToolbar's own row: the two month arrows and the month picker between them. */
+function ToolbarPlaceholder() {
   const arrow = "border-line-strong inline-flex size-9 rounded-lg border max-sm:size-11";
   return (
-    <div aria-hidden="true" className="motion-safe:animate-pulse flex flex-wrap items-center gap-x-3 gap-y-2">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <div className="flex shrink-0 items-center gap-1">
         <span className={arrow} />
         <div className="relative w-[13rem] shrink-0">
@@ -123,46 +123,89 @@ function ToolbarPlaceholder({ result }: { result: boolean }) {
         </div>
         <span className={arrow} />
       </div>
-      {result ? (
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <p className="flex items-baseline gap-2.5">
-            <span className="text-muted text-[0.8125rem]">Month P&amp;L</span>
-            <span className="relative text-[1.125rem] leading-none font-semibold tracking-[-0.01em] tabular-nums">
-              <span className="invisible">$0.00</span>
-              <span className="bg-surface absolute inset-0 rounded-md" />
-            </span>
-          </p>
-        </div>
-      ) : null}
     </div>
   );
 }
 
-/** CalendarMonthGrid's own card, weekday row, day cells and week bands, with nothing in the days. */
-function GridPlaceholder({ weeks }: { weeks: number }) {
+/**
+ * CalendarMonth while it arrives (redesign, 2026-10-14): its slim bar (the month controls, "Show
+ * day details" and the Month P&L label) and its grid with the Week column, in the month's own
+ * classes, with nothing in the days.
+ */
+function MonthPlaceholder({ weeks }: { weeks: number }) {
   return (
-    <div aria-hidden="true" className={GRID_CARD}>
-      <div className={cn(ROW, WEEKDAY_ROW)}>
-        {WEEKDAYS.map((weekday) => (
-          <div key={weekday} className={WEEKDAY_CELL}>
-            {weekday}
-          </div>
-        ))}
-        <div className={WEEK_HEADING}>Week</div>
-      </div>
-      {Array.from({ length: weeks }, (_, week) => (
-        <div key={week} className={ROW}>
-          {WEEKDAYS.map((weekday, column) => (
-            <div key={weekday} className={cn(DAY_CELL, column < 6 && "border-r")} />
-          ))}
-          {/* The band's own three lines of type, unseen, so it is exactly as tall as the real one. */}
-          <div className={WEEK_BAND}>
-            <span className="invisible text-[0.8125rem] leading-none">Week</span>
-            <span className="invisible text-[0.75rem] leading-none whitespace-nowrap xl:order-3">No trades</span>
-            <span className="invisible ml-auto text-[0.9375rem] leading-none font-semibold xl:order-2 xl:mt-1 xl:ml-0 xl:text-[1rem]">0</span>
+    <section aria-hidden="true" className="relative motion-safe:animate-pulse">
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+        <ToolbarPlaceholder />
+        <div className="flex items-end gap-5">
+          <span className="border-line-strong inline-flex h-9 w-[10.5rem] rounded-full border" />
+          <div className="sm:text-right">
+            <p className="text-faint text-[0.75rem] leading-none">Month P&amp;L</p>
+            <span className="relative mt-1.5 block text-[1.75rem] leading-none font-semibold tracking-[-0.03em]">
+              <span className="invisible">$0,000.00</span>
+              <span className="bg-surface absolute inset-0 rounded-md" />
+            </span>
           </div>
         </div>
-      ))}
-    </div>
+      </div>
+      <div className={cn(glass.tile, "mt-4 overflow-hidden")}>
+        <div className={cn("border-line text-muted border-b", ROW_COLS)}>
+          {[...WEEKDAYS, "Week"].map((w) => (
+            <span key={w} className={cn("py-2.5 text-center text-[0.75rem] font-medium sm:text-[0.8125rem]", w === "Week" && WEEK_HEAD)}>
+              {w}
+            </span>
+          ))}
+        </div>
+        {Array.from({ length: weeks }, (_, week) => (
+          <div key={week} className={cn(ROW_COLS, week < weeks - 1 && "border-line border-b")}>
+            {WEEKDAYS.map((weekday, column) => (
+              <div key={weekday} className={cn(DAY_BOX, column < 6 && "border-line border-r")} />
+            ))}
+            <div className={cn("border-line-strong flex min-w-0 flex-col justify-center gap-0.5 max-lg:hidden", WEEK_CELL)}>
+              <span className="invisible text-[0.6875rem]">Week</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/** Stats (redesign E) while it arrives: its control bar and the two months' figures, held, with nothing in them. */
+function StatsPlaceholder() {
+  const line = (w: string, h = "h-3") => <span className={cn("bg-surface block rounded-md", w, h)} />;
+  return (
+    <section aria-hidden="true" className="relative pb-16 motion-safe:animate-pulse">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between xl:gap-8">
+        <div className="flex min-w-0 items-center gap-3 xl:order-1">
+          <p className="text-faint shrink-0 text-[0.8125rem]">Against</p>
+          <div className="flex gap-2">
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="bg-surface h-8 w-11 rounded-full" />
+            ))}
+          </div>
+        </div>
+        <div className="order-first flex shrink-0 items-center gap-1 xl:order-2">
+          <span className="border-line-strong inline-flex size-8 rounded-full border" />
+          <span className="flex w-[10rem] justify-center">{line("w-28", "h-5")}</span>
+          <span className="border-line-strong inline-flex size-8 rounded-full border" />
+        </div>
+      </div>
+      {/* The same heights as the face-off's figures (CalendarFaceOff Figure: mt-5, the figure, its count line). */}
+      <div className="mt-2 grid gap-x-8 gap-y-6 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:items-end">
+        <div className="order-3 mt-5 grid gap-2 md:order-1">
+          {line("w-24", "h-[1.6rem]")}
+          {line("w-48", "h-[clamp(2rem,3.6vw,3rem)]")}
+          {line("w-36", "h-5")}
+        </div>
+        <div className="order-1 mt-5 grid justify-items-start gap-2 md:order-3 md:justify-items-end">
+          {line("w-56", "h-[clamp(2.5rem,5vw,4rem)]")}
+          {line("w-36", "h-5")}
+        </div>
+        <div className="order-2 md:order-2 md:w-44 md:pb-3">{line("w-32 md:mx-auto", "h-8")}</div>
+      </div>
+      {/* mt-9, not the page's mt-8: the placeholders' line boxes are 4px shorter than the figures' text. */}
+      <div className={cn(glass.tile, "mt-9 h-72")} />
+    </section>
   );
 }

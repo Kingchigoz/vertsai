@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import Image from "next/image";
 import { Logo } from "@/components/brand/Logo";
+import { APP_ARTWORK, ContourArt, SHOW_RAIL_MOTTO } from "@/components/brand/ContourArt";
 import { NAV_GROUPS, navHref, navInGroup, isActiveRoute, type NavItem } from "@/lib/navigation";
 import { cn } from "@/lib/cn";
 import type { Theme } from "@/lib/theme";
@@ -127,15 +128,22 @@ export function Sidebar({
          * slightly brighter, which is a flaw someone can see and report, rather than an
          * absence that looks like a layout bug.
          */}
-        <Image
-          src={mountainSource}
-          alt=""
-          fill
-          sizes="420px"
-          priority
-          unoptimized={FIXED_ARTWORK_IS_DIRECT}
-          className="object-cover object-left-top [filter:var(--rail-plate-filter)]"
-        />
+        {APP_ARTWORK !== "mountain" ? (
+          /* Kept to the lower part of the window, so the art never reaches the navigation. */
+          <div className="absolute inset-x-0 bottom-0 h-[58%]">
+            <ContourArt name="rail" />
+          </div>
+        ) : (
+          <Image
+            src={mountainSource}
+            alt=""
+            fill
+            sizes="420px"
+            priority
+            unoptimized={FIXED_ARTWORK_IS_DIRECT}
+            className="object-cover object-left-top [filter:var(--rail-plate-filter)]"
+          />
+        )}
 
         {/*
          * Ground under the words.
@@ -185,7 +193,7 @@ export function Sidebar({
 
       <div className="relative z-10 shrink-0 px-7 pt-6 pb-5">
         <Link href="/app" aria-label="Vertsai home">
-          <Logo variant="horizontal" theme={theme} className="h-[var(--rail-logo-h)] w-auto" priority />
+          <Logo variant="horizontal" theme="follow" className="h-[var(--rail-logo-h)] w-auto" priority />
         </Link>
       </div>
 
@@ -252,6 +260,7 @@ export function Sidebar({
        * sizes that would have fitted, the type was too small to be read and too small to be
        * the statement it is.
        */}
+      {SHOW_RAIL_MOTTO ? (
       <div className="relative z-10 shrink-0 px-7 pt-3 pb-2 [@media(max-height:759px)]:hidden">
         <p className="text-rail-ink text-[1rem] leading-[1.42] tracking-[0.1em] uppercase [font-weight:var(--rail-ink-weight)] [text-shadow:var(--rail-ink-glow)]">
           Same
@@ -263,6 +272,7 @@ export function Sidebar({
         </p>
         <BrandStroke />
       </div>
+      ) : null}
 
       {/*
        * ─── Settings, closing the rail ────────────────────────────────────────────────

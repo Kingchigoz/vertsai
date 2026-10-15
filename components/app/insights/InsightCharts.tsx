@@ -299,7 +299,7 @@ export function SpreadChart({ insight, visual, currency, tall = false }: { insig
   return (
     <figure className="m-0">
       {/* What is drawn, said first: a win-rate finding is still pictured trade by trade, in money. */}
-      <p className="text-muted mb-7 text-[0.75rem]">Each trade’s result{currency ? `, in ${currency}` : ""}</p>
+      <p className="text-muted mb-7 text-[0.75rem]">Each trade&apos;s result{currency ? `, in ${currency}` : ""}</p>
       <div className="relative">
         {/* Zero, through both groups: losses to its left, gains to its right. */}
         <span aria-hidden="true" className="bg-line-strong absolute inset-y-0 left-1/2 w-px" />
@@ -487,9 +487,9 @@ export function AccountsChart({ insight }: { insight: InsightView }) {
         })}
       </ul>
       <figcaption className="text-faint mt-5 max-w-[62ch] text-[0.75rem] leading-relaxed">
-        {anyMoney ? "Average result per trade, each account in its own currency. " : ""}
-        {anyRate ? "Win rate, out of every decided trade. " : ""}
-        Each account is scaled independently: compare the two bars within an account, not across accounts. Results from different accounts are never added together.
+        {anyMoney
+          ? `Average per trade${anyRate ? ", or win rate for an account without money figures" : ""}. Each account in its own currency, never added together.`
+          : "Win rate, out of every decided trade. Accounts are never added together."}
       </figcaption>
     </figure>
     </div>

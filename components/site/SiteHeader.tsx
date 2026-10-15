@@ -173,12 +173,8 @@ export function SiteHeader() {
                     <div className="grid grid-cols-3 gap-1">
                       {PRODUCT_MENU.map((group) => (
                         <div key={group.label}>
-                          <Link
-                            href={group.href}
-                            className="s-faint block px-3 pt-3 pb-1.5 text-[0.8125rem] transition-colors hover:text-[var(--s-text)]"
-                          >
-                            {group.label}
-                          </Link>
+                          {/* A label, not a link: every area under it is one click away. */}
+                          <p className="s-faint px-3 pt-3 pb-1.5 text-[0.8125rem]">{group.label}</p>
                           <ul>
                             {group.items.map((item) => {
                               const Icon = item.icon;
@@ -281,9 +277,7 @@ export function SiteHeader() {
                 key={group.label}
                 className="border-b border-[var(--s-line)] py-5"
               >
-                <Link href={group.href} className="s-faint text-[0.875rem]">
-                  {group.label}
-                </Link>
+                <p className="s-faint text-[0.875rem]">{group.label}</p>
                 <ul className="mt-2 grid gap-1 sm:grid-cols-2">
                   {group.items.map((item) => (
                     <li key={item.href}>

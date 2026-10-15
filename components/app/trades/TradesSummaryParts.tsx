@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/cn";
+import { glass } from "@/components/app/trades/glass";
 import { basisLabel, unavailableReason } from "@/components/app/trades/trades-ui";
 import { formatMoney, formatPnl } from "@/lib/trading/money";
 import type { ProfitFactor } from "@/lib/trading/account-analytics";
@@ -112,15 +113,18 @@ export function ProfitFactorValue({ factor }: { factor: ProfitFactor }) {
 /* ───────────────────────────────────────────── layout atoms ───── */
 /* The bands follow open.png / Closed.png: three separate cards under the table. */
 
-export const CARDS_CLASS = "grid gap-4 md:grid-cols-2 xl:grid-cols-[minmax(0,1.06fr)_minmax(0,1.04fr)_minmax(0,1fr)]";
-export const CARD_WIDE = "md:col-span-2 xl:col-span-1";
+/* Beside the filter rail the ledger column is narrower, so three across waits for 2xl. */
+export const CARDS_CLASS = "grid gap-4 md:grid-cols-2 2xl:grid-cols-[minmax(0,1.06fr)_minmax(0,1.04fr)_minmax(0,1fr)]";
+export const CARD_WIDE = "md:col-span-2 2xl:col-span-1";
 
 export function SummaryCard({ icon: Icon, title, action, className, children }: { icon: LucideIcon; title: string; action?: React.ReactNode; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className={cn("bg-surface border-line @container min-w-0 rounded-2xl border px-4 pt-4 pb-4 sm:px-5", className)}>
-      <div className="mb-3.5 flex min-h-7 items-center justify-between gap-3">
-        <h3 className="flex min-w-0 items-center gap-2 text-small font-semibold">
-          <Icon className="text-accent size-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+    <section aria-label={title} className={cn(glass.tile, "@container px-5 pt-5 pb-5 sm:px-6", className)}>
+      <div className="mb-5 flex min-h-8 items-center justify-between gap-3">
+        <h3 className="text-muted flex min-w-0 items-center gap-2.5 text-small font-medium">
+          <span aria-hidden="true" className={cn(glass.mono, "text-accent-ink flex size-8 shrink-0 items-center justify-center rounded-[0.625rem]")}>
+            <Icon className="size-4" strokeWidth={1.75} />
+          </span>
           <span className="truncate">{title}</span>
         </h3>
         {action}
@@ -137,7 +141,7 @@ export function Stat({ label, children, hint, title, wrapLabel = false }: { labe
         {label}
         {title ? <span className="sr-only"> ({title.toLowerCase()})</span> : null}
       </dt>
-      <dd className="mt-1 text-[1.0625rem] leading-tight font-semibold tabular-nums">{children}</dd>
+      <dd className="mt-1.5 text-[1.0625rem] leading-tight font-semibold tabular-nums">{children}</dd>
       {hint ? <p className="text-faint mt-1 text-[0.75rem] leading-snug">{hint}</p> : null}
     </div>
   );
@@ -157,11 +161,11 @@ export function SetupBars({ setup }: { setup: Pick<SetupDistribution, "other" | 
     ...(setup.noSetup.trades > 0 ? [{ key: "none", name: "No setup", muted: true, trades: setup.noSetup.trades, share: setup.noSetup.share, bar: true }] : []),
   ];
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-3">
       {rows.map((row) => (
         <li key={row.key} className="grid grid-cols-[minmax(0,1.3fr)_minmax(2.5rem,1fr)_auto_3.25rem] items-center gap-3 text-small">
           <span className={cn("[overflow-wrap:anywhere]", row.muted ? "text-muted" : "text-text")} title={row.name}>{row.name}</span>
-          <span className="bg-line h-2 overflow-hidden rounded-full" aria-hidden="true">
+          <span className="bg-line h-1.5 overflow-hidden rounded-full" aria-hidden="true">
             <span className={cn("block h-full rounded-full", row.key === "none" || row.key === "other" ? "bg-line-strong" : "bg-accent")} style={{ width: `${Math.min(100, row.share * 100)}%` }} />
           </span>
           <span className="text-muted text-right tabular-nums">{row.trades}</span>

@@ -42,6 +42,8 @@ describe("MOBILE-GLITCH-001 loading screens match the page", () => {
     const src = read("components/app/workspace-theme.ts");
     assert.match(src, /if \(cookieTheme\) return cookieTheme;[\s\S]*return user \? await workspaceTheme\(user\.uid\) : null;/u);
     assert.match(src, /catch \{\s*return null;\s*\}/u, "a loading frame never throws");
+    assert.match(src, /await getRequestSessionUser\(\)/u, "one cached verification per request, shared with the shell");
+    assert.doesNotMatch(src, /\bgetSessionUser\b/u);
   });
 });
 

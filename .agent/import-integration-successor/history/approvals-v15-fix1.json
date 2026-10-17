@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "step": "v15 fix round 1",
+  "fixCommit": "f751609",
+  "approval": "Nora independently reviewed Kai exact test inventories for integrated Sophia/EXPORT scope. No product source change. Targeted tests 84/84. King authorized maximum two fix rounds; this is round one.",
+  "replayCandidate": "018fa21296f5306c515d8a523e3e3350168d9626",
+  "replaysPassed": 9
+}

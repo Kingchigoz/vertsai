@@ -28,14 +28,16 @@ import { deleteAccountData, type AccountDeletionStep } from "./account.ts";
 
 export interface RedeleteSummary {
   dryRun: boolean;
+  /** Hold copies in deletion-log `holds/`: must equal the count recorded at the pre-restore export. */
+  holdCopies: number;
   accountTombstones: number;
   issueTombstones: number;
   issueRecordsDeleted: number;
   /** Live-account issues whose hold was put back (active copy) or taken off (lifted copy). */
   holdsReappliedFromCopy: number;
   holdsLiftedFromCopy: number;
-  /** Issues kept for a deleted account whose copy was lifted, with no account tombstone left. */
-  liftedHoldRecordsDeleted: number;
+  /** Issues kept for a deleted account whose copy was lifted, with no account tombstone left: deleted, with a tombstone. */
+  liftedHoldsDeleted: number;
   accountSteps: Record<string, Record<string, number>>;
   expiredAwaitingTtl: Record<string, number>;
 }
@@ -45,7 +47,7 @@ export async function redeleteAfterRestore(
   { dryRun }: { dryRun: boolean },
 ): Promise<RedeleteSummary> {
   const tombstones = await deps.log.list();
-  const summary: RedeleteSummary = { dryRun, accountTombstones: 0, issueTombstones: 0, issueRecordsDeleted: 0, holdsReappliedFromCopy: 0, holdsLiftedFromCopy: 0, liftedHoldRecordsDeleted: 0, accountSteps: {}, expiredAwaitingTtl: {} };
+  const summary: RedeleteSummary = { dryRun, accountTombstones: 0, issueTombstones: 0, issueRecordsDeleted: 0, holdsReappliedFromCopy: 0, holdsLiftedFromCopy: 0, liftedHoldsDeleted: 0, holdCopies: 0, accountSteps: {}, expiredAwaitingTtl: {} };
 
   for (const t of tombstones) {
     if (t.kind !== "supportIssue") continue;
@@ -71,12 +73,14 @@ export async function redeleteAfterRestore(
 
   const issueTombstones = new Set(tombstones.flatMap((t) => (t.kind === "supportIssue" ? [t.id] : [])));
   const accountTombstones = new Set(tombstones.flatMap((t) => (t.kind === "account" ? [t.uid] : [])));
-  for (const [id, copy] of await deps.log.listHolds()) {
+  const holdCopies = await deps.log.listHolds();
+  summary.holdCopies = holdCopies.size;
+  for (const [id, copy] of holdCopies) {
     if (issueTombstones.has(id)) continue;
     const doc = await deps.support.store.run((tx) => tx.get("supportIssues", id));
     if (!doc || accountTombstones.has(doc.uid as string)) continue;
     if (doc.accountDeleted === true && copy.liftedAt !== null && typeof doc.holdReason === "string" && doc.holdReason) {
-      summary.liftedHoldRecordsDeleted += 1;
+      summary.liftedHoldsDeleted += 1;
       if (!dryRun) {
         await deps.log.write(issueTombstone(id, deps.support.now()));
         await deleteIssueAndChildren(deps.support, id);

@@ -209,6 +209,17 @@ describe("SUP-001 / CR-010 deletion", () => {
     assert.match(doc, /subject contains "Privacy Officer" is a privacy request/);
     assert.match(doc, /the internal notes on that issue are kept/);
     assert.match(doc, /including internal notes on issues that are not held/);
+    // F1 (Nora G8): export holds/ and record the count BEFORE any restore; step 3 lists both hold counts.
+    const exportAt = doc.search(/Before any restore of the main database, export the deletion-log hold copies and record their count/);
+    assert.ok(exportAt >= 0, "export step present");
+    assert.ok(exportAt < doc.indexOf("After any restore, run the re-delete script"), "export comes before the restore steps");
+    assert.match(doc, /--database=deletion-log --collection-ids=holds/);
+    assert.match(doc, /number of documents in `holds\/`/);
+    assert.match(doc, /`holdCopies`; it must equal that count/);
+    const step3 = doc.split("\n").find((l) => l.startsWith("3. "))!;
+    assert.match(step3, /`holdsReappliedFromCopy`/);
+    assert.match(step3, /`liftedHoldsDeleted`/);
+    assert.match(doc, /`accountSteps\.support\.holdsReappliedFromCopy` and `accountSteps\.support\.liftedHoldsDeleted`/);
     assert.ok(!new RegExp(`\\b${100 + 5}\\b`).test(doc), "no superseded retention figure");
   });
 });

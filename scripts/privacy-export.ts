@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   assertOutsideRepository, buildPrivacyExport, countExportDocuments,
-  parsePrivacyExportArgs, resolveExportPath,
+  parsePrivacyExportArgs, parseWorktreeRoots, resolveExportPath,
 } from "../lib/privacy/export.ts";
 
 export async function main(args: readonly string[] = process.argv.slice(2)): Promise<void> {
@@ -18,17 +18,24 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
   } catch {
     // The script directory still identifies the repository if git is unavailable.
   }
+  let worktreeRoots: string[] = [];
+  try {
+    worktreeRoots = parseWorktreeRoots(execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }));
+  } catch {
+    // Ancestor .git checks and known repository roots still apply without git.
+  }
+  const protectedRoots = [...repoRoots, ...worktreeRoots];
   const now = new Date();
-  const target = resolveExportPath({ out, repoRoot, repoRoots, home: homedir(), uid, now });
+  const target = resolveExportPath({ out, repoRoot, repoRoots, worktreeRoots, home: homedir(), uid, now });
   // Lazy imports make argument/path validation and importing this file offline-safe.
   const { applicationDefault, initializeApp } = await import("firebase-admin/app");
   const { getFirestore } = await import("firebase-admin/firestore");
   const db = getFirestore(initializeApp({ credential: applicationDefault(), projectId: project }));
   const result = await buildPrivacyExport(db, uid, { now });
-  assertOutsideRepository(target, repoRoots);
+  assertOutsideRepository(target, protectedRoots);
   mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
   // Recheck after directory creation as well as before any filesystem mutation.
-  const verifiedTarget = assertOutsideRepository(target, repoRoots);
+  const verifiedTarget = assertOutsideRepository(target, protectedRoots);
   writeFileSync(verifiedTarget, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
   console.log(verifiedTarget);
   console.log(`Manual download checklist: ${result.storage_files_for_manual_download.length} Cloud Storage files (see storage_files_for_manual_download)`);
@@ -38,14 +45,15 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   main().catch((error: unknown) => {
     // SDK messages can contain document contents; print only metadata and fixed validation messages.
-    console.error("Privacy export failed. Required: --uid <uid> --project <id> [--out <outside-repository file-or-directory>]. Output must be outside the repository and must not already exist.");
+    console.error("Privacy export failed. Required: --uid <uid> --project <id> [--confirm-production] [--out <outside-git file-or-directory>]. Output must be outside every git working tree and must not already exist.");
     if (error && typeof error === "object") {
       const { name, code, message } = error as { name?: unknown; code?: unknown; message?: unknown };
       if (typeof name === "string") console.error(`Error name: ${name}`);
       if (typeof code === "string") console.error(`Error code: ${code}`);
       if (typeof message === "string" && [
-        "Privacy export output must be outside the repository.",
-        "Expected --uid <uid> --project <id> [--out <file-or-directory>].",
+        "Privacy export output must be outside every git working tree.",
+        "Expected --uid <uid> --project <id> [--confirm-production] [--out <file-or-directory>].",
+        "Production project requires --confirm-production.",
         "Both --uid and --project are required; there is no default project.",
         "A valid single-segment --uid is required.",
         "Cannot resolve output path.",

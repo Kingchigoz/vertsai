@@ -1,5 +1,6 @@
 import { hash } from "node:crypto";
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 
 /** Deliberately exposes only Firestore reads; usable without Next.js or server-only. */
@@ -52,13 +53,13 @@ export const EXPORT_MAP: Readonly<Record<string, string>> = {
   setups: "playbook", revisions: "playbook (nested)", examples: "playbook (nested)",
   calendarEvents: "calendar", insights: "insights.insights", insightsUsage: "insights.insightsUsage",
   dayNoteUsage: "insights.dayNoteUsage", billing: "billing.billing", trialLedger: "billing.trialLedger",
-  coachTrialReplies: "billing.coachTrialReplies", imports: "imports.imports", items: "imports (nested)",
-  plan: "imports (nested)", importSessions: "imports.importSessions", source: "imports (nested)",
-  state: "imports (nested)", preview: "imports (nested)", handoff: "imports (nested)",
-  learningOffers: "imports (nested)", importSessionArchives: "imports.importSessionArchives",
+  coachTrialReplies: "billing.coachTrialReplies", imports: "imports.imports", "imports/items": "imports (nested)",
+  "imports/plan": "imports (nested)", importSessions: "imports.importSessions", "importSessions/source": "imports (nested)",
+  "importSessions/state": "imports (nested)", "importSessions/preview": "imports (nested)", "importSessions/handoff": "imports (nested)",
+  "importSessions/learningOffers": "imports (nested)", importSessionArchives: "imports.importSessionArchives",
   importMappings: "imports.importMappings", importFinancialGroups: "imports.importFinancialGroups",
-  importEnrichments: "imports.importEnrichments", proof: "imports (nested)",
-  importLearningPrivate: "imports.importLearningPrivate", cohorts: "imports (nested)",
+  importEnrichments: "imports.importEnrichments", "importEnrichments/proof": "imports (nested)",
+  importLearningPrivate: "imports.importLearningPrivate", "importLearningPrivate/cohorts": "imports (nested)",
   importWorkerAccounts: "imports.importWorkerAccounts", importWorkflowMeta: "imports.importWorkflowMeta",
   supportIssues: "support.issues", supportChats: "support.chats", supportMessages: "support.messages",
   supportSharedItems: "support.sharedItems", supportAudit: "internal_notes.audit", supportUsage: "support.usage",
@@ -69,9 +70,13 @@ const aggregateReason = "Cross-user aggregate learning statistics; per-user mark
 export const EXPORT_EXCLUSIONS: Readonly<Record<string, string>> = {
   _importWorkerQueue: queueReason, _importSourceCleanup: queueReason,
   _importWorkerQuarantine: queueReason, _importWorkerSlots: queueReason,
-  importLearningCohorts: aggregateReason, voters: aggregateReason,
-  exposures: aggregateReason, importLearningTransitions: aggregateReason,
+  importLearningCohorts: aggregateReason, "importLearningCohorts/voters": aggregateReason,
+  "importLearningCohorts/exposures": aggregateReason, importLearningTransitions: aggregateReason,
 };
+
+/** Numeric usage counters are personal data, rather than credential tokens. */
+export const TOKEN_COUNT_KEEP = (field: string, value: unknown): value is number =>
+  /(?:Tokens|TokenCount)$/.test(field) && typeof value === "number" && Number.isFinite(value);
 
 /** First matching pattern supplies the human explanation in stripped[]. */
 export const SECRET_STRIP_PATTERNS = [
@@ -84,7 +89,7 @@ export const SECRET_STRIP_PATTERNS = [
 export const INTERNAL_NOTES_REVIEW = "King reviews internal notes before sending and removes anything that names another person.";
 export const SUPPORT_ISSUE_ADMIN_FIELDS = [
   "ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt",
-  "kingApproval", "routedTo",
+  "kingApproval", "routedTo", "deadlineAt", "privacyDueAt",
 ] as const;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 interface StrippedField { path: string; field: string; reason: string }
@@ -115,7 +120,7 @@ function jsonValue(value: unknown, docPath: string, fieldPath: string, stripped:
     if (typeof obj.latitude === "number" && typeof obj.longitude === "number") return { latitude: obj.latitude, longitude: obj.longitude };
     return Object.fromEntries(Object.entries(obj).flatMap(([field, item]) => {
       const path = fieldPath ? `${fieldPath}.${field}` : field;
-      const rule = SECRET_STRIP_PATTERNS.find(({ pattern }) => pattern.test(field));
+      const rule = TOKEN_COUNT_KEEP(field, item) ? undefined : SECRET_STRIP_PATTERNS.find(({ pattern }) => pattern.test(field));
       if (rule) {
         stripped.push({ path: `${docPath}#${path}`, field, reason: rule.reason });
         return [];
@@ -295,7 +300,13 @@ export function stripComments(source: string): string {
   return source.replace(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`)|\/\*[\s\S]*?\*\/|\/\/[^\r\n]*/g, (match, literal: string | undefined) => literal ?? match.replace(/[^\r\n]/g, " "));
 }
 
-export function parseUserScopedCollectionsFromRules(rulesText: string): string[] {
+export interface SourceCollection {
+  name: string;
+  scope: "TOP-LEVEL" | "NESTED";
+  /** Known for rules; source receivers may be aliases with no statically known parent. */
+  parent?: string;
+}
+function collectRuleCollections(rulesText: string): SourceCollection[] {
   const source = stripComments(rulesText);
   interface Match { path: string[]; body: string; bodyStart: number; parent?: Match }
   const matches: Match[] = [];
@@ -321,7 +332,7 @@ export function parseUserScopedCollectionsFromRules(rulesText: string): string[]
       }
     }
   }
-  const names: string[] = [];
+  const names: SourceCollection[] = [];
   for (const entry of matches) {
     const full: string[] = [];
     const lineage: Match[] = [];
@@ -336,46 +347,119 @@ export function parseUserScopedCollectionsFromRules(rulesText: string): string[]
       // SUP-001's five admin-only deny blocks have no uid expression. Their known
       // user ownership comes from SUPPORT_COLLECTIONS, not a client read permission.
       const knownSupport = (SUP001_SUPPORT_COLLECTIONS as readonly string[]).includes(name);
-      if (userScoped || (i === 0 && (/request\.auth\.uid|resource\.data\.uid/.test(entry.body) || knownSupport))) names.push(name);
+      if (userScoped || (i === 0 && (/request\.auth\.uid|resource\.data\.uid/.test(entry.body) || knownSupport))) {
+        names.push({ name, scope: i === 0 ? "TOP-LEVEL" : "NESTED", ...(i > 0 ? { parent: path[i - 2] } : {}) });
+      }
     }
   }
-  return [...new Set(names)].sort();
+  return names;
 }
 
-export function collectSourceCollectionNames(repoRoot: string): string[] {
-  const names: string[] = [];
+export function parseUserScopedCollectionsFromRules(rulesText: string): string[] {
+  return [...new Set(collectRuleCollections(rulesText).map(({ name }) => name))].sort();
+}
+
+export const NON_LITERAL_COLLECTION_ALLOWLIST = [
+  { file: "lib/firestore/screenshots.ts", expression: "scope.parent", reason: 'Constrained by the literal union "trades"|"setups", read by the scanner.' },
+  { file: "lib/firestore/screenshots.ts", expression: "scope.child", reason: 'Constrained by the literal union "screenshots"|"examples", read by the scanner.' },
+  { file: "lib/billing/access.ts", expression: "COACH_TRIAL_COLLECTION", reason: 'Constant from lib/coach-cap.ts ("coachTrialReplies"), read by the scanner.' },
+  { file: "scripts/migrate-import-learning-private.mjs", expression: "target.group", reason: "Literal targets in the same file (importLearningPrivate, voters, exposures), read by the scanner and all mapped/excluded." },
+  { file: "lib/privacy/export.ts", expression: "name", reason: "Both uses iterate SUP001_SUPPORT_COLLECTIONS or the literal trialLedger/coachTrialReplies pair, all declared." },
+  // SUP-001, takes effect after merge
+  { file: "lib/support/firestore-store.ts", expression: "collection", reason: "SupportCollection-typed; values are SUPPORT_COLLECTIONS, read by the scanner." },
+  { file: "lib/deletion/tombstone-log.ts", expression: "TOMBSTONE_COLLECTION", reason: "Tombstones live in the separate deletion-log database, outside this main-database export." },
+  { file: "lib/deletion/tombstone-log.ts", expression: "HOLD_COPY_COLLECTION", reason: "Hold copies live in the separate deletion-log database, outside this main-database export." },
+] as const;
+
+export interface NonLiteralCollectionCall { file: string; line: number; expression: string }
+export function collectSourceCollections(repoRoot: string): { collections: SourceCollection[]; nonLiteralCalls: NonLiteralCollectionCall[] } {
+  // Only the offline completeness scan needs the installed TypeScript parser.
+  // Exporting user data does not load a development dependency or execute source files.
+  const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");
+  const collections: SourceCollection[] = [];
+  const nonLiteralCalls: NonLiteralCollectionCall[] = [];
+  function isRoot(receiver: import("typescript").Expression): boolean {
+    if (ts.isParenthesizedExpression(receiver)) return isRoot(receiver.expression);
+    if (ts.isIdentifier(receiver)) return ["db", "firestore"].includes(receiver.text);
+    return ts.isCallExpression(receiver) && ts.isIdentifier(receiver.expression)
+      && ["getAdminDb", "db", "firestore", "getFirestore"].includes(receiver.expression.text);
+  }
   function walk(directory: string): void {
     if (!existsSync(directory)) return;
     for (const item of readdirSync(directory, { withFileTypes: true })) {
       if (item.isSymbolicLink() || /^(?:tests?|__tests__|fixtures|node_modules|\.agent)$/.test(item.name)) continue;
       const path = join(directory, item.name);
       if (item.isDirectory()) walk(path);
-      else if (/\.(?:[cm]?[jt]s|tsx)$/.test(item.name) && !/\.(?:test|spec)\./.test(item.name)) {
-        const source = stripComments(readFileSync(path, "utf8"));
-        for (const match of source.matchAll(/\.collection(?:Group)?\s*\(\s*["']([^"']+)["']\s*\)/g)) names.push(match[1]);
-        if (relative(repoRoot, path) === join("lib", "firestore", "screenshots.ts")) {
+      else if (/\.(?:[cm]?[jt]s|[jt]sx)$/.test(item.name) && !/\.(?:test|spec)\./.test(item.name)) {
+        const text = readFileSync(path, "utf8");
+        const source = stripComments(text);
+        const file = relative(repoRoot, path).split(sep).join("/");
+        const parsed = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+        function visit(node: import("typescript").Node): void {
+          if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression)) {
+            const method = node.expression.name.text;
+            const argument = node.arguments[0];
+            const literal = argument && (ts.isStringLiteral(argument) || ts.isNoSubstitutionTemplateLiteral(argument)) ? argument.text : undefined;
+            const scope = isRoot(node.expression.expression) ? "TOP-LEVEL" : "NESTED";
+            if (method === "collection" || method === "collectionGroup") {
+              if (literal !== undefined) collections.push({ name: literal, scope });
+              else nonLiteralCalls.push({ file, line: parsed.getLineAndCharacterOfPosition(node.expression.name.getStart(parsed)).line + 1, expression: argument?.getText(parsed).trim() ?? "" });
+            } else if (method === "doc") {
+              // A template head is literal up to its first interpolation.
+              const prefix = literal ?? (argument && ts.isTemplateExpression(argument) ? argument.head.text : undefined);
+              if (prefix?.includes("/") && prefix.split("/")[0]) collections.push({ name: prefix.split("/")[0], scope });
+            }
+          }
+          // The migration's dynamic group argument is constrained by these targets.
+          if (file === "scripts/migrate-import-learning-private.mjs" && ts.isPropertyAssignment(node)
+            && node.name.getText(parsed) === "group" && ts.isStringLiteral(node.initializer)) {
+            collections.push({ name: node.initializer.text, scope: "NESTED" });
+          }
+          ts.forEachChild(node, visit);
+        }
+        visit(parsed);
+        if (file === "lib/firestore/screenshots.ts") {
           for (const field of source.matchAll(/\b(?:parent|child)\s*:\s*((?:["'][\w-]+["']\s*\|\s*)*["'][\w-]+["'])/g)) {
-            for (const literal of field[1].matchAll(/["']([\w-]+)["']/g)) names.push(literal[1]);
+            for (const literal of field[1].matchAll(/["']([\w-]+)["']/g)) collections.push({ name: literal[1], scope: "NESTED" });
           }
         }
         // Also handles SUP-001's constant-based collection access after it merges.
-        if (relative(repoRoot, path) === join("lib", "support", "model.ts")) {
+        if (file === "lib/support/model.ts") {
           const block = /\bSUPPORT_COLLECTIONS\s*=\s*\{([\s\S]*?)\}/.exec(source)?.[1] ?? "";
-          for (const literal of block.matchAll(/:\s*["']([^"']+)["']/g)) names.push(literal[1]);
+          for (const literal of block.matchAll(/:\s*["']([^"']+)["']/g)) collections.push({ name: literal[1], scope: "TOP-LEVEL" });
         }
-        if (relative(repoRoot, path) === join("lib", "coach-cap.ts")) {
+        if (file === "lib/coach-cap.ts") {
           const literal = /\bCOACH_TRIAL_COLLECTION\s*=\s*["']([^"']+)["']/.exec(source);
-          if (literal) names.push(literal[1]);
+          if (literal) collections.push({ name: literal[1], scope: "TOP-LEVEL" });
         }
       }
     }
   }
   for (const base of ["lib", "app", "scripts"]) walk(join(repoRoot, base));
-  return [...new Set(names)].sort();
+  return { collections, nonLiteralCalls };
 }
-export function findUnaccountedCollections({ rulesText, sourceNames, declared = SUP001_SUPPORT_COLLECTIONS }: { rulesText: string; sourceNames: readonly string[]; declared?: readonly string[] }): string[] {
-  return [...new Set([...parseUserScopedCollectionsFromRules(rulesText), ...sourceNames, ...declared])]
-    .filter((name) => !Object.hasOwn(EXPORT_MAP, name) && !Object.hasOwn(EXPORT_EXCLUSIONS, name)).sort();
+export function collectSourceCollectionNames(repoRoot: string): string[] {
+  return [...new Set(collectSourceCollections(repoRoot).collections.map(({ name }) => name))].sort();
+}
+export function findUnaccountedCollections({ rulesText, sourceNames, declared = SUP001_SUPPORT_COLLECTIONS }: { rulesText: string; sourceNames: readonly (string | SourceCollection)[]; declared?: readonly string[] }): string[] {
+  const entries: SourceCollection[] = [...collectRuleCollections(rulesText),
+    ...sourceNames.map((entry): SourceCollection => typeof entry === "string" ? { name: entry, scope: "NESTED" } : entry),
+    ...declared.map((name): SourceCollection => ({ name, scope: "TOP-LEVEL" }))];
+  const keys = [...Object.keys(EXPORT_MAP), ...Object.keys(EXPORT_EXCLUSIONS)];
+  const missing = entries.filter(({ name, scope, parent }) => {
+    if (keys.includes(name)) return false;
+    if (scope === "TOP-LEVEL") return true;
+    return parent ? !keys.includes(`${parent}/${name}`) : !keys.some((key) => key.endsWith(`/${name}`));
+  });
+  return [...new Set(missing.map(({ name, parent }) => parent ? `${parent}/${name}` : name))].sort();
+}
+export function checkCompleteness({ repoRoot, rulesText, declared = SUP001_SUPPORT_COLLECTIONS }: { repoRoot: string; rulesText: string; declared?: readonly string[] }) {
+  const { collections, nonLiteralCalls } = collectSourceCollections(repoRoot);
+  return {
+    unaccountedNames: findUnaccountedCollections({ rulesText, sourceNames: collections, declared }),
+    nonLiteralCalls: nonLiteralCalls.filter(({ file, expression }) => !NON_LITERAL_COLLECTION_ALLOWLIST.some((entry) => entry.file === file && entry.expression === expression))
+      .map(({ file, line, expression }) => `${file}:${line} ${expression}`).sort(),
+  };
 }
 
 /** Resolve symlinks even when the output itself does not exist yet. */
@@ -392,12 +476,29 @@ export function resolveThroughExistingAncestor(path: string): string {
 export function assertOutsideRepository(target: string, repoRoots: readonly string[]): string {
   const resolved = resolveThroughExistingAncestor(target);
   for (const root of repoRoots) {
+    if (!existsSync(root)) continue;
     const delta = relative(realpathSync(root), resolved);
-    if (!delta || (delta !== ".." && !delta.startsWith(`..${sep}`) && !isAbsolute(delta))) throw new Error("Privacy export output must be outside the repository.");
+    if (!delta || (delta !== ".." && !delta.startsWith(`..${sep}`) && !isAbsolute(delta))) throw new Error("Privacy export output must be outside every git working tree.");
+  }
+  let ancestor = resolved;
+  while (!existsSync(ancestor)) ancestor = dirname(ancestor);
+  if (!statSync(ancestor).isDirectory()) ancestor = dirname(ancestor);
+  for (;;) {
+    // lstat detects any entry, including a worktree's .git file or a dangling link.
+    let hasGitEntry = false;
+    try { lstatSync(join(ancestor, ".git")); hasGitEntry = true; }
+    catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
+    if (hasGitEntry) throw new Error("Privacy export output must be outside every git working tree.");
+    if (dirname(ancestor) === ancestor) break;
+    ancestor = dirname(ancestor);
   }
   return resolved;
 }
-export function resolveExportPath({ out, repoRoot, repoRoots = [], home, uid, now }: { out?: string; repoRoot: string; repoRoots?: readonly string[]; home: string; uid: string; now: Date }): string {
+/** Pure parsing; filesystem canonicalization and ignoring missing roots happen at validation. */
+export function parseWorktreeRoots(porcelain: string): string[] {
+  return porcelain.split(/\r?\n/).filter((line) => line.startsWith("worktree ")).map((line) => line.slice("worktree ".length)).filter(Boolean);
+}
+export function resolveExportPath({ out, repoRoot, repoRoots = [], worktreeRoots = [], home, uid, now }: { out?: string; repoRoot: string; repoRoots?: readonly string[]; worktreeRoots?: readonly string[]; home: string; uid: string; now: Date }): string {
   validateUid(uid);
   const stamp = now.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
   const filename = `${uid}-${stamp}.json`;
@@ -405,18 +506,21 @@ export function resolveExportPath({ out, repoRoot, repoRoots = [], home, uid, no
   const canonical = resolveThroughExistingAncestor(target);
   const directory = existsSync(canonical) ? statSync(canonical).isDirectory() : !extname(target) || target.endsWith(sep);
   if (directory) target = join(target, filename);
-  return assertOutsideRepository(target, [repoRoot, ...repoRoots]);
+  return assertOutsideRepository(target, [repoRoot, ...repoRoots, ...worktreeRoots]);
 }
 export function parsePrivacyExportArgs(args: readonly string[]): { uid: string; project: string; out?: string } {
   const values: Record<string, string> = {};
-  for (let i = 0; i < args.length; i += 2) {
+  let confirmProduction = false;
+  for (let i = 0; i < args.length; i++) {
     const flag = args[i];
-    const value = args[i + 1];
-    if (!["--uid", "--project", "--out"].includes(flag) || !value?.trim() || value.startsWith("--") || Object.hasOwn(values, flag)) throw new Error("Expected --uid <uid> --project <id> [--out <file-or-directory>].");
+    if (flag === "--confirm-production" && !confirmProduction) { confirmProduction = true; continue; }
+    const value = args[++i];
+    if (!["--uid", "--project", "--out"].includes(flag) || !value?.trim() || value.startsWith("--") || Object.hasOwn(values, flag)) throw new Error("Expected --uid <uid> --project <id> [--confirm-production] [--out <file-or-directory>].");
     values[flag] = value;
   }
   if (!values["--uid"] || !values["--project"]) throw new Error("Both --uid and --project are required; there is no default project.");
   validateUid(values["--uid"]);
+  if (values["--project"] === "vertsai" && !confirmProduction) throw new Error("Production project requires --confirm-production.");
   return { uid: values["--uid"], project: values["--project"], ...(values["--out"] ? { out: values["--out"] } : {}) };
 }
 

@@ -1,15 +1,16 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, mkdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 import {
-  buildPrivacyExport, collectSourceCollectionNames, countExportDocuments,
+  buildPrivacyExport, checkCompleteness, collectSourceCollectionNames, countExportDocuments,
   EXPORT_EXCLUSIONS, EXPORT_MAP, findUnaccountedCollections, INTERNAL_NOTES_REVIEW,
-  normaliseTrialEmail, parsePrivacyExportArgs, parseUserScopedCollectionsFromRules,
+  normaliseTrialEmail, parsePrivacyExportArgs, parseUserScopedCollectionsFromRules, parseWorktreeRoots,
   resolveExportPath, SECRET_STRIP_PATTERNS, stripComments,
-  SUP001_SUPPORT_COLLECTIONS, SUPPORT_ISSUE_ADMIN_FIELDS, trialLedgerKey,
+  SUP001_SUPPORT_COLLECTIONS, SUPPORT_ISSUE_ADMIN_FIELDS, TOKEN_COUNT_KEEP, trialLedgerKey,
 } from "../lib/privacy/export.ts";
 import { main } from "../scripts/privacy-export.ts";
 import { PrivacyFakeFirestore } from "./helpers/privacy-fake-firestore.ts";
@@ -33,7 +34,10 @@ function seeded() {
   const seededCollections = new Set<string>();
   function seed(path: string, data: Record<string, unknown>) {
     entries.push([path, { ...data }]);
-    seededCollections.add(path.split("/").at(-2)!);
+    const segments = path.split("/");
+    const name = segments.at(-2)!;
+    const parentKey = `${segments.at(-4)}/${name}`;
+    seededCollections.add(Object.hasOwn(EXPORT_MAP, parentKey) ? parentKey : name);
   }
   for (const [uid, email, marker] of [[uidA, "a@example.test", "only-A-content"], [uidB, "b@example.test", "only-B-content"]]) {
     const root = `users/${uid}`;
@@ -54,8 +58,11 @@ function seeded() {
         evidence: `evidence-marker-${suffix}`, holdReason: suffix === "A" ? "chargeback" : "refund_dispute",
         holdPlacedBy: `hold-placer-${suffix}@example.test`, holdStartedAt: new Date(`2026-10-${suffix === "A" ? "11" : "12"}T00:00:00Z`),
         holdReviewedAt: new Date(`2026-10-${suffix === "A" ? "13" : "14"}T00:00:00Z`),
-        kingApproval: { recordedBy: `king-approval-marker-${suffix}`, recordedAt: now, reference: `approval-reference-${suffix}` },
-        routedTo: `routed-marker-${suffix}@example.test`, duplicateOf: `duplicate-marker-${suffix}`,
+        kingApproval: { recordedBy: `recorder-marker-${suffix}@example.test`, recordedAt: now, reference: `whisky-ref-marker-${suffix} free text` },
+        routedTo: `privacy-officer-marker-${suffix}@example.test`, duplicateOf: `duplicate-marker-${suffix}`,
+        deadlineAt: new Date(`2026-10-${suffix === "A" ? "21" : "22"}T04:05:06.000Z`),
+        privacyDueAt: new Date(`2026-11-${suffix === "A" ? "16" : "17"}T07:08:09.000Z`),
+        privacyOfficer: true, privacyRequest: true,
       } : {}),
       ...(name === "supportAudit" ? { detail: `audit-marker-${suffix}` } : {}),
     });
@@ -117,8 +124,8 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(result.uid, uidA);
     assert.equal(result.generatedAt, now.toISOString());
     const serialized = JSON.stringify(result);
-    for (const forbidden of [uidB, "b@example.test", "only-B-content", "internal-only-B-content-note", "owner-admin-B@example.test", "evidence-marker-B", "hold-placer-B@example.test", "audit-marker-B", "refund_dispute", "2026-10-12T00:00:00.000Z", "2026-10-14T00:00:00.000Z", "king-approval-marker-B", "approval-reference-B", "routed-marker-B@example.test", "duplicate-marker-B"]) assert.ok(!serialized.includes(forbidden), forbidden);
-    for (const name of Object.keys(EXPORT_MAP)) assert.ok(serialized.includes(name), `exported ${name}`);
+    for (const forbidden of [uidB, "b@example.test", "only-B-content", "internal-only-B-content-note", "owner-admin-B@example.test", "evidence-marker-B", "hold-placer-B@example.test", "audit-marker-B", "refund_dispute", "2026-10-12T00:00:00.000Z", "2026-10-14T00:00:00.000Z", "recorder-marker-B@example.test", "whisky-ref-marker-B free text", "privacy-officer-marker-B@example.test", "duplicate-marker-B", "2026-10-22T04:05:06.000Z", "2026-11-17T07:08:09.000Z"]) assert.ok(!serialized.includes(forbidden), forbidden);
+    for (const name of Object.keys(EXPORT_MAP)) assert.ok(serialized.includes(name.split("/").at(-1)!), `exported ${name}`);
     assert.equal(result.sections.settings.length, 1);
     assert.equal(result.sections.coach.profile.preferences[0].id, "coach");
     assert.equal(result.sections.coach.profile.coachMeta.length, 1);
@@ -132,6 +139,9 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(result.sections.billing.trialLedger.length, 1);
     assert.equal(result.sections.billing.coachTrialReplies.length, 2);
     for (const name of direct.filter((name) => name.startsWith("import"))) assert.ok(result.sections.imports[name].length > 0);
+    for (const [parent, children] of Object.entries(nested).filter(([parent]) => parent.startsWith("import"))) {
+      for (const child of children) assert.equal(result.sections.imports[parent][0].subcollections[child][0].path, `users/${uidA}/${parent}/record/${child}/entry`);
+    }
     for (const rows of Object.values(result.sections.support)) assert.equal(rows.length, 1);
     assert.deepEqual(Object.keys(result.sections.support), ["issues", "chats", "messages", "sharedItems", "usage"]);
     assert.deepEqual(db.queryCalls.map(({ path, field, op, value }) => [path, field, op, value]), SUP001_SUPPORT_COLLECTIONS.map((name) => [name, "uid", "==", uidA]));
@@ -150,27 +160,33 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(EXPORT_MAP.supportAudit, "internal_notes.audit");
     assert.equal(result.internal_notes.audit.length, 1);
     assert.equal((result.internal_notes.audit[0].data as Record<string, unknown>).detail, "audit-marker-A");
-    assert.deepEqual(SUPPORT_ISSUE_ADMIN_FIELDS, ["ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt", "kingApproval", "routedTo"]);
+    assert.deepEqual(SUPPORT_ISSUE_ADMIN_FIELDS, ["ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt", "kingApproval", "routedTo", "deadlineAt", "privacyDueAt"]);
     assert.deepEqual(result.internal_notes.issue_admin_fields, {
       [`${uidA}-record`]: { path: `supportIssues/${uidA}-record`, fields: {
         ownerEmail: "owner-admin-A@example.test", evidence: "evidence-marker-A", holdReason: "chargeback",
         holdStartedAt: "2026-10-11T00:00:00.000Z", holdPlacedBy: "hold-placer-A@example.test", holdReviewedAt: "2026-10-13T00:00:00.000Z",
-        kingApproval: { recordedBy: "king-approval-marker-A", recordedAt: now.toISOString(), reference: "approval-reference-A" },
-        routedTo: "routed-marker-A@example.test",
+        kingApproval: { recordedBy: "recorder-marker-A@example.test", recordedAt: now.toISOString(), reference: "whisky-ref-marker-A free text" },
+        routedTo: "privacy-officer-marker-A@example.test",
+        deadlineAt: "2026-10-21T04:05:06.000Z", privacyDueAt: "2026-11-16T07:08:09.000Z",
       } },
     });
     const issue = result.sections.support.issues[0].data as Record<string, unknown>;
     assert.equal(issue.summary, "summary-A");
     assert.equal(issue.status, "team on it");
     assert.equal(issue.duplicateOf, "duplicate-marker-A");
-    assert.ok(!Object.hasOwn(result.internal_notes.issue_admin_fields[`${uidA}-record`].fields, "duplicateOf"));
+    assert.equal(issue.privacyOfficer, true);
+    assert.equal(issue.privacyRequest, true);
+    const adminFields = result.internal_notes.issue_admin_fields[`${uidA}-record`].fields as Record<string, unknown>;
+    assert.equal((adminFields.kingApproval as Record<string, unknown>).recordedBy, "recorder-marker-A@example.test");
+    for (const field of ["summary", "status", "duplicateOf", "privacyOfficer", "privacyRequest"]) assert.ok(!Object.hasOwn(adminFields, field), field);
     assert.ok(!Object.hasOwn(result.sections.support, "audit"));
     const publicSections = JSON.stringify(result.sections);
     for (const field of SUPPORT_ISSUE_ADMIN_FIELDS) assert.ok(!publicSections.includes(field), field);
-    for (const marker of ["owner-admin-A@example.test", "evidence-marker-A", "chargeback", "hold-placer-A@example.test", "2026-10-11T00:00:00.000Z", "2026-10-13T00:00:00.000Z", "audit-marker-A", "king-approval-marker-A", "approval-reference-A", "routed-marker-A@example.test"]) {
-      assert.ok(JSON.stringify(result.internal_notes).includes(marker), marker);
+    for (const marker of ["owner-admin-A@example.test", "evidence-marker-A", "chargeback", "hold-placer-A@example.test", "2026-10-11T00:00:00.000Z", "2026-10-13T00:00:00.000Z", "recorder-marker-A@example.test", "whisky-ref-marker-A free text", "privacy-officer-marker-A@example.test", "2026-10-21T04:05:06.000Z", "2026-11-16T07:08:09.000Z"]) {
+      assert.ok(JSON.stringify(result.internal_notes.issue_admin_fields).includes(marker), marker);
       assert.ok(!publicSections.includes(marker), marker);
     }
+    assert.ok(!publicSections.includes("audit-marker-A"));
   });
 
   it("lists exactly A's original and preview files, sorted by path", async () => {
@@ -195,6 +211,28 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.deepEqual(result.warnings, ["Omitted manual download file: storage path did not belong to the requested account."]);
     assert.ok(!JSON.stringify(result.warnings).includes(foreignPath));
     assert.ok(!JSON.stringify(result.warnings).includes(uidB));
+  });
+
+  it("keeps storage checklists account-scoped when user uids share a prefix", async () => {
+    const ownPath = "users/user-a/trades/t1/screenshots/s1/original.png";
+    const foreignPath = "users/user-ab/trades/t9/screenshots/s9/original.png";
+    const db = new PrivacyFakeFirestore([
+      ["users/user-a", { email: "prefix-a@example.test" }],
+      ["users/user-ab", { email: "prefix-ab@example.test" }],
+      ["users/user-a/trades/t1/screenshots/s1", { storagePath: ownPath }],
+      ["users/user-a/trades/t1/screenshots/planted", { storagePath: foreignPath }],
+      ["users/user-ab/trades/t9/screenshots/s9", { storagePath: foreignPath, text: "prefix-user-ab-only-content" }],
+    ]);
+    const result = await buildPrivacyExport(db, "user-a", { now });
+    assert.deepEqual(result.storage_files_for_manual_download.map(({ path }) => path), [ownPath]);
+    // The planted record belongs to user-a and remains in its exported subtree.
+    const screenshots = result.sections.trades[0].subcollections.screenshots;
+    assert.deepEqual(screenshots.map(({ id }) => id), ["planted", "s1"]);
+    assert.deepEqual(screenshots.find(({ id }) => id === "planted")!.data, { storagePath: foreignPath });
+    assert.ok(!JSON.stringify(result).includes("prefix-user-ab-only-content"));
+    assert.deepEqual(result.warnings, ["Omitted manual download file: storage path did not belong to the requested account."]);
+    assert.ok(!JSON.stringify(result.warnings).includes("users/user-ab/"));
+    assert.deepEqual(db.writes, []);
   });
 
   it("finds storage fields anywhere in the subtree before stripping and de-duplicates paths", async () => {
@@ -300,6 +338,21 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.deepEqual(db.writes, []);
   });
 
+  it("retains finite numeric token counts while stripping strings and credentials", async () => {
+    const db = new PrivacyFakeFirestore();
+    db.documents.set(`users/${uidA}`, {
+      outputTokens: 123, inputTokens: 0, totalTokens: 123, promptTokenCount: 7, candidatesTokenCount: 9,
+      nested: [{ outputTokens: "abc", fcmToken: "synthetic-push-token", totalTokens: Infinity }],
+    });
+    const result = await buildPrivacyExport(db, uidA, { now });
+    assert.deepEqual("data" in result.sections.profile ? result.sections.profile.data : null, {
+      outputTokens: 123, inputTokens: 0, totalTokens: 123, promptTokenCount: 7, candidatesTokenCount: 9, nested: [{}],
+    });
+    assert.deepEqual(result.stripped.map(({ field }) => field), ["outputTokens", "fcmToken", "totalTokens"]);
+    assert.equal(TOKEN_COUNT_KEEP("outputTokens", 123), true);
+    for (const [field, value] of [["outputTokens", "abc"], ["outputTokens", NaN], ["promptTokenCount", Infinity], ["fcmToken", 123]] as const) assert.equal(TOKEN_COUNT_KEEP(field, value), false);
+  });
+
   it("serializes Firestore values without SDK imports or lost byte information", async () => {
     const db = new PrivacyFakeFirestore();
     db.documents.set(`users/${uidA}`, {
@@ -348,6 +401,10 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
     const temp = realpathSync(mkdtempSync(join(tmpdir(), "export-001-")));
     try {
       const home = join(temp, "home");
+      for (let ancestor = temp; ; ancestor = dirname(ancestor)) {
+        assert.equal(existsSync(join(ancestor, ".git")), false, `fake home ancestor ${ancestor}`);
+        if (dirname(ancestor) === ancestor) break;
+      }
       const options = { repoRoot: repo, uid: uidA, now, home };
       assert.equal(resolveExportPath(options), join(home, "Developer", "vertsai-tmp", "privacy-exports", `${uidA}-20261017T220405Z.json`));
       const outside = join(temp, "outside");
@@ -355,15 +412,51 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
       assert.equal(resolveExportPath({ ...options, out: outside }), join(outside, `${uidA}-20261017T220405Z.json`));
       assert.equal(resolveExportPath({ ...options, out: join(temp, "new-directory") }), join(temp, "new-directory", `${uidA}-20261017T220405Z.json`));
       assert.equal(resolveExportPath({ ...options, out: join(outside, "custom.json") }), join(outside, "custom.json"));
-      for (const path of [repo, join(repo, "privacy.json"), join(repo, "nonexistent-dir", "file.json")]) assert.throws(() => resolveExportPath({ ...options, out: path }), /outside the repository/);
+      for (const path of [repo, join(repo, "privacy.json"), join(repo, "nonexistent-dir", "file.json")]) assert.throws(() => resolveExportPath({ ...options, out: path }), /outside every git working tree/);
       const link = join(temp, "link-into-repo");
       symlinkSync(repo, link, "dir");
-      assert.throws(() => resolveExportPath({ ...options, out: join(link, "new-directory", "export.json") }), /outside the repository/);
+      assert.throws(() => resolveExportPath({ ...options, out: join(link, "new-directory", "export.json") }), /outside every git working tree/);
       const fileLink = join(temp, "file.json");
       symlinkSync(join(repo, "tsconfig.json"), fileLink);
-      assert.throws(() => resolveExportPath({ ...options, out: fileLink }), /outside the repository/);
-      assert.throws(() => resolveExportPath({ ...options, out: join(outside, "data.json"), repoRoots: [outside] }), /outside the repository/);
+      assert.throws(() => resolveExportPath({ ...options, out: fileLink }), /outside every git working tree/);
+      assert.throws(() => resolveExportPath({ ...options, out: join(outside, "data.json"), repoRoots: [outside] }), /outside every git working tree/);
     } finally { rmSync(temp, { recursive: true, force: true }); }
+  });
+
+  it("refuses every checkout, worktree file, listed root, and relative escape into a git tree", () => {
+    const temp = realpathSync(mkdtempSync(join(tmpdir(), "export-001-git-")));
+    try {
+      const options = { repoRoot: repo, uid: uidA, now, home: join(temp, "home") };
+      const checkout = join(temp, "leak-sibling-test");
+      mkdirSync(join(checkout, ".git"), { recursive: true });
+      mkdirSync(join(checkout, "existing"));
+      const worktree = join(temp, "worktree");
+      mkdirSync(worktree);
+      writeFileSync(join(worktree, ".git"), "gitdir: /synthetic/no-read-needed\n");
+      const listed = join(temp, "listed-without-marker");
+      mkdirSync(listed);
+      const listedAlias = join(temp, "listed-alias");
+      symlinkSync(listed, listedAlias, "dir");
+      for (const out of [join(checkout, "existing", "export.json"), join(checkout, "missing", "nested", "export.json"), join(worktree, "missing", "export.json")]) {
+        assert.throws(() => resolveExportPath({ ...options, out }), /outside every git working tree/);
+      }
+      assert.throws(() => resolveExportPath({ ...options, out: join(listed, "export.json"), worktreeRoots: [listedAlias] }), /outside every git working tree/);
+      assert.doesNotThrow(() => resolveExportPath({ ...options, out: join(temp, "safe", "export.json"), worktreeRoots: [join(temp, "missing-root")] }));
+      // Exercise a real ../ escape without creating anything beside another worktree.
+      const escape = relative(repo, join(checkout, "missing", "export.json"));
+      assert.ok(escape.startsWith("../"));
+      assert.throws(() => resolveExportPath({ ...options, out: join(repo, escape) }), /outside every git working tree/);
+      const worktreeRoots = parseWorktreeRoots(execFileSync("git", ["worktree", "list", "--porcelain"], { cwd: repo, encoding: "utf8" }));
+      for (const sibling of ["vertsai", "vertsai-fin-sheet"]) {
+        const out = join(repo, "..", sibling, "leak.json");
+        if (existsSync(dirname(out))) assert.throws(() => resolveExportPath({ ...options, out, worktreeRoots }), /outside every git working tree/);
+      }
+    } finally { rmSync(temp, { recursive: true, force: true }); }
+  });
+
+  it("purely parses porcelain worktree roots, including spaces and missing roots", () => {
+    assert.deepEqual(parseWorktreeRoots("worktree /tmp/main\nHEAD abc\nbranch refs/heads/main\n\nworktree /tmp/with space\nHEAD def\ndetached\n\nworktree /missing/root\nprunable stale\n"), ["/tmp/main", "/tmp/with space", "/missing/root"]);
+    assert.deepEqual(parseWorktreeRoots(""), []);
   });
 
   it("requires both explicit uid and project before initializing admin, and imports the script safely", async () => {
@@ -374,15 +467,26 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
     assert.deepEqual(parsePrivacyExportArgs(["--project", "synthetic-project", "--uid", uidA, "--out", "/private/tmp/export.json"]), { uid: uidA, project: "synthetic-project", out: "/private/tmp/export.json" });
     for (const args of [["--uid", "../invalid", "--project", "p"], ["--uid", uidA, "--project", "p", "--project", "q"], ["--unknown", "value"], ["--uid"]]) assert.throws(() => parsePrivacyExportArgs(args));
     // Output rejection is before even importing firebase-admin.
-    await assert.rejects(main(["--uid", uidA, "--project", "synthetic-project", "--out", join(repo, "forbidden.json")]), /outside the repository/);
+    await assert.rejects(main(["--uid", uidA, "--project", "synthetic-project", "--out", join(repo, "forbidden.json")]), /outside every git working tree/);
+  });
+
+  it("requires the production confirmation flag only for the exact production id", async () => {
+    const production = ["--uid", uidA, "--project", "vertsai"];
+    assert.throws(() => parsePrivacyExportArgs(production), { message: "Production project requires --confirm-production." });
+    await assert.rejects(main(production), { message: "Production project requires --confirm-production." });
+    assert.deepEqual(parsePrivacyExportArgs([...production, "--confirm-production"]), { uid: uidA, project: "vertsai" });
+    assert.deepEqual(parsePrivacyExportArgs(["--confirm-production", ...production]), { uid: uidA, project: "vertsai" });
+    for (const flags of [[], ["--confirm-production"]]) assert.deepEqual(parsePrivacyExportArgs(["--uid", uidA, "--project", "vertsai-dev", ...flags]), { uid: uidA, project: "vertsai-dev" });
+    for (const flags of [["--confirm-production", "yes"], ["--confirm-production", "--confirm-production"]]) assert.throws(() => parsePrivacyExportArgs([...production, ...flags]));
   });
 
   it("accounts for the real rules, real source scan, and all declared future support collections", () => {
     const rulesText = readFileSync(join(repo, "firestore.rules"), "utf8");
     const sourceNames = collectSourceCollectionNames(repo);
     for (const name of ["trades", "setups", "screenshots", "examples", "coachTrialReplies", "cohorts", "voters", "exposures"]) assert.ok(sourceNames.includes(name), name);
+    assert.deepEqual(checkCompleteness({ repoRoot: repo, rulesText }), { unaccountedNames: [], nonLiteralCalls: [] });
     assert.deepEqual(findUnaccountedCollections({ rulesText, sourceNames, declared: SUP001_SUPPORT_COLLECTIONS }), []);
-    assert.deepEqual(Object.keys(EXPORT_EXCLUSIONS).sort(), ["_importSourceCleanup", "_importWorkerQuarantine", "_importWorkerQueue", "_importWorkerSlots", "exposures", "importLearningCohorts", "importLearningTransitions", "voters"].sort());
+    assert.deepEqual(Object.keys(EXPORT_EXCLUSIONS).sort(), ["_importSourceCleanup", "_importWorkerQuarantine", "_importWorkerQueue", "_importWorkerSlots", "importLearningCohorts/exposures", "importLearningCohorts", "importLearningTransitions", "importLearningCohorts/voters"].sort());
     assert.ok(Object.values(EXPORT_EXCLUSIONS).every((reason) => reason.length > 30));
   });
 
@@ -401,7 +505,7 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
     }`;
     assert.deepEqual(parseUserScopedCollectionsFromRules(rulesText), ["flatPersonal", "newThing", "trades", "users"]);
     assert.deepEqual(parseUserScopedCollectionsFromRules("match /users/{uid}/newThing/{id} { allow read: if true; }"), ["newThing", "users"]);
-    assert.deepEqual(findUnaccountedCollections({ rulesText, sourceNames: [], declared: [] }), ["flatPersonal", "newThing"]);
+    assert.deepEqual(findUnaccountedCollections({ rulesText, sourceNames: [], declared: [] }), ["flatPersonal", "trades/newThing"]);
     assert.deepEqual(findUnaccountedCollections({ rulesText: "", sourceNames: ["fabricatedSourceName"], declared: [] }), ["fabricatedSourceName"]);
     assert.deepEqual(parseUserScopedCollectionsFromRules(readFileSync(join(repo, "firestore.rules"), "utf8")), []);
   });
@@ -421,6 +525,72 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
       writeFileSync(join(temp, "lib", "coach-cap.ts"), `export const COACH_TRIAL_COLLECTION = 'trialConstant';`);
       writeFileSync(join(temp, "lib", "support", "model.ts"), `export const SUPPORT_COLLECTIONS = { notes: 'futureNotes', chats: 'futureChats' } as const;`);
       assert.deepEqual(collectSourceCollectionNames(temp), ["childOne", "childTwo", "fromApp", "fromScript", "futureChats", "futureNotes", "literalOne", "literalTwo", "parentOne", "parentTwo", "trialConstant"]);
+    } finally { rmSync(temp, { recursive: true, force: true }); }
+  });
+
+  for (const [label, source, names, calls] of [
+    ["backtick collection", 'db.collection(\n  `newThing`\n)', ["newThing"], []],
+    ["document path", 'db.doc(\n  "newThing/x"\n)', ["newThing"], []],
+    ["unallowlisted constant", 'const NAME = "newThing"; db.collection(\n NAME\n)', [], ["lib/mutation.ts:1 NAME"]],
+  ] as const) {
+    it(`fails completeness for a new ${label}`, () => {
+      const temp = mkdtempSync(join(tmpdir(), "export-001-mutation-"));
+      try {
+        mkdirSync(join(temp, "lib"));
+        writeFileSync(join(temp, "lib", "mutation.ts"), source);
+        assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] }), { unaccountedNames: names, nonLiteralCalls: calls });
+      } finally { rmSync(temp, { recursive: true, force: true }); }
+    });
+  }
+
+  it("matches non-literal allowlist entries by exact file and trimmed expression", () => {
+    const temp = mkdtempSync(join(tmpdir(), "export-001-allowlist-"));
+    try {
+      mkdirSync(join(temp, "lib", "firestore"), { recursive: true });
+      const file = join(temp, "lib", "firestore", "screenshots.ts");
+      writeFileSync(file, "ref.collection(\n  scope.parent\n);");
+      assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] }), { unaccountedNames: [], nonLiteralCalls: [] });
+      writeFileSync(join(temp, "lib", "other.ts"), "ref.collection(\n  scope.parent\n);");
+      assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] }).nonLiteralCalls, ["lib/other.ts:1 scope.parent"]);
+      writeFileSync(file, "ref.collection(scope.parent || fallback(1, 2));");
+      assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] }).nonLiteralCalls, ["lib/firestore/screenshots.ts:1 scope.parent || fallback(1, 2)", "lib/other.ts:1 scope.parent"]);
+    } finally { rmSync(temp, { recursive: true, force: true }); }
+  });
+
+  it("scans multiline templates, literal doc prefixes, and ignores text posing as calls", () => {
+    const temp = mkdtempSync(join(tmpdir(), "export-001-literals-"));
+    try {
+      mkdirSync(join(temp, "lib"));
+      writeFileSync(join(temp, "lib", "sample.ts"), [
+        'db.collectionGroup(\n `trades`\n); db.doc("users/x"); ref.doc(\'accounts/x\');',
+        'db.doc(`users/${uid}`); ref.doc(`importSessions/${id}/state/draft`);',
+        'ref.doc(`${unknown}/ignored/x`); ref.doc(`ignored${unknown}/x`);',
+        'const decoy = "db.collection(\'decoy\')"; // db.collection("commentOnly")',
+        'db.collection(`users/${uid}`); db.collectionGroup(choose("a", "b"));',
+      ].join("\n"));
+      assert.deepEqual(collectSourceCollectionNames(temp), ["accounts", "importSessions", "trades", "users"]);
+      const result = checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] });
+      assert.deepEqual(result.unaccountedNames, []);
+      assert.deepEqual(result.nonLiteralCalls, ['lib/sample.ts:7 `users/${uid}`', 'lib/sample.ts:7 choose("a", "b")']);
+    } finally { rmSync(temp, { recursive: true, force: true }); }
+  });
+
+  it("requires plain keys at Firestore roots and permits parent-keyed nested collections", () => {
+    const temp = mkdtempSync(join(tmpdir(), "export-001-parents-"));
+    try {
+      mkdirSync(join(temp, "lib"));
+      const file = join(temp, "lib", "sample.ts");
+      for (const receiver of ["getAdminDb()", "db", "db()", "firestore", "getFirestore(app)"]) {
+        writeFileSync(file, `${receiver}\n.collection(\n "items"\n);`);
+        assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] }), { unaccountedNames: ["items"], nonLiteralCalls: [] }, receiver);
+      }
+      writeFileSync(file, 'db.collectionGroup(`items`);');
+      assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] }).unaccountedNames, ["items"]);
+      writeFileSync(file, 'ref.collection("items"); ref.collection("state");');
+      assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: "", declared: [] }), { unaccountedNames: [], nonLiteralCalls: [] });
+      const rules = (parent: string) => `match /users/{uid}/${parent}/{id}/state/{stateId} { allow read: if true; }`;
+      assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: rules("importSessions"), declared: [] }).unaccountedNames, []);
+      assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: rules("imports"), declared: [] }).unaccountedNames, ["imports/state"]);
     } finally { rmSync(temp, { recursive: true, force: true }); }
   });
 

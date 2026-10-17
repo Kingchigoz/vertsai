@@ -74,7 +74,7 @@ const SECTIONS: LegalSection[] = [
           "You must be 18 or over to use Vertsai.",
           "Each account is for one trader. Keep your sign-in details to yourself; you are responsible for what happens under your account.",
           "Give us an email address you can receive mail at, so you can recover your account and hear about important changes.",
-          <>Tell us at <Mail /> straight away if you think someone else has used your account.</>,
+          <>Tell us straight away through support in the app if you think someone else has used your account. If you can&apos;t sign in, email <Mail />.</>,
         ]}
       />
     ),
@@ -184,8 +184,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <P>
-          You can stop using Vertsai and ask us to delete your account at any time by emailing{" "}
-          <Mail /> from the address you sign in with.
+          You can stop using Vertsai and ask us to delete your account at any time by contacting
+          support in the app.
         </P>
         <P>
           We may suspend or close an account that breaks these terms or puts other people or the
@@ -231,7 +231,8 @@ const SECTIONS: LegalSection[] = [
     title: "Contact",
     body: (
       <P>
-        Questions about these terms: <Mail />. See also our{" "}
+        Questions about these terms: contact support in the app. If you can&apos;t sign in or
+        don&apos;t have an account, email <Mail />. See also our{" "}
         <Link href="/privacy" className="s-link">Privacy Policy</Link>.
       </P>
     ),
@@ -243,7 +244,8 @@ export default function TermsPage() {
     <LegalPage
       title="Terms & Conditions"
       lead="The agreement between you and Vertsai: what it is and is not, who owns your data, the trial and billing, and what each of us is responsible for."
-      updated="17 October 2026"
+      // CR-011 PLACEHOLDER: Nora sets the "Last updated" date at release.
+      updated="[LAST UPDATED: DATE PLACEHOLDER]"
       summaryTitle="In short"
       summary={[
         "Vertsai is a trading performance and development platform, not financial advice. Every trade is your decision.",

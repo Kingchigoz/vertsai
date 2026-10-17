@@ -186,8 +186,10 @@ export function normaliseTrialEmail(email: string): string {
  * (where export and deletion will live), and the pages that let them subscribe. Their
  * data is never deleted or hidden by billing; the paid screens simply wait behind Subscribe.
  */
-/* Billing lives inside Settings (King, 2026-10-14), so Settings is the one page that stays open. */
-export const ALWAYS_OPEN_PATHS = ["/app/settings"] as const;
+/* Billing lives inside Settings (King, 2026-10-14), so Settings stays open. SUP-001 (Atlas #9):
+ * support (/app/support: Ask Sophia, Talk to a person, issue pages) also stays open, so a locked
+ * or expired trader can always reach a person. Every other paid screen stays gated. */
+export const ALWAYS_OPEN_PATHS = ["/app/settings", "/app/support"] as const;
 
 export function isAlwaysOpen(pathname: string): boolean {
   return ALWAYS_OPEN_PATHS.some(

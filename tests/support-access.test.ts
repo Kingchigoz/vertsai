@@ -1,0 +1,48 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+import { ALWAYS_OPEN_PATHS, isAlwaysOpen } from "../lib/billing/entitlement.ts";
+import * as adminConfig from "../lib/support/admin-config.ts";
+import * as service from "../lib/support/service.ts";
+import { loadLearningAction } from "./helpers/import-learning-harness.ts";
+import { memoryContext } from "./helpers/support-memory.ts";
+
+/** SUP-001 (Atlas #9): a locked or expired trader can always reach support; paid areas stay gated. */
+describe("SUP-001 support stays open for a locked trader", () => {
+  it("/app/support and everything under it is always open; Coach and the other paid screens are still gated", () => {
+    assert.deepEqual([...ALWAYS_OPEN_PATHS], ["/app/settings", "/app/support"]);
+    for (const path of ["/app/support", "/app/support/person", "/app/support/issues/abc123"]) assert.equal(isAlwaysOpen(path), true, path);
+    for (const path of ["/app", "/app/ai-coach", "/app/trades", "/app/insights", "/app/calendar", "/app/finance", "/app/playbook", "/app/development", "/app/accounts", "/app/supportx", "/app/support-old", "/app/admin/support"]) {
+      assert.equal(isAlwaysOpen(path), false, path);
+    }
+    assert.match(readFileSync("components/app/trial/PaidAccessGate.tsx", "utf8"), /if \(style && !isAlwaysOpen\(pathname\)\) \{/u, "the gate still dims everything not always open");
+  });
+
+  it("the support server actions never consult paid access, and a locked trader's Talk to a person goes through", async () => {
+    const source = readFileSync("app/app/support/actions.ts", "utf8");
+    assert.doesNotMatch(source, /paidAccessRefusal|@\/lib\/billing/u);
+    const m = memoryContext();
+    class Redirect extends Error {}
+    const locked = loadLearningAction("app/app/support/actions.ts", {
+      "next/cache": { revalidatePath: () => {} },
+      "next/navigation": { redirect: (href: string) => { throw Object.assign(new Redirect(href), { href }); } },
+      "@/lib/auth/session": { getSessionUser: async () => ({ uid: "locked-trader", email: "trader@example.test", emailVerified: true }) },
+      "@/lib/billing/access": { paidAccessRefusal: async () => "Your trial has ended." },
+      "@/lib/support/admin-config": adminConfig,
+      "@/lib/support/provider": { sophiaRephraser: async () => null },
+      "@/lib/support/firestore-store": { supportContext: () => m.ctx },
+      "@/lib/support/service": service,
+    });
+    const form = new FormData();
+    form.set("category", "other");
+    form.set("summary", "My trial ended and I need help");
+    await assert.rejects(locked.talkToPersonAction!(form), (e: unknown) => e instanceof Redirect && /\/app\/support\/issues\//.test((e as unknown as { href: string }).href));
+    assert.equal(m.docs("supportIssues").filter((i) => i.uid === "locked-trader").length, 1);
+  });
+
+  it("a paid action is still refused for a locked trader (Coach)", () => {
+    const coach = readFileSync("app/app/ai-coach/conversation-actions.ts", "utf8");
+    assert.match(coach, /const refusal = await paidAccessRefusal\(uid\);/u);
+  });
+});

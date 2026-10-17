@@ -9,6 +9,7 @@ import { RouteFreshness } from "@/components/app/RouteFreshness";
 import { PaidAccessGate } from "@/components/app/trial/PaidAccessGate";
 import { TrialEnded } from "@/components/app/trial/TrialNotices";
 import { TransitionStyles } from "@/components/app/TransitionStyles";
+import { AskSophiaButton } from "@/components/app/support/AskSophiaButton";
 import { getSessionUser } from "@/lib/auth/session";
 import { getBillingState } from "@/lib/billing/access";
 import { readEndedScreen } from "@/lib/billing/trial-note-store";
@@ -130,6 +131,8 @@ export default async function AppLayout({
           </FirstRunProvider>
         </main>
       </div>
+      {/* SUP-001: the Ask Sophia support button, signed-in shell only. */}
+      <AskSophiaButton />
     </div>
   );
 }

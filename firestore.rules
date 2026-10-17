@@ -19,5 +19,39 @@ service cloud.firestore {
     match /{document=**} {
       allow read, write: if false;
     }
+
+    /*
+     * SUP-001, Sophia's own collections. The app reads and writes them only through server code
+     * (Admin SDK, which these rules do not apply to); no client code reads them. So no client has
+     * any access to any of them, owners included (Atlas, F6):
+     * - supportChats, supportMessages: deny-all. Traders read their own chats and messages through
+     *   the server (lib/support/service traderChatView, traderIssueView), which checks the owner.
+     * - supportIssues: deny-all; an issue carries fields a trader must never see (hold, owner,
+     *   evidence, King's approval). Traders read their issues through the server.
+     * - supportNotes (internal notes), supportAudit (audit trail), supportSharedItems,
+     *   supportUsage: deny-all.
+     * Every read and write, by traders and admins alike, goes through server actions only.
+     */
+    match /supportChats/{chatId} {
+      allow read, write: if false;
+    }
+    match /supportMessages/{messageId} {
+      allow read, write: if false;
+    }
+    match /supportIssues/{issueId} {
+      allow read, write: if false;
+    }
+    match /supportNotes/{noteId} {
+      allow read, write: if false;
+    }
+    match /supportAudit/{entryId} {
+      allow read, write: if false;
+    }
+    match /supportSharedItems/{itemId} {
+      allow read, write: if false;
+    }
+    match /supportUsage/{usageId} {
+      allow read, write: if false;
+    }
   }
 }

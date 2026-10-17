@@ -87,8 +87,9 @@ function seeded() {
   return db;
 }
 
-// Copied verbatim from owen/sup-001 firestore.rules additions. Five admin-only
-// blocks are deny-all; their user scope is established by SUPPORT_COLLECTIONS.
+// Exercises the parser with both owner-read and deny-all support rule forms.
+// The real rules are deny-all for all seven collections; their user scope is
+// established by SUPPORT_COLLECTIONS and checked against the real rules below.
 const supportRules = `
     match /supportChats/{chatId} {
       allow read: if request.auth != null && resource.data.uid == request.auth.uid;
@@ -529,7 +530,9 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
     assert.deepEqual(parseUserScopedCollectionsFromRules("match /users/{uid}/newThing/{id} { allow read: if true; }"), ["newThing", "users"]);
     assert.deepEqual(findUnaccountedCollections({ rulesText, sourceNames: [], declared: [] }), ["flatPersonal", "trades/newThing"]);
     assert.deepEqual(findUnaccountedCollections({ rulesText: "", sourceNames: ["fabricatedSourceName"], declared: [] }), ["fabricatedSourceName"]);
-    assert.deepEqual(parseUserScopedCollectionsFromRules(readFileSync(join(repo, "firestore.rules"), "utf8")), []);
+    assert.deepEqual(parseUserScopedCollectionsFromRules(readFileSync(join(repo, "firestore.rules"), "utf8")), [
+      "supportAudit", "supportChats", "supportIssues", "supportMessages", "supportNotes", "supportSharedItems", "supportUsage",
+    ]);
   });
 
   it("scans source literals and dynamic scope/collection constants without comments, tests, or env files", () => {

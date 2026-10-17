@@ -9,6 +9,7 @@ import { coachById, type CoachProfile } from "../lib/coach.ts";
 import { CONTEXT_BUDGET, boundedMessages, buildCoachPrompt, coachRequest } from "../lib/coach-ai.ts";
 import { classifyProviderError, problemFor } from "../lib/coach-errors.ts";
 import * as model from "../lib/coach-model.ts";
+import { SOPHIA_MODEL } from "../lib/support/prompt.ts";
 import { runCoachReply, type ReplyDeps } from "../lib/coach-reply.ts";
 import * as room from "../lib/coach-room.ts";
 import type { CoachMessage, FactSheet } from "../lib/coach-room.ts";
@@ -591,18 +592,22 @@ describe("the model configuration", () => {
     assert.deepEqual(config, { maxOutputTokens: model.COACH_MAX_OUTPUT_TOKENS, thinkingConfig: { thinkingLevel: "LOW" } });
   });
 
-  it("13. names the model in exactly one place", () => {
+  it("13. names each approved model only in its declared configuration or production pin", () => {
     const walk = (dir: string): string[] =>
       readdirSync(new URL(`../${dir}`, import.meta.url), { withFileTypes: true }).flatMap((entry) =>
         entry.isDirectory() ? walk(`${dir}/${entry.name}`) : /\.(ts|tsx)$/.test(entry.name) ? [`${dir}/${entry.name}`] : [],
       );
     const naming = [...walk("app"), ...walk("components"), ...walk("lib")].filter((file) => /gemini-\d/.test(readFileSync(new URL(`../${file}`, import.meta.url), "utf8")));
     /*
-     * Insights and Home's day note (handoff 4ac) are separate AI systems, each with its own single
-     * configuration file (lib/insights/model, lib/home/day-note-model).
+     * Insights and Home's day note (handoff 4ac) are separate AI systems. Sophia also has her own
+     * model selection and a literal production approval pin that must match Coach's model.
      */
-    assert.deepEqual(naming.sort(), ["lib/coach-model.ts", "lib/home/day-note-model.ts", "lib/insights/model.ts"]);
+    assert.deepEqual(naming.sort(), ["lib/coach-model.ts", "lib/home/day-note-model.ts", "lib/insights/model.ts", "lib/support/prompt.ts", "lib/support/provider.ts"]);
     assert.equal(model.COACH_MODEL, "gemini-3.8-flash");
+    assert.equal(SOPHIA_MODEL, model.COACH_MODEL);
+    const productionPin = source("lib/support/provider.ts").match(/export const SOPHIA_PRODUCTION_MODEL = "([^"]+)";/);
+    assert.ok(productionPin, "Sophia has an explicit production model approval pin");
+    assert.equal(productionPin[1], SOPHIA_MODEL);
   });
 });
 
@@ -690,9 +695,9 @@ describe("App Check on the real Coach request path", () => {
 describe("tokens are minted only for an intentional request", () => {
   const clients = [...walkSources("app"), ...walkSources("components")].filter((file) => !file.startsWith("app/dev/"));
 
-  it("7. opening Coach, a conversation, history or context mints nothing: only three handlers ask for a token", () => {
+  it("7. opening Coach, a conversation, history or context mints nothing: only intentional request handlers ask for a token", () => {
     const minting = clients.filter((file) => /coachAppCheckToken|getLimitedUseToken|getFirebaseAppCheck|firebase\/app-check/.test(source(file)));
-    assert.deepEqual(minting.sort(), ["components/app/coach/room/ConversationView.tsx", "components/app/coach/room/OpeningStart.tsx"]);
+    assert.deepEqual(minting.sort(), ["components/app/coach/room/ConversationView.tsx", "components/app/coach/room/OpeningStart.tsx", "components/app/support/SophiaAskForm.tsx"]);
 
     const view = source("components/app/coach/room/ConversationView.tsx");
     const viewCalls = view.split("\n").filter((line) => line.includes("coachAppCheckToken()"));
@@ -703,6 +708,11 @@ describe("tokens are minted only for an intentional request", () => {
     const opening = source("components/app/coach/room/OpeningStart.tsx");
     assert.equal(opening.match(/coachAppCheckToken\(\)/g)?.length, 1);
     assert.match(opening, /useActionState\(async \(previous: StartState, formData: FormData\) => \{\n\s+const token = await coachAppCheckToken\(\);\n\s+if \(token\) formData\.set\("appCheckToken", token\);/);
+
+    const sophia = source("components/app/support/SophiaAskForm.tsx");
+    assert.equal(sophia.match(/await sophiaAppCheckToken\(\)/g)?.length, 1, "one token request for the submitted question");
+    assert.match(sophia, /action=\{async \(formData\) => \{\s*formData\.set\("appCheckToken", await sophiaAppCheckToken\(\)\);\s*await askSophiaAction\(formData\);/);
+    assert.doesNotMatch(sophia, /use(?:Layout)?Effect\s*\(/, "no Sophia token request during render or effects");
 
     /* Starting a structured conversation never generates, so it never mints. */
     assert.doesNotMatch(source("components/app/coach/room/StartForm.tsx"), /coachAppCheckToken|appCheckToken/);

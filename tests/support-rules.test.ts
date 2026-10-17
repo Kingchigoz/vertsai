@@ -85,7 +85,7 @@ describe("SUP-001 F6: Firestore rules for Sophia's collections", () => {
     assert.equal(condition("request.auth != null && resource.data.uid == request.auth.uid", { auth: { uid: "x" }, data: owner.data }), false);
   });
 
-  it("no client code reads Sophia's collections: only server modules name them", () => {
+  it("no client code reads Sophia's collections: only approved server and export modules name them", () => {
     const names = [...SUPPORT_COLLECTION_NAMES];
     const files = ["app", "components", "lib", "hooks"].flatMap((d) => { try { return walk(d); } catch { return []; } }).filter((f) => /\.(ts|tsx|js|jsx|mjs|mts)$/.test(f));
     for (const f of files) {
@@ -93,9 +93,11 @@ describe("SUP-001 F6: Firestore rules for Sophia's collections", () => {
       const client = /^\s*["']use client["']/m.test(src) || /from "firebase\/firestore"/.test(src);
       if (client) {
         for (const n of names) assert.ok(!src.includes(n), `${f} (client) names ${n}`);
-        assert.ok(!/@\/lib\/support\/(service|firestore-store|store|deletion|deletion-log)\b/.test(src), `${f} (client) imports a support data module`);
+        assert.ok(!/@\/lib\/(?:support\/(?:service|firestore-store|store|deletion|deletion-log)|privacy\/export)\b/.test(src), `${f} (client) imports a support data module`);
       }
-      if (names.some((n) => src.includes(`"${n}"`))) assert.match(f, /^lib\/(support|deletion)\//, `${f} names a support collection`);
+      if (names.some((n) => src.includes(`"${n}"`))) {
+        assert.ok(/^lib\/(support|deletion)\//.test(f) || f === "lib/privacy/export.ts", `${f} names a support collection`);
+      }
     }
     assert.match(readFileSync("lib/support/firestore-store.ts", "utf8"), /^import "server-only";/m);
     assert.match(readFileSync("lib/support/firestore-store.ts", "utf8"), /firebase-admin\/firestore/);

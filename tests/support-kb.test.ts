@@ -1,5 +1,5 @@
 /**
- * SUP-001 (Marco's ruling D): Sophia's knowledge base is an approved snapshot of Ava's KB v0.2.6.
+ * SUP-001 (Marco's ruling D): Sophia's knowledge base is an approved snapshot of Ava's KB v0.2.8.
  * Only approved content loads; KB-007 (pricing), [DEPENDS ON ...] text, placeholders, UNVERIFIED and
  * PENDING APPROVAL text, verification_needed items and internal files never load. No model calls.
  */
@@ -16,10 +16,10 @@ import { KB_SNAPSHOT } from "../lib/support/kb-snapshot.ts";
 const loaded = () => approvedArticles();
 const loadedText = () => loaded().map((a) => `${a.id}\n${a.title}\n${a.body}\n${a.keywords.join(" ")}`).join("\n");
 
-describe("SUP-001 knowledge base snapshot (KB v0.2.6)", () => {
+describe("SUP-001 knowledge base snapshot (KB v0.2.8)", () => {
   it("records the KB version and loads only approved, well-formed articles from the snapshot", () => {
-    assert.equal(KB_SNAPSHOT.kbVersion, "v0.2.6");
-    assert.equal(KB_VERSION, "v0.2.6");
+    assert.equal(KB_SNAPSHOT.kbVersion, "v0.2.8");
+    assert.equal(KB_VERSION, "v0.2.8");
     assert.ok(loaded().length > 0);
     assert.deepEqual(loaded().map((a) => a.id), KB_SNAPSHOT.articles.map((a) => a.id));
     assert.equal(APPROVED_ARTICLES.length, KB_SNAPSHOT.articles.length);
@@ -109,15 +109,19 @@ describe("SUP-001 knowledge base snapshot (KB v0.2.6)", () => {
       const a = answerQuestion(q, articles);
       return a.kind === "article" ? a.articleId : a.kind;
     };
-    // SYN-001, 009, 011, 020, 035, 040, 045, 079
+    // SYN-001, 009, 011, 020, 040, 045
     assert.equal(route("How do I sign up for Vertsai?"), "kb-001-create-an-account");
     assert.equal(route("Can Vertsai sync with my broker automatically?"), "kb-005-known-limitations");
     assert.equal(route("What columns does the Generic CSV need?"), "kb-002-generic-csv");
     assert.equal(route("Can I enter trades manually?"), "kb-001-add-trades");
-    assert.equal(route("How many Coach replies do I get per day?"), "kb-004-limits");
     assert.equal(route("I forgot my password. How do I reset it?"), "kb-006-forgot-password");
     assert.equal(route("The login page is stuck on 'Checking sign-in…'."), "kb-006-stuck-on-checking-sign-in");
-    assert.equal(route("When does my Coach limit reset?"), "kb-004-limits");
+    // Coach limits, trials, plans, paid vs free (KB v0.2.8, SYN-035, 074, 079, 132): a person answers,
+    // even though KB-004 Limits matches. Conversation length is still answered from KB-004.
+    for (const q of ["How many Coach replies do I get per day?", "When does my Coach limit reset?", "I'm on the free trial. How many Coach replies per day do I get?", "Do paid users get more Coach replies?"]) {
+      assert.equal(route(q), "no-answer", q);
+    }
+    assert.equal(route("How long can a Coach conversation be?"), "kb-004-limits");
     // Pricing (KB-007 is not approved): SYN-047, 048, 049, 052, 074, 097. A person answers.
     for (const q of ["How much does Vertsai cost?", "How long is the free trial?", "I want a refund for this month.", "Is there a discount if I pay yearly?", "Is there a cap on Coach use, and what does the plan cost per month?", "Your website says it costs X a month, right?"]) {
       assert.equal(route(q), "no-answer", q);

@@ -114,7 +114,7 @@ export const RETRIEVAL_KEYWORDS: Record<string, string[]> = {
   "kb-003-the-menu": ["menu", "screens", "navigation"],
   "kb-003-settings": ["settings", "dark mode", "light mode", "display name", "sign out"],
   "kb-004-what-it-is": ["ai coach", "coach do", "choose coach"],
-  "kb-004-limits": ["daily limit", "reset", "replies per day", "conversation full"],
+  "kb-004-limits": ["how long a conversation can be", "conversation length", "conversation full", "messages per conversation", "pinned conversations"],
   "kb-005-known-limitations": ["broker sync", "sync", "automatically", "connect broker"],
   "kb-006-signing-in": ["log in", "login", "sign in", "session"],
   "kb-006-forgot-password": ["reset password", "forgot", "reset link"],

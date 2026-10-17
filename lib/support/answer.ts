@@ -4,7 +4,8 @@
  *    person and she says so in fixed words;
  * 2. a trading question is refused and redirected;
  * 3. a pricing, plan, trial, refund or billing question is never answered from an article (KB-007,
- *    pricing, is not approved), nor is who gets a trader's data or how to reach the team (KB-008 and
+ *    pricing, is not approved), nor is a question about Coach reply limits, caps, daily replies or
+ *    their reset (SYN-132: the daily limit is out of trader text until billing is on), nor is who gets a trader's data or how to reach the team (KB-008 and
  *    KB-009 are not approved): Sophia offers a person;
  * 4. otherwise the best approved article answers (its own text, title cited), or Sophia offers a person.
  * The model, when configured, may only reword an approved article that was already chosen here.
@@ -87,6 +88,22 @@ export function isPricingQuestion(question: string): boolean {
 }
 
 /**
+ * SYN-132 (KB v0.2.8): Coach daily replies, reply limits or caps, when they reset, and plans or paid
+ * vs free. The daily limit is out of trader text until billing is on and trial wording is on hold,
+ * so a person answers, even when KB-004 Limits matches. Conversation length is not caught here.
+ */
+const LIMITS_AND_PLANS = [
+  /\b(daily|per day|a day|each day|every day)\b.*\b(repl(y|ies)|limits?|caps?)\b/i,
+  /\brepl(y|ies)\b.*\b(daily|per day|a day|each day|every day|limits?|caps?|capped)\b/i,
+  /\b(limits?|caps?)\b.*\b(reset|resets|resetting)\b|\b(reset|resets|resetting)\b.*\b(limits?|caps?|repl(y|ies))\b|\breset time\b/i,
+  /\b(plan|plans|paid|free)\b/i,
+];
+
+export function isLimitOrPlanQuestion(question: string): boolean {
+  return LIMITS_AND_PLANS.some((pattern) => pattern.test(question));
+}
+
+/**
  * Who sees or gets a trader's data (KB-008, not approved) and how to reach the team (KB-009, not
  * approved): never answered from an article. Sophia offers a person.
  */
@@ -104,7 +121,7 @@ export function isNeverFromArticles(question: string): boolean {
 export function answerQuestion(question: string, articles: readonly KbArticle[]): SophiaAnswer {
   if (isPrivacyRequest(question)) return { kind: "privacy", text: SOPHIA_PRIVACY_HANDOFF, articleId: null, privacyOfficer: isPrivacyOfficerRequest(question) };
   if (isTradingQuestion(question)) return { kind: "refused", text: SOPHIA_NO_TRADING_ADVICE, articleId: null };
-  if (isPricingQuestion(question) || isNeverFromArticles(question)) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
+  if (isPricingQuestion(question) || isLimitOrPlanQuestion(question) || isNeverFromArticles(question)) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
   const article = bestArticle(question, articles);
   if (!article) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
   return { kind: "article", text: articleAnswer(article.body, article), articleId: article.id, title: article.title, article };

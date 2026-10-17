@@ -331,6 +331,7 @@ describe("the daily reply count", () => {
     await h.repo.countReply("owner");
     await h.repo.countReply("owner");
     assert.equal(await h.repo.repliesToday("owner"), 2);
-    assert.ok([...h.store.keys()].every((key) => /^users\/owner\/coachUsage\/\d{4}-\d{2}-\d{2}$/.test(key)));
+    /* COACH-CAP-001: the day is America/Edmonton's, under the "mt-" namespace (old UTC-date documents are ignored). */
+    assert.ok([...h.store.keys()].every((key) => /^users\/owner\/coachUsage\/mt-\d{4}-\d{2}-\d{2}$/.test(key)));
   });
 });

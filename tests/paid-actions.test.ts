@@ -154,6 +154,8 @@ describe("every paid server action refuses a trader without paid access", () => 
       "@/lib/firestore/admin": {},
       "@/lib/billing/enabled": { billingEnabled: () => true },
       "@/lib/billing/exempt": loadLearningAction("lib/billing/exempt.ts", {}),
+      /* COACH-CAP-001: lib/billing/access reads the trial cap's pure decisions (lib/coach-cap). */
+      "@/lib/coach-cap": loadLearningAction("lib/coach-cap.ts", { "./coach-cap-copy.ts": loadLearningAction("lib/coach-cap-copy.ts", {}) }),
       "@/lib/firestore/billing": {
         getBillingRecord: async (uid: string) => {
           calls.push(`paid:${uid}`);
@@ -189,6 +191,8 @@ describe("every paid server action refuses a trader without paid access", () => 
       "@/lib/firestore/admin": {},
       "@/lib/billing/enabled": { billingEnabled: () => true },
       "@/lib/billing/exempt": loadLearningAction("lib/billing/exempt.ts", {}),
+      /* COACH-CAP-001: lib/billing/access reads the trial cap's pure decisions (lib/coach-cap). */
+      "@/lib/coach-cap": loadLearningAction("lib/coach-cap.ts", { "./coach-cap-copy.ts": loadLearningAction("lib/coach-cap-copy.ts", {}) }),
       "@/lib/firestore/billing": {
         getBillingRecord: async (uid: string) => {
           calls.push(`paid:${uid}`);

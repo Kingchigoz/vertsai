@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect, unstable_rethrow } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
-import { paidAccessRefusal } from "@/lib/billing/access";
+import { paidAccessRefusal, reserveCoachTrialReply } from "@/lib/billing/access";
 import { coachById, profileComplete, type CoachProfile } from "@/lib/coach";
 import type { ReplyProblem } from "@/lib/coach-errors";
 import { DAILY_REPLY_LIMIT, coachModelConfigured, dispatchCoachPrompt, verifyCoachAppCheck } from "@/lib/coach-provider";
@@ -42,6 +42,8 @@ import {
   listConversations,
   newMessage,
   repliesToday,
+  releaseDailyReply,
+  reserveDailyReply,
   reserveReply,
   setCommitmentStatus,
   setConversationPinned,
@@ -80,6 +82,10 @@ const replyDeps: ReplyDeps = {
   repliesToday,
   dailyLimit: DAILY_REPLY_LIMIT,
   countReply,
+  /* COACH-CAP-001: today's limit and the trial's allowance, each reserved atomically before the model is called. */
+  reserveDaily: reserveDailyReply,
+  releaseDaily: releaseDailyReply,
+  trialCap: reserveCoachTrialReply,
   verifyAppCheck: verifyCoachAppCheck,
   reserve: reserveReply,
   complete: completeReply,
@@ -101,13 +107,13 @@ async function reply(
   conversation: Conversation,
   appCheckToken: unknown,
   retryOf: string | null,
-): Promise<{ conversation: Conversation; problem: ReplyProblem; retryOf: string | null }> {
+): Promise<{ conversation: Conversation; problem: ReplyProblem; retryOf: string | null; trialRepliesLeft?: number }> {
   const outcome = await runCoachReply(replyDeps, { uid, profile, conversationId: conversation.id, appCheckToken, retryOf });
   /* Development proof that the boundary is wired while replies are off. The outcome only, never the token. */
   if (outcome.category === "unconfigured" && process.env.NODE_ENV === "development") {
     console.info(`[coach] App Check ${outcome.appCheck}; replies are disabled, nothing was sent to the model`);
   }
-  return { conversation: outcome.conversation ?? conversation, problem: outcome.problem, retryOf: outcome.retryOf };
+  return { conversation: outcome.conversation ?? conversation, problem: outcome.problem, retryOf: outcome.retryOf, trialRepliesLeft: outcome.trialRepliesLeft };
 }
 
 /* ───────────────────────────────────────────────────── starting a conversation ───── */
@@ -174,7 +180,7 @@ export async function startConversationAction(_state: StartState, formData: Form
  * a retry is good once, for that attempt only.
  */
 export type ConversationResult =
-  | { ok: true; messages: CoachMessage[]; problem: ReplyProblem; retryOf?: string | null }
+  | { ok: true; messages: CoachMessage[]; problem: ReplyProblem; retryOf?: string | null; trialRepliesLeft?: number }
   | { ok: false; error: string; messages?: CoachMessage[] };
 
 /**
@@ -209,7 +215,7 @@ export async function sendMessageAction(conversationId: string, expectedCount: n
   try {
     const result = await reply(uid, profile, conversation, appCheckToken, null);
     revalidatePath("/app/ai-coach", "layout");
-    return { ok: true, messages: result.conversation.messages, problem: result.problem, retryOf: result.retryOf };
+    return { ok: true, messages: result.conversation.messages, problem: result.problem, retryOf: result.retryOf, trialRepliesLeft: result.trialRepliesLeft };
   } catch (error) {
     console.error("[coach] could not store a reply", error);
     revalidatePath("/app/ai-coach", "layout");
@@ -232,7 +238,7 @@ export async function requestReplyAction(conversationId: string, retryOf: string
   try {
     const result = await reply(uid, profile, conversation, appCheckToken, isSafeRecordId(retryOf) ? retryOf : null);
     revalidatePath("/app/ai-coach", "layout");
-    return { ok: true, messages: result.conversation.messages, problem: result.problem, retryOf: result.retryOf };
+    return { ok: true, messages: result.conversation.messages, problem: result.problem, retryOf: result.retryOf, trialRepliesLeft: result.trialRepliesLeft };
   } catch (error) {
     console.error("[coach] could not store a reply", error);
     return { ok: true, messages: conversation.messages, problem: "failed" };

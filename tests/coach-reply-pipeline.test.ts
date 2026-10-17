@@ -148,7 +148,7 @@ function pipeline(
     getConversation: h.repo.getConversation,
     activeCommitments: async () => [],
     repliesToday: h.repo.repliesToday,
-    dailyLimit: 60,
+    dailyLimit: 100, /* injected stand-in; the real limit is DAILY_REPLY_LIMIT (COACH-CAP-001) */
     countReply: h.repo.countReply,
     verifyAppCheck: (token) => (verified.push(token), verify(token)),
     reserve: h.repo.reserveReply,

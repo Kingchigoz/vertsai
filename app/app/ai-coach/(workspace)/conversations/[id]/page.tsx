@@ -5,6 +5,7 @@ import { ConversationContext } from "@/components/app/coach/room/ConversationCon
 import { CONVERSATION_COLUMNS } from "@/components/app/coach/room/ConversationSkeleton";
 import { ConversationView } from "@/components/app/coach/room/ConversationView";
 import { getRequestSessionUser } from "@/lib/auth/session";
+import { coachTrialRepliesLeft } from "@/lib/billing/access";
 import { coachById, profileComplete } from "@/lib/coach";
 import { coachModelConfigured } from "@/lib/coach-provider";
 import { composerPrompt } from "@/lib/coach-room";
@@ -28,7 +29,8 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
   if (!profileComplete(profile)) redirect("/app/ai-coach/choose");
 
   const { id } = await params;
-  const [conversation, commitments] = await Promise.all([getConversation(user.uid, id), listActiveCommitments(user.uid)]);
+  /* COACH-CAP-001: null (no counter) unless this is a capped trial; billing off reads nothing. */
+  const [conversation, commitments, trialRepliesLeft] = await Promise.all([getConversation(user.uid, id), listActiveCommitments(user.uid), coachTrialRepliesLeft(user.uid)]);
   if (!conversation) notFound();
 
   /* The coach this conversation was had with, even if the trader has changed coach since. */
@@ -55,6 +57,7 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
         portrait={<CoachPortrait coach={coach} size={36} />}
         modelReady={coachModelConfigured()}
         pinned={conversation.pinnedAt !== null}
+        trialRepliesLeft={trialRepliesLeft}
         context={context}
         composerPlaceholder={composerPrompt(coach.id, conversation.subject)}
       />

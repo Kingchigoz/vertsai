@@ -9,6 +9,9 @@
  *                           project. A token that is presented is always verified, even while
  *                           replies are disabled; a missing one is refused unless they are
  *   5. may Coach reply      enabled, room in the conversation, today's limit not reached
+ *   5b. allowance           COACH-CAP-001: one of a capped trial's replies, then one of today's
+ *                           replies, each reserved in a transaction. Every path below that stores
+ *                           no reply gives both back
  *   6. reserve              a transaction claims the reply for this request (lib/firestore)
  *   6b. finance             only now, and only if the trader's words make it relevant: one
  *                           account's Finance (lib/firestore/coach-finance). Never before the
@@ -29,6 +32,7 @@
 import type { Coach, CoachProfile } from "./coach.ts";
 import { buildCoachPrompt, figuresNotInEvidence, readGeminiResponse, type CoachPrompt } from "./coach-ai.ts";
 import { classifyProviderError, isFailureCategory, problemFor, type FailureCategory, type ReplyProblem } from "./coach-errors.ts";
+import type { TrialReservation } from "./coach-cap.ts";
 import { CONVERSATION_MAX_MESSAGES, awaitingReply, type Commitment, type Conversation, type ReplyAttempt, type FactSheet } from "./coach-room.ts";
 
 type Reservation =
@@ -48,6 +52,15 @@ export interface ReplyDeps {
   repliesToday(uid: string): Promise<number>;
   dailyLimit: number;
   countReply(uid: string): Promise<void>;
+  /**
+   * COACH-CAP-001: today's limit, atomically: reserves one reply (the day key it counted against),
+   * or null when the limit is reached. Without it, repliesToday/countReply decide as before.
+   */
+  reserveDaily?(uid: string, limit: number): Promise<string | null>;
+  /** Gives back a reply reserveDaily took, when none was stored. */
+  releaseDaily?(uid: string, day: string): Promise<void>;
+  /** COACH-CAP-001: the trial's Coach allowance (lib/coach-cap). Without it, no trial cap. */
+  trialCap?(uid: string): Promise<TrialReservation>;
   /** True only for a token App Check signed, for this project and this web app. */
   verifyAppCheck(token: string): Promise<boolean>;
   reserve(uid: string, id: string, retryOf: string | null): Promise<Reservation>;
@@ -101,6 +114,8 @@ export interface ReplyOutcome {
    * or logged as text, and not (yet) a reason to refuse the reply.
    */
   derivedFigures?: number;
+  /** COACH-CAP-001: replies a capped trial has left after this request; absent when uncapped. */
+  trialRepliesLeft?: number;
 }
 
 export type AppCheckResult = "unchecked" | "absent" | "rejected" | "verified";
@@ -140,83 +155,138 @@ export async function runCoachReply(deps: ReplyDeps, request: ReplyRequest): Pro
 
   if (!deps.enabled()) return refuse("unconfigured", conversation);
   if (typeof token !== "string") return refuse("app-check", conversation);
+  const appCheckToken: string = token;
   if (conversation.messages.length >= CONVERSATION_MAX_MESSAGES) return refuse("full", conversation);
-  if ((await deps.repliesToday(uid)) >= deps.dailyLimit) return refuse("limit", conversation);
 
-  const reservation = await deps.reserve(uid, request.conversationId, request.retryOf);
-  switch (reservation.kind) {
-    case "missing":
-      return refuse("not-found", null);
-    case "answered":
-      return answered(reservation.conversation, 0);
-    case "full":
-    case "in-progress":
-    case "unresolved":
-      return refuse(reservation.kind, reservation.conversation);
-    case "failed":
-      return refuse(isFailureCategory(reservation.reason) ? reservation.reason : "unresolved", reservation.conversation);
-  }
-
-  const { attempt } = reservation;
-  const settle = async (status: "failed" | "unresolved", category: FailureCategory, dispatched: 0 | 1): Promise<ReplyOutcome> => {
-    await deps.settle(uid, request.conversationId, attempt.id, status, category).catch(() => deps.log("[coach] could not settle a reply attempt"));
-    return { ...refuse(category, reservation.conversation), dispatched, retryOf: attempt.id };
+  /* COACH-CAP-001: the allowance is taken before anything is reserved or read, and given back below when no reply is stored. */
+  const releases: (() => Promise<void>)[] = [];
+  const releaseAll = async () => {
+    for (const release of releases.splice(0)) await release().catch(() => deps.log("[coach] could not give back a reply allowance"));
   };
-
-  let prepared = reservation.conversation;
-  if (deps.prepareFinance) {
+  let trialLeft: number | undefined;
+  if (deps.trialCap) {
+    let trial: TrialReservation;
     try {
-      prepared = await deps.prepareFinance(uid, reservation.conversation);
-    } catch {
-      deps.log("[coach] could not prepare Finance; replying without it");
+      trial = await deps.trialCap(uid);
+    } catch (error) {
+      await releaseAll();
+      throw error;
+    }
+    if (trial.kind === "limit") {
+      return { ...refuse("trial-limit", conversation), trialRepliesLeft: 0 };
+    }
+    if (trial.kind === "reserved") {
+      trialLeft = trial.left;
+      releases.push(() => trial.release().then(() => { trialLeft = (trialLeft ?? 0) + 1; }));
     }
   }
-  if (deps.prepareMemory) {
-    try {
-      prepared = await deps.prepareMemory(uid, prepared);
-    } catch {
-      deps.log("[coach] could not prepare trading history; replying without it");
-    }
-  }
-  let journal: {sheet:FactSheet;at:string}|null = null;
-  if (deps.prepareJournal) {
-    try { journal = await deps.prepareJournal(uid, prepared); }
-    catch { deps.log("[coach] could not load requested Journal evidence"); return settle("failed", "unavailable", 0); }
-  }
-  const built = buildCoachPrompt(deps.coachFor(prepared), request.profile, prepared, await deps.activeCommitments(uid), journal);
-  if (!built.ok) return settle("failed", "oversized", 0);
 
-  let response: unknown;
-  const started = Date.now();
+  /* The trial's own limit is checked first, so a trader whose trial is used up is told that, not the daily limit. */
+  const withLeft = (outcome: ReplyOutcome): ReplyOutcome => (trialLeft === undefined ? outcome : { ...outcome, trialRepliesLeft: trialLeft });
   try {
-    response = await deps.dispatch(built.prompt, token);
-    deps.log(generationLine(response, Date.now() - started, built));
+    if (deps.reserveDaily) {
+      const day = await deps.reserveDaily(uid, deps.dailyLimit);
+      if (day === null) {
+        await releaseAll();
+        return withLeft(refuse("limit", conversation));
+      }
+      releases.push(() => deps.releaseDaily ? deps.releaseDaily(uid, day) : Promise.resolve());
+    } else if ((await deps.repliesToday(uid)) >= deps.dailyLimit) {
+      await releaseAll();
+      return withLeft(refuse("limit", conversation));
+    }
   } catch (error) {
-    const failure = classifyProviderError(error);
-    deps.log(`[coach] provider failure: ${failure.category}${failure.status ? ` (${failure.status})` : ""}`);
-    return settle(failure.dispatch === "unknown" ? "unresolved" : "failed", failure.category, 1);
+    await releaseAll();
+    throw error;
   }
 
-  /* readGeminiResponse validates every level and does not throw; this is the backstop that keeps an attempt from being left dispatching. */
-  let result: ReturnType<typeof readGeminiResponse>;
+  let kept = false;
+  let outcome: ReplyOutcome;
   try {
-    result = readGeminiResponse(response);
-  } catch {
-    result = { ok: false, reason: "malformed" };
+    outcome = await reserveAndReply();
+  } finally {
+    if (!kept) await releaseAll();
   }
-  if (!result.ok) return settle("failed", result.reason, 1);
+  return withLeft(outcome);
 
-  const completion = await deps.complete(uid, request.conversationId, attempt.id, result.text);
-  if (completion.kind === "refused") return settle("failed", "empty", 1);
-  if (completion.kind === "superseded") {
-    deps.log("[coach] reply superseded before it could be stored");
-    const latest = completion.conversation;
-    return { conversation: latest, problem: latest && awaitingReply(latest.messages) ? "waiting" : null, category: "in-progress", dispatched: 1, retryOf: retryIdentity(latest), appCheck };
+  async function reserveAndReply(): Promise<ReplyOutcome> {
+    const reservation = await deps.reserve(uid, request.conversationId, request.retryOf);
+    switch (reservation.kind) {
+      case "missing":
+        return refuse("not-found", null);
+      case "answered":
+        return answered(reservation.conversation, 0);
+      case "full":
+      case "in-progress":
+      case "unresolved":
+        return refuse(reservation.kind, reservation.conversation);
+      case "failed":
+        return refuse(isFailureCategory(reservation.reason) ? reservation.reason : "unresolved", reservation.conversation);
+    }
+
+    const { attempt } = reservation;
+    const settle = async (status: "failed" | "unresolved", category: FailureCategory, dispatched: 0 | 1): Promise<ReplyOutcome> => {
+      await deps.settle(uid, request.conversationId, attempt.id, status, category).catch(() => deps.log("[coach] could not settle a reply attempt"));
+      return { ...refuse(category, reservation.conversation), dispatched, retryOf: attempt.id };
+    };
+
+    let prepared = reservation.conversation;
+    if (deps.prepareFinance) {
+      try {
+        prepared = await deps.prepareFinance(uid, reservation.conversation);
+      } catch {
+        deps.log("[coach] could not prepare Finance; replying without it");
+      }
+    }
+    if (deps.prepareMemory) {
+      try {
+        prepared = await deps.prepareMemory(uid, prepared);
+      } catch {
+        deps.log("[coach] could not prepare trading history; replying without it");
+      }
+    }
+    let journal: {sheet:FactSheet;at:string}|null = null;
+    if (deps.prepareJournal) {
+      try { journal = await deps.prepareJournal(uid, prepared); }
+      catch { deps.log("[coach] could not load requested Journal evidence"); return settle("failed", "unavailable", 0); }
+    }
+    const built = buildCoachPrompt(deps.coachFor(prepared), request.profile, prepared, await deps.activeCommitments(uid), journal);
+    if (!built.ok) return settle("failed", "oversized", 0);
+
+    let response: unknown;
+    const started = Date.now();
+    try {
+      response = await deps.dispatch(built.prompt, appCheckToken);
+      deps.log(generationLine(response, Date.now() - started, built));
+    } catch (error) {
+      const failure = classifyProviderError(error);
+      deps.log(`[coach] provider failure: ${failure.category}${failure.status ? ` (${failure.status})` : ""}`);
+      return settle(failure.dispatch === "unknown" ? "unresolved" : "failed", failure.category, 1);
+    }
+
+    /* readGeminiResponse validates every level and does not throw; this is the backstop that keeps an attempt from being left dispatching. */
+    let result: ReturnType<typeof readGeminiResponse>;
+    try {
+      result = readGeminiResponse(response);
+    } catch {
+      result = { ok: false, reason: "malformed" };
+    }
+    if (!result.ok) return settle("failed", result.reason, 1);
+
+    const completion = await deps.complete(uid, request.conversationId, attempt.id, result.text);
+    if (completion.kind === "refused") return settle("failed", "empty", 1);
+    if (completion.kind === "superseded") {
+      deps.log("[coach] reply superseded before it could be stored");
+      const latest = completion.conversation;
+      return { conversation: latest, problem: latest && awaitingReply(latest.messages) ? "waiting" : null, category: "in-progress", dispatched: 1, retryOf: retryIdentity(latest), appCheck };
+    }
+    kept = true;
+    /* With reserveDaily the reply was counted when it was reserved. */
+    if (!deps.reserveDaily) await deps.countReply(uid).catch(() => deps.log("[coach] could not count a reply"));
+    const derived = figuresNotInEvidence(result.text, [built.prompt.system, ...built.prompt.turns.map((turn) => turn.text)]).length;
+    if (derived > 0) deps.log(`[coach] reply states ${derived} figure(s) Vertsai did not give it`);
+    return { ...answered(completion.conversation, 1), derivedFigures: derived };
   }
-  await deps.countReply(uid).catch(() => deps.log("[coach] could not count a reply"));
-  const derived = figuresNotInEvidence(result.text, [built.prompt.system, ...built.prompt.turns.map((turn) => turn.text)]).length;
-  if (derived > 0) deps.log(`[coach] reply states ${derived} figure(s) Vertsai did not give it`);
-  return { ...answered(completion.conversation, 1), derivedFigures: derived };
 }
 
 /**

@@ -36,6 +36,7 @@ export const FAILURE_CATEGORIES = [
   "in-progress",
   "unresolved",
   "limit",
+  "trial-limit",
   "full",
   "unconfigured",
 ] as const;
@@ -44,7 +45,7 @@ export type FailureCategory = (typeof FAILURE_CATEGORIES)[number];
 export type Dispatch = "none" | "rejected" | "unknown";
 
 /** What the conversation screen can say. Unchanged from before: the categories map onto it. */
-export type ReplyProblem = "unconfigured" | "waiting" | "limit" | "blocked" | "full" | "failed" | null;
+export type ReplyProblem = "unconfigured" | "waiting" | "limit" | "trial-limit" | "blocked" | "full" | "failed" | null;
 
 export function problemFor(category: FailureCategory): Exclude<ReplyProblem, null> {
   switch (category) {
@@ -54,6 +55,8 @@ export function problemFor(category: FailureCategory): Exclude<ReplyProblem, nul
       return "waiting";
     case "limit":
       return "limit";
+    case "trial-limit":
+      return "trial-limit";
     case "blocked":
       return "blocked";
     case "full":

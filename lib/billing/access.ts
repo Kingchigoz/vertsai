@@ -16,6 +16,16 @@ import { getAdminDb } from "@/lib/firestore/admin";
 import { getBillingRecord, subscriptionFacts } from "@/lib/firestore/billing";
 import { billingEnabled, trialFloorMs } from "@/lib/billing/enabled";
 import { exemptEmails, isBillingExempt } from "@/lib/billing/exempt";
+import {
+  COACH_CAP_MARKER,
+  COACH_TRIAL_COLLECTION,
+  releaseUnit,
+  repliesLeft,
+  reserveUnit,
+  trialCapKey,
+  trialIsCapped,
+  type TrialReservation,
+} from "@/lib/coach-cap";
 
 /**
  * The trial ledger: trialLedger/{sha256 of the normalised email}.
@@ -30,9 +40,12 @@ import { exemptEmails, isBillingExempt } from "@/lib/billing/exempt";
  * Codex/King: Vertsai does not require email verification today, so password sign-ups
  * with unverified addresses are not covered yet.
  */
+export function trialLedgerKey(email: string): string {
+  return createHash("sha256").update(normaliseTrialEmail(email)).digest("hex");
+}
+
 function ledgerDoc(email: string) {
-  const key = createHash("sha256").update(normaliseTrialEmail(email)).digest("hex");
-  return getAdminDb().collection("trialLedger").doc(key);
+  return getAdminDb().collection("trialLedger").doc(trialLedgerKey(email));
 }
 
 /**
@@ -63,7 +76,8 @@ async function firstTrialStart(uid: string): Promise<number> {
       : undefined;
     if (typeof recorded === "number") return recorded;
 
-    tx.set(ledger, { trialStartedAtMs: start, createdAtMs: Date.now() });
+    /* coachCap (COACH-CAP-001): a trial first recorded by this code is the one the Coach trial cap applies to. */
+    tx.set(ledger, { trialStartedAtMs: start, createdAtMs: Date.now(), coachCap: COACH_CAP_MARKER });
     return start;
   });
 }
@@ -103,7 +117,7 @@ export const getBillingState = cache(async (uid: string): Promise<BillingState> 
       .doc(uid)
       .collection("billing")
       .doc("current")
-      .set({ trialStartedAtMs, updatedAtMs: Date.now() }, { merge: true });
+      .set({ trialStartedAtMs, coachCap: COACH_CAP_MARKER, updatedAtMs: Date.now() }, { merge: true });
   }
 
   const access = resolveAccess({
@@ -153,4 +167,59 @@ export const PAID_ACCESS_CODE = "paid-access-required" as const;
 export async function paidAccessRefusal(uid: string): Promise<string | null> {
   const access = await getBillingAccess(uid);
   return access.hasPaidAccess ? null : PAID_ACCESS_MESSAGE;
+}
+
+/* ───────────────────────────────────────────── Coach trial cap (COACH-CAP-001) ───── */
+
+/**
+ * The trial-cap count document for this trader, or null when the cap does not apply: billing off,
+ * exempt, subscribed (or any access but a trial), or a trial recorded before COACH-CAP-001
+ * (lib/coach-cap explains the key and the marker). Billing off costs no read.
+ */
+async function coachTrialCountDoc(uid: string) {
+  if (!billingEnabled()) return null;
+  if (await billingExempt(uid)) return null;
+  const access = await getBillingAccess(uid);
+  if (access.kind !== "trial") return null;
+  const user = await getAdminAuth().getUser(uid);
+  const verified = Boolean(user.email) && user.emailVerified === true;
+  const db = getAdminDb();
+  const marker = verified
+    ? (await ledgerDoc(user.email!).get()).get("coachCap")
+    : (await db.collection("users").doc(uid).collection("billing").doc("current").get()).get("coachCap");
+  if (!trialIsCapped({ verified, ledgerMarker: marker, billingMarker: marker })) return null;
+  return db.collection(COACH_TRIAL_COLLECTION).doc(trialCapKey(verified ? trialLedgerKey(user.email!) : null, uid));
+}
+
+/**
+ * Reserves one of a capped trial's Coach replies in a transaction, before the model is called, so
+ * two sends at the 20th reply cannot both have it. `release` gives it back, also in a transaction.
+ */
+export async function reserveCoachTrialReply(uid: string): Promise<TrialReservation> {
+  const ref = await coachTrialCountDoc(uid);
+  if (!ref) return { kind: "bypass" };
+  const taken = await getAdminDb().runTransaction(async (tx) => {
+    const snapshot = await tx.get(ref);
+    const decision = reserveUnit(snapshot.exists ? snapshot.get("replies") : 0);
+    if (decision.ok) tx.set(ref, { replies: decision.next, updatedAtMs: Date.now() }, { merge: true });
+    return decision;
+  });
+  if (!taken.ok) return { kind: "limit" };
+  return {
+    kind: "reserved",
+    left: taken.left,
+    release: () =>
+      getAdminDb().runTransaction(async (tx) => {
+        const snapshot = await tx.get(ref);
+        tx.set(ref, { replies: releaseUnit(snapshot.exists ? snapshot.get("replies") : 0), updatedAtMs: Date.now() }, { merge: true });
+      }),
+  };
+}
+
+/** Replies a capped trial has left, for the counter; null when the cap does not apply (no counter). */
+export async function coachTrialRepliesLeft(uid: string): Promise<number | null> {
+  const ref = await coachTrialCountDoc(uid);
+  if (!ref) return null;
+  const snapshot = await ref.get();
+  return repliesLeft(snapshot.exists ? snapshot.get("replies") : 0);
 }

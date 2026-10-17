@@ -34,7 +34,7 @@ import type { CoachId } from "@/lib/coach";
  *
  *   users/{uid}/coachConversations/{id}   one document per conversation, messages inside it
  *   users/{uid}/coachCommitments/{id}     what the trader agreed to work on
- *   users/{uid}/coachUsage/{yyyy-mm-dd}   how many coach replies the model wrote that day
+ *   users/{uid}/coachUsage/mt-{yyyy-mm-dd}  how many coach replies the model wrote that day (America/Edmonton)
  *   users/{uid}/coachMeta/pins            touched by every pin, so two pins at once take turns
  *
  * A conversation is one document so that opening one is one read. It is bounded by
@@ -415,9 +415,26 @@ export async function setCommitmentStatus(uid: string, id: string, status: Exclu
 
 /* ──────────────────────────────────────────────────────────────── usage ───── */
 
-const usageDay = (at = new Date()) => at.toISOString().slice(0, 10);
+/** COACH-CAP-001 (King): the daily limit's day is Vertsai's own day, midnight to midnight in this zone, DST included. */
+export const USAGE_TIME_ZONE = "America/Edmonton";
 
-/** Coach replies the model has written for this trader today (UTC). */
+const usageDayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: USAGE_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+
+/**
+ * The daily count's document id: "mt-" and the YYYY-MM-DD date in USAGE_TIME_ZONE.
+ *
+ * What happens on deploy day: counts were kept under bare UTC dates ("2026-10-17"), and a UTC date
+ * and a Mountain date look alike, so reusing bare keys would carry replies made since 6 PM MT into
+ * the next Mountain day. The "mt-" prefix starts every trader's count fresh at deploy instead: the
+ * old UTC documents are simply never read again (no error, no lockout); the worst case is one day
+ * with a few more replies than the limit. Same collection, Admin SDK only, so no rules change.
+ */
+export const usageDay = (at = new Date()): string => {
+  const parts = Object.fromEntries(usageDayFormat.formatToParts(at).map((part) => [part.type, part.value]));
+  return `mt-${parts.year}-${parts.month}-${parts.day}`;
+};
+
+/** Coach replies the model has written for this trader today (America/Edmonton). */
 export async function repliesToday(uid: string): Promise<number> {
   const snapshot = await usage(uid).doc(usageDay()).get();
   const replies = snapshot.exists ? snapshot.get("replies") : 0;
@@ -430,5 +447,31 @@ export async function countReply(uid: string): Promise<void> {
     const snapshot = await transaction.get(ref);
     const replies = snapshot.exists && typeof snapshot.get("replies") === "number" ? (snapshot.get("replies") as number) : 0;
     transaction.set(ref, { replies: replies + 1, updatedAt: new Date().toISOString() }, { merge: true });
+  });
+}
+
+/**
+ * COACH-CAP-001: the daily limit, atomically. One reply is reserved in a transaction before the
+ * model is called (null when today's limit is reached), and given back with releaseDailyReply when
+ * no reply is stored. Returns the day key it was counted against, so the release hits the same day.
+ */
+export async function reserveDailyReply(uid: string, limit: number): Promise<string | null> {
+  const day = usageDay();
+  const ref = usage(uid).doc(day);
+  return getAdminDb().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const replies = snapshot.exists && typeof snapshot.get("replies") === "number" ? (snapshot.get("replies") as number) : 0;
+    if (replies >= limit) return null;
+    transaction.set(ref, { replies: replies + 1, updatedAt: new Date().toISOString() }, { merge: true });
+    return day;
+  });
+}
+
+export async function releaseDailyReply(uid: string, day: string): Promise<void> {
+  const ref = usage(uid).doc(day);
+  await getAdminDb().runTransaction(async (transaction) => {
+    const snapshot = await transaction.get(ref);
+    const replies = snapshot.exists && typeof snapshot.get("replies") === "number" ? (snapshot.get("replies") as number) : 0;
+    transaction.set(ref, { replies: Math.max(0, replies - 1), updatedAt: new Date().toISOString() }, { merge: true });
   });
 }

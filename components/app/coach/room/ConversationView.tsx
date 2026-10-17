@@ -14,6 +14,7 @@ import {
   type ReplyProblem,
 } from "@/app/app/ai-coach/conversation-actions";
 import { cn } from "@/lib/cn";
+import { COACH_CAP_COPY, trialRepliesLeftLabel } from "@/lib/coach-cap-copy";
 import { coachAppCheckToken } from "@/lib/coach-app-check-client";
 import { CONVERSATION_MAX_MESSAGES, KIND_LABELS, awaitingReply, type CoachMessage, type ConversationKind } from "@/lib/coach-room";
 
@@ -61,6 +62,7 @@ export function ConversationView({
   portrait,
   modelReady,
   pinned,
+  trialRepliesLeft: initialTrialRepliesLeft = null,
   context,
   composerPlaceholder,
 }: {
@@ -76,6 +78,8 @@ export function ConversationView({
   modelReady: boolean;
   /** Whether the trader has pinned it to the head of their history. */
   pinned: boolean;
+  /** COACH-CAP-001: replies a capped trial has left; null for everyone else, who see no counter. */
+  trialRepliesLeft?: number | null;
   /** Vertsai's facts and what the trader has agreed: beside the thread from xl, folded above it below. */
   context: React.ReactNode;
   composerPlaceholder: string;
@@ -86,6 +90,7 @@ export function ConversationView({
   const [sending, setSending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [problem, setProblem] = useState<Problem>(() => (awaitingReply(initialMessages) ? (modelReady ? "waiting" : "unconfigured") : null));
+  const [trialRepliesLeft, setTrialRepliesLeft] = useState(initialTrialRepliesLeft);
   const [retrying, startRetry] = useTransition();
   const [, startSend] = useTransition();
   /* What was already said when the page drew: only what arrives after it rises in. */
@@ -110,6 +115,7 @@ export function ConversationView({
       setMessages(result.messages);
       setRetryOf(result.retryOf ?? null);
       setProblem(result.problem);
+      if (typeof result.trialRepliesLeft === "number") setTrialRepliesLeft(result.trialRepliesLeft);
       setError(null);
     } else {
       if (result.messages) setMessages(result.messages);
@@ -254,6 +260,7 @@ export function ConversationView({
         )}
         <div aria-live="polite" className="min-h-5 px-1 pt-2 text-small">
           {error ? <p className="text-error">{error}</p> : null}
+          {!error && trialRepliesLeft !== null ? <p className="text-faint">{trialRepliesLeftLabel(trialRepliesLeft)}</p> : null}
         </div>
       </div>
       {/*
@@ -293,6 +300,21 @@ function Problem({ problem, coachName, portrait, onRetry }: { problem: Exclude<P
           portrait={portrait}
           title={`That's all ${coachName} can reply to today`}
           detail="There's a daily limit on coach replies. What you wrote is saved; ask again tomorrow."
+        />
+      );
+    case "trial-limit":
+      return (
+        <ReplyNotice
+          portrait={portrait}
+          title={COACH_CAP_COPY.limitReached}
+          action={
+            <Link
+              href={COACH_CAP_COPY.buttonHref}
+              className="border-line-strong hover:bg-surface-raised focus-visible:ring-accent/60 inline-flex h-9 items-center rounded-full border px-4 text-small font-medium transition-colors focus-visible:ring-2 focus-visible:outline-none active:scale-[0.98]"
+            >
+              {COACH_CAP_COPY.button}
+            </Link>
+          }
         />
       );
     case "blocked":

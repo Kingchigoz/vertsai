@@ -21,7 +21,7 @@ import { PRODUCTION_PROJECT_ID } from "@/lib/environment";
  * There is no fallback text. When the model is not available, or fails, the trader is told
  * plainly and nothing is written in the coach's name.
  */
-export const DAILY_REPLY_LIMIT = 60;
+export const DAILY_REPLY_LIMIT = 30; /* King, COACH-CAP-001: everyone, paid included */
 
 /**
  * Whether Coach may reach the model here: enabled in lib/coach-model, with matching

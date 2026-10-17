@@ -3,9 +3,22 @@
 This is a manual operator procedure, not wired into the app. Every run against production is King's call through Nora, including dry runs.
 The helper also removes pre-migration seed, voter, and exposure records, with separate counts for each.
 
-1. Verify that the request comes from the account's own email.
+Requests normally arrive through support in the app (a `privacy_request` issue in the support dashboard, due 30 days after its `receivedAt`). Nothing in the app reads the support inbox. An email whose subject contains "Privacy Officer" is a privacy request, handled by King or whoever he designates within 30 days of receipt, with the email check in step 1 before anything is released or deleted.
+
+1. Verify that the request comes from the account's own email. For someone who can't sign in and writes by email, nothing is released or deleted until the email they wrote from matches the account's sign-in email.
 2. Find and verify the account uid.
-3. With admin credentials in the server environment, dry run `deleteImportLearningUserData(uid, {dryRun: true})` and post all five returned counts (`votes`, `exposures`, `seed`, `legacyVoters`, `legacyExposures`) to Nora.
-4. On King's instruction through Nora, run `deleteImportLearningUserData(uid, {dryRun: false})`. This helper covers only import-learning data (new private votes and exposures, plus pre-migration seed, voter and exposure records); complete any other account-data steps separately.
-5. Record the date, uid, and returned counts in the deletion log. If a run fails, record the failure and repeat the dry run before continuing.
+3. With admin credentials in the server environment, dry run `deleteAccount(uid, {dryRun: true})` (lib/deletion/server) and post every returned count to Nora: `importLearning` (`votes`, `exposures`, `seed`, `legacyVoters`, `legacyExposures`) and `support` (`deleted`, `retainedHeldIssues`, `retainedRecords`). A dry run writes nothing.
+4. On King's instruction through Nora, run `deleteAccount(uid, {dryRun: false})`. It first writes the account tombstone `{kind: "account", uid, deletedAt, expireAt}` to the separate `deletion-log` Firestore database (if that write fails, nothing is deleted), then runs `deleteImportLearningUserData` and the Sophia support step. These cover import-learning and Sophia support data only; complete any other account-data steps separately.
+   - Sophia records under a legal or dispute hold (`legal_requirement`, `chargeback`, `refund_dispute`, `suspected_fraud`) are not deleted. For each held issue only the issue record, its messages, its audit trail and the items the trader shared on it are kept, each marked `accountDeleted` and `accountDeletedAt`. Every other Sophia record of the trader is deleted, including internal notes on the held issue. No tombstone is written for a kept record yet.
+   - When an admin lifts the hold on a kept record, it is deleted at once with all its child records, after a `{kind: "supportIssue", id, deletedAt, expireAt}` tombstone is written. Holds never lift on their own; the dashboard flags a hold for review every 90 days.
+5. Record the date, uid, and returned counts in the deletion log. If a run fails, record the failure and repeat the dry run before continuing. Runs are idempotent: repeating one finishes it.
 6. After verifying completion of the requested account-data work, confirm to the person that their data is deleted.
+
+Tombstones are kept 42 days (`TOMBSTONE_RETENTION_DAYS`, lib/support/deletion-log): weekly backups are kept 35 days and point-in-time recovery 7 days, plus a 7-day margin.
+
+After any restore, run the re-delete script before reopening traffic:
+
+    node --conditions=react-server --experimental-transform-types scripts/redelete-after-restore.mts --project PROJECT_ID --dry-run
+    node --conditions=react-server --experimental-transform-types scripts/redelete-after-restore.mts --project PROJECT_ID --delete
+
+It refuses without `--project` and unless `FIREBASE_PROJECT_ID` equals it, prints counts only, and changes nothing on a second run. Account tombstones re-run the same deletion steps (held Sophia records in the restored data are kept and counted); a `supportIssue` tombstone deletes that issue even if the restored copy still shows a hold. Sophia records whose `expireAt` has passed are only counted: Firestore TTL removes them again.

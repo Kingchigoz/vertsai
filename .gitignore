@@ -63,3 +63,8 @@ next-env.d.ts
 
 # Checkpoint packages live in the operator checkpoint store. Tracked archives stay tracked.
 /.agent/**/history/*.json.gz
+
+# EXPORT-001 privacy exports contain a trader's personal data. The script writes them outside the
+# repository (default ~/Developer/vertsai-tmp/privacy-exports/) and refuses any in-repo path; this
+# entry is a second guard so a stray copy can never be staged.
+privacy-exports/

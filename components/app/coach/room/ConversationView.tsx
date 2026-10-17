@@ -89,7 +89,10 @@ export function ConversationView({
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [problem, setProblem] = useState<Problem>(() => (awaitingReply(initialMessages) ? (modelReady ? "waiting" : "unconfigured") : null));
+  /* COACH-CAP-001 (Kai low): a capped trial with no replies left reopens on the trial notice, not "ask again". */
+  const [problem, setProblem] = useState<Problem>(() =>
+    awaitingReply(initialMessages) ? (initialTrialRepliesLeft === 0 ? "trial-limit" : modelReady ? "waiting" : "unconfigured") : null,
+  );
   const [trialRepliesLeft, setTrialRepliesLeft] = useState(initialTrialRepliesLeft);
   const [retrying, startRetry] = useTransition();
   const [, startSend] = useTransition();

@@ -664,3 +664,13 @@ describe("COACH-CAP-001 daily limit notice (CR-009)", () => {
     assert.ok(trial.includes("COACH_CAP_COPY.limitReached") && !trial.includes("dailyLimit"));
   });
 });
+
+describe("COACH-CAP-001 (Kai low): reopening after the trial cap", () => {
+  it("a capped trial with 0 left and an unanswered message opens on the trial notice; anyone else as before", () => {
+    const view = read("components/app/coach/room/ConversationView.tsx");
+    assert.match(view, /awaitingReply\(initialMessages\) \? \(initialTrialRepliesLeft === 0 \? "trial-limit" : modelReady \? "waiting" : "unconfigured"\) : null/u);
+    assert.match(view, /trialRepliesLeft: initialTrialRepliesLeft = null/u, "bypass and pre-release trials pass null, never 0");
+    const page = read("app/app/ai-coach/(workspace)/conversations/[id]/page.tsx");
+    assert.match(page, /trialRepliesLeft=\{trialRepliesLeft\}/u);
+  });
+});

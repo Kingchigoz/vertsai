@@ -121,6 +121,9 @@ const WHOLE_FILE: Record<string, string> = {
   "app/dev/app-check/server-probe-action.ts": "development only",
   "app/dev/coach-qa/seed-action.ts": "development only",
   "app/dev/insights-qa/seed-action.ts": "development only",
+  /* SUP-001: support stays open after a trial ends, so a locked-out trader can still reach a person. */
+  "app/app/support/actions.ts": "support (Ask Sophia, Talk to a person) stays open; tests/support-*",
+  "app/app/admin/support/actions.ts": "support admin only, checked on every action; tests/support-admin",
 };
 
 function walk(dir: string): string[] {

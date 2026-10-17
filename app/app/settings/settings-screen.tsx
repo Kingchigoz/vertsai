@@ -2,8 +2,11 @@ import Link from "next/link";
 import { ArrowUpRight, Check, LogOut } from "lucide-react";
 
 import { CoachPortrait } from "@/components/app/coach/CoachPortrait";
+import { SophiaBadge } from "@/components/app/support/SophiaBadge";
 import { COACHES, STYLES, type Coach, type StyleId } from "@/lib/coach";
 import { cn } from "@/lib/cn";
+import { CONTACT_EMAIL } from "@/lib/contact";
+import { ASK_SOPHIA } from "@/lib/support/copy";
 import type { Theme } from "@/lib/theme";
 
 import { saveCoachChoiceAction, saveCoachStyleAction, setThemeAction } from "./actions";
@@ -284,7 +287,6 @@ export function SettingsCoach({ coach, style }: { coach: Coach | null | undefine
 }
 
 const HELP = [
-  { label: "Support", hint: "support@vertsai.com", href: "mailto:support@vertsai.com" },
   { label: "Privacy", hint: "What Vertsai keeps, and why", href: "/privacy" },
   { label: "Terms", hint: "The terms you use Vertsai under", href: "/terms" },
 ];
@@ -293,6 +295,21 @@ export function SettingsHelp() {
   return (
     <Section id="help" title="Help and legal" line="Something not working, or a question: write to us. And what Vertsai keeps about you, and why.">
       <ul className="border-line -mt-1 border-t">
+        {/* SUP-001: support is Sophia in the app, with the email fallback under it (Victoria's wording). */}
+        <li className="border-line border-b">
+          <Link href="/app/support" className="group flex items-center gap-4 py-3.5">
+            <span className="min-w-0 flex-1">
+              <span className="text-text flex items-center gap-2 text-small font-medium">
+                {ASK_SOPHIA} <SophiaBadge />
+              </span>
+              <span className="text-faint block text-[0.8125rem]">Questions about your account and how Vertsai works</span>
+            </span>
+            <ArrowUpRight className="text-faint group-hover:text-text size-4 shrink-0 transition-colors duration-150" aria-hidden="true" />
+          </Link>
+          <p className="text-faint pb-3.5 text-[0.8125rem]">
+            If Sophia isn&apos;t working, email <a href={`mailto:${CONTACT_EMAIL}`} className="s-link">{CONTACT_EMAIL}</a>.
+          </p>
+        </li>
         {HELP.map(({ label, hint, href }) => (
           <li key={href} className="border-line border-b">
             <Link href={href} className="group flex items-center gap-4 py-3.5">

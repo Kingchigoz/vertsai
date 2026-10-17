@@ -11,6 +11,7 @@ import {
 } from "@/components/app/home/HomeDashboard";
 import { HomeFirstRun } from "@/components/app/home/HomeFirstRun";
 import { PresenceStamp } from "@/components/app/PresenceStamp";
+import { SupportAdminButton } from "@/components/app/support/SupportAdminButton";
 import { AppPage } from "@/components/layout/AppPage";
 import { getSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
@@ -108,6 +109,7 @@ export default async function HomePage({
   if (stage !== "underway") {
     return (
       <AppPage className="py-6">
+        <SupportAdminButton />
         {/* Home is where a session lands, so the first loading screen after it already knows whether there is an account (lib/presence). */}
         <PresenceStamp
           tag={presenceTag(user.uid)}
@@ -232,6 +234,7 @@ export default async function HomePage({
 
   return (
     <AppPage className="py-6">
+      <SupportAdminButton />
       <PresenceStamp tag={presenceTag(user.uid)} accounts />
       <HomeDashboard data={data} />
     </AppPage>

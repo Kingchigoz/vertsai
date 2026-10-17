@@ -1,0 +1,32 @@
+/**
+ * SUP-001: the storage Sophia's service code talks to. Firestore in the app
+ * (lib/support/firestore-store, Admin SDK, server only); an in-memory copy in tests.
+ *
+ * Every Sophia collection is flat and top-level, so a record is (collection, id) and nothing else.
+ * Inside `run`, all reads come before any write (Firestore's transaction rule); the writes commit
+ * together or not at all.
+ */
+import type { SupportCollection } from "./model.ts";
+
+export type SupportDoc = Record<string, unknown> & { id: string };
+
+export interface SupportTx {
+  get(collection: SupportCollection, id: string): Promise<SupportDoc | null>;
+  where(collection: SupportCollection, field: string, value: string): Promise<SupportDoc[]>;
+  set(collection: SupportCollection, doc: SupportDoc): void;
+  delete(collection: SupportCollection, id: string): void;
+}
+
+export interface SupportStore {
+  run<T>(work: (tx: SupportTx) => Promise<T>): Promise<T>;
+  /** Records whose expireAt is before `now` (TTL will remove them). Counted, never returned. */
+  countExpired(collection: SupportCollection, now: Date): Promise<number>;
+  /** Every issue, for the dashboard. */
+  allIssues(): Promise<SupportDoc[]>;
+}
+
+export interface SupportContext {
+  store: SupportStore;
+  now: () => Date;
+  newId: () => string;
+}

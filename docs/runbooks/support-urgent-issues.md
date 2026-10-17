@@ -11,3 +11,13 @@ An issue is urgent when the trader picks a critical category (app down, data los
 3. Accept the issue in the dashboard so it shows as "team on it" with an owner.
 
 The app sends no notification itself in v15: the `notifyIncidentResponse` hook (`lib/support/incident.ts`) is deliberately empty. Automatic notification is post-launch ticket SUP-IR-001.
+
+## Response deadlines (internal only)
+
+Deadlines are for the team and are never shown to traders.
+
+- A critical issue (security, payment, data exposure, or a trader who's locked out, and the other urgent categories) must be accepted within 4 hours.
+- Any other escalated issue must be accepted within 48 hours.
+- Privacy and identity requests (CR-012 / CR-013) keep their 30-day due date from when they were received.
+
+A missed deadline shows as overdue on the dashboard. When a deadline is missed, the admin tells Whisky, with the issue ID and which deadline was missed.

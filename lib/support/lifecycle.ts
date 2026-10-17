@@ -3,7 +3,7 @@
  * status change goes through one checked path.
  *
  * Retention (Firestore TTL on `expireAt`, King to enable per collection at push time):
- * - resolved (fixed, or auto-resolved after 14 days without a trader reply): expireAt = resolvedAt + 30d
+ * - resolved (fixed, or closed after 14 days without a trader reply): expireAt = resolvedAt + 30d
  * - waiting on trader, not yet resolved: expireAt is pre-set to waitingSince + 14d + 30d, so the
  *   record is deleted on time even if nobody ever opens it again (there is no scheduler)
  * - anything else, or any record under a legal/dispute hold: no expireAt
@@ -51,7 +51,7 @@ export function isResolved(issue: SupportIssue, now: Date): boolean {
   return resolvedAtOf(issue, now) !== null;
 }
 
-/** The issue as of `now`: past 14 days waiting, it reads as auto-resolved even before write-back. */
+/** The issue as of `now`: past 14 days waiting, it reads as closed (no reply in 14 days) even before write-back. */
 export function deriveIssue(issue: SupportIssue, now: Date): SupportIssue {
   if (issue.resolvedAt) return issue;
   const resolvedAt = resolvedAtOf(issue, now);
@@ -84,14 +84,19 @@ export function deadlineFor(category: string, urgent: boolean, createdAt: Date):
   return new Date(createdAt.getTime() + (urgent ? URGENT_RESPONSE_HOURS : NORMAL_RESPONSE_HOURS) * 3_600_000);
 }
 
+/**
+ * A missed deadline. Privacy requests: still unresolved after their 30-day due date. Every other
+ * issue: not yet accepted (no owner) by its 4h / 48h acceptance deadline.
+ */
 export function isOverdue(issue: SupportIssue, now: Date): boolean {
-  return !isResolved(issue, now) && now.getTime() > issue.deadlineAt.getTime();
+  if (isResolved(issue, now) || now.getTime() <= issue.deadlineAt.getTime()) return false;
+  return issue.category === PRIVACY_REQUEST || !issue.ownerEmail;
 }
 
 /** What the team does next, derived from the record (never stored). */
 export function nextAction(issue: SupportIssue, now: Date): string {
   const derived = deriveIssue(issue, now);
-  if (derived.resolution === AUTO_RESOLVED_REASON) return "None (auto-resolved: no trader reply)";
+  if (derived.resolution === AUTO_RESOLVED_REASON) return "None (closed: no reply in 14 days)";
   switch (derived.status) {
     case "recorded":
     case "reopened":
@@ -146,7 +151,7 @@ function move(issue: SupportIssue, status: IssueStatus, now: Date, extra: Partia
 
 /**
  * The lazy write-back for auto-resolution: on the first read past day 14, record resolvedAt =
- * waitingSince + 14d with the auto-resolved reason and one audit line by "system". Status stays
+ * waitingSince + 14d with the no-reply closing reason and one audit line by "system". Status stays
  * "waiting on trader" (no seventh status). null when there is nothing to write.
  */
 export function autoResolve(issue: SupportIssue, now: Date): Change | null {
@@ -195,7 +200,7 @@ export function teamReply(issue: SupportIssue, actor: Actor, waitForTrader: bool
 
 /**
  * The trader replies. Before day 14 a waiting issue goes back to the team and the clock and
- * expireAt clear; after it has resolved (fixed or auto-resolved) a reply reopens it.
+ * expireAt clear; after it has resolved (fixed or closed for no reply) a reply reopens it.
  */
 export function traderReply(issue: SupportIssue, actor: Actor, now: Date): Change {
   if (actor.kind !== "trader" || actor.uid !== issue.uid) throw new SupportTransitionError("only the issue's own trader can reply");
@@ -236,7 +241,7 @@ export function markFixed(issue: SupportIssue, actor: Actor, approval: { kingApp
   };
 }
 
-/** Reopen: from fixed, or from auto-resolved. Clears the resolution and expireAt. */
+/** Reopen: from fixed, or from closed for no reply. Clears the resolution and expireAt. */
 export function reopen(issue: SupportIssue, actor: Actor, now: Date): Change {
   if (actor.kind === "system") throw new SupportTransitionError("the system never reopens an issue");
   if (actor.kind === "trader" && actor.uid !== issue.uid) throw new SupportTransitionError("only the issue's own trader can reopen it");

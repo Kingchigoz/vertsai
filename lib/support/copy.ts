@@ -48,7 +48,8 @@ export const TRADER_STATUS_LABEL: Record<string, string> = {
   fixed: "Fixed",
   reopened: "Reopened",
 };
-export const TRADER_AUTO_RESOLVED_LABEL = "Closed (no reply for 14 days)";
+/** Marco: exactly what a trader sees for an issue closed after 14 days with no reply. Never "resolved" or "fixed". */
+export const TRADER_AUTO_RESOLVED_LABEL = "Closed. Reply here anytime to reopen it.";
 
 export const ADMIN_BUTTON = "Admin";
 

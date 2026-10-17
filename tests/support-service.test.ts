@@ -236,7 +236,7 @@ describe("SUP-001 Sophia service", () => {
     m.at(new Date(since + 14 * DAY + 5 * 3_600_000));
     const row = (await S.listQueue(m.ctx)).rows[0]!;
     assert.equal(row.resolved, true);
-    assert.equal(row.resolution, "auto-resolved: no trader reply");
+    assert.equal(row.resolution, "Closed: no reply in 14 days");
     const stored = issueOf(m, i.id);
     assert.equal(stored.resolvedAt!.getTime(), since + 14 * DAY);
     assert.equal(stored.expireAt!.getTime(), since + 44 * DAY);
@@ -248,7 +248,7 @@ describe("SUP-001 Sophia service", () => {
     const sys = m.docs(C.audit).filter((a) => a.actor === "system");
     assert.equal(sys.length, 1, "one system audit entry");
     assert.equal(sys[0]!.action, "auto-resolve");
-    assert.equal((await S.traderIssueView(m.ctx, trader.uid, i.id)).issue.statusLabel, "Closed (no reply for 14 days)");
+    assert.equal((await S.traderIssueView(m.ctx, trader.uid, i.id)).issue.statusLabel, "Closed. Reply here anytime to reopen it.");
   });
 
   it("a trader reply at day 10 resets the clock: waitingSince and expireAt cleared on the issue and children", async () => {
@@ -299,7 +299,7 @@ describe("SUP-001 Sophia service", () => {
     assert.deepEqual([q.counts.total, q.counts.open, q.counts.urgentOpen], [2, 2, 1]);
     assert.ok(!JSON.stringify(q).includes("trader@example.test"));
     m.advance(49 * 3_600_000);
-    assert.equal((await S.listQueue(m.ctx)).counts.overdue, 2);
+    assert.equal((await S.listQueue(m.ctx)).counts.overdue, 1, "only the unaccepted one: deadlines are for acceptance (Marco)");
   });
 
   it("masking", () => {

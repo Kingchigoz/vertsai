@@ -89,13 +89,18 @@ export const HOLD_REVIEW_DAYS = 90;
 export const RESOLVED_RETENTION_DAYS = 30;
 /** King: an issue waiting on the trader resolves on its own after this many days without a reply. */
 export const AUTO_RESOLVE_DAYS = 14;
-export const AUTO_RESOLVED_REASON = "auto-resolved: no trader reply";
+/** Marco: the admin/dashboard label for an issue closed after 14 days with no trader reply. */
+export const AUTO_RESOLVED_REASON = "Closed: no reply in 14 days";
 export const FIXED_REASON = "fixed";
 export type Resolution = typeof FIXED_REASON | typeof AUTO_RESOLVED_REASON;
 
 /**
- * Response deadlines. PLACEHOLDERS pending King's decision (open question in SUP-001's report):
- * they only drive the dashboard's deadline column and overdue highlight.
+ * Response deadlines (Marco's ruling via Atlas): how soon an escalated issue must be ACCEPTED by
+ * the team. Critical issues (the urgent categories: security, payment, data exposure, a locked-out
+ * trader, app down, data lost) within 4 hours; any other escalated issue within 48 hours. Privacy
+ * and identity requests (CR-012/CR-013) keep their 30-day due date (PRIVACY_RESPONSE_DAYS).
+ * INTERNAL ONLY: they drive the dashboard's deadline column and overdue flag and are never shown
+ * to traders (tests/support-deadlines).
  */
 export const URGENT_RESPONSE_HOURS = 4;
 export const NORMAL_RESPONSE_HOURS = 48;

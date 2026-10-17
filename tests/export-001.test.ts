@@ -222,7 +222,16 @@ describe("EXPORT-001 read-only privacy export", () => {
       ["users/user-a/trades/t1/screenshots/s1", { storagePath: ownPath }],
       ["users/user-a/trades/t1/screenshots/planted", { storagePath: foreignPath }],
       ["users/user-ab/trades/t9/screenshots/s9", { storagePath: foreignPath, text: "prefix-user-ab-only-content" }],
+      ["coachTrialReplies/uid-user-a", { uid: "user-a", text: "prefix-a-coachTrialReplies-marker" }],
+      ["coachTrialReplies/uid-user-ab", { uid: "user-ab", text: "prefix-ab-coachTrialReplies-marker" }],
     ]);
+    const foreignMarkers = ["prefix-ab-coachTrialReplies-marker"];
+    for (const name of SUP001_SUPPORT_COLLECTIONS) {
+      const marker = `prefix-ab-${name}-marker`;
+      db.documents.set(`${name}/user-ab-record`, { uid: "user-ab", text: marker });
+      foreignMarkers.push(marker);
+    }
+    db.ignoreWhere = true;
     const result = await buildPrivacyExport(db, "user-a", { now });
     assert.deepEqual(result.storage_files_for_manual_download.map(({ path }) => path), [ownPath]);
     // The planted record belongs to user-a and remains in its exported subtree.
@@ -230,8 +239,17 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.deepEqual(screenshots.map(({ id }) => id), ["planted", "s1"]);
     assert.deepEqual(screenshots.find(({ id }) => id === "planted")!.data, { storagePath: foreignPath });
     assert.ok(!JSON.stringify(result).includes("prefix-user-ab-only-content"));
-    assert.deepEqual(result.warnings, ["Omitted manual download file: storage path did not belong to the requested account."]);
+    const serialized = JSON.stringify(result);
+    for (const marker of foreignMarkers) assert.ok(!serialized.includes(marker), marker);
+    assert.ok(!serialized.includes('"user-ab"'));
+    assert.deepEqual(result.sections.billing.coachTrialReplies.map(({ id }) => id), ["uid-user-a"]);
+    assert.ok(!serialized.includes("uid-user-ab"));
+    assert.deepEqual(result.warnings, [
+      "Omitted manual download file: storage path did not belong to the requested account.",
+      ...SUP001_SUPPORT_COLLECTIONS.map((name) => `Dropped ${name} document: uid did not match the requested account.`),
+    ]);
     assert.ok(!JSON.stringify(result.warnings).includes("users/user-ab/"));
+    assert.ok(!JSON.stringify(result.warnings).includes("user-ab"));
     assert.deepEqual(db.writes, []);
   });
 
@@ -464,18 +482,22 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
       assert.throws(() => parsePrivacyExportArgs(args), /--uid.*--project/);
       await assert.rejects(main(args), /--uid.*--project/);
     }
-    assert.deepEqual(parsePrivacyExportArgs(["--project", "synthetic-project", "--uid", uidA, "--out", "/private/tmp/export.json"]), { uid: uidA, project: "synthetic-project", out: "/private/tmp/export.json" });
+    assert.deepEqual(parsePrivacyExportArgs(["--project", "synthetic-project", "--confirm-production", "--uid", uidA, "--out", "/private/tmp/export.json"]), { uid: uidA, project: "synthetic-project", out: "/private/tmp/export.json" });
     for (const args of [["--uid", "../invalid", "--project", "p"], ["--uid", uidA, "--project", "p", "--project", "q"], ["--unknown", "value"], ["--uid"]]) assert.throws(() => parsePrivacyExportArgs(args));
     // Output rejection is before even importing firebase-admin.
-    await assert.rejects(main(["--uid", uidA, "--project", "synthetic-project", "--out", join(repo, "forbidden.json")]), /outside every git working tree/);
+    await assert.rejects(main(["--uid", uidA, "--project", "synthetic-project", "--confirm-production", "--out", join(repo, "forbidden.json")]), /outside every git working tree/);
   });
 
-  it("requires the production confirmation flag only for the exact production id", async () => {
+  it("requires production confirmation for every project except exactly vertsai-dev", async () => {
     const production = ["--uid", uidA, "--project", "vertsai"];
-    assert.throws(() => parsePrivacyExportArgs(production), { message: "Production project requires --confirm-production." });
-    await assert.rejects(main(production), { message: "Production project requires --confirm-production." });
-    assert.deepEqual(parsePrivacyExportArgs([...production, "--confirm-production"]), { uid: uidA, project: "vertsai" });
-    assert.deepEqual(parsePrivacyExportArgs(["--confirm-production", ...production]), { uid: uidA, project: "vertsai" });
+    for (const project of ["vertsai", "Vertsai", "vertsai ", "projects/vertsai", "vertsai-dev ", "synthetic-project"]) {
+      const args = ["--uid", uidA, "--project", project];
+      const error = { message: "Projects other than vertsai-dev require --confirm-production." };
+      assert.throws(() => parsePrivacyExportArgs(args), error);
+      await assert.rejects(main(args), error);
+      assert.deepEqual(parsePrivacyExportArgs([...args, "--confirm-production"]), { uid: uidA, project });
+      assert.deepEqual(parsePrivacyExportArgs(["--confirm-production", ...args]), { uid: uidA, project });
+    }
     for (const flags of [[], ["--confirm-production"]]) assert.deepEqual(parsePrivacyExportArgs(["--uid", uidA, "--project", "vertsai-dev", ...flags]), { uid: uidA, project: "vertsai-dev" });
     for (const flags of [["--confirm-production", "yes"], ["--confirm-production", "--confirm-production"]]) assert.throws(() => parsePrivacyExportArgs([...production, ...flags]));
   });
@@ -592,6 +614,30 @@ describe("EXPORT-001 offline CLI safeguards and coverage", () => {
       assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: rules("importSessions"), declared: [] }).unaccountedNames, []);
       assert.deepEqual(checkCompleteness({ repoRoot: temp, rulesText: rules("imports"), declared: [] }).unaccountedNames, ["imports/state"]);
     } finally { rmSync(temp, { recursive: true, force: true }); }
+  });
+
+  it("requires the manual deletion-log check and delivery within the same deadline", () => {
+    const runbook = readFileSync(join(repo, "docs/runbooks/privacy-export.md"), "utf8");
+    const step = runbook.match(/^6\. \*\*Deletion-log check \(mandatory\)\.\*\*[\s\S]*?(?=^7\. )/m)?.[0];
+    assert.ok(step, "deletion-log check must follow storage downloads and precede delivery");
+    assert.match(runbook, /^5\. King downloads/m);
+    assert.match(runbook, /^7\. Deliver/m);
+    assert.match(runbook, /^8\. Record/m);
+    for (const text of [
+      "The deletion-log check for the uid is mandatory on every request, and King logs it with the request.",
+      "Any hold copy with information that isn't in the export goes into the response, including when its live record is gone.",
+      "King pulls it by hand, Victoria checks it, and it all goes out within the same 30 days.",
+      "Asking Victoria happens inside that deadline, never instead of it.",
+      "Deletion-log hold records contain only the hold reason and dates already shown in the issue's audit trail.",
+      "Tombstones for the uid go into the response as a short plain list: the record type deleted, when, and why, with no internal ids.",
+      "For the \"why\" in the tombstone list, King takes the reason from the deletion request itself, because the tombstone doesn't store a reason.",
+      "The same manual path covers a request about an account that's already deleted, where deletion-log may be the only data left.",
+      "Identity is checked under CR-013 A.2 by sign-in email match.",
+      "EXPORT-003",
+    ]) assert.ok(step.includes(text), text);
+    assert.doesNotMatch(runbook, /stop and ask Victoria/i);
+    assert.ok(runbook.includes("Every project except exactly `vertsai-dev` requires `--confirm-production`"));
+    assert.ok(runbook.includes("--project vertsai --confirm-production"));
   });
 
   it("keeps the runbook's exact CR-013 letter bytes and internal-note review step", () => {

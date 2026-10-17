@@ -12,12 +12,22 @@ This is a manual operator procedure, not wired into the app. Only King runs this
    node --experimental-strip-types scripts/privacy-export.ts --uid VERIFIED_UID --project vertsai --confirm-production --out /private/tmp/privacy-delivery/export.json
    ```
 
-   The default output is `~/Developer/vertsai-tmp/privacy-exports/<uid>-<YYYYMMDDTHHMMSSZ>.json`. Outputs inside any git working tree (this repo, sibling worktrees, or any checkout) are refused, including symlinks into them and paths listed by `git worktree list --porcelain`. The production project `vertsai` requires `--confirm-production`; only King runs it. Other explicitly selected projects do not require that flag. New output directories use mode 0700; files use mode 0600 and exclusive creation. The terminal prints only the output file path, counts per section, counts for internal notes/audit/issue admin fields, the manual download checklist total, and stripped-field count. Storage paths appear only in the protected file. Inspect warnings there; unknown direct user collections are preserved in `sections.other` with a warning. Resolve missing-email lookup warnings before delivery if email-keyed billing records should exist. Internal notes are separate in `internal_notes`, never in `sections.support`.
+   The default output is `~/Developer/vertsai-tmp/privacy-exports/<uid>-<YYYYMMDDTHHMMSSZ>.json`. Outputs inside any git working tree (this repo, sibling worktrees, or any checkout) are refused, including symlinks into them and paths listed by `git worktree list --porcelain`. Every project except exactly `vertsai-dev` requires `--confirm-production` (byte-exact, with no trimming or case folding); only King runs this on production. New output directories use mode 0700; files use mode 0600 and exclusive creation. The terminal prints only the output file path, counts per section, counts for internal notes/audit/issue admin fields, the manual download checklist total, and stripped-field count. Storage paths appear only in the protected file. Inspect warnings there; unknown direct user collections are preserved in `sections.other` with a warning. Resolve missing-email lookup warnings before delivery if email-keyed billing records should exist. Internal notes are separate in `internal_notes`, never in `sections.support`.
 4. King reviews internal notes before sending and removes anything that names another person.
 
    `internal_notes` contains the admin notes (`notes`), the support audit trail (`audit`), and the admin-only issue fields (`issue_admin_fields`: `ownerEmail`, `evidence`, `holdReason`, `holdStartedAt`, `holdPlacedBy`, `holdReviewedAt`, `kingApproval`, `routedTo`, `deadlineAt`, `privacyDueAt`). King reviews all three. Internal deadlines are never shown to traders.
 5. King downloads each file listed in `storage_files_for_manual_download` from Cloud Storage (the project's default bucket), using that exact list. Add the files to the delivery package keeping their paths, and tick off each path; the stdout count is the checklist total. Record any path that cannot be downloaded in the request log. The export lists paths only; EXPORT-002 (post-launch) automates downloading the image files.
-6. Deliver only to the account's sign-in email, through an expiring link. Never deliver to another address or send the file as a plain attachment. Fill each placeholder, confirm the explanation matches the live Privacy Policy, and include this CR-013 section C letter:
+6. **Deletion-log check (mandatory).**
+
+   - The deletion-log check for the uid is mandatory on every request, and King logs it with the request.
+   - Any hold copy with information that isn't in the export goes into the response, including when its live record is gone. King pulls it by hand, Victoria checks it, and it all goes out within the same 30 days. Asking Victoria happens inside that deadline, never instead of it.
+   - Deletion-log hold records contain only the hold reason and dates already shown in the issue's audit trail.
+   - Tombstones for the uid go into the response as a short plain list: the record type deleted, when, and why, with no internal ids.
+   - For the "why" in the tombstone list, King takes the reason from the deletion request itself, because the tombstone doesn't store a reason.
+   - The same manual path covers a request about an account that's already deleted, where deletion-log may be the only data left. Identity is checked under CR-013 A.2 by sign-in email match.
+
+   Automating the deletion-log part stays post-launch as EXPORT-003. SUP-001 keeps tombstones and hold copies (`holds/`) in a separate Firestore database named by `DELETION_LOG_DATABASE_ID`, default `deletion-log`. This script reads only the main database, so this check is manual.
+7. Deliver only to the account's sign-in email, through an expiring link. Never deliver to another address or send the file as a plain attachment. Fill each placeholder, confirm the explanation matches the live Privacy Policy, and include this CR-013 section C letter:
 
 ```text
 Subject: Your Vertsai data
@@ -42,7 +52,7 @@ Vertsai
 
 The payment-provider line is added only once billing is live and the provider is confirmed. Add this exact line then: `{if billing live: - Our payment provider processes your payment details. We don't hold your card number.}`
 
-7. Record the date answered and outcome in the request log. Delete the local export file after delivery, including any reviewed local copy, and let the delivery link expire as promised.
+8. Record the date answered and outcome in the request log. Delete the local export file after delivery, including any reviewed local copy, and let the delivery link expire as promised.
 
 ## What is stripped and why
 

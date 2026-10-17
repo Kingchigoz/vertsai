@@ -53,7 +53,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       if (typeof message === "string" && [
         "Privacy export output must be outside every git working tree.",
         "Expected --uid <uid> --project <id> [--confirm-production] [--out <file-or-directory>].",
-        "Production project requires --confirm-production.",
+        "Projects other than vertsai-dev require --confirm-production.",
         "Both --uid and --project are required; there is no default project.",
         "A valid single-segment --uid is required.",
         "Cannot resolve output path.",

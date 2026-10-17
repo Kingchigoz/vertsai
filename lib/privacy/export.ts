@@ -520,7 +520,7 @@ export function parsePrivacyExportArgs(args: readonly string[]): { uid: string; 
   }
   if (!values["--uid"] || !values["--project"]) throw new Error("Both --uid and --project are required; there is no default project.");
   validateUid(values["--uid"]);
-  if (values["--project"] === "vertsai" && !confirmProduction) throw new Error("Production project requires --confirm-production.");
+  if (values["--project"] !== "vertsai-dev" && !confirmProduction) throw new Error("Projects other than vertsai-dev require --confirm-production.");
   return { uid: values["--uid"], project: values["--project"], ...(values["--out"] ? { out: values["--out"] } : {}) };
 }
 

@@ -130,10 +130,20 @@ describe("the workspace mountain", () => {
     assert.deepEqual(drawing, ["components/app/WorkspaceMountain.tsx"]);
   });
 
-  it("reads only the theme cookie while loading: no session, no database", () => {
+  // MOBILE-GLITCH-001 (intentional update): the loading frame now resolves its theme through
+  // loadingTheme(), which reads the theme cookie first and only without a valid cookie asks the
+  // per-request cached session and the stored preference (a first load after sign-in on a phone
+  // with no cookie). The backdrop itself still touches no session or database directly.
+  it("resolves the loading theme cookie-first through loadingTheme: no direct session or database", () => {
     const { imports } = read(join(ROOT, "components/app/WorkspaceLoadingBackdrop.tsx"));
-    assert.ok(imports.includes("next/headers"));
-    assert.deepEqual(imports.filter((m) => /firestore|firebase|auth|preferences/.test(m)), []);
+    assert.ok(imports.includes("./workspace-theme"));
+    assert.deepEqual(imports.filter((m) => /firestore|firebase|auth|preferences|next\/headers/.test(m)), []);
+    const helper = readFileSync(join(ROOT, "components/app/workspace-theme.ts"), "utf8");
+    const body = helper.slice(helper.indexOf("export async function loadingTheme"));
+    const cookie = body.indexOf("cookies()");
+    const session = body.indexOf("getRequestSessionUser()");
+    assert.ok(cookie > 0 && session > cookie, "the cookie is read before any session lookup");
+    assert.match(body.slice(0, body.indexOf("\n}\n")), /if \(cookieTheme\) return cookieTheme;/);
   });
 });
 

@@ -98,6 +98,13 @@ export function SiteHeader() {
     [],
   );
 
+  // Close on the tap itself, not when the URL finally changes: the public site has no
+  // loading boundary, so on a slow phone the open, scroll-locked sheet otherwise sat over
+  // the page until the next route arrived and read as a frozen menu (MOBILE-GLITCH-001).
+  function closeSheet() {
+    setSheetOpen(false);
+  }
+
   function cancelClose() {
     if (closeTimer.current) clearTimeout(closeTimer.current);
     closeTimer.current = null;
@@ -281,7 +288,7 @@ export function SiteHeader() {
                 <ul className="mt-2 grid gap-1 sm:grid-cols-2">
                   {group.items.map((item) => (
                     <li key={item.href}>
-                      <Link
+                      <Link onClick={closeSheet}
                         href={item.href}
                         className="block py-2 text-[1.0625rem]"
                         aria-current={
@@ -297,13 +304,13 @@ export function SiteHeader() {
             ))}
             <ul className="grid gap-1 border-b border-[var(--s-line)] py-5">
               <li>
-                <Link href="/product" className="block py-2 text-[1.0625rem]">
+                <Link onClick={closeSheet} href="/product" className="block py-2 text-[1.0625rem]">
                   Product overview
                 </Link>
               </li>
               {NAV.map((item) => (
                 <li key={item.href}>
-                  <Link
+                  <Link onClick={closeSheet}
                     href={item.href}
                     className="block py-2 text-[1.0625rem]"
                   >
@@ -313,10 +320,10 @@ export function SiteHeader() {
               ))}
             </ul>
             <div className="flex flex-wrap gap-3 pt-7">
-              <Link href="/signup" className="s-btn s-btn--primary">
+              <Link onClick={closeSheet} href="/signup" className="s-btn s-btn--primary">
                 Get started
               </Link>
-              <Link href="/login" className="s-btn s-btn--ghost">
+              <Link onClick={closeSheet} href="/login" className="s-btn s-btn--ghost">
                 Log in
               </Link>
             </div>

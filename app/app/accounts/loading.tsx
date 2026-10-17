@@ -8,7 +8,7 @@ import { AppPage } from "@/components/layout/AppPage";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { PRESENCE_COOKIE } from "@/lib/presence";
 import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
-import { THEME_COOKIE, readTheme } from "@/lib/theme";
+import { loadingTheme } from "@/components/app/workspace-theme";
 
 /*
  * Accounts' loading boundary: the frame for the screen that is actually coming.
@@ -19,7 +19,8 @@ import { THEME_COOKIE, readTheme } from "@/lib/theme";
  * trader's own presentation hint). An account and its edit form load behind this boundary
  * too, and keep the skeleton and mountain they have always had.
  *
- * It reads cookies and nothing else: no session verification, no database. The session
+ * It reads cookies; only when no theme cookie is set does loadingTheme also ask the session
+ * and stored preference, so the skeleton matches the page (MOBILE-GLITCH-001). The session
  * cookie's trader is tagged without verification only to ignore another trader's hint
  * (lib/presence-identity); it grants nothing.
  */
@@ -27,7 +28,7 @@ export default async function Loading() {
   const store = await cookies();
   return (
     <AccountsEntryLoading
-      theme={readTheme(store.get(THEME_COOKIE)?.value)}
+      theme={await loadingTheme()}
       presence={store.get(PRESENCE_COOKIE)?.value ?? null}
       sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
       workspace={

@@ -58,3 +58,19 @@ export function resolveTheme(
 ): Theme {
   return readTheme(cookieValue) ?? storedPreference ?? DEFAULT_THEME;
 }
+
+/**
+ * The theme cookie to write when a session is established or renewed.
+ *
+ * `preference` is the account's stored choice: a theme, null for "never chose", or undefined
+ * when the read failed. Only a successful read may change what this browser shows; a failed
+ * read keeps the browser's current valid theme, and falls to the default only when there is
+ * none (MOBILE-GLITCH-001).
+ */
+export function themeAfterSessionSync(
+  preference: Theme | null | undefined,
+  current: Theme | null,
+): Theme {
+  if (preference === undefined) return current ?? DEFAULT_THEME;
+  return preference ?? DEFAULT_THEME;
+}

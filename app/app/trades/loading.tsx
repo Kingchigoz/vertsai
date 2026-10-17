@@ -6,7 +6,7 @@ import { TradesEntryLoading } from "@/components/app/TradesEntryLoading";
 import { TradeImportLoading } from "@/components/app/trades/TradeImportLoading";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { PRESENCE_COOKIE } from "@/lib/presence";
-import { THEME_COOKIE, readTheme } from "@/lib/theme";
+import { loadingTheme } from "@/components/app/workspace-theme";
 import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
 import { importWorkerEnabled } from "@/lib/server/import-worker";
 
@@ -24,7 +24,8 @@ import LoadingNewTrade from "./new/loading";
  * skeleton they always had. The list frames carry the workspace mountain, read from the theme
  * cookie exactly as the other workspaces' loading boundaries do; the importer's frame has none.
  *
- * It reads cookies and nothing else: no session verification, no database. The session
+ * It reads cookies; only when no theme cookie is set does loadingTheme also ask the session
+ * and stored preference, so the skeleton matches the page (MOBILE-GLITCH-001). The session
  * cookie's trader is tagged without verification only to ignore another trader's hint
  * (lib/presence-identity); it grants nothing.
  */
@@ -44,7 +45,7 @@ export default async function Loading() {
         presence={store.get(PRESENCE_COOKIE)?.value ?? null}
         sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
         other={<TradesLoading />}
-        theme={readTheme(store.get(THEME_COOKIE)?.value)}
+        theme={await loadingTheme()}
       />
     </NestedRouteLoading>
   );

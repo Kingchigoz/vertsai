@@ -48,7 +48,7 @@ export const metadata: Metadata = {
  *
  * The attribute is stamped on every route, signed-in or not, and costs the marketing site
  * nothing: the light layer only takes effect inside `[data-environment="depth"]`, which only
- * the authenticated shell enters. Absent or malformed cookie resolves to light.
+ * the authenticated shell enters. Absent or malformed cookie resolves to DEFAULT_THEME (dark).
  */
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const theme = resolveTheme((await cookies()).get(THEME_COOKIE)?.value);

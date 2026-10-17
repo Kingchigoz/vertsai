@@ -9,7 +9,7 @@ import { AppPage } from "@/components/layout/AppPage";
 import { SESSION_COOKIE } from "@/lib/auth/constants";
 import { PRESENCE_COOKIE } from "@/lib/presence";
 import { presenceTagFromSessionCookie } from "@/lib/presence-identity";
-import { THEME_COOKIE, readTheme } from "@/lib/theme";
+import { loadingTheme } from "@/components/app/workspace-theme";
 
 import LoadingEditSetup from "./[setupId]/edit/loading";
 import LoadingSetup from "./[setupId]/loading";
@@ -25,7 +25,8 @@ import LoadingNewSetup from "./new/loading";
  * a new setup and an edit form load behind this boundary too, in their own frame; since the
  * redesign (2026-10-14) none of these pages has the mountain, so neither does their frame.
  *
- * It reads cookies and nothing else: no session verification, no database. The session
+ * It reads cookies; only when no theme cookie is set does loadingTheme also ask the session
+ * and stored preference, so the skeleton matches the page (MOBILE-GLITCH-001). The session
  * cookie's trader is tagged without verification only to ignore another trader's hint
  * (lib/presence-identity); it grants nothing.
  */
@@ -41,7 +42,7 @@ export default async function Loading() {
       ]}
     >
       <PlaybookEntryLoading
-        theme={readTheme(store.get(THEME_COOKIE)?.value)}
+        theme={await loadingTheme()}
         presence={store.get(PRESENCE_COOKIE)?.value ?? null}
         sessionTag={presenceTagFromSessionCookie(store.get(SESSION_COOKIE)?.value)}
         library={

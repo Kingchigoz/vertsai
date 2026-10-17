@@ -251,7 +251,7 @@ describe("the Trades loading frames", () => {
   });
 
   it("carries the workspace mountain from the theme cookie, never guessed", () => {
-    assert.match(loading, /theme=\{readTheme\(store\.get\(THEME_COOKIE\)\?\.value\)\}/);
+    assert.match(loading, /theme=\{await loadingTheme\(\)\}/);
     assert.match(entry, /<WorkspaceBackdrop theme=\{theme\}>/);
     assert.match(page, /<WorkspaceBackdrop theme=\{theme\}>/);
   });

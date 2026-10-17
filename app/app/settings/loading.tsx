@@ -1,9 +1,8 @@
-import { cookies } from "next/headers";
 
 import { BillingPanelPlaceholder } from "@/components/app/trial/BillingScreen";
 import { AppPage } from "@/components/layout/AppPage";
 import { billingEnabled } from "@/lib/billing/enabled";
-import { THEME_COOKIE, readTheme } from "@/lib/theme";
+import { loadingTheme } from "@/components/app/workspace-theme";
 
 import {
   IdentityPlaceholder,
@@ -25,7 +24,7 @@ import {
  * starts from and nothing else: no session, no database.
  */
 export default async function Loading() {
-  const theme = readTheme((await cookies()).get(THEME_COOKIE)?.value);
+  const theme = await loadingTheme();
   return (
     <AppPage>
       <div data-route-loading="Settings" className={SETTINGS_COLUMN}>

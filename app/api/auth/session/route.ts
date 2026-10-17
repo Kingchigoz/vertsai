@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SessionError, clearSession, createSession } from "@/lib/auth/session";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { FIRST_RUN_COOKIE } from "@/lib/first-run";
-import { DEFAULT_THEME } from "@/lib/theme";
+import { THEME_COOKIE, readTheme, themeAfterSessionSync, type Theme } from "@/lib/theme";
 import { clearThemeCookie, setThemeCookie } from "@/lib/theme-cookie";
 
 /**
@@ -80,18 +80,23 @@ export async function POST(request: NextRequest) {
    * this prevents a previous user's cookie from winning, and lets a choice made on another
    * device take effect on the next normal session sync rather than a year later.
    *
-   * Theme persistence must never decide whether authentication succeeds. If the optional
-   * preference read is unavailable, a valid session still starts in the safe default.
+   * Theme persistence must never decide whether authentication succeeds. A failed
+   * preference read is not "no preference": the browser keeps the theme it already has
+   * (MOBILE-GLITCH-001), and only a browser with no valid cookie starts in the default.
+   * Otherwise a transient Firestore error at a renewal repainted a light user dark.
    */
   try {
-    await setThemeCookie((await getThemePreference(uid)) ?? DEFAULT_THEME);
-  } catch {
-    /* A response-cookie failure is no reason to turn a valid login into a half-login. */
+    let preference: Theme | null | undefined;
     try {
-      await setThemeCookie(DEFAULT_THEME);
+      preference = await getThemePreference(uid);
     } catch {
-      // The signed-in shell can still resolve the account preference directly.
+      preference = undefined;
     }
+    const current = readTheme((await cookies()).get(THEME_COOKIE)?.value);
+    await setThemeCookie(themeAfterSessionSync(preference, current));
+  } catch {
+    // A response-cookie failure is no reason to turn a valid login into a half-login.
+    // The signed-in shell can still resolve the account preference directly.
   }
 
   return NextResponse.json({ ok: true });

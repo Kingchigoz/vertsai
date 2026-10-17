@@ -149,7 +149,7 @@ describe("Settings: the page itself, with only the signed-in identity held", () 
   });
 
   it("sets the theme control from the cookie the page starts from, and reads nothing else", () => {
-    assert.match(loading, /const theme = readTheme\(\(await cookies\(\)\)\.get\(THEME_COOKIE\)\?\.value\);/);
+    assert.match(loading, /const theme = await loadingTheme\(\);/);
     assert.match(loading, /<SettingsAppearance theme=\{theme\} \/>/);
     assert.doesNotMatch(loading, /getSessionUser|firestore|presence/);
   });

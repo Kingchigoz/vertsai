@@ -58,17 +58,15 @@ describe("SUP-001 Sophia screens", () => {
     assert.throws(() => validateArticles([ok, ok]), /duplicate/);
   });
 
-  it("Firestore rules: a trader reads only their own chats and messages; issues, notes, audit, shares and usage are server only", () => {
+  it("Firestore rules: every Sophia collection is server only, chats and messages included (Atlas F6)", () => {
     const rules = read("firestore.rules");
     assert.match(rules, /match \/\{document=\*\*\} \{\s*allow read, write: if false;\s*\}/, "deny-all stays");
-    for (const c of ["supportChats", "supportMessages"]) {
-      assert.match(rules, new RegExp(`match /${c}/\\{\\w+\\} \\{\\s*allow read: if request\\.auth != null && resource\\.data\\.uid == request\\.auth\\.uid;\\s*allow write: if false;\\s*\\}`), c);
-    }
-    for (const c of ["supportIssues", "supportNotes", "supportAudit", "supportSharedItems", "supportUsage"]) {
+    for (const c of ["supportChats", "supportMessages", "supportIssues", "supportNotes", "supportAudit", "supportSharedItems", "supportUsage"]) {
       assert.match(rules, new RegExp(`match /${c}/\\{\\w+\\} \\{\\s*allow read, write: if false;\\s*\\}`), c);
     }
     for (const c of SUPPORT_COLLECTION_NAMES) assert.match(rules, new RegExp(`match /${c}/`), `${c} has an explicit rule`);
-    assert.equal((rules.match(/allow (read|write|create|update|delete)[^;]*: if (?!false)/g) ?? []).length, 2, "only the two owner reads are granted");
+    const supportBlocks = [...rules.matchAll(/match \/support\w+\/\{\w+\} \{[^}]*\}/g)].map((m) => m[0]).join("\n");
+    assert.equal((supportBlocks.match(/allow (read|write|create|update|delete)[^;]*: if (?!false)/g) ?? []).length, 0, "no client grant on any Sophia collection");
   });
 
   it("no real email address in Sophia's code, tests or docs (placeholders only)", () => {

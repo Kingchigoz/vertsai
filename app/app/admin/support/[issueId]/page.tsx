@@ -108,7 +108,7 @@ export default async function SupportAdminIssuePage({ params }: { params: Promis
           <Act action={replyToTraderAction} issueId={id} label="Send reply">
             <textarea name="message" required rows={3} className={input} aria-label="Reply to the trader" />
             <label className="text-small flex items-center gap-2">
-              <input type="checkbox" name="waitForTrader" /> Wait for the trader (auto-resolves after 14 days without a reply)
+              <input type="checkbox" name="waitForTrader" /> Wait for the trader (closes after 14 days with no reply)
             </label>
           </Act>
         </Card>

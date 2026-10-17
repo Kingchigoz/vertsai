@@ -39,8 +39,8 @@ describe("SUP-001 the 14-day label (Marco)", () => {
     assert.doesNotMatch(traderText.replace(/"resolved":(true|false)/g, ""), /resolved|fixed/i, "no 'resolved' or 'fixed' in what the trader is shown");
   });
 
-  it("the old label appears nowhere in app, lib, components or docs", () => {
-    const banned = ["auto", "resolved"].join("-");
+  it("the old label appears nowhere in app, lib, components or docs (any form: auto-resolve, auto-resolves, auto-resolved)", () => {
+    const banned = ["auto", "resolv"].join("-");
     for (const file of ["app", "lib", "components", "docs"].flatMap(walk)) {
       assert.ok(!readFileSync(file, "utf8").toLowerCase().includes(banned), `${file} contains the old label`);
     }

@@ -168,7 +168,7 @@ export function autoResolve(issue: SupportIssue, now: Date): Change | null {
   if (!derived.resolvedAt) return null;
   return {
     issue: { ...derived, updatedAt: now },
-    audit: [audit({ kind: "system" }, "auto-resolve", now, issue.status, issue.status, AUTO_RESOLVED_REASON)],
+    audit: [audit({ kind: "system" }, "closed (no reply in 14 days)", now, issue.status, issue.status, AUTO_RESOLVED_REASON)],
   };
 }
 

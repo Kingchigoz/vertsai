@@ -83,7 +83,7 @@ describe("SUP-001 issue lifecycle", () => {
     assert.equal(r.issue.resolution, AUTO_RESOLVED_REASON);
     assert.equal(r.issue.status, "waiting on trader", "no seventh status");
     assert.deepEqual(r.issue.expireAt, at(44));
-    assert.deepEqual(r.audit.map((a) => [a.actor, a.action]), [["system", "auto-resolve"]]);
+    assert.deepEqual(r.audit.map((a) => [a.actor, a.action]), [["system", "closed (no reply in 14 days)"]]);
     assert.equal(L.autoResolve(r.issue, at(20)), null, "written back once only");
   });
 

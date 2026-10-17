@@ -247,7 +247,7 @@ describe("SUP-001 Sophia service", () => {
     await S.listTraderIssues(m.ctx, trader.uid);
     const sys = m.docs(C.audit).filter((a) => a.actor === "system");
     assert.equal(sys.length, 1, "one system audit entry");
-    assert.equal(sys[0]!.action, "auto-resolve");
+    assert.equal(sys[0]!.action, "closed (no reply in 14 days)");
     assert.equal((await S.traderIssueView(m.ctx, trader.uid, i.id)).issue.statusLabel, "Closed. Reply here anytime to reopen it.");
   });
 
@@ -283,7 +283,7 @@ describe("SUP-001 Sophia service", () => {
     assert.equal(issueOf(m, i.id).expireAt!.getTime(), since + 44 * DAY);
     childrenMatch(m, i.id);
     const actions = m.docs(C.audit).filter((a) => a.issueId === i.id).map((a) => a.action);
-    assert.ok(actions.includes("place hold") && actions.includes("lift hold") && actions.includes("auto-resolve"));
+    assert.ok(actions.includes("place hold") && actions.includes("lift hold") && actions.includes("closed (no reply in 14 days)"));
   });
 
   it("dashboard rows: masked trader and owner, counts from the records", async () => {

@@ -1,0 +1,15 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v14 (COACH-CAP-001, MOBILE-GLITCH-001) on nora/import-v14: owen/coach-cap-001 through 7a4e830 on production main 8670657 (squash of seal 4187c93).
+Commits:
+5bad87e MOBILE-GLITCH-001: keep theme cookie on failed preference read, loading screens use shell theme precedence, public site opts out of auto dark, mobile sheet closes on tap, fix root layout comment
+8309c7f MOBILE-GLITCH-001 amended scope: drop color-scheme meta (site.css already declares dark); skip theme cookie write only on failed preference read; tests
+aea4475 fixup! MOBILE-GLITCH-001: loadingTheme uses cached getRequestSessionUser
+a1785e5 MOBILE-GLITCH-001: test sign-in then first render with stored preference light
+1e6e321 COACH-CAP-001: 20-reply Coach trial cap and atomic daily limit
+95f4213 COACH-CAP-001 (copy, Victoria-approved CR-009): 20 AI Coach replies beside every 7 days free offer; trial lines say every feature
+d02a79e COACH-CAP-001 (Terms, King-approved CR-009): trial limits AI Coach to 20 replies; fair-use limits for all accounts; updated 17 October 2026
+bfecd5e MOBILE-GLITCH-001 (test, intentional): loading frame resolves theme cookie-first through loadingTheme
+e2cbc51 COACH-CAP-001 (fix, Kai review): unverified-then-verified trial keeps its count
+7a4e830 COACH-CAP-001 (fix, Kai low): reopen a used-up trial conversation on the trial notice
+Approvals: COACH-CAP-001: Owen implementer, Kai reviewer pass at 7a4e830 (1e6e321 logic, 95f4213 copy per Victoria CR-009, d02a79e King-approved Terms, e2cbc51 and 7a4e830 review fixes), King's go to build tonight via Whisky/Atlas; MOBILE-GLITCH-001: Owen implementer, Kai pass, Theo browser retest pass of a1785e5, bfecd5e test contract confirmed by Kai; audited by Nora, authorized by Atlas
+Continued/added (re-pinned through inventory and continuation records, no sealed file edited): app/(marketing)/pricing/page.tsx, app/(marketing)/terms/page.tsx, app/api/auth/session/route.ts, app/app/accounts/loading.tsx, app/app/ai-coach/(workspace)/conversations/[id]/page.tsx, app/app/ai-coach/conversation-actions.ts, app/app/insights/loading.tsx, app/app/playbook/loading.tsx, app/app/settings/loading.tsx, app/app/trades/loading.tsx, app/layout.tsx, components/app/WorkspaceLoadingBackdrop.tsx, components/app/coach/room/ConversationView.tsx, components/app/workspace-theme.ts, components/auth/AuthAside.tsx, components/site/Parts.tsx, components/site/SiteHeader.tsx, components/site/pricing/PricingHero.tsx, lib/billing/access.ts, lib/coach-cap-copy.ts, lib/coach-cap.ts, lib/coach-errors.ts, lib/coach-provider.ts, lib/coach-reply.ts, lib/firestore/coach-conversations.ts, lib/pricing.ts, lib/theme.ts, tests/coach-cap-001.test.ts, tests/coach-conversations-repository.test.ts, tests/coach-reply-pipeline.test.ts, tests/mobile-glitch-001.test.ts, tests/paid-actions.test.ts, tests/screen-loading-state.test.ts, tests/theme-sign-in.test.ts, tests/theme.test.ts, tests/trades-loading-state.test.ts, tests/workspace-mountain.test.ts.
+No push, merge or deploy without King.

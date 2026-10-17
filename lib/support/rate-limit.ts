@@ -1,19 +1,23 @@
 /**
- * SUP-001: Sophia's own daily question limit, per trader, midnight to midnight Mountain time.
- * Separate from AI Coach's limit in every way: its own constant, day key, collection and counter.
+ * SUP-001: Sophia's own daily message limit, per trader, resetting at midnight America/Edmonton
+ * (the same day rule as AI Coach, shared through the neutral lib/time/mountain-day; nothing of
+ * Coach's is imported). Separate from AI Coach's limit in every way: its own constant, day key,
+ * collection and counter.
+ *
+ * Hitting the limit never blocks reaching a person: Talk to a person, privacy requests and
+ * critical reports (security, payment, data exposure, locked out) are never counted or refused
+ * (lib/support/service askSophia).
  */
 import { DAY_MS } from "./model.ts";
+import { VERTSAI_DAY_TIME_ZONE, mountainDate } from "../time/mountain-day.ts";
 
-/** PLACEHOLDER pending King's decision (open question). Questions Sophia answers per trader per day. */
+/** Marco's ruling (via Atlas): 20 Sophia messages per trader per day. */
 export const SOPHIA_DAILY_LIMIT = 20;
-export const SOPHIA_TIME_ZONE = "America/Edmonton";
-
-const dayFormat = new Intl.DateTimeFormat("en-CA", { timeZone: SOPHIA_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+export const SOPHIA_TIME_ZONE = VERTSAI_DAY_TIME_ZONE;
 
 /** "sophia-mt-YYYY-MM-DD". */
 export function sophiaDay(at: Date): string {
-  const parts = Object.fromEntries(dayFormat.formatToParts(at).map((p) => [p.type, p.value]));
-  return `sophia-mt-${parts.year}-${parts.month}-${parts.day}`;
+  return `sophia-mt-${mountainDate(at)}`;
 }
 
 export function usageId(uid: string, at: Date): string {

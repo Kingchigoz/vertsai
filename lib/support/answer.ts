@@ -58,6 +58,21 @@ export function isTradingQuestion(question: string): boolean {
   return TRADING.some((pattern) => pattern.test(question));
 }
 
+/**
+ * Marco: critical reports always reach a person, even at the daily limit. Deterministic, no model.
+ * Returns the urgent category the report becomes, or null.
+ */
+const CRITICAL: { category: "security" | "payment failure" | "login failure"; pattern: RegExp }[] = [
+  { category: "security", pattern: /\b(hack(ed|er)?|compromised|breach(ed)?|phish(ing)?|unauthori[sz]ed|someone (else )?(logged|signed) in|security (issue|problem)|data (leak|exposure|exposed)|exposed|(see|seeing|saw) (someone|another (trader|person|user))('s)? (else's )?(data|trades|account|info))/i },
+  { category: "payment failure", pattern: /\b(charged (twice|two times|double)|double[- ]charged|payment (failed|declined|didn't go through|did not go through|error)|card (was )?(declined|charged)|overcharged|wrong (amount|charge))/i },
+  { category: "login failure", pattern: /\b(locked out|can'?t (log|sign) ?in|cannot (log|sign) ?in|unable to (log|sign) ?in|can'?t (get|access) (into )?my account|lost access)/i },
+];
+
+export function criticalReportCategory(question: string): "security" | "payment failure" | "login failure" | null {
+  for (const { category, pattern } of CRITICAL) if (pattern.test(question)) return category;
+  return null;
+}
+
 export function answerQuestion(question: string, articles: readonly KbArticle[]): SophiaAnswer {
   if (isPrivacyRequest(question)) return { kind: "privacy", text: SOPHIA_PRIVACY_HANDOFF, articleId: null, privacyOfficer: isPrivacyOfficerRequest(question) };
   if (isTradingQuestion(question)) return { kind: "refused", text: SOPHIA_NO_TRADING_ADVICE, articleId: null };

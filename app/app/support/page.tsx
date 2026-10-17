@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AppPage } from "@/components/layout/AppPage";
 import { getSessionUser } from "@/lib/auth/session";
-import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_INTRO } from "@/lib/support/copy";
+import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_INTRO, TALK_TO_PERSON } from "@/lib/support/copy";
 import { supportContext } from "@/lib/support/firestore-store";
 import { listTraderIssues, traderChatView, SupportNotFound, type TraderChatView } from "@/lib/support/service";
 
@@ -40,7 +40,17 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
       <SophiaHeader line={SOPHIA_INTRO} chatId={live?.id ?? null} />
       <Card className="gap-5">
         {chat ? <SophiaMessages messages={chat.messages} /> : null}
-        {params.limited ? <p className="text-muted text-small">{SOPHIA_DAILY_LIMIT_REACHED}</p> : null}
+        {params.limited ? (
+          <div className="flex flex-col gap-2" data-sophia-limit="true">
+            <p className="text-muted text-small">{SOPHIA_DAILY_LIMIT_REACHED}</p>
+            <p className="text-small">
+              {SOPHIA_HANDOFF_OFFER}{" "}
+              <Link className="s-link" href={live ? `/app/support/person?chat=${encodeURIComponent(live.id)}` : "/app/support/person"}>
+                {TALK_TO_PERSON}
+              </Link>
+            </p>
+          </div>
+        ) : null}
         {chat?.issueId ? (
           <p className="text-muted text-small">
             This chat is now an issue. <Link className="s-link" href={`/app/support/issues/${encodeURIComponent(chat.issueId)}`}>Open it</Link>

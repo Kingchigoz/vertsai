@@ -24,7 +24,12 @@ export const SOPHIA_PRIVACY_HANDOFF =
   "A person on the Vertsai team handles requests like this, so I've passed it on. They'll reply to you here, under your issues.";
 
 export const SOPHIA_DAILY_LIMIT_REACHED =
-  "You've reached today's limit for questions to Sophia. It resets at midnight Mountain time. You can still talk to a person.";
+  "You've reached today's limit for messages to Sophia. It resets at midnight Mountain time.";
+/** Marco: shown whenever Sophia can't help further, including at the daily limit. Reaching a person is never limited. */
+export const SOPHIA_HANDOFF_OFFER = "I can pass this to a person on our team.";
+/** A critical report (security, payment, data exposure, locked out) goes straight to a person, limit or not. */
+export const SOPHIA_CRITICAL_HANDOFF =
+  "This sounds urgent, so I've passed it straight to a person on our team. They'll reply to you here, under your issues.";
 
 export const SOPHIA_SOURCE_PREFIX = "From the help article";
 

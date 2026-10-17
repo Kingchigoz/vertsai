@@ -10,10 +10,10 @@
  * - Every write that changes an issue's expireAt writes the same expireAt on every child in the
  *   same commit (syncChildren).
  */
-import { answerQuestion, articleAnswer, isPrivacyOfficerRequest, isPrivacyRequest, type SophiaAnswer } from "./answer.ts";
+import { answerQuestion, articleAnswer, criticalReportCategory, isPrivacyOfficerRequest, isPrivacyRequest, type SophiaAnswer } from "./answer.ts";
 import { buildSophiaPrompt, type SophiaPrompt } from "./prompt.ts";
 import { approvedArticles, type KbArticle } from "./kb.ts";
-import { TRADER_AUTO_RESOLVED_LABEL, TRADER_STATUS_LABEL } from "./copy.ts";
+import { SOPHIA_CRITICAL_HANDOFF, TRADER_AUTO_RESOLVED_LABEL, TRADER_STATUS_LABEL } from "./copy.ts";
 import { holdCopyActive, holdSync, issueTombstone, type HoldCopy, type HoldSync, type TombstoneLog } from "./deletion-log.ts";
 import { notifyIncidentResponse } from "./incident.ts";
 import {
@@ -182,6 +182,16 @@ export interface AskOptions {
 export async function askSophia(ctx: SupportContext, trader: { uid: string; email: string | null }, input: { chatId: string | null; question: unknown }, options: AskOptions = {}): Promise<AskResult> {
   const uid = trader.uid;
   const question = text(input.question);
+  /*
+   * Marco: a critical report (security, payment, data exposure, locked out) always reaches a person,
+   * as an urgent issue, before anything else and whatever the daily limit. Never counted; no model.
+   * It comes before the privacy check, so a data exposure is urgent, not a 30-day privacy request.
+   */
+  const critical = criticalReportCategory(question);
+  if (critical) {
+    const issue = await talkToPerson(ctx, trader, { chatId: input.chatId, category: critical, summary: question }, { sophiaReply: SOPHIA_CRITICAL_HANDOFF });
+    return { chatId: issue.chatId, issueId: issue.id, answer: null, limited: false };
+  }
   const answer = answerQuestion(question, options.articles ?? approvedArticles());
   if (answer.kind === "privacy") {
     const issue = await talkToPerson(

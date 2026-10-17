@@ -39,6 +39,7 @@ const ALLOWED: RegExp[] = [
   /^@\/lib\/contact$/,
   /^@\/lib\/time\/mountain-day$/,
   /^@\/lib\/firebase-app-check$/,
+  /^@\/lib\/environment$/,
   /^next\/(cache|navigation|link)$/,
   /^(react|server-only|lucide-react)$/,
   /^firebase\/(app|ai|app-check)$/,

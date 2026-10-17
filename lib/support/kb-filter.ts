@@ -29,9 +29,10 @@ export interface SnapshotArticle {
   title: string;
   body: string;
   keywords: string[];
+  /** Eligible to answer: a line Noah verified, inside the approved scope. Not the KB sign-off. */
   approved: true;
-  approvedBy: string;
-  approvedAt: string;
+  verifiedBy: string;
+  verifiedAt: string;
   source: string;
 }
 
@@ -184,7 +185,7 @@ export interface FilterResult {
   excluded: Exclusion[];
 }
 
-export function filterKnowledgeBase(files: readonly KbSourceFile[], { approvedAt }: { approvedAt: string }): FilterResult {
+export function filterKnowledgeBase(files: readonly KbSourceFile[], { verifiedAt }: { verifiedAt: string }): FilterResult {
   const articles: SnapshotArticle[] = [];
   const excluded: Exclusion[] = [];
   for (const file of [...files].sort((a, b) => a.path.localeCompare(b.path))) {
@@ -223,8 +224,10 @@ export function filterKnowledgeBase(files: readonly KbSourceFile[], { approvedAt
           body: kept.join("\n"),
           keywords: RETRIEVAL_KEYWORDS[id] ?? [],
           approved: true,
-          approvedBy: "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-          approvedAt,
+          /* Noah's verification only. The KB sign-off (Ava as KB owner, then Marco) is the snapshot's
+             approvalStatus, written by scripts/build-support-kb-snapshot.mts, never stamped here. */
+          verifiedBy: "Noah (verified against production code 039977d)",
+          verifiedAt,
           source: `${file.path} (${front.id})`,
         });
       }

@@ -6,6 +6,9 @@
 export const KB_SNAPSHOT = {
   "kbVersion": "v0.2.6",
   "kbDate": "2026-10-17",
+  "approvalStatus": "pending",
+  "approvedBy": null,
+  "approvedAt": null,
   "sources": [
     {
       "path": "articles/01-getting-started.md",
@@ -118,8 +121,8 @@ export const KB_SNAPSHOT = {
         "google account"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/01-getting-started.md (KB-001)"
     },
     {
@@ -135,8 +138,8 @@ export const KB_SNAPSHOT = {
         "prop"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/01-getting-started.md (KB-001)"
     },
     {
@@ -151,8 +154,8 @@ export const KB_SNAPSHOT = {
         "enter trades"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/01-getting-started.md (KB-001)"
     },
     {
@@ -167,8 +170,8 @@ export const KB_SNAPSHOT = {
         "add trade"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/02-importing-trades.md (KB-002)"
     },
     {
@@ -184,8 +187,8 @@ export const KB_SNAPSHOT = {
         "skipped"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/02-importing-trades.md (KB-002)"
     },
     {
@@ -202,8 +205,8 @@ export const KB_SNAPSHOT = {
         "forex"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/02-importing-trades.md (KB-002)"
     },
     {
@@ -218,8 +221,8 @@ export const KB_SNAPSHOT = {
         "filled orders"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/02-importing-trades.md (KB-002)"
     },
     {
@@ -233,8 +236,8 @@ export const KB_SNAPSHOT = {
         "navigation"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/03-navigation.md (KB-003)"
     },
     {
@@ -244,8 +247,8 @@ export const KB_SNAPSHOT = {
       "body": "- A trading account can be edited, archived (\"Nothing is deleted… Reversible at any time.\") or deleted permanently.\n- This is about **trading accounts**, not your Vertsai login. Your login can't be deleted in the app.",
       "keywords": [],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/03-navigation.md (KB-003)"
     },
     {
@@ -255,8 +258,8 @@ export const KB_SNAPSHOT = {
       "body": "- **Add trade** (`/app/trades/new`) and **CSV import** (`/app/trades/import`).\n- Each trade has a **Journal** tab: Pre-Trade, During Trade, Post-Trade, Key Takeaway.",
       "keywords": [],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/03-navigation.md (KB-003)"
     },
     {
@@ -266,8 +269,8 @@ export const KB_SNAPSHOT = {
       "body": "- Choose a coach, set up, then chat (routes `/choose`, `/setup`, `/brief`, `/coach`, `/conversations/[id]`).",
       "keywords": [],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/03-navigation.md (KB-003)"
     },
     {
@@ -283,8 +286,8 @@ export const KB_SNAPSHOT = {
         "sign out"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/03-navigation.md (KB-003)"
     },
     {
@@ -298,8 +301,8 @@ export const KB_SNAPSHOT = {
         "choose coach"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/04-ai-coach.md (KB-004)"
     },
     {
@@ -314,8 +317,8 @@ export const KB_SNAPSHOT = {
         "conversation full"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/04-ai-coach.md (KB-004)"
     },
     {
@@ -330,8 +333,8 @@ export const KB_SNAPSHOT = {
         "connect broker"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/05-known-limitations.md (KB-005)"
     },
     {
@@ -346,8 +349,8 @@ export const KB_SNAPSHOT = {
         "session"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/06-account-and-login.md (KB-006)"
     },
     {
@@ -361,8 +364,8 @@ export const KB_SNAPSHOT = {
         "reset link"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/06-account-and-login.md (KB-006)"
     },
     {
@@ -377,8 +380,8 @@ export const KB_SNAPSHOT = {
         "loading"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/06-account-and-login.md (KB-006)"
     },
     {
@@ -391,8 +394,8 @@ export const KB_SNAPSHOT = {
         "change password"
       ],
       "approved": true,
-      "approvedBy": "Noah (verified against production code 039977d); Ava (KB v0.2.6)",
-      "approvedAt": "2026-10-17",
+      "verifiedBy": "Noah (verified against production code 039977d)",
+      "verifiedAt": "2026-10-17",
       "source": "articles/06-account-and-login.md (KB-006)"
     }
   ],

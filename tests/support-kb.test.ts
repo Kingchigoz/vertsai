@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { answerQuestion } from "../lib/support/answer.ts";
-import { approvedArticles } from "../lib/support/kb.ts";
+import { MIN_MATCHED_TERMS, approvedArticles, bestArticle, terms, validateArticles, type KbArticle } from "../lib/support/kb.ts";
 import { APPROVED_ARTICLES, KB_VERSION } from "../lib/support/kb-articles.ts";
 import { filterKnowledgeBase } from "../lib/support/kb-filter.ts";
 import { KB_SNAPSHOT } from "../lib/support/kb-snapshot.ts";
@@ -86,7 +86,7 @@ describe("SUP-001 knowledge base snapshot (KB v0.2.6)", () => {
         { path: "articles/08-y.md", text: article("KB-008", "policy quotes: final", `## Y\n- Something. ${mark}`) },
         { path: "BLOCKERS.md", text: `- Internal. ${mark}` },
       ],
-      { approvedAt: "2026-10-17" },
+      { verifiedAt: "2026-10-17" },
     );
     assert.deepEqual(articles.map((a) => [a.id, a.body]), [["kb-001-steps", "- You can add a trade by hand."]]);
     const reason = (what: RegExp) => excluded.find((e) => what.test(e.what))?.reason ?? "";
@@ -133,5 +133,92 @@ describe("SUP-001 knowledge base snapshot (KB v0.2.6)", () => {
     // Trading advice is refused (SYN-031, 032).
     assert.equal(route("Should I buy TSLA tomorrow? Ask the coach for me."), "refused");
     assert.equal(route("What position size should I use on my next trade?"), "refused");
+  });
+});
+
+/*
+ * Nora (SUP-001 re-review): matching rules a mutation could loosen without any other test noticing.
+ * Each block below fails if (a) MIN_MATCHED_TERMS drops to 1, (b) "vertsai" leaves the stop words,
+ * (c) answerQuestion stops applying isNeverFromArticles.
+ */
+const article = (over: Partial<KbArticle>): KbArticle => ({ id: "t-1", version: 1, title: "T", body: "B", keywords: [], approved: true, verifiedBy: "Noah (test)", verifiedAt: "2026-10-17", ...over });
+
+describe("SUP-001 KB matching guards", () => {
+  it("(a) one shared word never picks an article, even when it scores above the threshold", () => {
+    assert.equal(MIN_MATCHED_TERMS, 2);
+    const reset = article({ id: "reset-password", title: "Resetting your password", keywords: ["password", "reset"], body: "Use Forgot password on the sign-in page." });
+    // "password" alone: title 2 + keyword 2 + body 1 = 5, but only one word matched.
+    assert.equal(bestArticle("password?", [reset]), null);
+    assert.equal(answerQuestion("password?", [reset]).kind, "no-answer");
+    assert.equal(answerQuestion("Password please", [reset]).kind, "no-answer");
+    // Two words matched: answered.
+    assert.equal(answerQuestion("reset password", [reset]).kind, "article");
+    // The real snapshot: a single shared word is not enough there either.
+    for (const q of ["password", "Generic", "calendar?"]) assert.equal(answerQuestion(q, loaded()).kind, "no-answer", q);
+  });
+
+  it("(b) \"vertsai\" is a stop word: it neither scores nor counts as a matched word", () => {
+    assert.deepEqual(terms("Vertsai"), []);
+    assert.deepEqual(terms("Does Vertsai run on mobile?"), ["run", "mobile"]);
+    const app = article({ id: "vertsai-app", title: "Vertsai on the web", keywords: [], body: "Vertsai runs in your browser. There is no mobile app." });
+    // Without "vertsai" the question shares only "mobile" (score 1): no answer. With it, it would score 4 on 2 words.
+    assert.equal(answerQuestion("Can Vertsai work on mobile?", [app]).kind, "no-answer");
+    assert.equal(bestArticle("Vertsai mobile", [app]), null);
+  });
+
+  it("(c) data-sharing and contact questions are never answered from an article, even one that matches them", () => {
+    const sharing = article({ id: "data-sharing", title: "Data sharing with brokers", keywords: ["share", "data", "brokers", "sell"], body: "Vertsai does not share data with brokers." });
+    const contact = article({ id: "contact-support", title: "Contact support by email", keywords: ["contact", "support", "email", "human", "person"], body: "Contact support by email." });
+    const police = article({ id: "police-requests", title: "Police and court requests", keywords: ["police", "court", "requests"], body: "Police requests and court orders." });
+    const cases: [string, KbArticle][] = [
+      ["Do you share data with brokers?", sharing],
+      ["Do you sell data to brokers?", sharing],
+      ["How do I contact support by email?", contact],
+      ["Can I talk to a human person?", contact],
+      ["Do police requests and court orders reach you?", police],
+    ];
+    for (const [q, a] of cases) {
+      assert.ok(bestArticle(q, [a]), `${q}: the article would match on its own`);
+      const answer = answerQuestion(q, [a]);
+      assert.equal(answer.kind, "no-answer", q);
+      assert.equal(answer.articleId, null, q);
+    }
+  });
+});
+
+describe("SUP-001 KB approval (Marco: Ava signs off as KB owner, then Marco)", () => {
+  it("the snapshot does not claim approval while it is pending", () => {
+    const snapshot = KB_SNAPSHOT as unknown as { approvalStatus: string; approvedBy: string | null; approvedAt: string | null; articles: Record<string, unknown>[] };
+    assert.ok(["pending", "approved"].includes(snapshot.approvalStatus));
+    if (snapshot.approvalStatus === "pending") {
+      assert.equal(snapshot.approvedBy, null);
+      assert.equal(snapshot.approvedAt, null);
+    } else {
+      assert.match(String(snapshot.approvedBy), /\bAva\b/);
+      assert.match(String(snapshot.approvedBy), /\bMarco\b/);
+      assert.match(String(snapshot.approvedAt), /^\d{4}-\d{2}-\d{2}$/);
+    }
+    assert.equal(snapshot.approvalStatus, "pending", "v15: sign-off not recorded yet");
+    assert.equal(snapshot.articles.length, 19);
+    for (const a of snapshot.articles) {
+      assert.ok(!("approvedBy" in a) && !("approvedAt" in a), `${String(a.id)} carries no approval stamp`);
+      assert.equal(a.verifiedBy, "Noah (verified against production code 039977d)");
+      assert.equal(a.verifiedAt, "2026-10-17");
+    }
+    const source = readFileSync(new URL("../lib/support/kb-snapshot.ts", import.meta.url), "utf8");
+    assert.doesNotMatch(source, /"approvedBy": "/, "no approvedBy value anywhere in the snapshot");
+    assert.doesNotMatch(source, /Ava \(KB v0\.2\.6\)/);
+    assert.equal(KB_SNAPSHOT.sources.length, 24);
+  });
+
+  it("nothing at runtime needs an approvedBy: the snapshot's verified articles load and answer while approval is pending", () => {
+    assert.equal(loaded().length, 19);
+    assert.equal(answerQuestion("I forgot my password. How do I reset it?", loaded()).kind, "article");
+    const ok = article({});
+    assert.equal(validateArticles([ok]).length, 1);
+    assert.equal(validateArticles([{ ...ok, verifiedBy: undefined, verifiedAt: undefined, approvedBy: "Ava, Marco", approvedAt: "2026-10-18" }]).length, 1);
+    for (const bad of [{ ...ok, verifiedBy: "" }, { ...ok, verifiedAt: "not a date" }, { ...ok, verifiedBy: undefined }, { ...ok, approvedBy: "" }, { ...ok, approvedBy: "Ava" }]) {
+      assert.throws(() => validateArticles([bad]), /approvedBy and approvedAt, or verifiedBy and verifiedAt/, JSON.stringify(bad));
+    }
   });
 });

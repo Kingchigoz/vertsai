@@ -19,10 +19,18 @@ export interface KbArticle {
   title: string;
   body: string;
   keywords: string[];
+  /** Eligible to answer. The KB-wide sign-off is the snapshot's approvalStatus (kb-snapshot.ts). */
   approved: boolean;
-  approvedBy: string;
-  approvedAt: string;
+  /** Who approved this article and when, where an article carries its own approval. */
+  approvedBy?: string | null;
+  approvedAt?: string | null;
+  /** The snapshot's articles carry Noah's verification instead, while the KB sign-off is pending. */
+  verifiedBy?: string;
+  verifiedAt?: string;
 }
+
+const named = (who: unknown, when: unknown): boolean => typeof who === "string" && who.trim() !== "" && typeof when === "string" && !Number.isNaN(Date.parse(when));
+const unset = (value: unknown): boolean => value === undefined || value === null;
 
 export class KbArticleError extends Error {
   constructor(message: string) {
@@ -48,8 +56,10 @@ export function validateArticles(input: readonly unknown[]): KbArticle[] {
     if (typeof a.body !== "string" || !a.body.trim()) throw new KbArticleError(`${a.id}: missing body`);
     if (!Array.isArray(a.keywords) || !a.keywords.every((k) => typeof k === "string")) throw new KbArticleError(`${a.id}: bad keywords`);
     if (typeof a.approved !== "boolean") throw new KbArticleError(`${a.id}: approved must be true or false`);
-    if (a.approved && (typeof a.approvedBy !== "string" || !a.approvedBy.trim() || typeof a.approvedAt !== "string" || Number.isNaN(Date.parse(a.approvedAt)))) {
-      throw new KbArticleError(`${a.id}: an approved article needs approvedBy and approvedAt`);
+    if (a.approved) {
+      const approval = named(a.approvedBy, a.approvedAt);
+      const verification = unset(a.approvedBy) && unset(a.approvedAt) && named(a.verifiedBy, a.verifiedAt);
+      if (!approval && !verification) throw new KbArticleError(`${a.id}: an approved article needs approvedBy and approvedAt, or verifiedBy and verifiedAt`);
     }
     return a as KbArticle;
   });

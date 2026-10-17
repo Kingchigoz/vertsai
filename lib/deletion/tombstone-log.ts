@@ -3,7 +3,7 @@ import "server-only";
 import { getFirestore, Timestamp, type Firestore } from "firebase-admin/firestore";
 
 import { getAdminApp } from "@/lib/auth/admin";
-import { HOLD_COPY_COLLECTION, TOMBSTONE_COLLECTION, deletionLogDatabaseId, tombstoneId, type HoldCopy, type Tombstone, type TombstoneLog } from "@/lib/support/deletion-log";
+import { HOLD_COPY_COLLECTION, TOMBSTONE_COLLECTION, deletionLogDatabaseId, liftedHoldCopyExpireAt, tombstoneId, type HoldCopy, type Tombstone, type TombstoneLog } from "@/lib/support/deletion-log";
 import { isHoldReason } from "@/lib/support/model";
 
 /**
@@ -19,7 +19,11 @@ export function firestoreTombstoneLog(db: Firestore = getFirestore(getAdminApp()
       ? { kind: "supportIssue", holdReason: v.holdReason, holdStartedAt: v.holdStartedAt.toDate(), liftedAt: v.liftedAt instanceof Timestamp ? v.liftedAt.toDate() : null }
       : null;
   return {
-    /* Hold copies: exactly { kind, holdReason, holdStartedAt, liftedAt }, no expireAt. */
+    /*
+     * Hold copies: exactly { kind, holdReason, holdStartedAt, liftedAt }. An active copy has no
+     * expireAt (set() replaces the whole document, so a re-applied hold drops an old one); a lifted
+     * copy also has expireAt = liftedAt + 42 days (liftedHoldCopyExpireAt). Reads never return it.
+     */
     async getHold(recordId: string) {
       return toCopy((await holds.doc(recordId).get()).data());
     },
@@ -29,6 +33,7 @@ export function firestoreTombstoneLog(db: Firestore = getFirestore(getAdminApp()
         holdReason: copy.holdReason,
         holdStartedAt: Timestamp.fromDate(copy.holdStartedAt),
         liftedAt: copy.liftedAt ? Timestamp.fromDate(copy.liftedAt) : null,
+        ...(copy.liftedAt ? { expireAt: Timestamp.fromDate(liftedHoldCopyExpireAt(copy.liftedAt)) } : {}),
       });
     },
     async deleteHold(recordId: string) {
@@ -38,7 +43,7 @@ export function firestoreTombstoneLog(db: Firestore = getFirestore(getAdminApp()
       await db.runTransaction(async (tx) => {
         const ref = holds.doc(recordId);
         const copy = toCopy((await tx.get(ref)).data());
-        if (copy && copy.liftedAt === null) tx.update(ref, { liftedAt: Timestamp.fromDate(liftedAt) });
+        if (copy && copy.liftedAt === null) tx.update(ref, { liftedAt: Timestamp.fromDate(liftedAt), expireAt: Timestamp.fromDate(liftedHoldCopyExpireAt(liftedAt)) });
       });
     },
     async listHolds() {

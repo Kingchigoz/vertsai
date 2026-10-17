@@ -31,12 +31,20 @@ export function buildSnapshot(kbDir: string) {
   if (!version) throw new Error("index.md has no KB version");
   const date = /v\d+\.\d+\.\d+, (\d{4}-\d{2}-\d{2})/.exec(index)?.[1] ?? "";
   const files: KbSourceFile[] = walk(kbDir).map((path) => ({ path: relative(kbDir, path).split("\\").join("/"), text: readFileSync(path, "utf8") }));
-  const result = filterKnowledgeBase(files, { approvedAt: date });
+  const result = filterKnowledgeBase(files, { verifiedAt: date });
   const text = JSON.stringify(result);
   for (const found of text.match(EMAIL) ?? []) if (found !== "support@vertsai.com") throw new Error("an email address would be copied into the repo");
   return {
     kbVersion: `v${version}`,
     kbDate: date,
+    /*
+     * The KB sign-off (Marco, v15): Ava signs off as KB owner, then Marco gives the final support
+     * approval. Pending until both have; recorded here (approvedBy: Ava, Marco, and the date) in
+     * a reviewed commit once it lands. Noah's verification alone is not approval.
+     */
+    approvalStatus: "pending" as "pending" | "approved",
+    approvedBy: null as string | null,
+    approvedAt: null as string | null,
     sources: files.map((f) => ({ path: f.path, sha256: createHash("sha256").update(f.text).digest("hex") })).sort((a, b) => a.path.localeCompare(b.path)),
     articles: result.articles,
     excluded: result.excluded,

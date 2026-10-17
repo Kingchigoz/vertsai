@@ -6,6 +6,7 @@ import { getAppCheck } from "firebase-admin/app-check";
 
 import { getAdminApp } from "@/lib/auth/admin";
 import { DEVELOPMENT_PROJECT_ID } from "@/lib/firebase-app-check";
+import { PRODUCTION_PROJECT_ID } from "@/lib/environment";
 
 import { SOPHIA_MAX_OUTPUT_TOKENS, SOPHIA_MODEL, SOPHIA_REQUEST_TIMEOUT_MS, readSophiaReply, type SophiaPrompt } from "./prompt.ts";
 
@@ -21,8 +22,39 @@ import { SOPHIA_MAX_OUTPUT_TOKENS, SOPHIA_MODEL, SOPHIA_REQUEST_TIMEOUT_MS, read
  * text is the answer (lib/support/service askSophia).
  */
 
-/** Development against vertsai-dev only, until King turns it on for production (open question). */
+/**
+ * The one model production is approved for: the same model Coach runs in production.
+ * A change to SOPHIA_MODEL turns production off until this is
+ * changed on purpose too; development is unaffected.
+ */
+export const SOPHIA_PRODUCTION_MODEL = "gemini-3.8-flash";
+
+/**
+ * Whether Sophia may reach the model here. Production passes the same checks Coach's gate does
+ * (coachModelConfigured), written out here because support code never imports Coach's code
+ * (tests/support-separation); tests/support-provider proves the two agree on every
+ * configuration:
+ *   - this is the production build and declares production, server and browser
+ *   - both the server and the browser are configured for the production project
+ *   - App Check is configured: the production reCAPTCHA Enterprise site key is set
+ *   - Sophia's model is the one approved for production
+ * Development: only local dev against vertsai-dev, as before. Anything else (preview, mixed
+ * projects, vertsai-dev outside local dev) is off. Off never stops an answer: approved articles
+ * are given in their own words and a person is always reachable (lib/support/service).
+ * This gate never replaces the per-request App Check token check (verifySophiaAppCheck).
+ */
 export function sophiaModelConfigured(): boolean {
+  if (process.env.NODE_ENV === "production") {
+    return (
+      process.env.VERTSAI_ENV === "production" &&
+      (process.env.NEXT_PUBLIC_VERTSAI_ENV ?? "production") === "production" &&
+      process.env.FIREBASE_PROJECT_ID === PRODUCTION_PROJECT_ID &&
+      process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === PRODUCTION_PROJECT_ID &&
+      Boolean(process.env.NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY?.trim()) &&
+      SOPHIA_MODEL === SOPHIA_PRODUCTION_MODEL
+    );
+  }
+
   return (
     process.env.NODE_ENV === "development" &&
     process.env.VERTSAI_ENV === "development" &&

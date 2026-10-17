@@ -50,11 +50,13 @@ export function tombstoneId(t: Tombstone): string {
 }
 
 /**
- * Hold copies (Atlas/Nora): `holds/{recordId}` in the same deletion-log database, exactly
- * { kind, holdReason, holdStartedAt, liftedAt } and NO expireAt, so a restore of the main database
- * can neither bring back a lifted hold nor lose a standing one (lib/deletion/redelete).
+ * Hold copies (Atlas/Nora): `holds/{recordId}` in the same deletion-log database. An ACTIVE copy is
+ * exactly { kind, holdReason, holdStartedAt, liftedAt: null } and NO expireAt, so a restore of the
+ * main database can never lose a standing hold. A LIFTED copy also carries
+ * expireAt = liftedAt + TOMBSTONE_RETENTION_DAYS (Atlas): long enough to answer for every backup
+ * taken before the lift, like a tombstone, and then removed by TTL (lib/deletion/redelete).
  * Placing a hold writes the copy first, then the record (a failed record write undoes the copy);
- * lifting updates the record first, then sets liftedAt (lib/support/service).
+ * lifting updates the record first, then sets liftedAt and expireAt (lib/support/service).
  */
 export const HOLD_COPY_COLLECTION = "holds";
 
@@ -64,6 +66,9 @@ export interface HoldCopy {
   holdStartedAt: Date;
   liftedAt: Date | null;
 }
+
+/** When a lifted hold copy expires: the same 42 days as a tombstone written at the lift. */
+export const liftedHoldCopyExpireAt = (liftedAt: Date): Date => tombstoneExpiry(liftedAt);
 
 export const holdCopyActive = (copy: HoldCopy | null | undefined): copy is HoldCopy => !!copy && copy.liftedAt === null;
 

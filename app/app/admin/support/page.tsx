@@ -1,0 +1,100 @@
+import Link from "next/link";
+
+import { AppPage } from "@/components/layout/AppPage";
+import { requireSupportAdminPage } from "@/lib/support/admin-gate";
+import { supportContext } from "@/lib/support/firestore-store";
+import { categoryLabel } from "@/lib/support/model";
+import { listQueue } from "@/lib/support/service";
+
+export const metadata = { title: "Support admin" };
+
+const when = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", dateStyle: "medium", timeStyle: "short" });
+const VIEWS = [
+  { id: "all", label: "Queue" },
+  { id: "incident", label: "Incident Response" },
+  { id: "privacy", label: "Privacy requests" },
+] as const;
+
+/**
+ * SUP-001: the support dashboard. The admin role is checked on the server for this request
+ * (requireSupportAdminPage) before anything is read. Counts are computed from the records listed.
+ */
+export default async function SupportAdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireSupportAdminPage();
+  const params = await searchParams;
+  const view = params.view === "incident" || params.view === "privacy" ? params.view : "all";
+  const { rows, counts } = await listQueue(supportContext(), view);
+
+  return (
+    <AppPage className="flex flex-col gap-6 py-6">
+      <header>
+        <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">Support</h1>
+        <p className="text-muted mt-3 text-small">
+          {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
+          {counts.holdsDueForReview} holds due for review
+        </p>
+      </header>
+      <nav className="flex gap-2" aria-label="Views">
+        {VIEWS.map((v) => (
+          <Link key={v.id} href={v.id === "all" ? "/app/admin/support" : `/app/admin/support?view=${v.id}`} aria-current={v.id === view ? "page" : undefined} className={v.id === view ? "bg-surface-raised text-text rounded-full px-3.5 py-1.5 text-small font-medium" : "text-muted hover:text-text rounded-full px-3.5 py-1.5 text-small"}>
+            {v.label}
+          </Link>
+        ))}
+      </nav>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[960px] text-left text-small">
+          <thead className="text-faint text-[0.75rem]">
+            <tr className="border-line border-b">
+              {["ID", "Trader", "Category", "Created", "Status", "Owner", "Next action", "Deadline"].map((h) => (
+                <th key={h} className="py-2 pr-3 font-medium">
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr
+                key={r.id}
+                data-urgent={r.urgent && !r.resolved ? "true" : undefined}
+                data-overdue={r.overdue ? "true" : undefined}
+                data-privacy={r.privacyRequest && !r.resolved ? "true" : undefined}
+                className={
+                  "border-line border-b " +
+                  (r.urgent && !r.resolved ? "bg-error/10 " : r.privacyRequest && !r.resolved ? "bg-caution/10 " : "") +
+                  (r.overdue ? "outline-error/60 outline outline-1 -outline-offset-1" : "")
+                }
+              >
+                <td className="py-2 pr-3 font-mono text-[0.75rem]">
+                  <Link className="s-link" href={`/app/admin/support/${encodeURIComponent(r.id)}`}>
+                    {r.id.slice(0, 8)}
+                  </Link>
+                </td>
+                <td className="py-2 pr-3">{r.trader}</td>
+                <td className="py-2 pr-3">
+                  {categoryLabel(r.category)}
+                  {r.urgent ? <span className="text-error ml-2 font-medium">Urgent</span> : null}
+                  {r.privacyOfficer ? <span className="text-caution ml-2 font-medium">Privacy Officer</span> : null}
+                </td>
+                <td className="py-2 pr-3">{when.format(r.createdAt)}</td>
+                <td className="py-2 pr-3">
+                  {r.status}
+                  {r.resolution ? <span className="text-faint block text-[0.75rem]">{r.resolution}</span> : null}
+                  {r.onHold ? <span className="text-caution block text-[0.75rem]">On hold{r.holdDueForReview ? " · due for review" : ""}</span> : null}
+                  {r.duplicateOf ? <span className="text-faint block text-[0.75rem]">Duplicate of {r.duplicateOf.slice(0, 8)}</span> : null}
+                </td>
+                <td className="py-2 pr-3">{r.owner ?? (r.routedTo ? `Routed: ${r.routedTo}` : "Unassigned")}</td>
+                <td className="py-2 pr-3">{r.nextAction}</td>
+                <td className={"py-2 pr-3 " + (r.overdue ? "text-error font-medium" : "")}>
+                  {when.format(r.deadlineAt)}
+                  {r.overdue ? " · overdue" : ""}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {rows.length === 0 ? <p className="text-muted py-6 text-small">No issues in this view.</p> : null}
+      </div>
+    </AppPage>
+  );
+}

@@ -3,8 +3,13 @@
  * approval, recorded on the article). The shipped set (kb-articles.ts) is the approved snapshot of
  * Ava's KB v0.2.6; when no approved article answers a question, Sophia offers a person.
  *
- * Retrieval picks an approved article on the server; Sophia's answer is that article's own text,
- * cited by title. No model is called, so nothing outside Vertsai's own database sees a chat.
+ * Retrieval picks an approved article on the server, with no model: matching never sends a chat
+ * anywhere. Sophia's answer is that article's text, cited by title. Only once an approved article
+ * has matched, and only when a model is configured (lib/support/provider, Gemini through
+ * Firebase), the question and that one article are sent to the model, which may only reword that
+ * article (lib/support/prompt). If the model fails or returns nothing, the article's own text is
+ * the answer; either way the reply ends with the article's title (lib/support/service askSophia).
+ * With no match, no model is called and Sophia offers a person.
  */
 import { APPROVED_ARTICLES } from "./kb-articles.ts";
 

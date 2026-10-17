@@ -289,7 +289,7 @@ describe("a theme cookie belongs to the authenticated session", () => {
   it("refreshes the cookie from the account on sign-in and normal session renewal", () => {
     assert.match(sessionRoute, /getThemePreference\(uid\)/);
     assert.match(sessionRoute, /setThemeCookie/);
-    assert.match(sessionRoute, /themeAfterSessionSync\(preference, current\)/);
+    assert.match(sessionRoute, /themeAfterSessionSync\(preference\)/);
   });
 
   it("clears the browser hint on logout so it cannot leak to the next user", () => {

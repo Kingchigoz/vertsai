@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { SessionError, clearSession, createSession } from "@/lib/auth/session";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { FIRST_RUN_COOKIE } from "@/lib/first-run";
-import { THEME_COOKIE, readTheme, themeAfterSessionSync, type Theme } from "@/lib/theme";
+import { DEFAULT_THEME, themeAfterSessionSync, type Theme } from "@/lib/theme";
 import { clearThemeCookie, setThemeCookie } from "@/lib/theme-cookie";
 
 /**
@@ -81,22 +81,30 @@ export async function POST(request: NextRequest) {
    * device take effect on the next normal session sync rather than a year later.
    *
    * Theme persistence must never decide whether authentication succeeds. A failed
-   * preference read is not "no preference": the browser keeps the theme it already has
-   * (MOBILE-GLITCH-001), and only a browser with no valid cookie starts in the default.
-   * Otherwise a transient Firestore error at a renewal repainted a light user dark.
+   * preference read is not "no preference": the cookie write is skipped and the browser keeps
+   * the theme it already has (MOBILE-GLITCH-001). Otherwise a transient Firestore error at a
+   * renewal repainted a light user dark. A successful read always rewrites the cookie, so on a
+   * shared phone one account's choice does not carry over to the next.
    */
+  let preference: Theme | null | undefined;
   try {
-    let preference: Theme | null | undefined;
-    try {
-      preference = await getThemePreference(uid);
-    } catch {
-      preference = undefined;
-    }
-    const current = readTheme((await cookies()).get(THEME_COOKIE)?.value);
-    await setThemeCookie(themeAfterSessionSync(preference, current));
+    preference = await getThemePreference(uid);
   } catch {
-    // A response-cookie failure is no reason to turn a valid login into a half-login.
-    // The signed-in shell can still resolve the account preference directly.
+    // Read failed: skip the write below, so this browser keeps the theme it has.
+    preference = undefined;
+  }
+  const next = themeAfterSessionSync(preference);
+  if (next) {
+    try {
+      await setThemeCookie(next);
+    } catch {
+      /* A response-cookie failure is no reason to turn a valid login into a half-login. */
+      try {
+        await setThemeCookie(DEFAULT_THEME);
+      } catch {
+        // The signed-in shell can still resolve the account preference directly.
+      }
+    }
   }
 
   return NextResponse.json({ ok: true });

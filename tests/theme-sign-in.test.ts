@@ -21,7 +21,7 @@ describe("the theme at sign-in", () => {
 
   it("is set from the account at every sign-in and forgotten at sign-out", () => {
     const route = read("app/api/auth/session/route.ts");
-    assert.match(route, /preference = await getThemePreference\(uid\);[\s\S]*await setThemeCookie\(themeAfterSessionSync\(preference, current\)\);/u);
+    assert.match(route, /preference = await getThemePreference\(uid\);[\s\S]*const next = themeAfterSessionSync\(preference\);\s*if \(next\) \{\s*try \{\s*await setThemeCookie\(next\);/u);
     assert.match(route, /await clearSession\(\);\s*await clearThemeCookie\(\);/u, "the next person never inherits it");
   });
 

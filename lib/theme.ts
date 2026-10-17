@@ -60,17 +60,14 @@ export function resolveTheme(
 }
 
 /**
- * The theme cookie to write when a session is established or renewed.
+ * The theme cookie to write when a session is established or renewed, or null to write none.
  *
  * `preference` is the account's stored choice: a theme, null for "never chose", or undefined
- * when the read failed. Only a successful read may change what this browser shows; a failed
- * read keeps the browser's current valid theme, and falls to the default only when there is
- * none (MOBILE-GLITCH-001).
+ * when the read failed. Only a successful read may change what this browser shows. A failed
+ * read writes nothing, so the browser keeps whatever cookie it has, or with none the layout
+ * resolves the default (MOBILE-GLITCH-001).
  */
-export function themeAfterSessionSync(
-  preference: Theme | null | undefined,
-  current: Theme | null,
-): Theme {
-  if (preference === undefined) return current ?? DEFAULT_THEME;
+export function themeAfterSessionSync(preference: Theme | null | undefined): Theme | null {
+  if (preference === undefined) return null;
   return preference ?? DEFAULT_THEME;
 }

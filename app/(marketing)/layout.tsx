@@ -1,5 +1,3 @@
-import type { Viewport } from "next";
-
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { SiteHeader } from "@/components/site/SiteHeader";
 import "@/components/site/site.css";
@@ -11,17 +9,6 @@ import "@/components/site/site.css";
  */
 export const metadata = {
   title: { template: "%s | Vertsai" },
-};
-
-/**
- * The public site paints its own night and daylight sections (site.css), so the browser must
- * not repaint it. `only light` is the declared opt-out from phone browsers' automatic dark
- * mode, which otherwise darkens the daylight sections on its own (MOBILE-GLITCH-001). It is
- * emitted as a meta tag only; site.css is untouched, so no control inside a night section
- * changes look.
- */
-export const viewport: Viewport = {
-  colorScheme: "only light",
 };
 
 /**

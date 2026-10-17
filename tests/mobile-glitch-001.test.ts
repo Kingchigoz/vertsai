@@ -11,22 +11,21 @@ import { DEFAULT_THEME, themeAfterSessionSync } from "../lib/theme.ts";
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8");
 
 describe("MOBILE-GLITCH-001 theme at session sync", () => {
-  it("a failed preference read keeps the browser's current theme", () => {
-    assert.equal(themeAfterSessionSync(undefined, "light"), "light");
-    assert.equal(themeAfterSessionSync(undefined, "dark"), "dark");
+  it("a failed preference read writes no cookie, so the browser keeps its theme", () => {
+    assert.equal(themeAfterSessionSync(undefined), null);
   });
-  it("a failed read with no valid cookie falls to the default", () => {
-    assert.equal(themeAfterSessionSync(undefined, null), DEFAULT_THEME);
+  it("a successful read always writes, so another account's cookie never survives", () => {
+    assert.equal(themeAfterSessionSync("light"), "light");
+    assert.equal(themeAfterSessionSync("dark"), "dark");
+    assert.equal(themeAfterSessionSync(null), DEFAULT_THEME, "never chose: default, as before");
   });
-  it("a successful read still wins over the cookie, so another user's cookie never survives", () => {
-    assert.equal(themeAfterSessionSync("dark", "light"), "dark");
-    assert.equal(themeAfterSessionSync("light", "dark"), "light");
-    assert.equal(themeAfterSessionSync(null, "light"), DEFAULT_THEME, "never chose: default, as before");
-  });
-  it("the session route no longer writes the default when the read fails", () => {
+  it("the route skips the write only on a failed read; a failed write still falls back", () => {
     const route = read("app/api/auth/session/route.ts");
-    assert.doesNotMatch(route, /setThemeCookie\(DEFAULT_THEME\)/u);
-    assert.match(route, /catch \{\s*preference = undefined;\s*\}/u);
+    const sync = route.slice(route.indexOf("let preference"), route.indexOf("return NextResponse.json({ ok: true })"));
+    assert.match(sync, /try \{\s*preference = await getThemePreference\(uid\);\s*\} catch \{[^}]*preference = undefined;\s*\}/u);
+    assert.match(sync, /if \(next\) \{\s*try \{\s*await setThemeCookie\(next\);\s*\} catch \{[\s\S]*await setThemeCookie\(DEFAULT_THEME\);/u);
+    assert.equal(sync.match(/getThemePreference\(/gu)?.length, 1, "the read is outside the write's catch");
+    assert.ok(sync.indexOf("preference = undefined") < sync.indexOf("if (next)"), "read failure is handled before any write");
   });
 });
 
@@ -47,8 +46,9 @@ describe("MOBILE-GLITCH-001 loading screens match the page", () => {
 });
 
 describe("MOBILE-GLITCH-001 public site", () => {
-  it("opts out of phone browsers' automatic dark mode", () => {
-    assert.match(read("app/(marketing)/layout.tsx"), /export const viewport: Viewport = \{\s*colorScheme: "only light",\s*\};/u);
+  it("adds no second color-scheme source; site.css already declares the public site dark", () => {
+    assert.doesNotMatch(read("app/(marketing)/layout.tsx"), /colorScheme|color-scheme/u);
+    assert.match(read("components/site/site.css"), /html:has\(\.site\)\s*\{[^}]*color-scheme: dark/u);
   });
   it("the mobile sheet closes on the tap of every link in it", () => {
     const src = read("components/site/SiteHeader.tsx");
@@ -58,6 +58,10 @@ describe("MOBILE-GLITCH-001 public site", () => {
     assert.ok(links >= 5, `found ${links} links`);
     assert.equal(sheet.match(/<Link onClick=\{closeSheet\}/gu)?.length, links);
     assert.match(src, /function closeSheet\(\) \{\s*setSheetOpen\(false\);\s*\}/u);
+    // Closing no longer depends on the pathname changing, which a tap on the current page's
+    // link or a hash- or query-only link never does; the scroll lock is released by the
+    // sheetOpen effect's cleanup. The 390 browser check of both cases is Theo's retest.
+    assert.match(src, /if \(!sheetOpen\) return;\s*const previous = document\.documentElement\.style\.overflow;[\s\S]*return \(\) => \{\s*document\.documentElement\.style\.overflow = previous;/u);
   });
   it("the root layout comment states the real default", () => {
     assert.doesNotMatch(read("app/layout.tsx"), /cookie resolves to light/u);

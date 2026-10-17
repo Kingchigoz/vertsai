@@ -89,8 +89,16 @@ export function deadlineFor(category: string, urgent: boolean, createdAt: Date):
  * issue: not yet accepted (no owner) by its 4h / 48h acceptance deadline.
  */
 export function isOverdue(issue: SupportIssue, now: Date): boolean {
-  if (isResolved(issue, now) || now.getTime() <= issue.deadlineAt.getTime()) return false;
+  if (isResolved(issue, now)) return false;
+  /* An urgent privacy request has both deadlines: 4h to accept, 30 days to answer (F3). */
+  if (issue.privacyDueAt instanceof Date && now.getTime() > issue.privacyDueAt.getTime()) return true;
+  if (now.getTime() <= issue.deadlineAt.getTime()) return false;
   return issue.category === PRIVACY_REQUEST || !issue.ownerEmail;
+}
+
+/** CR-012: a privacy request, whether its category is privacy_request or a critical one (F3). */
+export function isPrivacyIssue(issue: SupportIssue): boolean {
+  return issue.category === PRIVACY_REQUEST || issue.privacyRequest === true;
 }
 
 /** What the team does next, derived from the record (never stored). */

@@ -125,8 +125,16 @@ export interface SupportIssue {
   urgent: boolean;
   status: IssueStatus;
   summary: string;
-  /** CR-012: server time the privacy request arrived; null for every other category. */
+  /** CR-012: server time the privacy request arrived (also when it is urgent); null otherwise. */
   receivedAt: Date | null;
+  /**
+   * CR-012: this is a privacy request: the privacy_request category, or a critical (urgent) issue
+   * whose summary is a privacy request. An urgent one keeps its 4h acceptance deadline (deadlineAt)
+   * AND its 30-day due date (privacyDueAt). Absent on records made before this field.
+   */
+  privacyRequest?: boolean;
+  /** CR-012: receivedAt + 30 days for every privacy request; null otherwise. Internal only. */
+  privacyDueAt?: Date | null;
   /** CR-012: the trader asked for the Privacy Officer. */
   privacyOfficer: boolean;
   /**

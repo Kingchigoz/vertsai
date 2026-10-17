@@ -28,6 +28,7 @@ import {
   holdFromCopy,
   holdLiftedByCopy,
   isOverdue,
+  isPrivacyIssue,
   isResolved,
   linkDuplicate,
   liftHold,
@@ -51,6 +52,7 @@ import {
   AUTO_RESOLVED_REASON,
   ISSUE_CHILD_COLLECTIONS,
   PRIVACY_REQUEST,
+  PRIVACY_RESPONSE_DAYS,
   RESOLVED_RETENTION_DAYS,
   SUPPORT_COLLECTIONS as C,
   isHoldReason,
@@ -189,7 +191,7 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
    */
   const critical = criticalReportCategory(question);
   if (critical) {
-    const issue = await talkToPerson(ctx, trader, { chatId: input.chatId, category: critical, summary: question }, { sophiaReply: SOPHIA_CRITICAL_HANDOFF });
+    const issue = await talkToPerson(ctx, trader, { chatId: input.chatId, category: critical, summary: question }, { sophiaReply: SOPHIA_CRITICAL_HANDOFF, privacyOfficerHolder: options.privacyOfficer ?? null });
     return { chatId: issue.chatId, issueId: issue.id, answer: null, limited: false };
   }
   const answer = answerQuestion(question, options.articles ?? approvedArticles());
@@ -268,9 +270,14 @@ export async function talkToPerson(
   const sophiaReply = routing.sophiaReply ?? null;
   if (!isIssueCategory(input.category)) throw new SupportTransitionError("pick a category");
   const summary = text(input.summary, 3);
-  /* CR-012: a privacy request is one whatever category was picked, unless that category is critical. */
-  const category: IssueCategory = !isUrgentCategory(input.category) && isPrivacyRequest(summary) ? PRIVACY_REQUEST : input.category;
-  const officer = category === PRIVACY_REQUEST && isPrivacyOfficerRequest(summary);
+  /*
+   * CR-012: a privacy request is one whatever category was picked. A critical category stays (the
+   * issue stays urgent, with its 4h acceptance deadline), but it is still a privacy request: it gets
+   * receivedAt, the 30-day due date, the privacy flag and the Privacy Officer routing (F3).
+   */
+  const privacy = input.category === PRIVACY_REQUEST || isPrivacyRequest(summary);
+  const category: IssueCategory = !isUrgentCategory(input.category) && privacy ? PRIVACY_REQUEST : input.category;
+  const officer = privacy && isPrivacyOfficerRequest(summary);
   const issue = await ctx.store.run(async (tx) => {
     const now = ctx.now();
     let chat: SupportChat | null = null;
@@ -294,7 +301,9 @@ export async function talkToPerson(
       urgent,
       status: "recorded",
       summary,
-      receivedAt: category === PRIVACY_REQUEST ? now : null,
+      receivedAt: privacy ? now : null,
+      privacyRequest: privacy,
+      privacyDueAt: privacy ? addDays(now, PRIVACY_RESPONSE_DAYS) : null,
       privacyOfficer: officer,
       routedTo: officer ? (routing.privacyOfficerHolder ?? null) : null,
       chatId: chat?.id ?? null,
@@ -319,7 +328,7 @@ export async function talkToPerson(
     for (const s of shared) tx.set(C.sharedItems, setExpireAt({ ...s, issueId: id }, null));
     tx.set(C.messages, { id: ctx.newId(), uid: trader.uid, chatId: chat?.id ?? null, issueId: id, from: "trader", text: summary, articleId: null, createdAt: now });
     if (sophiaReply) tx.set(C.messages, { id: ctx.newId(), uid: trader.uid, chatId: chat?.id ?? null, issueId: id, from: "sophia", text: sophiaReply, articleId: null, createdAt: new Date(now.getTime() + 1) });
-    tx.set(C.audit, { id: ctx.newId(), uid: trader.uid, issueId: id, actor: "trader", action: urgent ? "recorded (urgent: incident response)" : category === PRIVACY_REQUEST ? "recorded (privacy request: for a person)" : "recorded", from: null, to: "recorded", detail: category, at: now });
+    tx.set(C.audit, { id: ctx.newId(), uid: trader.uid, issueId: id, actor: "trader", action: urgent ? (privacy ? "recorded (urgent: incident response; privacy request)" : "recorded (urgent: incident response)") : category === PRIVACY_REQUEST ? "recorded (privacy request: for a person)" : "recorded", from: null, to: "recorded", detail: category, at: now });
     return issue;
   });
   if (issue.urgent) await notifyIncidentResponse(issue);
@@ -528,7 +537,7 @@ export function queueRow(issue: SupportIssue, now: Date, holds?: ReadonlyMap<str
     nextAction: nextAction(d, now),
     deadlineAt: d.deadlineAt,
     urgent: d.urgent,
-    privacyRequest: d.category === PRIVACY_REQUEST,
+    privacyRequest: isPrivacyIssue(d),
     privacyOfficer: d.privacyOfficer === true,
     routedTo: d.routedTo ? maskEmail(d.routedTo) : null,
     receivedAt: d.receivedAt ?? null,

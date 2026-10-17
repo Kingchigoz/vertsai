@@ -57,7 +57,7 @@ function ledgerDoc(email: string) {
  *
  * A verified address that already had a trial gets that trial's start back.
  */
-async function firstTrialStart(uid: string): Promise<number> {
+async function firstTrialStart(uid: string): Promise<{ start: number; unverified: boolean }> {
   const user = await getAdminAuth().getUser(uid);
   const created = Date.parse(user.metadata.creationTime);
   const floor = trialFloorMs();
@@ -66,7 +66,8 @@ async function firstTrialStart(uid: string): Promise<number> {
   const base = Number.isFinite(created) ? created : Date.now();
   const start = Math.max(base, floor);
 
-  if (!user.email || !user.emailVerified) return start;
+  /* Unverified: no ledger entry; the Coach trial cap is marked on the billing record instead (COACH-CAP-001). */
+  if (!user.email || !user.emailVerified) return { start, unverified: true };
 
   const ledger = ledgerDoc(user.email);
   return getAdminDb().runTransaction(async (tx) => {
@@ -74,11 +75,11 @@ async function firstTrialStart(uid: string): Promise<number> {
     const recorded = existing.exists
       ? (existing.data() as { trialStartedAtMs?: number }).trialStartedAtMs
       : undefined;
-    if (typeof recorded === "number") return recorded;
+    if (typeof recorded === "number") return { start: recorded, unverified: false };
 
     /* coachCap (COACH-CAP-001): a trial first recorded by this code is the one the Coach trial cap applies to. */
     tx.set(ledger, { trialStartedAtMs: start, createdAtMs: Date.now(), coachCap: COACH_CAP_MARKER });
-    return start;
+    return { start, unverified: false };
   });
 }
 
@@ -111,13 +112,19 @@ export const getBillingState = cache(async (uid: string): Promise<BillingState> 
 
   let trialStartedAtMs = record.trialStartedAtMs;
   if (trialStartedAtMs === null) {
-    trialStartedAtMs = await firstTrialStart(uid);
+    const first = await firstTrialStart(uid);
+    trialStartedAtMs = first.start;
+    /*
+     * COACH-CAP-001: the billing-record marker means "this trial started unverified, after this
+     * release". A verified start is decided by its ledger entry alone, so an account recreated on a
+     * pre-release (unmarked) ledger entry stays uncapped.
+     */
     await getAdminDb()
       .collection("users")
       .doc(uid)
       .collection("billing")
       .doc("current")
-      .set({ trialStartedAtMs, coachCap: COACH_CAP_MARKER, updatedAtMs: Date.now() }, { merge: true });
+      .set({ trialStartedAtMs, ...(first.unverified ? { coachCap: COACH_CAP_MARKER } : {}), updatedAtMs: Date.now() }, { merge: true });
   }
 
   const access = resolveAccess({
@@ -184,11 +191,23 @@ async function coachTrialCountDoc(uid: string) {
   const user = await getAdminAuth().getUser(uid);
   const verified = Boolean(user.email) && user.emailVerified === true;
   const db = getAdminDb();
-  const marker = verified
-    ? (await ledgerDoc(user.email!).get()).get("coachCap")
-    : (await db.collection("users").doc(uid).collection("billing").doc("current").get()).get("coachCap");
-  if (!trialIsCapped({ verified, ledgerMarker: marker, billingMarker: marker })) return null;
-  return db.collection(COACH_TRIAL_COLLECTION).doc(trialCapKey(verified ? trialLedgerKey(user.email!) : null, uid));
+  const billingMarker = async () => (await db.collection("users").doc(uid).collection("billing").doc("current").get()).get("coachCap");
+  if (verified) {
+    const ledger = await ledgerDoc(user.email!).get();
+    /* A marked ledger entry is a capped trial counted under the ledger key. */
+    if (ledger.exists && trialIsCapped({ verified: true, ledgerMarker: ledger.get("coachCap"), billingMarker: undefined })) {
+      return db.collection(COACH_TRIAL_COLLECTION).doc(trialCapKey(trialLedgerKey(user.email!), uid));
+    }
+    /*
+     * Kai's review: a trial started unverified has no marked ledger entry (verifying later writes
+     * none, because the trial start is already recorded; an older unmarked entry for the same email
+     * may exist), so it keeps its billing-record marker and its uid-{uid} count. Without this,
+     * verifying would orphan the replies already used. With neither marker it is a pre-release
+     * trial and never capped.
+     */
+  }
+  if (!trialIsCapped({ verified: false, ledgerMarker: undefined, billingMarker: await billingMarker() })) return null;
+  return db.collection(COACH_TRIAL_COLLECTION).doc(trialCapKey(null, uid));
 }
 
 /**

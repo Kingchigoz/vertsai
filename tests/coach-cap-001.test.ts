@@ -448,6 +448,43 @@ describe("COACH-CAP-001 trial cap (lib/billing/access)", () => {
     assert.equal(cap.trialCapKey(null, "u2"), "uid-u2");
   });
 
+  it("unverified then verified: the trial keeps its uid count, the next send is refused as trial-limit with no model call, the counter shows 0 (Kai review)", async () => {
+    const w = billingWorld();
+    w.people.set("u9", { email: "placeholderuser@gmail.com", emailVerified: false });
+    await w.access.getBillingState("u9");
+    await reserveN(w, "u9", 20);
+    w.people.set("u9", { email: "placeholderuser@gmail.com", emailVerified: true });
+    await w.access.getBillingState("u9");
+    assert.equal([...w.store.keys()].some((k) => k.startsWith("trialLedger/")), false, "verifying writes no ledger entry");
+    assert.equal(await w.access.coachTrialRepliesLeft("u9"), 0);
+    assert.equal((await w.access.reserveCoachTrialReply("u9")).kind, "limit");
+
+    const c = conversations();
+    seed(c);
+    const p = pipeline(c, { trialCap: () => w.access.reserveCoachTrialReply("u9") });
+    const outcome = await p.ask();
+    assert.equal(outcome.category, "trial-limit");
+    assert.equal(outcome.dispatched, 0);
+    assert.equal(p.dispatches.length, 0);
+    assert.equal(countAt(w, "uid-u9"), 20);
+  });
+
+  it("unverified then verified with an older unmarked ledger entry for the same address: still counted under uid, still refused (Kai review)", async () => {
+    const w = billingWorld();
+    const key = w.access.trialLedgerKey("placeholderuser@gmail.com");
+    w.store.set(`trialLedger/${key}`, { trialStartedAtMs: FLOOR, createdAtMs: FLOOR - 1 });
+    w.people.set("u10", { email: "placeholderuser@gmail.com", emailVerified: false });
+    await w.access.getBillingState("u10");
+    assert.equal(w.store.get("users/u10/billing/current")?.coachCap, cap.COACH_CAP_MARKER);
+    await reserveN(w, "u10", 20);
+    w.people.set("u10", { email: "placeholderuser@gmail.com", emailVerified: true });
+    await w.access.getBillingState("u10");
+    assert.equal(w.store.get(`trialLedger/${key}`)?.coachCap, undefined, "the older entry is never re-marked");
+    assert.equal(await w.access.coachTrialRepliesLeft("u10"), 0);
+    assert.equal((await w.access.reserveCoachTrialReply("u10")).kind, "limit");
+    assert.equal(countAt(w, "uid-u10"), 20);
+  });
+
   it("a trial whose ledger entry existed before this release is not capped, even with its start moved to the floor", async () => {
     const w = billingWorld();
     w.people.set("u3", verified("placeholderuser@gmail.com"));
@@ -455,6 +492,7 @@ describe("COACH-CAP-001 trial cap (lib/billing/access)", () => {
     w.store.set(`trialLedger/${key}`, { trialStartedAtMs: FLOOR, createdAtMs: FLOOR - 1 });
     await w.access.getBillingState("u3");
     assert.equal(w.store.get(`trialLedger/${key}`)?.coachCap, undefined, "an existing entry is never re-marked");
+    assert.equal(w.store.get("users/u3/billing/current")?.coachCap, undefined, "a verified start never marks the billing record");
     assert.equal((await w.access.reserveCoachTrialReply("u3")).kind, "bypass");
     assert.equal(await w.access.coachTrialRepliesLeft("u3"), null, "no counter");
     assert.equal(w.store.has(`${cap.COACH_TRIAL_COLLECTION}/${key}`), false);

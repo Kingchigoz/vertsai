@@ -89,18 +89,30 @@ export function isPricingQuestion(question: string): boolean {
 
 /**
  * SYN-132 (KB v0.2.8): Coach daily replies, reply limits or caps, when they reset, and plans or paid
- * vs free. The daily limit is out of trader text until billing is on and trial wording is on hold,
+ * vs free (BILLING_PLANS). The daily limit is out of trader text until billing is on and trial wording is on hold,
  * so a person answers, even when KB-004 Limits matches. Conversation length is not caught here.
  */
 const LIMITS_AND_PLANS = [
   /\b(daily|per day|a day|each day|every day)\b.*\b(repl(y|ies)|limits?|caps?)\b/i,
   /\brepl(y|ies)\b.*\b(daily|per day|a day|each day|every day|limits?|caps?|capped)\b/i,
   /\b(limits?|caps?)\b.*\b(reset|resets|resetting)\b|\b(reset|resets|resetting)\b.*\b(limits?|caps?|repl(y|ies))\b|\breset time\b/i,
-  /\b(plan|plans|paid|free)\b/i,
+];
+
+/**
+ * Plans and paid vs free, only in billing phrases: "trading plan", "plan adherence", "follow my
+ * plan", "free of", "error-free" and "paid out" are trading or ordinary words and still get answers.
+ */
+const BILLING_PLANS = [
+  /(?<!-)\b(paid|free|pro|premium|billing|subscription) plans?\b/i,
+  /(?<!\b(?:follow|follows|following|followed|stick to|sticking to|stuck to|keep to|break|breaking|broke)\s)\b(my|your) plans?\b(?!\s+adherence)/i,
+  /\bplans? (price|prices|pricing|cost|costs)\b/i,
+  /\b(upgrade|upgrades|upgrading|upgraded|premium)\b/i,
+  /(?<!-)\b(paid|free) (users?|version|versions|tier|tiers|accounts?|members?|members)\b/i,
+  /\bfor free\b/i,
 ];
 
 export function isLimitOrPlanQuestion(question: string): boolean {
-  return LIMITS_AND_PLANS.some((pattern) => pattern.test(question));
+  return LIMITS_AND_PLANS.some((pattern) => pattern.test(question)) || BILLING_PLANS.some((pattern) => pattern.test(question));
 }
 
 /**

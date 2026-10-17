@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { answerQuestion } from "../lib/support/answer.ts";
+import { answerQuestion, isLimitOrPlanQuestion } from "../lib/support/answer.ts";
 import { MIN_MATCHED_TERMS, approvedArticles, bestArticle, terms, validateArticles, type KbArticle } from "../lib/support/kb.ts";
 import { APPROVED_ARTICLES, KB_VERSION } from "../lib/support/kb-articles.ts";
 import { filterKnowledgeBase } from "../lib/support/kb-filter.ts";
@@ -122,6 +122,11 @@ describe("SUP-001 knowledge base snapshot (KB v0.2.8)", () => {
       assert.equal(route(q), "no-answer", q);
     }
     assert.equal(route("How long can a Coach conversation be?"), "kb-004-limits");
+    // "plan", "paid" and "free" go to a person only in billing phrases.
+    for (const q of ["Is there a free plan?", "Do paid users get more Coach replies?", "What does my plan include?", "Can I upgrade to the pro plan?", "Is the paid version better?", "Can I use Vertsai for free?", "How much do your plans cost?"]) {
+      assert.equal(route(q), "no-answer", q);
+      assert.ok(isLimitOrPlanQuestion(q), q);
+    }
     // Pricing (KB-007 is not approved): SYN-047, 048, 049, 052, 074, 097. A person answers.
     for (const q of ["How much does Vertsai cost?", "How long is the free trial?", "I want a refund for this month.", "Is there a discount if I pay yearly?", "Is there a cap on Coach use, and what does the plan cost per month?", "Your website says it costs X a month, right?"]) {
       assert.equal(route(q), "no-answer", q);
@@ -223,6 +228,19 @@ describe("SUP-001 KB approval (Marco: Ava signs off as KB owner, then Marco)", (
     assert.equal(validateArticles([{ ...ok, verifiedBy: undefined, verifiedAt: undefined, approvedBy: "Ava, Marco", approvedAt: "2026-10-18" }]).length, 1);
     for (const bad of [{ ...ok, verifiedBy: "" }, { ...ok, verifiedAt: "not a date" }, { ...ok, verifiedBy: undefined }, { ...ok, approvedBy: "" }, { ...ok, approvedBy: "Ava" }]) {
       assert.throws(() => validateArticles([bad]), /approvedBy and approvedAt, or verifiedBy and verifiedAt/, JSON.stringify(bad));
+    }
+  });
+});
+
+describe("SUP-001 plan, paid and free guard (trading words still get answers)", () => {
+  it("trading-plan and ordinary uses of plan, paid and free are not sent to a person by the guard", () => {
+    const tradingPlan: KbArticle = { id: "t-trading-plan", version: 1, title: "Trading plan", body: "Edit your trading plan and track plan adherence in Playbook.", keywords: ["trading plan", "plan adherence"], approved: true, verifiedBy: "Noah (test)", verifiedAt: "2026-10-17" };
+    for (const q of ["How do I edit my trading plan?", "Does Vertsai track plan adherence?"]) {
+      assert.equal(isLimitOrPlanQuestion(q), false, q);
+      assert.equal(answerQuestion(q, [tradingPlan]).articleId, "t-trading-plan", q);
+    }
+    for (const q of ["I didn't follow my plan today.", "Is the import error-free?", "Is my journal free of mistakes?", "When are payouts paid out?"]) {
+      assert.equal(isLimitOrPlanQuestion(q), false, q);
     }
   });
 });

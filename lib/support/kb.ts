@@ -1,7 +1,7 @@
 /**
  * SUP-001: Sophia's knowledge base. Sophia answers ONLY from articles that are approved (Ava's
- * approval, recorded on the article). There is no approved help content in the repository yet, so
- * the shipped set (kb-articles.ts) is empty and Sophia offers a person for every question.
+ * approval, recorded on the article). The shipped set (kb-articles.ts) is the approved snapshot of
+ * Ava's KB v0.2.6; when no approved article answers a question, Sophia offers a person.
  *
  * Retrieval picks an approved article on the server; Sophia's answer is that article's own text,
  * cited by title. No model is called, so nothing outside Vertsai's own database sees a chat.
@@ -55,7 +55,8 @@ export function approvedArticles(input: readonly unknown[] = APPROVED_ARTICLES):
   return validateArticles(input).filter((a) => a.approved);
 }
 
-const STOP = new Set("a an and are as at be can do does for from have how i in is it me my of on or the to what when where which who why will with you your".split(" "));
+/* "vertsai" is in nearly every article, so on its own it says nothing about which one answers. */
+const STOP = new Set("a an and are as at be can do does for from have how i in is it me my of on or the to what when where which who why will with you your vertsai".split(" "));
 
 export function terms(text: string): string[] {
   return [...new Set(text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((t) => t.length > 1 && !STOP.has(t)))];
@@ -83,5 +84,13 @@ export function bestArticle(question: string, articles: readonly KbArticle[]): K
       bestScore = score;
     }
   }
-  return bestScore >= MATCH_THRESHOLD ? best : null;
+  return bestScore >= MATCH_THRESHOLD && best && matchedTerms(question, best) >= MIN_MATCHED_TERMS ? best : null;
+}
+
+/** At least two different words of the question must appear in the article, so one shared word never picks it. */
+export const MIN_MATCHED_TERMS = 2;
+
+export function matchedTerms(question: string, article: KbArticle): number {
+  const words = new Set([...terms(article.title), ...article.keywords.flatMap(terms), ...terms(article.body)]);
+  return terms(question).filter((t) => words.has(t)).length;
 }

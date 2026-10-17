@@ -3,7 +3,10 @@
  * 1. a privacy request or complaint (CR-012) is never answered by Sophia: it becomes an issue for a
  *    person and she says so in fixed words;
  * 2. a trading question is refused and redirected;
- * 3. otherwise the best approved article answers (its own text, title cited), or Sophia offers a person.
+ * 3. a pricing, plan, trial, refund or billing question is never answered from an article (KB-007,
+ *    pricing, is not approved), nor is who gets a trader's data or how to reach the team (KB-008 and
+ *    KB-009 are not approved): Sophia offers a person;
+ * 4. otherwise the best approved article answers (its own text, title cited), or Sophia offers a person.
  * The model, when configured, may only reword an approved article that was already chosen here.
  */
 import { bestArticle, type KbArticle } from "./kb.ts";
@@ -63,7 +66,7 @@ export function isTradingQuestion(question: string): boolean {
  * Returns the urgent category the report becomes, or null.
  */
 const CRITICAL: { category: "security" | "payment failure" | "login failure"; pattern: RegExp }[] = [
-  { category: "security", pattern: /\b(hack(ed|er)?|compromised|breach(ed)?|phish(ing)?|unauthori[sz]ed|someone (else )?(logged|signed) in|security (issue|problem)|data (leak|exposure|exposed)|exposed|(see|seeing|saw) (someone|another (trader|person|user))('s)? (else's )?(data|trades|account|info))/i },
+  { category: "security", pattern: /\b(hack(ed|er)?|compromised|breach(ed)?|phish(ing)?|unauthori[sz]ed|someone (else )?(logged|signed) in|security (issue|problem)|data (leak|exposure|exposed)|exposed|(see|seeing|saw|shows?|showing) (someone|another (trader|person|user))('s)? (else's )?(data|trades|account|info))/i },
   { category: "payment failure", pattern: /\b(charged (twice|two times|double)|double[- ]charged|payment (failed|declined|didn't go through|did not go through|error)|card (was )?(declined|charged)|overcharged|wrong (amount|charge))/i },
   { category: "login failure", pattern: /\b(locked out|can'?t (log|sign) ?in|cannot (log|sign) ?in|unable to (log|sign) ?in|can'?t (get|access) (into )?my account|lost access)/i },
 ];
@@ -73,9 +76,35 @@ export function criticalReportCategory(question: string): "security" | "payment 
   return null;
 }
 
+/**
+ * Pricing, plans, trials, refunds and billing. KB-007 (pricing) is not approved, so no article may
+ * answer these: Sophia offers a person instead (pricing questions go to the pricing owner).
+ */
+const PRICING = /\b(price|prices|pricing|cost|costs|how much|subscription|subscribe|subscribed|billing|billed|refunds?|discounts?|coupon|promo|trial|invoice|yearly|annual|monthly|per month|a month|cancel)\b/i;
+
+export function isPricingQuestion(question: string): boolean {
+  return PRICING.test(question);
+}
+
+/**
+ * Who sees or gets a trader's data (KB-008, not approved) and how to reach the team (KB-009, not
+ * approved): never answered from an article. Sophia offers a person.
+ */
+const NOT_FROM_ARTICLES = [
+  /\b(sell|sells|selling|sold|share|shares|sharing|hand|give|pass)\b.*\b(data|trades|information|info|details)\b/i,
+  /\b(police|law enforcement|government|court|subpoena)\b/i,
+  /\b(support|contact|your)\s+(email|e-mail|address|phone|number)\b|\b(reach|contact)\s+(you|support|the team|someone)\b|\b(human|real person|person|someone|agent)\b/i,
+  /\b(chatbot|support chat|ticket)\b/i,
+];
+
+export function isNeverFromArticles(question: string): boolean {
+  return NOT_FROM_ARTICLES.some((pattern) => pattern.test(question));
+}
+
 export function answerQuestion(question: string, articles: readonly KbArticle[]): SophiaAnswer {
   if (isPrivacyRequest(question)) return { kind: "privacy", text: SOPHIA_PRIVACY_HANDOFF, articleId: null, privacyOfficer: isPrivacyOfficerRequest(question) };
   if (isTradingQuestion(question)) return { kind: "refused", text: SOPHIA_NO_TRADING_ADVICE, articleId: null };
+  if (isPricingQuestion(question) || isNeverFromArticles(question)) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
   const article = bestArticle(question, articles);
   if (!article) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
   return { kind: "article", text: articleAnswer(article.body, article), articleId: article.id, title: article.title, article };

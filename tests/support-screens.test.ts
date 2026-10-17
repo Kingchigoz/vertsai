@@ -6,6 +6,7 @@ import { join } from "node:path";
 import * as copy from "../lib/support/copy.ts";
 import { KbArticleError, approvedArticles, validateArticles } from "../lib/support/kb.ts";
 import { APPROVED_ARTICLES } from "../lib/support/kb-articles.ts";
+import { KB_SNAPSHOT } from "../lib/support/kb-snapshot.ts";
 import { SUPPORT_COLLECTION_NAMES } from "../lib/support/model.ts";
 
 function walk(dir: string): string[] {
@@ -45,9 +46,10 @@ describe("SUP-001 Sophia screens", () => {
     assert.match(s, /If Sophia isn&apos;t working, email <a href=\{`mailto:\$\{CONTACT_EMAIL\}`\} className="s-link">\{CONTACT_EMAIL\}<\/a>\./);
   });
 
-  it("the knowledge base ships empty; only approved, well-formed articles are ever offered", () => {
-    assert.deepEqual([...APPROVED_ARTICLES], []);
-    assert.deepEqual(approvedArticles(), []);
+  it("the knowledge base is the approved KB snapshot, with the empty fallback; only approved, well-formed articles are ever offered", () => {
+    assert.deepEqual([...APPROVED_ARTICLES], [...KB_SNAPSHOT.articles]);
+    assert.deepEqual(approvedArticles().map((a) => a.id), KB_SNAPSHOT.articles.map((a) => a.id));
+    assert.deepEqual(approvedArticles([]), []);
     const ok = { id: "a-1", version: 1, title: "T", body: "B", keywords: [], approved: true, approvedBy: "Ava", approvedAt: "2026-10-17" };
     assert.deepEqual(approvedArticles([ok, { ...ok, id: "a-2", approved: false, approvedBy: "", approvedAt: "" }]).map((a) => a.id), ["a-1"]);
     for (const bad of [{ ...ok, id: "Bad Id" }, { ...ok, version: 0 }, { ...ok, body: "" }, { ...ok, approvedBy: "" }, { ...ok, approved: "yes" }]) {

@@ -43,18 +43,18 @@ async function seed(m: Mem) {
   return { id: i.id, other: other.id };
 }
 
-/** The kept set after a cut-down: the issue, its messages, audit and shared items, all accountDeleted, no expireAt. */
+/** The kept set after a cut-down: the issue, its messages, audit, shared items and notes, all accountDeleted, no expireAt. */
 function assertCutDown(m: Mem, id: string) {
   const kept = ofTrader(m, T.uid);
   assert.ok(kept.includes(`${C.issues}:${id}`));
   for (const key of kept) {
     const [c, docId] = key.split(":") as [string, string];
-    assert.ok([C.issues, C.messages, C.audit, C.sharedItems].includes(c as never), `${key} is not in the kept set`);
+    assert.ok([C.issues, C.messages, C.audit, C.sharedItems, C.notes].includes(c as never), `${key} is not in the kept set`);
     const d = m.col(c).get(docId)!;
     assert.equal(d.accountDeleted, true, key);
     assert.ok(!("expireAt" in d), `${key} keeps no expireAt under hold`);
   }
-  assert.equal(m.docs(C.notes).filter((n) => n.uid === T.uid).length, 0);
+  assert.deepEqual(m.docs(C.notes).filter((n) => n.uid === T.uid).map((n) => n.issueId), [id], "the held issue's note is kept");
 }
 
 describe("SUP-001 hold copies (deletion-log holds/{recordId})", () => {

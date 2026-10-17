@@ -49,10 +49,12 @@ describe("SUP-001 / CR-010 deletion", () => {
     const heldMessages = m.docs(C.messages).filter((d) => d.issueId === ids.held).map((d) => `${C.messages}:${d.id}`);
     const heldAudit = m.docs(C.audit).filter((d) => d.issueId === ids.held).map((d) => `${C.audit}:${d.id}`);
     const heldShared = m.docs(C.sharedItems).filter((d) => d.issueId === ids.held).map((d) => `${C.sharedItems}:${d.id}`);
+    const heldNotes = m.docs(C.notes).filter((d) => d.issueId === ids.held).map((d) => `${C.notes}:${d.id}`);
+    assert.equal(heldNotes.length, 1);
     assert.equal(heldShared.length, 2, "the chat's share joined the issue, plus one shared on the issue");
     const { log, entries } = memoryLog();
     const counts = await deleteAccountData({ log, steps: steps(m), now: m.ctx.now }, T.uid);
-    const expected = [`${C.issues}:${ids.held}`, ...heldMessages, ...heldAudit, ...heldShared].sort();
+    const expected = [`${C.issues}:${ids.held}`, ...heldMessages, ...heldAudit, ...heldShared, ...heldNotes].sort();
     assert.deepEqual(ofTrader(m, T.uid), expected);
     assert.equal(counts.support!.retainedHeldIssues, 1);
     assert.equal(counts.support!.retainedRecords, expected.length);
@@ -62,7 +64,7 @@ describe("SUP-001 / CR-010 deletion", () => {
       assert.equal(d.accountDeleted, true, key);
       assert.deepEqual(d.accountDeletedAt, m.now, key);
     }
-    assert.equal(m.docs(C.notes).filter((n) => n.uid === T.uid).length, 0, "internal notes on the held issue are deleted (ruling)");
+    assert.deepEqual(m.docs(C.notes).filter((n) => n.uid === T.uid).map((n) => n.issueId), [ids.held], "notes on the held issue kept; notes on the unheld issue deleted (Victoria)");
     assert.equal(m.docs(C.chats).filter((n) => n.uid === T.uid).length, 0);
     assert.equal(m.docs(C.usage).filter((n) => n.uid === T.uid).length, 0);
     assert.equal(JSON.stringify(ofTrader(m, KEEP.uid).map((k) => m.col(k.split(":")[0]!).get(k.split(":")[1]!))), otherBefore, "another trader's records are untouched");
@@ -205,7 +207,8 @@ describe("SUP-001 / CR-010 deletion", () => {
     assert.match(doc, /weekly backups are kept 35 days and point-in-time recovery 7 days/);
     assert.match(doc, /nothing is released or deleted until the email they wrote from matches the account's sign-in email/);
     assert.match(doc, /subject contains "Privacy Officer" is a privacy request/);
-    assert.match(doc, /including internal notes on the held issue/);
+    assert.match(doc, /the internal notes on that issue are kept/);
+    assert.match(doc, /including internal notes on issues that are not held/);
     assert.ok(!new RegExp(`\\b${100 + 5}\\b`).test(doc), "no superseded retention figure");
   });
 });

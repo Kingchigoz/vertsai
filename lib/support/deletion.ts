@@ -4,11 +4,13 @@
  *
  * ─── Held records (Victoria's ruling via Atlas, 2026-10-17: a legal hold wins) ───────────────
  * For each issue under a legal or dispute hold, ONLY these are kept: the issue record, its
- * messages, its audit trail and the items the trader shared on it. Each kept record is marked
- * accountDeleted / accountDeletedAt. Everything else of the trader's (other issues, every chat,
- * internal notes, including those on the held issue, and the usage counter) is deleted. No
- * tombstone is written for a kept record until its hold is lifted (lib/support/service
- * liftIssueHold), which deletes it with its children and writes a supportIssue tombstone.
+ * messages, its audit trail, the items the trader shared on it, and the internal notes on that
+ * issue itself (Victoria's ruling on open question 7: notes may be dispute evidence; they stay
+ * admin-only, firestore.rules). Each kept record is marked accountDeleted / accountDeletedAt.
+ * Everything else of the trader's (other issues and their notes, every chat, and the usage
+ * counter) is deleted. No tombstone is written for a kept record until its hold is lifted
+ * (lib/support/service liftIssueHold), which deletes it with all its children, kept notes
+ * included, and writes a supportIssue tombstone.
  *
  * ─── Which issues count as held: hold copies first (Atlas/Nora, restore precedence) ─────────
  * When the hold copies from the deletion-log database are passed in (`holds`), they decide:
@@ -25,8 +27,8 @@ import { setExpireAt } from "./lifecycle.ts";
 import { SUPPORT_COLLECTIONS as C, SUPPORT_COLLECTION_NAMES, type SupportCollection } from "./model.ts";
 import type { SupportContext, SupportDoc } from "./store.ts";
 
-/** Child collections kept with a held issue. Internal notes are deliberately not in this list. */
-export const HELD_ISSUE_KEPT_CHILDREN: readonly SupportCollection[] = [C.messages, C.audit, C.sharedItems];
+/** Child collections kept with a held issue: only records carrying that issue's own id. */
+export const HELD_ISSUE_KEPT_CHILDREN: readonly SupportCollection[] = [C.messages, C.audit, C.sharedItems, C.notes];
 
 export interface SupportDeletionCounts {
   deleted: number;

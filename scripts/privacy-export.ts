@@ -31,7 +31,8 @@ export async function main(args: readonly string[] = process.argv.slice(2)): Pro
   const verifiedTarget = assertOutsideRepository(target, repoRoots);
   writeFileSync(verifiedTarget, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
   console.log(verifiedTarget);
-  console.log(JSON.stringify({ sections: Object.fromEntries(Object.entries(result.sections).map(([section, data]) => [section, countExportDocuments(data)])), internal_notes: result.internal_notes.notes.length, stripped: result.stripped.length }));
+  console.log(`Manual download checklist: ${result.storage_files_for_manual_download.length} Cloud Storage files (see storage_files_for_manual_download)`);
+  console.log(JSON.stringify({ sections: Object.fromEntries(Object.entries(result.sections).map(([section, data]) => [section, countExportDocuments(data)])), internal_notes: { notes: result.internal_notes.notes.length, audit: result.internal_notes.audit.length, issue_admin_fields: Object.keys(result.internal_notes.issue_admin_fields).length }, storage_files_for_manual_download: result.storage_files_for_manual_download.length, stripped: result.stripped.length }));
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

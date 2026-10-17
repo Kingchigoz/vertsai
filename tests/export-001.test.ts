@@ -9,7 +9,7 @@ import {
   EXPORT_EXCLUSIONS, EXPORT_MAP, findUnaccountedCollections, INTERNAL_NOTES_REVIEW,
   normaliseTrialEmail, parsePrivacyExportArgs, parseUserScopedCollectionsFromRules,
   resolveExportPath, SECRET_STRIP_PATTERNS, stripComments,
-  SUP001_SUPPORT_COLLECTIONS, trialLedgerKey,
+  SUP001_SUPPORT_COLLECTIONS, SUPPORT_ISSUE_ADMIN_FIELDS, trialLedgerKey,
 } from "../lib/privacy/export.ts";
 import { main } from "../scripts/privacy-export.ts";
 import { PrivacyFakeFirestore } from "./helpers/privacy-fake-firestore.ts";
@@ -46,7 +46,24 @@ function seeded() {
     }
     seed(`${root}/preferences/coach`, { ...data, coachProfile: true });
     seed(`${root}/billing/trialNote`, data);
-    for (const name of SUP001_SUPPORT_COLLECTIONS) seed(`${name}/${uid}-record`, { ...data, text: name === "supportNotes" ? `internal-${marker}-note` : `${marker}-${name}` });
+    const suffix = uid === uidA ? "A" : "B";
+    for (const name of SUP001_SUPPORT_COLLECTIONS) seed(`${name}/${uid}-record`, {
+      ...data, text: name === "supportNotes" ? `internal-${marker}-note` : `${marker}-${name}`,
+      ...(name === "supportIssues" ? {
+        summary: `summary-${suffix}`, status: "team on it", ownerEmail: `owner-admin-${suffix}@example.test`,
+        evidence: `evidence-marker-${suffix}`, holdReason: suffix === "A" ? "chargeback" : "refund_dispute",
+        holdPlacedBy: `hold-placer-${suffix}@example.test`, holdStartedAt: new Date(`2026-10-${suffix === "A" ? "11" : "12"}T00:00:00Z`),
+        holdReviewedAt: new Date(`2026-10-${suffix === "A" ? "13" : "14"}T00:00:00Z`),
+      } : {}),
+      ...(name === "supportAudit" ? { detail: `audit-marker-${suffix}` } : {}),
+    });
+    Object.assign(entries.find(([path]) => path === `${root}/trades/record/screenshots/entry`)![1], {
+      storagePath: `${root}/trades/record/screenshots/entry/original.png`,
+      previewPath: `${root}/trades/record/screenshots/entry/preview.webp`, status: "ready",
+    });
+    Object.assign(entries.find(([path]) => path === `${root}/setups/record/examples/entry`)![1], {
+      storagePath: `${root}/setups/record/examples/entry/original.jpg`, status: "pending",
+    });
     seed(`trialLedger/${trialLedgerKey(email)}`, data);
     seed(`coachTrialReplies/${trialLedgerKey(email)}`, data);
     seed(`coachTrialReplies/uid-${uid}`, data);
@@ -98,7 +115,7 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(result.uid, uidA);
     assert.equal(result.generatedAt, now.toISOString());
     const serialized = JSON.stringify(result);
-    for (const forbidden of [uidB, "b@example.test", "only-B-content", "internal-only-B-content-note"]) assert.ok(!serialized.includes(forbidden), forbidden);
+    for (const forbidden of [uidB, "b@example.test", "only-B-content", "internal-only-B-content-note", "owner-admin-B@example.test", "evidence-marker-B", "hold-placer-B@example.test", "audit-marker-B", "refund_dispute", "2026-10-12T00:00:00.000Z", "2026-10-14T00:00:00.000Z"]) assert.ok(!serialized.includes(forbidden), forbidden);
     for (const name of Object.keys(EXPORT_MAP)) assert.ok(serialized.includes(name), `exported ${name}`);
     assert.equal(result.sections.settings.length, 1);
     assert.equal(result.sections.coach.profile.preferences[0].id, "coach");
@@ -114,6 +131,7 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(result.sections.billing.coachTrialReplies.length, 2);
     for (const name of direct.filter((name) => name.startsWith("import"))) assert.ok(result.sections.imports[name].length > 0);
     for (const rows of Object.values(result.sections.support)) assert.equal(rows.length, 1);
+    assert.deepEqual(Object.keys(result.sections.support), ["issues", "chats", "messages", "sharedItems", "usage"]);
     assert.deepEqual(db.queryCalls.map(({ path, field, op, value }) => [path, field, op, value]), SUP001_SUPPORT_COLLECTIONS.map((name) => [name, "uid", "==", uidA]));
     assert.deepEqual(result.warnings, []);
     assert.deepEqual(db.writes, []);
@@ -127,6 +145,81 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(result.internal_notes.reviewNote, reviewNote);
     assert.ok(!JSON.stringify(result.sections).includes("internal-only-A-content-note"));
     assert.ok(!JSON.stringify(result.sections).includes("supportNotes"));
+    assert.equal(EXPORT_MAP.supportAudit, "internal_notes.audit");
+    assert.equal(result.internal_notes.audit.length, 1);
+    assert.equal((result.internal_notes.audit[0].data as Record<string, unknown>).detail, "audit-marker-A");
+    assert.deepEqual(SUPPORT_ISSUE_ADMIN_FIELDS, ["ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt"]);
+    assert.deepEqual(result.internal_notes.issue_admin_fields, {
+      [`${uidA}-record`]: { path: `supportIssues/${uidA}-record`, fields: {
+        ownerEmail: "owner-admin-A@example.test", evidence: "evidence-marker-A", holdReason: "chargeback",
+        holdStartedAt: "2026-10-11T00:00:00.000Z", holdPlacedBy: "hold-placer-A@example.test", holdReviewedAt: "2026-10-13T00:00:00.000Z",
+      } },
+    });
+    const issue = result.sections.support.issues[0].data as Record<string, unknown>;
+    assert.equal(issue.summary, "summary-A");
+    assert.equal(issue.status, "team on it");
+    assert.ok(!Object.hasOwn(result.sections.support, "audit"));
+    const publicSections = JSON.stringify(result.sections);
+    for (const field of SUPPORT_ISSUE_ADMIN_FIELDS) assert.ok(!publicSections.includes(field), field);
+    for (const marker of ["owner-admin-A@example.test", "evidence-marker-A", "chargeback", "hold-placer-A@example.test", "2026-10-11T00:00:00.000Z", "2026-10-13T00:00:00.000Z", "audit-marker-A"]) {
+      assert.ok(JSON.stringify(result.internal_notes).includes(marker), marker);
+      assert.ok(!publicSections.includes(marker), marker);
+    }
+  });
+
+  it("lists exactly A's original and preview files, sorted by path", async () => {
+    const result = await buildPrivacyExport(seeded(), uidA, { now });
+    const example = `users/${uidA}/setups/record/examples/entry`;
+    const screenshot = `users/${uidA}/trades/record/screenshots/entry`;
+    assert.deepEqual(result.storage_files_for_manual_download, [
+      { path: `${example}/original.jpg`, kind: "original", parent: "setups", parentId: "record", recordCollection: "examples", recordId: "entry", recordPath: example, status: "pending" },
+      { path: `${screenshot}/original.png`, kind: "original", parent: "trades", parentId: "record", recordCollection: "screenshots", recordId: "entry", recordPath: screenshot, status: "ready" },
+      { path: `${screenshot}/preview.webp`, kind: "preview", parent: "trades", parentId: "record", recordCollection: "screenshots", recordId: "entry", recordPath: screenshot, status: "ready" },
+    ]);
+    assert.ok(!JSON.stringify(result).includes(uidB));
+  });
+
+  it("omits foreign storage paths from the checklist and never discloses them in warnings", async () => {
+    const db = seeded();
+    const foreignPath = `users/${uidB}/trades/record/screenshots/foreign/original.png`;
+    Object.assign(db.documents.get(`users/${uidA}/trades/record/screenshots/entry`)!, { previewPath: foreignPath });
+    const result = await buildPrivacyExport(db, uidA, { now });
+    assert.equal(result.storage_files_for_manual_download.length, 2);
+    assert.ok(!JSON.stringify(result.storage_files_for_manual_download).includes(uidB));
+    assert.deepEqual(result.warnings, ["Omitted manual download file: storage path did not belong to the requested account."]);
+    assert.ok(!JSON.stringify(result.warnings).includes(foreignPath));
+    assert.ok(!JSON.stringify(result.warnings).includes(uidB));
+  });
+
+  it("finds storage fields anywhere in the subtree before stripping and de-duplicates paths", async () => {
+    const path = `users/${uidA}/misc/original.png`;
+    const profilePreview = `users/${uidA}/profile/preview.webp`;
+    const recordPath = `users/${uidA}/accounts/missing/days/day`;
+    const db = new PrivacyFakeFirestore([
+      [`users/${uidA}`, { nested: [{ previewPath: profilePreview }] }],
+      [recordPath, { secretContainer: [{ storagePath: path }, { storagePath: path }], previewPath: "", ignored: { storagePath: 42, previewPath: null } }],
+    ]);
+    const result = await buildPrivacyExport(db, uidA, { now });
+    assert.deepEqual(result.storage_files_for_manual_download, [
+      { path, kind: "original", parent: null, parentId: null, recordCollection: null, recordId: "day", recordPath, status: null },
+      { path: profilePreview, kind: "preview", parent: null, parentId: null, recordCollection: null, recordId: uidA, recordPath: `users/${uidA}`, status: null },
+    ]);
+    assert.ok(!JSON.stringify(result.sections).includes(path));
+  });
+
+  it("keeps present null admin fields, omits absent ones, and strips moved secrets", async () => {
+    const db = new PrivacyFakeFirestore([
+      ["supportIssues/with-fields", { uid: uidA, summary: "kept", ownerEmail: null, evidence: { text: "kept-evidence", accessToken: "moved-secret" } }],
+      ["supportIssues/no-fields", { uid: uidA, summary: "also-kept" }],
+      ["supportAudit/entry", { uid: uidA, detail: { text: "audit-kept", apiKey: "audit-secret" } }],
+    ]);
+    const result = await buildPrivacyExport(db, uidA, { now });
+    assert.deepEqual(result.internal_notes.issue_admin_fields, {
+      "with-fields": { path: "supportIssues/with-fields", fields: { ownerEmail: null, evidence: { text: "kept-evidence" } } },
+    });
+    assert.deepEqual(result.internal_notes.audit[0].data, { uid: uidA, detail: { text: "audit-kept" } });
+    for (const secret of ["moved-secret", "audit-secret"]) assert.ok(!JSON.stringify(result).includes(secret));
+    assert.deepEqual(result.stripped.map(({ path }) => path).sort(), ["supportAudit/entry#detail.apiKey", "supportIssues/with-fields#evidence.accessToken"]);
   });
 
   it("provides all empty sections and nested groups for an account with no data", async () => {
@@ -143,6 +236,9 @@ describe("EXPORT-001 read-only privacy export", () => {
       for (const rows of Object.values(group)) assert.deepEqual(rows, []);
     }
     assert.deepEqual(result.internal_notes.notes, []);
+    assert.deepEqual(result.internal_notes.audit, []);
+    assert.deepEqual(result.internal_notes.issue_admin_fields, {});
+    assert.deepEqual(result.storage_files_for_manual_download, []);
     assert.equal(countExportDocuments(result.sections), 0);
     assert.ok(result.warnings.some((warning) => warning.includes("email")));
     assert.deepEqual(db.writes, []);

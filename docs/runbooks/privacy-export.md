@@ -12,9 +12,12 @@ This is a manual operator procedure, not wired into the app. Only King runs this
    node --experimental-strip-types scripts/privacy-export.ts --uid VERIFIED_UID --project EXPLICIT_PROJECT_ID --out /private/tmp/privacy-delivery/export.json
    ```
 
-   The default output is `~/Developer/vertsai-tmp/privacy-exports/<uid>-<YYYYMMDDTHHMMSSZ>.json`. Output paths inside the repository are refused, including symlinks into it. New output directories use mode 0700; files use mode 0600 and exclusive creation. The terminal prints only the path, counts per section, the internal note count, and stripped-field count. Inspect warnings in the protected file; unknown direct user collections are preserved in `sections.other` with a warning. Resolve missing-email lookup warnings before delivery if email-keyed billing records should exist. Internal notes are separate in `internal_notes`, never in `sections.support`.
+   The default output is `~/Developer/vertsai-tmp/privacy-exports/<uid>-<YYYYMMDDTHHMMSSZ>.json`. Output paths inside the repository are refused, including symlinks into it. New output directories use mode 0700; files use mode 0600 and exclusive creation. The terminal prints only the output file path, counts per section, counts for internal notes/audit/issue admin fields, the manual download checklist total, and stripped-field count. Storage paths appear only in the protected file. Inspect warnings there; unknown direct user collections are preserved in `sections.other` with a warning. Resolve missing-email lookup warnings before delivery if email-keyed billing records should exist. Internal notes are separate in `internal_notes`, never in `sections.support`.
 4. King reviews internal notes before sending and removes anything that names another person.
-5. Deliver only to the account's sign-in email, through an expiring link. Never deliver to another address or send the file as a plain attachment. Fill each placeholder, confirm the explanation matches the live Privacy Policy, and include this CR-013 section C letter:
+
+   `internal_notes` contains the admin notes (`notes`), the support audit trail (`audit`), and the admin-only issue fields (`issue_admin_fields`: `ownerEmail`, `evidence`, `holdReason`, `holdStartedAt`, `holdPlacedBy`, `holdReviewedAt`). King reviews all three.
+5. King downloads each file listed in `storage_files_for_manual_download` from Cloud Storage (the project's default bucket), using that exact list. Add the files to the delivery package keeping their paths, and tick off each path; the stdout count is the checklist total. Record any path that cannot be downloaded in the request log. The export lists paths only; EXPORT-002 (post-launch) automates downloading the image files.
+6. Deliver only to the account's sign-in email, through an expiring link. Never deliver to another address or send the file as a plain attachment. Fill each placeholder, confirm the explanation matches the live Privacy Policy, and include this CR-013 section C letter:
 
 ```text
 Subject: Your Vertsai data
@@ -39,7 +42,7 @@ Vertsai
 
 The payment-provider line is added only once billing is live and the provider is confirmed. Add this exact line then: `{if billing live: - Our payment provider processes your payment details. We don't hold your card number.}`
 
-6. Record the date answered and outcome in the request log. Delete the local export file after delivery, including any reviewed local copy, and let the delivery link expire as promised.
+7. Record the date answered and outcome in the request log. Delete the local export file after delivery, including any reviewed local copy, and let the delivery link expire as promised.
 
 ## What is stripped and why
 
@@ -58,12 +61,12 @@ The payment-provider line is added only once billing is live and the provider is
 - `_importWorkerQueue`, `_importSourceCleanup`, `_importWorkerQuarantine`, `_importWorkerSlots`: operational job queues/slots; transient, hold no user content beyond ids, deleted after processing.
 - `importLearningCohorts`, `voters`, `exposures`, `importLearningTransitions`: cross-user aggregate learning statistics. Per-user markers are one-way hashes, not attributable without re-identification. The user's own `importLearningPrivate` record (including nested `cohorts`) IS exported.
 
-## Open item: Cloud Storage images
-
-Cloud Storage files (screenshot images, including playbook examples) are not in this Firestore export; only their metadata is included. This remains an open item: arrange verified access to the account's image files separately before claiming a complete copy of all personal information has been delivered.
-
 ## Coverage and format
 
 All mapped sections are present even when empty: profile, settings, trades, accounts, journal, reviews, coach (profile, commitments, chats, usage, development), playbook, calendar, insights, billing, imports, support, and other. Documents carry `id`, `path`, `data`, and recursively nested `subcollections`; journal entries also identify their trade. Timestamps become ISO strings, references become paths, geographic points become latitude/longitude objects, and bytes become explicitly labelled base64. Trial ledger ids reproduce billing email normalization: trim/lowercase, strip plus suffixes, map googlemail.com to gmail.com, remove Gmail local-part dots, then SHA-256. UID-keyed Coach trial replies are also checked. Missing profile email produces a warning.
+
+`sections.support` contains issues, chats, messages, shared items, and usage. Audit documents appear only in `internal_notes.audit`; the six admin-only issue fields are removed from the issue copies and stored by issue id in `internal_notes.issue_admin_fields` as `{ path, fields }`, retaining present null values. Admin notes remain in `internal_notes.notes`, alongside the unchanged `reviewNote`. Secret stripping applies to all three groups.
+
+The top-level `storage_files_for_manual_download` array lists original and preview paths discovered throughout the user's subtree before secret stripping, sorted by path and de-duplicated. Each entry carries `path`, `kind`, `parent`, `parentId`, `recordCollection`, `recordId`, `recordPath`, and `status`; unavailable scope or status values are null. Only paths starting with `users/<uid>/` are listed; rejected paths produce warnings without disclosing those paths. Cloud Storage bytes are downloaded manually in step 5.
 
 The completeness test unions user-scoped rules matches, literal collection usage in source (including attachment scope unions and Coach trial/support constants), and the seven declared SUP-001 collection names. Every discovered name must be mapped or explicitly excluded. SUP-001's admin-only deny blocks are recognized by their declared model names because those blocks have no client UID expression.

@@ -61,7 +61,7 @@ export const EXPORT_MAP: Readonly<Record<string, string>> = {
   importLearningPrivate: "imports.importLearningPrivate", cohorts: "imports (nested)",
   importWorkerAccounts: "imports.importWorkerAccounts", importWorkflowMeta: "imports.importWorkflowMeta",
   supportIssues: "support.issues", supportChats: "support.chats", supportMessages: "support.messages",
-  supportSharedItems: "support.sharedItems", supportAudit: "support.audit", supportUsage: "support.usage",
+  supportSharedItems: "support.sharedItems", supportAudit: "internal_notes.audit", supportUsage: "support.usage",
   supportNotes: "internal_notes.notes",
 };
 const queueReason = "Operational job queues/slots: transient, hold no user content beyond ids, deleted after processing.";
@@ -82,9 +82,22 @@ export const SECRET_STRIP_PATTERNS = [
   { pattern: /password|private_?key|credential|session_?cookie|authorization/i, reason: "authentication credential: not personal information" },
 ] as const;
 export const INTERNAL_NOTES_REVIEW = "King reviews internal notes before sending and removes anything that names another person.";
+export const SUPPORT_ISSUE_ADMIN_FIELDS = [
+  "ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt",
+] as const;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 interface StrippedField { path: string; field: string; reason: string }
 export interface ExportDocument { id: string; path: string; data: Json; subcollections: Record<string, ExportDocument[]> }
+export interface ManualDownloadFile {
+  path: string;
+  kind: "original" | "preview";
+  parent: "trades" | "setups" | null;
+  parentId: string | null;
+  recordCollection: "screenshots" | "examples" | null;
+  recordId: string;
+  recordPath: string;
+  status: "pending" | "ready" | null;
+}
 
 function jsonValue(value: unknown, docPath: string, fieldPath: string, stripped: StrippedField[]): Json {
   if (value == null) return null;
@@ -140,6 +153,43 @@ export async function buildPrivacyExport(db: ReadFirestore, uid: string, { now }
   const root = db.doc(`users/${uid}`);
   const snapshot = await root.get();
   const nestedInternalNotes: ExportDocument[] = [];
+  const audit: ExportDocument[] = [];
+  const issueAdminFields: Record<string, { path: string; fields: Json }> = {};
+  const storageFiles: ManualDownloadFile[] = [];
+  function collectStorageFiles(data: unknown, ref: ReadDocument): void {
+    const segments = ref.path.split("/");
+    const parentIndex = segments.findIndex((segment, index) => index >= 2 && index % 2 === 0 && (segment === "trades" || segment === "setups"));
+    const parent = parentIndex >= 0 ? segments[parentIndex] as "trades" | "setups" : null;
+    const collection = segments.at(-2);
+    const recordCollection = collection === "screenshots" || collection === "examples" ? collection : null;
+    const status = data && typeof data === "object" && "status" in data && (data.status === "pending" || data.status === "ready") ? data.status : null;
+    function visit(value: unknown): void {
+      if (!value || typeof value !== "object" || value instanceof Date || value instanceof Uint8Array) return;
+      if (Array.isArray(value)) { value.forEach(visit); return; }
+      const object = value as Record<string, unknown>;
+      if (typeof object.toDate === "function" || (typeof object.get === "function" && typeof object.collection === "function")) return;
+      for (const [field, item] of Object.entries(object)) {
+        if ((field === "storagePath" || field === "previewPath") && typeof item === "string" && item.trim()) {
+          if (!item.startsWith(`users/${uid}/`)) {
+            warnings.push("Omitted manual download file: storage path did not belong to the requested account.");
+          } else {
+            storageFiles.push({ path: item, kind: field === "storagePath" ? "original" : "preview", parent, parentId: parentIndex >= 0 ? segments[parentIndex + 1] : null, recordCollection, recordId: ref.id, recordPath: ref.path, status });
+          }
+        }
+        visit(item);
+      }
+    }
+    visit(data);
+  }
+  function exportData(data: Record<string, unknown> | undefined, ref: ReadDocument): Json {
+    if (ref.path.startsWith(`${root.path}/`) || ref.path === root.path) collectStorageFiles(data, ref);
+    if (ref.path.split("/").at(-2) !== "supportIssues" || !data) return jsonValue(data, ref.path, "", stripped);
+    const adminFields = Object.fromEntries(SUPPORT_ISSUE_ADMIN_FIELDS.filter((field) => Object.hasOwn(data, field)).map((field) => [field, data[field]]));
+    if (Object.keys(adminFields).length) {
+      Object.defineProperty(issueAdminFields, ref.id, { value: { path: ref.path, fields: jsonValue(adminFields, ref.path, "", stripped) }, enumerable: true, configurable: true });
+    }
+    return jsonValue(Object.fromEntries(Object.entries(data).filter(([field]) => !(SUPPORT_ISSUE_ADMIN_FIELDS as readonly string[]).includes(field))), ref.path, "", stripped);
+  }
   async function readDocument(ref: ReadDocument, supplied?: ReadSnapshot): Promise<ExportDocument> {
     const snap = supplied ?? await ref.get();
     const subcollections: Record<string, ExportDocument[]> = {};
@@ -148,11 +198,14 @@ export async function buildPrivacyExport(db: ReadFirestore, uid: string, { now }
       if (child.id === "supportNotes") {
         nestedInternalNotes.push(...documents);
         warnings.push("Unexpected nested supportNotes moved to internal_notes for review.");
+      } else if (child.id === "supportAudit") {
+        audit.push(...documents);
+        warnings.push("Unexpected nested supportAudit moved to internal_notes for review.");
       } else {
         Object.defineProperty(subcollections, child.id, { value: documents, enumerable: true });
       }
     }
-    return { id: ref.id, path: ref.path, data: snap.exists ? jsonValue(snap.data(), ref.path, "", stripped) : null, subcollections };
+    return { id: ref.id, path: ref.path, data: snap.exists ? exportData(snap.data(), ref) : null, subcollections };
   }
   async function readCollection(collection: ReadCollection): Promise<ExportDocument[]> {
     const docs: ExportDocument[] = [];
@@ -170,7 +223,7 @@ export async function buildPrivacyExport(db: ReadFirestore, uid: string, { now }
     for (const entry of journal ?? []) journalTrades.push({ ...entry, tradeId: trade.id });
     return { ...trade, subcollections };
   });
-  const support: Record<string, ExportDocument[]> = { issues: [], chats: [], messages: [], sharedItems: [], audit: [], usage: [] };
+  const support: Record<string, ExportDocument[]> = { issues: [], chats: [], messages: [], sharedItems: [], usage: [] };
   const notes: ExportDocument[] = [...nestedInternalNotes];
   for (const name of SUP001_SUPPORT_COLLECTIONS) {
     const docs = (await db.collection(name).where("uid", "==", uid).get()).docs;
@@ -181,8 +234,9 @@ export async function buildPrivacyExport(db: ReadFirestore, uid: string, { now }
         continue;
       }
       // Sophia's model is flat: do not follow any unscoped support descendants.
-      const item: ExportDocument = { id: doc.id, path: doc.ref.path, data: jsonValue(doc.data(), doc.ref.path, "", stripped), subcollections: {} };
+      const item: ExportDocument = { id: doc.id, path: doc.ref.path, data: exportData(doc.data(), doc.ref), subcollections: {} };
       if (name === "supportNotes") notes.push(item);
+      else if (name === "supportAudit") audit.push(item);
       else support[EXPORT_MAP[name].split(".")[1]].push(item);
     }
   }
@@ -208,6 +262,9 @@ export async function buildPrivacyExport(db: ReadFirestore, uid: string, { now }
       if (name === "supportNotes") {
         notes.push(...rows(name));
         warnings.push("Unexpected user-scoped supportNotes moved to internal_notes for review.");
+      } else if (name === "supportAudit") {
+        audit.push(...rows(name));
+        warnings.push("Unexpected user-scoped supportAudit moved to internal_notes for review.");
       } else {
         Object.defineProperty(other, name, { value: rows(name), enumerable: true });
         warnings.push(`Unmapped direct user collection exported in sections.other: ${name}`);
@@ -217,7 +274,7 @@ export async function buildPrivacyExport(db: ReadFirestore, uid: string, { now }
   return {
     exportVersion: 1, uid, generatedAt: now.toISOString(),
     sections: {
-      profile: snapshot.exists ? { id: uid, path: root.path, data: jsonValue(snapshot.data(), root.path, "", stripped) } : {},
+      profile: snapshot.exists ? { id: uid, path: root.path, data: exportData(snapshot.data(), root) } : {},
       settings: rows("preferences").filter((doc) => doc.id !== "coach"), trades, accounts: rows("accounts"),
       journal: { trades: journalTrades, dayNotes: rows("dayNotes"), calendarNotes: rows("calendarNotes") },
       reviews: rows("reviews"),
@@ -226,7 +283,8 @@ export async function buildPrivacyExport(db: ReadFirestore, uid: string, { now }
       insights: { insights: rows("insights"), insightsUsage: rows("insightsUsage"), dayNoteUsage: rows("dayNoteUsage") },
       billing, imports: Object.fromEntries(IMPORT_COLLECTIONS.map((name) => [name, rows(name)])), support, other,
     },
-    internal_notes: { notes, reviewNote: INTERNAL_NOTES_REVIEW }, stripped,
+    internal_notes: { notes, audit, issue_admin_fields: issueAdminFields, reviewNote: INTERNAL_NOTES_REVIEW },
+    storage_files_for_manual_download: [...new Map(storageFiles.map((file) => [file.path, file])).values()].sort((a, b) => a.path.localeCompare(b.path)), stripped,
     exclusions: Object.entries(EXPORT_EXCLUSIONS).map(([collection, reason]) => ({ collection, reason })), warnings,
   };
 }

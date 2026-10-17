@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { DEFAULT_THEME, themeAfterSessionSync } from "../lib/theme.ts";
+import { DEFAULT_THEME, readTheme, resolveTheme, themeAfterSessionSync, type Theme } from "../lib/theme.ts";
 
 /*
  * MOBILE-GLITCH-001: on King's phone the theme flipped on its own and the mobile menu read as
@@ -67,5 +67,44 @@ describe("MOBILE-GLITCH-001 public site", () => {
   });
   it("the root layout comment states the real default", () => {
     assert.doesNotMatch(read("app/layout.tsx"), /cookie resolves to light/u);
+  });
+});
+
+/*
+ * King's repro (Oct 16): signed in on mobile, the app opened dark, then turned light by itself
+ * while moving between tabs; his stored preference is light. The first render after sign-in
+ * must already be light, in the loading frame and in the page, with no later flip.
+ */
+describe("MOBILE-GLITCH-001 sign-in then first render, stored preference light", () => {
+  const stored: Theme = "light";
+  // The shell and loadingTheme share this precedence: the cookie, and the stored
+  // preference only when no valid cookie is set (app/app/layout.tsx:60-63, workspace-theme.ts).
+  const firstRender = (cookie: Theme | null) => resolveTheme(cookie, readTheme(cookie) ? null : stored);
+
+  it("a successful preference read at sign-in writes light, so the first render is light", () => {
+    const cookie = themeAfterSessionSync(stored);
+    assert.equal(cookie, "light");
+    assert.equal(firstRender(cookie), "light");
+  });
+
+  it("a failed read at sign-in on a fresh phone writes nothing, so the first render still uses the stored light", () => {
+    const cookie = themeAfterSessionSync(undefined);
+    assert.equal(cookie, null, "before the fix this wrote dark, which then outranked the stored light");
+    assert.equal(firstRender(cookie), "light");
+  });
+
+  it("the old behaviour is what produced dark-then-light", () => {
+    const oldCookie: Theme = DEFAULT_THEME; // pre-fix: a failed read wrote the default
+    assert.equal(firstRender(oldCookie), "dark", "first render dark");
+    assert.equal(firstRender(themeAfterSessionSync(stored)), "light", "next successful sync: light, the flip");
+  });
+
+  it("the shell and every loading frame use that same precedence", () => {
+    assert.match(read("app/app/layout.tsx"), /resolveTheme\(\s*cookieTheme,\s*readTheme\(cookieTheme\) \? null : await getThemePreference\(user\.uid\),?\s*\)/u);
+    assert.match(read("components/app/workspace-theme.ts"), /resolveTheme\(cookieTheme, readTheme\(cookieTheme\) \? null : await getThemePreference\(uid\)\)/u);
+  });
+
+  it("sign-in awaits the session (and its theme cookie) before navigating into the app", () => {
+    assert.match(read("lib/auth/client.ts"), /await establishSession\(credential\);/u);
   });
 });

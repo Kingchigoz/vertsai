@@ -4,11 +4,11 @@ import { PriceCompare } from "@/components/site/pricing/PriceCompare";
 import { PricingHero } from "@/components/site/pricing/PricingHero";
 import { Closing } from "@/components/site/Parts";
 import { PRODUCT_GROUPS, areaHref, areasInGroup } from "@/lib/product-content";
-import { NOT_INCLUDED, OFFER_LABEL, PLAN_TERMS, PRICE } from "@/lib/pricing";
+import { NOT_INCLUDED, OFFER_LABEL, PLAN_TERMS, PRICE, TRIAL } from "@/lib/pricing";
 
 export const metadata = {
   title: "Pricing",
-  description: `Vertsai is ${OFFER_LABEL}. One plan, the full platform, for a single trader.`,
+  description: `Vertsai pricing: one plan with every feature. Try it free for ${TRIAL.days} days, including 20 AI Coach replies.`,
 };
 
 /**
@@ -52,7 +52,7 @@ export default function PricingPage() {
         <div className="s-wrap s-section">
           <div className="max-w-3xl">
             <h2 className="s-h2">Everything is included.</h2>
-            <p className="s-lead mt-5">The full Vertsai platform, from the first day of the trial.</p>
+            <p className="s-lead mt-5">Every Vertsai feature from the first day, with 20 AI Coach replies during the trial.</p>
           </div>
           <div className="mt-14 grid gap-12 lg:grid-cols-3 lg:gap-8">
             {PRODUCT_GROUPS.map((group) => (

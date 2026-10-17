@@ -34,7 +34,7 @@ export const TRIAL = {
   label: "7 days free",
   /** One string rather than an interpolation, so the button is a single text node. */
   cta: "Start 7 days free",
-  start: { day: "Day 0", detail: "Full access, no card needed." },
+  start: { day: "Day 0", detail: "Every feature, 20 Coach replies, no card needed" },
   end: {
     day: "Day 7",
     detail: "The trial ends. Nothing is charged.",
@@ -59,7 +59,7 @@ export const INCLUDED_AREAS = PRODUCT_AREAS.map((area) => ({
 
 /** True of the plan itself rather than of any one area. */
 export const PLAN_TERMS = [
-  "The trial is the whole product.",
+  "The trial includes every feature, with up to 20 AI Coach replies.",
   "The full Vertsai platform. There is no higher tier to buy.",
   "One trader, one account.",
   "Your trades, notes and screenshots stay yours.",

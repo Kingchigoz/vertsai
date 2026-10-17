@@ -4,6 +4,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 import { Logo } from "@/components/brand/Logo";
+import { COACH_CAP_COPY } from "@/lib/coach-cap-copy";
 import { PLAN_TERMS, PRICE, TRIAL } from "@/lib/pricing";
 
 /**
@@ -62,6 +63,7 @@ export function AuthAside() {
               {TRIAL.days} days free.
               <span className="text-muted block">No card needed.</span>
             </h2>
+            <p className="text-muted mt-3 text-small">{COACH_CAP_COPY.pricingLine}</p>
             <ul className="mt-8 grid gap-3.5">
               {[PLAN_TERMS[1], PLAN_TERMS[3]].map((line) => (
                 <li key={line} className="text-text flex gap-3 text-[0.9375rem]">

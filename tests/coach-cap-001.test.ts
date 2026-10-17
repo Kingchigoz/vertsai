@@ -18,7 +18,7 @@ import * as entitlement from "../lib/billing/entitlement.ts";
 import * as exempt from "../lib/billing/exempt.ts";
 import { coachById, type CoachProfile } from "../lib/coach.ts";
 import * as cap from "../lib/coach-cap.ts";
-import { COACH_CAP_COPY, COACH_TRIAL_CAP, trialRepliesLeftLabel } from "../lib/coach-cap-copy.ts";
+import { COACH_CAP_COPY, COACH_TRIAL_CAP, dailyLimitTitle, trialRepliesLeftLabel } from "../lib/coach-cap-copy.ts";
 import { problemFor } from "../lib/coach-errors.ts";
 import * as model from "../lib/coach-model.ts";
 import { runCoachReply, type ReplyDeps } from "../lib/coach-reply.ts";
@@ -581,8 +581,8 @@ describe("COACH-CAP-001 decisions and wiring", () => {
     assert.match(view, /case "trial-limit":[\s\S]*?title=\{COACH_CAP_COPY\.limitReached\}[\s\S]*?href=\{COACH_CAP_COPY\.buttonHref\}[\s\S]*?\{COACH_CAP_COPY\.button\}/u);
     assert.match(view, /trialRepliesLeft !== null \? <p className="text-faint">\{trialRepliesLeftLabel\(trialRepliesLeft\)\}<\/p> : null/u);
     assert.match(view, /trialRepliesLeft: initialTrialRepliesLeft = null/u, "absent means hidden");
-    /* The daily-limit refusal keeps its own notice. */
-    assert.match(view, /case "limit":\s*return \(\s*<ReplyNotice[\s\S]*?There's a daily limit on coach replies/u);
+    /* The daily-limit refusal has its own notice (CR-009), from the constants file. */
+    assert.match(view, /case "limit":\s*return <ReplyNotice portrait=\{portrait\} title=\{dailyLimitTitle\(coachName\)\} detail=\{COACH_CAP_COPY\.dailyLimitDetail\} \/>;/u);
     const page = read("app/app/ai-coach/(workspace)/conversations/[id]/page.tsx");
     assert.match(page, /coachTrialRepliesLeft\(user\.uid\)/u);
     assert.match(page, /trialRepliesLeft=\{trialRepliesLeft\}/u);
@@ -609,5 +609,20 @@ describe("COACH-CAP-001 decisions and wiring", () => {
     }
     assert.equal(COACH_TRIAL_CAP, 20);
     assert.ok(COACH_CAP_COPY.limitReached.includes(String(COACH_TRIAL_CAP)) && COACH_CAP_COPY.counter.includes(String(COACH_TRIAL_CAP)));
+  });
+});
+
+describe("COACH-CAP-001 daily limit notice (CR-009)", () => {
+  it("fills the approved wording", () => {
+    assert.equal(dailyLimitTitle("Nora"), "That's all Nora can reply to today");
+    assert.equal(COACH_CAP_COPY.dailyLimitDetail, "There's a daily limit on Coach replies. What you wrote is saved; ask again tomorrow.");
+  });
+
+  it("the trial refusal maps to the trial notice, the daily refusal to the daily notice", () => {
+    assert.equal(problemFor("trial-limit"), "trial-limit");
+    assert.equal(problemFor("limit"), "limit");
+    const view = read("components/app/coach/room/ConversationView.tsx");
+    const trial = view.slice(view.indexOf('case "trial-limit":'), view.indexOf('case "blocked":'));
+    assert.ok(trial.includes("COACH_CAP_COPY.limitReached") && !trial.includes("dailyLimit"));
   });
 });

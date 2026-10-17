@@ -14,7 +14,7 @@ import {
   type ReplyProblem,
 } from "@/app/app/ai-coach/conversation-actions";
 import { cn } from "@/lib/cn";
-import { COACH_CAP_COPY, trialRepliesLeftLabel } from "@/lib/coach-cap-copy";
+import { COACH_CAP_COPY, dailyLimitTitle, trialRepliesLeftLabel } from "@/lib/coach-cap-copy";
 import { coachAppCheckToken } from "@/lib/coach-app-check-client";
 import { CONVERSATION_MAX_MESSAGES, KIND_LABELS, awaitingReply, type CoachMessage, type ConversationKind } from "@/lib/coach-room";
 
@@ -295,13 +295,7 @@ function Problem({ problem, coachName, portrait, onRetry }: { problem: Exclude<P
     case "waiting":
       return <ReplyNotice portrait={portrait} title={`${coachName} hasn't replied to this yet`} action={again} />;
     case "limit":
-      return (
-        <ReplyNotice
-          portrait={portrait}
-          title={`That's all ${coachName} can reply to today`}
-          detail="There's a daily limit on coach replies. What you wrote is saved; ask again tomorrow."
-        />
-      );
+      return <ReplyNotice portrait={portrait} title={dailyLimitTitle(coachName)} detail={COACH_CAP_COPY.dailyLimitDetail} />;
     case "trial-limit":
       return (
         <ReplyNotice

@@ -19,9 +19,19 @@ export const COACH_CAP_COPY = {
   buttonHref: "/pricing",
   /** Under the composer, for capped trial traders only. {n} is the number left. */
   counter: "{n} of 20 trial replies left",
-  /** Pricing and sign-up line, beside "7 days free" (rendered by the copy commit, not here). */
+  /** Pricing and sign-up line, beside "7 days free" wherever the offer is stated. */
   pricingLine: "Includes 20 AI Coach replies during the trial.",
+  /** Directly under the price on the pricing page (King, COACH-CAP-001). */
+  fairUse: "Fair-use limits apply to AI Coach.",
+  /** COACH-CAP-001 (CR-009): the daily limit notice, for everyone. {coachName} is the coach's name. */
+  dailyLimitTitle: "That's all {coachName} can reply to today",
+  dailyLimitDetail: "There's a daily limit on Coach replies. What you wrote is saved; ask again tomorrow.",
 } as const;
+
+export function dailyLimitTitle(coachName: string): string {
+  return COACH_CAP_COPY.dailyLimitTitle.replace("{coachName}", coachName);
+}
+
 
 /** The counter with its number filled in. */
 export function trialRepliesLeftLabel(left: number): string {

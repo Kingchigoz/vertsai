@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { COACH_CAP_COPY } from "@/lib/coach-cap-copy";
 import { OFFER_LABEL, TRIAL } from "@/lib/pricing";
 import { cn } from "@/lib/cn";
 
@@ -52,7 +53,7 @@ export function Closing() {
       <div className="s-wrap py-[clamp(6rem,13vw,11rem)]">
         <div className="max-w-2xl">
           <h2 className="s-display">Develop the trader behind the trade.</h2>
-          <p className="s-lead mt-6">{OFFER_LABEL}. The full platform, from day one.</p>
+          <p className="s-lead mt-6">{OFFER_LABEL}. {COACH_CAP_COPY.pricingLine} Every feature, from day one.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/signup" className="s-btn s-btn--primary">
               {TRIAL.cta}

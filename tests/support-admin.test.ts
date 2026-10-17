@@ -7,7 +7,8 @@ import * as adminConfig from "../lib/support/admin-config.ts";
 import * as lifecycle from "../lib/support/lifecycle.ts";
 import * as service from "../lib/support/service.ts";
 import { loadLearningAction } from "./helpers/import-learning-harness.ts";
-import { memoryContext } from "./helpers/support-memory.ts";
+import { memoryContext, memoryLog } from "./helpers/support-memory.ts";
+import type { TombstoneLog } from "../lib/support/deletion-log.ts";
 
 const ADMIN_ACTIONS = "app/app/admin/support/actions.ts";
 const ADMIN_EMAIL = "admin@example.test";
@@ -32,12 +33,12 @@ function gate(session: Session) {
   }) as unknown as typeof import("../lib/support/admin-gate.ts");
 }
 
-function actions(session: Session, ctx: unknown) {
+function actions(session: Session, ctx: unknown, log: TombstoneLog | null = null) {
   return loadLearningAction(ADMIN_ACTIONS, {
     "next/cache": { revalidatePath: () => {} },
     "@/lib/support/admin-gate": gate(session),
     "@/lib/support/admin-config": adminConfig,
-    "@/lib/deletion/tombstone-log": { firestoreTombstoneLog: () => ({ write: async () => {}, list: async () => [], hasAccount: async () => false }) },
+    "@/lib/deletion/tombstone-log": { firestoreTombstoneLog: () => (log === null ? assert.fail("a refused request must not reach the deletion log") : log) },
     "@/lib/support/firestore-store": { supportContext: () => (ctx === null ? assert.fail("a refused request must not reach the store") : ctx) },
     "@/lib/support/lifecycle": lifecycle,
     "@/lib/support/service": service,
@@ -71,8 +72,8 @@ describe("SUP-001 support admin: checked on the server for every request", () =>
     assert.doesNotMatch(source.replace(/^export async function/gm, ""), /^export /m, "only async server actions are exported");
     const names = exportedActions(ADMIN_ACTIONS);
     assert.deepEqual(names.sort(), [
-      "acceptIssueAction", "addInternalNoteAction", "handOffToEngineeringAction", "liftHoldAction", "linkDuplicateAction", "markFixedAction",
-      "markHoldReviewedAction", "placeHoldAction", "reassignIssueAction", "reopenIssueAction", "replyToTraderAction",
+      "acceptIssueAction", "addInternalNoteAction", "handOffToEngineeringAction", "liftHoldAction", "liftOutOfSyncHoldAction", "linkDuplicateAction",
+      "markFixedAction", "markHoldReviewedAction", "placeHoldAction", "reapplyHoldAction", "reassignIssueAction", "reopenIssueAction", "replyToTraderAction",
     ]);
     for (const name of names) {
       const body = source.slice(source.indexOf(`export async function ${name}(`)).split("\n").slice(1, 3).join("\n");
@@ -101,7 +102,8 @@ describe("SUP-001 support admin: checked on the server for every request", () =>
   it("an admin can place, review and lift a hold; a bad reason is 400; reassign only to a configured admin", async () => {
     const m = memoryContext();
     const issue = await service.talkToPerson(m.ctx, { uid: "t1", email: "trader@example.test" }, { chatId: null, category: "other", summary: "hold me" });
-    const loaded = actions({ uid: "a", email: ADMIN_EMAIL, emailVerified: true }, m.ctx);
+    const holdLog = memoryLog();
+    const loaded = actions({ uid: "a", email: ADMIN_EMAIL, emailVerified: true }, m.ctx, holdLog.log);
     const form = (fields: Record<string, string>) => {
       const f = new FormData();
       f.set("issueId", issue.id);
@@ -111,13 +113,18 @@ describe("SUP-001 support admin: checked on the server for every request", () =>
     for (const bad of ["legal requirement", "other", ""]) {
       await assert.rejects(loaded.placeHoldAction!(form({ reason: bad })), (e: unknown) => (e as { status?: number }).status === 400, bad);
     }
+    assert.equal(holdLog.holds.size, 0, "a refused reason writes no hold copy");
     await loaded.placeHoldAction!(form({ reason: "suspected_fraud" }));
     const held = m.col("supportIssues").get(issue.id)!;
+    assert.deepEqual(holdLog.holds.get(issue.id), { kind: "supportIssue", holdReason: "suspected_fraud", holdStartedAt: held.holdStartedAt, liftedAt: null });
     assert.deepEqual([held.holdReason, held.holdPlacedBy], ["suspected_fraud", ADMIN_EMAIL]);
     assert.ok(held.holdStartedAt instanceof Date && held.holdReviewedAt instanceof Date);
     await loaded.markHoldReviewedAction!(form({}));
     await loaded.liftHoldAction!(form({}));
     assert.equal(m.col("supportIssues").get(issue.id)!.holdReason, null);
+    assert.ok(holdLog.holds.get(issue.id)!.liftedAt instanceof Date, "copy lifted after the record");
+    await assert.rejects(loaded.reapplyHoldAction!(form({})), /in sync/);
+    await assert.rejects(loaded.liftOutOfSyncHoldAction!(form({})), /in sync/);
     const actionsLogged = m.docs("supportAudit").filter((a) => a.issueId === issue.id).map((a) => [a.actor, a.action]);
     assert.deepEqual(actionsLogged.slice(1), [[ADMIN_EMAIL, "place hold"], [ADMIN_EMAIL, "hold reviewed"], [ADMIN_EMAIL, "lift hold"]]);
     await loaded.acceptIssueAction!(form({}));

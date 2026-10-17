@@ -23,6 +23,7 @@ import {
   actorLabel,
   isHoldReason,
   type Actor,
+  type HoldReason,
   type IssueStatus,
   type SupportIssue,
 } from "./model.ts";
@@ -302,6 +303,51 @@ export function markHoldReviewed(issue: SupportIssue, actor: Actor, now: Date): 
     issue: { ...issue, holdReviewedAt: now, updatedAt: now },
     audit: [audit(actor, "hold reviewed", now, issue.holdReason, issue.holdReason)],
   };
+}
+
+/**
+ * Hold copies (lib/support/deletion-log, `holds/{recordId}` in the deletion-log database) are the
+ * record of a hold that survives a restore of the main database. These keep the issue in line
+ * with its copy. `actor` is an admin from the dashboard's out-of-sync actions, or "system" when
+ * the after-restore re-delete puts a hold back.
+ */
+export interface HoldCopyFields {
+  holdReason: HoldReason;
+  holdStartedAt: Date;
+}
+
+/** Puts the hold back on the record from its copy (the copy is active, the record shows no hold). */
+export function holdFromCopy(issue: SupportIssue, actor: Actor, copy: HoldCopyFields, now: Date, detail = "from hold copy"): Change {
+  if (actor.kind === "trader") throw new SupportTransitionError("only a support admin can do this");
+  if (!isHoldReason(copy.holdReason)) throw new SupportBadRequest("hold copy has no valid reason");
+  return {
+    issue: withExpireAt({
+      ...issue,
+      holdReason: copy.holdReason,
+      holdStartedAt: copy.holdStartedAt,
+      holdPlacedBy: issue.holdPlacedBy ?? actorLabel(actor),
+      holdReviewedAt: issue.holdReviewedAt ?? copy.holdStartedAt,
+      updatedAt: now,
+    }),
+    audit: [audit(actor, "re-apply hold", now, issue.holdReason, copy.holdReason, detail)],
+  };
+}
+
+/** Takes the hold off the record because its copy says it was lifted (re-delete after restore). */
+export function holdLiftedByCopy(issue: SupportIssue, actor: Actor, now: Date): Change {
+  if (actor.kind === "trader") throw new SupportTransitionError("only a support admin can do this");
+  if (!issue.holdReason) throw new SupportTransitionError("not on hold");
+  const derived = deriveIssue({ ...issue, holdReason: null, holdStartedAt: null, holdPlacedBy: null, holdReviewedAt: null }, now);
+  return {
+    issue: withExpireAt({ ...derived, updatedAt: now }),
+    audit: [audit(actor, "lift hold", now, issue.holdReason, null, "hold copy was lifted")],
+  };
+}
+
+/** An audit line only: the copy changed to match the record; the record itself does not. */
+export function holdCopyRepaired(issue: SupportIssue, actor: Actor, action: "re-apply hold" | "lift hold", detail: string, now: Date): Change {
+  requireAdmin(actor);
+  return { issue: { ...issue, updatedAt: now }, audit: [audit(actor, action, now, issue.holdReason, issue.holdReason, detail)] };
 }
 
 export function holdDueForReview(issue: SupportIssue, now: Date): boolean {

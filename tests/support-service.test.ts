@@ -168,7 +168,7 @@ describe("SUP-001 Sophia service", () => {
     await S.applyAdminOp(m.ctx, A, i.id, { op: "accept" });
     await S.applyAdminOp(m.ctx, A, i.id, { op: "note", text: "SECRET-NOTE internal only" });
     await S.applyAdminOp(m.ctx, A, i.id, { op: "handOff", evidence: "SECRET-EVIDENCE stack trace" });
-    await S.applyAdminOp(m.ctx, A, i.id, { op: "placeHold", reason: "chargeback" });
+    await S.placeIssueHold(m.ctx, memoryLog().log, A, i.id, "chargeback");
     const view = await S.traderIssueView(m.ctx, trader.uid, i.id);
     const list = await S.listTraderIssues(m.ctx, trader.uid);
     const text = JSON.stringify([view, list]);
@@ -271,14 +271,14 @@ describe("SUP-001 Sophia service", () => {
     await S.applyAdminOp(m.ctx, A, i.id, { op: "accept" });
     await S.applyAdminOp(m.ctx, A, i.id, { op: "reply", message: "More detail?", waitForTrader: true });
     const since = m.now.getTime();
-    await S.applyAdminOp(m.ctx, A, i.id, { op: "placeHold", reason: "refund_dispute" });
+    const { log } = memoryLog();
+    await S.placeIssueHold(m.ctx, log, A, i.id, "refund_dispute");
     assert.ok(!("expireAt" in issueOf(m, i.id)));
     childrenMatch(m, i.id);
     m.advance(20 * DAY);
     await S.listQueue(m.ctx);
     assert.ok(issueOf(m, i.id).resolvedAt, "auto-resolve still records resolution under hold");
     assert.ok(!("expireAt" in issueOf(m, i.id)), "but sets no expireAt");
-    const { log } = memoryLog();
     assert.deepEqual(await S.liftIssueHold(m.ctx, log, A, i.id), { deleted: false });
     assert.equal(issueOf(m, i.id).expireAt!.getTime(), since + 44 * DAY);
     childrenMatch(m, i.id);

@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 
-import type { Tombstone, TombstoneLog } from "../../lib/support/deletion-log.ts";
+import type { HoldCopy, Tombstone, TombstoneLog } from "../../lib/support/deletion-log.ts";
 import { tombstoneId } from "../../lib/support/deletion-log.ts";
 import type { SupportCollection } from "../../lib/support/model.ts";
 import type { SupportContext, SupportDoc, SupportStore, SupportTx } from "../../lib/support/store.ts";
@@ -99,7 +99,31 @@ export function memoryContext(start = new Date("2026-10-01T12:00:00Z")) {
 
 export function memoryLog(options: { failWrites?: boolean } = {}) {
   const entries = new Map<string, Tombstone>();
+  const holds = new Map<string, HoldCopy>();
+  const events: string[] = [];
   const log: TombstoneLog = {
+    async getHold(id) {
+      const copy = holds.get(id);
+      return copy ? structuredClone(copy) : null;
+    },
+    async putHold(id, copy) {
+      assert.deepEqual(Object.keys(copy).sort(), ["holdReason", "holdStartedAt", "kind", "liftedAt"], "hold copy shape, no expireAt");
+      events.push(`putHold ${id}`);
+      holds.set(id, structuredClone(copy));
+    },
+    async deleteHold(id) {
+      events.push(`deleteHold ${id}`);
+      holds.delete(id);
+    },
+    async liftHold(id, liftedAt) {
+      const copy = holds.get(id);
+      if (!copy || copy.liftedAt !== null) return;
+      events.push(`liftHold ${id}`);
+      holds.set(id, { ...copy, liftedAt });
+    },
+    async listHolds() {
+      return new Map([...holds].map(([id, c]) => [id, structuredClone(c)]));
+    },
     async write(t) {
       if (options.failWrites) throw new Error("deletion-log unavailable");
       entries.set(tombstoneId(t), structuredClone(t));
@@ -111,7 +135,7 @@ export function memoryLog(options: { failWrites?: boolean } = {}) {
       return entries.has(`account__${uid}`);
     },
   };
-  return { log, entries };
+  return { log, entries, holds, events };
 }
 
 export const admin = (email = "admin@example.test") => ({ kind: "admin" as const, uid: `admin-${email}`, email });

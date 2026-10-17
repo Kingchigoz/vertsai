@@ -7,7 +7,7 @@ import { supportAdminEmails } from "@/lib/support/admin-config";
 import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
 import { supportContext } from "@/lib/support/firestore-store";
 import { SupportTransitionError } from "@/lib/support/lifecycle";
-import { applyAdminOp, liftIssueHold, type AdminOp } from "@/lib/support/service";
+import { applyAdminOp, liftIssueHold, liftOutOfSyncHold, placeIssueHold, reapplyIssueHold, type AdminOp } from "@/lib/support/service";
 
 /**
  * SUP-001: support admin actions. Every one checks the admin role on the server first
@@ -23,8 +23,7 @@ async function apply(admin: Awaited<ReturnType<typeof requireSupportAdmin>>, for
   const issueId = str(formData, "issueId");
   if (!issueId) throw new SupportTransitionError("no issue");
   await applyAdminOp(supportContext(), admin, issueId, op);
-  revalidatePath("/app/admin/support");
-  revalidatePath(`/app/admin/support/${issueId}`);
+  revalidateIssue(issueId);
 }
 
 export async function acceptIssueAction(formData: FormData): Promise<void> {
@@ -71,10 +70,26 @@ export async function addInternalNoteAction(formData: FormData): Promise<void> {
   await apply(admin, formData, { op: "note", text: formData.get("note") });
 }
 
-/** A reason outside the four listed is refused with SupportBadRequest (400). */
+function issueIdOf(formData: FormData): string {
+  const issueId = str(formData, "issueId");
+  if (!issueId) throw new SupportTransitionError("no issue");
+  return issueId;
+}
+
+function revalidateIssue(issueId: string): void {
+  revalidatePath("/app/admin/support");
+  revalidatePath(`/app/admin/support/${issueId}`);
+}
+
+/**
+ * A reason outside the four listed is refused with SupportBadRequest (400). The hold copy in the
+ * deletion-log database is written first, then the record (undone if the record write fails).
+ */
 export async function placeHoldAction(formData: FormData): Promise<void> {
   const admin = await requireSupportAdmin();
-  await apply(admin, formData, { op: "placeHold", reason: formData.get("reason") });
+  const issueId = issueIdOf(formData);
+  await placeIssueHold(supportContext(), firestoreTombstoneLog(), admin, issueId, formData.get("reason"));
+  revalidateIssue(issueId);
 }
 
 export async function markHoldReviewedAction(formData: FormData): Promise<void> {
@@ -82,12 +97,26 @@ export async function markHoldReviewedAction(formData: FormData): Promise<void> 
   await apply(admin, formData, { op: "markHoldReviewed" });
 }
 
-/** On an issue kept through account deletion, lifting deletes it (with a tombstone). */
+/** Record first, then liftedAt on the hold copy. On an issue kept through account deletion, lifting deletes it (with a tombstone). */
 export async function liftHoldAction(formData: FormData): Promise<void> {
   const admin = await requireSupportAdmin();
-  const issueId = str(formData, "issueId");
-  if (!issueId) throw new SupportTransitionError("no issue");
+  const issueId = issueIdOf(formData);
   await liftIssueHold(supportContext(), firestoreTombstoneLog(), admin, issueId);
-  revalidatePath("/app/admin/support");
-  revalidatePath(`/app/admin/support/${issueId}`);
+  revalidateIssue(issueId);
+}
+
+/** "Hold out of sync": hold both the record and its copy again. Audit entry. */
+export async function reapplyHoldAction(formData: FormData): Promise<void> {
+  const admin = await requireSupportAdmin();
+  const issueId = issueIdOf(formData);
+  await reapplyIssueHold(supportContext(), firestoreTombstoneLog(), admin, issueId);
+  revalidateIssue(issueId);
+}
+
+/** "Hold out of sync": lift both the record and its copy. Audit entry. */
+export async function liftOutOfSyncHoldAction(formData: FormData): Promise<void> {
+  const admin = await requireSupportAdmin();
+  const issueId = issueIdOf(formData);
+  await liftOutOfSyncHold(supportContext(), firestoreTombstoneLog(), admin, issueId);
+  revalidateIssue(issueId);
 }

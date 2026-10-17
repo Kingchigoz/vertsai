@@ -7,6 +7,8 @@ import { AppPage } from "@/components/layout/AppPage";
 import { requireSupportAdminPage } from "@/lib/support/admin-gate";
 import { supportContext } from "@/lib/support/firestore-store";
 import { HOLD_REASONS, categoryLabel } from "@/lib/support/model";
+import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
+import { HOLD_OUT_OF_SYNC } from "@/lib/support/copy";
 import { SupportNotFound, adminIssueView } from "@/lib/support/service";
 
 import {
@@ -14,10 +16,12 @@ import {
   addInternalNoteAction,
   handOffToEngineeringAction,
   liftHoldAction,
+  liftOutOfSyncHoldAction,
   linkDuplicateAction,
   markFixedAction,
   markHoldReviewedAction,
   placeHoldAction,
+  reapplyHoldAction,
   reassignIssueAction,
   reopenIssueAction,
   replyToTraderAction,
@@ -51,7 +55,7 @@ export default async function SupportAdminIssuePage({ params }: { params: Promis
   const { issueId } = await params;
   let view;
   try {
-    view = await adminIssueView(supportContext(), issueId);
+    view = await adminIssueView(supportContext(), issueId, await firestoreTombstoneLog().getHold(issueId));
   } catch (error) {
     if (error instanceof SupportNotFound) notFound();
     throw error;
@@ -80,6 +84,11 @@ export default async function SupportAdminIssuePage({ params }: { params: Promis
           <p className="text-caution mt-1 text-small">
             On hold: {issue.holdReason} since {issue.holdStartedAt ? when.format(issue.holdStartedAt) : ""} by {issue.holdPlacedBy}
             {row.holdDueForReview ? " · due for review" : ""}
+          </p>
+        ) : null}
+        {row.holdOutOfSync ? (
+          <p className="text-error mt-1 text-small font-medium" data-hold-out-of-sync="true">
+            {HOLD_OUT_OF_SYNC}: {row.holdSync}
           </p>
         ) : null}
       </header>
@@ -138,7 +147,12 @@ export default async function SupportAdminIssuePage({ params }: { params: Promis
           <Act action={linkDuplicateAction} issueId={id} label="Link as duplicate of">
             <input name="otherId" required className={input} aria-label="Other issue ID" />
           </Act>
-          {issue.holdReason ? (
+          {row.holdOutOfSync ? (
+            <>
+              <Act action={reapplyHoldAction} issueId={id} label="Re-apply hold" />
+              <Act action={liftOutOfSyncHoldAction} issueId={id} label={issue.accountDeleted ? "Lift hold (deletes this record now)" : "Lift hold"} />
+            </>
+          ) : issue.holdReason ? (
             <>
               <Act action={markHoldReviewedAction} issueId={id} label="Mark hold reviewed" />
               <Act action={liftHoldAction} issueId={id} label={issue.accountDeleted ? "Lift hold (deletes this record now)" : "Lift hold"} />

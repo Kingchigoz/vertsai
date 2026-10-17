@@ -9,7 +9,7 @@
  * A tombstone is exactly { kind, uid | id, deletedAt, expireAt } and nothing else: no email, name
  * or content.
  */
-import { DAY_MS } from "./model.ts";
+import { DAY_MS, type HoldReason, type SupportIssue } from "./model.ts";
 
 /**
  * How long a tombstone is kept: as long as the oldest backup it might have to answer for.
@@ -49,9 +49,43 @@ export function tombstoneId(t: Tombstone): string {
   return t.kind === "account" ? `account__${t.uid}` : `supportIssue__${t.id}`;
 }
 
-/** Where tombstones are written and read. */
+/**
+ * Hold copies (Atlas/Nora): `holds/{recordId}` in the same deletion-log database, exactly
+ * { kind, holdReason, holdStartedAt, liftedAt } and NO expireAt, so a restore of the main database
+ * can neither bring back a lifted hold nor lose a standing one (lib/deletion/redelete).
+ * Placing a hold writes the copy first, then the record (a failed record write undoes the copy);
+ * lifting updates the record first, then sets liftedAt (lib/support/service).
+ */
+export const HOLD_COPY_COLLECTION = "holds";
+
+export interface HoldCopy {
+  kind: "supportIssue";
+  holdReason: HoldReason;
+  holdStartedAt: Date;
+  liftedAt: Date | null;
+}
+
+export const holdCopyActive = (copy: HoldCopy | null | undefined): copy is HoldCopy => !!copy && copy.liftedAt === null;
+
+export type HoldSync = "in sync" | "copy active, record not held" | "record held, no active copy";
+
+/** Whether an issue and its hold copy agree. A missing copy counts as "no active copy". */
+export function holdSync(issue: Pick<SupportIssue, "holdReason">, copy: HoldCopy | null | undefined): HoldSync {
+  const recordHeld = typeof issue.holdReason === "string" && issue.holdReason.length > 0;
+  const copyHeld = holdCopyActive(copy);
+  if (recordHeld === copyHeld) return "in sync";
+  return copyHeld ? "copy active, record not held" : "record held, no active copy";
+}
+
+/** Where tombstones and hold copies are written and read: the deletion-log database. */
 export interface TombstoneLog {
   write(t: Tombstone): Promise<void>;
   list(): Promise<Tombstone[]>;
   hasAccount(uid: string): Promise<boolean>;
+  getHold(recordId: string): Promise<HoldCopy | null>;
+  putHold(recordId: string, copy: HoldCopy): Promise<void>;
+  deleteHold(recordId: string): Promise<void>;
+  /** Sets liftedAt on an active copy; a missing or already-lifted copy is left as it is. */
+  liftHold(recordId: string, liftedAt: Date): Promise<void>;
+  listHolds(): Promise<Map<string, HoldCopy>>;
 }

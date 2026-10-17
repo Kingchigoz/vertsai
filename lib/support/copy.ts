@@ -46,3 +46,6 @@ export const TRADER_STATUS_LABEL: Record<string, string> = {
 export const TRADER_AUTO_RESOLVED_LABEL = "Closed (no reply for 14 days)";
 
 export const ADMIN_BUTTON = "Admin";
+
+/** Admin dashboard: an issue and its hold copy (deletion-log `holds/`) disagree. */
+export const HOLD_OUT_OF_SYNC = "Hold out of sync";

@@ -7,7 +7,7 @@ import * as S from "../lib/support/service.ts";
 import { deleteSupportUserData } from "../lib/support/deletion.ts";
 import { deleteAccountData, type AccountDeletionStep } from "../lib/deletion/account.ts";
 import { redeleteAfterRestore } from "../lib/deletion/redelete.ts";
-import { TOMBSTONE_RETENTION_DAYS, deletionLogDatabaseId } from "../lib/support/deletion-log.ts";
+import { TOMBSTONE_RETENTION_DAYS, deletionLogDatabaseId, type TombstoneLog } from "../lib/support/deletion-log.ts";
 import { SUPPORT_COLLECTION_NAMES, SUPPORT_COLLECTIONS as C } from "../lib/support/model.ts";
 import { parseRedeleteArgs, formatSummary } from "../scripts/redelete-after-restore.mts";
 import { DAY, admin, memoryContext, memoryLog } from "./helpers/support-memory.ts";
@@ -17,7 +17,7 @@ const T = { uid: "trader-del", email: "trader@example.test" };
 const KEEP = { uid: "trader-keep", email: "keep@example.test" };
 
 /** One trader with one held and one unheld issue, a free chat, notes, shares and usage; plus another trader. */
-async function seed(m: ReturnType<typeof memoryContext>) {
+async function seed(m: ReturnType<typeof memoryContext>, log: TombstoneLog = memoryLog().log) {
   const chatA = await S.askSophia(m.ctx, T, { chatId: null, question: "hello there" }, { articles: [] });
   await S.shareTrade(m.ctx, T.uid, { chatId: chatA.chatId }, "tradeA");
   const held = await S.talkToPerson(m.ctx, T, { chatId: chatA.chatId, category: "billing question", summary: "I was charged twice" });
@@ -25,7 +25,7 @@ async function seed(m: ReturnType<typeof memoryContext>) {
   await S.applyAdminOp(m.ctx, A, held.id, { op: "note", text: "internal on held" });
   await S.applyAdminOp(m.ctx, A, held.id, { op: "reply", message: "Looking into it", waitForTrader: false });
   await S.shareTrade(m.ctx, T.uid, { issueId: held.id }, "tradeB");
-  await S.applyAdminOp(m.ctx, A, held.id, { op: "placeHold", reason: "chargeback" });
+  await S.placeIssueHold(m.ctx, log, A, held.id, "chargeback");
   const unheld = await S.talkToPerson(m.ctx, T, { chatId: null, category: "other", summary: "another thing" });
   await S.applyAdminOp(m.ctx, A, unheld.id, { op: "note", text: "internal on unheld" });
   const free = await S.askSophia(m.ctx, T, { chatId: null, question: "second chat" }, { articles: [] });

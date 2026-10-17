@@ -3,6 +3,8 @@ import Link from "next/link";
 import { AppPage } from "@/components/layout/AppPage";
 import { requireSupportAdminPage } from "@/lib/support/admin-gate";
 import { supportContext } from "@/lib/support/firestore-store";
+import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
+import { HOLD_OUT_OF_SYNC } from "@/lib/support/copy";
 import { categoryLabel } from "@/lib/support/model";
 import { listQueue } from "@/lib/support/service";
 
@@ -13,6 +15,7 @@ const VIEWS = [
   { id: "all", label: "Queue" },
   { id: "incident", label: "Incident Response" },
   { id: "privacy", label: "Privacy requests" },
+  { id: "holds", label: "Holds" },
 ] as const;
 
 /**
@@ -22,8 +25,8 @@ const VIEWS = [
 export default async function SupportAdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireSupportAdminPage();
   const params = await searchParams;
-  const view = params.view === "incident" || params.view === "privacy" ? params.view : "all";
-  const { rows, counts } = await listQueue(supportContext(), view);
+  const view = params.view === "incident" || params.view === "privacy" || params.view === "holds" ? params.view : "all";
+  const { rows, counts } = await listQueue(supportContext(), view, await firestoreTombstoneLog().listHolds());
 
   return (
     <AppPage className="flex flex-col gap-6 py-6">
@@ -31,7 +34,8 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
         <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">Support</h1>
         <p className="text-muted mt-3 text-small">
           {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
-          {counts.holdsDueForReview} holds due for review
+          {counts.holdsDueForReview} holds due for review · {counts.holdsOutOfSync} holds out of sync
+          {counts.activeHoldCopiesWithoutRecord ? ` · ${counts.activeHoldCopiesWithoutRecord} active hold copies with no record` : ""}
         </p>
       </header>
       <nav className="flex gap-2" aria-label="Views">
@@ -59,6 +63,7 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
                 data-urgent={r.urgent && !r.resolved ? "true" : undefined}
                 data-overdue={r.overdue ? "true" : undefined}
                 data-privacy={r.privacyRequest && !r.resolved ? "true" : undefined}
+                data-hold-out-of-sync={r.holdOutOfSync ? "true" : undefined}
                 className={
                   "border-line border-b " +
                   (r.urgent && !r.resolved ? "bg-error/10 " : r.privacyRequest && !r.resolved ? "bg-caution/10 " : "") +
@@ -81,6 +86,7 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
                   {r.status}
                   {r.resolution ? <span className="text-faint block text-[0.75rem]">{r.resolution}</span> : null}
                   {r.onHold ? <span className="text-caution block text-[0.75rem]">On hold{r.holdDueForReview ? " · due for review" : ""}</span> : null}
+                  {r.holdOutOfSync ? <span className="text-error block text-[0.75rem] font-medium">{HOLD_OUT_OF_SYNC}</span> : null}
                   {r.duplicateOf ? <span className="text-faint block text-[0.75rem]">Duplicate of {r.duplicateOf.slice(0, 8)}</span> : null}
                 </td>
                 <td className="py-2 pr-3">{r.owner ?? (r.routedTo ? `Routed: ${r.routedTo}` : "Unassigned")}</td>

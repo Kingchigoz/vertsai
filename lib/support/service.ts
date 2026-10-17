@@ -14,7 +14,7 @@ import { answerQuestion, articleAnswer, isPrivacyOfficerRequest, isPrivacyReques
 import { buildSophiaPrompt, type SophiaPrompt } from "./prompt.ts";
 import { approvedArticles, type KbArticle } from "./kb.ts";
 import { TRADER_AUTO_RESOLVED_LABEL, TRADER_STATUS_LABEL } from "./copy.ts";
-import { issueTombstone, type TombstoneLog } from "./deletion-log.ts";
+import { holdCopyActive, holdSync, issueTombstone, type HoldCopy, type HoldSync, type TombstoneLog } from "./deletion-log.ts";
 import { notifyIncidentResponse } from "./incident.ts";
 import {
   accept,
@@ -23,7 +23,10 @@ import {
   deadlineFor,
   deriveIssue,
   handOffToEngineering,
+  holdCopyRepaired,
   holdDueForReview,
+  holdFromCopy,
+  holdLiftedByCopy,
   isOverdue,
   isResolved,
   linkDuplicate,
@@ -40,6 +43,7 @@ import {
   traderReply,
   type AuditDraft,
   type Change,
+  SupportBadRequest,
   SupportTransitionError,
 } from "./lifecycle.ts";
 import { maskEmail } from "./mask.ts";
@@ -49,6 +53,7 @@ import {
   PRIVACY_REQUEST,
   RESOLVED_RETENTION_DAYS,
   SUPPORT_COLLECTIONS as C,
+  isHoldReason,
   isIssueCategory,
   isUrgentCategory,
   type Actor,
@@ -476,16 +481,32 @@ export interface QueueRow {
   resolved: boolean;
   onHold: boolean;
   holdDueForReview: boolean;
+  /** Record and hold copy disagree (lib/support/deletion-log holdSync); null when no copies were given. */
+  holdSync: HoldSync | null;
+  holdOutOfSync: boolean;
   duplicateOf: string | null;
 }
 
 export interface Queue {
   rows: QueueRow[];
-  counts: { total: number; open: number; urgentOpen: number; privacyOpen: number; overdue: number; onHold: number; holdsDueForReview: number; byStatus: Record<string, number> };
+  counts: {
+    total: number;
+    open: number;
+    urgentOpen: number;
+    privacyOpen: number;
+    overdue: number;
+    onHold: number;
+    holdsDueForReview: number;
+    holdsOutOfSync: number;
+    /** Active hold copies whose record no longer exists in the main database. */
+    activeHoldCopiesWithoutRecord: number;
+    byStatus: Record<string, number>;
+  };
 }
 
-export function queueRow(issue: SupportIssue, now: Date): QueueRow {
+export function queueRow(issue: SupportIssue, now: Date, holds?: ReadonlyMap<string, HoldCopy>): QueueRow {
   const d = deriveIssue(issue, now);
+  const sync = holds ? holdSync(d, holds.get(d.id)) : null;
   return {
     id: d.id,
     trader: d.traderMasked,
@@ -505,12 +526,15 @@ export function queueRow(issue: SupportIssue, now: Date): QueueRow {
     resolved: isResolved(d, now),
     onHold: d.holdReason !== null,
     holdDueForReview: holdDueForReview(d, now),
+    holdSync: sync,
+    holdOutOfSync: sync !== null && sync !== "in sync",
     duplicateOf: d.duplicateOf,
   };
 }
 
 /** Counts come from the records themselves, nothing else. */
-export function queueCounts(rows: readonly QueueRow[]): Queue["counts"] {
+export function queueCounts(rows: readonly QueueRow[], holds?: ReadonlyMap<string, HoldCopy>): Queue["counts"] {
+  const ids = new Set(rows.map((r) => r.id));
   const byStatus: Record<string, number> = {};
   for (const r of rows) byStatus[r.status] = (byStatus[r.status] ?? 0) + 1;
   return {
@@ -521,6 +545,8 @@ export function queueCounts(rows: readonly QueueRow[]): Queue["counts"] {
     overdue: rows.filter((r) => r.overdue).length,
     onHold: rows.filter((r) => r.onHold).length,
     holdsDueForReview: rows.filter((r) => r.holdDueForReview).length,
+    holdsOutOfSync: rows.filter((r) => r.holdOutOfSync).length,
+    activeHoldCopiesWithoutRecord: holds ? [...holds].filter(([id, c]) => holdCopyActive(c) && !ids.has(id)).length : 0,
     byStatus,
   };
 }
@@ -529,24 +555,29 @@ export function queueCounts(rows: readonly QueueRow[]): Queue["counts"] {
  * The dashboard queue: urgent first, then privacy requests, then overdue, then oldest.
  * `view: "incident"` is the Incident Response queue; `view: "privacy"` the open privacy requests.
  */
-export async function listQueue(ctx: SupportContext, view: "all" | "incident" | "privacy" = "all"): Promise<Queue> {
+export async function listQueue(ctx: SupportContext, view: "all" | "incident" | "privacy" | "holds" = "all", holds?: ReadonlyMap<string, HoldCopy>): Promise<Queue> {
   const now = ctx.now();
   const issues: SupportIssue[] = [];
   for (const doc of await ctx.store.allIssues()) {
     const issue = asIssue(doc);
     issues.push(autoResolve(issue, now) ? await settleIssue(ctx, issue.id) : issue);
   }
-  const all = issues.map((i) => queueRow(i, now));
+  const all = issues.map((i) => queueRow(i, now, holds));
   const open = (r: QueueRow, flag: boolean) => Number(flag && !r.resolved);
-  const shown = view === "incident" ? all.filter((r) => r.urgent && !r.resolved) : view === "privacy" ? all.filter((r) => r.privacyRequest && !r.resolved) : all;
+  const shown =
+    view === "incident" ? all.filter((r) => r.urgent && !r.resolved)
+    : view === "privacy" ? all.filter((r) => r.privacyRequest && !r.resolved)
+    : view === "holds" ? all.filter((r) => r.onHold || r.holdOutOfSync)
+    : all;
   const rows = shown.sort(
-    (a, b) => open(b, b.urgent) - open(a, a.urgent) || open(b, b.privacyRequest) - open(a, a.privacyRequest) || Number(b.overdue) - Number(a.overdue) || a.createdAt.getTime() - b.createdAt.getTime(),
+    (a, b) => Number(b.holdOutOfSync) - Number(a.holdOutOfSync) || open(b, b.urgent) - open(a, a.urgent) || open(b, b.privacyRequest) - open(a, a.privacyRequest) || Number(b.overdue) - Number(a.overdue) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  return { rows, counts: queueCounts(all) };
+  return { rows, counts: queueCounts(all, holds) };
 }
 
 export interface AdminIssueView {
   issue: SupportIssue;
+  holdCopy: HoldCopy | null;
   row: QueueRow;
   messages: SupportDoc[];
   notes: SupportDoc[];
@@ -554,7 +585,7 @@ export interface AdminIssueView {
   shared: SupportDoc[];
 }
 
-export async function adminIssueView(ctx: SupportContext, issueId: string): Promise<AdminIssueView> {
+export async function adminIssueView(ctx: SupportContext, issueId: string, holdCopy: HoldCopy | null = null): Promise<AdminIssueView> {
   const issue = await settleIssue(ctx, issueId);
   const data = await ctx.store.run(async (tx) => ({
     messages: await tx.where(C.messages, "issueId", issueId),
@@ -565,7 +596,8 @@ export async function adminIssueView(ctx: SupportContext, issueId: string): Prom
   const t = (d: SupportDoc, f: string) => (d[f] as Date).getTime();
   return {
     issue,
-    row: queueRow(issue, ctx.now()),
+    holdCopy,
+    row: queueRow(issue, ctx.now(), new Map(holdCopy ? [[issueId, holdCopy]] : [])),
     messages: data.messages.sort((a, b) => t(a, "createdAt") - t(b, "createdAt")),
     notes: data.notes.sort((a, b) => t(a, "createdAt") - t(b, "createdAt")),
     audit: data.audit.sort((a, b) => t(a, "at") - t(b, "at")),
@@ -584,10 +616,13 @@ export type AdminOp =
   | { op: "reopen" }
   | { op: "linkDuplicate"; otherId: unknown }
   | { op: "note"; text: unknown }
-  | { op: "placeHold"; reason: unknown }
   | { op: "markHoldReviewed" };
 
-/** Every admin change except lifting a hold (liftIssueHold). The caller has already checked the role. */
+/**
+ * Every admin change except placing and lifting a hold, which also write the hold copy in the
+ * deletion-log database (placeIssueHold, liftIssueHold, reapplyIssueHold, liftOutOfSyncHold).
+ * The caller has already checked the role.
+ */
 export async function applyAdminOp(ctx: SupportContext, admin: Admin, issueId: string, op: AdminOp): Promise<SupportIssue> {
   if (admin?.kind !== "admin") throw new SupportTransitionError("only a support admin can do this");
   switch (op.op) {
@@ -620,18 +655,41 @@ export async function applyAdminOp(ctx: SupportContext, admin: Admin, issueId: s
         tx.set(C.notes, asDoc(setExpireAt({ id: ctx.newId(), uid: issue.uid, issueId, author: admin.email, text: body, createdAt: ctx.now() }, issue.expireAt ?? null)));
       });
     }
-    case "placeHold":
-      return changeIssue(ctx, issueId, (i, now) => placeHold(i, admin, op.reason, now));
     case "markHoldReviewed":
       return changeIssue(ctx, issueId, (i, now) => markHoldReviewed(i, admin, now));
   }
 }
 
 /**
- * Lifting a hold. On a live account: expireAt is recomputed from the issue's state now. On an
- * issue kept through its trader's account deletion (accountDeleted): it is deleted now, with all
- * its child records, after a supportIssue tombstone is written (tombstone first, so a failed write
- * deletes nothing; the deletion itself is idempotent). No TTL recompute in that case.
+ * Placing a hold: the hold copy is written FIRST (deletion-log `holds/{id}`), then the record. If
+ * the record write fails, the new copy is undone (removed, or the earlier lifted copy put back, so
+ * the history of an older lifted hold is not lost) and the error is rethrown.
+ */
+export async function placeIssueHold(ctx: SupportContext, log: TombstoneLog, admin: Admin, issueId: string, reason: unknown): Promise<SupportIssue> {
+  if (admin?.kind !== "admin") throw new SupportTransitionError("only a support admin can do this");
+  if (!isHoldReason(reason)) throw new SupportBadRequest("hold reason must be one of legal_requirement, chargeback, refund_dispute, suspected_fraud");
+  const current = await ctx.store.run((tx) => tx.get(C.issues, issueId));
+  if (!current) throw new SupportNotFound();
+  if (asIssue(current).holdReason) throw new SupportTransitionError("already on hold");
+  const previous = await log.getHold(issueId);
+  if (holdCopyActive(previous)) throw new SupportTransitionError("hold out of sync: a hold copy is already active; use re-apply hold");
+  const startedAt = ctx.now();
+  await log.putHold(issueId, { kind: "supportIssue", holdReason: reason, holdStartedAt: startedAt, liftedAt: null });
+  try {
+    return await changeIssue(ctx, issueId, (i) => placeHold(i, admin, reason, startedAt));
+  } catch (error) {
+    if (previous) await log.putHold(issueId, previous);
+    else await log.deleteHold(issueId);
+    throw error;
+  }
+}
+
+/**
+ * Lifting a hold: the record is updated FIRST, then liftedAt is set on the hold copy. On a live
+ * account expireAt is recomputed from the issue's state now. On an issue kept through its trader's
+ * account deletion (accountDeleted) it is deleted now, with all its child records, after a
+ * supportIssue tombstone is written (tombstone first, so a failed write deletes nothing; the
+ * deletion itself is idempotent). No TTL recompute in that case.
  */
 export async function liftIssueHold(ctx: SupportContext, log: TombstoneLog, admin: Admin, issueId: string): Promise<{ deleted: boolean }> {
   if (admin?.kind !== "admin") throw new SupportTransitionError("only a support admin can do this");
@@ -639,12 +697,80 @@ export async function liftIssueHold(ctx: SupportContext, log: TombstoneLog, admi
   if (!current) throw new SupportNotFound();
   if (!asIssue(current).accountDeleted) {
     await changeIssue(ctx, issueId, (i, now) => liftHold(i, admin, now));
+    await log.liftHold(issueId, ctx.now());
     return { deleted: false };
   }
   if (!asIssue(current).holdReason) throw new SupportTransitionError("not on hold");
-  await log.write(issueTombstone(issueId, ctx.now()));
-  await deleteIssueAndChildren(ctx, issueId);
+  await deleteHeldDeletedIssue(ctx, log, issueId);
+  await log.liftHold(issueId, ctx.now());
   return { deleted: true };
+}
+
+/** An issue kept only by a hold on a deleted account, once nothing holds it: tombstone, then delete. */
+async function deleteHeldDeletedIssue(ctx: SupportContext, log: TombstoneLog, issueId: string): Promise<number> {
+  await log.write(issueTombstone(issueId, ctx.now()));
+  return deleteIssueAndChildren(ctx, issueId);
+}
+
+async function loadHoldState(ctx: SupportContext, log: TombstoneLog, issueId: string) {
+  const current = await ctx.store.run((tx) => tx.get(C.issues, issueId));
+  if (!current) throw new SupportNotFound();
+  const issue = asIssue(current);
+  const copy = await log.getHold(issueId);
+  return { issue, copy, sync: holdSync(issue, copy) };
+}
+
+/**
+ * "Hold out of sync" → re-apply hold: both sides end up held. Copy active but record not held:
+ * the hold goes back on the record from the copy. Record held but no active copy: the copy is
+ * written again from the record. One audit entry either way.
+ */
+export async function reapplyIssueHold(ctx: SupportContext, log: TombstoneLog, admin: Admin, issueId: string): Promise<SupportIssue> {
+  if (admin?.kind !== "admin") throw new SupportTransitionError("only a support admin can do this");
+  const { issue, copy, sync } = await loadHoldState(ctx, log, issueId);
+  if (sync === "in sync") throw new SupportTransitionError("hold is in sync");
+  if (sync === "copy active, record not held") {
+    const active = copy as HoldCopy;
+    return changeIssue(ctx, issueId, (i, now) => holdFromCopy(i, admin, active, now, "hold out of sync: record re-held from hold copy"));
+  }
+  if (!isHoldReason(issue.holdReason) || !(issue.holdStartedAt instanceof Date)) throw new SupportTransitionError("record hold is incomplete");
+  await log.putHold(issueId, { kind: "supportIssue", holdReason: issue.holdReason, holdStartedAt: issue.holdStartedAt, liftedAt: null });
+  return changeIssue(ctx, issueId, (i, now) => holdCopyRepaired(i, admin, "re-apply hold", "hold out of sync: hold copy re-written from record", now));
+}
+
+/**
+ * "Hold out of sync" → lift hold: both sides end up not held. Record held but no active copy: the
+ * record's hold is lifted as usual (liftIssueHold: record first; deletes it if its account was
+ * deleted). Copy active but record not held: an audit entry on the record, then liftedAt on the
+ * copy; a record kept for a deleted account is deleted with a tombstone.
+ */
+export async function liftOutOfSyncHold(ctx: SupportContext, log: TombstoneLog, admin: Admin, issueId: string): Promise<{ deleted: boolean }> {
+  if (admin?.kind !== "admin") throw new SupportTransitionError("only a support admin can do this");
+  const { issue, sync } = await loadHoldState(ctx, log, issueId);
+  if (sync === "in sync") throw new SupportTransitionError("hold is in sync");
+  if (sync === "record held, no active copy") return liftIssueHold(ctx, log, admin, issueId);
+  await changeIssue(ctx, issueId, (i, now) => holdCopyRepaired(i, admin, "lift hold", "hold out of sync: hold copy lifted to match record", now));
+  if (issue.accountDeleted) await deleteHeldDeletedIssue(ctx, log, issueId);
+  await log.liftHold(issueId, ctx.now());
+  return { deleted: issue.accountDeleted === true };
+}
+
+/**
+ * After a restore, on a LIVE account (lib/deletion/redelete): the hold copy wins over the restored
+ * record. Active copy, record not held → the hold goes back on (expireAt cleared on the record and
+ * its children). Lifted copy, record still held → the hold comes off (expireAt recomputed).
+ * Audit entries by "system". Returns what it did (or would do, in a dry run).
+ */
+export async function restoreHoldFromCopy(ctx: SupportContext, issueId: string, copy: HoldCopy, { dryRun }: { dryRun: boolean }): Promise<"reapplied" | "lifted" | null> {
+  const doc = await ctx.store.run((tx) => tx.get(C.issues, issueId));
+  if (!doc) return null;
+  const sync = holdSync(asIssue(doc), copy);
+  if (sync === "in sync") return null;
+  const outcome = sync === "copy active, record not held" ? "reapplied" : "lifted";
+  if (dryRun) return outcome;
+  const system = { kind: "system" as const };
+  await changeIssue(ctx, issueId, (i, now) => (outcome === "reapplied" ? holdFromCopy(i, system, copy, now, "restore: hold copy is active") : holdLiftedByCopy(i, system, now)));
+  return outcome;
 }
 
 /** Removes one issue and every record that carries its id. Idempotent. */

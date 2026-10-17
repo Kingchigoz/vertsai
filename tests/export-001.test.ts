@@ -238,6 +238,10 @@ describe("EXPORT-001 read-only privacy export", () => {
 });
 
 describe("EXPORT-001 offline CLI safeguards and coverage", () => {
+  it("ignores stray privacy export directories", () => {
+    assert.ok(readFileSync(join(repo, ".gitignore"), "utf8").split(/\r?\n/).includes("privacy-exports/"));
+  });
+
   it("resolves outside output directories and default filenames; rejects repository and symlink paths", () => {
     const temp = realpathSync(mkdtempSync(join(tmpdir(), "export-001-")));
     try {

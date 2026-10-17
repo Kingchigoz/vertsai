@@ -6,9 +6,9 @@
 export const KB_SNAPSHOT = {
   "kbVersion": "v0.2.8",
   "kbDate": "2026-10-17",
-  "approvalStatus": "pending",
-  "approvedBy": null,
-  "approvedAt": null,
+  "approvalStatus": "approved",
+  "approvedBy": "Ava, Marco",
+  "approvedAt": "2026-10-17",
   "sources": [
     {
       "path": "articles/01-getting-started.md",

@@ -207,7 +207,9 @@ describe("SUP-001 KB approval (Marco: Ava signs off as KB owner, then Marco)", (
       assert.match(String(snapshot.approvedBy), /\bMarco\b/);
       assert.match(String(snapshot.approvedAt), /^\d{4}-\d{2}-\d{2}$/);
     }
-    assert.equal(snapshot.approvalStatus, "pending", "v15: sign-off not recorded yet");
+    assert.equal(snapshot.approvalStatus, "approved", "v15: Ava and Marco sign-off recorded");
+    assert.equal(snapshot.approvedBy, "Ava, Marco");
+    assert.equal(snapshot.approvedAt, "2026-10-17");
     assert.equal(snapshot.articles.length, 19);
     for (const a of snapshot.articles) {
       assert.ok(!("approvedBy" in a) && !("approvedAt" in a), `${String(a.id)} carries no approval stamp`);
@@ -215,7 +217,7 @@ describe("SUP-001 KB approval (Marco: Ava signs off as KB owner, then Marco)", (
       assert.equal(a.verifiedAt, "2026-10-17");
     }
     const source = readFileSync(new URL("../lib/support/kb-snapshot.ts", import.meta.url), "utf8");
-    assert.doesNotMatch(source, /"approvedBy": "/, "no approvedBy value anywhere in the snapshot");
+    assert.equal((source.match(/"approvedBy": "/g) ?? []).length, 1, "approval is recorded once at snapshot level");
     assert.doesNotMatch(source, /Ava \(KB v0\.2\.6\)/);
     assert.equal(KB_SNAPSHOT.sources.length, 24);
   });

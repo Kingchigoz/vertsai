@@ -54,6 +54,8 @@ function seeded() {
         evidence: `evidence-marker-${suffix}`, holdReason: suffix === "A" ? "chargeback" : "refund_dispute",
         holdPlacedBy: `hold-placer-${suffix}@example.test`, holdStartedAt: new Date(`2026-10-${suffix === "A" ? "11" : "12"}T00:00:00Z`),
         holdReviewedAt: new Date(`2026-10-${suffix === "A" ? "13" : "14"}T00:00:00Z`),
+        kingApproval: { recordedBy: `king-approval-marker-${suffix}`, recordedAt: now, reference: `approval-reference-${suffix}` },
+        routedTo: `routed-marker-${suffix}@example.test`, duplicateOf: `duplicate-marker-${suffix}`,
       } : {}),
       ...(name === "supportAudit" ? { detail: `audit-marker-${suffix}` } : {}),
     });
@@ -115,7 +117,7 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(result.uid, uidA);
     assert.equal(result.generatedAt, now.toISOString());
     const serialized = JSON.stringify(result);
-    for (const forbidden of [uidB, "b@example.test", "only-B-content", "internal-only-B-content-note", "owner-admin-B@example.test", "evidence-marker-B", "hold-placer-B@example.test", "audit-marker-B", "refund_dispute", "2026-10-12T00:00:00.000Z", "2026-10-14T00:00:00.000Z"]) assert.ok(!serialized.includes(forbidden), forbidden);
+    for (const forbidden of [uidB, "b@example.test", "only-B-content", "internal-only-B-content-note", "owner-admin-B@example.test", "evidence-marker-B", "hold-placer-B@example.test", "audit-marker-B", "refund_dispute", "2026-10-12T00:00:00.000Z", "2026-10-14T00:00:00.000Z", "king-approval-marker-B", "approval-reference-B", "routed-marker-B@example.test", "duplicate-marker-B"]) assert.ok(!serialized.includes(forbidden), forbidden);
     for (const name of Object.keys(EXPORT_MAP)) assert.ok(serialized.includes(name), `exported ${name}`);
     assert.equal(result.sections.settings.length, 1);
     assert.equal(result.sections.coach.profile.preferences[0].id, "coach");
@@ -148,20 +150,24 @@ describe("EXPORT-001 read-only privacy export", () => {
     assert.equal(EXPORT_MAP.supportAudit, "internal_notes.audit");
     assert.equal(result.internal_notes.audit.length, 1);
     assert.equal((result.internal_notes.audit[0].data as Record<string, unknown>).detail, "audit-marker-A");
-    assert.deepEqual(SUPPORT_ISSUE_ADMIN_FIELDS, ["ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt"]);
+    assert.deepEqual(SUPPORT_ISSUE_ADMIN_FIELDS, ["ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt", "kingApproval", "routedTo"]);
     assert.deepEqual(result.internal_notes.issue_admin_fields, {
       [`${uidA}-record`]: { path: `supportIssues/${uidA}-record`, fields: {
         ownerEmail: "owner-admin-A@example.test", evidence: "evidence-marker-A", holdReason: "chargeback",
         holdStartedAt: "2026-10-11T00:00:00.000Z", holdPlacedBy: "hold-placer-A@example.test", holdReviewedAt: "2026-10-13T00:00:00.000Z",
+        kingApproval: { recordedBy: "king-approval-marker-A", recordedAt: now.toISOString(), reference: "approval-reference-A" },
+        routedTo: "routed-marker-A@example.test",
       } },
     });
     const issue = result.sections.support.issues[0].data as Record<string, unknown>;
     assert.equal(issue.summary, "summary-A");
     assert.equal(issue.status, "team on it");
+    assert.equal(issue.duplicateOf, "duplicate-marker-A");
+    assert.ok(!Object.hasOwn(result.internal_notes.issue_admin_fields[`${uidA}-record`].fields, "duplicateOf"));
     assert.ok(!Object.hasOwn(result.sections.support, "audit"));
     const publicSections = JSON.stringify(result.sections);
     for (const field of SUPPORT_ISSUE_ADMIN_FIELDS) assert.ok(!publicSections.includes(field), field);
-    for (const marker of ["owner-admin-A@example.test", "evidence-marker-A", "chargeback", "hold-placer-A@example.test", "2026-10-11T00:00:00.000Z", "2026-10-13T00:00:00.000Z", "audit-marker-A"]) {
+    for (const marker of ["owner-admin-A@example.test", "evidence-marker-A", "chargeback", "hold-placer-A@example.test", "2026-10-11T00:00:00.000Z", "2026-10-13T00:00:00.000Z", "audit-marker-A", "king-approval-marker-A", "approval-reference-A", "routed-marker-A@example.test"]) {
       assert.ok(JSON.stringify(result.internal_notes).includes(marker), marker);
       assert.ok(!publicSections.includes(marker), marker);
     }

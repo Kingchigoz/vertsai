@@ -84,6 +84,7 @@ export const SECRET_STRIP_PATTERNS = [
 export const INTERNAL_NOTES_REVIEW = "King reviews internal notes before sending and removes anything that names another person.";
 export const SUPPORT_ISSUE_ADMIN_FIELDS = [
   "ownerEmail", "evidence", "holdReason", "holdStartedAt", "holdPlacedBy", "holdReviewedAt",
+  "kingApproval", "routedTo",
 ] as const;
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 interface StrippedField { path: string; field: string; reason: string }

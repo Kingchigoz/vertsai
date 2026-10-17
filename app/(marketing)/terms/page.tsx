@@ -122,7 +122,7 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <P>
-          New accounts get {TRIAL.days} days free with the full Vertsai platform. No card is needed
+          New accounts get {TRIAL.days} days free with every Vertsai feature. During the free trial, AI Coach is limited to 20 replies. No card is needed
           to start, and nothing is charged
           when the trial ends: you are only charged if you choose to subscribe. If you do not
           subscribe, your account and your data stay as they are, and subscribing later carries on
@@ -154,6 +154,9 @@ const SECTIONS: LegalSection[] = [
             "resell Vertsai or share one account between several people.",
           ]}
         />
+        <P>
+          To prevent abuse and keep Vertsai reliable for everyone, we may apply reasonable limits to AI Coach use, such as a daily reply limit. These limits apply to all accounts, including paid ones.
+        </P>
       </>
     ),
   },
@@ -240,12 +243,12 @@ export default function TermsPage() {
     <LegalPage
       title="Terms & Conditions"
       lead="The agreement between you and Vertsai: what it is and is not, who owns your data, the trial and billing, and what each of us is responsible for."
-      updated="14 October 2026"
+      updated="17 October 2026"
       summaryTitle="In short"
       summary={[
         "Vertsai is a trading performance and development platform, not financial advice. Every trade is your decision.",
         "Your trades and notes stay yours. We use them only to run Vertsai for you.",
-        `${TRIAL.days} days free with no card. ${price} a month only if you subscribe. Cancel any time; no refunds.`,
+        `${TRIAL.days} days free, including 20 AI Coach replies, with no card. ${price} a month only if you subscribe. Cancel any time; no refunds.`,
         "For one trader, aged 18 or over.",
       ]}
       sections={SECTIONS}

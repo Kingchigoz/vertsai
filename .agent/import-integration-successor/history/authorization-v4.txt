@@ -1,0 +1,18 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v4 successor step; trusted King/coordinator authorization relayed by Atlas.
+King approved the v4 seal. Registered on top of v3 (v1-v3 inventories, authorizations, registration-v3.json and the exact
+prior v3 authority, retained as registered-v3-authority.json, stay byte-identical):
+- Item 2 (King approved): tradovate/fills is the 4th provider preset as a successor step. New helper
+  tests/helpers/import-phase-6-successor.ts and successor test tests/import-phase-6-presets-successor.test.ts (F6-01.01-S1).
+  Locked tests/import-phase-6-presets.test.ts and tests/helpers/import-phase-6.ts stay byte-identical as phase 6 evidence.
+  F6-01.01 is dropped from npm test / release runs (not reported as skipped) by the anchored pattern in
+  scripts/test-skip-patterns.txt, read by scripts/node-test.sh; recorded in history/superseded-v4.json.
+- King's Tradovate/futures import work and the 9 app-shell files, package.json, and the shared skip-pattern files.
+- app/(marketing)/privacy/page.tsx is restored to its released 4ccc721 bytes and is no longer a continuation.
+- Pending acceptance (path only, bytes NOT pinned): tests/import-tradovate-demo-trade.test.ts, the acceptance test for the
+  futures financial-reconstruction fix, which has not landed. Expected to FAIL 0 !== 1 (trade count) until then; its
+  commission/total-cost field paths are unverified. It is not skipped: npm test shows it failing. The futures-fix step pins it.
+history/registration-v4.json records every v3->v4 metadata delta. Serial targeted checks only; full suite and history
+replays remain on hold. No push, merge or deployment.
+Revision (Atlas, 2026-10-16): package.json scripts.test now quotes the glob ('tests/**/*.test.ts') so Node, not sh,
+expands it recursively. Same 239 files today; prevents sh's non-globstar ** from silently selecting only subdirectory tests.
+v4 inventory and seal regenerated for that single package.json byte change; v1-v3 history untouched.

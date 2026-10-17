@@ -33,6 +33,7 @@ import { evaluateImportMappingDraft } from "@/lib/trading/import/mapping-workflo
 import { genericConfirmationDigest,genericWorkflowContextDigest } from "@/lib/trading/import/generic-provenance";
 import { decodeApproveImportSessionRequest,decodeReadImportSessionHandoffRequest,decodeImportSessionHandoffRecord,decodeImportSessionHandoffView,importSessionHandoffDigest,handoffPublicationWithinBudget,type HandoffResult,type HandoffFailureCode,type ImportSessionHandoffRecord,type ImportSessionHandoffView } from "@/lib/trading/import/session-handoff-contract";
 import { JobHandoffRefusal,prepareHandoffJobWrites,readHandoffJobPlan } from "./import-job-handoff";
+import {approvedImportLearningLayout,prepareApprovedLayoutLearningWrites} from "./import-learning";
 import { exactObject,validSavedReference } from "@/lib/trading/import/saved-mapping-contract";
 import { PreviewRefusal,storedPreview } from './import-session-internals';
 
@@ -373,9 +374,9 @@ export async function readImportSessionHandoff(uid:string,input:unknown):Promise
 });}
 export async function approveImportSessionPreview(uid:string,input:unknown):Promise<HandoffResult<ImportSessionHandoffView>|WorkerResult<ImportSessionHandoffView>>{return handoffSafe(async()=>{
   uidCheck(uid);const request=handoffTake(decodeApproveImportSessionRequest(input)),ref=refs(uid).sessions.doc(request.sessionId),now=new Date().toISOString();
-  return getAdminDb().runTransaction(async tx=>{
+  const committed=await getAdminDb().runTransaction(async tx=>{
     const current=await getAccount(uid,request.accountId,tx);if(!current)fail("account-not-found");
-    const session=await owned(tx,ref,uid,request.accountId);if(!session){const {readArchivedHandoffEvidence}=await import("./import-source-retention");const held=await readArchivedHandoffEvidence(tx,uid,request.accountId,request.sessionId);if(held.archive.handoff.receipt.draftRevision!==request.expectedRevision||held.archive.handoff.candidate.previewDigest!==request.previewDigest)handoffFail("handoff-record-invalid");return handoffView(held.archive.handoff,held.job);}
+    const session=await owned(tx,ref,uid,request.accountId);if(!session){const {readArchivedHandoffEvidence}=await import("./import-source-retention");const held=await readArchivedHandoffEvidence(tx,uid,request.accountId,request.sessionId);if(held.archive.handoff.receipt.draftRevision!==request.expectedRevision||held.archive.handoff.candidate.previewDigest!==request.previewDigest)handoffFail("handoff-record-invalid");return {view:handoffView(held.archive.handoff,held.job),learning:null};}
     if(session.draftRevision!==request.expectedRevision)throw new Refusal({ok:false,code:"stale-revision",currentRevision:session.draftRevision});
     if(session.previewDigest!==request.previewDigest)previewFail("stale-preview");
     if(session.state==="job-linked"){
@@ -383,7 +384,7 @@ export async function approveImportSessionPreview(uid:string,input:unknown):Prom
       const queue=qdoc.exists||current.status==="active"?await prepareQueuePublication(tx,uid,session.accountId,evidence.record.jobId,evidence.job,evidence.record.receipt.accountContextDigest,"generic-approved",now):null;
       if(cdoc.exists)await prepareCleanupPublication(tx,uid,session.accountId,session.sessionId,evidence.record.jobId,evidence.record.approvedAt);
       if(queue?.create){if(await currentWorkerAccount(tx,uid,session.accountId)!==evidence.record.receipt.accountContextDigest)throw new WorkerControlRefusal("worker-account-context-changed");tx.create(queue.ref,queue.queue);}
-      return evidence.view;
+      return {view:evidence.view,learning:null};
     }
     if(current.status!=="active")fail("account-inactive");supported(session);if(session.state!=="preview-ready")fail("session-state-conflict");
     const docs=await children(tx,ref),stored=storedPreview(docs.preview.docs,session);
@@ -396,6 +397,7 @@ export async function approveImportSessionPreview(uid:string,input:unknown):Prom
     const bindings={ownerUid:uid,accountId:session.accountId,sessionId:session.sessionId,draftRevision:session.draftRevision,previewDigest:replayed.record.previewDigest,artifactDigest:receipt.artifactDigest,retainedDigest:receipt.retainedDigest,structuralSchemaFingerprint:receipt.structuralSchemaFingerprint,mappingDigest:receipt.mappingDigest,mappingRevision:receipt.mappingRevision,confirmationDigest:receipt.confirmationDigest,workflowContextDigest:receipt.workflowContextDigest,accountContextDigest:receipt.accountContextDigest,evidenceDigest:replayed.record.evidenceDigest,duplicateSnapshotDigest:replayed.record.duplicateSnapshotDigest};
     const candidate=handoffTake(checkGenericPreviewApproval({record:stored.record,evaluation:replayed.evaluation,current:bindings}));
     const loaded=await load(tx,ref,session);if(!loaded.draft||!loaded.draft.draft.workflowContext||!validSavedReference(loaded.draft.selectedTemplate))handoffFail("handoff-record-invalid");
+    const learningLayout=approvedImportLearningLayout(session,loaded,replayed.evaluation,candidate.work.length);
     const prepared=await prepareHandoffJobWrites(tx,uid,session.accountId,candidate.work,now);
     const queue=await prepareQueuePublication(tx,uid,session.accountId,prepared.id,prepared.job,receipt.accountContextDigest,"generic-approved",now);
     const cleanup=await prepareCleanupPublication(tx,uid,session.accountId,session.sessionId,prepared.id,now);
@@ -408,6 +410,18 @@ export async function approveImportSessionPreview(uid:string,input:unknown):Prom
     const writes=[...prepared.writes,...(queue.create?[{ref:queue.ref,data:queue.queue}]:[]),...(cleanup.create?[{ref:cleanup.ref,data:cleanup.cleanup}]:[]),{ref:ref.collection("handoff").doc("record"),data:{version:1,payload:record}},{ref,data:root},{ref:ref.collection("state").doc("draft"),data:draft}];
     if(!handoffPublicationWithinBudget(writes.map(item=>({path:item.ref.path,data:item.data}))))fail("session-resource-limit");bounded(draft,L.draftDocumentBytes);
     if(queue.create)tx.create(queue.ref,queue.queue);if(cleanup.create)tx.create(cleanup.ref,cleanup.cleanup);for(const item of prepared.writes)tx.create(item.ref,item.data);tx.create(ref.collection("handoff").doc("record"),{version:1,payload:record});tx.set(ref,root);tx.set(ref.collection("state").doc("draft"),draft);
-    return handoffView(record,prepared.job);
+    return {view:handoffView(record,prepared.job),learning:learningLayout?{layout:learningLayout,platformRevision:session.platformRevision!,receiptDigest:digest(record.receipt),jobId:record.jobId}:null};
   });
+  if(committed.learning){
+    const snapshot=committed.learning;
+    try{await getAdminDb().runTransaction(async tx=>{
+      await account(tx,uid,request.accountId,true);const linked=await owned(tx,ref,uid,request.accountId);
+      if(!linked||linked.state!=="job-linked"||linked.approvedJobId!==snapshot.jobId||linked.platformRevision!==snapshot.platformRevision)fail("session-record-invalid");
+      const evidence=await linkedHandoffEvidence(tx,uid,ref,linked);
+      if(digest(evidence.record.receipt)!==snapshot.receiptDigest||evidence.record.jobId!==snapshot.jobId)fail("session-record-invalid");
+      const writes=await prepareApprovedLayoutLearningWrites(tx,uid,linked,snapshot.layout);
+      for(const item of writes)tx.set(item.ref,item.data);
+    });}catch{try{console.info("import-learning-skipped",{version:1,count:1});}catch{/* Optional logging must not change an approved import result. */}}
+  }
+  return committed.view;
 });}

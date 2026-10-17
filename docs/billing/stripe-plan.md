@@ -10,9 +10,9 @@ Branch `feature/stripe-billing`, worktree `~/Developer/vertsai-billing`, cut fro
 | Question | Choice |
 |---|---|
 | Payment page | Stripe-hosted Checkout (redirect) |
-| Pricing | One flat plan, $7.99 USD / month (`lib/pricing.ts`), no tiers |
+| Pricing | One flat plan, US$7.99 / month (`lib/pricing.ts`), no tiers |
 | Trial | 7 days, **no card**, run by the app from account creation |
-| Reminders | Day 3: import trades and try Insights, optional Subscribe. Day 6: trial ends tomorrow, $7.99/month to continue |
+| Reminders | Day 3: import trades and try Insights, optional Subscribe. Day 6: trial ends tomorrow, US$7.99/month to continue |
 | After day 7 | Paid screens need a subscription. Data is kept; billing, settings (export, deletion) stay open |
 | Tax | **Stripe Managed Payments**: Stripe (via Link) is seller of record and handles tax, fraud and disputes |
 | Self-serve | Stripe Customer Portal |
@@ -104,8 +104,8 @@ Webhook events: `checkout.session.completed`, `customer.subscription.created`,
    `hasPaidAccess` is false; `/app/billing` and `/app/settings` stay open.
 3. **Server locks:** `requirePaidAccess()` in every server action that writes trading data.
    *Codex.*
-4. **Trial AI allowance, 20 Coach replies** (4ai item 4): count through Coach's existing
-   reservation/idempotency, refuse the 21st before any model call. *Codex* (Coach code).
+4. **Trial AI allowance:** dropped. King is launching without a Coach reply cap during the
+   trial (2026-10-16), and the site makes no reply-count promise (COPY-001c).
 5. **Pricing/terms copy** was already changed in vertsai-app-dark (uncommitted); this branch
    does not touch `lib/pricing.ts`, the pricing hero, the auth aside or the terms page.
 

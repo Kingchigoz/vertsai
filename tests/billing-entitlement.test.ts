@@ -174,20 +174,20 @@ describe("days left and the once-only reminders", () => {
 
 describe("one trial per person", () => {
   it("folds case, plus-tags and Gmail dots into one address", () => {
-    const one = "kingtrader@gmail.com";
+    const one = "placeholderuser@gmail.com";
     for (const variant of [
-      "KingTrader@Gmail.com",
-      "king.trader@gmail.com",
-      "k.i.n.g.trader+again@googlemail.com",
-      "  kingtrader+2@gmail.com ",
+      "PlaceholderUser@Gmail.com",
+      "placeholder.user@gmail.com",
+      "p.l.a.c.e.h.o.l.d.e.r.user+again@googlemail.com",
+      "  placeholderuser+2@gmail.com ",
     ]) {
       assert.equal(normaliseTrialEmail(variant), one, variant);
     }
   });
 
   it("keeps dots outside Gmail, where they can be different people", () => {
-    assert.equal(normaliseTrialEmail("Jo.Smith+x@Outlook.com"), "jo.smith@outlook.com");
-    assert.notEqual(normaliseTrialEmail("jo.smith@outlook.com"), normaliseTrialEmail("josmith@outlook.com"));
+    assert.equal(normaliseTrialEmail("Placeholder.Other+x@Outlook.com"), "placeholder.other@outlook.com");
+    assert.notEqual(normaliseTrialEmail("placeholder.other@outlook.com"), normaliseTrialEmail("placeholderother@outlook.com"));
   });
 
   it("leaves malformed input alone rather than inventing an address", () => {

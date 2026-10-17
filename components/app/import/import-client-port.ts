@@ -1,3 +1,5 @@
+import * as batches from "@/app/app/trades/import/batch-actions";
+import type {ImportReviewEditBatch,ImportReviewConfirmationBatch} from "@/lib/trading/import/review-batch";
 import * as presets from "@/app/app/trades/import/preset-actions";
 import * as enrichment from "@/app/app/trades/import/enrichment-actions";
 import type {ListEnrichmentUnitsRequest,PreviewEnrichmentUnitRequest,ApplyEnrichmentUnitRequest,ReadEnrichmentReceiptRequest,EnrichmentSessionRequest} from "@/lib/trading/import/enrichment-contract";
@@ -21,6 +23,8 @@ import type { ApproveImportSessionRequest, ReadHandoffRequest } from "@/lib/trad
 
 type Result<F extends (...args: never[]) => unknown> = Promise<Awaited<ReturnType<F>>>;
 export interface ImportClientPort {
+  editBatch?(input:ImportReviewEditBatch):Result<typeof batches.applyImportDraftBatchAction>;
+  confirmBatch?(input:ImportReviewConfirmationBatch):Result<typeof batches.confirmImportDetailsBatchAction>;
   providerPresets?(input:{accountId:string;sessionId:string}):Result<typeof presets.listImportProviderPresetsAction>;
   applyProviderPreset?(input:ApplyImportProviderPresetRequest):Result<typeof presets.applyImportProviderPresetAction>;
   enrichmentUnits?(input:ListEnrichmentUnitsRequest):Result<typeof enrichment.listEnrichmentUnitsAction>;
@@ -57,6 +61,7 @@ export interface ImportClientPort {
 }
 export function createProductionImportPort(): ImportClientPort {
   return {
+    editBatch:batches.applyImportDraftBatchAction,confirmBatch:batches.confirmImportDetailsBatchAction,
     providerPresets:presets.listImportProviderPresetsAction,applyProviderPreset:presets.applyImportProviderPresetAction,
     enrichmentUnits:enrichment.listEnrichmentUnitsAction,enrichmentPreview:enrichment.previewEnrichmentUnitAction,readEnrichmentPreview:enrichment.readEnrichmentPreviewAction,applyEnrichment:enrichment.applyEnrichmentUnitAction,enrichmentReceipt:enrichment.readEnrichmentReceiptAction,
     progress:jobs.getImportJobProgressAction,jobPage:jobs.listImportJobPageAction,jobControl:jobs.controlImportJobAction,archiveSource:jobs.archiveImportSessionSourceAction,archivedSession:jobs.getArchivedImportSessionAction,

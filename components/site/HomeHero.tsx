@@ -48,8 +48,9 @@ export function HomeHero() {
       <div className="s-wrap relative z-[2] text-center">
         <h1 className="s-hx__title">Your trading, finally understood.</h1>
         <p className="s-lead s-hx__lead mx-auto mt-4 max-w-[46rem] leading-[1.55]">
-          Vertsai connects your trades, plans, trading costs, strategies and habits, finds what
-          really drives your results, and coaches you to improve. All in one place.
+          Vertsai connects your trades, plans, trading costs, strategies and habits and shows the
+          patterns behind your results, and an AI Coach helps you review your own trades. All in
+          one place.
         </p>
         <div className="s-hx__cta mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-3">
           <Link href="/signup" className="s-btn s-btn--primary">

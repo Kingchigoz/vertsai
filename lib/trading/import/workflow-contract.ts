@@ -1,3 +1,4 @@
+import type {ImportPlatformId} from "./platforms.ts";
 import {
   ACCOUNT_CATEGORIES,
   CAPITAL_KINDS,
@@ -142,6 +143,9 @@ export interface ImportSourceManifest {
 
 export interface ImportSessionRecord {
   version: 1;
+  /** Optional pair: legacy sessions have no selected platform and revision zero. */
+  platformId?: ImportPlatformId;
+  platformRevision?: number;
   sessionId: string;
   ownerUid: string;
   accountId: string;

@@ -1,0 +1,3 @@
+_id,_orderId,_contractId,_timestamp,_tradeDate,_action,_qty,_price,_active,_accountId,Fill ID,Order ID,Timestamp,Date,Account,B/S,Quantity,Price,_priceFormat,_priceFormatType,_tickSize,Contract,Product,Product Description,commission
+704028090007,704028090004,3267314,2026-10-16 05:15:05.681Z,2026-10-16,1,1,7803.0,true,70079803,704028090007,704028090004,10/15/2026 23:15:05,10/15/26,DEMO9595673, Sell,1,7803.00,-2,0,0.25,ESZ6,ES,E-Mini S&P 500,0.59
+704028090017,704028090014,3267314,2026-10-16 05:15:09.442Z,2026-10-16,0,1,7803.5,true,70079803,704028090017,704028090014,10/15/2026 23:15:09,10/15/26,DEMO9595673, Buy,1,7803.50,-2,0,0.25,ESZ6,ES,E-Mini S&P 500,0.59

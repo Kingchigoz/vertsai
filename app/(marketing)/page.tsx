@@ -5,7 +5,6 @@ import { CoachHero } from "@/components/site/CoachHero";
 import { HeroStage } from "@/components/site/HeroStage";
 import { Closing, SectionHead } from "@/components/site/Parts";
 import { LoopLine, Questions } from "@/components/site/Sections";
-import { TwoResults } from "@/components/site/TwoResults";
 
 export const metadata = {
   title: { absolute: "Vertsai: develop the trader behind the trade" },
@@ -21,8 +20,7 @@ export const metadata = {
  * The coach, which visitors most want to try, gets its own section further down. Price
  * is not the first thing a visitor meets; it waits for the close and the pricing page.
  *
- * Then the product, running end to end; the one idea that makes it different (execution
- * scored apart from the result), to try; what it is made of; how it loops; where it
+ * Then the product, running end to end; what it is made of; how it loops; where it
  * stops. Every product picture is labelled as an example.
  */
 export default function HomePage() {
@@ -35,22 +33,10 @@ export default function HomePage() {
         <div className="s-wrap s-section">
           <SectionHead
             title="One trade, from the plan to the lesson."
-            lead="Record the trade, keep the plan you wrote, see the day, and ask a coach that has read both."
+            lead="Record the trade, see the day, and ask a coach that answers using your real entries, exits, fees and setups."
             className="mb-12 lg:mb-16"
           />
           <HeroStage />
-        </div>
-      </section>
-
-      {/* ─────────────────────────────────────────────── two results, one trade */}
-      <section className="s-light">
-        <div className="s-wrap s-section">
-          <SectionHead
-            title="A profitable trade can be badly executed. A losing trade can be executed perfectly."
-            lead="Vertsai records the result and the execution as two separate facts. Judge yourself on P&L and you learn the market's lesson; judge yourself on execution and the lesson is repeatable. Try it."
-            className="mb-14 max-w-4xl lg:mb-20"
-          />
-          <TwoResults />
         </div>
       </section>
 
@@ -63,8 +49,11 @@ export default function HomePage() {
               <span className="s-muted block">Ask it what it noticed.</span>
             </h2>
             <p className="s-body mt-5">
-              It answers from your own trades, reflections and playbook. Pick Nora or Theo, and
+              It answers using your real entries, exits, fees and setups. Pick Nora or Theo, and
               choose how they talk to you: supportive, direct, analytical or challenging.
+            </p>
+            <p className="s-faint mt-4 text-[0.8125rem]">
+              Not signals. Not financial advice.
             </p>
             <Link href="/product/intelligence/coach" className="s-btn s-btn--ghost mt-8">
               Meet Vertsai Coach

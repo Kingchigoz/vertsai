@@ -23,7 +23,7 @@ const TRADE_ROWS = [
 function TradesDemo({ bare = false }: { bare?: boolean }) {
   const rows = [...TRADE_ROWS, ...TRADE_ROWS];
   return (
-    <Window bare={bare} title="Trades" status="synced">
+    <Window bare={bare} title="Trades" status="imported">
       <div className="s-row s-row--head">
         <span>Day</span>
         <span>Symbol</span>

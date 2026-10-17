@@ -723,7 +723,7 @@ function NothingYet({ trades, method, addHref }: { trades: number; method: Insig
             {waiting ? <ArrowRight className="size-4" strokeWidth={2} aria-hidden="true" /> : <Plus className="size-4" strokeWidth={2} aria-hidden="true" />}
             {waiting ? "Review your trades" : "Add a trade"}
           </Link>
-          <Link href="/app/trades/import" className="text-muted hover:text-text focus-visible:outline-accent-ink inline-flex min-h-10 items-center gap-1.5 rounded-md text-small font-medium underline-offset-4 transition-colors duration-150 hover:underline focus-visible:outline-2">
+          <Link href="/app/import-new" className="text-muted hover:text-text focus-visible:outline-accent-ink inline-flex min-h-10 items-center gap-1.5 rounded-md text-small font-medium underline-offset-4 transition-colors duration-150 hover:underline focus-visible:outline-2">
             <Upload className="size-3.5" strokeWidth={2} aria-hidden="true" />
             Import trades
           </Link>

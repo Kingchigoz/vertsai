@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "b75b10d8ef5502d875aafb9ad11a850172fa232e99d6b832d657d00c7be27cda",
+  "previousSourceSha256": "5f36b1c78c437459d24050677f623f52f0df1312bd028d3349a295dd31e37dba",
+  "currentSourceSha256": "99b20d09c405ffc1276d4d8d8cb2779ae6798a32794d156691b0a39d3465e064",
+  "headCommit": "797618cd0a59a17c66dd5cab0b83b493d70fce39",
+  "changes": [
+    {
+      "path": "scripts/node-test.sh",
+      "before": {
+        "path": "scripts/node-test.sh",
+        "mode": "644",
+        "bytes": 560,
+        "sha256": "904d5025cba9bcb89a280e621d38acf4ce7e2f3be75d87a1a5b6408dc1c0cff1",
+        "gitBlob": "6fb82a0118ed9494d17d6c2731c1633061c44f43"
+      },
+      "after": {
+        "path": "scripts/node-test.sh",
+        "mode": "644",
+        "bytes": 688,
+        "sha256": "8eadc406ab60348c6c2bc96fbf93fa45bc333514084ff261fcd6f324b03f1f65",
+        "gitBlob": "54a08c49505205feb81627b3461507b341fae3c0"
+      }
+    },
+    {
+      "path": "tests/fixtures/imp-v6-fix-supersessions.json",
+      "before": null,
+      "after": {
+        "path": "tests/fixtures/imp-v6-fix-supersessions.json",
+        "mode": "644",
+        "bytes": 1169,
+        "sha256": "aaed2664e8f1d41ea3fb31221630b9687414a171e4b9f99952b462b281b1ae08",
+        "gitBlob": "f1a1d9a03541380524cd2c25e38ce76ef1726687"
+      }
+    },
+    {
+      "path": "tests/helpers/import-phase-5.ts",
+      "before": null,
+      "after": {
+        "path": "tests/helpers/import-phase-5.ts",
+        "mode": "644",
+        "bytes": 28237,
+        "sha256": "e8c420070061edb2fcefb40f048b2a5b0e289a5a09031c7eb38eede0a21e47d9",
+        "gitBlob": "5d23d953c00415626b78e0f11f7e4e4963033a82"
+      }
+    },
+    {
+      "path": "tests/helpers/register-test-paths.mjs",
+      "before": null,
+      "after": {
+        "path": "tests/helpers/register-test-paths.mjs",
+        "mode": "644",
+        "bytes": 1162,
+        "sha256": "d7634e4299d15117ad002d6733a86d1f10658e310161c0fe1267cd1374ecd2ea",
+        "gitBlob": "ba2b2922c0ad781fe348131effd72c533044dcc6"
+      }
+    },
+    {
+      "path": "tests/imp-v6-fix-supersession.test.ts",
+      "before": null,
+      "after": {
+        "path": "tests/imp-v6-fix-supersession.test.ts",
+        "mode": "644",
+        "bytes": 5622,
+        "sha256": "a62963c61c52a2b6dc32b455a2c143b07cd0a1cf965de247e33a66f731983d15",
+        "gitBlob": "f3daeb9dfded4522ca92c10e45a745123926e595"
+      }
+    },
+    {
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "before": null,
+      "after": {
+        "path": "tests/import-phase-3-session-repository.test.ts",
+        "mode": "644",
+        "bytes": 34741,
+        "sha256": "692adce6208b7fbb23140f5423be6d2b9405c7c08e864e93d5980d1d681d8e70",
+        "gitBlob": "6e9825849663799680dc3a4364fcf12839023a48"
+      }
+    },
+    {
+      "path": "tests/import-phase-3-ui-state.test.ts",
+      "before": null,
+      "after": {
+        "path": "tests/import-phase-3-ui-state.test.ts",
+        "mode": "644",
+        "bytes": 6568,
+        "sha256": "edb89207b6c39b48d0f01c341f29920e6b70961b9818da6c45519f52ef0243fd",
+        "gitBlob": "40c3aa4574eae0697aa892c3c97455f0d9e3a528"
+      }
+    },
+    {
+      "path": "tests/paid-actions.test.ts",
+      "before": null,
+      "after": {
+        "path": "tests/paid-actions.test.ts",
+        "mode": "644",
+        "bytes": 13740,
+        "sha256": "e42bb777981311b1ac78b1273c769cd2e7a629e4e24d89749f73a67f67b07b0a",
+        "gitBlob": "48db35e4fa42440179d3da53d72017b7364e1811"
+      }
+    }
+  ],
+  "pendingAcceptance": []
+}

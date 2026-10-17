@@ -1,0 +1,8 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v10 (BILL-ON-001b + BILL-EXEMPT-001) on nora/import-v7: merge of owen/copy-cr007 through 95ad0bf onto seal 88136c9.
+Commits:
+5f70716 BILL-ON-001b: billing fails closed unless BILLING_TRIAL_FLOOR is a valid ISO date; no fallback to account creation
+f73a924 BILL-ON-001b fix: reject out-of-range floor fields (02-30, 04-31, 24:00, :60, bad offsets) before Date.parse
+95ad0bf BILL-EXEMPT-001: BILLING_EXEMPT_EMAILS gives verified listed addresses open access in getBillingState (gate, trial expiry, every paid check); checkout and webhook unchanged
+Approvals: BILL-ON-001b fail-closed BILLING_TRIAL_FLOOR with strict range validation (5f70716, f73a924) and BILL-EXEMPT-001 verified BILLING_EXEMPT_EMAILS open access, checkout/webhook unchanged (95ad0bf); approved by King via Whisky, stacking authorized by Atlas
+Continued/added (re-pinned through inventory and continuation records, no sealed file edited): lib/billing/access.ts, lib/billing/actions.ts, lib/billing/enabled.ts, lib/billing/exempt.ts, tests/billing-exempt.test.ts, tests/billing-switch.test.ts.
+No push, merge or deploy without King.

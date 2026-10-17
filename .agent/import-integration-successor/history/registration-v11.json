@@ -1,0 +1,122 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "c13a3e83ff8b33a3af926efcb8de0b2ebdf4425156c7c3b4c8051733c023a713",
+  "previousSourceSha256": "d504db91f416d19617732626f11a49248fa787548f80879a1b67ae65e7933510",
+  "currentSourceSha256": "5cb4b4af4837ac72b31a008dac8025a6c14d33e48d2f3d47a4fffade953d4fb4",
+  "headCommit": "b6057b0ab6ce8cad84a464db3f562aa16bccd315",
+  "changes": [
+    {
+      "path": "app/(marketing)/terms/page.tsx",
+      "before": {
+        "path": "app/(marketing)/terms/page.tsx",
+        "mode": "644",
+        "bytes": 9563,
+        "sha256": "85871123604d9edf7143e0df91477d57e13178454fab3011b5d48a2a0f2b16e5",
+        "gitBlob": "8c74ba8140c3b32e87eaa0732b8f29f47e1b5b2c"
+      },
+      "after": {
+        "path": "app/(marketing)/terms/page.tsx",
+        "mode": "644",
+        "bytes": 9512,
+        "sha256": "c8a0827a874989c0014dd51bcfd2b35e70a4ea287ac3ccaed38e2130ffc94f36",
+        "gitBlob": "cb1efe98a930e4e1a5e6e08b7257f9edda4f0fee"
+      }
+    },
+    {
+      "path": "app/app/trial-note-actions.ts",
+      "before": null,
+      "after": {
+        "path": "app/app/trial-note-actions.ts",
+        "mode": "644",
+        "bytes": 4470,
+        "sha256": "28219a4cfd6eca14a72a065903bc0206e67fb4844a2ff0e0a279ee233a7d6178",
+        "gitBlob": "7f09bc4a1fbb3d15f864efbc44c6f7455bb5a3b6"
+      }
+    },
+    {
+      "path": "components/app/trial/TrialNotices.tsx",
+      "before": null,
+      "after": {
+        "path": "components/app/trial/TrialNotices.tsx",
+        "mode": "644",
+        "bytes": 24038,
+        "sha256": "37b7352a1fc3c80d71bb18ee256684507d096c5351a728155d2f91b6d702262b",
+        "gitBlob": "9830ffd8eccab563ce8fb588ef1621cbdf689ad6"
+      }
+    },
+    {
+      "path": "components/auth/AuthAside.tsx",
+      "before": null,
+      "after": {
+        "path": "components/auth/AuthAside.tsx",
+        "mode": "644",
+        "bytes": 4017,
+        "sha256": "046c614ddb6200f2eb373656e6dc244288c41d344b667d1d004877ce5637d765",
+        "gitBlob": "0de4907970e3a2ee9d4c4232b0e6fff7390a9556"
+      }
+    },
+    {
+      "path": "components/site/pricing/PricingHero.tsx",
+      "before": {
+        "path": "components/site/pricing/PricingHero.tsx",
+        "mode": "644",
+        "bytes": 3782,
+        "sha256": "f207d4ebba9b86d75a0d3e2440b9b16e682a88647402427fbf975dd044af31b2",
+        "gitBlob": "a140b6735711eebb3b90efb4a6a77ec4000f126e"
+      },
+      "after": {
+        "path": "components/site/pricing/PricingHero.tsx",
+        "mode": "644",
+        "bytes": 3727,
+        "sha256": "ee30a2156afc4eb7f7e85814d9ab05fd353b8c3e3ae9246ce9e4133f64440b59",
+        "gitBlob": "74f69302b199e44c070ccd6d0f148d04b8bcb030"
+      }
+    },
+    {
+      "path": "docs/billing/stripe-plan.md",
+      "before": {
+        "path": "docs/billing/stripe-plan.md",
+        "mode": "644",
+        "bytes": 7377,
+        "sha256": "2789493fa7600652f32b7ff9889df0fec3bd37b6aef96746a35ff0290df1fc0c",
+        "gitBlob": "eed9157726f17b363f2cff95b4c570e5f3d5a240"
+      },
+      "after": {
+        "path": "docs/billing/stripe-plan.md",
+        "mode": "644",
+        "bytes": 7368,
+        "sha256": "503d7985f486309c9a11266c88727ae5a7100bc7c5fbabde8ab2e8252a1d19fd",
+        "gitBlob": "6cb7ab13aae8dbd51680d71f19251f1c2b176e80"
+      }
+    },
+    {
+      "path": "lib/pricing.ts",
+      "before": {
+        "path": "lib/pricing.ts",
+        "mode": "644",
+        "bytes": 3441,
+        "sha256": "12e7fdabfb86dd30a1e789bf3b01fb360129f785e9bca7f96d9e7eb99e724dc7",
+        "gitBlob": "b0a59033dd647a2ade71f80ccd8409ad2247b4b3"
+      },
+      "after": {
+        "path": "lib/pricing.ts",
+        "mode": "644",
+        "bytes": 3258,
+        "sha256": "24940f8e17889d2cbe387cc62abc68e675fc63a2ffff4b195ef81c5fc8473295",
+        "gitBlob": "84ac0a9006db700d59669ed7b2dda4da90f67f5e"
+      }
+    },
+    {
+      "path": "tests/billing-entitlement.test.ts",
+      "before": null,
+      "after": {
+        "path": "tests/billing-entitlement.test.ts",
+        "mode": "644",
+        "bytes": 8169,
+        "sha256": "9bd8f28842ed82dd31a5f5f8e8bd45bfad87ca8a6849963ecf1b332a8478df47",
+        "gitBlob": "92bf57ac49af0dbb2fb39fa69aebb01b90b88a6a"
+      }
+    }
+  ],
+  "pendingAcceptance": []
+}

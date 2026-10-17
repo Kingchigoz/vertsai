@@ -1,0 +1,258 @@
+{
+  "version": 1,
+  "baseCommit": "4ccc7217dc145b19af768dc6c7c6eb2df33421c5",
+  "files": [
+    {
+      "path": "app/(marketing)/privacy/page.tsx",
+      "mode": "644",
+      "bytes": 12278,
+      "sha256": "971a19482f0de0f1d02118e99cc5c5500deafd975b104592d5e690ff11370e5e",
+      "gitBlob": "55d7fb1bcb0f0ea623017b167c6ccd7b5e02ac50"
+    },
+    {
+      "path": "app/app/import-new/page.tsx",
+      "mode": "644",
+      "bytes": 1422,
+      "sha256": "5ea074c86e964269e92b86438f3ac2012354652e858c19270557568756566c91",
+      "gitBlob": "6cfca4b513c20890e53de5935c638039864b3744"
+    },
+    {
+      "path": "app/app/trades/import/learning-actions.ts",
+      "mode": "644",
+      "bytes": 554,
+      "sha256": "6f59dc6078457420a4ff97cf915723812397de6fa2a0810ed1c951faf7cf2953",
+      "gitBlob": "88cdff86d2d62e3bf4218c5d6693a478ad6eb2a2"
+    },
+    {
+      "path": "app/app/trades/import/platform-actions.ts",
+      "mode": "644",
+      "bytes": 755,
+      "sha256": "71242687312c9841909b114206b703105a03e485304fb50592f90d519de34dc4",
+      "gitBlob": "c9a94f30ad8b8de586181e0b8404f933b7acdece"
+    },
+    {
+      "path": "components/app/import-flow/ImportFlow.tsx",
+      "mode": "644",
+      "bytes": 23110,
+      "sha256": "c94b85f97b398d3f85b91760db3e206104e1ea995081055325f752563a7c8444",
+      "gitBlob": "c8550110d9651a69a05844872f673a4c523bb665"
+    },
+    {
+      "path": "components/app/import-flow/MatchStep.tsx",
+      "mode": "644",
+      "bytes": 35803,
+      "sha256": "c2ee6bb395e17cd95aec4d79981b3c48b25e92cab6eeecd8da3c58a66a5312aa",
+      "gitBlob": "62124eb112a4b2ad84b82f4682f3039e4a95c180"
+    },
+    {
+      "path": "components/app/import-flow/PlatformPicker.tsx",
+      "mode": "644",
+      "bytes": 8662,
+      "sha256": "a584a584fe7aa16355dcad62ebe9ebeca13666433a3c3fcd9dbf2d08422504a7",
+      "gitBlob": "0ce7ab206988f5b5ae61599e33d661dc7c4713d0"
+    },
+    {
+      "path": "components/app/import-flow/PreviewStep.tsx",
+      "mode": "644",
+      "bytes": 10371,
+      "sha256": "8d6029523ad94de178fad4f1e72e421b35e99cc4cf2d41048088638f2cf9ef35",
+      "gitBlob": "ef1875a4e8912f52477a54f481d721925ef44775"
+    },
+    {
+      "path": "components/app/import-flow/TimezoneSelect.tsx",
+      "mode": "644",
+      "bytes": 2184,
+      "sha256": "6985a3feb33e1522b60302cf8e856f0f0450582acdb76ed3f076a5581c744346",
+      "gitBlob": "eea49eed27a9cb7e6674c2c882028c17dca364d8"
+    },
+    {
+      "path": "components/app/import-flow/flow-hooks.ts",
+      "mode": "644",
+      "bytes": 9802,
+      "sha256": "4ddca0db0dcb71ac56855cc233d69382d8a3c63bdf6a22ef512489793d0bd63b",
+      "gitBlob": "0b15526200ac909326a0a202bcb47fe010750454"
+    },
+    {
+      "path": "components/app/import-flow/header-inspection.ts",
+      "mode": "644",
+      "bytes": 2885,
+      "sha256": "83dd67ebe9d5a0a392726ccfc239f1f60b628370fee124c602f4284fd1d7381d",
+      "gitBlob": "9245c5525e3989ef3a0ee398a9be4a2c38ddc67b"
+    },
+    {
+      "path": "components/app/import-flow/platforms.ts",
+      "mode": "644",
+      "bytes": 11164,
+      "sha256": "127aeb2f96dccd464c1921669e0678b2fa948d3c77867486cb6f4fa1e1a7d123",
+      "gitBlob": "eafce6aea81a06aaf5150fcafa02f3588e326adc"
+    },
+    {
+      "path": "components/app/import-flow/read-file.ts",
+      "mode": "644",
+      "bytes": 3072,
+      "sha256": "a5fa7b6deede4c96f28b13405199466cc44675bc916a17b58e14560be5a82df7",
+      "gitBlob": "c7b1cf8578222d498591ba316ca4c783fbee8c51"
+    },
+    {
+      "path": "components/app/import-flow/review-actions.ts",
+      "mode": "644",
+      "bytes": 5220,
+      "sha256": "079e0c304e61b0270fc8bf7d0fbeaff3cb89e94d279444495f05a40cce3f438b",
+      "gitBlob": "784177ac0ed217423ded124c4dbd23f3648e50b3"
+    },
+    {
+      "path": "components/app/import-flow/simple-mapping.ts",
+      "mode": "644",
+      "bytes": 5887,
+      "sha256": "b6d45d9abfeef8345b0cae476da095f339e18ef5332f0a79c54f102cf436eda6",
+      "gitBlob": "37b4ff01be33e08059e2832eb3a0354c35d69c25"
+    },
+    {
+      "path": "lib/firestore/import-learning.ts",
+      "mode": "644",
+      "bytes": 11512,
+      "sha256": "1f15683bce1703f3bed10d31a1b42df13531dab8fc0518f0ef1e349a878f6789",
+      "gitBlob": "b02d3f19c87657fe0f32c14f45c7538e333992be"
+    },
+    {
+      "path": "lib/firestore/import-platform.ts",
+      "mode": "644",
+      "bytes": 2551,
+      "sha256": "af2d230e07e2865d3bb913b646b95744747652a88143431a474334f110d93860",
+      "gitBlob": "22180bdab24e51c773dc76e5d6e7b9e97c525fe1"
+    },
+    {
+      "path": "lib/firestore/import-session-internals.ts",
+      "mode": "644",
+      "bytes": 30168,
+      "sha256": "36724e2e62f84865033ab70d87526c7183a26ad6e49408d710ae3862b4a7ca08",
+      "gitBlob": "df9622d431e7d8425302f1906effafe35569b66d"
+    },
+    {
+      "path": "lib/firestore/import-sessions.ts",
+      "mode": "644",
+      "bytes": 35964,
+      "sha256": "173162458468b3a1ce6df481cde07f9900ae12e929bc7532ce60bc0432b625f5",
+      "gitBlob": "02f053f2fb62231cf862f26958d4c8b1c1a840b0"
+    },
+    {
+      "path": "lib/trading/import/cash-history.ts",
+      "mode": "644",
+      "bytes": 2661,
+      "sha256": "58f689974e541243a8347a5acc84e0465e3a618bd0642f92616613563c33cedb",
+      "gitBlob": "4acc13bf589b50c92126a823d436ab8c3b426f03"
+    },
+    {
+      "path": "lib/trading/import/format-questions.ts",
+      "mode": "644",
+      "bytes": 4165,
+      "sha256": "e4d4bd82f04e0f999509ff2fb90b65665e5886d5ec71c505f3b6d31df6767c50",
+      "gitBlob": "9c6681af78d91fe93b136729ba3d5f6e866b16b9"
+    },
+    {
+      "path": "lib/trading/import/learning-contract.ts",
+      "mode": "644",
+      "bytes": 1270,
+      "sha256": "7b0bb835f5c97064447559fea56bcd0c8a2d9739c2496a601370e17093c496d9",
+      "gitBlob": "f4f5f6ad3fa3e06b5208d63907ff6ac94219453c"
+    },
+    {
+      "path": "lib/trading/import/learning-tally.ts",
+      "mode": "644",
+      "bytes": 7528,
+      "sha256": "67fca383b89c3de4fd2e3ea93f7312d8d34681071eae8a82a272b3f4a6b15dce",
+      "gitBlob": "c64a613488a7614d43eadc5f5033a78c6c3d075a"
+    },
+    {
+      "path": "lib/trading/import/platform-context.ts",
+      "mode": "644",
+      "bytes": 1492,
+      "sha256": "1720c80b7d20d2913deec46d7443d91a3440b3bd7ff332981c05840e7f300108",
+      "gitBlob": "53ab263a9f6f0f201e6aaed5ed19a50399f960a5"
+    },
+    {
+      "path": "lib/trading/import/platforms.ts",
+      "mode": "644",
+      "bytes": 2126,
+      "sha256": "edf5d0b52543327f88ed042c90a7939843e1ca8dd8370b95177112dfb8182afa",
+      "gitBlob": "ea071bcde4c4af40e76916cd20969a65fa7d2556"
+    },
+    {
+      "path": "lib/trading/import/shared-layout.ts",
+      "mode": "644",
+      "bytes": 8082,
+      "sha256": "83a483a245396f87714b9f30a35cf0b5ef25820271836a9e937ff15ba076eddb",
+      "gitBlob": "1b9cffe6fbff12af9edd0e048a9cd60cf6a28cb2"
+    },
+    {
+      "path": "lib/trading/import/workflow-contract.ts",
+      "mode": "644",
+      "bytes": 13485,
+      "sha256": "a5ac5d4f718e9c3cd5e00c030c9209d352557068978f9c5d046d73c906c8cd7a",
+      "gitBlob": "1245c1ab9f84ee87b69132aeb9d62608e0837dda"
+    },
+    {
+      "path": "tests/helpers/import-learning-harness.ts",
+      "mode": "644",
+      "bytes": 3657,
+      "sha256": "8b2f6d2ddf8c1fb520838699889d1522d92d9663e68ea8cd8e867b4a9ff4e806",
+      "gitBlob": "142614783943e65bba24d26799425c276aa7e311"
+    },
+    {
+      "path": "tests/helpers/shared-layout-fixture.ts",
+      "mode": "644",
+      "bytes": 2595,
+      "sha256": "7f30200a3c6ce3463dad1bb3b45731bb9aa81efc92152fde1fe56a8ddda482fb",
+      "gitBlob": "88365cd526bf982157ed46a7ae5fae9dbc6d3fbc"
+    },
+    {
+      "path": "tests/import-flow-header.test.ts",
+      "mode": "644",
+      "bytes": 3713,
+      "sha256": "5d4875f5924061b119fab3195429a31c649ce3b2e783482d74576f0e419f90b5",
+      "gitBlob": "4fc1c6bf3ef7fe97f6e9f24a15e3dcc3126b3909"
+    },
+    {
+      "path": "tests/import-flow-review-actions.test.ts",
+      "mode": "644",
+      "bytes": 23837,
+      "sha256": "d64c7088919fe45bfd214cd1ff7715d303536b589653214756fab58b89676af1",
+      "gitBlob": "4f56349d426db5e99a6e858485bd9950f05ca180"
+    },
+    {
+      "path": "tests/import-flow-simple-matcher.test.ts",
+      "mode": "644",
+      "bytes": 9463,
+      "sha256": "97c23ae38eec17bc4dbdfbfd0b671a0403d0f231ed59586e8c75565bd0f29a48",
+      "gitBlob": "80207f8430108e14d3da8ed0681d0be6b6248559"
+    },
+    {
+      "path": "tests/import-flow-wiring.test.ts",
+      "mode": "644",
+      "bytes": 13937,
+      "sha256": "e3228f47218b1c4b0d6ea9aae1d5a3c0be03b74da39304c37326de5a1b2f43b0",
+      "gitBlob": "88eaf4aaa6d99c273edfb8bd8a62e9ab98a2147a"
+    },
+    {
+      "path": "tests/import-learning-persistence.test.ts",
+      "mode": "644",
+      "bytes": 13727,
+      "sha256": "ca20378076ba4471afbdc6088e2c910ff88c46afa145cc62d7fe0db730416359",
+      "gitBlob": "47486b8ffaaa0d077b7e4e5c3aee6a9da8b7ef2f"
+    },
+    {
+      "path": "tests/import-platform.test.ts",
+      "mode": "644",
+      "bytes": 6179,
+      "sha256": "a3b068adc28f33468df318ff4497ab623d7a6165f8d6ec0bbe2d36a6ecafa8f9",
+      "gitBlob": "6bed6dc4628077796e68265c95541754ac7db4d1"
+    },
+    {
+      "path": "tests/import-shared-layout.test.ts",
+      "mode": "644",
+      "bytes": 9050,
+      "sha256": "556e6e72c70bcd8308de0d369cf86c8cbc2a47e848d9bbabcea0a29e64b97ade",
+      "gitBlob": "30c5dcd8685486579b90ba877b9d3192e18d7b3c"
+    }
+  ]
+}

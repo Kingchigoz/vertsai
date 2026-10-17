@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "status": "registered-v7",
+  "reason": "King option A",
+  "records": [
+    {
+      "path": "tests/import-phase-3-session-repository.test.ts",
+      "source": ".agent/importer/PHASE_6_MECHANICAL_FOUNDATIONS_HASH_AUTHORIZATION.json",
+      "line": 22,
+      "field": "expected_post_sha256",
+      "old": "bbed41ec07847e45cd5a17f4b41383c0a967c8f797ed4b37c4b2207af8636530",
+      "new": "692adce6208b7fbb23140f5423be6d2b9405c7c08e864e93d5980d1d681d8e70",
+      "reason": "King option A"
+    },
+    {
+      "path": "lib/trading/import/workflow-contract.ts",
+      "source": "tests/fixtures/import-phase-6-hashes.json",
+      "field": "accepted_phase5_union",
+      "old": "e29775fbdd24b8a707508e988d70a182e858609a2b4682ad96aa26b397965bbb",
+      "new": "a5ac5d4f718e9c3cd5e00c030c9209d352557068978f9c5d046d73c906c8cd7a",
+      "reason": "King option A"
+    },
+    {
+      "path": "lib/trading/import/mapping-draft.ts",
+      "source": "tests/fixtures/import-phase-6-hashes.json",
+      "field": "explicit_supersessions.new",
+      "old": "535a61550a1b42b4edaf47cdf24bfa2ed501e2fac16360cee3061462ee903cd5",
+      "new": "f5c7fd1177c2f60f5e54481f46937a06f663a801b0e8c74cfe4bca9f456aa399",
+      "reason": "King option A"
+    },
+    {
+      "path": "tests/helpers/import-phase-5.ts",
+      "sources": [
+        ".agent/release-change-successor/AUTHORITY.json:22563",
+        ".agent/release-change-successor/history/approved-start-snapshot.json:10919",
+        "tests/fixtures/release-change-successor-hashes.json:22563",
+        "tests/helpers/release-change-successor.ts:22883"
+      ],
+      "field": "sha256",
+      "old": "6fffee9ba932147f7dd4a0aecb4b35c8406969132dbfd30cb2397ca866baaf89",
+      "new": "e8c420070061edb2fcefb40f048b2a5b0e289a5a09031c7eb38eede0a21e47d9",
+      "reason": "King option A",
+      "mechanism": "integration continuation record (inverse diff restores released bytes for the replayed release controls); sealed files byte-identical"
+    }
+  ]
+}

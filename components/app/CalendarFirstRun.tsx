@@ -111,7 +111,7 @@ export function CalendarFirstRun({
                       <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
                       Add your first trade
                     </ButtonLink>
-                    <ButtonLink href="/app/trades/import" variant="secondary" size="lg">
+                    <ButtonLink href="/app/import-new" variant="secondary" size="lg">
                       <Upload className="size-4" strokeWidth={2} aria-hidden="true" />
                       Import trades
                     </ButtonLink>

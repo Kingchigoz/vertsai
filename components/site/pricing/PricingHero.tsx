@@ -18,8 +18,8 @@ export function PricingHero() {
         <h1 className="s-hx__title">One price. The full Vertsai platform.</h1>
         <p className="s-lead s-hx__lead mx-auto mt-4 max-w-[38rem] leading-[1.55]">
           {TRIAL.days} days free, no card needed. Then {PRICE.symbol}
-          {PRICE.amount} a {PRICE.period} if you choose to subscribe. No tiers, nothing held
-          back, and no quote to request.
+          {PRICE.amount} a {PRICE.period} if you choose to subscribe. One plan, no higher
+          tier to buy, and no quote to request.
         </p>
       </div>
 
@@ -58,7 +58,7 @@ export function PricingHero() {
               </Link>
               <p className="s-faint mt-4 text-[0.8125rem] leading-relaxed">
                 Nothing is charged when the trial ends: you pay only if you choose to
-                subscribe. The trial includes {TRIAL.coachReplies} Coach replies.
+                subscribe.
               </p>
               <span className="s-hx__sheen" aria-hidden="true" />
             </div>

@@ -1,0 +1,4 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v8 (PRICE-001) on nora/import-v7: merge of owen/price-799 a5d4212..21067e9 onto v7-import seal 3128764.
+Approvals: PRICE-001 US$7.99/month display + About tools comparison without competitor prices (King via Whisky); hero copy 683cce1/490c390 (King via Whisky); 1b3e3e9 drop repeated currency on terms and billing screen (King via Whisky); 21067e9 PRICE-001b drop USD from PRICE.terms (Atlas). Atlas authorized stacking PRICE-001 as its own seal step.
+Continued (re-pinned through inventory, no sealed file edited): lib/pricing.ts, app/(marketing)/terms/page.tsx, app/(marketing)/about/page.tsx, components/app/trial/BillingScreen.tsx, components/site/about/FounderBill.tsx, components/site/pricing/PricingHero.tsx, docs/billing/stripe-plan.md.
+No push, merge or deploy without King.

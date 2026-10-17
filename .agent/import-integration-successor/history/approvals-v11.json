@@ -1,0 +1,1 @@
+{"version":1,"step":"COPY-001c + test/doc","commits":["df7e928", "002e674", "027e627"],"approval":"COPY-001c remove the 20 Coach reply trial promise, TRIAL.coachReplies and unused reply meters (df7e928), placeholder test addresses (002e674), stripe-plan doc (027e627); approved by King via Whisky, stacking authorized by Atlas"}

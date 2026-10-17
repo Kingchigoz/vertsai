@@ -14,7 +14,7 @@ export function Window({
   children,
 }: {
   title: string;
-  /** A live status at the right of the bar, e.g. "synced". */
+  /** A live status at the right of the bar, e.g. "imported". */
   status?: string;
   tag?: string | null;
   className?: string;

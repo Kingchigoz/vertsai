@@ -1,0 +1,6 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v13 (V13-HARNESS-001) on nora/import-v7: merge of kai/v13-harness through 11136bd onto seal 75f37e0.
+Commits:
+11136bd test(billing): V13-HARNESS-001 allow real @/lib/billing/exempt in paid-actions loader maps, BILLING_EXEMPT_EMAILS unset
+Approvals: Test-only: paid-actions loader maps load the real lib/billing/exempt.ts and BILLING_EXEMPT_EMAILS is unset (3 added lines); fixes the v12 integration failure (BILL-EXEMPT-001 x import-learning harness); audited by Nora, authorized by Atlas
+Continued/added (re-pinned through inventory and continuation records, no sealed file edited): tests/paid-actions.test.ts.
+No push, merge or deploy without King.

@@ -378,7 +378,8 @@ it("56-58 exact index additions, deny-all rules, allowed writes and frozen sourc
   const h = harness(); const session = await accepted(h); value(await h.sessions.removeImportSession(uid, { ...ref(session), expectedRevision: 1 }));
   assert.ok(h.writes.every((path) => /^users\/owner\/(importSessions\/|importWorkflowMeta\/limits$)/.test(path)));
   const frozen = [
-    ["lib/trading/import/workflow-contract.ts", "e29775fbdd24b8a707508e988d70a182e858609a2b4682ad96aa26b397965bbb"],
+    // IMP-V6-FIX: intended type-only change in d2fd032 (ImportPlatformId import, optional platformId/platformRevision on ImportSessionRecord for older sessions); approved by King via Whisky, Nora's call.
+    ["lib/trading/import/workflow-contract.ts", "a5ac5d4f718e9c3cd5e00c030c9209d352557068978f9c5d046d73c906c8cd7a"],
     ["lib/trading/import/mapping-draft.ts", "21c7da90b7bfd55d5790df983b7e472cb5f1d1dc00e61cd41287946705877400"],
     ["tests/import-phase-3-contract.test.ts", "9a2d8ab21604d91fabd41ec53bf0c7be199ea3daedbd4dee505a8782cbc11996"],
     ["lib/trading/import/inspection.ts", "8d21875f300399f190b41f7dc0a3604fc6410038d1aa4ade24bbb47b27a71364"],

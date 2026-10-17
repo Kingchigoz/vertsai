@@ -1,3 +1,4 @@
+import type {ImportReviewEditBatch,ImportReviewConfirmationBatch} from "./review-batch.ts";
 import {ENRICHMENT_RECEIPT,type EnrichmentUnitPage,type EnrichmentPreviewView,type EnrichmentReceiptView,type EnrichmentAllocationRule} from "./enrichment-contract.ts";
 import type {ImportProviderPresetSuggestion,ImportProviderPresetId} from "./provider-presets.ts";
 import type {ImportJobProgress,ImportJobPage,JobFilter,JobControlRequest} from "./job-progress-contract.ts";
@@ -109,6 +110,30 @@ export class ImportUiController {
     this.set({ session: result.session, review: { version: 1, session: result.session, report: result.report }, inspection: this.state.inspection ? { ...this.state.inspection, draftRevision: result.session.draftRevision, selectedTemplate: result.changed ? null : this.state.inspection.selectedTemplate } : null, inspectionPages: {}, acknowledged: false, financialAcknowledged:false, notice: result.invalidatedConfirmationRefs.length ? `Review changed. Fresh confirmation required for ${result.invalidatedConfirmationRefs.join(", ")}.` : "Mapping updated." }); return true;
   }
   async edit(edit: ImportMappingDraftEdit) { await this.run("Updating the review", valid => this.submitEdit(edit, valid).then(() => {}), true); }
+  async editBatch(edits: readonly ImportMappingDraftEdit[]) {
+    if (!edits.length) return;
+    const initial = this.state, session = initial.session, review = initial.review;
+    await this.run("Updating the review", async valid => {
+      if (!this.port.editBatch || !session?.artifactDigest || !session.structuralSchemaFingerprint || !review) throw new UiRefusal("session-state-conflict");
+      if (this.state.accountId !== initial.accountId || this.state.sessionId !== initial.sessionId || this.state.session?.artifactDigest !== session.artifactDigest || this.state.session?.structuralSchemaFingerprint !== session.structuralSchemaFingerprint || this.state.review?.report.state.draftRevision !== review.report.state.draftRevision) throw new UiRefusal("stale-revision");
+      const request: ImportReviewEditBatch = { version: 1, kind: "edits", accountId: initial.accountId, sessionId: initial.sessionId, expectedRevision: review.report.state.draftRevision, artifactDigest: session.artifactDigest, structuralSchemaFingerprint: session.structuralSchemaFingerprint, edits: structuredClone(edits) };
+      const result = take(await this.port.editBatch(request)); if (!valid()) return;
+      if (result.session.accountId !== request.accountId || result.session.sessionId !== request.sessionId || result.session.artifactDigest !== request.artifactDigest || result.session.structuralSchemaFingerprint !== request.structuralSchemaFingerprint || result.session.draftRevision !== result.report.state.draftRevision || result.session.draftRevision < request.expectedRevision || result.session.draftRevision > request.expectedRevision + edits.length) throw new UiRefusal("stale-revision");
+      this.set({ session: result.session, review: { version: 1, session: result.session, report: result.report }, inspection: this.state.inspection ? { ...this.state.inspection, draftRevision: result.session.draftRevision, selectedTemplate: result.changed ? null : this.state.inspection.selectedTemplate } : null, inspectionPages: {}, acknowledged: false, financialAcknowledged: false, notice: result.invalidatedConfirmationRefs.length ? `Review changed. Fresh confirmation required for ${result.invalidatedConfirmationRefs.join(", ")}.` : "Mapping updated." });
+    }, true);
+  }
+  async confirmBatch(requests: readonly ImportMappingConfirmationRequest[], isCurrent: () => boolean = () => true) {
+    if (!requests.length) return;
+    const initial = this.state, session = initial.session, review = initial.review;
+    await this.run("Updating a confirmation", async valid => {
+      if (!this.port.confirmBatch || !session?.artifactDigest || !session.structuralSchemaFingerprint || !review) throw new UiRefusal("session-state-conflict");
+      if (!isCurrent() || this.state.accountId !== initial.accountId || this.state.sessionId !== initial.sessionId || this.state.session?.artifactDigest !== session.artifactDigest || this.state.session?.structuralSchemaFingerprint !== session.structuralSchemaFingerprint || this.state.review?.report.state.draftRevision !== review.report.state.draftRevision || JSON.stringify(this.state.review.report.state.draft) !== JSON.stringify(review.report.state.draft)) throw new UiRefusal("stale-revision");
+      const request: ImportReviewConfirmationBatch = { version: 1, kind: "confirmations", accountId: initial.accountId, sessionId: initial.sessionId, expectedRevision: review.report.state.draftRevision, artifactDigest: session.artifactDigest, structuralSchemaFingerprint: session.structuralSchemaFingerprint, draft: structuredClone(review.report.state.draft), requests: structuredClone(requests) };
+      const result = take(await this.port.confirmBatch(request)); if (!valid()) return;
+      if (result.session.accountId !== request.accountId || result.session.sessionId !== request.sessionId || result.session.artifactDigest !== request.artifactDigest || result.session.structuralSchemaFingerprint !== request.structuralSchemaFingerprint || result.session.draftRevision !== request.expectedRevision + requests.length || result.session.draftRevision !== result.report.state.draftRevision) throw new UiRefusal("stale-revision");
+      this.set({ session: result.session, review: { version: 1, session: result.session, report: result.report }, acknowledged: false, financialAcknowledged: false });
+    }, true);
+  }
   async applySuggestions(suggestions: readonly ImportColumnSuggestion[], overwrite: boolean) { await this.run("Applying selected suggestions", async valid => {
     let applied = 0;
     for (const suggestion of suggestions.slice(0, 256)) { const existing = this.state.review?.report.state.draft.entries.find(entry => entry.target === suggestion.target); if (existing && !overwrite) throw new UiRefusal("session-request-invalid", `${applied} suggestions applied; explicitly allow replacing ${suggestion.target} before continuing`); if (!(await this.submitEdit({ version: 1, kind: "set-entry", entry: { target: suggestion.target, input: suggestion.input, transforms: [], optional: false } }, valid))) return; applied++; }

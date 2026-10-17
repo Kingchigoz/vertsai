@@ -1,0 +1,8 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v11 (COPY-001c + test/doc) on nora/import-v7: merge of owen/copy-cr007 through 027e627 onto seal 37f5592.
+Commits:
+df7e928 COPY-001c: remove the 20 Coach reply trial promise (terms, pricing hero, auth aside, plan terms), TRIAL.coachReplies and the unused reply meters
+002e674 COPY-001c: placeholder addresses in billing-entitlement email-folding tests (test data only)
+027e627 COPY-001c: stripe-plan doc no longer mentions a 20 Coach reply trial allowance
+Approvals: COPY-001c remove the 20 Coach reply trial promise, TRIAL.coachReplies and unused reply meters (df7e928), placeholder test addresses (002e674), stripe-plan doc (027e627); approved by King via Whisky, stacking authorized by Atlas
+Continued/added (re-pinned through inventory and continuation records, no sealed file edited): app/(marketing)/terms/page.tsx, app/app/trial-note-actions.ts, components/app/trial/TrialNotices.tsx, components/auth/AuthAside.tsx, components/site/pricing/PricingHero.tsx, docs/billing/stripe-plan.md, lib/pricing.ts, tests/billing-entitlement.test.ts.
+No push, merge or deploy without King.

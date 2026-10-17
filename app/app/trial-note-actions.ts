@@ -19,7 +19,7 @@ import { insightsModelConfigured, verifyInsightsAppCheck } from "@/lib/insights/
  * week (no trades, no call); a note already written (never written twice: no retry, no
  * regeneration on refresh); a lease held by another request; App Check. Only then is the one
  * generation reserved in a transaction, sent, checked (no figures, the day note's checks) and
- * stored. It is not counted against the trial's 20 Coach replies.
+ * stored. It is not counted as a Coach reply.
  */
 
 export type TrialNoteResult = { ok: true; text: string; generated: boolean } | { ok: false; reason: "unavailable" | "nothing" | "in-progress" | "failed" | "unverified" };

@@ -1,8 +1,6 @@
-// Current release authentication; the complete original file remains unchanged in the sealed Git predecessor.
+// Append-only current authentication; the complete released test is replayed unchanged.
 import { it } from "node:test";
-import { validateCurrentRelease, replayOriginal, validateReplayResult } from "./helpers/release-change-successor.ts";
+import { runReleasedTest } from "./helpers/import-integration-successor.ts";
 it("current-release authentication plus original whole-file replay: tests/checkpoint-storage-successor.test.ts", async () => {
-  validateCurrentRelease();
-  const result = await replayOriginal("tests/checkpoint-storage-successor.test.ts");
-  validateReplayResult(result);
+  await runReleasedTest("tests/checkpoint-storage-successor.test.ts");
 });

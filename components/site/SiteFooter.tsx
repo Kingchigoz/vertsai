@@ -45,6 +45,9 @@ export function SiteFooter() {
             analysis and trader development and does not provide financial or investment
             advice.
           </p>
+          <p className="s-faint mt-3 max-w-md text-[0.8125rem] leading-relaxed">
+            Not signals. Not financial advice.
+          </p>
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-6 lg:col-start-7">

@@ -1,0 +1,1 @@
+{"version":1,"step":"V13-HARNESS-001","commits":["11136bd"],"approval":"Test-only: paid-actions loader maps load the real lib/billing/exempt.ts and BILLING_EXEMPT_EMAILS is unset (3 added lines); fixes the v12 integration failure (BILL-EXEMPT-001 x import-learning harness); audited by Nora, authorized by Atlas"}

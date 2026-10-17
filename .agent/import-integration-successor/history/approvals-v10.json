@@ -1,0 +1,1 @@
+{"version":1,"step":"BILL-ON-001b + BILL-EXEMPT-001","commits":["5f70716", "f73a924", "95ad0bf"],"approval":"BILL-ON-001b fail-closed BILLING_TRIAL_FLOOR with strict range validation (5f70716, f73a924) and BILL-EXEMPT-001 verified BILLING_EXEMPT_EMAILS open access, checkout/webhook unchanged (95ad0bf); approved by King via Whisky, stacking authorized by Atlas"}

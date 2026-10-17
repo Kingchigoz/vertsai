@@ -130,7 +130,7 @@ export function BillingPanel({ view, result = null, preview }: { view: BillingVi
             </span>
             <span className="text-muted">/ {PRICE.period}</span>
           </p>
-          <p className="text-faint mt-1.5 text-small">The full Vertsai platform. {PRICE.currency}, billed monthly.</p>
+          <p className="text-faint mt-1.5 text-small">The full Vertsai platform, billed monthly.</p>
         </div>
         {view.kind === "trial" ? (
           <Status tone="muted">Trial, day {view.day} of {TRIAL.days}</Status>

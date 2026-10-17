@@ -73,6 +73,9 @@ export function AboutHero({ founder, team }: { founder: Teammate; team: Teammate
         {team.map((member) => (
           <li key={member.name}>
             <h2 className="s-h3">{member.name}</h2>
+            {/* The AI-coach label in flow too (compliance): the portrait tag is aria-hidden and hidden on
+                small screens. Coaches only; the support specialist's entry stays as it is (King). */}
+            {member.role.startsWith("AI coach") ? <p className="s-small mt-1">{member.role}</p> : null}
             <p className="s-body mt-2">{member.line}</p>
           </li>
         ))}

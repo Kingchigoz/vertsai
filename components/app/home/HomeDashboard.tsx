@@ -179,7 +179,7 @@ export function HomeDashboard({ data }: { data: HomeDashboardData }) {
             <Plus className="size-4" strokeWidth={2.5} aria-hidden="true" />
             Add a trade
           </ButtonLink>
-          <ButtonLink href="/app/trades/import" variant="secondary">
+          <ButtonLink href="/app/import-new" variant="secondary">
             <Upload className="size-4" strokeWidth={2} aria-hidden="true" />
             Import
           </ButtonLink>

@@ -6,9 +6,8 @@ import { PRICE } from "@/lib/pricing";
 
 /**
  * About: the monthly bill the founder kept running into, played once as it comes into
- * view. The journal prices the founder paid arrive line by line, each is struck out in red,
- * and Vertsai's one price rises in their place. (King, 2026-10-14: the About bill keeps the
- * other apps' amounts; the Pricing page shows none.)
+ * view. The separate tools the founder paid for arrive line by line, each is struck out in red,
+ * and Vertsai's one price rises in their place. No other tool is named or priced.
  *
  * One orchestrated moment, run once (a visitor reads it, they do not replay it). CSS
  * transitions keyed off `data-shown`; reduced motion keeps only the fades (site.css).
@@ -16,11 +15,11 @@ import { PRICE } from "@/lib/pricing";
  * as "static".
  */
 
-/* Competitors are never named; these are the prices the founder was asked to pay. */
+/* No tool names and no amounts (Atlas, 2026-10-16): only that there were several, and none had it all. */
 const LINES = [
-  { label: "Journal app", amount: "$39" },
-  { label: "The upgrade", amount: "$59" },
-  { label: "The full version", amount: "More" },
+  { label: "One tool", amount: "Part of it" },
+  { label: "Another tool", amount: "Part of it" },
+  { label: "And another", amount: "Part of it" },
 ];
 
 export function FounderBill() {
@@ -54,7 +53,7 @@ export function FounderBill() {
   }, []);
 
   return (
-    <div ref={ref} className="s-bill" data-shown={shown} aria-label="What I was paying, and Vertsai's price">
+    <div ref={ref} className="s-bill" data-shown={shown} aria-label="The tools I was paying for, and Vertsai's price">
       <p className="s-small">What I was paying for, separately, every month</p>
 
       <ul className="s-bill__lines mt-6">

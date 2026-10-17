@@ -257,7 +257,9 @@ export function validateProvenance(args: {
       if(specification.currency.source === "file" && specification.currency.value)currencies.add(specification.currency.value);
       for(const record of args.provenance){if(isRuntimeProvenanceRecord(record) && record.location.sourceOrdinal === value.location.sourceOrdinal && ["currency","price.denomination","instrument.settlementCurrency"].includes(record.target) && record.normalizedValue !== null)currencies.add(record.normalizedValue);}
       for(const transform of entry.transforms)if(transform.kind === "canonical-money")currencies.add(transform.currency);
-      if(tags.some(tag=>tag.kind === "malformed" || tag.kind === "explicit" && [...currencies].some(code=>code !== tag.currency)))output.push({code:"provenance-invalid",ref:value.provenanceRef,message:"Original mapped monetary denomination contradicts its bound currency interpretation or is malformed."});
+      /* A tick value from Vertsai's checked list is looked up by contract ("ES 0.25"), not read as an amount, and is always USD. */
+      const listedTick=entry.transforms.some(transform=>transform.kind === "futures-tick-value");
+      if(listedTick ? [...currencies].some(code=>code !== "USD") : tags.some(tag=>tag.kind === "malformed" || tag.kind === "explicit" && [...currencies].some(code=>code !== tag.currency)))output.push({code:"provenance-invalid",ref:value.provenanceRef,message:"Original mapped monetary denomination contradicts its bound currency interpretation or is malformed."});
     }
     const denominationBinding = value.target === COMMISSION_DENOMINATION_TARGET ? specification.moneyDenominations?.[0] : undefined;
     if (denominationBinding) {

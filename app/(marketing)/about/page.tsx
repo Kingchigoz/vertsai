@@ -23,15 +23,15 @@ const FOUNDER = {
 const TEAM = [
   {
     name: "Nora",
-    role: "AI coach",
-    line: "Insightful, encouraging, focused. Spots what keeps repeating and asks whether it rings true.",
+    role: "AI coach (an AI agent, not a person)",
+    line: "Answers questions about your trading using your own Vertsai data.",
     src: "/brand/team-nora-logo.webp",
     alt: "Nora, a Vertsai AI coach",
   },
   {
     name: "Theo",
-    role: "AI coach",
-    line: "Supportive, strategic, motivating. Turns what your trades show into a plan for the next session.",
+    role: "AI coach (an AI agent, not a person)",
+    line: "Answers questions about your trading using your own Vertsai data.",
     src: "/brand/team-theo-logo.webp",
     alt: "Theo, a Vertsai AI coach",
   },
@@ -77,12 +77,10 @@ export default function AboutPage() {
       <section className="s-light">
         <div className="s-wrap s-section grid items-center gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
-            <h2 className="s-h2">The help existed. It just cost more than I could justify.</h2>
+            <h2 className="s-h2">I was paying for several tools, and none had it all.</h2>
             <p className="s-body mt-6">
-              Tools for understanding my trading often came with subscriptions I struggled to
-              justify while I was still learning and losing money. Even then, tracking my trades
-              was only part of what I needed. I wanted to understand my patterns, learn from my
-              decisions and know what to work on next.
+              Each one covered part of what I needed, and I paid for every one of them. None brought
+              my trades, my patterns and what to work on next together in one place.
             </p>
             <p className="s-body mt-4">
               That&apos;s why I started building Vertsai: to make that support more accessible and

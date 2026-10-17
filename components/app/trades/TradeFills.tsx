@@ -92,10 +92,12 @@ export function TradeFills({
               className="mt-3"
               facts={[
                 {
-                  label: "Fill fees",
+                  label: fees.knownCount === 0 ? "Fill fees (unavailable)" : fees.state !== "known" || view.costs.totalCosts.state === "unavailable" && view.costs.totalCosts.reason === "partial" ? "Fill fees (partial)" : "Fill fees",
                   hint: fees.state === "known" ? undefined : `${fees.unknownCount} of ${summary.count} fees not provided`,
                   value:
-                    fees.state === "known" ? (
+                    fees.knownCount === 0 ? (
+                      <span className="text-faint">Unavailable</span>
+                    ) : fees.state === "known" ? (
                       formatMoney({ minor: fees.amountMinor, currency })
                     ) : (
                       <>

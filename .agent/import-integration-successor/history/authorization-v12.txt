@@ -1,0 +1,6 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v12 (COPY-001d) on nora/import-v7: merge of owen/copy-cr007 through 7c91136 onto seal 88a0c6c.
+Commits:
+7c91136 COPY-001d: Coach lead says 'answers using…'; /about shows the AI-coach role in the in-flow text so the AI-agent label is visible on mobile and to screen readers (coaches only)
+Approvals: COPY-001d Coach lead 'answers using…' and visible AI-coach role on /about (coaches only); after Kai review and Atlas answer on Sophia's role line, top named 7c91136 by Atlas
+Continued/added (re-pinned through inventory and continuation records, no sealed file edited): components/site/about/AboutHero.tsx, lib/product-content.ts.
+No push, merge or deploy without King.

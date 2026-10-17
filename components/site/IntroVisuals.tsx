@@ -49,8 +49,7 @@ export function TruthVisual() {
           </span>
           <span className="s-bubble s-bubble--coach s-pop" style={at(1)}>
             You made money. Two of today&apos;s three trades moved the stop after entry,
-            which your playbook rules out. The result and the execution tell different
-            stories. Want to look at those two?
+            which your playbook rules out. Want to look at those two?
           </span>
         </div>
       </Window>

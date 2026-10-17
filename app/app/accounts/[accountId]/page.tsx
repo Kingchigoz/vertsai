@@ -349,7 +349,7 @@ export default async function AccountOverviewPage({
               <Plus className="size-4" strokeWidth={2} aria-hidden="true" />
               Add the first one
             </ButtonLink>
-            <ButtonLink href="/app/trades/import" variant="ghost" size="sm" className="max-sm:h-11">
+            <ButtonLink href="/app/import-new" variant="ghost" size="sm" className="max-sm:h-11">
               Import from a broker
             </ButtonLink>
           </div>
@@ -368,7 +368,7 @@ export default async function AccountOverviewPage({
               Add trade
             </Link>
           ) : null}
-          <Link href="/app/trades/import" className={ACCOUNT_MENU_ROW}>
+          <Link href="/app/import-new" className={ACCOUNT_MENU_ROW}>
             <Upload className="size-4" strokeWidth={2} aria-hidden="true" />
             Import from a broker
           </Link>

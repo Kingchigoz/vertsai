@@ -227,7 +227,7 @@ export function TradesListView(props: TradesListViewProps) {
       {/* No trades at all yet: the first-run screen stands in for the filters and the ledger. */}
       {firstRun ? (
         <div className="mt-8">
-          <TradesFirstRun variant="no-trades" addTradeHref={newTradeHref(context.account)} importHref="/app/trades/import" />
+          <TradesFirstRun variant="no-trades" addTradeHref={newTradeHref(context.account)} importHref="/app/import-new" />
         </div>
       ) : (
       <>
@@ -445,7 +445,7 @@ function EmptyBlock({ view, filtered, context, accounts, onClear }: { view: View
     description = "Import a broker export or record a trade by hand, and it will be listed here.";
     action = (
       <div className="flex flex-wrap items-center gap-3">
-        <ButtonLink href="/app/trades/import" variant="secondary" size="md">Import trades</ButtonLink>
+        <ButtonLink href="/app/import-new" variant="secondary" size="md">Import trades</ButtonLink>
         <ButtonLink href={newTradeHref(account)} variant="primary" size="md">Add trade</ButtonLink>
       </div>
     );

@@ -6,9 +6,9 @@ import { Window } from "@/components/site/Window";
  *
  * Four windows styled after the real app sit on a dotted desk and one 13s CSS loop walks
  * a cursor through them: the trade lands in Trades, the pre-trade plan writes itself in
- * the Journal, the day fills on the Calendar, and Nora answers in Coach — citing the
- * plan. Two margin notes in the brand's hand name the thesis without a paragraph: what
- * you planned, and what you did.
+ * the Journal, the day fills on the Calendar, and Nora answers in Coach from the trade's
+ * own entry, exit and fees. Two margin notes in the brand's hand name the thesis without
+ * a paragraph: what you planned, and what you did.
  *
  * Every figure is a single labelled example. Off screen it pauses (Live); under reduced
  * motion every window shows its finished state and the cursor is gone.
@@ -36,8 +36,8 @@ export function HeroStage() {
         <span className="s-faint text-[0.8125rem]">Illustrative example</span>
       </div>
 
-      <div className="s-canvas" role="img" aria-label="Example: a short trade on SYNC recorded in Trades, the plan written before it in the Journal, the day on the Calendar, and the coach confirming the plan was followed.">
-        <Window title="Trades" status="synced" tag={null} className="s-w-trades">
+      <div className="s-canvas" role="img" aria-label="Example: a short trade on SYNC recorded in Trades, the plan written before it in the Journal, the day on the Calendar, and the coach answering from the trade's entry, exit and fees.">
+        <Window title="Trades" status="imported" tag={null} className="s-w-trades">
           <div className="s-row s-row--head">
             <span>Day</span>
             <span>Symbol</span>
@@ -78,7 +78,7 @@ export function HeroStage() {
         <Window title="Journal / SYNC short" tag={null} className="s-w-journal">
           <div className="p-4">
             <p className="text-[0.8125rem] font-medium">Before the trade</p>
-            <p className="s-faint mt-0.5 text-[0.75rem]">What were you seeing? What was your plan?</p>
+            <p className="s-faint mt-0.5 text-[0.75rem]">What were you seeing?</p>
             <p className="s-words mt-3 text-[0.9375rem] leading-[1.55]">
               {NOTE.split(" ").map((word, i) => (
                 <span key={i} style={{ "--i": i } as React.CSSProperties}>
@@ -114,8 +114,8 @@ export function HeroStage() {
                 <i />
               </div>
               <div className="s-bubble s-bubble--coach s-arrive" style={at(14)}>
-                You followed your plan cleanly. In your journal you planned to short the
-                retest and cover into 49.30, and that is what you did.
+                You shorted SYNC at 50.00 and covered at 49.28: +CA$71.81 after fees. Want to
+                compare it with your other SYNC trades?
               </div>
             </div>
           </div>

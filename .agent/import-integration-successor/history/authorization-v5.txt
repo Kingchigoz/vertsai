@@ -1,0 +1,9 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v5 successor step; Owen approved v4 at 894d1cf with corrections; Atlas authorized
+sealing v5 relayed from King's coordinator. v1-v4 inventories, authorizations, registrations, superseded-v4.json and the exact
+prior v4 authority (retained as history/registered-v4-authority.json) stay byte-identical.
+v5 changes only layer artifacts and tests: the seal script refuses a dirty tree (git status --porcelain
+--untracked-files=all must be empty) and records the inventory HEAD in reviewed-source-v5.json; validator negative tests for
+the pending-acceptance allowance (./, ../, case change, symlink, duplicate entry, duplicate JSON key) and for a stray
+untracked file. No application source change. app/(marketing)/privacy/page.tsx stays at its released 4ccc721 bytes; a
+privacy change, if any, is a later step after Owen's privacy check. tests/import-tradovate-demo-trade.test.ts remains
+pending-acceptance by path only. Serial targeted checks only; full suite and history replays remain on hold. No push.

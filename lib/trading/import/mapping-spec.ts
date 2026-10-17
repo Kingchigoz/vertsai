@@ -6,6 +6,7 @@ import { confirmationMatches, validateMappingConfirmations, type MappingConfirma
 import { isValidIanaTimezone, type CanonicalTimestamp } from "./time-contract.ts";
 import { resolveCanonicalTimestamp } from "./time-contract.ts";
 import { compareDecimal, decimalFromInt, decimalToString, normalizeDecimal, parseDecimal } from "../decimal.ts";
+import { futuresContractMonth, futuresTickValue } from "./futures-contracts.ts";
 import { isCanonicalImportOrigin, isProviderPresetId } from "./origin-contract.ts";
 import {
   decodeExecutionCostTotalDeclaration,
@@ -30,7 +31,9 @@ export type SafeTransform =
   | { kind: "trim" } | { kind: "uppercase" } | { kind: "lowercase" }
   | { kind: "canonical-decimal"; decimalSeparator: "." | ","; groupingSeparator: "," | "." | " " | null }
   | { kind: "canonical-money"; decimalSeparator: "." | ","; groupingSeparator: "," | "." | " " | null; currency: string }
-  | { kind: "absolute-decimal" } | { kind: "negate-decimal" };
+  | { kind: "absolute-decimal" } | { kind: "negate-decimal" }
+  /* Futures from Tradovate/NinjaTrader fills: read through the checked list in futures-contracts.ts. */
+  | { kind: "futures-contract-month" } | { kind: "futures-tick-value" };
 export type MappingInput =
   | { kind: "column"; ordinal: number; header: string }
   | { kind: "constant"; value: string; confirmationRef: string }
@@ -110,7 +113,12 @@ function validTransform(transform: unknown): transform is SafeTransform {
   const candidate = transform as Partial<SafeTransform>;
   if (candidate.kind === "canonical-money") return hasOnlyKeys(transform,["kind","decimalSeparator","groupingSeparator","currency"]) && typeof candidate.currency === "string" && isCurrency(candidate.currency) && /^[A-Z]{3}$/.test(candidate.currency) && (candidate.decimalSeparator === "." || candidate.decimalSeparator === ",") && (candidate.groupingSeparator === null || candidate.groupingSeparator === "." || candidate.groupingSeparator === "," || candidate.groupingSeparator === " ") && candidate.decimalSeparator !== candidate.groupingSeparator;
   if (candidate.kind === "canonical-decimal") return hasOnlyKeys(transform, ["kind", "decimalSeparator", "groupingSeparator"]) && (candidate.decimalSeparator === "." || candidate.decimalSeparator === ",") && (candidate.groupingSeparator === null || candidate.groupingSeparator === "." || candidate.groupingSeparator === "," || candidate.groupingSeparator === " ") && candidate.decimalSeparator !== candidate.groupingSeparator;
-  return typeof candidate.kind === "string" && ["trim", "uppercase", "lowercase", "absolute-decimal", "negate-decimal"].includes(candidate.kind) && hasOnlyKeys(transform, ["kind"]);
+  return typeof candidate.kind === "string" && ["trim", "uppercase", "lowercase", "absolute-decimal", "negate-decimal", "futures-contract-month", "futures-tick-value"].includes(candidate.kind) && hasOnlyKeys(transform, ["kind"]);
+}
+
+/** Each futures step produces exactly one target, so it can never stand in for another value. */
+function futuresTransformMisplaced(transform: SafeTransform, target: unknown): boolean {
+  return transform.kind === "futures-contract-month" && target !== "instrument.contractMonth" || transform.kind === "futures-tick-value" && target !== "instrument.tickValue";
 }
 
 export function isMappedMoneyTarget(target: unknown): boolean {
@@ -145,7 +153,7 @@ export function isValidExternalIdentifierNamespace(value: unknown): value is { i
 export function isMappingEntryRuntimeValid(value: unknown): value is MappingEntry {
   if (inspectBoundedJson(value) || !value || typeof value !== "object" || !hasOnlyKeys(value, ["target", "input", "transforms", "optional"])) return false;
   const entry = value as Partial<MappingEntry>;
-  if (!isCanonicalMappingTarget(entry.target) || typeof entry.optional !== "boolean" || !Array.isArray(entry.transforms) || entry.transforms.length > PHASE_2_RUNTIME_LIMITS.transformsPerMapping || entry.transforms.some((transform) => !validTransform(transform) || transform.kind === "canonical-money" && !isMappedMoneyTarget(entry.target))) return false;
+  if (!isCanonicalMappingTarget(entry.target) || typeof entry.optional !== "boolean" || !Array.isArray(entry.transforms) || entry.transforms.length > PHASE_2_RUNTIME_LIMITS.transformsPerMapping || entry.transforms.some((transform) => !validTransform(transform) || transform.kind === "canonical-money" && !isMappedMoneyTarget(entry.target) || futuresTransformMisplaced(transform, entry.target))) return false;
   const input = entry.input;
   if (!input || typeof input !== "object") return false;
   if (input.kind === "column") return hasOnlyKeys(input, ["kind", "ordinal", "header"]) && nonNegativeSafeInteger(input.ordinal) && typeof input.header === "string" && input.header.length <= PHASE_2_RUNTIME_LIMITS.scalarLength;
@@ -307,7 +315,9 @@ export function applyMappingTransforms(value: string, transforms: readonly SafeT
       if (result.length > PHASE_2_RUNTIME_LIMITS.decimalLength) return null;
       const parsed = parseDecimal(result); if (!parsed) return null;
       result = decimalToString({ ...parsed, units: transform.kind === "absolute-decimal" ? (parsed.units < 0n ? -parsed.units : parsed.units) : -parsed.units });
-    } else return null;
+    } else if (transform.kind === "futures-contract-month") { const month = futuresContractMonth(result); if (month === null) return null; result = month; }
+    else if (transform.kind === "futures-tick-value") { const tick = futuresTickValue(result); if (tick === null) return null; result = tick; }
+    else return null;
     if (result.length > PHASE_2_RUNTIME_LIMITS.scalarLength) return null;
   }
   return result;
@@ -427,7 +437,7 @@ export function interpretMappedValue(args: { target: CanonicalMappingTarget; raw
   if (inspectBoundedJson(args) || !hasOnlyKeys(args, ["target", "rawValue", "transforms", "specification"]) || !isCanonicalMappingTarget(args.target) || typeof args.rawValue !== "string") return null;
   const specification = args.specification;
   if (!isMappingSpecificationRuntimeValid(specification)) return null;
-  if(args.transforms.some(t => t.kind === "canonical-money" && !isMappedMoneyTarget(args.target))) return null;
+  if(args.transforms.some(t => t.kind === "canonical-money" && !isMappedMoneyTarget(args.target) || futuresTransformMisplaced(t, args.target))) return null;
   const interpreted = applyMappingTransforms(args.rawValue, args.transforms);
   if (interpreted === null) return null;
   if (args.target === "timestamp") return resolveMappedTimestamp(interpreted, specification)?.instant ?? null;

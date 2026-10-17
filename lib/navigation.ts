@@ -58,7 +58,7 @@ export const APP_NAV: NavItem[] = [
     group: "product",
     icon: LineChart,
     summary:
-      "Manual entry and flexible CSV import, screenshots, setup links, execution quality, post-trade reflection, and missed trades.",
+      "Manual entry and flexible CSV import, screenshots, setup links, execution quality and post-trade reflection.",
   },
   {
     label: "Playbook",

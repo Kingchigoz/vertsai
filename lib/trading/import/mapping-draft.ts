@@ -310,7 +310,7 @@ export function decodeImportMappingDraft(input: unknown): WorkflowContractResult
   const inspection = inspectDraftInput(input);
   if (inspection) return { ok: false, code: inspection };
   if (!isPlainRecord(input) || !hasOnlyKeys(input, [...DRAFT_KEYS, "providerPreset", "moneyDenominations"]) || !DRAFT_KEYS.every(key => Object.hasOwn(input, key))) return runtimeFailure();
-  if (input.providerPreset !== undefined && (!hasExactKeys(input.providerPreset, ["presetId", "presetVersion", "structuralSchemaFingerprint"]) || !["ttp/desktop-executions", "ttp/web-executions", "ibkr/flex-stock-executions"].includes(String(input.providerPreset.presetId)) || input.providerPreset.presetVersion !== 1 || typeof input.providerPreset.structuralSchemaFingerprint !== "string" || !/^[a-f0-9]{64}$/.test(input.providerPreset.structuralSchemaFingerprint))) return runtimeFailure();
+  if (input.providerPreset !== undefined && (!hasExactKeys(input.providerPreset, ["presetId", "presetVersion", "structuralSchemaFingerprint"]) || !["ttp/desktop-executions", "ttp/web-executions", "ibkr/flex-stock-executions", "tradovate/fills"].includes(String(input.providerPreset.presetId)) || input.providerPreset.presetVersion !== 1 || typeof input.providerPreset.structuralSchemaFingerprint !== "string" || !/^[a-f0-9]{64}$/.test(input.providerPreset.structuralSchemaFingerprint))) return runtimeFailure();
   if (input.moneyDenominations !== undefined && (!isMoneyDenominationBindings(input.moneyDenominations) || input.moneyDenominations.length > 0 && (!Array.isArray(input.entries) || !input.entries.some(entry => isPlainRecord(entry) && entry.target === "financial.commission")))) return runtimeFailure();
   if (input.version !== 1) {
     return Number.isSafeInteger(input.version)

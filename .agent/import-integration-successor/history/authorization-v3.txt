@@ -1,0 +1,17 @@
+2026-10-16 — trusted King/coordinator authorization in the active session.
+King approved Claude's button wording change to "Saving your answers" without the count,
+and the corresponding assertions in exactly these three files:
+components/app/import-flow/MatchStep.tsx
+tests/import-flow-review-actions.test.ts
+tests/import-flow-simple-matcher.test.ts
+The progress state, handler logic, styling and remaining presentation stay unchanged.
+Astra independently reversed each approved delta and recovered the exact registered v2 hash.
+King authorized narrow successor re-registration. The v3 inventory has the same45 paths:
+SHA256 cf5cd3fca02386e78ba1ecf6ee308bb70557793314bd4e5191dc4bf1d7efd5ec.
+The v1/v2 source inventories and authorizations remain byte-identical, and the exact prior
+v2 authority is retained as registered-v2-authority.json. registration-v3.json records the
+three metadata deltas. No unrelated application change is included.
+Historical release helper/authority/fixture/snapshot/captures, exact archive and the
+protected Trades fixture must remain unchanged. Only the current new-layer registration
+and its explicit provenance/definition artifacts may change. Serial focused checks are
+authorized; historical heavy replays remain unrun. No commit, push, merge or deployment.

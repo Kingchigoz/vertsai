@@ -75,6 +75,7 @@ const SECTIONS: LegalSection[] = [
           ask for card details by email; once billing is switched on, Stripe will take them and
           we will not see your full card number.
         </P>
+        <P>{"When you import a file, we may keep a few details about its format: its column names, how you matched them (for example, that a column called 'Qty' is the quantity), the standard words it uses for buys and sells, and its date format. This helps us recognize the same file format when anyone imports it. Our shared records hold only combined totals and don't include your name, email or account ID. Your account also keeps a record of the formats you helped confirm and the columns you corrected, so we don't count you twice. That record is tied to your account, isn't shared with other traders, and only a small number of authorized Vertsai staff can access it when needed to run the service. If you ask us to delete your account as described below, we delete it too. Apart from those format details, we don't use the trades, amounts or other contents of your file for this. Your imported trades are kept only in your own account, as described elsewhere in this policy."}</P>
       </>
     ),
   },

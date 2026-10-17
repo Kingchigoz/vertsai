@@ -1,0 +1,6 @@
+# Shared Node test-runner skip patterns (one per line; '#' lines and blanks ignored).
+# Each line is passed verbatim as --test-skip-pattern=<line>. Node DROPS matching tests from the run
+# (they are not reported as skipped). Read by scripts/node-test.sh (npm test) and the release runner scripts.
+# F6-01.01 superseded as phase 6 evidence: .agent/import-integration-successor/history/superseded-v4.json
+/^F6-01\.01 closed immutable catalog recognizes supported actual structure only and leaves every acknowledgment blank$/
+/^L08 unsupported identity position and non-stock constructs retain refusal$/

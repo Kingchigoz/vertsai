@@ -14,16 +14,6 @@ const QUESTIONS = [
     href: "/product/trading/playbook",
   },
   {
-    question: "Is your hesitation getting better, or has it just moved somewhere else?",
-    answer: "Development",
-    href: "/product/growth/development",
-  },
-  {
-    question: "Which setups do you actually follow, and which do you improvise?",
-    answer: "Insights",
-    href: "/product/intelligence/insights",
-  },
-  {
     question: "When you sized up, what were you feeling ten minutes earlier?",
     answer: "Trades",
     href: "/product/trading/trades",
@@ -56,7 +46,7 @@ export const LOOP = [
   { step: "Reflect", body: "Record what the data cannot know: intent, doubt, pressure." },
   { step: "Discover", body: "Find the behaviour that repeats across enough history to matter." },
   { step: "Develop", body: "Turn one recurring pattern into a deliberate focus." },
-  { step: "Measure", body: "Track whether the behaviour changed, separately from P&L." },
+  { step: "Measure", body: "Track whether you kept to your focus rule, separately from P&L." },
   { step: "Trade again", body: "Return to the market with something specific to practise." },
 ];
 

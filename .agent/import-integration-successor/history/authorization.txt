@@ -1,0 +1,12 @@
+2026-10-16 — trusted coordinator authorization from King in the active implementation session.
+"King authorizes checkpoint while Claude browser tests; preserve historical evidence/protected Trades fixture no commit push."
+Coordinator approved the exact 36-file reviewed source inventory with SHA256
+3d4dc736b9560b544ee4fc134b1db803cc52654af4608cb326f8611177d94bdd, provided no drift.
+Coordinator explicitly authorized minimal dispatch changes to the eight existing historical
+wrappers and tests/release-change-successor.test.ts, registering before/after bytes in the
+new successor and replaying their complete released versions from authenticated 4ccc721.
+Historical helper/authority/fixture/snapshot/captures and the protected Trades fixture must
+remain byte-for-byte unchanged. Restore only the exact authentic missing predecessor archive.
+No app source edits, old checkpoint regeneration, Git publication, production configuration
+or deployment are authorized. Test execution is separately coordinated; the latest instruction
+keeps the development server running and defers test/replay execution until clarification.

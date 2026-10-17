@@ -63,7 +63,7 @@ export function AuthAside() {
               <span className="text-muted block">No card needed.</span>
             </h2>
             <ul className="mt-8 grid gap-3.5">
-              {[PLAN_TERMS[1], `${TRIAL.coachReplies} Coach replies to try Coach.`, PLAN_TERMS[3]].map((line) => (
+              {[PLAN_TERMS[1], PLAN_TERMS[3]].map((line) => (
                 <li key={line} className="text-text flex gap-3 text-[0.9375rem]">
                   <span className="bg-accent mt-[0.55em] size-1.5 shrink-0 rounded-full" aria-hidden="true" />
                   {line}

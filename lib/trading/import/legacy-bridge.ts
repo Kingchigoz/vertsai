@@ -1,9 +1,11 @@
 import { currencyExponent } from "../money.ts";
 import { decimalToString, normalizeDecimal, parseDecimal } from "../decimal.ts";
 import type { SourceExecution, SourceWarning } from "./source.ts";
-import type { CanonicalExecutionEvent } from "./canonical.ts";
+import type { CanonicalExecutionEvent, CanonicalInstrument } from "./canonical.ts";
+import type { FuturesInstrument } from "../instruments.ts";
+import { FUTURES_CONTRACTS } from "./futures-contracts.ts";
 import type { CanonicalFinancialGroup } from "./financial-groups.ts";
-import { resolveCompleteAuthoritativeObservation, validateFinancialObservations, type FinancialObservation } from "./financial-observations.ts";
+import { additiveFinancialObservations, resolveCompleteAuthoritativeObservation, validateFinancialObservations, type FinancialObservation } from "./financial-observations.ts";
 import { BoundedDiagnostics, hasOnlyKeys, inspectBoundedJson } from "./contract-runtime.ts";
 import { isCanonicalTimestamp } from "./time-contract.ts";
 import { validateCanonicalExecutionEvent } from "./canonical-validation.ts";
@@ -16,6 +18,7 @@ export interface LegacyBridgeIssue {
   eventRef?: string;
   code:
     | "legacy-market-unsupported"
+    | "futures-contract-unknown"
     | "legacy-instrument-identity-unsupported"
     | "legacy-time-precision-unsupported"
     | "legacy-action-semantics-unsupported"
@@ -32,6 +35,30 @@ export interface LegacyBridgeIssue {
 export type LegacyBridgeResult =
   | { ok: true; executions: SourceExecution[]; warnings: SourceWarning[] }
   | { ok: false; issues: LegacyBridgeIssue[] };
+
+/** No guessed contract month, tick value, or fallback multiplier enters persistence. */
+export function resolveFuturesImportInstrument(instrument: Extract<CanonicalInstrument, { market: "futures" }>): FuturesInstrument | null {
+  if (typeof instrument.root !== "string" || typeof instrument.contractMonth !== "string") return null;
+  const root = instrument.root.toUpperCase();
+  if (!Object.hasOwn(FUTURES_CONTRACTS, root) || !/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(instrument.contractMonth)) return null;
+  const spec = FUTURES_CONTRACTS[root]!;
+  for (const [evidence, expected] of [[instrument.tickSize, spec.tickSize], [instrument.tickValue, spec.tickValue]] as const) {
+    if (evidence?.state === "known") {
+      const value = parseDecimal(evidence.value);
+      if (!value || decimalToString(normalizeDecimal(value)) !== decimalToString(normalizeDecimal(parseDecimal(expected)!))) return null;
+    }
+  }
+  return { market: "futures", root, contractMonth: instrument.contractMonth, tickSize: spec.tickSize, tickValue: spec.tickValue, settlementCurrency: spec.currency };
+}
+
+const isCostPart = (observation: FinancialObservation) => ["commission", "execution-fee", "other-fee"].includes(observation.metric);
+
+/** A known component is usable even when it covers only part of the source's costs.
+ * Normalize only the resolver's copy; retained evidence and total completeness stay untouched. */
+export function futuresCostComponentEvidence(observations: readonly FinancialObservation[]): FinancialObservation[] {
+  return observations.map(observation => isCostPart(observation) && observation.authority === "authoritative" && observation.amount.state === "known" && observation.completeness === "partial"
+    ? { ...observation, completeness: "complete" } : observation);
+}
 
 function exactMinor(value: string, currency: string): number | null {
   const parsed = parseDecimal(value);
@@ -51,7 +78,7 @@ function executionObservations(
   return event.financialObservationRefs.map((ref) => observations.get(ref)).filter((value): value is FinancialObservation => value !== undefined);
 }
 
-function bridgeFee(
+export function bridgeFee(
   event: CanonicalExecutionEvent,
   observations: readonly FinancialObservation[],
   currency: string,
@@ -60,6 +87,22 @@ function bridgeFee(
   const costs = observations.filter((observation) => costMetrics.has(observation.metric) && observation.scope.kind === "execution" && observation.scope.eventRef === event.eventRef);
   const total = resolveCompleteAuthoritativeObservation({ observations: costs, scope: { kind: "execution", eventRef: event.eventRef }, metric: "total-execution-cost" });
   if (!total.ok) {
+    if (event.instrument.market === "futures") {
+      const parts = additiveFinancialObservations(futuresCostComponentEvidence(costs));
+      if (!parts.ok || total.reason === "conflict") return { ok: false, issue: { eventRef: event.eventRef, code: "legacy-financial-conflict", message: "Authoritative futures cost components conflict." } };
+      const known = parts.observations.filter(observation => isCostPart(observation) && observation.authority === "authoritative" && observation.amount.state === "known" && observation.completeness === "complete");
+      if (known.length > 0) {
+        let feeMinor = 0;
+        for (const part of known) {
+          if (part.amount.state !== "known") continue;
+          if (part.amount.value.denomination.kind !== "currency" || part.amount.value.denomination.code !== currency) return { ok: false, issue: { eventRef: event.eventRef, code: "legacy-currency-mismatch", message: "Execution costs are not denominated in the destination account currency." } };
+          const minor = exactMinor(part.amount.value.value, currency);
+          if (minor === null || !Number.isSafeInteger(feeMinor + minor)) return { ok: false, issue: { eventRef: event.eventRef, code: "legacy-money-precision-unsupported", message: "Execution costs cannot be represented exactly in account minor units." } };
+          feeMinor += minor;
+        }
+        return { ok: true, feeMinor };
+      }
+    }
     return { ok: false, issue: { eventRef: event.eventRef, code: "legacy-fee-unavailable", message: "Current persistence requires known execution costs; unavailable fees are not converted to zero." } };
   }
   const selected = total.observation;
@@ -98,7 +141,8 @@ export function bridgeCanonicalExecutionsToLegacy(args: {
   for (const event of args.events) {
     const validated = validateCanonicalExecutionEvent(event);
     if (validated.status !== "valid") {
-      issues.push({ eventRef: event && typeof event === "object" && typeof event.eventRef === "string" ? event.eventRef : undefined, code: "legacy-financial-conflict", message: validated.diagnostics[0]?.message ?? "Canonical execution event is invalid." });
+      const unknownContract = event?.instrument?.market === "futures" && typeof event.instrument.root === "string" && typeof event.instrument.contractMonth === "string" && !resolveFuturesImportInstrument(event.instrument);
+      issues.push({ eventRef: event && typeof event === "object" && typeof event.eventRef === "string" ? event.eventRef : undefined, code: unknownContract ? "futures-contract-unknown" : "legacy-financial-conflict", message: validated.diagnostics[0]?.message ?? "Canonical execution event is invalid." });
     } else if (eventRefs.has(validated.value.eventRef) || sequences.has(validated.value.ordering.sequence)) {
       issues.push({ eventRef: validated.value.eventRef, code: "legacy-financial-conflict", message: "Canonical event references and sequence values must be unique at the projection boundary." });
     } else {
@@ -129,11 +173,11 @@ export function bridgeCanonicalExecutionsToLegacy(args: {
   }
   const executions: SourceExecution[] = [];
   for (const event of validatedEvents) {
-    if (event.instrument.market !== "stocks") {
-      issues.push({ eventRef: event.eventRef, code: "legacy-market-unsupported", message: "The current reconstruction bridge supports stock executions only." });
+    if (event.instrument.market !== "stocks" && event.instrument.market !== "futures") {
+      issues.push({ eventRef: event.eventRef, code: "legacy-market-unsupported", message: "The current reconstruction bridge supports stock and futures executions only." });
       continue;
     }
-    if (event.instrument.venue.state === "known" || event.instrument.securityId.state === "known") {
+    if (event.instrument.market === "stocks" && (event.instrument.venue.state === "known" || event.instrument.securityId.state === "known")) {
       issues.push({ eventRef: event.eventRef, code: "legacy-instrument-identity-unsupported", message: "Current source identity cannot preserve stock venue or security-identifier evidence without collision risk." });
       continue;
     }
@@ -141,8 +185,8 @@ export function bridgeCanonicalExecutionsToLegacy(args: {
       issues.push({ eventRef: event.eventRef, code: "legacy-action-semantics-unsupported", message: "Current reconstruction cannot preserve explicit opening/closing constraints." });
       continue;
     }
-    if (event.quantityUnit !== "shares") {
-      issues.push({ eventRef: event.eventRef, code: "legacy-market-unsupported", message: "Stock quantities must be represented in shares." });
+    if (event.quantityUnit !== (event.instrument.market === "futures" ? "contracts" : "shares")) {
+      issues.push({ eventRef: event.eventRef, code: "legacy-market-unsupported", message: "Stock quantities must be shares and futures quantities must be contracts." });
       continue;
     }
     if (event.price.denomination.state !== "known" || event.instrument.settlementCurrency.state !== "known") {
@@ -165,6 +209,17 @@ export function bridgeCanonicalExecutionsToLegacy(args: {
     if (epochNs % 1_000_000n !== 0n) {
       issues.push({ eventRef: event.eventRef, code: "legacy-time-precision-unsupported", message: "Current execution persistence cannot retain sub-millisecond timestamp precision." });
       continue;
+    }
+    if (event.instrument.market === "futures") {
+      const instrument = resolveFuturesImportInstrument(event.instrument);
+      if (!instrument) {
+        issues.push({ eventRef: event.eventRef, code: "futures-contract-unknown", message: "Futures root, contract month, or contract specification is unknown." });
+        continue;
+      }
+      if (instrument.settlementCurrency !== args.context.accountCurrency) {
+        issues.push({ eventRef: event.eventRef, code: "legacy-currency-mismatch", message: "No implicit FX conversion is permitted by the legacy bridge." });
+        continue;
+      }
     }
     const eventObservations = executionObservations(event, observations);
     const fee = bridgeFee(event, eventObservations, args.context.accountCurrency);
@@ -208,7 +263,7 @@ export function bridgeCanonicalExecutionsToLegacy(args: {
     const instant = new Date(Number(epochNs / 1_000_000n)).toISOString();
     executions.push({
       sequence: event.ordering.sequence,
-      symbol: event.instrument.symbol,
+      symbol: event.instrument.market === "stocks" ? event.instrument.symbol : event.instrument.root.toUpperCase(),
       side: event.action.side,
       quantity: decimalToString(normalizeDecimal(parseDecimal(event.quantity)!)),
       price: decimalToString(normalizeDecimal(parseDecimal(event.price.value)!)),

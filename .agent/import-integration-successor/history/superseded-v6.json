@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "status": "registered-v6",
+  "superseded": [
+    {
+      "test": "L08 unsupported identity position and non-stock constructs retain refusal",
+      "file": "tests/import-phase-3-legacy-bridge.test.ts",
+      "fileSha256": "28bc957aea2fec1b37e5cba3ce9628d18416a7b575d946f12776657b9973c179",
+      "disposition": "dropped-from-run",
+      "status": "phase-3-evidence",
+      "reason": "Asserts futures are refused. King approved Tradovate futures import (relayed by Atlas 2026-10-16); the locked test stays byte-identical as phase 3 evidence.",
+      "successor": {
+        "file": "tests/import-phase-3-legacy-bridge-successor.test.ts",
+        "test": "L08-S1 futures are accepted with partial costs labelled; other unsupported markets and unknown contracts refuse"
+      },
+      "runnerBehavior": "Node --test-skip-pattern removes the test from the run; it is NOT reported as skipped. A bare node --test of the file still runs and fails it.",
+      "skipPattern": "/^L08 unsupported identity position and non-stock constructs retain refusal$/",
+      "skipPatternFile": "scripts/test-skip-patterns.txt"
+    }
+  ]
+}

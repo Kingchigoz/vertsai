@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "097a1e70fe5d57e5d6e35ca62fac30541b0016f40e7a5c4bb839c5065485720d",
+  "previousSourceSha256": "5cb4b4af4837ac72b31a008dac8025a6c14d33e48d2f3d47a4fffade953d4fb4",
+  "currentSourceSha256": "e2a59ba6fa725037ff129f3ede5aa818017c68b56cd8a877041ca9ea1f540d78",
+  "headCommit": "0f977d9b846bf580cb7b1cbec65f761fa4683cef",
+  "changes": [
+    {
+      "path": "components/site/about/AboutHero.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/about/AboutHero.tsx",
+        "mode": "644",
+        "bytes": 3263,
+        "sha256": "2e3e4c03ab5bc5f8b12690c3553142999750e468b6a97795d3821a5e350ce31c",
+        "gitBlob": "6699ac4547e3a2da2afbb79d5afe2343e9e76183"
+      }
+    },
+    {
+      "path": "lib/product-content.ts",
+      "before": {
+        "path": "lib/product-content.ts",
+        "mode": "644",
+        "bytes": 15653,
+        "sha256": "f11d16c5a28711aa873912b77a51d8bbd85d6d4d75293c9b5e0ccaf1647f0362",
+        "gitBlob": "1dc0f9089391a59813b28f32111d4426a2f1f62a"
+      },
+      "after": {
+        "path": "lib/product-content.ts",
+        "mode": "644",
+        "bytes": 15650,
+        "sha256": "6a1e834b6cc68451227419abbe6e5b8a94a733f2d13bf28fc987d31818ffb788",
+        "gitBlob": "dd230ca9f261a8380c373650d69327f3eb863344"
+      }
+    }
+  ],
+  "pendingAcceptance": []
+}

@@ -8,6 +8,7 @@ import { validateMappingConfirmations, validateProvenance } from "./provenance.t
 import { genericConfirmationDigest, genericWorkflowContextDigest } from "./generic-provenance.ts";
 import { decodeImportAccountContext, decodeImportWorkflowContext, getImportMappingRevision, importAccountContextDigest } from "./workflow-contract.ts";
 import { resolveCompleteAuthoritativeObservation, type FinancialMetric } from "./financial-observations.ts";
+import { futuresCostComponentEvidence } from "./legacy-bridge.ts";
 import { computeTradingDay } from "../trading-day.ts";
 import { validateCanonicalExecutionEvent } from "./canonical-validation.ts";
 import { normalizeDecimal, parseDecimal, decimalToString } from "../decimal.ts";
@@ -54,7 +55,7 @@ export function validateHistoricalFinancialEvidence(envelope:unknown):envelope i
   if(validateCanonicalExecutionEvent(event).status!=="valid"||digest(event.origin)!==digest(s.origin))return false;
   const nodes=envelope.provenance.filter(p=>p.location.sourceOrdinal===event.ordering.sourceOrdinal),byTarget=new Map(nodes.map(p=>[p.target,p]));
   if(nodes.some(p=>p.location.columns.some(c=>c>=i.schema.columns.length))||event.provenanceRefs.some(ref=>!nodes.some(p=>p.provenanceRef===ref)))return false;
-  for(const [target,expected] of [["instrument.market",event.instrument.market],["instrument.symbol",event.instrument.market==="stocks"?event.instrument.symbol:null],["quantity",event.quantity],["quantityUnit",event.quantityUnit],["price",event.price.value]] as const){const node=byTarget.get(target);if(!node||node.normalizedValue===null||(["quantity","price"].includes(target)?normalize(node.normalizedValue)!==normalize(expected!):node.normalizedValue!==expected))return false;}
+  for(const [target,expected] of [["instrument.market",event.instrument.market],["instrument.symbol",event.instrument.market==="stocks"?event.instrument.symbol:event.instrument.market==="futures"&&event.instrument.symbol.state==="known"?event.instrument.symbol.value:null],["quantity",event.quantity],["quantityUnit",event.quantityUnit],["price",event.price.value]] as const){const node=byTarget.get(target);if(!node||node.normalizedValue===null||(["quantity","price"].includes(target)?normalize(node.normalizedValue)!==normalize(expected!):node.normalizedValue!==expected))return false;}
   for (const binding of s.moneyDenominations ?? []) {
     const denomination = byTarget.get("financial.commission.denomination");
     if (!denomination || denomination.normalizedValue !== envelope.accountCurrency || denomination.location.columns.length !== 1 || denomination.location.columns[0] !== binding.column.ordinal || denomination.sourceLexemes.length !== 1 || denomination.sourceLexemes[0]!.trim().toUpperCase() !== envelope.accountCurrency) return false;
@@ -84,13 +85,18 @@ export function buildFinancialInterpretation(input:Omit<FinancialInterpretation,
 function historicalMetric(evidence:FinancialEvidenceEnvelope,metric:FinancialMetric):FinancialAmount|null {
  let sum=0;const refs:string[]=[];let missing=0,partial=false,unresolved=false;let basis:Extract<FinancialAmount,{state:"known"}>["basis"]|null=null;
  for(const event of evidence.events){
-  const local=evidence.observations.filter(o=>o.scope.kind==="execution"&&o.scope.eventRef===event.eventRef&&o.metric===metric);
+  const raw=evidence.observations.filter(o=>o.scope.kind==="execution"&&o.scope.eventRef===event.eventRef&&o.metric===metric);
+  const local=event.instrument.market==="futures"?futuresCostComponentEvidence(raw):raw;
   const resolved=resolveCompleteAuthoritativeObservation({observations:local,scope:{kind:"execution",eventRef:event.eventRef},metric});
   if(!resolved.ok){missing++;partial ||= local.some(o=>o.completeness==="partial");unresolved ||= local.some(o=>o.amount.state==="unresolved"||o.authority!=="authoritative");refs.push(...local.map(o=>o.observationRef));continue;}
   const n=observationMinor(resolved.observation,evidence.accountCurrency);if(n===null||basis!==null&&basis!==resolved.observation.basis)return null;
   basis=resolved.observation.basis;sum+=n;if(!Number.isSafeInteger(sum))return null;refs.push(resolved.observation.observationRef);
  }
- return missing?unavailableFinancial(partial||missing<evidence.events.length?"partial":unresolved?"unresolved":"not-provided",refs):knownFinancial(sum,basis??"source-reported",refs);
+ if(missing&&metric==="total-execution-cost"&&evidence.events.every(e=>e.instrument.market==="futures")){
+  const components=evidence.observations.filter(o=>["commission","execution-fee","other-fee"].includes(o.metric)&&o.authority==="authoritative"&&o.amount.state==="known");
+  if(components.length){partial=true;refs.push(...components.map(o=>o.observationRef));}
+ }
+ return missing?unavailableFinancial(partial||missing<evidence.events.length?"partial":unresolved?"unresolved":"not-provided",[...new Set(refs)]):knownFinancial(sum,basis??"source-reported",refs);
 }
 function historicalMetricMatches(evidence:FinancialEvidenceEnvelope,metric:FinancialMetric,amount:FinancialAmount):boolean {
  const expected=historicalMetric(evidence,metric);

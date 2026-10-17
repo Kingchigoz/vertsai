@@ -1,0 +1,170 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "6d329aefbf7ecc5be17e2203c8c98a09d3b437b9247964c02c52f36620fe355d",
+  "previousSourceSha256": "81e555bf5432e9dfe0ede14f9ab711e9ea29fb1b9592635f76618b9b9afa209f",
+  "currentSourceSha256": "6619fd2db39504c5452cd1f15bfb4b33eefd52bc9841a2861faf35eb44d405bd",
+  "headCommit": "3265a71e4077e18129cfc0db108f85c9e3f8c883",
+  "changes": [
+    {
+      "path": "app/(marketing)/about/page.tsx",
+      "before": {
+        "path": "app/(marketing)/about/page.tsx",
+        "mode": "644",
+        "bytes": 6521,
+        "sha256": "1234b42f81034b6142bc82e95ff4c0974f6adae4212c1f94267574fb8d0a8bd4",
+        "gitBlob": "3cabd6d482a133b0ebce3d584250f62442b9110e"
+      },
+      "after": {
+        "path": "app/(marketing)/about/page.tsx",
+        "mode": "644",
+        "bytes": 6519,
+        "sha256": "07644fd7b069e082e3e7d8b85431d9694cc790b66b620a21060273ac815429ff",
+        "gitBlob": "426258d87a3b1c0f80d66d1b7c6b9a2ec68f9761"
+      }
+    },
+    {
+      "path": "app/(marketing)/page.tsx",
+      "before": null,
+      "after": {
+        "path": "app/(marketing)/page.tsx",
+        "mode": "644",
+        "bytes": 5058,
+        "sha256": "119f54c98f25fb7fec867564cf2bff4bab134b6074b3dfdff4c09c3ab7d46ba9",
+        "gitBlob": "4451a7bd683ef3fd6b0ef113297bb3bce8636ebb"
+      }
+    },
+    {
+      "path": "app/(marketing)/product/intelligence/coach/page.tsx",
+      "before": null,
+      "after": {
+        "path": "app/(marketing)/product/intelligence/coach/page.tsx",
+        "mode": "644",
+        "bytes": 3793,
+        "sha256": "48cf201bf587fa1586dcfea2162cf784a1941109879a96047ae06d88f4342649",
+        "gitBlob": "ed59d675258e65d7617eb47fb6c8888fb09ebc2e"
+      }
+    },
+    {
+      "path": "components/site/AreaDemo.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/AreaDemo.tsx",
+        "mode": "644",
+        "bytes": 13897,
+        "sha256": "c9abe81b83d74369060fc18cd4d42092cb9fd48e1019fcf3c911d98a98770b0c",
+        "gitBlob": "62d4ee38c406c4e5ed05b15a4b0f2756faa49119"
+      }
+    },
+    {
+      "path": "components/site/HeroStage.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/HeroStage.tsx",
+        "mode": "644",
+        "bytes": 6250,
+        "sha256": "d8976700510def60417208c2d74f7400731e49ea43025b1788ecc8b9b72350bc",
+        "gitBlob": "c747fda3c132facc57579dbc0e729070c862fe20"
+      }
+    },
+    {
+      "path": "components/site/HomeHero.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/HomeHero.tsx",
+        "mode": "644",
+        "bytes": 4065,
+        "sha256": "2d59b410f95eee90a909a0f9d0674db5d4171af41186dc2fffea604bd68969c5",
+        "gitBlob": "1a47b977f84e8e904f47bb389b59188e2f568575"
+      }
+    },
+    {
+      "path": "components/site/IntroVisuals.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/IntroVisuals.tsx",
+        "mode": "644",
+        "bytes": 3776,
+        "sha256": "e5173674e23a1160fe7a5054e29f12abb6129f51dbb6d428f043c37c1cfa1a4e",
+        "gitBlob": "e65f179e0a76ea472e3998a861f6b693b6d5a7ed"
+      }
+    },
+    {
+      "path": "components/site/Sections.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/Sections.tsx",
+        "mode": "644",
+        "bytes": 2822,
+        "sha256": "b61113c838039ceb54d49e425cb2235572ee07c44c72bda633a4902710eea734",
+        "gitBlob": "19409435d21a38b7b08589a1c57a9e67fd786a6e"
+      }
+    },
+    {
+      "path": "components/site/SiteFooter.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/SiteFooter.tsx",
+        "mode": "644",
+        "bytes": 2677,
+        "sha256": "7635d7e203184cfb73cd9674ec35398dd9b5fc9a47a49872fe60ac07d77a4706",
+        "gitBlob": "1d34db64c9f49add7607510d191514626f9fd5ae"
+      }
+    },
+    {
+      "path": "components/site/Window.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/Window.tsx",
+        "mode": "644",
+        "bytes": 1183,
+        "sha256": "982aac4a67c154ec34305791590c680c456c7d9709b90d6adbe2b3ef184b990f",
+        "gitBlob": "a0ebfbfffd6ec35bd4072051d029483ff7f83501"
+      }
+    },
+    {
+      "path": "components/site/intelligence/IntelHeroes.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/intelligence/IntelHeroes.tsx",
+        "mode": "644",
+        "bytes": 4914,
+        "sha256": "4d4abdd2efdb6627affdd92cc9f50c561d5907031e39cee721de78fdc31fe6b2",
+        "gitBlob": "496a361df0fde0108680b5e11bfe4ef821ae5270"
+      }
+    },
+    {
+      "path": "components/site/principles/CoachExchange.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/principles/CoachExchange.tsx",
+        "mode": "644",
+        "bytes": 3799,
+        "sha256": "500198625629fa8d4fa1043e0d71e92ad4a73decd87514aa555768f066d9c1b4",
+        "gitBlob": "e81813828609868380c9f1caa007cdf50385e0f3"
+      }
+    },
+    {
+      "path": "lib/navigation.ts",
+      "before": null,
+      "after": {
+        "path": "lib/navigation.ts",
+        "mode": "644",
+        "bytes": 6245,
+        "sha256": "53ad2538aaf2407449104c3e3e886ba5f35ac4de941fb16b6e49d8cfa299b729",
+        "gitBlob": "ec554c7924764873cac7a98e7f59bef102815f71"
+      }
+    },
+    {
+      "path": "lib/product-content.ts",
+      "before": null,
+      "after": {
+        "path": "lib/product-content.ts",
+        "mode": "644",
+        "bytes": 15653,
+        "sha256": "f11d16c5a28711aa873912b77a51d8bbd85d6d4d75293c9b5e0ccaf1647f0362",
+        "gitBlob": "1dc0f9089391a59813b28f32111d4426a2f1f62a"
+      }
+    }
+  ],
+  "pendingAcceptance": []
+}

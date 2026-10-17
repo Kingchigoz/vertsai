@@ -36,7 +36,7 @@ export function TradesHeader({ addTradeHref }: { /** Null when the trader has no
         {addTradeHref ? (
           <div className="flex shrink-0 flex-wrap items-center gap-3">
             {/* Quieter than Add trade: importing is the occasional act, typing is the daily one. */}
-            <ButtonLink href="/app/trades/import" variant="secondary" size="md">
+            <ButtonLink href="/app/import-new" variant="secondary" size="md">
               <Upload className="size-4" strokeWidth={2} aria-hidden="true" />
               Import trades
             </ButtonLink>

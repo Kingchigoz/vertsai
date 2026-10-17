@@ -1,0 +1,10 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v7-import successor step on nora/import-v7 (v6 seal 3a04b10 + kai/v6-fix through 247666c).
+King approved option A (via Whisky); Atlas authorized v7-import. Nora audited 0d9aa61, da3b245, 76ee730, 7d43659, 43a6d4f, 247666c.
+Test-only changes: scripts/node-test.sh preloads tests/helpers/register-test-paths.mjs (@/* resolved exactly as tsconfig paths);
+tests/import-phase-3-session-repository.test.ts line 381 workflow-contract pin e29775fb -> a5ac5d4f (+1 comment);
+tests/import-phase-3-ui-state.test.ts U6.04 allows batch-actions; tests/paid-actions.test.ts classifies batch/learning/platform actions
+with real unpaid refusal tests; tests/helpers/import-phase-5.ts accepts exactly three supersession records
+(tests/fixtures/imp-v6-fix-supersessions.json) with wrong-value tests in tests/imp-v6-fix-supersession.test.ts. No product code changed.
+Supersession set (reason "King option A"), recorded in history/supersession-v7.json; no .agent/ or sealed fixture byte changed.
+Seal layer: ignored-file allowlist also accepts a symlinked node_modules worktree entry (real-directory and symlink cases tested).
+No push, merge or deploy without King.

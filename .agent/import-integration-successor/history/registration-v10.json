@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "22648ddc7258532d9ffe724e1b664881e3418e0cdd3fab0ad6977554b3b5ed8f",
+  "previousSourceSha256": "6619fd2db39504c5452cd1f15bfb4b33eefd52bc9841a2861faf35eb44d405bd",
+  "currentSourceSha256": "d504db91f416d19617732626f11a49248fa787548f80879a1b67ae65e7933510",
+  "headCommit": "08a31ab8d1ed26468a02f1953a77bfc6184bfb15",
+  "changes": [
+    {
+      "path": "lib/billing/access.ts",
+      "before": null,
+      "after": {
+        "path": "lib/billing/access.ts",
+        "mode": "644",
+        "bytes": 6477,
+        "sha256": "1b399a53efeb60867eaccb32e8ea5c51cce5d338853e1ca84167a91570d162fc",
+        "gitBlob": "4b7de5872cda2426e27e04d80a0624cd88d2fc62"
+      }
+    },
+    {
+      "path": "lib/billing/actions.ts",
+      "before": null,
+      "after": {
+        "path": "lib/billing/actions.ts",
+        "mode": "644",
+        "bytes": 883,
+        "sha256": "73bd686990add33b0d8614c3944d55d11cb459499ea61c4c1378c9d3bb1f9ccf",
+        "gitBlob": "655468444a1985be261a5c0805505a0b2ef42660"
+      }
+    },
+    {
+      "path": "lib/billing/enabled.ts",
+      "before": null,
+      "after": {
+        "path": "lib/billing/enabled.ts",
+        "mode": "644",
+        "bytes": 2513,
+        "sha256": "ed47798b3cae2ed36acf5c73c1765f5154c787c2910b1fa212ad00db0aa998ee",
+        "gitBlob": "c4695b0f5b084e1bd70f75f7c00a91b0d852cad2"
+      }
+    },
+    {
+      "path": "lib/billing/exempt.ts",
+      "before": null,
+      "after": {
+        "path": "lib/billing/exempt.ts",
+        "mode": "644",
+        "bytes": 1036,
+        "sha256": "d0bb4dcb0a7b37ded61a75fd674243db6acc8f2a0cd9bedd16dd051bf7d70b46",
+        "gitBlob": "cbd3297ca094680481ef507b98945f431b8caa20"
+      }
+    },
+    {
+      "path": "tests/billing-exempt.test.ts",
+      "before": null,
+      "after": {
+        "path": "tests/billing-exempt.test.ts",
+        "mode": "644",
+        "bytes": 3332,
+        "sha256": "8c7c4a31fd3ba61c5d00d6cdbd446623f8cde73e69b09baa4d20b6aaa515c362",
+        "gitBlob": "b49f42288371d8c79d28c9f9fcaf6f66992d3f3c"
+      }
+    },
+    {
+      "path": "tests/billing-switch.test.ts",
+      "before": null,
+      "after": {
+        "path": "tests/billing-switch.test.ts",
+        "mode": "644",
+        "bytes": 5256,
+        "sha256": "c9756346b2580e672c29e24e9e5e9d82e708cc64a6ec0e7ef165082e864ca2b3",
+        "gitBlob": "d0f3fc86712c6d7514e4b1060cca96f287b8c95c"
+      }
+    }
+  ],
+  "pendingAcceptance": []
+}

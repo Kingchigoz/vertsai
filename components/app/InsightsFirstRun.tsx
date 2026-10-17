@@ -151,7 +151,7 @@ export function InsightsFirstRun({
                 </ButtonLink>
                 {progress ? (
                   <ButtonLink
-                    href="/app/trades/import"
+                    href="/app/import-new"
                     variant="secondary"
                     size="lg"
                   >

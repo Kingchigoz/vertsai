@@ -1,0 +1,7 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v9 (COPY-001 (CR-007) + disclaimer) on nora/import-v7: merge of owen/copy-cr007 through d6f6a01 onto seal ee42aea.
+Commits:
+baceb92 COPY-001 (CR-007): align public claims with what is live (text only; items 1-7, 9 coaches, 10; item 8 dropped per King)
+d6f6a01 COPY-001: disclaimer is now 'Not signals. Not financial advice.' (per King via Whisky)
+Approvals: COPY-001/CR-007 public-claims alignment items 1-7, 9 coaches, 10 (item 8 dropped per King); disclaimer 'Not signals. Not financial advice.' per King via Whisky; stacking authorized by Atlas
+Continued/added (re-pinned through inventory and continuation records, no sealed file edited): app/(marketing)/about/page.tsx, app/(marketing)/page.tsx, app/(marketing)/product/intelligence/coach/page.tsx, components/site/AreaDemo.tsx, components/site/HeroStage.tsx, components/site/HomeHero.tsx, components/site/IntroVisuals.tsx, components/site/Sections.tsx, components/site/SiteFooter.tsx, components/site/Window.tsx, components/site/intelligence/IntelHeroes.tsx, components/site/principles/CoachExchange.tsx, lib/navigation.ts, lib/product-content.ts.
+No push, merge or deploy without King.

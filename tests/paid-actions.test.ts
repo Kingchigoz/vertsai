@@ -2,6 +2,7 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
+import { loadLearningAction } from "./helpers/import-learning-harness.ts";
 
 /*
  * Every server action is a public POST endpoint, so the trial-ended screen alone cannot keep a
@@ -62,6 +63,9 @@ const OPEN: Record<string, Record<string, string>> = {
     subjectChoicesAction: "read",
   },
   "app/app/trades/import/actions.ts": { importJobStatusAction: "read" },
+  "app/app/trades/import/batch-actions.ts": {},
+  "app/app/trades/import/learning-actions.ts": {},
+  "app/app/trades/import/platform-actions.ts": { readImportPlatformAction: "read: uid comes only from the session and it returns only that trader's own session platform choice" },
   "app/app/trades/import/enrichment-actions.ts": {
     listEnrichmentUnitsAction: "read",
     readEnrichmentPreviewAction: "read",
@@ -139,6 +143,74 @@ function functions(source: string): Map<string, { exported: boolean; body: strin
 }
 
 describe("every paid server action refuses a trader without paid access", () => {
+  delete process.env.BILLING_EXEMPT_EMAILS; // real exempt module, nobody exempt
+  it("both import batch actions throw PaidAccessRequired before reading input or running the batch", async () => {
+    const calls: string[] = [];
+    const billing = loadLearningAction("lib/billing/access.ts", {
+      "server-only": {},
+      "node:crypto": {},
+      "react": { cache: (fn: unknown) => fn },
+      "@/lib/auth/admin": {},
+      "@/lib/firestore/admin": {},
+      "@/lib/billing/enabled": { billingEnabled: () => true },
+      "@/lib/billing/exempt": loadLearningAction("lib/billing/exempt.ts", {}),
+      "@/lib/firestore/billing": {
+        getBillingRecord: async (uid: string) => {
+          calls.push(`paid:${uid}`);
+          return { trialStartedAtMs: 0, dismissedNotices: [] };
+        },
+        subscriptionFacts: () => null,
+      },
+      "@/lib/billing/entitlement": {
+        resolveAccess: () => ({ hasPaidAccess: false }),
+        noticeToShow: () => null,
+      },
+    }) as unknown as typeof import("../lib/billing/access.ts");
+    const actions = loadLearningAction("app/app/trades/import/batch-actions.ts", {
+      "@/lib/auth/session": { getSessionUser: async () => { calls.push("session"); return { uid: "unpaid-trader" }; } },
+      "@/lib/billing/access": billing,
+      "@/lib/server/import-review-batch": { applyImportSessionReviewBatchForUser: async () => { assert.fail("unpaid batch must not run"); } },
+    });
+    const input = new Proxy({}, { get() { assert.fail("unpaid input must not be read"); } });
+    for (const name of ["applyImportDraftBatchAction", "confirmImportDetailsBatchAction"]) {
+      calls.length = 0;
+      await assert.rejects(actions[name]!(input), billing.PaidAccessRequired);
+      assert.deepEqual(calls, ["session", "paid:unpaid-trader"]);
+    }
+  });
+
+  it("the shared import layout action throws PaidAccessRequired before reading input or offering the layout", async () => {
+    const calls: string[] = [];
+    const billing = loadLearningAction("lib/billing/access.ts", {
+      "server-only": {},
+      "node:crypto": {},
+      "react": { cache: (fn: unknown) => fn },
+      "@/lib/auth/admin": {},
+      "@/lib/firestore/admin": {},
+      "@/lib/billing/enabled": { billingEnabled: () => true },
+      "@/lib/billing/exempt": loadLearningAction("lib/billing/exempt.ts", {}),
+      "@/lib/firestore/billing": {
+        getBillingRecord: async (uid: string) => {
+          calls.push(`paid:${uid}`);
+          return { trialStartedAtMs: 0, dismissedNotices: [] };
+        },
+        subscriptionFacts: () => null,
+      },
+      "@/lib/billing/entitlement": {
+        resolveAccess: () => ({ hasPaidAccess: false }),
+        noticeToShow: () => null,
+      },
+    }) as unknown as typeof import("../lib/billing/access.ts");
+    const actions = loadLearningAction("app/app/trades/import/learning-actions.ts", {
+      "@/lib/auth/session": { getSessionUser: async () => { calls.push("session"); return { uid: "unpaid-trader" }; } },
+      "@/lib/billing/access": billing,
+      "@/lib/firestore/import-learning": { offerSharedImportLayout: async () => { assert.fail("unpaid layout offer must not run"); } },
+    });
+    const input = new Proxy({}, { get() { assert.fail("unpaid input must not be read"); } });
+    await assert.rejects(actions.offerSharedImportLayoutAction!(input), billing.PaidAccessRequired);
+    assert.deepEqual(calls, ["session", "paid:unpaid-trader"]);
+  });
+
   for (const [file, open] of Object.entries(OPEN)) {
     it(`${file}: every action is checked or named as open`, () => {
       const actions = functions(readFileSync(file, "utf8"));

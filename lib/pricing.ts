@@ -16,12 +16,12 @@ import { PRODUCT_AREAS, areaHref } from "@/lib/product-content";
  * automatically when the trial ends.
  */
 export const PRICE = {
-  symbol: "$",
+  symbol: "US$",
   amount: "7.99",
   currency: "USD",
   period: "month",
   /** Rendered as the fine print under the figure. */
-  terms: "USD per trader, billed monthly once you choose to subscribe.",
+  terms: "Per trader, billed monthly once you choose to subscribe.",
 } as const;
 
 /**
@@ -31,8 +31,6 @@ export const PRICE = {
  */
 export const TRIAL = {
   days: 7,
-  /** Coach replies included in the trial: AI costs per use, so the trial's share is stated, not hidden. */
-  coachReplies: 20,
   label: "7 days free",
   /** One string rather than an interpolation, so the button is a single text node. */
   cta: "Start 7 days free",
@@ -61,7 +59,7 @@ export const INCLUDED_AREAS = PRODUCT_AREAS.map((area) => ({
 
 /** True of the plan itself rather than of any one area. */
 export const PLAN_TERMS = [
-  `The trial is the whole product, with ${TRIAL.coachReplies} Coach replies to try Coach.`,
+  "The trial is the whole product.",
   "The full Vertsai platform. There is no higher tier to buy.",
   "One trader, one account.",
   "Your trades, notes and screenshots stay yours.",

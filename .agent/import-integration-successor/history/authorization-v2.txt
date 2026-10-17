@@ -1,0 +1,18 @@
+2026-10-16 — additional trusted King/coordinator authorization in the active session.
+King explicitly approved the Claude Chrome QA/polish screens, including SelectBox and
+read-summary, and instructed that their visible wording, layout and classes remain unchanged.
+King authorized two bound atomic review batches to replace separate draft/confirmation calls,
+without weakening source/ownership/revision/request checks, and authorized registering all
+reviewed importer integration changes plus those batches in this new successor layer.
+The new45-file reviewed source inventory is retained verbatim as reviewed-source-v2.json:
+SHA2563c1c83bed64fc6036e34736535ca9aae4bcde42bb8a0ed4a2e79483fdb031f85.
+The original36-file inventory and authorization remain preserved, without alteration.
+The same nine minimal normal-entrypoint dispatch deltas remain authorized. No historical
+helper, authority, fixture, snapshot, capture, archive or protected Trades fixture may change.
+The restored predecessor archive retains its independently verified exact original bytes.
+A new20-minute per-child operational upper bound,16MiB per-stream output cap and POSIX
+process-group termination protect this layer. Uncertain termination poisons further replays
+until process restart. Focused timeout testing uses a small real process group; this is not
+proof that any historical replay ran. Historical replays require coordinator scheduling.
+Focused tests, TypeScript, lint and current successor negative controls are authorized serially.
+No Git commit/push/merge, release, deployment, live imports or production config changes.

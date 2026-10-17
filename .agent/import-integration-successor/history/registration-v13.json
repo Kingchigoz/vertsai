@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "eeb1e8f4210d58bd4d19d96e6db8c1678eb5624d60b7230a8f46a16276eb49b7",
+  "previousSourceSha256": "e2a59ba6fa725037ff129f3ede5aa818017c68b56cd8a877041ca9ea1f540d78",
+  "currentSourceSha256": "3f81513a788c69405ac55552aa41802b005c96421da455b21dcbb75addc912b1",
+  "headCommit": "cd8b7b1d437c2abdc1c4d4f43e45d829d08f897a",
+  "changes": [
+    {
+      "path": "tests/paid-actions.test.ts",
+      "before": {
+        "path": "tests/paid-actions.test.ts",
+        "mode": "644",
+        "bytes": 13740,
+        "sha256": "e42bb777981311b1ac78b1273c769cd2e7a629e4e24d89749f73a67f67b07b0a",
+        "gitBlob": "48db35e4fa42440179d3da53d72017b7364e1811"
+      },
+      "after": {
+        "path": "tests/paid-actions.test.ts",
+        "mode": "644",
+        "bytes": 13979,
+        "sha256": "f3eccc5db36b6ca6a5d360e39c91fe9e3ee399a8bc11b061501aa56d73bfe3e1",
+        "gitBlob": "8fefa86fc2681789f715b2c1d1004904201e1bb9"
+      }
+    }
+  ],
+  "pendingAcceptance": []
+}

@@ -1,0 +1,22 @@
+2026-10-16 — IMPORT-INTEGRATION-REVIEW v6 successor step on nora/import-v4 (v5 seal f8f07b5 + kai/import-learning 4804480 + kai/futures-fix a701ce7, merge d0e2193).
+Atlas authorized v6 on 2026-10-16 at 09:27, 09:45, 10:00 and 10:04 AM MT (King's futures decision relayed through Atlas/Whisky):
+financial-reconstruction.ts and legacy-bridge.ts in scope; pin new bytes for the four futures files; three new successor tests;
+L08 superseded by L08-S1; the 5 failing v5 pinned checks were exactly the four files plus L08 (verified 10:05 AM MT);
+pre-release-head.json.gz restored byte-identical (0a2f88b2...6a64, 57800466 bytes) from the operator store copy.
+v1-v5 inventories, authorizations, registrations, superseded-v4.json and the exact prior v5 authority (retained as
+history/registered-v5-authority.json, b50c8205...0c0b) stay byte-identical.
+Continued (new bytes pinned): lib/trading/import/financial-plan.ts, lib/trading/import/financial-reconstruction.ts,
+lib/trading/import/legacy-bridge.ts, components/app/trades/TradeFills.tsx.
+Pending acceptance closed: tests/import-tradovate-demo-trade.test.ts (TD01) pinned 0f77a1a6...ce72 -> 0d3228e4...c44b;
+adds assert.ok(trade.financial) at line 31.
+Added successor tests: tests/import-phase-3-legacy-bridge-successor.test.ts (L08-S1), tests/import-tradovate-integration.test.ts,
+tests/trade-fills-cost-label.test.ts.
+Superseded: L08 in tests/import-phase-3-legacy-bridge.test.ts (file unchanged, 28bc957a...c179) by L08-S1; skip pattern
+^L08 unsupported identity position and non-stock constructs retain refusal$ (history/superseded-v6.json).
+Import learning: lib/firestore/import-learning.ts, tests/helpers/import-learning-harness.ts (new bytes);
+added scripts/migrate-import-learning-private.mjs (never run), docs/runbooks/account-deletion-request.md,
+tests/import-learning-privacy.test.ts, tests/import-learning-deletion.test.ts. import-learning-persistence.test.ts,
+shared-layout.ts and firestore.rules unchanged.
+Layer: seal script refuses gitignored files outside node_modules/, .agent/**/history/*.json.gz, .next/, next-env.d.ts,
+tsconfig.tsbuildinfo (Owen follow-up 1); duplicate-JSON-key test narrowed to its exact error (Owen follow-up 2).
+app/(marketing)/privacy/page.tsx continued: CR-003 final import-learning paragraph (CR-003-FINAL.txt 7d2f221b...a53c) added as its own <P> after the import sentence, placement per Atlas 2026-10-16 10:51 AM MT; commit 333acf7; nothing else on the page changed. Serial targeted checks only. No push, merge or deploy without King.

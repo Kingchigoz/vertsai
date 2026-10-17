@@ -1,3 +1,4 @@
+import {isImportPlatformId} from "@/lib/trading/import/platforms";
 import {decodeEnrichmentPreviewRecord,joinEnrichmentPreview} from "@/lib/trading/import/enrichment-proof";
 import {replayEnrichmentProof} from "@/lib/trading/import/enrichment";
 import "server-only";
@@ -75,7 +76,9 @@ export function version(value: unknown) {
   if (value !== 1) fail(Number.isSafeInteger(value) ? "session-version-unsupported" : "session-record-invalid");
 }
 export function envelope(input: unknown, uid: string, sessionId: string): ImportSessionRecord {
-  if (!exact(input, rootKeys)) fail("session-record-invalid");
+  const withPlatform=isPlainRecord(input)&&Object.hasOwn(input,"platformId");
+  if (!exact(input, withPlatform?[...rootKeys,"platformId","platformRevision"]:rootKeys)) fail("session-record-invalid");
+  if (withPlatform&&(!isImportPlatformId(input.platformId)||!Number.isSafeInteger(input.platformRevision)||(input.platformRevision as number)<1)) fail("session-record-invalid");
   version(input.version);
   bounded(input, L.sourceShardBytes);
   if (input.ownerUid !== uid || input.sessionId !== sessionId || !hash(sessionId)

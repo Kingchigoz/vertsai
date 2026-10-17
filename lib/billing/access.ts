@@ -14,7 +14,8 @@ import {
 } from "@/lib/billing/entitlement";
 import { getAdminDb } from "@/lib/firestore/admin";
 import { getBillingRecord, subscriptionFacts } from "@/lib/firestore/billing";
-import { billingEnabled } from "@/lib/billing/enabled";
+import { billingEnabled, trialFloorMs } from "@/lib/billing/enabled";
+import { exemptEmails, isBillingExempt } from "@/lib/billing/exempt";
 
 /**
  * The trial ledger: trialLedger/{sha256 of the normalised email}.
@@ -46,11 +47,11 @@ function ledgerDoc(email: string) {
 async function firstTrialStart(uid: string): Promise<number> {
   const user = await getAdminAuth().getUser(uid);
   const created = Date.parse(user.metadata.creationTime);
-  const floor = process.env.BILLING_TRIAL_FLOOR
-    ? Date.parse(process.env.BILLING_TRIAL_FLOOR)
-    : Number.NaN;
+  const floor = trialFloorMs();
+  /* Fail closed: never fall back to account creation (BILL-ON-001b). billingEnabled() already refuses without a valid floor. */
+  if (floor === null) throw new Error("Billing refused: BILLING_TRIAL_FLOOR is missing or not an ISO date.");
   const base = Number.isFinite(created) ? created : Date.now();
-  const start = Number.isFinite(floor) ? Math.max(base, floor) : base;
+  const start = Math.max(base, floor);
 
   if (!user.email || !user.emailVerified) return start;
 
@@ -80,9 +81,18 @@ export interface BillingState {
  * after that, so it is fixed once and never recalculated, and later requests cost one
  * document read instead of an Auth lookup.
  */
+/** The Auth record is the source of truth for email and email_verified; no lookup when the list is empty. */
+async function billingExempt(uid: string): Promise<boolean> {
+  if (exemptEmails().size === 0) return false;
+  const user = await getAdminAuth().getUser(uid);
+  return isBillingExempt(user.email, user.emailVerified);
+}
+
 export const getBillingState = cache(async (uid: string): Promise<BillingState> => {
   /* Switched off: no read, no write, no trial start recorded. */
   if (!billingEnabled()) return { access: { kind: "open", hasPaidAccess: true }, notice: null };
+  /* Exempt (BILL-EXEMPT-001): verified address on BILLING_EXEMPT_EMAILS. Open access, no trial recorded. */
+  if (await billingExempt(uid)) return { access: { kind: "open", hasPaidAccess: true }, notice: null };
   const record = await getBillingRecord(uid);
 
   let trialStartedAtMs = record.trialStartedAtMs;

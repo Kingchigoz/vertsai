@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "c6b31937dd6c06aa2862389c6a69e3e1cb598eb8a16670af873e00b59d596f94",
+  "previousSourceSha256": "38a0b47d4ad79e3b8ed27fc3c1635120c562521ba54edebfe40a2635012f1061",
+  "currentSourceSha256": "23236783e8a7780e36286367bed1e9b10bdccc33126438a6728ad2f971bc3f7a",
+  "headCommit": "0bc1a1d86a235c495ba5e33e79b8dc0ccf4b1533",
+  "changes": [],
+  "pendingAcceptance": [
+    {
+      "path": "tests/import-tradovate-demo-trade.test.ts",
+      "status": "pending-acceptance",
+      "reason": "Acceptance test for the pending futures financial-reconstruction fix (not landed). Expected to fail 0 !== 1 (trade count) until that fix lands; commission/total-cost field paths unverified. Registered by path only; the futures-fix step pins its bytes."
+    }
+  ]
+}

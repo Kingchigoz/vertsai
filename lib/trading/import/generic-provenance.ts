@@ -65,6 +65,8 @@ function evidence(entry: MappingEntry | undefined, row: RetainedImportSourceRow,
   if (source.unavailable) return source.unavailable;
   if (source.value === null || source.value.trim().length === 0) return { state: "missing" };
   const value = interpretMappedValue({ target: entry.target, rawValue: source.value, transforms: entry.transforms, specification });
+  /* A contract missing from Vertsai's checked list (or listed with another tick size) is not a broken row: its tick value is unknown, so its results are too. */
+  if (value === null && entry.transforms.some(transform => transform.kind === "futures-tick-value")) return { state: "unknown", reason: "This contract is not in Vertsai's checked contract list." };
   return value === null ? { state: "malformed", reason: `${entry.target} does not match its declared interpretation.` } : known(value);
 }
 
@@ -160,6 +162,8 @@ function mappedMoneyDiagnostics(source:RetainedImportSource,specification:Generi
     }
     for(const entry of specification.entries){
       if(!isMappedMoneyTarget(entry.target) || entry.input.kind === "unavailable")continue;
+      /* A tick value from the checked list is looked up by contract ("ES 0.25"), not read as an amount, and every listed value is USD. */
+      if(entry.transforms.some(t=>t.kind === "futures-tick-value")){if([...monetaryCurrencies].some(code=>code !== "USD"))tagIssue("denomination-conflict",row.sourceOrdinal,entry.target);continue;}
       const original=raw(entry,row);
       const tags=[...original.lexemes,...(original.value !== null ? [original.value] : [])].map(readMappedMoneyTag);
       const declaredCodes=entry.transforms.filter(t=>t.kind === "canonical-money").map(t=>t.currency);

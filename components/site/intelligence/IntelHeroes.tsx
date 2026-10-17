@@ -56,7 +56,7 @@ export function InsightsHero() {
   return (
     <Opening
       title="Patterns, with the trades attached."
-      lead="Vertsai reads across your history for behaviour that repeats, like entering a few minutes early, hesitating on setups that qualified, or quietly executing better, and shows you the trades behind it."
+      lead="Vertsai reads across your history for behaviour that repeats, like entering a few minutes early or quietly executing better, and shows you the trades behind it."
       cta="Find your patterns"
       more={{ href: "#guess", label: "Why evidence comes first" }}
       note="Illustrative insight."

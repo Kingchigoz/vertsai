@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "status": "registered-v4",
+  "superseded": [
+    {
+      "test": "F6-01.01 closed immutable catalog recognizes supported actual structure only and leaves every acknowledgment blank",
+      "file": "tests/import-phase-6-presets.test.ts",
+      "fileSha256": "a91b2221b3b0dc30371ffac107512f2c01569266230004c7d91f3d79b401eb9f",
+      "helper": "tests/helpers/import-phase-6.ts",
+      "helperSha256": "e9bfbafed5a3e445b564e1620dea5437644da490791d46cc873dabb060f71e8c",
+      "disposition": "dropped-from-run",
+      "status": "phase-6-evidence",
+      "reason": "Asserts the 3-preset catalog. King approved tradovate/fills as the 4th preset as a successor step on 2026-10-16; the locked test and helper stay byte-identical as phase 6 evidence.",
+      "successor": {
+        "file": "tests/import-phase-6-presets-successor.test.ts",
+        "helper": "tests/helpers/import-phase-6-successor.ts",
+        "test": "F6-01.01-S1 successor closed immutable catalog of exactly 4 presets (adds tradovate/fills) recognizes supported actual structure only and leaves every acknowledgment blank"
+      },
+      "runnerBehavior": "Node --test-skip-pattern removes the test from the run; it is NOT reported as skipped (counts drop by one). A bare node --test of the file still runs and fails it (expected 3, actual 4).",
+      "skipPattern": "/^F6-01\\.01 closed immutable catalog recognizes supported actual structure only and leaves every acknowledgment blank$/",
+      "skipPatternFile": "scripts/test-skip-patterns.txt",
+      "skipPatternConsumers": [
+        "scripts/node-test.sh (package.json scripts.test)",
+        "~/Developer/vertsai-tmp release runner scripts (outside repo)"
+      ],
+      "matchProof": "Anchored regex matches exactly 1 of 4792 literal test names across 264 test files (2026-10-16)."
+    }
+  ]
+}

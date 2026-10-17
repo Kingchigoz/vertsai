@@ -18,7 +18,7 @@ import { Window } from "@/components/site/Window";
  */
 const TRADER = "Up $400 today. Good day, right?";
 const REPLY =
-  "You made money. Two of today's three trades moved the stop after entry, which your playbook rules out. The result and the execution tell different stories. Want to look at those two?";
+  "You made money. Two of today's three trades moved the stop after entry, which your playbook rules out. Want to look at those two?";
 const ANSWERS = ["Show me the two", "Not now"];
 
 export function CoachExchange({

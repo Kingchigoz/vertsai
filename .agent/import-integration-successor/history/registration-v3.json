@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "672c7fb929228717311ba188839474ea2723293202967ae07e3643b5c9420f31",
+  "previousSourceSha256": "3c1c83bed64fc6036e34736535ca9aae4bcde42bb8a0ed4a2e79483fdb031f85",
+  "currentSourceSha256": "cf5cd3fca02386e78ba1ecf6ee308bb70557793314bd4e5191dc4bf1d7efd5ec",
+  "changes": [
+    {
+      "before": {
+        "path": "components/app/import-flow/MatchStep.tsx",
+        "mode": "644",
+        "bytes": 37886,
+        "sha256": "96a65e6ac1db3b63dae210d7b1f8004b9b9b1fa02bad8496729465d7045d26b1",
+        "gitBlob": "125c73653bebc987b9ffa3519a6fefe9c175051d"
+      },
+      "after": {
+        "path": "components/app/import-flow/MatchStep.tsx",
+        "mode": "644",
+        "bytes": 37847,
+        "sha256": "21b1145a98d7fd532b1169b43c143870dd03e948563172a3e94dc97e36344de1",
+        "gitBlob": "baeb1a1e324455037f0268894f0f4856cabec1dd"
+      }
+    },
+    {
+      "before": {
+        "path": "tests/import-flow-review-actions.test.ts",
+        "mode": "644",
+        "bytes": 30879,
+        "sha256": "c39ec4b8d918f21f863cf23e4d4f2b071e26f2a0d82c8bbdab7c83f464030947",
+        "gitBlob": "e55bc98b158c248d2754d8e4b4a8b9f786817c56"
+      },
+      "after": {
+        "path": "tests/import-flow-review-actions.test.ts",
+        "mode": "644",
+        "bytes": 30902,
+        "sha256": "dd10a05d986b91a47c2fb7c8430e82700a536167698c571cf3c9fa606cc836fb",
+        "gitBlob": "a15653476c6b43a4a50e606ff6b07411c896b235"
+      }
+    },
+    {
+      "before": {
+        "path": "tests/import-flow-simple-matcher.test.ts",
+        "mode": "644",
+        "bytes": 11530,
+        "sha256": "1774e02a1ab8dc525dbef7d7a26f8f62444fa5b98c7c7b6883f5359090918320",
+        "gitBlob": "a4c7ba9d4245892d7c7d0b15e48ab0a92f5a126a"
+      },
+      "after": {
+        "path": "tests/import-flow-simple-matcher.test.ts",
+        "mode": "644",
+        "bytes": 11580,
+        "sha256": "075e35c996c9343ecd52bc4c4dfb81f02dce001aaff361d8ccc14d21de82dc08",
+        "gitBlob": "245390b9f9782f688a74842777ce8e2a7fa00ea0"
+      }
+    }
+  ]
+}

@@ -114,7 +114,7 @@ export function PaidAccessGate({
     <>
       <AppPage className="pt-6">
         {notice.kind === "day3" ? (
-          <TrialDayThree startMs={notice.startMs} built={null} findingsHref="/app/insights" importHref="/app/trades/import" onDismiss={dismiss} />
+          <TrialDayThree startMs={notice.startMs} built={null} findingsHref="/app/insights" importHref="/app/import-new" onDismiss={dismiss} />
         ) : (
           <TrialLastDayTomorrow startMs={notice.startMs} coachId={notice.coachId} built={null} onDismiss={dismiss} />
         )}

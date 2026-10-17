@@ -122,8 +122,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <P>
-          New accounts get {TRIAL.days} days free with the full Vertsai platform, including{" "}
-          {TRIAL.coachReplies} Coach replies. No card is needed to start, and nothing is charged
+          New accounts get {TRIAL.days} days free with the full Vertsai platform. No card is needed
+          to start, and nothing is charged
           when the trial ends: you are only charged if you choose to subscribe. If you do not
           subscribe, your account and your data stay as they are, and subscribing later carries on
           from there.
@@ -131,7 +131,7 @@ const SECTIONS: LegalSection[] = [
         <P>Once billing is switched on:</P>
         <L
           items={[
-            <>Vertsai costs {price} a {PRICE.period} in {PRICE.currency}, charged through Stripe at the start of each billing month, until you cancel.</>,
+            <>Vertsai costs {price} a {PRICE.period}, charged through Stripe at the start of each billing month, until you cancel.</>,
             "You can cancel at any time. You keep access until the end of the month you have paid for, and you are not charged again.",
             "Payments are not refundable, including for part of a month. The free trial is there so you can decide before you pay.",
             "If the price changes, we will tell you at least 30 days before your next charge at the new price, and you can cancel before then.",

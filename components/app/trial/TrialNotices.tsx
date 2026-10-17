@@ -467,36 +467,3 @@ export function TrialEnded({
     </section>
   );
 }
-
-/** Under Coach's composer during the trial: the replies as a quiet meter, the count in words. */
-export function CoachRepliesLeft({ used }: { used: number }) {
-  const left = Math.max(0, TRIAL.coachReplies - used);
-  const low = left <= 3;
-  return (
-    <div className="flex items-center gap-3">
-      <span className="flex gap-[3px]" aria-hidden="true">
-        {Array.from({ length: TRIAL.coachReplies }, (_, i) => (
-          <span key={i} className={cn("h-2.5 w-[3px] rounded-full", i < used ? "bg-line-strong" : low ? "bg-caution/80" : "bg-accent/70")} />
-        ))}
-      </span>
-      <span className={cn("text-small", low ? "text-caution" : "text-faint")}>{left === 1 ? "1 reply left in your trial" : `${left} replies left in your trial`}</span>
-    </div>
-  );
-}
-
-/** In place of Coach's composer once the trial's replies are used. The coach, waiting; the conversations kept. */
-export function CoachRepliesUsed({ coachId, preview }: { coachId: CoachId; preview?: boolean }) {
-  const coach = coachById(coachId)!;
-  return (
-    <div className={cn(glass.tile, "flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5")}>
-      <CoachPortrait coach={coach} size={48} className="shrink-0" />
-      <div className="min-w-0 flex-1">
-        <p className="text-text text-[0.9375rem] font-semibold">You&apos;ve used the {TRIAL.coachReplies} replies in your trial.</p>
-        <p className="text-muted mt-1 text-[0.9375rem] leading-snug">
-          Subscribe and {coach.displayName} picks up where you left off. Every conversation is saved.
-        </p>
-      </div>
-      <SubscribeButton preview={preview} className="sm:shrink-0" />
-    </div>
-  );
-}

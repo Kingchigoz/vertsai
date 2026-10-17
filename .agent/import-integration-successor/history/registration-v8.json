@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "previousAuthoritySha256": "c863c74e01d84c554c0a787f0f498acfd00e5ab19ca98a8b77961e80cb4df975",
+  "previousSourceSha256": "99b20d09c405ffc1276d4d8d8cb2779ae6798a32794d156691b0a39d3465e064",
+  "currentSourceSha256": "81e555bf5432e9dfe0ede14f9ab711e9ea29fb1b9592635f76618b9b9afa209f",
+  "headCommit": "c4ed0a81f83dbe1fb8f0703c9acae355642a6c56",
+  "changes": [
+    {
+      "path": "app/(marketing)/about/page.tsx",
+      "before": null,
+      "after": {
+        "path": "app/(marketing)/about/page.tsx",
+        "mode": "644",
+        "bytes": 6521,
+        "sha256": "1234b42f81034b6142bc82e95ff4c0974f6adae4212c1f94267574fb8d0a8bd4",
+        "gitBlob": "3cabd6d482a133b0ebce3d584250f62442b9110e"
+      }
+    },
+    {
+      "path": "app/(marketing)/terms/page.tsx",
+      "before": null,
+      "after": {
+        "path": "app/(marketing)/terms/page.tsx",
+        "mode": "644",
+        "bytes": 9563,
+        "sha256": "85871123604d9edf7143e0df91477d57e13178454fab3011b5d48a2a0f2b16e5",
+        "gitBlob": "8c74ba8140c3b32e87eaa0732b8f29f47e1b5b2c"
+      }
+    },
+    {
+      "path": "components/app/trial/BillingScreen.tsx",
+      "before": null,
+      "after": {
+        "path": "components/app/trial/BillingScreen.tsx",
+        "mode": "644",
+        "bytes": 9771,
+        "sha256": "3f11d4b8595970cad2ff3d1cfe1cf8dbc26127a2b5516911375d41294b7e929f",
+        "gitBlob": "029f61fc24af8cbec0d86ec92e9bcb4d7202ee87"
+      }
+    },
+    {
+      "path": "components/site/about/FounderBill.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/about/FounderBill.tsx",
+        "mode": "644",
+        "bytes": 2997,
+        "sha256": "e1323de9af628f75097dc60936712cb150fc6d0935c297fbe2b521f4558c3e3f",
+        "gitBlob": "57369d86af0997111a1a4fef8835ede5948bedf9"
+      }
+    },
+    {
+      "path": "components/site/pricing/PricingHero.tsx",
+      "before": null,
+      "after": {
+        "path": "components/site/pricing/PricingHero.tsx",
+        "mode": "644",
+        "bytes": 3782,
+        "sha256": "f207d4ebba9b86d75a0d3e2440b9b16e682a88647402427fbf975dd044af31b2",
+        "gitBlob": "a140b6735711eebb3b90efb4a6a77ec4000f126e"
+      }
+    },
+    {
+      "path": "docs/billing/stripe-plan.md",
+      "before": null,
+      "after": {
+        "path": "docs/billing/stripe-plan.md",
+        "mode": "644",
+        "bytes": 7377,
+        "sha256": "2789493fa7600652f32b7ff9889df0fec3bd37b6aef96746a35ff0290df1fc0c",
+        "gitBlob": "eed9157726f17b363f2cff95b4c570e5f3d5a240"
+      }
+    },
+    {
+      "path": "lib/pricing.ts",
+      "before": null,
+      "after": {
+        "path": "lib/pricing.ts",
+        "mode": "644",
+        "bytes": 3441,
+        "sha256": "12e7fdabfb86dd30a1e789bf3b01fb360129f785e9bca7f96d9e7eb99e724dc7",
+        "gitBlob": "b0a59033dd647a2ade71f80ccd8409ad2247b4b3"
+      }
+    }
+  ],
+  "pendingAcceptance": []
+}

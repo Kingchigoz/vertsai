@@ -11,7 +11,7 @@ export const metadata = { title: "Vertsai Coach" };
 /**
  * Vertsai Coach, staged like the Trading pages and kept light (every motion plays once):
  * a question answered from the trader's own history beside the headline; a correction
- * the coach takes on board; the existing "make it yours" chooser; then what it will do.
+ * the coach accepts; the existing "make it yours" chooser; then what it will do.
  * The coach's own design in the app is frozen and untouched; this is the public page.
  */
 export default function Page() {
@@ -35,6 +35,9 @@ export default function Page() {
                 Choose its voice
               </Link>
             </div>
+            <p className="s-faint mt-6 text-[0.8125rem]">
+              Not signals. Not financial advice.
+            </p>
           </div>
           <div className="lg:col-span-7">
             <CoachExchange
@@ -61,7 +64,7 @@ export default function Page() {
               title="Vertsai Coach / Nora, weekly review"
               before="You sat out Wednesday. That broke a five day streak of trading the open."
               trader="That was the rate decision. I sat out on purpose, it's in my playbook."
-              reply="Understood. I'll treat scheduled news days as planned rest, not a missed day, from now on."
+              reply="Understood. That was planned rest, not a missed day."
               answers={[]}
             />
           </div>

@@ -15,7 +15,7 @@ const ROOT=fileURLToPath(new URL('../..',import.meta.url));
 export const RELEASED_COMMIT='4ccc7217dc145b19af768dc6c7c6eb2df33421c5';
 const RELEASED_TREE='b4f3470c56d82bdf3813b6d6c09a577b7775ad33';
 /** v15: set to the reviewed-source-v15 sha256 printed by the seal script's `inventory` step. Unsealed until then. */
-const APPROVED_SOURCE_SHA='';
+const APPROVED_SOURCE_SHA='5bfb7cf31eb0a8b3303873b4dfb18b850ada50eb9029902dfe2ad4efac5fed8a';
 const V14_SOURCE_SHA='9490b17660d8a11a2c36230f4ee094172885bc8d5a9422c6bf007ceecef4726d',V14_AUTHORITY_SHA='0f2b67baf2a1cdf0b38f2748f60fec9f9528d6f603574c0787258ea508b6530a';
 const V13_SOURCE_SHA='3f81513a788c69405ac55552aa41802b005c96421da455b21dcbb75addc912b1',V13_AUTHORITY_SHA='f3659efef7a5d985ec24db7acf8d9509014ee7d79a26efee64b4d42cfe7e8cb9';
 const V12_SOURCE_SHA='e2a59ba6fa725037ff129f3ede5aa818017c68b56cd8a877041ca9ea1f540d78',V12_AUTHORITY_SHA='eeb1e8f4210d58bd4d19d96e6db8c1678eb5624d60b7230a8f46a16276eb49b7';

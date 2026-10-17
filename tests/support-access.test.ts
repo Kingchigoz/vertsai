@@ -37,7 +37,7 @@ describe("SUP-001 support stays open for a locked trader", () => {
     const form = new FormData();
     form.set("category", "other");
     form.set("summary", "My trial ended and I need help");
-    await assert.rejects(locked.talkToPersonAction!(form), (e: unknown) => e instanceof Redirect && /\/app\/support\/issues\//.test((e as { href: string }).href));
+    await assert.rejects(locked.talkToPersonAction!(form), (e: unknown) => e instanceof Redirect && /\/app\/support\/issues\//.test((e as unknown as { href: string }).href));
     assert.equal(m.docs("supportIssues").filter((i) => i.uid === "locked-trader").length, 1);
   });
 

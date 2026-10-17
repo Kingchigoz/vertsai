@@ -1,0 +1,72 @@
+/**
+ * SUP-001: what Sophia says to a question. Pure, and decided BEFORE any model call:
+ * 1. a privacy request or complaint (CR-012) is never answered by Sophia: it becomes an issue for a
+ *    person and she says so in fixed words;
+ * 2. a trading question is refused and redirected;
+ * 3. otherwise the best approved article answers (its own text, title cited), or Sophia offers a person.
+ * The model, when configured, may only reword an approved article that was already chosen here.
+ */
+import { bestArticle, type KbArticle } from "./kb.ts";
+import { SOPHIA_NO_ANSWER, SOPHIA_NO_TRADING_ADVICE, SOPHIA_PRIVACY_HANDOFF, SOPHIA_SOURCE_PREFIX } from "./copy.ts";
+
+export type SophiaAnswer =
+  | { kind: "article"; text: string; articleId: string; title: string; article: KbArticle }
+  | { kind: "no-answer"; text: string; articleId: null }
+  | { kind: "refused"; text: string; articleId: null }
+  | { kind: "privacy"; text: string; articleId: null; privacyOfficer: boolean };
+
+const DATA = "(account|data|information|info|details|records?|history|profile|chats?|conversations?|messages?|everything|emails?)";
+
+/** Errs toward catching: a false positive only means a person answers instead of Sophia. */
+const PRIVACY = [
+  new RegExp(`\\b(delete|deleting|deletion|remove|erase|wipe|destroy|purge|get rid of)\\b.*\\b${DATA}\\b`, "i"),
+  new RegExp(`\\b${DATA}\\b.*\\b(deleted|removed|erased|wiped)\\b`, "i"),
+  new RegExp(`\\b(close|closing|cancel|terminate|deactivate)\\b.*\\baccount\\b`, "i"),
+  new RegExp(`\\b(access|see|view|get|download|export|copy of|request)\\b.*\\b(my|all|personal)\\b.*\\b${DATA}\\b`, "i"),
+  /\b(what|which|how much)\b.*\b(data|information|info)\b.*\b(have|hold|keep|store|stored|collect|collected)\b/i,
+  new RegExp(`\\b(correct|correction|fix|update|change|amend|rectify|wrong)\\b.*\\bmy\\b.*\\b(personal|data|information|info|details|records?|name|email)\\b`, "i"),
+  /\b(complain|complaint|complaining|grievance)\b/i,
+  /\b(privacy|pipeda|gdpr|ccpa|data protection|privacy commissioner|personal (data|information))\b/i,
+  /\bforget me\b|\bright to be forgotten\b/i,
+];
+
+/** A request for the Privacy Officer (CR-012). Also a privacy request. */
+const OFFICER = [/\bprivacy (officer|contact|lead|team|person)\b/i, /\bdata protection officer\b/i, /\bdpo\b/i];
+
+export function isPrivacyOfficerRequest(question: string): boolean {
+  return OFFICER.some((pattern) => pattern.test(question));
+}
+
+export function isPrivacyRequest(question: string): boolean {
+  return isPrivacyOfficerRequest(question) || PRIVACY.some((pattern) => pattern.test(question));
+}
+
+const TRADING = [
+  /\b(should|would|could) i (buy|sell|short|long|enter|exit|hold|close|take)\b/i,
+  /\b(buy|sell|short|long) (signal|now|here|or)\b/i,
+  /\b(entry|exit) (point|price)\b/i,
+  /\b(stop[- ]?loss|take[- ]?profit|position siz(e|ing)|leverage)\b/i,
+  /\b(good|bad) (trade|entry|setup)\b/i,
+  /\b(price|market) (target|prediction|forecast)\b/i,
+  /\bwhich (stock|coin|crypto|contract|future|option|ticker)s?\b/i,
+  /\b(predict|forecast)\b/i,
+  /\bmy (trade|trades|p&l|pnl|losses|wins|journal|strategy)\b/i,
+  /\btrading advice\b/i,
+];
+
+export function isTradingQuestion(question: string): boolean {
+  return TRADING.some((pattern) => pattern.test(question));
+}
+
+export function answerQuestion(question: string, articles: readonly KbArticle[]): SophiaAnswer {
+  if (isPrivacyRequest(question)) return { kind: "privacy", text: SOPHIA_PRIVACY_HANDOFF, articleId: null, privacyOfficer: isPrivacyOfficerRequest(question) };
+  if (isTradingQuestion(question)) return { kind: "refused", text: SOPHIA_NO_TRADING_ADVICE, articleId: null };
+  const article = bestArticle(question, articles);
+  if (!article) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
+  return { kind: "article", text: articleAnswer(article.body, article), articleId: article.id, title: article.title, article };
+}
+
+/** An answer always ends with the article it came from. */
+export function articleAnswer(body: string, article: KbArticle): string {
+  return `${body.trim()}\n\n${SOPHIA_SOURCE_PREFIX}: ${article.title}`;
+}

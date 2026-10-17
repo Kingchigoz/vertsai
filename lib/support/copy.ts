@@ -1,0 +1,48 @@
+/**
+ * SUP-001: every word Sophia's screens show, in one place. Sophia is labelled as an AI assistant
+ * next to her name on every Sophia screen, and "Talk to a person" is on every Sophia screen
+ * (tests/support-screens enumerates them).
+ */
+export const SOPHIA_NAME = "Sophia";
+export const SOPHIA_AI_LABEL = "AI assistant";
+export const ASK_SOPHIA = "Ask Sophia";
+export const TALK_TO_PERSON = "Talk to a person";
+/** King: the email fallback is only this text (linked to Vertsai's existing support address, lib/contact). */
+export const EMAIL_FALLBACK = "or email us";
+
+export const SOPHIA_INTRO =
+  "I answer questions about your account and how Vertsai works, using Vertsai's approved help articles. I can't give trading advice or look at your trades.";
+
+export const SOPHIA_NO_ANSWER =
+  "I don't have an approved answer for that yet. A person from the Vertsai team can help.";
+
+export const SOPHIA_NO_TRADING_ADVICE =
+  "I can't help with trading decisions or discuss trades. I can help with your account and how Vertsai works, or you can talk to a person.";
+
+/** CR-012: Sophia never completes or refuses a privacy request or complaint; she hands it to a person. */
+export const SOPHIA_PRIVACY_HANDOFF =
+  "A person on the Vertsai team handles requests like this, so I've passed it on. They'll reply to you here, under your issues.";
+
+export const SOPHIA_DAILY_LIMIT_REACHED =
+  "You've reached today's limit for questions to Sophia. It resets at midnight Mountain time. You can still talk to a person.";
+
+export const SOPHIA_SOURCE_PREFIX = "From the help article";
+
+export const ISSUE_RECORDED = "Thanks. Your issue is recorded and the Vertsai team will pick it up.";
+export const ISSUE_URGENT_RECORDED = "Thanks. This is marked urgent and has gone to the team's incident queue.";
+
+export const SHARE_ITEM_NOTE =
+  "Sharing attaches a reference to this one trade so the team can find it. Nothing else from your account is shared.";
+
+/** Trader-facing wording for the six statuses. A hold is never shown to the trader. */
+export const TRADER_STATUS_LABEL: Record<string, string> = {
+  recorded: "Recorded",
+  "team on it": "Team on it",
+  "waiting on trader": "Waiting for your reply",
+  "waiting on engineering": "With our engineers",
+  fixed: "Fixed",
+  reopened: "Reopened",
+};
+export const TRADER_AUTO_RESOLVED_LABEL = "Closed (no reply for 14 days)";
+
+export const ADMIN_BUTTON = "Admin";

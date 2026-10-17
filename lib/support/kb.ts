@@ -1,0 +1,87 @@
+/**
+ * SUP-001: Sophia's knowledge base. Sophia answers ONLY from articles that are approved (Ava's
+ * approval, recorded on the article). There is no approved help content in the repository yet, so
+ * the shipped set (kb-articles.ts) is empty and Sophia offers a person for every question.
+ *
+ * Retrieval picks an approved article on the server; Sophia's answer is that article's own text,
+ * cited by title. No model is called, so nothing outside Vertsai's own database sees a chat.
+ */
+import { APPROVED_ARTICLES } from "./kb-articles.ts";
+
+export interface KbArticle {
+  id: string;
+  version: number;
+  title: string;
+  body: string;
+  keywords: string[];
+  approved: boolean;
+  approvedBy: string;
+  approvedAt: string;
+}
+
+export class KbArticleError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "KbArticleError";
+  }
+}
+
+const ID = /^[a-z0-9][a-z0-9-]{1,63}$/;
+
+/** Checks the shape of every entry; throws on a malformed one so a bad article never ships silently. */
+export function validateArticles(input: readonly unknown[]): KbArticle[] {
+  const seen = new Set<string>();
+  return input.map((raw, index) => {
+    const a = raw as Partial<KbArticle>;
+    const where = `article ${index}`;
+    if (!a || typeof a !== "object") throw new KbArticleError(`${where}: not an object`);
+    if (typeof a.id !== "string" || !ID.test(a.id)) throw new KbArticleError(`${where}: bad id`);
+    if (seen.has(a.id)) throw new KbArticleError(`${where}: duplicate id ${a.id}`);
+    seen.add(a.id);
+    if (!Number.isInteger(a.version) || (a.version as number) < 1) throw new KbArticleError(`${a.id}: bad version`);
+    if (typeof a.title !== "string" || !a.title.trim()) throw new KbArticleError(`${a.id}: missing title`);
+    if (typeof a.body !== "string" || !a.body.trim()) throw new KbArticleError(`${a.id}: missing body`);
+    if (!Array.isArray(a.keywords) || !a.keywords.every((k) => typeof k === "string")) throw new KbArticleError(`${a.id}: bad keywords`);
+    if (typeof a.approved !== "boolean") throw new KbArticleError(`${a.id}: approved must be true or false`);
+    if (a.approved && (typeof a.approvedBy !== "string" || !a.approvedBy.trim() || typeof a.approvedAt !== "string" || Number.isNaN(Date.parse(a.approvedAt)))) {
+      throw new KbArticleError(`${a.id}: an approved article needs approvedBy and approvedAt`);
+    }
+    return a as KbArticle;
+  });
+}
+
+/** Only approved articles are ever offered. */
+export function approvedArticles(input: readonly unknown[] = APPROVED_ARTICLES): KbArticle[] {
+  return validateArticles(input).filter((a) => a.approved);
+}
+
+const STOP = new Set("a an and are as at be can do does for from have how i in is it me my of on or the to what when where which who why will with you your".split(" "));
+
+export function terms(text: string): string[] {
+  return [...new Set(text.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((t) => t.length > 1 && !STOP.has(t)))];
+}
+
+/** Minimum score for an article to count as an answer; below it Sophia offers a person. */
+export const MATCH_THRESHOLD = 3;
+
+export function scoreArticle(question: string, article: KbArticle): number {
+  const q = terms(question);
+  const title = new Set(terms(article.title));
+  const keys = new Set(article.keywords.flatMap(terms));
+  const body = new Set(terms(article.body));
+  return q.reduce((sum, t) => sum + (title.has(t) ? 2 : 0) + (keys.has(t) ? 2 : 0) + (body.has(t) ? 1 : 0), 0);
+}
+
+export function bestArticle(question: string, articles: readonly KbArticle[]): KbArticle | null {
+  let best: KbArticle | null = null;
+  let bestScore = 0;
+  for (const article of articles) {
+    if (!article.approved) continue;
+    const score = scoreArticle(question, article);
+    if (score > bestScore) {
+      best = article;
+      bestScore = score;
+    }
+  }
+  return bestScore >= MATCH_THRESHOLD ? best : null;
+}

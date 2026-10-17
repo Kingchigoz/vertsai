@@ -1,0 +1,55 @@
+#!/usr/bin/env node
+import { execFileSync } from "node:child_process";
+import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import {
+  assertOutsideRepository, buildPrivacyExport, countExportDocuments,
+  parsePrivacyExportArgs, resolveExportPath,
+} from "../lib/privacy/export.ts";
+
+export async function main(args: readonly string[] = process.argv.slice(2)): Promise<void> {
+  const { uid, project, out } = parsePrivacyExportArgs(args);
+  const repoRoot = realpathSync(resolve(dirname(fileURLToPath(import.meta.url)), ".."));
+  const repoRoots = [repoRoot];
+  try {
+    repoRoots.push(realpathSync(execFileSync("git", ["rev-parse", "--show-toplevel"], { cwd: repoRoot, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim()));
+  } catch {
+    // The script directory still identifies the repository if git is unavailable.
+  }
+  const now = new Date();
+  const target = resolveExportPath({ out, repoRoot, repoRoots, home: homedir(), uid, now });
+  // Lazy imports make argument/path validation and importing this file offline-safe.
+  const { applicationDefault, initializeApp } = await import("firebase-admin/app");
+  const { getFirestore } = await import("firebase-admin/firestore");
+  const db = getFirestore(initializeApp({ credential: applicationDefault(), projectId: project }));
+  const result = await buildPrivacyExport(db, uid, { now });
+  assertOutsideRepository(target, repoRoots);
+  mkdirSync(dirname(target), { recursive: true, mode: 0o700 });
+  // Recheck after directory creation as well as before any filesystem mutation.
+  const verifiedTarget = assertOutsideRepository(target, repoRoots);
+  writeFileSync(verifiedTarget, `${JSON.stringify(result, null, 2)}\n`, { mode: 0o600, flag: "wx" });
+  console.log(verifiedTarget);
+  console.log(JSON.stringify({ sections: Object.fromEntries(Object.entries(result.sections).map(([section, data]) => [section, countExportDocuments(data)])), internal_notes: result.internal_notes.notes.length, stripped: result.stripped.length }));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error: unknown) => {
+    // SDK messages can contain document contents; print only metadata and fixed validation messages.
+    console.error("Privacy export failed. Required: --uid <uid> --project <id> [--out <outside-repository file-or-directory>]. Output must be outside the repository and must not already exist.");
+    if (error && typeof error === "object") {
+      const { name, code, message } = error as { name?: unknown; code?: unknown; message?: unknown };
+      if (typeof name === "string") console.error(`Error name: ${name}`);
+      if (typeof code === "string") console.error(`Error code: ${code}`);
+      if (typeof message === "string" && [
+        "Privacy export output must be outside the repository.",
+        "Expected --uid <uid> --project <id> [--out <file-or-directory>].",
+        "Both --uid and --project are required; there is no default project.",
+        "A valid single-segment --uid is required.",
+        "Cannot resolve output path.",
+      ].includes(message)) console.error(message);
+    }
+    process.exitCode = 1;
+  });
+}

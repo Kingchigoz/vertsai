@@ -1,0 +1,18 @@
+Subject: Your Vertsai data
+
+Hi {preferredName},
+
+Here's a copy of the personal information Vertsai holds about your account, as you asked on {requestDate}. The link works until {linkExpiry}. After that, ask us again through support in the app.
+
+What's in the file: your profile and settings; the trades and accounts you entered; your journal entries and reviews; your AI Coach profile, commitments and chats; and your support conversations and issue records.
+
+How we use it: to run Vertsai for you, including your analytics, journal and AI Coach, and to answer your support requests.
+
+Who it's shared with:
+- Google (Firebase and Cloud Firestore) stores your information in the United States.
+- Google's Gemini service, through Firebase, generates AI Coach and support replies from the information described in our Privacy Policy. On our paid plan Google doesn't use it to improve its products; it may log it for a limited time to detect abuse.
+We don't sell your information.
+
+If something is wrong, tell us through support in the app and we'll correct it, or note that you disagree. If you're unhappy with how we handled your request, you can contact our Privacy Officer the same way, or complain to the Office of the Privacy Commissioner of Canada (priv.gc.ca), or, in Alberta, the Office of the Information and Privacy Commissioner of Alberta (oipc.ab.ca).
+
+Vertsai

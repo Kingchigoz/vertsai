@@ -20,6 +20,9 @@ export const metadata = {
  *   payments  Stripe, once billing is switched on (King, 2026-10-14)
  * Release blockers recorded in ~/.claude-qa/CODEX-HANDOFF.md 4aa: the Gemini paid tier
  * must be on before this is live; deletion and export are handled by email until built.
+ * SUP-001 / CR-012: requests now come in through support in the app (Sophia hands them to
+ * a person) or by email if the trader can't sign in; Sophia replies use Gemini through
+ * Firebase AI Logic (lib/support/provider.ts); support records in Firestore (lib/support).
  * If any of the above changes, this page must change with it.
  */
 const P = ({ children }: { children: React.ReactNode }) => <p>{children}</p>;
@@ -66,7 +69,7 @@ const SECTIONS: LegalSection[] = [
             <><b>What you put into Vertsai.</b> Your trading accounts, trades and imported files, screenshots, playbook setups and rules, notes and reflections, Finance records such as costs, fees, payouts, deposits and withdrawals, and your conversations with Vertsai Coach.</>,
             <><b>Your settings.</b> Your theme, your coach and how you want it to talk to you.</>,
             <><b>Basic technical information.</b> When you load a page, our hosting provider and Google record standard request information such as your IP address, browser and the time, to deliver the page and protect the service.</>,
-            <><b>Messages you send us.</b> If you email us, we keep the conversation so we can help.</>,
+            <><b>Messages you send us.</b> When you contact support in the app, or email us because you can&apos;t sign in, we keep the conversation so we can help, as described under Support conversations.</>,
           ]}
         />
         <P>
@@ -130,6 +133,15 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: "support",
+    title: "Support conversations",
+    body: (
+      <P>
+        When you contact support in the app, we keep your messages, the details of your issue and anything you share with us so we can help. Replies from our AI support assistant are generated using Google&apos;s Gemini service through Firebase, which processes your support messages for that purpose, and we store support conversations in Google&apos;s Cloud Firestore in the United States. This information may also be processed in other countries outside Canada, and while it is outside Canada it may be subject to the laws of those countries, including access by their courts, law enforcement and national security authorities. An issue is resolved when we close it, either because it&apos;s fixed or because we haven&apos;t heard from you for 14 days after our last reply. Support conversations and issue records are deleted automatically about 30 days after the issue is resolved. If an issue is reopened, it&apos;s kept until it&apos;s resolved again. You can ask us to delete your support conversations sooner by contacting support in the app, and they&apos;re also deleted when your account is deleted. Deleted information may remain in our backups for up to 35 days until those backups expire. We use backups only to restore the service, and if we ever restore from one, we delete again anything that had already been deleted. We may keep a record longer, even after your account is deleted, if the law requires it, or if we need it to handle a chargeback, a refund dispute or suspected fraud. We keep only what that requires and delete it once it&apos;s no longer needed.
+      </P>
+    ),
+  },
+  {
     id: "share",
     title: "Who processes it for us",
     body: (
@@ -184,6 +196,12 @@ const SECTIONS: LegalSection[] = [
           and everything in it within 30 days, except anything the law requires us to keep,
           such as billing records once billing exists.
         </P>
+        <P>
+          Deleted information may remain in our backups for up to 35 days until those backups expire. We use backups only to restore the service, and if we ever restore from one, we delete again anything that had already been deleted. We keep a short record that the deletion happened, with no other details, for up to 42 days so we can reapply it if we ever restore a backup.
+        </P>
+        <P>
+          We may keep a record longer, even after your account is deleted, if the law requires it, or if we need it to handle a chargeback, a refund dispute or suspected fraud. We keep only what that requires and delete it once it&apos;s no longer needed.
+        </P>
       </>
     ),
   },
@@ -202,7 +220,9 @@ const SECTIONS: LegalSection[] = [
           ]}
         />
         <P>
-          Email <Mail /> from the address you sign in with, so we know it is you. We will answer
+          Ask us through support in the app. Because you&apos;re signed in, we know the request
+          comes from you. If you can&apos;t sign in, email <Mail /> from the address you sign in
+          with, so we can confirm it&apos;s you. We will answer
           within 30 days. Depending on where you live, laws such as the GDPR in Europe and the
           UK or state laws in the United States may give you further rights, and you can also
           complain to your local data protection authority.
@@ -246,8 +266,8 @@ const SECTIONS: LegalSection[] = [
     body: (
       <P>
         Vertsai is for people aged 18 and over. We do not knowingly collect information from
-        anyone younger. If you believe someone under 18 has an account, tell us and we will
-        delete it.
+        anyone younger. If you believe someone under 18 has an account, tell us through support
+        in the app, or email <Mail /> if you don&apos;t have an account, and we will delete it.
       </P>
     ),
   },
@@ -267,7 +287,10 @@ const SECTIONS: LegalSection[] = [
     title: "Contact",
     body: (
       <P>
-        Questions, requests or complaints about your information: <Mail />. See also our{" "}
+        Our Privacy Officer is responsible for how Vertsai handles your information. For
+        questions, requests or complaints about your information, contact support in the app
+        and ask for the Privacy Officer. If you can&apos;t sign in or don&apos;t have an account,
+        email <Mail /> with &ldquo;Privacy Officer&rdquo; in the subject. See also our{" "}
         <Link href="/terms" className="s-link">Terms</Link>.
       </P>
     ),
@@ -279,7 +302,8 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       lead="What Vertsai collects, why, who processes it for us, and how you can see, take or delete it. Written to match exactly what Vertsai does."
-      updated="14 October 2026"
+      // CR-012 PLACEHOLDER: Nora sets the privacy date at release.
+      updated="[LAST UPDATED: DATE PLACEHOLDER]"
       summaryTitle="In short"
       summary={[
         "We never sell your information or use it for advertising.",

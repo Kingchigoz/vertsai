@@ -1,0 +1,103 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
+import { join } from "node:path";
+
+/*
+ * SUP-001: Sophia is fully separate from AI Coach (code, prompts, data, limits), never reads
+ * trade or journal data, and talks to no outside service except Gemini through Firebase AI Logic
+ * in lib/support/provider.ts. Every import in support code must be on this allow-list, so a new
+ * dependency fails here until someone decides it belongs.
+ */
+function walk(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir).flatMap((name) => {
+    const path = join(dir, name);
+    return statSync(path).isDirectory() ? walk(path) : /\.(ts|tsx|mts)$/.test(name) ? [path] : [];
+  });
+}
+
+const SUPPORT = [...walk("lib/support"), ...walk("lib/deletion"), ...walk("app/app/support"), ...walk("app/app/admin"), ...walk("components/app/support"), "scripts/redelete-after-restore.mts"];
+const COACH = [
+  ...walk("lib").filter((f) => /^lib\/(coach[^/]*\.ts|firestore\/coach[^/]*\.ts)$/.test(f)),
+  ...walk("app/app/ai-coach"),
+  ...walk("components/app/coach"),
+];
+
+const imports = (file: string) => [...readFileSync(file, "utf8").matchAll(/(?:^|\n)\s*(?:import|export)\b[^;]*?from\s+["']([^"']+)["']|import\(\s*["']([^"']+)["']\s*\)|^\s*import\s+["']([^"']+)["']/gm)].map((m) => m[1] ?? m[2] ?? m[3]!);
+
+const ALLOWED: RegExp[] = [
+  /^\.\.?\//,
+  /^@\/lib\/support\//,
+  /^@\/lib\/deletion\//,
+  /^@\/components\/app\/support\//,
+  /^@\/app\/app\/support\/actions$/,
+  /^@\/components\/ui\/(Button|Card)$/,
+  /^@\/components\/layout\/AppPage$/,
+  /^@\/lib\/auth\/(session|admin)$/,
+  /^@\/lib\/firestore\/admin$/,
+  /^@\/lib\/contact$/,
+  /^@\/lib\/firebase-app-check$/,
+  /^next\/(cache|navigation|link)$/,
+  /^(react|server-only|lucide-react)$/,
+  /^firebase\/(app|ai|app-check)$/,
+  /^firebase-admin\/(firestore|app-check)$/,
+  /^node:(module|url|crypto)$/,
+];
+/** The one exception: the account-deletion wiring runs the existing import-learning deletion step. */
+const STEP_IMPORT = { file: "lib/deletion/server.ts", spec: "@/lib/firestore/import-learning" };
+
+describe("SUP-001 separation", () => {
+  it("found the support and Coach files", () => {
+    assert.ok(SUPPORT.length > 20, String(SUPPORT.length));
+    assert.ok(COACH.length > 10, String(COACH.length));
+  });
+
+  it("support code imports only allow-listed modules (no Coach, no trades, no journal, no other services)", () => {
+    for (const file of SUPPORT) {
+      for (const spec of imports(file)) {
+        if (file === STEP_IMPORT.file && spec === STEP_IMPORT.spec) continue;
+        assert.ok(ALLOWED.some((r) => r.test(spec)), `${file} imports ${spec}: not on the support allow-list`);
+        assert.doesNotMatch(spec, /coach|insights|trade|journal|calendar|accounts|finance|playbook/i, `${file} imports ${spec}`);
+      }
+    }
+  });
+
+  it("Coach code never imports support code", () => {
+    for (const file of COACH) {
+      for (const spec of imports(file)) assert.doesNotMatch(spec, /support|deletion/i, `${file} imports ${spec}`);
+    }
+  });
+
+  it("Sophia's prompt, model module and limits are her own", () => {
+    const all = SUPPORT.map((f) => [f, readFileSync(f, "utf8")] as const);
+    for (const [file, source] of all) {
+      assert.doesNotMatch(source, /DAILY_REPLY_LIMIT|COACH_[A-Z_]+|coachUsage|usageDay\(|reserveDailyReply|coach-provider|coachRequest/, `${file} touches Coach's limits or prompt`);
+    }
+    assert.match(readFileSync("lib/support/rate-limit.ts", "utf8"), /export const SOPHIA_DAILY_LIMIT = \d+;/);
+    assert.match(readFileSync("lib/support/prompt.ts", "utf8"), /export const SOPHIA_SYSTEM_PROMPT = /);
+  });
+
+  it("server code reads only Sophia's own collections; nothing dereferences a shared trade", () => {
+    for (const file of SUPPORT) {
+      const source = readFileSync(file, "utf8");
+      assert.doesNotMatch(source, /collection\(\s*["'`](?!support|tombstones)/, `${file} names a non-support collection`);
+      assert.doesNotMatch(source, /["'`]users\/|\.collection\(["'`]users["'`]\)|["'`]trades["'`]|tradeJournals|journals["'`]|getAdminDb\(\)\.collection(?!\(collection\))/, `${file} references trade or journal storage`);
+    }
+    const store = readFileSync("lib/support/firestore-store.ts", "utf8");
+    assert.match(store, /db\.collection\(collection\)/);
+    assert.match(store, /collection: SupportCollection/, "the store only accepts Sophia's collection names");
+  });
+
+  it("data processors: the only outside call is Gemini through Firebase AI Logic in lib/support/provider.ts", () => {
+    for (const file of SUPPORT) {
+      const source = readFileSync(file, "utf8");
+      assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|axios|https?:\/\/(?!vertsai)|sendMail|nodemailer|stripe|@google\/|openai|anthropic/i, `${file} makes or names another outside call`);
+      if (file !== "lib/support/provider.ts") assert.doesNotMatch(source, /firebase\/ai/, `${file} reaches the model outside the provider`);
+    }
+    const provider = readFileSync("lib/support/provider.ts", "utf8");
+    assert.match(provider, /getAI\(app, \{ backend: new GoogleAIBackend\(\) \}\)/, "the existing backend, nothing new configured");
+    assert.match(readFileSync("lib/firebase-ai.ts", "utf8"), /backend: new GoogleAIBackend\(\)/);
+    assert.match(readFileSync("lib/support/incident.ts", "utf8"), /void issue;\n\}/, "the incident hook does nothing yet");
+  });
+});

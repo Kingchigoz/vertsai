@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "step": "EXPORT-001 + SUP-001 KB v0.2.8",
+  "commits": {
+    "main": "039977d",
+    "EXPORT-001": "ae64b16",
+    "SUP-001": "fdce62e"
+  },
+  "approval": "King authorized local v15 integration, full sequential suite/replays and seal. KB approved by Ava and Marco, 2026-10-17. No production authorization.",
+  "snapshotSha256": "60ed3af88e7d0aa993487d29f1a568f96bb3123fd41d22d9346de74b3439dcb0"
+}

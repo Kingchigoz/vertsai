@@ -1,8 +1,10 @@
 #!/usr/bin/env node
 /**
  * CR-010: after ANY restore of the main Firestore database, run this before reopening traffic.
- * It reads every tombstone in the deletion-log database and deletes that data again
- * (lib/deletion/redelete), using the same account-deletion steps as the live path.
+ * It reads every tombstone and hold copy in the deletion-log database and deletes that data again
+ * (lib/deletion/redelete), using the same account-deletion steps as the live path. Precedence:
+ * the record's own tombstone, then an active hold copy, then a lifted hold copy, then the
+ * restored record's own hold fields.
  *
  * Every run against production is King's call through Nora, dry runs included.
  *
@@ -76,8 +78,9 @@ async function main(): Promise<void> {
   const { accountDeletionSteps } = await import("../lib/deletion/server.ts");
   const { firestoreTombstoneLog } = await import("../lib/deletion/tombstone-log.ts");
   const { supportContext } = await import("../lib/support/firestore-store.ts");
+  const log = firestoreTombstoneLog();
   const summary = await redeleteAfterRestore(
-    { log: firestoreTombstoneLog(), support: supportContext(), steps: accountDeletionSteps() },
+    { log, support: supportContext(), steps: accountDeletionSteps(log) },
     { dryRun: args.dryRun },
   );
   console.log(formatSummary(args.projectId, summary));

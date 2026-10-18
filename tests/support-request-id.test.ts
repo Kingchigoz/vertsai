@@ -323,16 +323,17 @@ describe("QA-F009 Sophia request idempotency", () => {
 
   it("the client sends a hidden UUID and disables submission with React form status", () => {
     const source = readFileSync("components/app/support/SophiaAskForm.tsx", "utf8");
-    assert.match(source, /<input ref=\{requestId\} type="hidden" name="requestId" defaultValue="" \/>/);
+    assert.match(source, /<input ref=\{requestId\} type="hidden" name="requestId" value=\{popup \? popupRequestId : undefined\} defaultValue=\{popup \? undefined : ""\} readOnly=\{popup\} \/>/);
     assert.match(source, /crypto\.randomUUID\(\)/);
     assert.match(source, /import \{ useFormStatus \} from "react-dom"/);
     assert.match(source, /const \{ pending \} = useFormStatus\(\)/);
     assert.match(source, /disabled=\{pending\}/);
     assert.match(source, /aria-busy=\{pending\}/);
-    assert.match(source, /onSubmit=\{[\s\S]*if \(requestId\.current && !requestId\.current\.value\) requestId\.current\.value = crypto\.randomUUID\(\)/);
-    assert.match(source, /onChange=\{[\s\S]*requestId\.current\.value = crypto\.randomUUID\(\)/);
+    assert.match(source, /onSubmit=\{[\s\S]*if \(requestId\.current && !requestId\.current\.value\) \{[\s\S]*requestId\.current\.value = id;[\s\S]*if \(popup\) setPopupRequestId\(id\)/);
+    assert.match(source, /onChange=\{[\s\S]*requestId\.current\.value = id;[\s\S]*if \(popup\) setPopupRequestId\(id\)/);
     assert.equal(source.match(/await sophiaAppCheckToken\(\)/g)?.length, 1);
-    assert.match(source, /action=\{async \(formData\) => \{\s*formData\.set\("appCheckToken", await sophiaAppCheckToken\(\)\);\s*await askSophiaAction\(formData\);\s*\}\}/);
-    assert.doesNotMatch(source, /use(?:Layout)?Effect|useState|inFlight/);
+    assert.match(source, /action=\{async \(formData\) => \{[\s\S]*formData\.set\("appCheckToken", await sophiaAppCheckToken\(\)\);\s*const result = await askSophiaAction\(formData\);/);
+    assert.match(source, /if \(!popup\) throw error;/, "full-page redirect errors still propagate");
+    assert.doesNotMatch(source, /use(?:Layout)?Effect|inFlight/);
   });
 });

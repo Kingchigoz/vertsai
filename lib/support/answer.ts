@@ -7,11 +7,12 @@
  *    pricing, is not approved), nor is a question about Coach reply limits, caps, daily replies or
  *    their reset (SYN-132: the daily limit is out of trader text until billing is on), nor is who gets a trader's data or how to reach the team (KB-008 and
  *    KB-009 are not approved): Sophia offers a person;
- * 4. otherwise the best approved article answers (its own text, title cited), or Sophia offers a person.
+ * 4. otherwise the best approved article answers (its own text, never cited: King, Sophia never
+ *    mentions articles or sources), or Sophia offers a person.
  * The model, when configured, may only reword an approved article that was already chosen here.
  */
 import { bestArticle, type KbArticle } from "./kb.ts";
-import { SOPHIA_NO_ANSWER, SOPHIA_NO_TRADING_ADVICE, SOPHIA_PRIVACY_HANDOFF, SOPHIA_SOURCE_PREFIX } from "./copy.ts";
+import { SOPHIA_NO_ANSWER, SOPHIA_NO_TRADING_ADVICE, SOPHIA_PRIVACY_HANDOFF } from "./copy.ts";
 
 export type SophiaAnswer =
   | { kind: "article"; text: string; articleId: string; title: string; article: KbArticle }
@@ -136,10 +137,13 @@ export function answerQuestion(question: string, articles: readonly KbArticle[])
   if (isPricingQuestion(question) || isLimitOrPlanQuestion(question) || isNeverFromArticles(question)) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
   const article = bestArticle(question, articles);
   if (!article) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
-  return { kind: "article", text: articleAnswer(article.body, article), articleId: article.id, title: article.title, article };
+  return { kind: "article", text: articleAnswer(article.body), articleId: article.id, title: article.title, article };
 }
 
-/** An answer always ends with the article it came from. */
-export function articleAnswer(body: string, article: KbArticle): string {
-  return `${body.trim()}\n\n${SOPHIA_SOURCE_PREFIX}: ${article.title}`;
+/**
+ * What the trader reads: the answer in plain words, with no "From the help article" line (King).
+ * The article still chooses and bounds the answer, and its id is kept on the stored message.
+ */
+export function articleAnswer(body: string): string {
+  return body.trim();
 }

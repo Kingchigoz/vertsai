@@ -39,18 +39,51 @@ describe("SUP-001 Sophia service", () => {
     assert.equal(calls, 0);
   });
 
-  it("answers only from an approved article, citing it; the model may only reword that article", async () => {
+  it("answers only from an approved article, never citing it; the model may only reword that article", async () => {
     const m = memoryContext();
     const prompts: string[] = [];
     const r = await S.askSophia(m.ctx, trader, { chatId: null, question: "I forgot my password, how do I reset it?" }, { articles: [ARTICLE], rephrase: async (p) => (prompts.push(p.user), "Tap Forgot password when you sign in.") });
     assert.equal(r.answer!.kind, "article");
-    assert.match(r.answer!.text, /From the help article: Resetting your password$/);
+    /* King: Sophia never mentions help articles or sources; the reply is the plain answer. */
+    assert.equal(r.answer!.text, "Tap Forgot password when you sign in.");
+    assert.doesNotMatch(r.answer!.text, /help article|Resetting your password/i);
     assert.equal(prompts.length, 1);
     assert.match(prompts[0]!, /Use Forgot password on the sign-in page\./);
     const failing = await S.askSophia(m.ctx, trader, { chatId: r.chatId, question: "reset forgot password" }, { articles: [ARTICLE], rephrase: async () => null });
     assert.match(failing.answer!.text, /^Use Forgot password on the sign-in page\./, "model refusal falls back to the article's own text");
     const unapproved = await S.askSophia(m.ctx, trader, { chatId: null, question: "reset forgot password" }, { articles: [{ ...ARTICLE, approved: false }] });
     assert.equal(unapproved.answer!.kind, "no-answer");
+  });
+
+  it("stores the approved article fallback when an injected rephrase cites its source", async () => {
+    const m = memoryContext();
+    let modelCalls = 0;
+    const r = await S.askSophia(m.ctx, trader, { chatId: null, question: "I forgot my password, how do I reset it?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, "From the help article: Resetting your password. Use Forgot password."),
+    });
+    assert.equal(modelCalls, 1);
+    assert.equal(r.answer!.kind, "article");
+    assert.equal(r.answer!.articleId, ARTICLE.id);
+    assert.equal(r.answer!.text, ARTICLE.body.trim());
+    const stored = m.docs(C.messages).find((d) => d.from === "sophia")!;
+    assert.equal(stored.articleId, ARTICLE.id);
+    assert.equal(stored.text, ARTICLE.body.trim());
+
+    const quotedTitle = await S.askSophia(m.ctx, trader, { chatId: r.chatId, question: "How do I reset my password?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, `Read “${ARTICLE.title}” first.`),
+    });
+    assert.equal(quotedTitle.answer!.text, ARTICLE.body.trim());
+    const apostropheTitle = await S.askSophia(m.ctx, trader, { chatId: quotedTitle.chatId, question: "How do I reset my password?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, `Read '${ARTICLE.title}' first.`),
+    });
+    assert.equal(apostropheTitle.answer!.text, ARTICLE.body.trim());
+
+    const plain = "Choose the CSV source file. Your source of income is unrelated.";
+    const accepted = await S.askSophia(m.ctx, trader, { chatId: apostropheTitle.chatId, question: "How do I reset my password?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, plain),
+    });
+    assert.equal(accepted.answer!.text, plain);
+    assert.equal(modelCalls, 4);
   });
 
   it("refuses trading advice, with no model call", async () => {

@@ -248,6 +248,7 @@ const classifications: Classification = {
   },
   "app/app/support/actions.ts": {
     "askSophiaAction": "via revalidatePath",
+    "sophiaChatAction": "Reads the trader's existing chat for the popup; saves nothing.",
     "endChatAction": "via revalidatePath",
     "talkToPersonAction": "via revalidatePath",
     "traderReplyAction": "via revalidatePath",

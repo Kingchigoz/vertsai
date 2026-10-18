@@ -1,6 +1,26 @@
+import Link from "next/link";
+
 import { SOPHIA_NAME } from "@/lib/support/copy";
+import { messageParts } from "@/lib/support/inline-code";
 
 import { SophiaBadge } from "./SophiaBadge";
+
+/** Sophia's and the team's words: an inline `/app/...` path is an in-app link, other `code` loses its backticks. */
+function MessageText({ text }: { text: string }) {
+  return (
+    <>
+      {messageParts(text).map((part, i) =>
+        part.kind === "link" ? (
+          <Link key={i} className="s-link" href={part.href}>
+            {part.href}
+          </Link>
+        ) : (
+          part.text
+        ),
+      )}
+    </>
+  );
+}
 
 /** A conversation as the trader sees it: their words, Sophia's (labelled AI), and the team's. */
 export function SophiaMessages({ messages }: { messages: { id: string; from: "trader" | "sophia" | "team"; text: string }[] }) {
@@ -16,7 +36,7 @@ export function SophiaMessages({ messages }: { messages: { id: string; from: "tr
               </>
             )}
           </div>
-          <p className="text-text text-small leading-relaxed whitespace-pre-line">{m.text}</p>
+          <p className="text-text text-small leading-relaxed whitespace-pre-line">{m.from === "trader" ? m.text : <MessageText text={m.text} />}</p>
         </li>
       ))}
     </ol>

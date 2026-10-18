@@ -37,10 +37,17 @@ describe("SUP-UI-002 Ask Sophia popup", () => {
     assert.match(popup, /SOPHIA_POPUP_GREETING/);
     assert.match(popup, /<SophiaBadge \/>/);
     assert.match(popup, /TALK_TO_PERSON/);
-    assert.match(popup, /EMAIL_FALLBACK/);
     assert.match(popup, /Open your issue/);
     assert.match(popup, /SOPHIA_DAILY_LIMIT_REACHED/);
     assert.match(popup, /SOPHIA_HANDOFF_OFFER/);
+  });
+
+  it("the popup offers no email contact: Talk to a person is its only escalation (King, as CR-011)", () => {
+    assert.doesNotMatch(popup, /mailto/i);
+    assert.doesNotMatch(popup, /email us/i);
+    assert.doesNotMatch(popup, /EMAIL_FALLBACK|CONTACT_EMAIL|@\/lib\/contact/);
+    assert.match(popup, /\{TALK_TO_PERSON\}/);
+    assert.match(popup, /href=\{person\}/);
   });
 
   it("the popup sends only through SophiaAskForm and never mints a token or calls the ask action itself", () => {

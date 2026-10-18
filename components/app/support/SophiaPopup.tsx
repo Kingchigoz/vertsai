@@ -5,8 +5,7 @@ import { Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { sophiaChatAction, type SophiaPopupChat, type SophiaPopupResult } from "@/app/app/support/actions";
-import { CONTACT_EMAIL } from "@/lib/contact";
-import { EMAIL_FALLBACK, SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_NAME, SOPHIA_POPUP_GREETING, TALK_TO_PERSON } from "@/lib/support/copy";
+import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_NAME, SOPHIA_POPUP_GREETING, TALK_TO_PERSON } from "@/lib/support/copy";
 
 import { SophiaAskForm } from "./SophiaAskForm";
 import { SophiaBadge } from "./SophiaBadge";
@@ -19,6 +18,7 @@ const INPUT_ID = "sophia-popup-question";
  * App Check token) with `variant="popup"`, so the server action answers exactly as it does for the
  * full page (same limits, KB path and handoff) but returns instead of redirecting. The history is
  * then read back with the read-only sophiaChatAction. No effect here sends anything.
+ * King (same rule as CR-011): no email contact in the popup. "Talk to a person" is its only escalation.
  */
 export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMinimize: () => void; onClose: () => void }) {
   const [chat, setChat] = useState<SophiaPopupChat | null>(null);
@@ -124,9 +124,6 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
           <Link className="s-link" href={person}>
             {TALK_TO_PERSON}
           </Link>
-          <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-text">
-            {EMAIL_FALLBACK}
-          </a>
         </div>
       </div>
     </div>

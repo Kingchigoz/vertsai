@@ -369,18 +369,18 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     ]
   },
   "reviewedSource": {
-    "path": ".agent/import-integration-successor/history/reviewed-source-v15-rc-fix1.json",
+    "path": ".agent/import-integration-successor/history/reviewed-source-sophia-fix-001.json",
     "mode": "100644",
-    "bytes": 76197,
-    "sha256": "953eeab33197f8dda5aa290055f64ca64f37d8aa48e6f05387b7616f076c10af",
-    "gitBlob": "2d56e517abf2a925492bbdf58c0f37f99bf9c55d"
+    "bytes": 76445,
+    "sha256": "90113a6214f7deed808004d61f660bc9eadfac6a44ff65c00fc3766e1f9032fb",
+    "gitBlob": "89615c6ce90bd04520f3e1e00d61037f6dd9dce9"
   },
   "authorization": {
-    "path": ".agent/import-integration-successor/history/authorization-v15-rc-fix1.txt",
+    "path": ".agent/import-integration-successor/history/authorization-sophia-fix-001.txt",
     "mode": "100644",
-    "bytes": 1043,
-    "sha256": "acd84ec3fae39c1636fc970b4affd4546bf9b3c0523797c8a1f3554255f1e5c4",
-    "gitBlob": "405aceb8d0339a041843bcc200bf0458a4c26ce1"
+    "bytes": 1004,
+    "sha256": "0e5f26f078c45bab7574131dbc3e7241e6744fd2e417f21022f8facea98a8c8c",
+    "gitBlob": "00f8950df56dfb074a17f7188d470928d93c582f"
   },
   "continued": [
     {
@@ -3774,9 +3774,9 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "app/app/support/actions.ts",
       "mode": "100644",
-      "bytes": 6060,
-      "sha256": "b13c360b0a4f72c852815aa706f58472f6994ef94115f4624d0e29af65a21845",
-      "gitBlob": "ab83325bbff17443b5dffda8292cda6e55d0de5d"
+      "bytes": 6086,
+      "sha256": "dadd4d719e2cad85b8f2f9591630ac0d1067143c9d528b619d560acdf39a3382",
+      "gitBlob": "07b1dd3633636c3cb2856b78bf8858e1cbe83904"
     },
     {
       "path": "app/app/support/issues/[issueId]/page.tsx",
@@ -3935,9 +3935,9 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "components/app/support/SophiaAskForm.tsx",
       "mode": "100644",
-      "bytes": 5086,
-      "sha256": "5cfc99049ddbbdacd210fec57b104d521edbeb2f52ad7a8344af739d582f346d",
-      "gitBlob": "0d96466cd7297d8b1d2d5a3996eff0bb7f36655a"
+      "bytes": 5780,
+      "sha256": "88a04c1a6a07c051d33d26b051d299d1172a37454a595c44a3e6683003f123d4",
+      "gitBlob": "d691b26e461d18924c24645a76d50c4a43f6ccca"
     },
     {
       "path": "components/app/support/SophiaBadge.tsx",
@@ -4166,16 +4166,16 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "lib/support/answer.ts",
       "mode": "100644",
-      "bytes": 8797,
-      "sha256": "35d2f8c9a5b4fa882f3121b9456655472248c8774e58ffcdad64200a8a716042",
-      "gitBlob": "ac7b59c0943c183853bb4a6121aeef19b66d8bba"
+      "bytes": 9166,
+      "sha256": "e9141925ab6a61193d9d311ad1118c387a7c9f1d879693b99032e067df6fe60a",
+      "gitBlob": "80c4d9e5e0fe009399f8ce860bff21b2a1ce93ea"
     },
     {
       "path": "lib/support/copy.ts",
       "mode": "100644",
-      "bytes": 3494,
-      "sha256": "45d0c648d1bfe3ba9146f360649465ab264da8f6c28a82a1e1508a14f0c194cf",
-      "gitBlob": "ef30611183c35b85b16b63d191228ec51bfc24d5"
+      "bytes": 3767,
+      "sha256": "b53c865d468aa4d10557ebe0e94aa47c18815a285c8b965e12a8491c9b55b61b",
+      "gitBlob": "6e2f5c7dd40803fb0dc8b4f76015875b173f4fa8"
     },
     {
       "path": "lib/support/deletion-log.ts",
@@ -4243,9 +4243,9 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "lib/support/kb.ts",
       "mode": "100644",
-      "bytes": 5616,
-      "sha256": "2bd2212b5b83514095213aa243d7d79bcad14bfe9c427f47af64b0c9ec6ac72f",
-      "gitBlob": "1ecd838ef84bd4efeb515839475b9b9b2fdc6014"
+      "bytes": 6771,
+      "sha256": "51f1c22368780d5a469965cd1e14a526c83b055393e6e450a862b1c42c5b7d21",
+      "gitBlob": "d9df26f52339808f7420c2b995f3ba65df5c31dd"
     },
     {
       "path": "lib/support/lifecycle.ts",
@@ -4271,16 +4271,16 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "lib/support/prompt.ts",
       "mode": "100644",
-      "bytes": 3869,
-      "sha256": "68069baf68b94d9c17414bbc063582dd90bb1f7aceaa9e6d6e3355e84bc3147c",
-      "gitBlob": "e8e75db2d5bcba98901a138a91df7c3c9647d475"
+      "bytes": 4900,
+      "sha256": "6263a404e0f72b98901edeeac1de28883d104a23f195aa9d0ab69347dda9ca01",
+      "gitBlob": "98de62e9f7ec6bf589743b0757e0670faf760b84"
     },
     {
       "path": "lib/support/provider.ts",
       "mode": "100644",
-      "bytes": 5281,
-      "sha256": "2dbc68b1be7f470069d1dcbbea0c24a407d60e87bcc6e4eeb629d31cff249ebc",
-      "gitBlob": "cdae8a11c3c3658fa8ba763b79c3a0899088edc7"
+      "bytes": 5895,
+      "sha256": "cb1ab88dc3a9762328dd6737d147c4ee2c988f7ee391b888e6400afa13b6d143",
+      "gitBlob": "dea56802c5b335c055cdce7f70970f240a94ea22"
     },
     {
       "path": "lib/support/queue-counts.ts",
@@ -4306,9 +4306,9 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "lib/support/service.ts",
       "mode": "100644",
-      "bytes": 43227,
-      "sha256": "60f7cf9799cddb20b416cb28c9af621070f26316b0bbfc2f5c1dde1449d570a2",
-      "gitBlob": "0f907c1e60b44962ef04f376eb27c362c0508e0a"
+      "bytes": 44266,
+      "sha256": "043a52b00e8d010e793068ec0de9b3d0ee0d021ece139ec82ce105d971f6e4c2",
+      "gitBlob": "378da7339b0aebdc8a231a951d6cef1dacf8fe03"
     },
     {
       "path": "lib/support/store.ts",
@@ -4796,9 +4796,9 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "tests/support-kb.test.ts",
       "mode": "100644",
-      "bytes": 16571,
-      "sha256": "1122814a21ae352caabb9f4caddd7cb71703833000d52a0744e085920c76fadf",
-      "gitBlob": "bcf90a102b979f1ac3d9413f0cd42817395197c6"
+      "bytes": 18129,
+      "sha256": "4698a80f0c0f06c2e5374fd6a445cc752f55c63ce11e09d49569e63d3d5fdaf1",
+      "gitBlob": "6d786e6e43dd3ece54ce519793e96fb3440e3318"
     },
     {
       "path": "tests/support-labels.test.ts",
@@ -4838,9 +4838,9 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "tests/support-popup-recovery.test.ts",
       "mode": "100644",
-      "bytes": 8997,
-      "sha256": "302d302e19867a0800dfe10a7c3d59e33d7deaa1384088eff5d0c43b3eefed27",
-      "gitBlob": "c542b7437083232d70e1e54d24d77d8b9a028eb6"
+      "bytes": 10594,
+      "sha256": "bf4a08585777cb0c2295459dce8e90716e306035c90c212ad8db3cc18cd94a82",
+      "gitBlob": "2948ae701dfeb177095b8b3b349a29803e319f06"
     },
     {
       "path": "tests/support-popup-request-id.test.ts",
@@ -4866,9 +4866,9 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "tests/support-provider.test.ts",
       "mode": "100644",
-      "bytes": 13874,
-      "sha256": "9a6c94be0f2e5744957d4e8dff2a5d8f23920cb8ca0d245ce7eae66286b3e6d2",
-      "gitBlob": "a371a45df23d9c45c56fa965e83e4749a568b939"
+      "bytes": 15530,
+      "sha256": "b34b7e252d2c5ba02c2a0986be2ea73ac361cfed2339dac9fae54323480555af",
+      "gitBlob": "89233a12e5cab7c589e52b4b14d8e1b8d2b7c1f3"
     },
     {
       "path": "tests/support-queue-pagination.test.ts",
@@ -4897,6 +4897,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "bytes": 5486,
       "sha256": "212b56c8bda91dd145b8319fbf9b8a8d4c212c7617b770c93b2c7679729fa6e7",
       "gitBlob": "716934b61a95b2c2da9b3ee8e6b634dd9b557d7e"
+    },
+    {
+      "path": "tests/support-selector.test.ts",
+      "mode": "100644",
+      "bytes": 6024,
+      "sha256": "0764fe25fb6097803c6bf947121d071a1ee777c88984edc80b5f591dee67fe11",
+      "gitBlob": "a3d3d3499a14fbd60c0581a8e079861a7075e61a"
     },
     {
       "path": "tests/support-separation.test.ts",
@@ -6140,6 +6147,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "gitBlob": "fe1daa40d066b74396f03b021eb80bd2bb101390"
     },
     {
+      "path": ".agent/import-integration-successor/history/approvals-sophia-fix-001.json",
+      "mode": "100644",
+      "bytes": 559,
+      "sha256": "4154cedcf1c2c19bb019d023e676139a048358fb03fe8bf7790f2847db653236",
+      "gitBlob": "3c527b55290d77a31a6ad4a553099dff9086a863"
+    },
+    {
       "path": ".agent/import-integration-successor/history/approvals-v10.json",
       "mode": "100644",
       "bytes": 364,
@@ -6215,6 +6229,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "bytes": 290,
       "sha256": "ad0d3176059c607d4002c76e75131b5677f7985c4a76ac32f4ca13635be966cf",
       "gitBlob": "7af84aae8130ec364b227bfd61472dcc1e58fdbf"
+    },
+    {
+      "path": ".agent/import-integration-successor/history/authorization-sophia-fix-001.txt",
+      "mode": "100644",
+      "bytes": 1004,
+      "sha256": "0e5f26f078c45bab7574131dbc3e7241e6744fd2e417f21022f8facea98a8c8c",
+      "gitBlob": "00f8950df56dfb074a17f7188d470928d93c582f"
     },
     {
       "path": ".agent/import-integration-successor/history/authorization-v10.txt",
@@ -6399,6 +6420,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "gitBlob": "1516688c4b236b0e87b34b36a679d17c8d27fa3c"
     },
     {
+      "path": ".agent/import-integration-successor/history/registered-v15-rc-fix1-authority.json",
+      "mode": "100644",
+      "bytes": 264601,
+      "sha256": "3219bbec08424dfb8e4a5d25a3023ec4ab055b51b51e6ead51c33d6308b26679",
+      "gitBlob": "e472efa65a2d580de5c8202da9edb3dfb2d53f4b"
+    },
+    {
       "path": ".agent/import-integration-successor/history/registered-v2-authority.json",
       "mode": "100644",
       "bytes": 36560,
@@ -6453,6 +6481,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "bytes": 105318,
       "sha256": "22648ddc7258532d9ffe724e1b664881e3418e0cdd3fab0ad6977554b3b5ed8f",
       "gitBlob": "c312179abe54ccfc3e57241e33cdc2506cf69dc1"
+    },
+    {
+      "path": ".agent/import-integration-successor/history/registration-sophia-fix-001.json",
+      "mode": "100644",
+      "bytes": 7226,
+      "sha256": "76f51c8e17161e7d98bbe691346aa622437851d284c0084dafd23e44bb1b6c7b",
+      "gitBlob": "974c32d496170d54f745684383a3a109a4c5c782"
     },
     {
       "path": ".agent/import-integration-successor/history/registration-v10.json",
@@ -6565,6 +6600,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "bytes": 5614,
       "sha256": "199a3e27b4da7ec0e1d6444723849a4255ef7ab431b64d1d595c04fbc87515d7",
       "gitBlob": "11933ee6296be57c93549d7f5d5bc7ba454aad9a"
+    },
+    {
+      "path": ".agent/import-integration-successor/history/reviewed-source-sophia-fix-001.json",
+      "mode": "100644",
+      "bytes": 76445,
+      "sha256": "90113a6214f7deed808004d61f660bc9eadfac6a44ff65c00fc3766e1f9032fb",
+      "gitBlob": "89615c6ce90bd04520f3e1e00d61037f6dd9dce9"
     },
     {
       "path": ".agent/import-integration-successor/history/reviewed-source-v10.json",
@@ -6723,16 +6765,16 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "scripts/import-integration-successor.py",
       "mode": "100644",
-      "bytes": 26932,
-      "sha256": "369e1eb39900f3fe9311a6ff754c86f6c17d7eac04ec1f9d6f0e2f4c16e7e6f9",
-      "gitBlob": "06e34cf375df4550681456311ecd5b4bb9cc71f3"
+      "bytes": 28315,
+      "sha256": "ba58abf3f976d552b92c5a833581a213a30d11d2be3f306411d7bb3722623e50",
+      "gitBlob": "2164e0ac4df4be670ec7fefeb1a6ed0422e44004"
     },
     {
       "path": "tests/import-integration-successor.test.ts",
       "mode": "100644",
       "bytes": 16936,
-      "sha256": "d048e4387b322d693c7753352a0b0aa69195bbae5f6a0fc7d44e257203005ff5",
-      "gitBlob": "4f544ffae15ed7ff809af7d80b9fffcfafeb5ff0"
+      "sha256": "b9117079f43cce8a273f1472e866030bc7e39723f5bfd496a34b114cdcefc1c0",
+      "gitBlob": "a673938c5213dba5aecfbcad8005671f11e7f1b3"
     }
   ],
   "releasedTests": {
@@ -6804,6 +6846,6 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     }
   },
   "pendingAcceptance": [],
-  "helperSha256": "6d29a535a9f12169d6cbdff82af72b9a01faa264326bb00008d5ee25342e129f"
+  "helperSha256": "2ae53e1a3bde2eb73459f058c985b8a89a8a7baa93422f3213e88089ee5c1964"
 };
 // END IMPORT INTEGRATION LITERAL

@@ -195,8 +195,8 @@ function saveAskRequest(tx: SupportTx, ctx: SupportContext, key: string, uid: st
 }
 
 async function replayAskRequest(ctx: SupportContext, key: string, request: SupportDoc): Promise<AskResult> {
-  // A slow or interrupted model call still has a real, reserved chat to redirect to. Never take
-  // over a claim: even after a timeout, a retry must not make another paid model call.
+  // A slow model call reserves a chat id without creating the chat yet. Never take over a
+  // pending claim: even after a timeout, a retry must not make another paid model call.
   for (let attempt = 0; request.pending && attempt < 20; attempt++) {
     await new Promise((resolve) => setTimeout(resolve, 50));
     request = await ctx.store.run((tx) => tx.get(C.usage, key)) ?? request;
@@ -254,8 +254,7 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
     const chatId = input.chatId || (requestKey ? ctx.newId() : null);
     tx.set(C.usage, { id: usageKey, uid, day: sophiaDay(now), count: next.next, expireAt: usageExpireAt(now) });
     if (requestKey) {
-      // Claim before the model call, with a chat that exists even if the caller is interrupted.
-      if (!input.chatId) tx.set(C.chats, { id: chatId!, uid, issueId: null, createdAt: now, updatedAt: now, resolvedAt: null });
+      // Claim before the model call; the chat itself is created only with its first Q&A pair.
       saveAskRequest(tx, ctx, requestKey, uid, { chatId, issueId: null, answer: null, limited: false }, true);
     }
     return { kind: "reserved" as const, chatId };
@@ -263,23 +262,40 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
   if (reserved.kind === "replay") return replayAskRequest(ctx, requestKey!, reserved.prior);
   if (reserved.kind === "limited") return reserved.result;
 
-  let reply = answer.text;
-  if (answer.kind === "article" && options.rephrase) {
-    const reworded = await options.rephrase(buildSophiaPrompt(question, answer.article)).catch(() => null);
-    if (reworded) reply = articleAnswer(reworded, answer.article);
+  try {
+    let reply = answer.text;
+    if (answer.kind === "article" && options.rephrase) {
+      const reworded = await options.rephrase(buildSophiaPrompt(question, answer.article)).catch(() => null);
+      if (reworded) reply = articleAnswer(reworded, answer.article);
+    }
+    return await ctx.store.run(async (tx) => {
+      const now = ctx.now();
+      const existing = input.chatId ? await tx.get(C.chats, input.chatId) : null;
+      if (input.chatId && (!existing || asChat(existing).uid !== uid)) throw new SupportNotFound();
+      const id = existing?.id ?? reserved.chatId ?? ctx.newId();
+      tx.set(C.chats, asDoc({ ...(existing ?? { id, uid, issueId: null, createdAt: now, resolvedAt: null }), updatedAt: now }));
+      tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "trader", text: question, articleId: null, createdAt: now });
+      tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "sophia", text: reply, articleId: answer.articleId, createdAt: new Date(now.getTime() + 1) });
+      const result = { chatId: id, issueId: null, answer: { ...answer, text: reply } as SophiaAnswer, limited: false };
+      if (requestKey) saveAskRequest(tx, ctx, requestKey, uid, result);
+      return result;
+    });
+  } catch (error) {
+    // Keep the Sophia use charged before the model call; failures are not refunded.
+    if (requestKey) {
+      try {
+        await ctx.store.run(async (tx) => {
+          const request = await tx.get(C.usage, requestKey);
+          if (request?.pending === true && (request.result as AskResult | undefined)?.chatId === reserved.chatId) {
+            tx.delete(C.usage, requestKey);
+          }
+        });
+      } catch {
+        // Cleanup must not replace the original model or transaction error.
+      }
+    }
+    throw error;
   }
-  return ctx.store.run(async (tx) => {
-    const now = ctx.now();
-    const existing = reserved.chatId ? await tx.get(C.chats, reserved.chatId) : null;
-    if (reserved.chatId && (!existing || asChat(existing).uid !== uid)) throw new SupportNotFound();
-    const id = existing?.id ?? ctx.newId();
-    tx.set(C.chats, asDoc({ ...(existing ?? { id, uid, issueId: null, createdAt: now, resolvedAt: null }), updatedAt: now }));
-    tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "trader", text: question, articleId: null, createdAt: now });
-    tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "sophia", text: reply, articleId: answer.articleId, createdAt: new Date(now.getTime() + 1) });
-    const result = { chatId: id, issueId: null, answer: { ...answer, text: reply } as SophiaAnswer, limited: false };
-    if (requestKey) saveAskRequest(tx, ctx, requestKey, uid, result);
-    return result;
-  });
 }
 
 /** The trader ends a chat that never became an issue: it and its messages expire in 30 days. */

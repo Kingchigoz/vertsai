@@ -5,12 +5,12 @@ import { runInNewContext } from "node:vm";
 import ts from "typescript";
 import type { AccountFormState } from "../lib/trading/accounts.ts";
 
-function harness() {
+function harness(user: { uid: string } | null = { uid: "owner" }) {
   const calls: string[] = [];
   const imports: Record<string, unknown> = {
     "next/cache": {},
-    "next/navigation": {},
-    "@/lib/auth/session": { getSessionUser: async () => ({ uid: "owner" }) },
+    "next/navigation": { redirect: (href: string) => { throw new Error(`redirect:${href}`); } },
+    "@/lib/auth/session": { getSessionUser: async () => user },
     "@/lib/billing/access": { paidAccessRefusal: async () => null },
     "@/lib/presence-server": {},
     "@/lib/firestore/accounts": {
@@ -67,3 +67,11 @@ test("account update still looks up a safe id and returns not found for a missin
   assert.deepEqual(JSON.parse(JSON.stringify(await h.run("Account_01-safe"))), notFound);
   assert.deepEqual(h.calls, ["getAccount"]);
 });
+
+for (const id of ["a/b", undefined]) {
+  test(`unauthenticated account update redirects before validating unsafe id ${JSON.stringify(id)}`, { timeout: 5000 }, async () => {
+    const h = harness(null);
+    await assert.rejects(h.run(id), { message: "redirect:/login?next=%2Fapp%2Faccounts" });
+    assert.deepEqual(h.calls, []);
+  });
+}

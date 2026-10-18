@@ -266,7 +266,7 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
     let reply = answer.text;
     if (answer.kind === "article" && options.rephrase) {
       const reworded = await options.rephrase(buildSophiaPrompt(question, answer.article)).catch(() => null);
-      if (reworded) reply = articleAnswer(reworded, answer.article);
+      if (reworded) reply = articleAnswer(reworded);
     }
     return await ctx.store.run(async (tx) => {
       const now = ctx.now();

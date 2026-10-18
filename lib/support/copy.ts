@@ -11,7 +11,7 @@ export const TALK_TO_PERSON = "Talk to a person";
 export const EMAIL_FALLBACK = "or email us";
 
 export const SOPHIA_INTRO =
-  "I answer questions about your account and how Vertsai works, using Vertsai's approved help articles. I can't give trading advice or look at your trades.";
+  "I answer questions about your account and how Vertsai works. I can't give trading advice or look at your trades.";
 
 /** The compact chat popup's one-line greeting (the full page keeps SOPHIA_INTRO). */
 export const SOPHIA_POPUP_GREETING = "Hi, I'm Sophia. Ask me anything about your account or how Vertsai works.";
@@ -34,7 +34,6 @@ export const SOPHIA_HANDOFF_OFFER = "I can pass this to a person on our team.";
 export const SOPHIA_CRITICAL_HANDOFF =
   "This sounds urgent, so I've passed it straight to a person on our team. They'll reply to you here, under your issues.";
 
-export const SOPHIA_SOURCE_PREFIX = "From the help article";
 
 export const SUPPORT_ISSUE_LIMIT_REACHED =
   "You've opened 10 support issues today. Please reply in one of your open issues, or try again tomorrow.";

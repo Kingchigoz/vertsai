@@ -199,13 +199,15 @@ describe("SUP-001 Sophia's model in production", () => {
       return actions.askSophiaAction!(form).then(() => assert.fail("expected a redirect"), (e: unknown) => (assert.ok(e instanceof Redirect, String(e)), (e as Redirect).href));
     };
 
-    // KB-only reply: the approved article in its own words, cited.
+    // KB-only reply: the approved article in its own words, with no source line.
     const href = await ask("I forgot my password. How do I reset it?");
     assert.match(href, /^\/app\/support\?chat=/);
     const article = approvedArticles().find((a) => a.id === "kb-006-forgot-password")!;
     const reply = m.docs("supportMessages").find((d) => d.from === "sophia")!;
     assert.equal(reply.articleId, "kb-006-forgot-password");
-    assert.equal(reply.text, articleAnswer(article.body, article));
+    assert.equal(reply.text, articleAnswer(article.body));
+    assert.equal(reply.text, article.body.trim());
+    assert.doesNotMatch(reply.text, /help article/i);
 
     // A critical report goes straight to a person.
     assert.match(await ask("I'm locked out of my account"), /^\/app\/support\/issues\//);

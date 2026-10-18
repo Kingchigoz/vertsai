@@ -18,7 +18,7 @@ describe("SUP-UI-002 Sophia inline code in messages", () => {
   it("KB-001's account text renders a link to /app/accounts/new and no backticks", () => {
     const article = (KB_SNAPSHOT.articles as unknown as { id: string; title: string; body: string }[]).find((a) => a.id === "kb-001-add-a-trading-account")!;
     assert.match(article.body, /`\/app\/accounts\/new`/, "the KB text carries the backticks (the cause)");
-    const reply = articleAnswer(article.body, article as never);
+    const reply = articleAnswer(article.body);
     assert.deepEqual(links(reply), ["/app/accounts/new"]);
     assert.doesNotMatch(plain(reply), /`/);
     assert.match(plain(reply), /Add an account at \/app\/accounts\/new \(Accounts in the menu\)\./);
@@ -65,5 +65,16 @@ describe("SUP-UI-002 Sophia inline code in messages", () => {
     assert.doesNotMatch(source, /s-link/);
     assert.doesNotMatch(source, /dangerouslySetInnerHTML/);
     assert.match(readFileSync("components/app/support/SophiaPopup.tsx", "utf8"), /<SophiaMessages /);
+  });
+});
+
+describe("Sophia never mentions help articles or sources (King)", () => {
+  it("her instructions forbid it, the reply has no source line, and the page intro doesn't mention articles", async () => {
+    const { SOPHIA_SYSTEM_PROMPT } = await import("../lib/support/prompt.ts");
+    assert.match(SOPHIA_SYSTEM_PROMPT, /Never mention help articles, sources, documents or where the answer came from/);
+    const copy = await import("../lib/support/copy.ts");
+    assert.equal((copy as Record<string, unknown>).SOPHIA_SOURCE_PREFIX, undefined);
+    assert.doesNotMatch(copy.SOPHIA_INTRO, /article/i);
+    assert.equal(articleAnswer("  Open Accounts, then Add account.  "), "Open Accounts, then Add account.");
   });
 });

@@ -39,12 +39,14 @@ describe("SUP-001 Sophia service", () => {
     assert.equal(calls, 0);
   });
 
-  it("answers only from an approved article, citing it; the model may only reword that article", async () => {
+  it("answers only from an approved article, never citing it; the model may only reword that article", async () => {
     const m = memoryContext();
     const prompts: string[] = [];
     const r = await S.askSophia(m.ctx, trader, { chatId: null, question: "I forgot my password, how do I reset it?" }, { articles: [ARTICLE], rephrase: async (p) => (prompts.push(p.user), "Tap Forgot password when you sign in.") });
     assert.equal(r.answer!.kind, "article");
-    assert.match(r.answer!.text, /From the help article: Resetting your password$/);
+    /* King: Sophia never mentions help articles or sources; the reply is the plain answer. */
+    assert.equal(r.answer!.text, "Tap Forgot password when you sign in.");
+    assert.doesNotMatch(r.answer!.text, /help article|Resetting your password/i);
     assert.equal(prompts.length, 1);
     assert.match(prompts[0]!, /Use Forgot password on the sign-in page\./);
     const failing = await S.askSophia(m.ctx, trader, { chatId: r.chatId, question: "reset forgot password" }, { articles: [ARTICLE], rephrase: async () => null });

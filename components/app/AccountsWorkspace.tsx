@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSectionEntered } from "@/components/app/useSectionEntered";
 import { ArrowDownRight, ArrowUpRight, Briefcase, ChevronRight, GraduationCap, LayoutGrid, List, Plus, User, type LucideIcon } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
@@ -171,10 +172,10 @@ function TargetDial({ progress }: { progress: NonNullable<ReturnType<typeof targ
           stroke={`url(#dial-${id})`}
           strokeWidth="26"
           strokeLinecap="round"
-          className={styles.dial}
+          className={cn(styles.dial, "motion-entry")}
           style={{ "--len": `${length}`, "--off": `${length * (1 - progress.share)}` } as React.CSSProperties}
         />
-        <g className={styles.needle} style={{ "--angle": `${-90 + progress.share * 180}deg` } as React.CSSProperties}>
+        <g className={cn(styles.needle, "motion-entry")} style={{ "--angle": `${-90 + progress.share * 180}deg` } as React.CSSProperties}>
           <line x1="200" y1="200" x2="200" y2={200 - R + 40} stroke="var(--color-text)" strokeWidth="10" strokeLinecap="round" />
         </g>
         <circle cx="200" cy="200" r="20" fill="var(--color-surface-raised)" stroke="var(--color-accent)" strokeWidth="7" />
@@ -226,7 +227,7 @@ function AccountCard({
       href={`/app/accounts/${account.id}`}
       className={cn(
         styles.card,
-        styles.rise,
+        styles.rise, "motion-entry",
         "group @container flex min-h-[15rem] flex-col p-6 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5",
         archived && "opacity-70",
       )}
@@ -332,7 +333,7 @@ function AccountRow({
       href={`/app/accounts/${account.id}`}
       className={cn(
         styles.card,
-        styles.rise,
+        styles.rise, "motion-entry",
         "group grid items-center gap-x-8 gap-y-5 px-6 py-5 transition-[transform] duration-200 hover:-translate-y-0.5",
         "md:grid-cols-[minmax(14rem,1.3fr)_minmax(10rem,1fr)_minmax(13rem,1.2fr)] xl:grid-cols-[minmax(15rem,1.3fr)_minmax(10rem,1fr)_minmax(14rem,1.2fr)_minmax(16rem,1.2fr)_auto]",
         archived && "opacity-70",
@@ -430,6 +431,7 @@ export function AccountsWorkspace({
   tradingDays: Record<string, number | null>;
   newAccountHref: string;
 }) {
+  const entered = useSectionEntered("accounts");
   const [type, setType] = useState<CapitalKind | "all">("all");
   const [market, setMarket] = useState<Market | "all">("all");
   const [sort, setSort] = useState<SortKey>("recent");
@@ -507,7 +509,7 @@ export function AccountsWorkspace({
     "bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-10 rounded-lg border text-small transition-colors duration-150";
 
   return (
-    <div>
+    <div data-entered={entered ? "" : undefined}>
       <AccountsHeader newAccountHref={newAccountHref} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">

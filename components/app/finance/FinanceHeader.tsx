@@ -16,6 +16,7 @@
  */
 
 import Link from "next/link";
+import { useSectionEntered } from "@/components/app/useSectionEntered";
 import { useEffect, useRef, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 
@@ -87,12 +88,13 @@ export function rememberedHeader(accountId: string): FinanceHeaderView | null {
 }
 
 export function FinanceHeader({ view, loading = false }: { view: FinanceHeaderView; loading?: boolean }) {
+  const entered = useSectionEntered(loading ? "finance-loading" : "finance");
   useEffect(() => {
     if (!loading && view.standing) remembered.set(view.accountId, view);
   }, [view, loading]);
 
   return (
-    <div>
+    <div data-entered={entered ? "" : undefined}>
       <style>{FINANCE_MOTION}</style>
       <header className="grid gap-x-12 gap-y-6 xl:grid-cols-[minmax(0,1fr)_minmax(22rem,34rem)] xl:items-end">
         <div className="min-w-0">

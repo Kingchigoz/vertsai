@@ -14,6 +14,7 @@
  */
 
 import Link from "next/link";
+import { SectionEntered } from "@/components/app/useSectionEntered";
 import {
   ArrowRight,
   ChevronLeft,
@@ -162,7 +163,7 @@ function short(minor: number, currency: string): string {
 
 export function HomeDashboard({ data }: { data: HomeDashboardData }) {
   return (
-    <section className="relative pt-6 pb-16">
+    <SectionEntered as="section" sectionKey="home" className="relative pt-6 pb-16">
       <style>{MOTION}</style>
 
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
@@ -195,7 +196,7 @@ export function HomeDashboard({ data }: { data: HomeDashboardData }) {
           <Accounts accounts={data.accounts} more={data.moreAccounts} />
         </div>
       </div>
-    </section>
+    </SectionEntered>
   );
 }
 

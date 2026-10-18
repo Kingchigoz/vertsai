@@ -14,6 +14,7 @@ import {
   Wallet,
 } from "lucide-react";
 
+import { SectionEntered } from "@/components/app/useSectionEntered";
 import { AccountActionsMenu } from "@/components/app/AccountActionsMenu";
 import { AccountBasisSelect } from "@/components/app/AccountBasisSelect";
 import { AccountEquityPro } from "@/components/app/AccountEquityPro";
@@ -276,7 +277,7 @@ export function AccountPro(props: AccountProProps) {
         : null;
 
   return (
-    <div className="-mx-5 -mb-24 px-5 sm:-mx-10 sm:px-6">
+    <SectionEntered sectionKey={`account:${accountId}`} className="-mx-5 -mb-24 px-5 sm:-mx-10 sm:px-6">
       <AppPage className="flex flex-col gap-5 pt-6 pb-28 lg:pt-8">
         {/* ── identity ───────────────────────────────────────────────────── */}
         <header className="flex items-center justify-between gap-4">
@@ -299,7 +300,7 @@ export function AccountPro(props: AccountProProps) {
         {/* ── the cockpit ─────────────────────────────────────────────────── */}
         <div className="grid gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(21rem,1fr)]">
           {/* The account itself: who it is, what it holds, and the road it took. */}
-          <section aria-label="Account performance" className={cn(styles.card, styles.hero, styles.rise, "flex flex-col p-6 sm:p-8")}>
+          <section aria-label="Account performance" className={cn(styles.card, styles.hero, styles.rise, "motion-entry", "flex flex-col p-6 sm:p-8")}>
             <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-3">
@@ -379,7 +380,7 @@ export function AccountPro(props: AccountProProps) {
             </div>
 
             {hasCurve && curve ? (
-              <div className={cn(styles.reveal, "relative mt-6 -mr-2 min-h-[16rem] flex-1 sm:-mr-4 xl:min-h-[19rem]")}>
+              <div className={cn(styles.reveal, "motion-entry", "relative mt-6 -mr-2 min-h-[16rem] flex-1 sm:-mr-4 xl:min-h-[19rem]")}>
                 <AccountEquityPro curve={curve} levels={levels} currency={currency} opening={curveOpening ?? null} />
                 {curve.financialComplete === false ? <p className="text-muted absolute -bottom-5 left-0 text-small">{curveNote}</p> : null}
               </div>
@@ -418,7 +419,7 @@ export function AccountPro(props: AccountProProps) {
 
           {/* Where it stands: the gauge, the limits, and what Vertsai noticed. */}
           <div className="grid content-start gap-5 md:grid-cols-2 xl:grid-cols-1">
-            <section aria-label={rulesTitle || "Standing"} className={cn(styles.card, styles.rise, "p-6 sm:p-7")} style={{ "--d": "90ms" } as React.CSSProperties}>
+            <section aria-label={rulesTitle || "Standing"} className={cn(styles.card, styles.rise, "motion-entry", "p-6 sm:p-7")} style={{ "--d": "90ms" } as React.CSSProperties}>
               <h2 className="text-[1rem] leading-none font-semibold tracking-[-0.015em]">{targetRule ? rulesTitle : "Standing"}</h2>
               {dial ? (
                 <div className="mt-5">
@@ -466,7 +467,7 @@ export function AccountPro(props: AccountProProps) {
                         {rule.share === undefined ? null : (
                           <span
                             className={cn(
-                              styles.bar,
+                              styles.bar, "motion-entry",
                               "block h-full rounded-full",
                               rule.tone === "warn" && "bg-error",
                               rule.tone === "caution" && "bg-caution",
@@ -486,7 +487,7 @@ export function AccountPro(props: AccountProProps) {
             {findings.slice(0, 2).map((finding, index) => (
               <aside
                 key={finding.key}
-                className={cn(styles.card, styles.note, styles.rise, "flex items-start gap-4 p-5")}
+                className={cn(styles.card, styles.note, styles.rise, "motion-entry", "flex items-start gap-4 p-5")}
                 style={{ "--d": `${180 + index * 90}ms` } as React.CSSProperties}
               >
                 <span className={cn(styles.mark, "text-accent flex size-9 shrink-0 items-center justify-center rounded-xl")}>
@@ -505,7 +506,7 @@ export function AccountPro(props: AccountProProps) {
         {/* ── the figures ─────────────────────────────────────────────────── */}
         <section aria-label="Figures" className="grid grid-cols-2 gap-5 xl:grid-cols-4">
           {figures.map((figure, index) => (
-            <div key={figure.label} className={cn(styles.card, styles.rise, "px-6 py-5")} style={{ "--d": `${260 + index * 60}ms` } as React.CSSProperties}>
+            <div key={figure.label} className={cn(styles.card, styles.rise, "motion-entry", "px-6 py-5")} style={{ "--d": `${260 + index * 60}ms` } as React.CSSProperties}>
               <p className="text-muted text-small leading-none">{figure.label}</p>
               <p className={cn("mt-3 text-[1.625rem] leading-none font-semibold tracking-[-0.025em] tabular-nums", toneClass(figure.tone))}>{figure.value}</p>
               {figure.note ? (
@@ -558,7 +559,7 @@ export function AccountPro(props: AccountProProps) {
           </Panel>
         </section>
       </AppPage>
-    </div>
+    </SectionEntered>
   );
 }
 
@@ -619,7 +620,7 @@ function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className={cn(styles.card, styles.rise, "flex min-h-0 flex-col overflow-hidden", className)} style={{ "--d": "380ms" } as React.CSSProperties}>
+    <section className={cn(styles.card, styles.rise, "motion-entry", "flex min-h-0 flex-col overflow-hidden", className)} style={{ "--d": "380ms" } as React.CSSProperties}>
       <div className="flex min-h-16 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-6 py-3">
         <h2 className="flex items-center gap-3 text-[1rem] leading-none font-semibold tracking-[-0.015em]">
           <span className="bg-accent/10 text-accent flex size-7 items-center justify-center rounded-lg">
@@ -674,10 +675,10 @@ function Speedometer({ share, centre, caption, idle = false }: { share: number; 
           stroke="url(#blend-arc)"
           strokeWidth="16"
           strokeLinecap="round"
-          className={styles.dial}
+          className={cn(styles.dial, "motion-entry")}
           style={{ "--len": `${length}`, "--off": `${length * (1 - share)}`, filter: "drop-shadow(0 0 6px color-mix(in oklab, var(--color-accent) 18%, transparent))" } as React.CSSProperties}
         />}
-        <g className={idle ? undefined : styles.needle} style={idle ? { transform: "rotate(-90deg)", transformOrigin: "200px 200px" } : ({ "--angle": `${-90 + share * 180}deg` } as React.CSSProperties)}>
+        <g className={idle ? undefined : cn(styles.needle, "motion-entry")} style={idle ? { transform: "rotate(-90deg)", transformOrigin: "200px 200px" } : ({ "--angle": `${-90 + share * 180}deg` } as React.CSSProperties)}>
           <line x1="200" y1="200" x2="200" y2={200 - R + 34} stroke={idle ? "var(--color-line-strong)" : "var(--color-text)"} strokeWidth="4" strokeLinecap="round" />
           <circle cx="200" cy={200 - R + 34} r="6" fill={idle ? "var(--color-line-strong)" : "var(--color-accent)"} style={idle ? undefined : { filter: "drop-shadow(0 0 4px color-mix(in oklab, var(--color-accent) 50%, transparent))" }} />
         </g>

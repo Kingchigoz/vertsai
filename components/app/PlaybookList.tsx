@@ -17,6 +17,7 @@
  */
 
 import Link from "next/link";
+import { useSectionEntered } from "@/components/app/useSectionEntered";
 import { useActionState, useEffect, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, List, MoreHorizontal, Search, Star } from "lucide-react";
 
@@ -48,6 +49,7 @@ type Actions = {
 };
 
 export function PlaybookList({ rows, initial, deleted, ...actions }: { rows: PlaybookRow[]; initial: PlaybookView; deleted: boolean } & Actions) {
+  const entered = useSectionEntered("playbook");
   const [q, setQ] = useState(initial.q);
   const markets = [ALL_MARKETS, ...new Set(rows.map((s) => s.market))];
   const types = [ALL_TYPES, ...new Set(rows.map((s) => s.type).filter((t): t is string => !!t))];
@@ -130,7 +132,7 @@ export function PlaybookList({ rows, initial, deleted, ...actions }: { rows: Pla
   const filtered = Boolean(q) || market !== ALL_MARKETS || type !== ALL_TYPES || frame !== ALL_FRAMES || starredOnly;
 
   return (
-    <section className="relative pb-16">
+    <section data-entered={entered ? "" : undefined} className="relative pb-16">
       <style>{MOTION}</style>
 
       {/* Search, filters and order, on one row where it fits. */}

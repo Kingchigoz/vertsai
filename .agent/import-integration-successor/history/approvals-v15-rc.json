@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "step": "v15 local release candidate",
+  "qaFixCommit": "8b76bc81ec4a8a32792ed8b2fe5ee6908d0e4e9e",
+  "sophiaFixCommit": "565687129ccf160b71d43286c6a6740ea5a22390",
+  "integrationCommit": "6f41e0f226e8477f39d8f57f70f07d6e96a48b82",
+  "authorization": "King authorized local RC registration, one full suite and nine historical replays. Nora independently reviewed the source fixes. No push or deployment is authorized.",
+  "state": "registered-not-executed"
+}

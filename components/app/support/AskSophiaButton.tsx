@@ -32,12 +32,13 @@ export function AskSophiaButton() {
         aria-expanded={state === "open"}
         aria-controls="sophia-popup"
         onClick={() => setState(state === "open" ? "minimized" : "open")}
-        className="bg-surface border-line-strong text-text hover:bg-surface-raised focus-visible:outline-accent fixed right-4 bottom-20 z-40 inline-flex h-12 cursor-pointer items-center gap-2.5 rounded-full border py-1 pr-4 pl-1 text-small font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:bottom-6"
+        className="bg-surface border-line-strong text-text hover:bg-surface-raised focus-visible:outline-accent fixed right-4 bottom-4 z-40 inline-flex size-12 cursor-pointer items-center justify-center rounded-full border p-1 text-small font-medium shadow-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:bottom-6 lg:size-auto lg:h-12 lg:justify-start lg:gap-2.5 lg:py-1 lg:pr-4 lg:pl-1"
       >
         {/* A plain <img>: the image component is not on the support import allow-list (tests/support-separation). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/team-sophia.webp" alt="" width={40} height={40} className="size-10 rounded-full object-cover object-[50%_18%]" />
-        {ASK_SOPHIA}
+        {/* Below lg, Sophia's face alone in the corner, so the pill never covers a card; the name stays for screen readers. */}
+        <span className="sr-only lg:not-sr-only">{ASK_SOPHIA}</span>
       </button>
       {state !== "closed" ? <SophiaPopup open={state === "open"} onMinimize={() => hide("minimized")} onClose={() => hide("closed")} /> : null}
     </>

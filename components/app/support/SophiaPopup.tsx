@@ -65,7 +65,7 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
       onKeyDown={(event) => {
         if (event.key === "Escape") onMinimize();
       }}
-      className={`${open ? "flex" : "hidden"} bg-surface border-line-strong text-text fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-b-0 shadow-xl sm:inset-x-auto sm:right-4 sm:bottom-[8.5rem] sm:max-h-[min(600px,80dvh)] sm:w-[23rem] sm:rounded-2xl sm:border-b lg:bottom-[5.5rem]`}
+      className={`${open ? "flex" : "hidden"} bg-surface border-line-strong text-text fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] flex-col overflow-hidden rounded-t-2xl border border-b-0 shadow-xl sm:inset-x-auto sm:right-4 sm:bottom-20 sm:max-h-[min(600px,80dvh)] sm:w-[23rem] sm:rounded-2xl sm:border-b lg:bottom-[5.5rem]`}
     >
       <header className="border-line flex items-center gap-3 border-b px-4 py-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}

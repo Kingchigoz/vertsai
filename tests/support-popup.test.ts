@@ -26,6 +26,16 @@ describe("SUP-UI-002 Ask Sophia popup", () => {
     assert.match(read("app/app/layout.tsx"), /<AskSophiaButton \/>/);
   });
 
+  it("on phones the button is Sophia's face alone in the corner, so it never covers a trade card", () => {
+    /* It used to be the full pill lifted 80px (bottom-20) and covered the third card's P&L at 390px. */
+    assert.doesNotMatch(button, /bottom-20/);
+    assert.match(button, /fixed right-4 bottom-4 /);
+    assert.match(button, / size-12 /);
+    assert.match(button, /lg:bottom-6/);
+    assert.match(button, /<span className="sr-only lg:not-sr-only">\{ASK_SOPHIA\}<\/span>/, "label hidden visually below lg, still the accessible name");
+    assert.doesNotMatch(popup, /sm:bottom-\[8\.5rem\]/, "the tablet popup sits just above the lowered button");
+  });
+
   it("the popup is a labelled non-modal dialog with Minimize, Close, Esc and a send button", () => {
     assert.match(popup, /role="dialog"/);
     assert.match(popup, /aria-modal="false"/);

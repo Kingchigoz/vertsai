@@ -1,0 +1,6 @@
+{
+  "prefixBytes": 4331,
+  "suffixBytes": 3593,
+  "oldMiddle": "bG9jYWxTdG9yYWdlXC5nZXRJdGVtXCgicGItdmlldyJcKSA9PT0gImNhcmRzIi8pOwogICAgYXNzZXJ0Lm1hdGNoKGxpc3QsIC91c2VTdGF0ZTwibGlzdCIgXHwgImNhcmRzIj5cKCJsaXN0Ig==",
+  "newMiddle": "Y3JlYXRlU2F2ZWRWaWV3PCJsaXN0IiBcfCAiY2FyZHMiPlwoXHsga2V5OiAicGItdmlldyIsIHZhbHVlczogXFsibGlzdCIsICJjYXJkcyJcXSwgZmFsbGJhY2s6ICJsaXN0IiBcfVwpLyk7CiAgICBhc3NlcnQubWF0Y2gobGlzdCwgL3VzZVN5bmNFeHRlcm5hbFN0b3JlXCh2aWV3U3RvcmVcLnN1YnNjcmliZSwgdmlld1N0b3JlXC5nZXRTbmFwc2hvdCwgdmlld1N0b3JlXC5nZXRTZXJ2ZXJTbmFwc2hvdA=="
+}

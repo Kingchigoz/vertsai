@@ -4,6 +4,9 @@ interface Page<T> { data: T[]; has_more: boolean }
 interface Subscription { id: string; status: string }
 interface PaymentMethod { id: string }
 
+// Atlas/Victoria ruling: every subscription that can still bill or be resumed.
+export const DELETION_CANCEL_STATUSES: readonly string[] = ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"];
+
 /** Structural subset satisfied by Stripe; no SDK runtime is loaded here. */
 export interface StripeDeletionClient {
   customers: {
@@ -58,7 +61,7 @@ export async function cancelSubscriptionsForDeletion(
   const counts = { customers: 0, subscriptionsCanceled: 0, paymentMethodsDetached: 0 };
   for (const customer of new Set(customerIds)) {
     const subscriptions = await listAll((after) => stripe.subscriptions.list({ customer, status: "all", limit: 100, ...(after ? { starting_after: after } : {}) }));
-    const cancel = subscriptions.filter((subscription) => ["active", "trialing", "past_due"].includes(subscription.status));
+    const cancel = subscriptions.filter((subscription) => DELETION_CANCEL_STATUSES.includes(subscription.status));
     // Refund terms remain open under CR-004: immediate cancellation, no proration/refund.
     for (const subscription of cancel) {
       if (!dryRun) await stripe.subscriptions.cancel(subscription.id, { prorate: false, invoice_now: false }, { idempotencyKey: `vertsai-delete-cancel-${subscription.id}` });

@@ -7,7 +7,7 @@ import ts from "typescript";
 
 import { deleteAccountData } from "../lib/deletion/account.ts";
 import { buildAccountDeletionSteps } from "../lib/deletion/steps.ts";
-import { cancelSubscriptionsForDeletion, type StripeDeletionClient } from "../lib/deletion/stripe.ts";
+import { cancelSubscriptionsForDeletion, DELETION_CANCEL_STATUSES, type StripeDeletionClient } from "../lib/deletion/stripe.ts";
 import { deleteUserAuth, deleteUserStorage } from "../lib/deletion/user-data.ts";
 import { redeleteAfterRestore } from "../lib/deletion/redelete.ts";
 import { EXPORT_MAP } from "../lib/privacy/export.ts";
@@ -69,10 +69,12 @@ class MemoryStripe implements StripeDeletionClient {
     },
     cancel: async (id: string, params: { prorate: false; invoice_now: false }, options: { idempotencyKey: string }) => {
       if (id === this.failCancel) throw new Error("Stripe unavailable");
+      const subscription = this.subscriptionData.get(id)!;
+      if (["canceled", "incomplete_expired"].includes(subscription.status)) throw new Error(`Stripe subscription cannot be canceled in status ${subscription.status}`);
       assert.deepEqual(params, { prorate: false, invoice_now: false });
       assert.equal(options.idempotencyKey, `vertsai-delete-cancel-${id}`);
       this.writes.push({ kind: "cancel", id, params, options });
-      this.subscriptionData.get(id)!.status = "canceled";
+      subscription.status = "canceled";
     },
   };
   paymentMethods = {
@@ -88,7 +90,7 @@ class MemoryStripe implements StripeDeletionClient {
   };
   seed(uid: string, customer = `customer-${uid}`) {
     this.customerData.set(customer, { id: customer, metadata: { uid } });
-    for (const status of ["active", "trialing", "past_due", "canceled", "unpaid", "incomplete"]) {
+    for (const status of ["active", "trialing", "past_due", "unpaid", "incomplete", "paused", "canceled", "incomplete_expired"]) {
       const id = `${customer}-${status}`;
       this.subscriptionData.set(id, { id, customer, status });
     }
@@ -233,7 +235,7 @@ function assertDeleted(h: ReturnType<typeof harness>, marker: string) {
   for (const collection of SUPPORT_COLLECTION_NAMES) assert.equal(h.support.docs(collection).filter((doc) => doc.uid === UID).length, 0, collection);
   assert.equal([...h.files].filter((path) => path.startsWith(`users/${UID}/`)).length, 0);
   assert.ok(!h.authUsers.has(UID));
-  assert.equal([...h.stripe.subscriptionData.values()].filter((s) => s.customer === `customer-${UID}` && ["active", "trialing", "past_due"].includes(s.status)).length, 0);
+  assert.equal([...h.stripe.subscriptionData.values()].filter((s) => s.customer === `customer-${UID}` && ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"].includes(s.status)).length, 0);
   assert.equal([...h.stripe.methodData.values()].filter((m) => m.customer === `customer-${UID}`).length, 0);
 }
 
@@ -252,7 +254,7 @@ test("production list deletes all account data in order; restore and retries reu
   assert.deepEqual(h.steps.map((s) => s.name), ORDER);
   const counts = await h.run();
   assert.deepEqual(h.calls, ORDER);
-  assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 3, paymentMethodsDetached: 3 });
+  assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
   assert.deepEqual(counts.importLearning, { votes: 1, exposures: 1, seed: 1, legacyVoters: 1, legacyExposures: 1 });
   assert.equal(counts.support.deleted, SUPPORT_COLLECTION_NAMES.length);
   assert.deepEqual(counts.topLevel, { coachTrialReplies: 1, _importWorkerQueue: 1, _importSourceCleanup: 1, _importWorkerQuarantine: 2, _importWorkerSlots: 1 });
@@ -276,7 +278,7 @@ test("production list deletes all account data in order; restore and retries reu
   const restored = await redeleteAfterRestore({ log: h.tombstones.log, support: h.support.ctx, steps: h.steps }, { dryRun: false });
   assertDeleted(h, marker); countsOnly(restored.accountSteps);
   assert.deepEqual(Object.keys(restored.accountSteps), ORDER);
-  assert.equal(restored.accountSteps.stripe.subscriptionsCanceled, 3);
+  assert.equal(restored.accountSteps.stripe.subscriptionsCanceled, 6);
   assert.doesNotMatch(JSON.stringify(restored), /scan-owner|@|customer-/);
 });
 
@@ -286,7 +288,7 @@ test("dry run and restore dry run write nothing in any service and return counts
   const counts = await h.run(true); countsOnly(counts);
   assert.deepEqual(h.snapshot(), before);
   assert.equal(h.writes.length + h.learning.writes.length + h.stripe.writes.length + h.support.writes.length, 0);
-  assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 3, paymentMethodsDetached: 3 });
+  assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
   assert.equal(counts.storage.files, 5); assert.equal(counts.auth.users, 1);
   await h.tombstones.log.write({ kind: "account", uid: UID, deletedAt: h.support.now, expireAt: new Date(h.support.now.getTime() + 42 * 86400000) });
   const withTombstone = h.snapshot();
@@ -333,7 +335,7 @@ test("missing billing customer id searches all metadata.uid customer pages, incl
   const h = harness(), marker = h.seed(UID, false); h.seed(OTHER);
   h.stripe.seed(UID, "customer-extra");
   const counts = await h.run(); assertDeleted(h, marker);
-  assert.deepEqual(counts.stripe, { customers: 2, subscriptionsCanceled: 6, paymentMethodsDetached: 6 });
+  assert.deepEqual(counts.stripe, { customers: 2, subscriptionsCanceled: 12, paymentMethodsDetached: 6 });
   assert.equal([...h.stripe.methodData.values()].filter((m) => m.customer === "customer-extra").length, 0);
   assert.ok(h.stripe.reads.filter((r) => r.kind === "search").length >= 2);
   h.seed(UID, false);
@@ -423,9 +425,52 @@ test("Auth treats only user-not-found as complete, and propagates other errors i
 test("isolated Stripe function pages all lists and counts without mutating in dry run", async () => {
   const stripe = new MemoryStripe(); stripe.seed(UID);
   const before = stripe.snapshot();
-  assert.deepEqual(await cancelSubscriptionsForDeletion(stripe, [`customer-${UID}`, `customer-${UID}`], { dryRun: true }), { customers: 1, subscriptionsCanceled: 3, paymentMethodsDetached: 3 });
+  assert.deepEqual(await cancelSubscriptionsForDeletion(stripe, [`customer-${UID}`, `customer-${UID}`], { dryRun: true }), { customers: 1, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
   assert.deepEqual(stripe.snapshot(), before); assert.equal(stripe.writes.length, 0);
   await cancelSubscriptionsForDeletion(stripe, [`customer-${UID}`], { dryRun: false });
-  assert.equal(stripe.writes.filter((w) => w.kind === "cancel").length, 3);
+  assert.equal(stripe.writes.filter((w) => w.kind === "cancel").length, 6);
   assert.equal(stripe.writes.filter((w) => w.kind === "detach").length, 3);
+});
+
+test("deletion cancels all six billable or resumable subscription statuses and retains terminal subscriptions and billing records", async () => {
+  const statuses = ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"];
+  assert.deepEqual(DELETION_CANCEL_STATUSES, statuses);
+  const h = harness(); h.seed(UID);
+  const customer = `customer-${UID}`;
+  assert.deepEqual([...h.stripe.subscriptionData.values()].map((s) => s.status), [...statuses, "canceled", "incomplete_expired"]);
+  const before = h.stripe.snapshot();
+
+  const counts = await h.run();
+
+  assert.equal(counts.stripe.subscriptionsCanceled, 6);
+  assert.equal([...h.stripe.subscriptionData.values()].filter((s) => statuses.includes(s.status)).length, 0);
+  const cancellations = h.stripe.writes.filter((w) => w.kind === "cancel");
+  assert.equal(cancellations.length, 6);
+  for (const status of statuses) {
+    const id = `${customer}-${status}`;
+    assert.deepEqual(cancellations.filter((w) => w.id === id), [{
+      kind: "cancel", id,
+      params: { prorate: false, invoice_now: false },
+      options: { idempotencyKey: `vertsai-delete-cancel-${id}` },
+    }]);
+    assert.equal(h.stripe.subscriptionData.get(id)?.status, "canceled");
+  }
+  for (const status of ["canceled", "incomplete_expired"]) {
+    const id = `${customer}-${status}`;
+    assert.equal(cancellations.filter((w) => w.id === id).length, 0);
+    assert.deepEqual(h.stripe.subscriptionData.get(id), { id, customer, status });
+  }
+  assert.deepEqual(h.stripe.customerData.get(customer), { id: customer, metadata: { uid: UID } });
+  assert.deepEqual(h.stripe.snapshot().customers, before.customers);
+  assert.deepEqual(h.stripe.invoices, before.invoices);
+  assert.deepEqual(h.stripe.charges, before.charges);
+});
+
+test("Stripe stub rejects cancellation of an already-canceled subscription", async () => {
+  const stripe = new MemoryStripe(); stripe.seed(UID);
+  const id = `customer-${UID}-canceled`;
+  const before = stripe.snapshot();
+  await assert.rejects(stripe.subscriptions.cancel(id, { prorate: false, invoice_now: false }, { idempotencyKey: `vertsai-delete-cancel-${id}` }), /cannot be canceled/);
+  assert.deepEqual(stripe.snapshot(), before);
+  assert.equal(stripe.writes.length, 0);
 });

@@ -28,7 +28,7 @@ export function buildAccountDeletionSteps(deps: AccountDeletionServices): Accoun
     } },
     { name: "importLearning", run: deps.importLearning },
     { name: "support", run: deps.support },
-    { name: "topLevel", run: (uid, options) => deleteTopLevelUserData(deps.firestore, uid, options) },
+    { name: "topLevel", run: (uid, options) => deleteTopLevelUserData(deps.firestore, deps.auth, uid, options) },
     { name: "storage", run: (uid, options) => deleteUserStorage(deps.storage, uid, options) },
     { name: "firestore", run: (uid, options) => deleteUserFirestore(deps.firestore, uid, options) },
     { name: "auth", run: (uid, options) => deleteUserAuth(deps.auth, uid, options) },

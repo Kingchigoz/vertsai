@@ -6,11 +6,12 @@ import { runInThisContext } from "node:vm";
 import ts from "typescript";
 
 import { deleteAccountData } from "../lib/deletion/account.ts";
+import { COACH_CAP_MARKER, readCount, trialIsCapped } from "../lib/coach-cap.ts";
 import { buildAccountDeletionSteps } from "../lib/deletion/steps.ts";
 import { cancelSubscriptionsForDeletion, DELETION_CANCEL_STATUSES, type StripeDeletionClient } from "../lib/deletion/stripe.ts";
-import { deleteUserAuth, deleteUserStorage } from "../lib/deletion/user-data.ts";
+import { deletionTrialLedgerKey, deleteUserAuth, deleteUserStorage } from "../lib/deletion/user-data.ts";
 import { redeleteAfterRestore } from "../lib/deletion/redelete.ts";
-import { EXPORT_MAP } from "../lib/privacy/export.ts";
+import { EXPORT_MAP, trialLedgerKey } from "../lib/privacy/export.ts";
 import { deleteSupportUserData } from "../lib/support/deletion.ts";
 import { SUPPORT_COLLECTION_NAMES } from "../lib/support/model.ts";
 import { importLearningHarness } from "./helpers/import-learning-harness.ts";
@@ -109,6 +110,7 @@ function harness() {
   const reader = Object.assign(new PrivacyFakeFirestore(), { documents: learning.store });
   const stripe = new MemoryStripe();
   const files = new Set<string>(), authUsers = new Set<string>();
+  const authEmails = new Map<string, string>();
   const writes: string[] = [], calls: string[] = [];
   let failPath: string | null = null;
   let reassignSlot = false;
@@ -126,8 +128,12 @@ function harness() {
       }
       for (const path of learning.store.keys()) if (path === ref.path || path.startsWith(`${ref.path}/`)) learning.store.delete(path);
     },
-    runTransaction: async <T>(work: (tx: { get: (ref: { path: string }) => ReturnType<ReturnType<typeof reader.doc>["get"]>; delete: (ref: { path: string }) => void }) => Promise<T>) => {
-      const pending: string[] = [];
+    runTransaction: async <T>(work: (tx: {
+      get: (ref: { path: string }) => ReturnType<ReturnType<typeof reader.doc>["get"]>;
+      delete: (ref: { path: string }) => void;
+      set: (ref: { path: string }, data: Record<string, unknown>) => void;
+    }) => Promise<T>) => {
+      const pending = new Map<string, Record<string, unknown> | null>();
       const result = await work({
         get: async (ref) => {
           if (reassignSlot && ref.path === `_importWorkerSlots/${UID}`) {
@@ -136,10 +142,18 @@ function harness() {
           }
           return reader.doc(ref.path).get();
         },
-        delete: (ref) => { pending.push(ref.path); },
+        delete: (ref) => { pending.set(ref.path, null); },
+        set: (ref, data, ...options: unknown[]) => {
+          assert.equal(options.length, 0, "trial records must be fully overwritten, never merged");
+          pending.set(ref.path, structuredClone(data));
+        },
       });
-      if (pending.includes(failPath!)) throw new Error("Firestore delete unavailable");
-      for (const path of pending) { writes.push(`document:${path}`); learning.store.delete(path); }
+      if (pending.has(failPath!)) throw new Error("Firestore delete unavailable");
+      for (const [path, data] of pending) {
+        writes.push(`document:${path}`);
+        if (data === null) learning.store.delete(path);
+        else learning.store.set(path, data);
+      }
       return result;
     },
   };
@@ -153,7 +167,7 @@ function harness() {
   };
   const notFound = () => Object.assign(new Error("not found"), { code: "auth/user-not-found" });
   const auth = {
-    getUser: async (uid: string) => { if (!authUsers.has(uid)) throw notFound(); return { uid }; },
+    getUser: async (uid: string) => { if (!authUsers.has(uid)) throw notFound(); return { uid, email: authEmails.get(uid) }; },
     deleteUser: async (uid: string) => {
       if (!authUsers.has(uid)) throw notFound();
       if (failAuth) {
@@ -208,6 +222,7 @@ function harness() {
     for (const collection of SUPPORT_COLLECTION_NAMES) support.put(collection, { id: `${uid}-${collection}`, uid, issueId: `${uid}-supportIssues` });
     for (const path of ["trades/trade/screenshots/image/original.png", "trades/trade/screenshots/image/preview.webp", "setups/setup/examples/image/original.jpg", "setups/setup/examples/image/preview.webp", "orphan-upload"]) files.add(`users/${uid}/${path}`);
     authUsers.add(uid);
+    authEmails.set(uid, `${uid}@example.test`);
     stripe.seed(uid);
     return marker;
   }
@@ -216,7 +231,7 @@ function harness() {
     calls.push(step.name); return step.run(uid, options);
   } })) }, UID, { dryRun });
   const snapshot = () => structuredClone({ docs: [...learning.store], support: support.snapshot(), files: [...files], users: [...authUsers], stripe: stripe.snapshot(), tombstones: [...tombstones.entries] });
-  return { learning, support, tombstones, stripe, files, authUsers, writes, calls, steps, seed, run, snapshot, server,
+  return { learning, support, tombstones, stripe, files, authUsers, authEmails, writes, calls, steps, seed, run, snapshot, server,
     fail: (path: string | null) => { failPath = path; },
     reassign: () => { reassignSlot = true; },
     failTreeOnce: () => { failTree = true; },
@@ -239,6 +254,153 @@ function assertDeleted(h: ReturnType<typeof harness>, marker: string) {
   assert.equal([...h.stripe.methodData.values()].filter((m) => m.customer === `customer-${UID}`).length, 0);
 }
 
+test("deletion trial key matches the privacy export for production email variants", () => {
+  const gmailVariants = [
+    "someone@gmail.com", "someone+x@gmail.com", "Some.One@gmail.com",
+    "Some.One+x@googlemail.com", "  SOME.ONE+TAG@GOOGLEMAIL.COM  ",
+  ];
+  for (const email of [...gmailVariants, " Person.Name+tag@Example.TEST ", "person.name@example.test", "no-at"]) {
+    assert.equal(deletionTrialLedgerKey(email), trialLedgerKey(email));
+  }
+  assert.equal(new Set(gmailVariants.map(deletionTrialLedgerKey)).size, 1);
+});
+
+test("live deletion and profile-only restore strip email trial records exactly; dry runs and retries write nothing", async () => {
+  const h = harness(); h.seed(UID); h.seed(OTHER);
+  const email = "Some.One+x@googlemail.com", key = trialLedgerKey(email);
+  const otherKey = trialLedgerKey(`${OTHER}@example.test`);
+  const trialPath = `trialLedger/${key}`, repliesPath = `coachTrialReplies/${key}`;
+  const trial = { trialStartedAtMs: 123456789, createdAtMs: 123456790, coachCap: COACH_CAP_MARKER, uid: UID, text: "private trial text", email };
+  const replies = { replies: 7, updatedAtMs: 123456791, uid: UID, text: "private reply text", email };
+  const otherTrial = { ...trial, uid: OTHER, email: `${OTHER}@example.test` };
+  const otherReplies = { ...replies, uid: OTHER, email: `${OTHER}@example.test` };
+  h.authEmails.set(UID, email);
+  // The live Auth email takes precedence over the different profile email seeded above.
+  h.learning.put(trialPath, trial); h.learning.put(repliesPath, replies);
+  h.learning.put(`trialLedger/${otherKey}`, otherTrial);
+  h.learning.put(`coachTrialReplies/${otherKey}`, otherReplies);
+  const assertStripped = () => {
+    assert.deepEqual(h.learning.store.get(trialPath), { trialStartedAtMs: trial.trialStartedAtMs, coachCap: COACH_CAP_MARKER });
+    assert.equal(trialIsCapped({ verified: true, ledgerMarker: h.learning.store.get(trialPath)?.coachCap, billingMarker: undefined }), true);
+    assert.deepEqual(h.learning.store.get(repliesPath), { replies: replies.replies });
+    assert.deepEqual(h.learning.store.get(`trialLedger/${otherKey}`), otherTrial);
+    assert.deepEqual(h.learning.store.get(`coachTrialReplies/${otherKey}`), otherReplies);
+  };
+  const assertStripCounts = (counts: Record<string, Record<string, number>>, expected: number) => {
+    assert.equal(counts.topLevel.trialLedgerStripped, expected);
+    assert.equal(counts.topLevel.coachTrialRepliesStripped, expected);
+    countsOnly(counts);
+    assert.ok(!JSON.stringify(counts).includes(key), "counts never expose the email hash");
+  };
+  const before = h.snapshot();
+  const dry = await h.run(true);
+  assertStripCounts(dry, 1); assert.equal(dry.topLevel.trialLedgerUnresolved, 0);
+  assert.deepEqual(h.snapshot(), before); assert.equal(h.writes.length, 0);
+  assertStripCounts(await h.run(), 1); assertStripped();
+  let writes = h.writes.length;
+  assertStripCounts(await h.run(), 0); assertStripped();
+  assert.equal(h.writes.length, writes);
+
+  // Restore the personal fields and profile only: Auth remains deleted.
+  h.learning.put(trialPath, trial); h.learning.put(repliesPath, replies);
+  h.learning.put(`users/${UID}`, { email });
+  assert.ok(!h.authUsers.has(UID));
+  const restoredBefore = h.snapshot();
+  const redelete = (dryRun: boolean) => redeleteAfterRestore({ log: h.tombstones.log, support: h.support.ctx, steps: h.steps }, { dryRun });
+  const restoreDry = await redelete(true);
+  assertStripCounts(restoreDry.accountSteps, 1);
+  assert.equal(restoreDry.accountSteps.topLevel.trialLedgerUnresolved, 0);
+  assert.deepEqual(h.snapshot(), restoredBefore); assert.equal(h.writes.length, writes);
+  const restored = await redelete(false);
+  assertStripCounts(restored.accountSteps, 1);
+  assert.equal(restored.accountSteps.topLevel.trialLedgerUnresolved, 0);
+  assertStripped();
+  writes = h.writes.length;
+  assertStripCounts((await redelete(false)).accountSteps, 0); assertStripped();
+  assert.equal(h.writes.length, writes);
+});
+
+test("trial records with invalid allowed fields are deleted, while valid stripped records are no-ops", async () => {
+  for (const [collection, field, invalid] of [
+    ["trialLedger", "trialStartedAtMs", [undefined, null, "123", NaN, Infinity, -Infinity]],
+    ["coachTrialReplies", "replies", [undefined, null, "7", NaN, Infinity, -Infinity]],
+  ] as const) {
+    const h = harness(); h.seed(UID);
+    const topLevel = h.steps.find((step) => step.name === "topLevel")!;
+    const path = `${collection}/${trialLedgerKey(`${UID}@example.test`)}`;
+    const count = collection === "trialLedger" ? "trialLedgerStripped" : "coachTrialRepliesStripped";
+    for (const value of invalid) {
+      for (const extra of [{}, { uid: UID, text: "private", email: "private@example.test" }]) {
+        const data = { ...extra, ...(value === undefined ? {} : { [field]: value }) };
+        // The import-learning put helper JSON-clones, which would turn NaN/Infinity into null.
+        h.learning.store.set(path, structuredClone(data));
+        const writes = h.writes.length;
+        assert.equal((await topLevel.run(UID, { dryRun: true }))[count], 1);
+        assert.deepEqual(h.learning.store.get(path), data);
+        assert.equal(h.writes.length, writes);
+        assert.equal((await topLevel.run(UID, { dryRun: false }))[count], 1);
+        assert.ok(!h.learning.store.has(path));
+        assert.equal((await topLevel.run(UID, { dryRun: false }))[count], 0);
+      }
+    }
+    for (const value of collection === "trialLedger" ? [0, -1, 1.5] : [0, 7]) {
+      const kept = { [field]: value, ...(collection === "trialLedger" ? { coachCap: COACH_CAP_MARKER } : {}) };
+      h.learning.put(path, kept);
+      const writes = h.writes.length;
+      for (const dryRun of [true, false]) assert.equal((await topLevel.run(UID, { dryRun }))[count], 0);
+      assert.deepEqual(h.learning.store.get(path), kept);
+      assert.equal(h.writes.length, writes);
+    }
+  }
+});
+
+test("deletion preserves the Coach's effective reply count for finite legacy fractions", async () => {
+  for (const [stored, effective] of [[-1, 0], [1.5, 1], [20.5, 20]]) {
+    const h = harness(); h.seed(UID);
+    const path = `coachTrialReplies/${trialLedgerKey(`${UID}@example.test`)}`;
+    h.learning.put(path, { replies: stored, uid: UID, text: "private" });
+    const topLevel = h.steps.find((step) => step.name === "topLevel")!;
+    const writes = h.writes.length;
+    assert.equal((await topLevel.run(UID, { dryRun: true })).coachTrialRepliesStripped, 1);
+    assert.equal(h.writes.length, writes);
+    assert.equal((await topLevel.run(UID, { dryRun: false })).coachTrialRepliesStripped, 1);
+    assert.deepEqual(h.learning.store.get(path), { replies: effective });
+    assert.equal(readCount(stored), readCount(h.learning.store.get(path)?.replies));
+    assert.equal((await topLevel.run(UID, { dryRun: false })).coachTrialRepliesStripped, 0);
+  }
+});
+
+test("unresolved trial email reports a count and still completes account deletion", async () => {
+  const h = harness(); h.seed(UID);
+  h.authUsers.delete(UID);
+  h.learning.put(`users/${UID}`, { email: "   " });
+  const counts = await h.run(); countsOnly(counts);
+  assert.equal(counts.topLevel.trialLedgerUnresolved, 1);
+  assert.equal(counts.topLevel.trialLedgerStripped, 0);
+  assert.equal(counts.topLevel.coachTrialRepliesStripped, 0);
+  assert.equal(counts.topLevel.coachTrialReplies, 1);
+  assert.ok(!h.learning.store.has(`users/${UID}`));
+  assert.deepEqual(counts.auth, { users: 0 });
+});
+
+test("trial stripping transaction failure stops deletion and retries without losing allowed values", async () => {
+  for (const collection of ["trialLedger", "coachTrialReplies"]) {
+    const h = harness(); h.seed(UID);
+    const key = trialLedgerKey(`${UID}@example.test`);
+    h.learning.put(`trialLedger/${key}`, { trialStartedAtMs: 123, coachCap: COACH_CAP_MARKER, text: "private" });
+    h.learning.put(`coachTrialReplies/${key}`, { replies: 7, text: "private" });
+    const path = `${collection}/${key}`, before = structuredClone(h.learning.store.get(path));
+    h.fail(path);
+    await assert.rejects(h.run(), /Firestore delete unavailable/);
+    assert.deepEqual(h.learning.store.get(path), before);
+    assert.ok(h.learning.store.has(`users/${UID}`)); assert.ok(h.authUsers.has(UID));
+    assert.ok(!h.calls.includes("firestore")); assert.ok(!h.calls.includes("auth"));
+    h.fail(null); await h.run();
+    assert.deepEqual(h.learning.store.get(`trialLedger/${key}`), { trialStartedAtMs: 123, coachCap: COACH_CAP_MARKER });
+    assert.deepEqual(h.learning.store.get(`coachTrialReplies/${key}`), { replies: 7 });
+  }
+});
+
 test("production list deletes all account data in order; restore and retries reuse it; other user and retained records survive", async () => {
   const h = harness(), marker = h.seed(UID); h.seed(OTHER);
   // Guard the fixture's coverage against additions to the export inventory.
@@ -257,7 +419,7 @@ test("production list deletes all account data in order; restore and retries reu
   assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
   assert.deepEqual(counts.importLearning, { votes: 1, exposures: 1, seed: 1, legacyVoters: 1, legacyExposures: 1 });
   assert.equal(counts.support.deleted, SUPPORT_COLLECTION_NAMES.length);
-  assert.deepEqual(counts.topLevel, { coachTrialReplies: 1, _importWorkerQueue: 1, _importSourceCleanup: 1, _importWorkerQuarantine: 2, _importWorkerSlots: 1 });
+  assert.deepEqual(counts.topLevel, { trialLedgerStripped: 0, coachTrialRepliesStripped: 0, trialLedgerUnresolved: 0, coachTrialReplies: 1, _importWorkerQueue: 1, _importSourceCleanup: 1, _importWorkerQuarantine: 2, _importWorkerSlots: 1 });
   assert.deepEqual(counts.storage, { files: 5 });
   assert.ok(counts.firestore.documents > 40);
   assert.deepEqual(counts.auth, { users: 1 });
@@ -272,7 +434,8 @@ test("production list deletes all account data in order; restore and retries reu
   assert.deepEqual([...h.stripe.methodData].filter(([, m]) => m.customer === `customer-${OTHER}`), stripeBefore.methods.filter(([, m]) => m.customer === `customer-${OTHER}`));
   const stripeWrites = h.stripe.writes.length, writes = h.writes.length;
   const again = await h.run(); countsOnly(again);
-  assert.ok(Object.values(again).every((step) => Object.values(step).every((count) => count === 0)));
+  assert.equal(again.topLevel.trialLedgerUnresolved, 1);
+  assert.ok(Object.values(again).every((step) => Object.entries(step).every(([name, count]) => name === "trialLedgerUnresolved" || count === 0)));
   assert.equal(h.stripe.writes.length, stripeWrites); assert.equal(h.writes.length, writes);
   h.seed(UID);
   const restored = await redeleteAfterRestore({ log: h.tombstones.log, support: h.support.ctx, steps: h.steps }, { dryRun: false });

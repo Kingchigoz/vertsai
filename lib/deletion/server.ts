@@ -2,7 +2,7 @@
  * One shared list for live deletion and after-restore re-deletion, after the tombstone:
  * stripe first (unions billing/current.customerId with all metadata.uid search matches);
  * importLearning next (needs the private seed); support (keeps cut-down held records);
- * topLevel (uid-owned counters/worker records);
+ * topLevel (strip email-keyed trial records; remove uid-owned counters/worker records);
  * storage (all users/{uid}/ files); firestore (the entire user tree, including missing
  * parents); auth LAST (retain account identity until all earlier work completes).
  * Each step is idempotent; failures stop later steps, and dry runs only read/count.
@@ -38,6 +38,16 @@ export function accountDeletionSteps(log: TombstoneLog = firestoreTombstoneLog()
         const doc = await tx.get(ref);
         if (!doc.exists || (ownerUid !== undefined && doc.data()?.ownerUid !== ownerUid)) return false;
         tx.delete(ref);
+        return true;
+      }),
+      replaceDocument: (path, replacement) => db.runTransaction(async (tx) => {
+        const ref = db.doc(path);
+        const doc = await tx.get(ref);
+        if (!doc.exists) return false;
+        const data = replacement(doc.data() ?? {});
+        if (data === undefined) return false;
+        if (data === null) tx.delete(ref);
+        else tx.set(ref, data);
         return true;
       }),
       recursiveDelete: (path) => db.recursiveDelete(db.doc(path)),

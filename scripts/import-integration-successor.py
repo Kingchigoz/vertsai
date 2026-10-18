@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 BASE='4ccc7217dc145b19af768dc6c7c6eb2df33421c5'
 TREE='b4f3470c56d82bdf3813b6d6c09a577b7775ad33'
-APPROVED='0000000000000000000000000000000000000000000000000000000000000000' # v15-rc-fix1: set to the reviewed-source-v15-rc-fix1 sha256 printed by `inventory`, here and in the helper
+APPROVED='953eeab33197f8dda5aa290055f64ca64f37d8aa48e6f05387b7616f076c10af' # v15-rc-fix1: reviewed-source-v15-rc-fix1 sha256 printed by `inventory`, here and in the helper
 PREFIX='.agent/import-integration-successor/'
 HELPER='tests/helpers/import-integration-successor.ts'
 FIXTURE='tests/fixtures/import-integration-successor-hashes.json'

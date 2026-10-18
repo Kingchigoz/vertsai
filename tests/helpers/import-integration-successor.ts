@@ -14,8 +14,8 @@ export interface IntegrationIO {read?:(path:string)=>Buffer|undefined;stat?:(pat
 const ROOT=fileURLToPath(new URL('../..',import.meta.url));
 export const RELEASED_COMMIT='4ccc7217dc145b19af768dc6c7c6eb2df33421c5';
 const RELEASED_TREE='b4f3470c56d82bdf3813b6d6c09a577b7775ad33';
-/** v15-rc-fix1: set to the reviewed-source-v15-rc-fix1 sha256 printed by offline inventory. */
-const APPROVED_SOURCE_SHA='0000000000000000000000000000000000000000000000000000000000000000';
+/** v15-rc-fix1: exact reviewed-source-v15-rc-fix1 sha256 from the clean registration commit. */
+const APPROVED_SOURCE_SHA='953eeab33197f8dda5aa290055f64ca64f37d8aa48e6f05387b7616f076c10af';
 const V15_RC_SOURCE_SHA='ef55b4e5073b4598534e4ed3effb604dcadb4a5b9c58ac3957843cb98fa76ea4',V15_RC_AUTHORITY_SHA='33e66fead27fa0a946bd7214b86343873575564e00b65fbf666ae5c1512cb32d';
 const V15_FIX1_SOURCE_SHA='be15ae782f28b737d0d1932e45a01520cbacc240203e73e9458e4d43dbf8446b',V15_FIX1_AUTHORITY_SHA='1f2de76f987d5d1b18de9dca9f5433dce77b787dd579285ef40e67e2776af06e';
 const V15_SOURCE_SHA='5bfb7cf31eb0a8b3303873b4dfb18b850ada50eb9029902dfe2ad4efac5fed8a',V15_AUTHORITY_SHA='79d79129d63a325f12c0ada59610715a737d60d2b3a08b74442b609befc53d43';

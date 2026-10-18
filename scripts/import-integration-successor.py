@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 BASE='4ccc7217dc145b19af768dc6c7c6eb2df33421c5'
 TREE='b4f3470c56d82bdf3813b6d6c09a577b7775ad33'
-APPROVED='PENDING_SOPHIA_SOURCE_SHA' # sophia-fix-001: reviewed-source-sophia-fix-001 sha256 printed by `inventory`, here and in the helper
+APPROVED='90113a6214f7deed808004d61f660bc9eadfac6a44ff65c00fc3766e1f9032fb' # sophia-fix-001: reviewed-source-sophia-fix-001 sha256 printed by `inventory`, here and in the helper
 PREFIX='.agent/import-integration-successor/'
 HELPER='tests/helpers/import-integration-successor.ts'
 FIXTURE='tests/fixtures/import-integration-successor-hashes.json'

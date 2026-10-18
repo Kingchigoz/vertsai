@@ -22,7 +22,9 @@ Requests normally arrive through support in the app (a `privacy_request` issue i
 5. Record the date, uid, and returned counts in the deletion log. If a run fails, record the failure and repeat the dry run before continuing. Runs are idempotent: repeating one finishes it.
 6. After verifying completion of the requested account-data work, confirm to the person that their data is deleted.
 
-Tombstones are kept 42 days (`TOMBSTONE_RETENTION_DAYS`, lib/support/deletion-log): weekly backups are kept 35 days and point-in-time recovery 7 days, plus a 7-day margin.
+The five-minute screenshot upload URL wait and repeated deletion in step 4 cover in-flight Storage uploads. Stripe webhooks for a deleted account are refused by the account tombstone guard and acknowledged with HTTP 200; no repeat deletion is needed for them. The guard also removes a billing document if deletion starts between its initial check and the webhook's save.
+
+Tombstones are kept 42 days (`TOMBSTONE_RETENTION_DAYS`, lib/support/deletion-log): weekly backups are kept 35 days and point-in-time recovery 7 days, plus a 7-day margin. After the tombstone expires, the webhook guard no longer applies; this is fine because Stripe stops retrying after 3 days.
 
 Before any restore of the main database, export the deletion-log hold copies and record their count, so the restore can be checked against them:
 

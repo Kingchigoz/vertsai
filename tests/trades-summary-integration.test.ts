@@ -13,7 +13,15 @@ it("presentation accepts exact DTO, hides only ready empty scope, retains frames
 it("all30exact equality/day-direction indexes retain ordering and matching implicit document suffix",()=>{
  const value=JSON.parse(read("firestore.indexes.json"));const equalities=["accountId","capitalKind","market","status"];
  for(let mask=1;mask<16;mask++)for(const direction of ["ASCENDING","DESCENDING"]){const fields=[...equalities.filter((_,i)=>mask&(1<<i)).map(fieldPath=>({fieldPath,order:"ASCENDING"})),{fieldPath:"tradingDay",order:direction}];assert.ok(value.indexes.some((index:{collectionGroup:string;queryScope:string;fields:unknown[]})=>index.collectionGroup === "trades"&&index.queryScope === "COLLECTION"&&JSON.stringify(index.fields) === JSON.stringify(fields)),`${mask}:${direction}`);assert.equal(fields.at(-1)!.order,direction);}
- assert.equal(value.indexes.length,48);assert.equal(value.fieldOverrides.length,22);
+ const supportFields=[
+  ["urgent","resolvedAt","createdAt"],
+  ["privacyRequest","resolvedAt","privacyDueAt"],
+  ["ownerEmail","resolvedAt","deadlineAt"],
+  ["ownerEmail","privacyRequest","resolvedAt","privacyDueAt"],
+ ];
+ assert.deepEqual(value.indexes.filter((index:{collectionGroup:string})=>index.collectionGroup==="supportIssues"),supportFields.map(fields=>({collectionGroup:"supportIssues",queryScope:"COLLECTION",fields:fields.map(fieldPath=>({fieldPath,order:"ASCENDING"}))})));
+ assert.equal(value.indexes.filter((index:{collectionGroup:string})=>index.collectionGroup!=="supportIssues").length,48);
+ assert.equal(value.indexes.length,52);assert.equal(value.fieldOverrides.length,22);
 });
 it("account financial-group aggregation has an index covering its filters and both sum fields",()=>{
  const value=JSON.parse(read("firestore.indexes.json"));

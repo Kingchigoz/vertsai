@@ -8,7 +8,7 @@ import {mkdirSync,writeFileSync,symlinkSync} from 'node:fs';
 import {IMPORT_INTEGRATION_PINS,validatePending,IMPORT_REPLAY_MAX_MS,IntegrationReplayGuard,executeIsolatedReplayProcess,integrationHash,inverseIntegrationBytes,validateCurrentImportIntegration,validateIntegrationFile,validateReleasedIntegrationReplay,type ReleasedIntegrationReplay} from './helpers/import-integration-successor.ts';
 
 it('authenticates the exact reviewed current closure and immutable released evidence',()=>{
- const base=validateCurrentImportIntegration();assert.equal(IMPORT_INTEGRATION_PINS.continued.length,146);assert.equal(IMPORT_INTEGRATION_PINS.added.length,168);assert.deepEqual(IMPORT_INTEGRATION_PINS.pendingAcceptance,[]);assert.ok(IMPORT_INTEGRATION_PINS.added.some(f=>f.path==='tests/import-tradovate-demo-trade.test.ts'),'v6: TD01 bytes pinned');
+ const base=validateCurrentImportIntegration();assert.equal(IMPORT_INTEGRATION_PINS.continued.length,146);assert.equal(IMPORT_INTEGRATION_PINS.added.length,169);assert.deepEqual(IMPORT_INTEGRATION_PINS.pendingAcceptance,[]);assert.ok(IMPORT_INTEGRATION_PINS.added.some(f=>f.path==='tests/import-tradovate-demo-trade.test.ts'),'v6: TD01 bytes pinned');
  const protectedFile=base.find(f=>f.path==='tests/fixtures/trades-checkpoint-successor-hashes.json')!;assert.equal(protectedFile.sha256,'269c7f3ec8d3d18a13ffc480b9fe104a0f500a1e49147626a45767cfb115950f');
 });
 it('rejects changed reviewed bytes, missing sources, symlinks and permission changes at the implicated path',()=>{

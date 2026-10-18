@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "step": "Sophia interaction fix 001",
+  "priorReleasedCommit": "e7216e432c4903215e9a6772b3553fcdde4ae882",
+  "sophiaFixCommit": "8693e879b49d7a94845612c0e0b58417bee0b792",
+  "approval": "King authorized the local Sophia interaction changes and one ordinary full suite before local seal. Nora independently reviewed the exact source and actual-component UI. All nine historical replays previously passed; no replay rerun, push, deployment, production release, or configuration change is authorized.",
+  "state": "registered-not-executed"
+}

@@ -1,50 +1,33 @@
-import { AUTO_RESOLVE_DAYS, DAY_MS, HOLD_REASONS, HOLD_REVIEW_DAYS, ISSUE_STATUSES, PRIVACY_REQUEST } from "./model.ts";
 import type { IssueCounts } from "./store.ts";
 
 export type CountFilter = readonly [field: string, op: "==" | "<" | "<=" | "in", value: unknown];
-/** OR of AND clauses. Firestore's OR counts matching documents once, including overlaps. */
+/** Each count below is one AND clause; no OR of range queries. */
 export type CountQuery = readonly (readonly CountFilter[])[];
 
+/**
+ * Open means stored resolvedAt == null, including waiting-on-trader issues past day 14 until
+ * settled. Otherwise overdue matches isOverdue for model-shaped records: acceptance or privacy due.
+ * talkToPerson always writes a boolean privacyRequest, with privacyDueAt set iff it is true.
+ * It also makes category privacy_request imply privacyRequest; deadlineFor then gives that category
+ * deadlineAt == privacyDueAt. Urgent privacy requests instead have deadlineAt < privacyDueAt.
+ * Thus Q1 = privacy due, Q2 = unowned acceptance due, and Q3 = Q1 ∩ Q2 because privacy requests
+ * have deadlineAt <= privacyDueAt. All three are needed: owned late privacy, unowned ordinary,
+ * and overlapping unowned late privacy records respectively. No auto-resolution subtraction.
+ * Legacy records missing resolvedAt are excluded by == null.
+ */
 export async function countQueue(now: Date, count: (query: CountQuery) => Promise<number>): Promise<IssueCounts> {
   const unresolved: CountFilter = ["resolvedAt", "==", null];
-  const held: CountFilter = ["holdReason", "in", HOLD_REASONS];
-  const reviewCutoff = new Date(now.getTime() - HOLD_REVIEW_DAYS * DAY_MS);
-  const waitingCutoff = new Date(now.getTime() - AUTO_RESOLVE_DAYS * DAY_MS);
+  const privacy: CountFilter = ["privacyRequest", "==", true];
+  const unowned: CountFilter = ["ownerEmail", "==", null];
   const privacyLate: CountFilter = ["privacyDueAt", "<", now];
-  const acceptanceLate: CountQuery = [
-    [["deadlineAt", "<", now], ["category", "==", PRIVACY_REQUEST]],
-    [["deadlineAt", "<", now], ["ownerEmail", "==", null]],
-  ];
-  // Subtract overdue waiting-on-trader records from each open aggregate. This exactly matches
-  // resolvedAtOf for model-shaped records, even before/after the page's lazy autoResolve writes.
-  // No full issue scan or settling is needed. Missing/null waitingSince never closes an issue.
-  const openCount = async (query: CountQuery): Promise<number> => {
-    const base = query.map((clause) => [unresolved, ...clause]);
-    const stale = base.map((clause) => [...clause, ["status", "==", "waiting on trader"] as const, ["waitingSince", "<=", waitingCutoff] as const]);
-    const [storedOpen, autoClosed] = await Promise.all([count(base), count(stale)]);
-    return storedOpen - autoClosed;
-  };
-  const [total, open, urgentOpen, privacyOpen, overdue, onHold, holdsDueForReview, statuses] = await Promise.all([
+  const [total, open, urgentOpen, privacyOpen, q1, q2, q3] = await Promise.all([
     count([[]]),
-    openCount([[]]),
-    openCount([[["urgent", "==", true]]]),
-    openCount([[["category", "==", PRIVACY_REQUEST]], [["privacyRequest", "==", true]]]),
-    // Count the union by inclusion/exclusion. Putting different range fields in a single OR
-    // would implicitly order by both and omit legacy records without optional privacyDueAt.
-    Promise.all([
-      openCount([[privacyLate]]),
-      openCount(acceptanceLate),
-      openCount(acceptanceLate.map((clause) => [privacyLate, ...clause])),
-    ]).then(([privacy, acceptance, both]) => privacy + acceptance - both),
-    count([[held]]),
-    Promise.all([
-      count([[held, ["holdReviewedAt", "<=", reviewCutoff]]]),
-      count([[held, ["holdReviewedAt", "==", null], ["holdStartedAt", "<=", reviewCutoff]]]),
-    ]).then(([reviewed, unreviewed]) => reviewed + unreviewed),
-    Promise.all(ISSUE_STATUSES.map(async (status) => [status, await count([[["status", "==", status]]])] as const)),
+    count([[unresolved]]),
+    count([[unresolved, ["urgent", "==", true]]]),
+    count([[privacy, unresolved]]),
+    count([[privacy, unresolved, privacyLate]]),
+    count([[unowned, unresolved, ["deadlineAt", "<", now]]]),
+    count([[unowned, privacy, unresolved, privacyLate]]),
   ]);
-  // Exact for SupportIssue's stored nullable fields and valid hold reasons. Legacy records missing
-  // resolvedAt/ownerEmail/holdReviewedAt are excluded by == null (Firestore excludes absent fields).
-  // Legacy privacy categories are included even without privacyRequest. No summary-text inference.
-  return { total, open, urgentOpen, privacyOpen, overdue, onHold, holdsDueForReview, byStatus: Object.fromEntries(statuses) };
+  return { total, open, urgentOpen, privacyOpen, overdue: q1 + q2 - q3 };
 }

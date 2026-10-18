@@ -6,7 +6,7 @@ import { getAdminDb } from "@/lib/firestore/admin";
 
 import { decodeIssueCursor, encodeIssueCursor, SUPPORT_QUEUE_PAGE_SIZE } from "./queue-page.ts";
 import { countQueue } from "./queue-counts.ts";
-import { HOLD_REASONS, type SupportCollection } from "./model.ts";
+import { DAY_MS, HOLD_REASONS, HOLD_REVIEW_DAYS, SUPPORT_COLLECTIONS as C, type SupportCollection } from "./model.ts";
 import type { SupportContext, SupportDoc, SupportStore, SupportTx } from "./store.ts";
 
 /**
@@ -24,10 +24,13 @@ function toDates(value: unknown): unknown {
   return value;
 }
 
-function clean(doc: SupportDoc): DocumentData {
+export function toFirestoreDoc(collection: SupportCollection, doc: SupportDoc): DocumentData {
   const { id: _id, ...rest } = doc;
   void _id;
-  return stripUndefined(rest);
+  // Full sets must preserve the explicit nulls used by queue equality filters.
+  return stripUndefined(collection === C.issues
+    ? { ...rest, resolvedAt: rest.resolvedAt ?? null, ownerEmail: rest.ownerEmail ?? null, holdReviewedAt: rest.holdReviewedAt ?? null }
+    : rest);
 }
 
 function stripUndefined(value: Record<string, unknown>): DocumentData {
@@ -55,7 +58,7 @@ export function firestoreSupportStore(db: Firestore = getAdminDb()): SupportStor
             return snap.docs.map((d) => read(d.id, d.data()));
           },
           set(collection: SupportCollection, doc: SupportDoc) {
-            transaction.set(db.collection(collection).doc(doc.id), clean(doc));
+            transaction.set(db.collection(collection).doc(doc.id), toFirestoreDoc(collection, doc));
           },
           delete(collection: SupportCollection, id: string) {
             transaction.delete(db.collection(collection).doc(id));
@@ -78,19 +81,21 @@ export function firestoreSupportStore(db: Firestore = getAdminDb()): SupportStor
     issueCounts(now) {
       return countQueue(now, async (clauses) => {
         // Equality-only filters use single-field index merging. Every equality + range clause
-        // has an explicit composite in firestore.indexes.json (including stale-wait subtraction).
+        // has an explicit composite in firestore.indexes.json.
         const collection = db.collection("supportIssues");
-        const query = clauses.some((clause) => clause.length === 0) ? collection : collection.where(Filter.or(...clauses.map((clause) =>
-          Filter.and(...clause.map(([field, op, value]) => Filter.where(field, op, value instanceof Date ? Timestamp.fromDate(value) : value))),
-        )));
+        const [clause] = clauses;
+        const query = clause.length === 0 ? collection : collection.where(Filter.and(
+          ...clause.map(([field, op, value]) => Filter.where(field, op, value instanceof Date ? Timestamp.fromDate(value) : value)),
+        ));
         return (await query.count().get()).data().count;
       });
     },
-    async issueHoldState(activeCopyIds) {
+    async issueHoldState(activeCopyIds, now) {
       // Read only the held subset (single-field index), not the queue. The subset scales with
-      // actual holds; projection avoids issue content. Copy ids outside it get existence-only
-      // lookups in batches of at most 100, so an off-page record is never mistaken for deletion.
-      const held = await db.collection("supportIssues").where("holdReason", "in", HOLD_REASONS).select("holdReason").get();
+      // actual holds; projection avoids issue content and also serves both hold counts. Copy ids
+      // outside it get existence-only lookups in batches of at most 100, so an off-page record
+      // is never mistaken for deletion.
+      const held = await db.collection("supportIssues").where("holdReason", "in", HOLD_REASONS).select("holdReason", "holdReviewedAt", "holdStartedAt").get();
       const heldIds = new Set(held.docs.map((d) => d.id));
       const existingCopyIds = new Set(activeCopyIds.filter((id) => heldIds.has(id)));
       const remaining = activeCopyIds.filter((id) => !heldIds.has(id));
@@ -98,7 +103,13 @@ export function firestoreSupportStore(db: Firestore = getAdminDb()): SupportStor
         const snapshots = await db.getAll(...remaining.slice(i, i + 100).map((id) => db.collection("supportIssues").doc(id)), { fieldMask: ["holdReason"] });
         for (const snap of snapshots) if (snap.exists) existingCopyIds.add(snap.id);
       }
-      return { heldIds, existingCopyIds };
+      const cutoff = now.getTime() - HOLD_REVIEW_DAYS * DAY_MS;
+      const holdsDueForReview = held.docs.filter((d) => {
+        const data = read(d.id, d.data());
+        const since = data.holdReviewedAt ?? data.holdStartedAt;
+        return since instanceof Date && since.getTime() <= cutoff;
+      }).length;
+      return { heldIds, existingCopyIds, holdsDueForReview };
     },
     async issuePage(cursor) {
       // Matching descending directions use the existing createdAt single-field index.

@@ -39,11 +39,12 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
       <header>
         <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">Support</h1>
         <p className="text-muted mt-3 text-small">
-          {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
+          {counts.total} issues · {counts.open} open (incl. waiting on trader) · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue (incl. waiting on trader) · {counts.onHold} on hold ·{" "}
           {counts.holdsDueForReview} holds due for review
           {holdStatus.available ? ` · ${counts.holdsOutOfSync} holds out of sync` : ""}
           {counts.activeHoldCopiesWithoutRecord ? ` · ${counts.activeHoldCopiesWithoutRecord} active hold copies with no record` : ""}
         </p>
+        <p className="text-muted mt-2 text-small">Overdue means not accepted by the 4h/48h deadline, or a privacy request past its 30-day due date. Counts use stored resolution state, so issues waiting on the trader past day 14 count until settled.</p>
       </header>
       {!holdStatus.available ? <p role="status" className="text-caution text-small">{HOLD_STATUS_UNAVAILABLE}</p> : null}
       <nav className="flex gap-2" aria-label="Views">

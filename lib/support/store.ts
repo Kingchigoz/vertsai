@@ -25,10 +25,10 @@ export interface SupportStore {
   issuePage(cursor?: string | null): Promise<{ issues: SupportDoc[]; nextCursor: string | null }>;
   /** Oldest 50 urgent records with resolvedAt == null; callers derive/settle open-ness. */
   urgentIssues(): Promise<SupportDoc[]>;
-  /** Whole-collection aggregates, independent of pagination and lazy resolution write-back. */
+  /** Whole-collection stored-state aggregates, after any bounded lazy resolution write-back. */
   issueCounts(now: Date): Promise<IssueCounts>;
-  /** Held-record ids plus existence of the supplied active-copy ids; no issue settling. */
-  issueHoldState(activeCopyIds: readonly string[]): Promise<{ heldIds: Set<string>; existingCopyIds: Set<string> }>;
+  /** Held-record ids/review count plus existence of supplied active-copy ids; no issue settling. */
+  issueHoldState(activeCopyIds: readonly string[], now: Date): Promise<{ heldIds: Set<string>; existingCopyIds: Set<string>; holdsDueForReview: number }>;
 }
 
 export interface IssueCounts {
@@ -37,9 +37,6 @@ export interface IssueCounts {
   urgentOpen: number;
   privacyOpen: number;
   overdue: number;
-  onHold: number;
-  holdsDueForReview: number;
-  byStatus: Record<string, number>;
 }
 
 export interface SupportContext {

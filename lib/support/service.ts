@@ -540,7 +540,6 @@ export interface Queue {
     holdsDueForReview: number;
     holdsOutOfSync: number | null;
     activeHoldCopiesWithoutRecord: number | null;
-    byStatus: Record<string, number>;
   };
 }
 
@@ -574,10 +573,12 @@ export function queueRow(issue: SupportIssue, now: Date, holds?: ReadonlyMap<str
 
 /** Whole-queue aggregates and hold comparisons; never inferred from the displayed records. */
 async function queueCounts(ctx: SupportContext, now: Date, holds?: ReadonlyMap<string, HoldCopy>): Promise<Queue["counts"]> {
-  const counts = await ctx.store.issueCounts(now);
+  const activeIds = new Set([...(holds ?? [])].filter(([, copy]) => holdCopyActive(copy)).map(([id]) => id));
+  const [aggregates, { heldIds, existingCopyIds, holdsDueForReview }] = await Promise.all([
+    ctx.store.issueCounts(now), ctx.store.issueHoldState([...activeIds], now),
+  ]);
+  const counts = { ...aggregates, onHold: heldIds.size, holdsDueForReview };
   if (!holds) return { ...counts, holdsOutOfSync: null, activeHoldCopiesWithoutRecord: null };
-  const activeIds = new Set([...holds].filter(([, copy]) => holdCopyActive(copy)).map(([id]) => id));
-  const { heldIds, existingCopyIds } = await ctx.store.issueHoldState([...activeIds]);
   return {
     ...counts,
     holdsOutOfSync: [...heldIds].filter((id) => !activeIds.has(id)).length + [...existingCopyIds].filter((id) => !heldIds.has(id)).length,

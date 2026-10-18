@@ -85,6 +85,68 @@ describe("SAZ-02 new non-critical issue cap", () => {
     await refusedWithoutWrites(m, () => create(m));
   });
 
+  it("N1: all seven critical routes leave issue usage unchanged at counts 0 through 9", async () => {
+    for (let count = 0; count < 10; count++) {
+      const m = memoryContext();
+      await fill(m, count);
+      const usage = structuredClone(m.docs("supportUsage"));
+      const key = issueUsageId(T.uid, m.now);
+      const counter = structuredClone(m.col("supportUsage").get(key));
+      const unchanged = () => {
+        assert.deepEqual(m.col("supportUsage").get(key), counter, `issue counter unchanged at ${count}`);
+        assert.deepEqual(m.docs("supportUsage"), usage);
+      };
+      for (const [question, category] of [
+        ["I think my account was hacked", "security"],
+        ["I was charged twice this month", "payment failure"],
+        ["I can see another trader's trades in my account", "security"],
+        ["I'm locked out of my account", "login failure"],
+      ]) {
+        const result = await S.askSophia(m.ctx, T, { chatId: null, question }, { articles: [], rephrase: async () => assert.fail("no model call") });
+        assert.ok(result.issueId);
+        const issue = m.col("supportIssues").get(result.issueId)!;
+        assert.equal(issue.urgent, true);
+        assert.equal(issue.category, category);
+        unchanged();
+      }
+      for (const category of ["security", "payment failure", "login failure"]) {
+        const issue = await S.talkToPerson(m.ctx, T, { chatId: null, category, summary: "An urgent problem" });
+        assert.equal(issue.urgent, true);
+        assert.equal(issue.category, category);
+        unchanged();
+      }
+      assert.equal(m.docs("supportIssues").length, count + 7, "each route creates an issue");
+    }
+  });
+
+  it("N2: invalid chat handoffs below the cap leave usage, writes and issues unchanged", async () => {
+    for (const kind of ["foreign", "missing", "ended/already linked"]) {
+      const m = memoryContext();
+      await fill(m, 3);
+      const chat = await S.askSophia(m.ctx, T, { chatId: null, question: "How does the calendar work?" }, { articles: [] });
+      let chatId = chat.chatId!;
+      if (kind === "missing") chatId = "missing-chat";
+      else {
+        const doc = m.col("supportChats").get(chatId)!;
+        m.put("supportChats", { ...doc, ...(kind === "foreign"
+          ? { uid: "another-trader" }
+          : { issueId: m.docs("supportIssues")[0]!.id, resolvedAt: m.now }) });
+      }
+      const usage = structuredClone(m.docs("supportUsage"));
+      assert.equal(m.col("supportUsage").get(issueUsageId(T.uid, m.now))!.count, 3);
+      const issues = structuredClone(m.docs("supportIssues"));
+      const writes = [...m.writes];
+      const snapshot = m.snapshot();
+      await assert.rejects(create(m, chatId), (error: unknown) => kind === "ended/already linked"
+        ? error instanceof Error && error.message === "this chat already has an issue"
+        : error instanceof S.SupportNotFound);
+      assert.deepEqual(m.docs("supportUsage"), usage, kind);
+      assert.deepEqual(m.writes, writes, kind);
+      assert.deepEqual(m.docs("supportIssues"), issues, kind);
+      assert.equal(m.snapshot(), snapshot, `all records unchanged: ${kind}`);
+    }
+  });
+
   it("two parallel creations at count 9 cannot both succeed (the memory store serialises transactions)", async () => {
     const m = memoryContext();
     await fill(m, 9);

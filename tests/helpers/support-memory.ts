@@ -9,7 +9,7 @@ import type { HoldCopy, Tombstone, TombstoneLog } from "../../lib/support/deleti
 import { tombstoneId } from "../../lib/support/deletion-log.ts";
 import { decodeIssueCursor, encodeIssueCursor, SUPPORT_QUEUE_PAGE_SIZE } from "../../lib/support/queue-page.ts";
 import { countQueue } from "../../lib/support/queue-counts.ts";
-import { HOLD_REASONS, type SupportCollection } from "../../lib/support/model.ts";
+import { DAY_MS, HOLD_REASONS, HOLD_REVIEW_DAYS, type SupportCollection } from "../../lib/support/model.ts";
 import type { SupportContext, SupportDoc, SupportStore, SupportTx } from "../../lib/support/store.ts";
 
 export const DAY = 86_400_000;
@@ -86,9 +86,14 @@ export function memoryStore() {
         return actual instanceof Date && value instanceof Date && (op === "<" ? actual < value : actual <= value);
       }))).length);
     },
-    async issueHoldState(activeCopyIds) {
+    async issueHoldState(activeCopyIds, now) {
+      const held = [...col("supportIssues").values()].filter((d) => HOLD_REASONS.includes(d.holdReason as typeof HOLD_REASONS[number]));
       return {
-        heldIds: new Set([...col("supportIssues").values()].filter((d) => HOLD_REASONS.includes(d.holdReason as typeof HOLD_REASONS[number])).map((d) => d.id)),
+        heldIds: new Set(held.map((d) => d.id)),
+        holdsDueForReview: held.filter((d) => {
+          const since = d.holdReviewedAt ?? d.holdStartedAt;
+          return since instanceof Date && since.getTime() <= now.getTime() - HOLD_REVIEW_DAYS * DAY_MS;
+        }).length,
         existingCopyIds: new Set(activeCopyIds.filter((id) => col("supportIssues").has(id))),
       };
     },

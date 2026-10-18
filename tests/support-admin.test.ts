@@ -6,6 +6,7 @@ import { join } from "node:path";
 import * as adminConfig from "../lib/support/admin-config.ts";
 import * as lifecycle from "../lib/support/lifecycle.ts";
 import * as service from "../lib/support/service.ts";
+import * as holdStatus from "../lib/support/hold-status.ts";
 import { loadLearningAction } from "./helpers/import-learning-harness.ts";
 import { memoryContext, memoryLog } from "./helpers/support-memory.ts";
 import type { TombstoneLog } from "../lib/support/deletion-log.ts";
@@ -41,6 +42,7 @@ function actions(session: Session, ctx: unknown, log: TombstoneLog | null = null
     "@/lib/deletion/tombstone-log": { firestoreTombstoneLog: () => (log === null ? assert.fail("a refused request must not reach the deletion log") : log) },
     "@/lib/support/firestore-store": { supportContext: () => (ctx === null ? assert.fail("a refused request must not reach the store") : ctx) },
     "@/lib/support/lifecycle": lifecycle,
+    "@/lib/support/hold-status": holdStatus,
     "@/lib/support/service": service,
   });
 }

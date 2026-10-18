@@ -46,7 +46,7 @@ export function importLearningHarness() {
 /** Unlike historical loaders, this does not replace the billing boundary with a no-op. */
 export function loadLearningAction(path: string,dependencies: Record<string,unknown>) {
   const exports: Record<string,(...args:unknown[])=>Promise<unknown>>={};
-  const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText;
+  const code=ts.transpileModule(readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022,jsx:ts.JsxEmit.ReactJSX}}).outputText;
   runInThisContext(`(function(exports,require){${code}\n})`,{filename:path})(exports,(name:string)=>{assert.ok(Object.hasOwn(dependencies,name),`Unexpected action dependency ${name}`);return dependencies[name];});
   return exports;
 }

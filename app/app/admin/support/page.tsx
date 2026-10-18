@@ -4,7 +4,8 @@ import { AppPage } from "@/components/layout/AppPage";
 import { requireSupportAdminPage } from "@/lib/support/admin-gate";
 import { supportContext } from "@/lib/support/firestore-store";
 import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
-import { HOLD_OUT_OF_SYNC } from "@/lib/support/copy";
+import { HOLD_OUT_OF_SYNC, HOLD_STATUS_UNAVAILABLE } from "@/lib/support/copy";
+import { loadHoldStatus } from "@/lib/support/hold-status";
 import { categoryLabel } from "@/lib/support/model";
 import { listQueue } from "@/lib/support/service";
 
@@ -27,7 +28,8 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
   const params = await searchParams;
   const view = params.view === "incident" || params.view === "privacy" || params.view === "holds" ? params.view : "all";
   const cursor = typeof params.cursor === "string" ? params.cursor : null;
-  const { rows, counts, nextCursor } = await listQueue(supportContext(), view, await firestoreTombstoneLog().listHolds(), cursor);
+  const holdStatus = await loadHoldStatus(() => firestoreTombstoneLog().listHolds());
+  const { rows, counts, nextCursor } = await listQueue(supportContext(), view, holdStatus.value, cursor);
   const pageHref = (next?: string) => `/app/admin/support?${new URLSearchParams({ view, ...(next ? { cursor: next } : {}) })}`;
 
   return (
@@ -36,10 +38,12 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
         <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">Support</h1>
         <p className="text-muted mt-3 text-small">
           On this page: {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
-          {counts.holdsDueForReview} holds due for review · {counts.holdsOutOfSync} holds out of sync
+          {counts.holdsDueForReview} holds due for review
+          {holdStatus.available ? ` · ${counts.holdsOutOfSync} holds out of sync` : ""}
           {counts.activeHoldCopiesOutsidePage ? ` · ${counts.activeHoldCopiesOutsidePage} active hold copies outside this page` : ""}
         </p>
       </header>
+      {!holdStatus.available ? <p role="status" className="text-caution text-small">{HOLD_STATUS_UNAVAILABLE}</p> : null}
       <nav className="flex gap-2" aria-label="Views">
         {VIEWS.map((v) => (
           <Link key={v.id} href={v.id === "all" ? "/app/admin/support" : `/app/admin/support?view=${v.id}`} aria-current={v.id === view ? "page" : undefined} className={v.id === view ? "bg-surface-raised text-text rounded-full px-3.5 py-1.5 text-small font-medium" : "text-muted hover:text-text rounded-full px-3.5 py-1.5 text-small"}>

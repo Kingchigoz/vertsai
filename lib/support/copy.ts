@@ -58,3 +58,4 @@ export const ADMIN_BUTTON = "Admin";
 
 /** Admin dashboard: an issue and its hold copy (deletion-log `holds/`) disagree. */
 export const HOLD_OUT_OF_SYNC = "Hold out of sync";
+export const HOLD_STATUS_UNAVAILABLE = "Hold status unavailable — deletion-log database not reachable.";

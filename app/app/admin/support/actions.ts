@@ -7,6 +7,7 @@ import { supportAdminEmails } from "@/lib/support/admin-config";
 import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
 import { supportContext } from "@/lib/support/firestore-store";
 import { SupportTransitionError } from "@/lib/support/lifecycle";
+import { requireAvailableHoldLog } from "@/lib/support/hold-status";
 import { applyAdminOp, liftIssueHold, liftOutOfSyncHold, placeIssueHold, reapplyIssueHold, type AdminOp } from "@/lib/support/service";
 
 /**
@@ -88,12 +89,14 @@ function revalidateIssue(issueId: string): void {
 export async function placeHoldAction(formData: FormData): Promise<void> {
   const admin = await requireSupportAdmin();
   const issueId = issueIdOf(formData);
-  await placeIssueHold(supportContext(), firestoreTombstoneLog(), admin, issueId, formData.get("reason"));
+  const log = await requireAvailableHoldLog(firestoreTombstoneLog, issueId);
+  await placeIssueHold(supportContext(), log, admin, issueId, formData.get("reason"));
   revalidateIssue(issueId);
 }
 
 export async function markHoldReviewedAction(formData: FormData): Promise<void> {
   const admin = await requireSupportAdmin();
+  await requireAvailableHoldLog(firestoreTombstoneLog, issueIdOf(formData));
   await apply(admin, formData, { op: "markHoldReviewed" });
 }
 
@@ -101,7 +104,8 @@ export async function markHoldReviewedAction(formData: FormData): Promise<void> 
 export async function liftHoldAction(formData: FormData): Promise<void> {
   const admin = await requireSupportAdmin();
   const issueId = issueIdOf(formData);
-  await liftIssueHold(supportContext(), firestoreTombstoneLog(), admin, issueId);
+  const log = await requireAvailableHoldLog(firestoreTombstoneLog, issueId);
+  await liftIssueHold(supportContext(), log, admin, issueId);
   revalidateIssue(issueId);
 }
 
@@ -109,7 +113,8 @@ export async function liftHoldAction(formData: FormData): Promise<void> {
 export async function reapplyHoldAction(formData: FormData): Promise<void> {
   const admin = await requireSupportAdmin();
   const issueId = issueIdOf(formData);
-  await reapplyIssueHold(supportContext(), firestoreTombstoneLog(), admin, issueId);
+  const log = await requireAvailableHoldLog(firestoreTombstoneLog, issueId);
+  await reapplyIssueHold(supportContext(), log, admin, issueId);
   revalidateIssue(issueId);
 }
 
@@ -117,6 +122,7 @@ export async function reapplyHoldAction(formData: FormData): Promise<void> {
 export async function liftOutOfSyncHoldAction(formData: FormData): Promise<void> {
   const admin = await requireSupportAdmin();
   const issueId = issueIdOf(formData);
-  await liftOutOfSyncHold(supportContext(), firestoreTombstoneLog(), admin, issueId);
+  const log = await requireAvailableHoldLog(firestoreTombstoneLog, issueId);
+  await liftOutOfSyncHold(supportContext(), log, admin, issueId);
   revalidateIssue(issueId);
 }

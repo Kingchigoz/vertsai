@@ -523,6 +523,8 @@ export interface QueueRow {
 }
 
 export interface Queue {
+  /** False means hold copies could not be checked; comparison counts are then unknown (null). */
+  holdsAvailable: boolean;
   nextCursor: string | null;
   rows: QueueRow[];
   counts: {
@@ -533,9 +535,9 @@ export interface Queue {
     overdue: number;
     onHold: number;
     holdsDueForReview: number;
-    holdsOutOfSync: number;
+    holdsOutOfSync: number | null;
     /** Active hold copies with no record on this page; absence does not imply deletion. */
-    activeHoldCopiesOutsidePage: number;
+    activeHoldCopiesOutsidePage: number | null;
     byStatus: Record<string, number>;
   };
 }
@@ -581,8 +583,8 @@ export function queueCounts(rows: readonly QueueRow[], holds?: ReadonlyMap<strin
     overdue: rows.filter((r) => r.overdue).length,
     onHold: rows.filter((r) => r.onHold).length,
     holdsDueForReview: rows.filter((r) => r.holdDueForReview).length,
-    holdsOutOfSync: rows.filter((r) => r.holdOutOfSync).length,
-    activeHoldCopiesOutsidePage: holds ? [...holds].filter(([id, c]) => holdCopyActive(c) && !ids.has(id)).length : 0,
+    holdsOutOfSync: holds ? rows.filter((r) => r.holdOutOfSync).length : null,
+    activeHoldCopiesOutsidePage: holds ? [...holds].filter(([id, c]) => holdCopyActive(c) && !ids.has(id)).length : null,
     byStatus,
   };
 }
@@ -609,7 +611,7 @@ export async function listQueue(ctx: SupportContext, view: "all" | "incident" | 
   const rows = shown.sort(
     (a, b) => Number(b.holdOutOfSync) - Number(a.holdOutOfSync) || open(b, b.urgent) - open(a, a.urgent) || open(b, b.privacyRequest) - open(a, a.privacyRequest) || Number(b.overdue) - Number(a.overdue) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  return { rows, counts: queueCounts(all, holds), nextCursor: page.nextCursor };
+  return { rows, counts: queueCounts(all, holds), nextCursor: page.nextCursor, holdsAvailable: holds !== undefined };
 }
 
 export interface AdminIssueView {
@@ -622,7 +624,7 @@ export interface AdminIssueView {
   shared: SupportDoc[];
 }
 
-export async function adminIssueView(ctx: SupportContext, issueId: string, holdCopy: HoldCopy | null = null): Promise<AdminIssueView> {
+export async function adminIssueView(ctx: SupportContext, issueId: string, holdCopy: HoldCopy | null = null, holdsAvailable = true): Promise<AdminIssueView> {
   const issue = await settleIssue(ctx, issueId);
   const data = await ctx.store.run(async (tx) => ({
     messages: await tx.where(C.messages, "issueId", issueId),
@@ -634,7 +636,7 @@ export async function adminIssueView(ctx: SupportContext, issueId: string, holdC
   return {
     issue,
     holdCopy,
-    row: queueRow(issue, ctx.now(), new Map(holdCopy ? [[issueId, holdCopy]] : [])),
+    row: queueRow(issue, ctx.now(), holdsAvailable ? new Map(holdCopy ? [[issueId, holdCopy]] : []) : undefined),
     messages: data.messages.sort((a, b) => t(a, "createdAt") - t(b, "createdAt")),
     notes: data.notes.sort((a, b) => t(a, "createdAt") - t(b, "createdAt")),
     audit: data.audit.sort((a, b) => t(a, "at") - t(b, "at")),

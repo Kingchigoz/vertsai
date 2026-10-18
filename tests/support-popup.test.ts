@@ -61,7 +61,7 @@ describe("SUP-UI-002 Ask Sophia popup", () => {
 
   it("only the popup surface skips the redirect; the page path redirects exactly as before", () => {
     const ask = actions.slice(actions.indexOf("export async function askSophiaAction"), actions.indexOf("export async function sophiaChatAction"));
-    assert.match(ask, /formData\.get\("surface"\) === "popup"\) return \{ chatId: result\.chatId, issueId: result\.issueId, limited: result\.limited \}/);
+    assert.match(ask, /formData\.get\("surface"\) === "popup"\) return \{ chatId: result\.chatId, issueId: result\.issueId, limited: result\.limited, issueLimit: false \}/);
     assert.equal(ask.match(/await askSophia\(/g)?.length, 1, "one call to the same service");
     assert.match(ask, /redirect\(`\/app\/support\/issues\/\$\{encodeURIComponent\(result\.issueId\)\}`\)/);
     assert.match(ask, /redirect\(`\/app\/support\$\{params\.size \? `\?\$\{params\}` : ""\}`\)/);

@@ -5,7 +5,7 @@ import { Minus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { sophiaChatAction, type SophiaPopupChat, type SophiaPopupResult } from "@/app/app/support/actions";
-import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_NAME, SOPHIA_POPUP_GREETING, TALK_TO_PERSON } from "@/lib/support/copy";
+import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_NAME, SOPHIA_POPUP_GREETING, SUPPORT_ISSUE_LIMIT_REACHED, TALK_TO_PERSON } from "@/lib/support/copy";
 
 import { SophiaAskForm } from "./SophiaAskForm";
 import { SophiaBadge } from "./SophiaBadge";
@@ -23,6 +23,7 @@ const INPUT_ID = "sophia-popup-question";
 export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMinimize: () => void; onClose: () => void }) {
   const [chat, setChat] = useState<SophiaPopupChat | null>(null);
   const [limited, setLimited] = useState(false);
+  const [issueLimit, setIssueLimit] = useState(false);
   const [busy, setBusy] = useState(false);
   const history = useRef<HTMLDivElement>(null);
 
@@ -37,12 +38,13 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
   useEffect(() => {
     const el = history.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [chat, limited]);
+  }, [chat, limited, issueLimit]);
 
   async function asked(result: SophiaPopupResult | void) {
     try {
       if (!result) return;
       setLimited(result.limited);
+      setIssueLimit(result.issueLimit);
       if (result.chatId) setChat(await sophiaChatAction(result.chatId));
     } catch {
       /* The answer is saved on the server; the full page shows it if the read-back failed. */
@@ -96,6 +98,11 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
             </p>
           </div>
         ) : null}
+        {issueLimit ? (
+          <p role="status" className="text-muted text-small" data-sophia-issue-limit="true">
+            {SUPPORT_ISSUE_LIMIT_REACHED}
+          </p>
+        ) : null}
         {issueId ? (
           <p className="text-small">
             <Link className="s-link" href={`/app/support/issues/${encodeURIComponent(issueId)}`}>
@@ -112,6 +119,7 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
             onClick={() => {
               setChat(null);
               setLimited(false);
+              setIssueLimit(false);
             }}
             className="text-muted hover:text-text focus-visible:outline-accent cursor-pointer self-start text-small focus-visible:outline-2"
           >

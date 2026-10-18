@@ -33,6 +33,17 @@ function AskButton() {
   );
 }
 
+/** The popup's Send icon: disabled and aria-busy while the form's action is pending or the read-back runs. */
+function SendButton({ busy }: { busy: boolean }) {
+  const { pending } = useFormStatus();
+  const waiting = pending || busy;
+  return (
+    <Button type="submit" variant="primary" size="sm" disabled={waiting} aria-busy={waiting} aria-label="Send" className="size-10 shrink-0 px-0">
+      <Send className="size-4" aria-hidden="true" />
+    </Button>
+  );
+}
+
 /**
  * `variant="popup"` is the compact chat widget (components/app/support/SophiaPopup): the same
  * action and the same token, but it asks the server not to redirect and reports the outcome to
@@ -99,9 +110,7 @@ export function SophiaAskForm({
         }
       />
       {popup ? (
-        <Button type="submit" variant="primary" size="sm" disabled={busy} aria-label="Send" className="size-10 shrink-0 px-0">
-          <Send className="size-4" aria-hidden="true" />
-        </Button>
+        <SendButton busy={busy} />
       ) : (
         <div>
           <AskButton />

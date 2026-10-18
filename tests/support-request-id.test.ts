@@ -332,7 +332,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     assert.match(source, /onSubmit=\{[\s\S]*if \(requestId\.current && !requestId\.current\.value\) requestId\.current\.value = crypto\.randomUUID\(\)/);
     assert.match(source, /onChange=\{[\s\S]*requestId\.current\.value = crypto\.randomUUID\(\)/);
     assert.equal(source.match(/await sophiaAppCheckToken\(\)/g)?.length, 1);
-    assert.match(source, /action=\{async \(formData\) => \{\s*formData\.set\("appCheckToken", await sophiaAppCheckToken\(\)\);\s*await askSophiaAction\(formData\);\s*\}\}/);
+    assert.match(source, /action=\{async \(formData\) => \{\s*formData\.set\("appCheckToken", await sophiaAppCheckToken\(\)\);\s*(?:const result = )?await askSophiaAction\(formData\);(?:\s*onAsked\?\.\(result\);)?\s*\}\}/);
     assert.doesNotMatch(source, /use(?:Layout)?Effect|useState|inFlight/);
   });
 });

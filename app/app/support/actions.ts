@@ -32,6 +32,8 @@ export interface SophiaPopupResult {
   chatId: string | null;
   issueId: string | null;
   limited: boolean;
+  /** The trader already has the most open issues allowed; the popup says so instead of redirecting. */
+  issueLimit: boolean;
 }
 
 /** One chat as the popup shows it: only this trader's own messages, serializable. */
@@ -49,12 +51,16 @@ export async function askSophiaAction(formData: FormData): Promise<SophiaPopupRe
   try {
     result = await askSophia(supportContext(), trader, { chatId: field(formData, "chatId"), question: formData.get("question"), requestId: formData.get("requestId") }, { rephrase, privacyOfficer: privacyOfficer() });
   } catch (error) {
-    if (error instanceof SupportIssueLimitReached) redirect("/app/support?issueLimit=1");
+    if (error instanceof SupportIssueLimitReached) {
+      /* The popup stays where it is and shows the limit; the full page keeps its redirect. */
+      if (formData.get("surface") === "popup") return { chatId: field(formData, "chatId"), issueId: null, limited: false, issueLimit: true };
+      redirect("/app/support?issueLimit=1");
+    }
     throw error;
   }
   revalidatePath("/app/support");
   /* The compact popup stays where it is: same answer, same limits, no navigation. */
-  if (formData.get("surface") === "popup") return { chatId: result.chatId, issueId: result.issueId, limited: result.limited };
+  if (formData.get("surface") === "popup") return { chatId: result.chatId, issueId: result.issueId, limited: result.limited, issueLimit: false };
   if (result.issueId) redirect(`/app/support/issues/${encodeURIComponent(result.issueId)}`);
   const params = new URLSearchParams();
   if (result.chatId) params.set("chat", result.chatId);

@@ -20,7 +20,7 @@ describe("kept pages", () => {
     assert.ok(seconds > 0, "next.config.ts keeps visited pages");
     assert.equal(kept, seconds * 1000, "RouteFreshness and next.config.ts agree on how long a page is kept");
     assert.match(freshness, /router\.refresh\(\);/u);
-    assert.match(freshness, /document\.querySelector\("\[data-route-loading\]"\)/u, "a page drawing its own loading screen is not fetched twice");
+    assert.match(freshness, /if \(freshness\.current\.consumeOnNavigate\(\)\) router\.refresh\(\);/u, "navigation only refreshes after another tab saves");
     assert.match(read("app/app/layout.tsx"), /<RouteFreshness \/>/u);
   });
 });

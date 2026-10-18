@@ -10,7 +10,77 @@ const actionResponse = (value?: string) => new Response("action payload", {
   headers: value === undefined ? {} : { "x-action-revalidated": value },
 });
 
+// Keep offsets so delimiters and call sites can be checked without comment/string decoys.
+function codeOnly(source: string): string {
+  return source.replace(
+    /\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`/gu,
+    (literal) => literal.replace(/[^\n]/gu, " "),
+  );
+}
+
+function closing(code: string, start: number): number {
+  const pairs: Record<string, string> = { "(": ")", "{": "}", "[": "]" };
+  assert.ok(pairs[code[start]], `expected an opening delimiter at ${start}`);
+  const stack = [pairs[code[start]]];
+  for (let i = start + 1; i < code.length; i += 1) {
+    const char = code[i];
+    if (pairs[char]) stack.push(pairs[char]);
+    else if (/[)}\]]/u.test(char)) {
+      assert.equal(char, stack.pop(), `mismatched delimiter at ${i}`);
+      if (stack.length === 0) return i;
+    }
+  }
+  assert.fail(`unclosed delimiter at ${start}`);
+}
+
+function observerEffect(source: string): string {
+  const code = codeOnly(source);
+  const effects = [...code.matchAll(/\buseEffect\s*\(\s*\(\s*\)\s*=>\s*\{/gu)].map((match) => {
+    const open = match.index + match[0].lastIndexOf("{");
+    return code.slice(open + 1, closing(code, open));
+  });
+  const observers = effects.filter((body) => /\bconst\s+observedFetch\s*=\s*observeActionFetch\s*\(/u.test(body));
+  assert.equal(observers.length, 1, "one effect must create observedFetch");
+  return observers[0];
+}
+
 describe("RouteFreshness wiring", () => {
+  it("installs observedFetch inside the effect that creates it", () => {
+    assert.match(
+      observerEffect(read("components/app/RouteFreshness.tsx")),
+      /\bwindow\s*\.\s*fetch\s*=\s*observedFetch\s*;/u,
+      "the effect creating observedFetch must install it as window.fetch",
+    );
+  });
+
+  it("broadcasts only inside the observeActionFetch callback, never from a message listener", () => {
+    const source = read("components/app/RouteFreshness.tsx");
+    const code = codeOnly(source);
+    const effect = observerEffect(source);
+    const handler = /\bchannel\s*\.\s*onmessage\s*=\s*\([^)]*\)\s*=>\s*\{/u.exec(effect);
+    assert.ok(handler, "expected the channel.onmessage handler");
+    const handlerOpen = handler.index + handler[0].lastIndexOf("{");
+    assert.doesNotMatch(
+      effect.slice(handlerOpen + 1, closing(effect, handlerOpen)),
+      /\bpostMessage\b/u,
+      "channel.onmessage must not call postMessage (message echo loop)",
+    );
+    assert.equal([...code.matchAll(/\bpostMessage\b/gu)].length, 1, "RouteFreshness must contain exactly one postMessage");
+
+    const call = /\bobserveActionFetch\s*\(/u.exec(effect);
+    assert.ok(call);
+    const callOpen = call.index + call[0].lastIndexOf("(");
+    const callEnd = closing(effect, callOpen);
+    const args = effect.slice(callOpen + 1, callEnd);
+    const callback = /^\s*originalFetch\s*,\s*\(\s*\)\s*=>\s*\{/u.exec(args);
+    assert.ok(callback, "observeActionFetch must receive its inline notification callback");
+    const callbackOpen = callback[0].lastIndexOf("{");
+    const callbackEnd = closing(args, callbackOpen);
+    assert.match(args.slice(callbackOpen + 1, callbackEnd), /\bpostMessage\s*\(/u,
+      "the sole postMessage must be inside the observeActionFetch callback body");
+    assert.match(args.slice(callbackEnd + 1), /^\s*,?\s*$/u, "callback must be the final observeActionFetch argument");
+  });
+
   it("only refreshes after consuming a dirty flag, with no age-based refresh", () => {
     const source = read("components/app/RouteFreshness.tsx");
     assert.doesNotMatch(source, /REFRESH_AFTER_MS|fetchedAt|setTimeout|setInterval/u);

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
+import ts from "typescript";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 
@@ -29,25 +30,72 @@ function blockAfter(code: string, start: number): string {
   return code.slice(open + 1, closing(code, open, "{", "}"));
 }
 
-function functions(source: string) {
+function functions(source: string, path = "source") {
   const code = codeOnly(source);
-  const declarations = [...code.matchAll(/^(export\s+)?(async\s+)?function\s+(\w+)\s*\(/gmu)];
-  return declarations.map((match) => {
-    const name = match[3];
-    const params = match.index + match[0].lastIndexOf("(");
-    let cursor = closing(code, params, "(", ")") + 1;
-    // Skip generic return types, including Promise<{ ... } | { ... }>.
-    let angles = 0;
-    for (; cursor < code.length; cursor += 1) {
-      const char = code[cursor];
-      if (char === "<") angles += 1;
-      if (char === ">" && angles > 0) angles -= 1;
-      if (char === "{" && angles === 0) break;
+  // Parse syntax only: no imports are resolved or action modules executed.
+  const parsed = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
+  type Callable = { name: string; exportedAction: boolean; body: string };
+  const declared = new Map<string, Callable>();
+  const exports: { local: string; name: string }[] = [];
+  const hasModifier = (node: ts.Node, kind: ts.SyntaxKind) =>
+    ts.canHaveModifiers(node) && ts.getModifiers(node)?.some((modifier) => modifier.kind === kind);
+  const fail = (detail: string): never => assert.fail(`${path}: unclassifiable action export: ${detail}`);
+  const register = (name: string, body: ts.ConciseBody | undefined) => {
+    if (!body) return;
+    const start = body.getStart(parsed);
+    declared.set(name, {
+      name,
+      exportedAction: false,
+      body: ts.isBlock(body) ? code.slice(start + 1, body.end - 1) : code.slice(start, body.end),
+    });
+  };
+
+  for (const statement of parsed.statements) {
+    if (hasModifier(statement, ts.SyntaxKind.DefaultKeyword) || ts.isExportAssignment(statement)) {
+      fail("default export requires an explicit named, classifiable action");
     }
-    assert.ok(cursor < code.length, `${name}: expected a function body`);
-    const end = closing(code, cursor, "{", "}");
-    return { name, exportedAction: Boolean(match[1] && match[2]), body: code.slice(cursor + 1, end) };
+    const exported = hasModifier(statement, ts.SyntaxKind.ExportKeyword);
+    if (ts.isFunctionDeclaration(statement)) {
+      const name = statement.name?.text;
+      if (name) {
+        register(name, statement.body);
+        if (exported) exports.push({ local: name, name });
+      } else if (exported) fail("anonymous function");
+    } else if (ts.isVariableStatement(statement)) {
+      for (const declaration of statement.declarationList.declarations) {
+        if (!ts.isIdentifier(declaration.name)) {
+          if (exported) fail("destructured variable declaration");
+          continue;
+        }
+        const name = declaration.name.text;
+        let initializer = declaration.initializer;
+        while (initializer && ts.isParenthesizedExpression(initializer)) initializer = initializer.expression;
+        if (initializer && (ts.isArrowFunction(initializer) || ts.isFunctionExpression(initializer))) {
+          register(name, initializer.body);
+        }
+        if (exported) exports.push({ local: name, name });
+      }
+    } else if (ts.isExportDeclaration(statement)) {
+      if (statement.moduleSpecifier) fail("re-export from another module cannot be classified locally");
+      const clause = statement.exportClause;
+      if (!clause || !ts.isNamedExports(clause)) return fail("export must name local callable declarations");
+      for (const specifier of clause.elements) {
+        if (specifier.name.text === "default") fail("default export alias cannot be classified");
+        exports.push({ local: (specifier.propertyName ?? specifier.name).text, name: specifier.name.text });
+      }
+    } else if (exported && !ts.isInterfaceDeclaration(statement) && !ts.isTypeAliasDeclaration(statement)) {
+      fail(`unsupported declaration: ${ts.SyntaxKind[statement.kind]}`);
+    }
+  }
+
+  // Resolve lists after collecting declarations, so aliases and forward exports are covered.
+  const actions = exports.map(({ local, name }) => {
+    const callable = declared.get(local);
+    if (!callable) return fail(`${name} (local ${local}) is not declared as a classifiable function`);
+    return { ...callable, name, exportedAction: true };
   });
+  const exportedLocals = new Set(exports.map(({ local }) => local));
+  return [...declared.values()].filter(({ name }) => !exportedLocals.has(name)).concat(actions);
 }
 
 type ActionFile = { path: string; allowlist: Record<string, string> };
@@ -82,6 +130,49 @@ const files: ActionFile[] = [
 const callsRevalidate = (body: string) => /\brevalidatePath\s*\(/u.test(body);
 
 describe("TAB-FLASH-001: same-device saves invalidate every kept page", () => {
+  for (const kind of ["const", "let", "var"]) {
+    for (const initializer of ["async () => {}", "async function () {}", "async function named() {}", "async () => revalidatePath('/app')"]) {
+      it(`enumerates exported ${kind} callables: ${initializer}`, () => {
+        const extracted = functions(`export ${kind} save = ${initializer};`);
+        assert.deepEqual(extracted.map(({ name, exportedAction }) => ({ name, exportedAction })), [
+          { name: "save", exportedAction: true },
+        ]);
+        assert.equal(callsRevalidate(extracted[0].body), initializer.includes("revalidatePath"));
+      });
+    }
+  }
+
+  it("resolves export lists, aliases and declarations after the export", () => {
+    const extracted = functions(`
+export { a, b as c };
+const a = async () => {};
+async function b() { revalidatePath('/app'); }
+const decoy = 'export const fake = async () => {}';
+// export default async function () {}
+`);
+    assert.deepEqual(extracted.map(({ name, exportedAction }) => ({ name, exportedAction })), [
+      { name: "a", exportedAction: true }, { name: "c", exportedAction: true },
+    ]);
+    assert.equal(callsRevalidate(extracted[0].body), false);
+    assert.equal(callsRevalidate(extracted[1].body), true);
+  });
+
+  for (const source of [
+    'export { x } from "./elsewhere";',
+    'export * from "./elsewhere";',
+    "export { missing };",
+    "const value = 1; export { value as save };",
+    "export const save = importedFunction;",
+    "export default async function () {}",
+    "export default async function named() {}",
+    "export default (() => {});",
+    "const save = async () => {}; export { save as default };",
+  ]) {
+    it(`rejects unclassifiable exports: ${source}`, () => {
+      assert.throws(() => functions(source, "example/actions.ts"), /example\/actions\.ts: unclassifiable action export:/u);
+    });
+  }
+
   it("extracts complete nested bodies independently of object types, literals and comments", () => {
     const extracted = functions(`
 export async function nested(input: { value: string }): Promise<{ ok: boolean }> {
@@ -98,11 +189,18 @@ export async function next() { /* revalidatePath( */ return { message: "revalida
   });
 
   for (const { path, allowlist } of files) {
-    const declared = functions(read(path));
-    const actions = declared.filter(({ exportedAction }) => exportedAction);
-    const helpers = declared.filter(({ exportedAction, body }) => !exportedAction && callsRevalidate(body));
-
     describe(path, () => {
+      let declared: ReturnType<typeof functions>;
+      try {
+        declared = functions(read(path), path);
+      } catch (error) {
+        // Report unsupported syntax as a test failure without cancelling unrelated suites.
+        it("has only classifiable action exports", () => { throw error; });
+        return;
+      }
+      const actions = declared.filter(({ exportedAction }) => exportedAction);
+      const helpers = declared.filter(({ exportedAction, body }) => !exportedAction && callsRevalidate(body));
+
       it("has exported actions and no obsolete allowlist entries", () => {
         assert.ok(actions.length > 0, `${path}: action enumeration must not be empty`);
         for (const [name, reason] of Object.entries(allowlist)) {

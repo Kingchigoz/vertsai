@@ -13,7 +13,7 @@ import {
   signExampleAction,
 } from "@/app/app/playbook/actions";
 import type { PreviewShot } from "@/components/app/SetupScreenshotPreview";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { MalformedSetupError, getSetup } from "@/lib/firestore/setups";
 import { listSetupExamples, signSetupExamplePreviews } from "@/lib/firestore/setup-examples";
 import { readSetupPerformance } from "@/lib/firestore/playbook-performance";
@@ -69,7 +69,7 @@ export default async function SetupDetailPage({
   const { setupId } = await params;
   const query = await searchParams;
 
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect(`/login?next=%2Fapp%2Fplaybook%2F${setupId}`);
 
   let setup: Setup | null;

@@ -8,7 +8,7 @@ import { ShareItemForm } from "@/components/app/support/ShareItemForm";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AppPage } from "@/components/layout/AppPage";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_INTRO, SUPPORT_ISSUE_LIMIT_REACHED, TALK_TO_PERSON } from "@/lib/support/copy";
 import { supportContext } from "@/lib/support/firestore-store";
 import { listTraderIssues, traderChatView, SupportNotFound, type TraderChatView } from "@/lib/support/service";
@@ -19,7 +19,7 @@ export const metadata = { title: "Ask Sophia" };
 
 /** SUP-001: Sophia's screen. The trader's own chat (by ?chat=) and their own issues; nothing else is read. */
 export default async function SupportPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Fsupport");
   const params = await searchParams;
   const chatParam = typeof params.chat === "string" ? params.chat : null;

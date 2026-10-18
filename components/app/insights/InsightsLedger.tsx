@@ -23,6 +23,7 @@
  */
 
 import Link from "next/link";
+import { useSectionEntered } from "@/components/app/useSectionEntered";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronDown, Compass, LoaderCircle, MessageCircle } from "lucide-react";
@@ -58,6 +59,7 @@ const MOTION = `
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 export function InsightsLedger(props: Props) {
+  const entered = useSectionEntered("insights");
   const { report, accountNames, hadPrevious, initialWording, initialSummary, wording, chooser, initialSelected, scopeParam, development = {} } = props;
   const [words, setWords] = useState(initialWording);
   const [summary, setSummary] = useState<InsightSummary | null>(initialSummary);
@@ -119,7 +121,7 @@ export function InsightsLedger(props: Props) {
   const counts = [working.length ? `${plural(working.length, "thing")} working for you` : null, look.length ? `${look.length} worth a look` : null].filter(Boolean).join(", ");
 
   return (
-    <div className={MONEY_TONES}>
+    <div data-entered={entered ? "" : undefined} className={MONEY_TONES}>
       <style>{MOTION}</style>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0">

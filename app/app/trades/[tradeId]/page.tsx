@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { AlertTriangle, Database, Info } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { describeTradeVolume } from "@/lib/trading/formatting";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
 import { getAccount } from "@/lib/firestore/accounts";
@@ -64,7 +64,7 @@ function Fills({trade,row,base,offset,note}:{trade:Trade;row:TradeRowView;base:T
   return <TradeFills view={projectTradeFills(trade,row,base,offset)} market={row.market} quantityUnit={row.quantityUnit} resultLabel={row.resultLabel} note={note}/>;
 }
 export default async function TradeDetailPage({params,searchParams}:{params:Promise<{tradeId:string}>;searchParams:Promise<Record<string,string|string[]|undefined>>}) {
-  const {tradeId}=await params,query=await searchParams,user=await getSessionUser();if(!user)redirect("/login?next=%2Fapp%2Ftrades");if(!safeTradeId(tradeId))notFound();
+  const {tradeId}=await params,query=await searchParams,user=await getRequestSessionUser();if(!user)redirect("/login?next=%2Fapp%2Ftrades");if(!safeTradeId(tradeId))notFound();
   let trade;
   try{trade=await getTrade(user.uid,tradeId);}catch(error){if(!(error instanceof MalformedTradeError))throw error;return <div className={`${TRADE_DETAIL_COLUMN} pt-8 lg:pt-10`}><div role="alert" className="bg-surface border-line flex max-w-xl items-start gap-4 rounded-2xl border p-6"><AlertTriangle className="text-error mt-0.5 size-5 shrink-0" aria-hidden="true"/><div><h1 className="text-title font-semibold">This trade&apos;s record is inconsistent.</h1><p className="text-muted mt-2 text-small">Its verified financial facts could not be read.</p><Link href="/app/trades" className={buttonClassName({variant:"secondary",size:"md",className:"mt-5"})}>Back to Trades</Link></div></div></div>;}
   if(!trade)notFound();const account=await getAccount(user.uid,trade.accountId);if(!account)notFound();

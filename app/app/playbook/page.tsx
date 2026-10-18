@@ -9,7 +9,7 @@ import { readPlaybookView, type PlaybookRow } from "@/components/app/playbook-vi
 import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { SECTION_WIDTH, figuresFor } from "@/components/app/PlaybookParts";
 import { deleteSetupAction, setSetupFavoriteAction, setSetupStatusAction } from "@/app/app/playbook/actions";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { presenceTag } from "@/lib/presence-server";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { THEME_COOKIE, readTheme, resolveTheme } from "@/lib/theme";
@@ -52,7 +52,7 @@ export default async function PlaybookPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Fplaybook");
 
   const params = await searchParams;

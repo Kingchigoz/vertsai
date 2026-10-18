@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { AccountsFirstRun } from "@/components/app/AccountsFirstRun";
 import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { AccountsWorkspace } from "@/components/app/AccountsWorkspace";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { countAccountTradingDays } from "@/lib/firestore/account-days";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { getThemePreference } from "@/lib/firestore/preferences";
@@ -29,7 +29,7 @@ export const metadata = { title: "Accounts" };
  * the caller's own.
  */
 export default async function AccountsPage() {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Faccounts");
 
   const accounts = await listAccounts(user.uid);

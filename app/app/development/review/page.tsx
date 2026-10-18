@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { AppPage } from "@/components/layout/AppPage";
 import { ReviewWorkspace, type ReviewChoice } from "@/components/app/development/ReviewWorkspace";
@@ -20,7 +20,7 @@ export const metadata = { title: "Review your focus" };
  * changes until the trader confirms a choice (changeFocusAction).
  */
 export default async function ReviewPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login");
   const accounts = await listAccounts(user.uid);
   const params = await searchParams;

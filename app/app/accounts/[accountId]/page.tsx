@@ -6,7 +6,7 @@ import { ACCOUNT_MENU_ROW } from "@/components/app/AccountActionsMenu";
 import { AccountPro, type AccountRule, type MetricCards } from "@/components/app/AccountPro";
 import { AccountRecentTrades } from "@/components/app/AccountRecentTrades";
 import { ButtonLink } from "@/components/ui/Button";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { listSetups } from "@/lib/firestore/setups";
 import { accountPerformanceTotals, listTradePage } from "@/lib/firestore/trades";
@@ -91,7 +91,7 @@ export default async function AccountOverviewPage({
   const { accountId } = await params;
   const query = await searchParams;
 
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect(`/login?next=%2Fapp%2Faccounts%2F${accountId}`);
 
   const accounts = await listAccounts(user.uid);

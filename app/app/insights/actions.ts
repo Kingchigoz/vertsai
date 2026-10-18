@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { getBillingAccess } from "@/lib/billing/access";
@@ -108,5 +109,6 @@ export async function wordInsightsAction(account: string, datasetVersion: string
     const settled: InsightsInterpretation = { version, status: items ? "ready" : "failed", items: items ?? {}, summary, model: INSIGHTS_MODEL, at: new Date().toISOString() };
     tx.update(doc, { interpretation: settled });
   });
+  if (items) revalidatePath("/app/insights");
   return items ? { ok: true, items, summary, generated: true } : { ok: false, reason: "failed" };
 }

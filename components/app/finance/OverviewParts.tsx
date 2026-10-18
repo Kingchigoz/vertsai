@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SectionEntered } from "@/components/app/useSectionEntered";
 
 import { glass } from "@/components/app/trades/glass";
 import { cn } from "@/lib/cn";
@@ -74,7 +75,7 @@ export function MonthChart({ months, currency, personal }: { months: MonthBar[];
     );
   }
   return (
-    <div className="mt-6 flex h-48 items-stretch gap-1 sm:gap-1.5" role="img" aria-label="Money in and out by month">
+    <SectionEntered sectionKey="finance-months" className="mt-6 flex h-48 items-stretch gap-1 sm:gap-1.5" role="img" aria-label="Money in and out by month">
       {months.map((m, i) => (
         <div key={m.key} tabIndex={0} aria-label={`${m.long}: in ${money(m.inMinor, currency)}, out ${money(m.outMinor, currency)}`} className="fn-month focus-visible:ring-accent relative flex min-w-0 flex-1 flex-col rounded-md outline-none focus-visible:ring-2">
           <div className="relative flex flex-1 items-end justify-center">
@@ -92,7 +93,7 @@ export function MonthChart({ months, currency, personal }: { months: MonthBar[];
           </span>
         </div>
       ))}
-    </div>
+    </SectionEntered>
   );
 }
 
@@ -103,7 +104,7 @@ export function Categories({ rows, totalMinor, count, currency, empty }: { rows:
     <div>
       <p className="text-text text-[1.375rem] leading-tight font-semibold tracking-[-0.02em] tabular-nums">{money(totalMinor, currency)}</p>
       <p className="text-faint text-[0.75rem]">{plural(count, "cost")}</p>
-      <ul className="mt-4 flex flex-col gap-3">
+      <SectionEntered as="ul" sectionKey="finance-categories" className="mt-4 flex flex-col gap-3">
         {rows.map((r) => (
           <li key={r.key}>
             <div className="flex items-baseline justify-between gap-3 text-[0.8125rem]">
@@ -115,7 +116,7 @@ export function Categories({ rows, totalMinor, count, currency, empty }: { rows:
             </div>
           </li>
         ))}
-      </ul>
+      </SectionEntered>
     </div>
   );
 }

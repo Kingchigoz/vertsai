@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { cn } from "@/lib/cn";
 import { AppPage } from "@/components/layout/AppPage";
@@ -31,7 +31,7 @@ const HISTORY_MAX = 40;
  * words".
  */
 export default async function HistoryPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login");
   const params = await searchParams;
   const accounts = await listAccounts(user.uid);

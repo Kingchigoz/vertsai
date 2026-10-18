@@ -1,5 +1,5 @@
 
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { AppPage } from "@/components/layout/AppPage";
 import { buttonClassName } from "@/components/ui/Button";
@@ -35,7 +35,7 @@ export const metadata = { title: "Development" };
  *   a read that failed   the shell, saying so, with a way to try again
  */
 export default async function DevelopmentPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   const accounts = user ? await listAccounts(user.uid) : [];
 
   const params = await searchParams;

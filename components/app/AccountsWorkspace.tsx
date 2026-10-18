@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
+import { useSectionEntered } from "@/components/app/useSectionEntered";
 import { ArrowDownRight, ArrowUpRight, Briefcase, ChevronRight, GraduationCap, LayoutGrid, List, Plus, User, type LucideIcon } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { createSavedView } from "@/lib/saved-view";
 import type { CapitalKind, TradingAccount } from "@/lib/trading/accounts";
 import { MARKETS, MARKET_SPECS, type Market } from "@/lib/trading/markets";
 import { formatCapital, formatMoney, formatPnl } from "@/lib/trading/money";
@@ -171,10 +173,10 @@ function TargetDial({ progress }: { progress: NonNullable<ReturnType<typeof targ
           stroke={`url(#dial-${id})`}
           strokeWidth="26"
           strokeLinecap="round"
-          className={styles.dial}
+          className={cn(styles.dial, "motion-entry")}
           style={{ "--len": `${length}`, "--off": `${length * (1 - progress.share)}` } as React.CSSProperties}
         />
-        <g className={styles.needle} style={{ "--angle": `${-90 + progress.share * 180}deg` } as React.CSSProperties}>
+        <g className={cn(styles.needle, "motion-entry")} style={{ "--angle": `${-90 + progress.share * 180}deg` } as React.CSSProperties}>
           <line x1="200" y1="200" x2="200" y2={200 - R + 40} stroke="var(--color-text)" strokeWidth="10" strokeLinecap="round" />
         </g>
         <circle cx="200" cy="200" r="20" fill="var(--color-surface-raised)" stroke="var(--color-accent)" strokeWidth="7" />
@@ -226,7 +228,7 @@ function AccountCard({
       href={`/app/accounts/${account.id}`}
       className={cn(
         styles.card,
-        styles.rise,
+        styles.rise, "motion-entry",
         "group @container flex min-h-[15rem] flex-col p-6 transition-[box-shadow,transform] duration-200 hover:-translate-y-0.5",
         archived && "opacity-70",
       )}
@@ -298,12 +300,13 @@ function AccountCard({
 
 /*
  * Cards by default; a trader can switch to the list grouped by type. The choice is a
- * per-device convenience kept in localStorage, so it is read after the page has mounted
- * (the server cannot know it) and every read and write is guarded: private windows and
- * blocked storage simply fall back to cards.
+ * per-device convenience kept in localStorage, read on the first render of client
+ * navigations. A full page load hydrates with cards, then corrects to the saved view
+ * without a hydration mismatch. Blocked storage keeps a new choice for this page session.
  */
 type ListLook = "cards" | "rows";
 const LOOK_KEY = "vertsai.accounts.view";
+const lookStore = createSavedView<ListLook>({ key: LOOK_KEY, values: ["cards", "rows"], fallback: "cards" });
 
 /** One account as a wide row: who, what it holds, where it stands, its limits. */
 function AccountRow({
@@ -332,7 +335,7 @@ function AccountRow({
       href={`/app/accounts/${account.id}`}
       className={cn(
         styles.card,
-        styles.rise,
+        styles.rise, "motion-entry",
         "group grid items-center gap-x-8 gap-y-5 px-6 py-5 transition-[transform] duration-200 hover:-translate-y-0.5",
         "md:grid-cols-[minmax(14rem,1.3fr)_minmax(10rem,1fr)_minmax(13rem,1.2fr)] xl:grid-cols-[minmax(15rem,1.3fr)_minmax(10rem,1fr)_minmax(14rem,1.2fr)_minmax(16rem,1.2fr)_auto]",
         archived && "opacity-70",
@@ -430,29 +433,14 @@ export function AccountsWorkspace({
   tradingDays: Record<string, number | null>;
   newAccountHref: string;
 }) {
+  const entered = useSectionEntered("accounts");
   const [type, setType] = useState<CapitalKind | "all">("all");
   const [market, setMarket] = useState<Market | "all">("all");
   const [sort, setSort] = useState<SortKey>("recent");
-  const [look, setLook] = useState<ListLook>("cards");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      try {
-        if (window.localStorage.getItem(LOOK_KEY) === "rows") setLook("rows");
-      } catch {
-        /* Storage unavailable: stay on cards. */
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  const look = useSyncExternalStore(lookStore.subscribe, lookStore.getSnapshot, lookStore.getServerSnapshot);
 
   const chooseLook = (next: ListLook) => {
-    setLook(next);
-    try {
-      window.localStorage.setItem(LOOK_KEY, next);
-    } catch {
-      /* Storage unavailable: the choice lasts for this visit only. */
-    }
+    lookStore.set(next);
   };
 
   const counts = useMemo(() => {
@@ -507,7 +495,7 @@ export function AccountsWorkspace({
     "bg-surface border-line text-text hover:border-line-strong focus:border-line-strong h-10 rounded-lg border text-small transition-colors duration-150";
 
   return (
-    <div>
+    <div data-entered={entered ? "" : undefined}>
       <AccountsHeader newAccountHref={newAccountHref} />
 
       <div className="flex flex-wrap items-center justify-between gap-3">

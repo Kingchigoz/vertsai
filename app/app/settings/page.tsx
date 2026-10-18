@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { AppPage } from "@/components/layout/AppPage";
 import { SidebarUser } from "@/components/layout/SidebarUser";
 import { BillingPanel, type BillingResult, type BillingView } from "@/components/app/trial/BillingScreen";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { getBillingState } from "@/lib/billing/access";
 import { DAY_MS, TRIAL_DAYS, type Access } from "@/lib/billing/entitlement";
 import { STYLES, coachById } from "@/lib/coach";
@@ -64,7 +64,7 @@ function billingResult(params: Record<string, string | string[] | undefined>): B
 }
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   const params = await searchParams;
   const cookieTheme = (await cookies()).get(THEME_COOKIE)?.value;
   const [stored, displayName, profile, billing] = user

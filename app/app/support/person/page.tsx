@@ -4,7 +4,7 @@ import { SophiaHeader } from "@/components/app/support/SophiaHeader";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AppPage } from "@/components/layout/AppPage";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { ISSUE_CATEGORIES, categoryLabel } from "@/lib/support/model";
 
 import { talkToPersonAction } from "../actions";
@@ -13,7 +13,7 @@ export const metadata = { title: "Talk to a person" };
 
 /** SUP-001: "Talk to a person": records an issue for the Vertsai team. */
 export default async function TalkToPersonPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Fsupport%2Fperson");
   const params = await searchParams;
   const chatId = typeof params.chat === "string" ? params.chat : null;

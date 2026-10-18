@@ -29,7 +29,7 @@ function routeHarness(neighbourFailure:unknown=null){
  class MalformedTradeError extends Error {}
  const row={symbol:"AAPL",market:"stocks",direction:"long",status:"closed",tradingDay:"2026-10-08",openedAt:"2026-10-08T12:00:00Z",closedAt:"2026-10-08T12:01:00Z",account:{name:"Owned",timezone:"UTC",currency:"USD",capitalKind:"cash"},setup:{name:"Frozen",revision:2},net:{state:"known",amountMinor:10,currency:"USD",basis:"calculated"},resultLabel:"Net P&L",fillCount:0};
  const jsx=(type:unknown,props:unknown)=>({type,props});modules["react/jsx-runtime"]={jsx,jsxs:jsx};
- modules["@/lib/auth/session"]={getSessionUser:async()=>({uid:"owner"})};
+ modules["@/lib/auth/session"]={getSessionUser:async()=>({uid:"owner"}),getRequestSessionUser:async()=>({uid:"owner"})};
  modules["@/lib/firestore/trades"]={MalformedTradeError,getTrade:async(uid:string,id:string)=>{reads.push({uid,kind:"trade",id});return trade;}};
  modules["@/lib/firestore/accounts"]={getAccount:async(uid:string,id:string)=>{reads.push({uid,kind:"account",id});return {id};}};
  modules["@/lib/firestore/setups"]={getSetupRevision:async(uid:string,id:string)=>{reads.push({uid,kind:"frozen",id});return {name:"Frozen"};},getSetup:async(uid:string,id:string)=>{reads.push({uid,kind:"current",id});return {id,status:"archived",revision:3};}};

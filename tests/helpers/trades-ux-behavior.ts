@@ -150,7 +150,7 @@ export async function detailRoute(options: RouteOptions = {}) {
   const ownedTrade = options.hasSetup === false ? { ...trade, setup: null } : trade;
   const uid = options.user ?? "owner";
   const record = (kind: string, owner: string, id: string, revision?: number) => reads.push({ kind, uid: owner, id, ...(revision === undefined ? {} : { revision }) });
-  mocks["@/lib/auth/session"] = { getSessionUser: async () => ({ uid }) };
+  mocks["@/lib/auth/session"] = { getSessionUser: async () => ({ uid }), getRequestSessionUser: async () => ({ uid }) };
   mocks["next/navigation"] = { redirect: () => { throw Error("Unexpected redirect"); }, notFound: () => { throw Error("Unexpected notFound"); } };
   mocks["@/lib/firestore/trades"] = { MalformedTradeError, getTrade: async (owner: string, id: string) => { record("trade", owner, id); return ownedTrade; } };
   mocks["@/lib/firestore/accounts"] = { getAccount: async (owner: string, id: string) => { record("account", owner, id); return account; } };
@@ -193,7 +193,7 @@ export async function assertFrozenListJoin(missingFrozen = false, failure?: unkn
   const mocks: Record<string, unknown> = { "react/jsx-runtime": { jsx, jsxs: jsx, Fragment: "fragment" } };
   for (const match of source.matchAll(/from "([^\"]+)"/g)) if (match[1].startsWith("@/components/")) mocks[match[1]] = new Proxy({}, { get: (_target, name) => name === "__esModule" ? false : stub });
   mocks["@/components/app/workspace-theme"] = { workspaceTheme: async () => "dark" };
-  mocks["@/lib/auth/session"] = { getSessionUser: async () => ({ uid }) };
+  mocks["@/lib/auth/session"] = { getSessionUser: async () => ({ uid }), getRequestSessionUser: async () => ({ uid }) };
   mocks["@/lib/presence-server"] = { presenceTag: () => "fixture" };
   mocks["@/app/app/trades/actions"] = { deleteTradesAction: () => { throw Error("Unexpected delete"); } };
   mocks["@/lib/firestore/accounts"] = { listAccounts: async (owner: string) => { assert.equal(owner, uid); return [account]; } };

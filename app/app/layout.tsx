@@ -10,7 +10,7 @@ import { PaidAccessGate } from "@/components/app/trial/PaidAccessGate";
 import { TrialEnded } from "@/components/app/trial/TrialNotices";
 import { TransitionStyles } from "@/components/app/TransitionStyles";
 import { AskSophiaButton } from "@/components/app/support/AskSophiaButton";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { getBillingState } from "@/lib/billing/access";
 import { readEndedScreen } from "@/lib/billing/trial-note-store";
 import { DAY_MS, TRIAL_DAYS } from "@/lib/billing/entitlement";
@@ -35,7 +35,7 @@ export default async function AppLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
 
   if (!user) {
     // Absent, expired, malformed, tampered with, or revoked.

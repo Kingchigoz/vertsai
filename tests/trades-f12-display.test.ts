@@ -36,7 +36,7 @@ async function header(opened: string, remaining: string, unit: string, closed = 
       mocks[id] = new Proxy({}, { get: () => unexpected });
     }
   }
-  mocks["@/lib/auth/session"] = { getSessionUser: async () => ({ uid: "owner" }) };
+  mocks["@/lib/auth/session"] = { getSessionUser: async () => ({ uid: "owner" }), getRequestSessionUser: async () => ({ uid: "owner" }) };
   mocks["@/lib/firestore/trades"] = { MalformedTradeError: class extends Error {}, getTrade: async (uid: string, id: string) => { assert.equal(uid, "owner"); assert.equal(id, owned.id); return owned; } };
   mocks["@/lib/firestore/accounts"] = { getAccount: async (uid: string, id: string) => { assert.equal(uid, "owner"); assert.equal(id, owned.accountId); return account; } };
   mocks["@/lib/firestore/trades-view"] = { TradesQueryUnavailable: class extends Error {}, tradeNeighbours: async () => ({ state: "matched", previousId: null, nextId: null }) };

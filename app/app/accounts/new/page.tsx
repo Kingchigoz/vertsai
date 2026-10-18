@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AccountForm } from "@/components/app/AccountForm";
 import { createAccountAction } from "@/app/app/accounts/actions";
 import { AppPage } from "@/components/layout/AppPage";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { accountsDerivedFrom, seedFundedFrom } from "@/lib/trading/accounts";
 import { currencyOptions } from "@/lib/trading/money";
@@ -40,7 +40,7 @@ export default async function NewAccountPage({
    */
   const continuesToTrade = isTradeIntent(next);
 
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Faccounts%2Fnew");
 
   const accounts = await listAccounts(user.uid);

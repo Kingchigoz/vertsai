@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import { CircleAlert, RotateCw } from "lucide-react";
 
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { getThemePreference } from "@/lib/firestore/preferences";
 import { THEME_COOKIE, readTheme, resolveTheme, type Theme } from "@/lib/theme";
@@ -65,7 +65,7 @@ export default async function InsightsPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   const accounts = user ? await listAccounts(user.uid) : [];
 
   const cookieTheme = (await cookies()).get(THEME_COOKIE)?.value;

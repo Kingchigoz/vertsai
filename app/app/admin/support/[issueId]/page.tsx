@@ -8,7 +8,8 @@ import { requireSupportAdminPage } from "@/lib/support/admin-gate";
 import { supportContext } from "@/lib/support/firestore-store";
 import { HOLD_REASONS, categoryLabel } from "@/lib/support/model";
 import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
-import { HOLD_OUT_OF_SYNC } from "@/lib/support/copy";
+import { HOLD_OUT_OF_SYNC, HOLD_STATUS_UNAVAILABLE } from "@/lib/support/copy";
+import { loadHoldStatus } from "@/lib/support/hold-status";
 import { SupportNotFound, adminIssueView } from "@/lib/support/service";
 
 import {
@@ -32,13 +33,13 @@ export const metadata = { title: "Support issue" };
 const when = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Edmonton", dateStyle: "medium", timeStyle: "short" });
 const input = "bg-surface border-line-strong text-text rounded-xl border px-3 py-2 text-small";
 
-function Act({ action, issueId, label, children }: { action: (formData: FormData) => Promise<void>; issueId: string; label: string; children?: React.ReactNode }) {
+function Act({ action, issueId, label, disabled = false, children }: { action: (formData: FormData) => Promise<void>; issueId: string; label: string; disabled?: boolean; children?: React.ReactNode }) {
   return (
     <form action={action} className="flex flex-col gap-2">
       <input type="hidden" name="issueId" value={issueId} />
       {children}
       <div>
-        <Button type="submit" size="sm">
+        <Button type="submit" size="sm" disabled={disabled}>
           {label}
         </Button>
       </div>
@@ -53,9 +54,10 @@ function Act({ action, issueId, label, children }: { action: (formData: FormData
 export default async function SupportAdminIssuePage({ params }: { params: Promise<{ issueId: string }> }) {
   await requireSupportAdminPage();
   const { issueId } = await params;
+  const holdStatus = await loadHoldStatus(() => firestoreTombstoneLog().getHold(issueId));
   let view;
   try {
-    view = await adminIssueView(supportContext(), issueId, await firestoreTombstoneLog().getHold(issueId));
+    view = await adminIssueView(supportContext(), issueId, holdStatus.value ?? null, holdStatus.available);
   } catch (error) {
     if (error instanceof SupportNotFound) notFound();
     throw error;
@@ -92,6 +94,7 @@ export default async function SupportAdminIssuePage({ params }: { params: Promis
           </p>
         ) : null}
       </header>
+      {!holdStatus.available ? <p role="status" className="text-caution text-small">{HOLD_STATUS_UNAVAILABLE}</p> : null}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="gap-4">
@@ -149,17 +152,17 @@ export default async function SupportAdminIssuePage({ params }: { params: Promis
           </Act>
           {row.holdOutOfSync ? (
             <>
-              <Act action={reapplyHoldAction} issueId={id} label="Re-apply hold" />
-              <Act action={liftOutOfSyncHoldAction} issueId={id} label={issue.accountDeleted ? "Lift hold (deletes this record now)" : "Lift hold"} />
+              <Act action={reapplyHoldAction} issueId={id} label="Re-apply hold" disabled={!holdStatus.available} />
+              <Act action={liftOutOfSyncHoldAction} issueId={id} label={issue.accountDeleted ? "Lift hold (deletes this record now)" : "Lift hold"} disabled={!holdStatus.available} />
             </>
           ) : issue.holdReason ? (
             <>
-              <Act action={markHoldReviewedAction} issueId={id} label="Mark hold reviewed" />
-              <Act action={liftHoldAction} issueId={id} label={issue.accountDeleted ? "Lift hold (deletes this record now)" : "Lift hold"} />
+              <Act action={markHoldReviewedAction} issueId={id} label="Mark hold reviewed" disabled={!holdStatus.available} />
+              <Act action={liftHoldAction} issueId={id} label={issue.accountDeleted ? "Lift hold (deletes this record now)" : "Lift hold"} disabled={!holdStatus.available} />
             </>
           ) : (
-            <Act action={placeHoldAction} issueId={id} label="Place hold">
-              <select name="reason" required className={input} aria-label="Hold reason">
+            <Act action={placeHoldAction} issueId={id} label="Place hold" disabled={!holdStatus.available}>
+              <select name="reason" required disabled={!holdStatus.available} className={input} aria-label="Hold reason">
                 {HOLD_REASONS.map((r) => (
                   <option key={r} value={r}>
                     {r}

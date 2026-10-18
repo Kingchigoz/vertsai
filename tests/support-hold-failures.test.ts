@@ -193,6 +193,7 @@ describe("SUP-001 F4: expireAt on kept records and on hold copies", () => {
     assert.ok(!("expireAt" in placed!.data), "no expireAt on an active hold copy");
     for (const [w, at] of [[liftedWrite!, lifted], [putLifted!, new Date("2026-10-03T00:00:00Z")]] as const) {
       assert.deepEqual(Object.keys(w.data).sort(), ["expireAt", "holdReason", "holdStartedAt", "kind", "liftedAt"], "a lifted copy adds expireAt only");
+      assert.ok(w.data.liftedAt instanceof FakeTimestamp && w.data.expireAt instanceof FakeTimestamp);
       assert.equal((w.data.liftedAt as InstanceType<typeof FakeTimestamp>).toDate().getTime(), at.getTime());
       assert.equal((w.data.expireAt as InstanceType<typeof FakeTimestamp>).toDate().getTime(), at.getTime() + fortyTwoDays, "expireAt = liftedAt + 42 days");
     }

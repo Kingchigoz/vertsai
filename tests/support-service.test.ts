@@ -89,7 +89,7 @@ describe("SUP-001 Sophia service", () => {
       assert.equal(issue.status, "recorded");
       assert.equal(issue.ownerEmail, null, "unassigned: a person picks it up");
       assert.deepEqual(issue.deadlineAt, new Date(m.now.getTime() + 30 * DAY));
-      assert.equal(m.docs(C.usage).length, 0, "not counted against Sophia's limit");
+      assert.equal(m.docs(C.usage).filter((d) => (d.day as string).startsWith("sophia-mt-")).length, 0, "not counted against Sophia's limit");
       const q2 = await S.listQueue(m.ctx, "privacy");
       assert.equal(q2.rows.length, 1);
       assert.equal(q2.rows[0]!.privacyRequest, true);
@@ -186,27 +186,64 @@ describe("SUP-001 Sophia service", () => {
     await assert.rejects(S.traderIssueView(m.ctx, other.uid, i.id), S.SupportNotFound);
     await assert.rejects(S.traderReplyToIssue(m.ctx, other.uid, i.id, "hi"), S.SupportNotFound);
     await assert.rejects(S.traderReopenIssue(m.ctx, other.uid, i.id), S.SupportNotFound);
-    await assert.rejects(S.shareTrade(m.ctx, other.uid, { issueId: i.id }, "trade1"), S.SupportNotFound);
+    await assert.rejects(S.shareTrade(m.ctx, other.uid, { issueId: i.id }, "trade1", async () => true), S.SupportNotFound);
     assert.deepEqual(await S.listTraderIssues(m.ctx, other.uid), []);
     const chat = await S.askSophia(m.ctx, trader, { chatId: null, question: "hello there" }, { articles: [] });
     await assert.rejects(S.traderChatView(m.ctx, other.uid, chat.chatId!), S.SupportNotFound);
   });
 
-  it("sharing stores one trade reference only; nothing reads the trade", async () => {
+  it("sharing stores one trade reference only; nothing reads the trade fields", async () => {
     const m = memoryContext();
     const chat = await S.askSophia(m.ctx, trader, { chatId: null, question: "hello there" }, { articles: [] });
-    await S.shareTrade(m.ctx, trader.uid, { chatId: chat.chatId }, "abcTRADE_1");
-    await assert.rejects(S.shareTrade(m.ctx, trader.uid, { chatId: chat.chatId }, "../trades/x"), /reference/);
+    await S.shareTrade(m.ctx, trader.uid, { chatId: chat.chatId }, "abcTRADE_1", async () => true);
+    await assert.rejects(S.shareTrade(m.ctx, trader.uid, { chatId: chat.chatId }, "../trades/x", async () => assert.fail("malformed ids must not reach the ownership check")), /reference/);
     const shared = m.docs(C.sharedItems);
     assert.equal(shared.length, 1);
     assert.deepEqual({ kind: shared[0]!.kind, itemId: shared[0]!.itemId, uid: shared[0]!.uid }, { kind: "trade", itemId: "abcTRADE_1", uid: trader.uid });
     assert.ok(m.reads.every((r) => /^support[A-Z]/.test(r)), "only Sophia's own collections were read");
   });
 
+  for (const path of ["chat", "issue"] as const) {
+    it(`sharing via ${path} checks ownership before any write; foreign and missing ids have the same refusal`, async () => {
+      const m = memoryContext();
+      const target = path === "chat"
+        ? { chatId: (await S.askSophia(m.ctx, trader, { chatId: null, question: "hello there" }, { articles: [] })).chatId }
+        : { issueId: (await S.talkToPerson(m.ctx, trader, { chatId: null, category: "other", summary: "sharing a trade" })).id };
+      const trades = new Set([`users/${trader.uid}/trades/own`, `users/${other.uid}/trades/foreign`]);
+      const checked: string[] = [];
+      const ownsTrade = async (uid: string, tradeId: string) => {
+        const key = `users/${uid}/trades/${tradeId}`;
+        checked.push(key);
+        return trades.has(key);
+      };
+      const before = [...m.writes];
+      const refusals: Error[] = [];
+      for (const tradeId of ["foreign", "missing"]) {
+        await assert.rejects(S.shareTrade(m.ctx, trader.uid, target, tradeId, ownsTrade), (error: unknown) => {
+          assert.ok(error instanceof S.SupportNotFound);
+          refusals.push(error);
+          return true;
+        });
+        assert.equal(m.docs(C.sharedItems).length, 0);
+        assert.deepEqual(m.writes, before, "refused shares must not write anything");
+      }
+      assert.equal(refusals[0]!.constructor, refusals[1]!.constructor);
+      assert.equal(refusals[0]!.message, refusals[1]!.message);
+      assert.equal(refusals[0]!.message, "not found");
+      await S.shareTrade(m.ctx, trader.uid, target, "own", ownsTrade);
+      assert.deepEqual(checked, ["foreign", "missing", "own"].map((id) => `users/${trader.uid}/trades/${id}`));
+      const shared = m.docs(C.sharedItems);
+      assert.equal(shared.length, 1);
+      assert.equal(shared[0]!.uid, trader.uid);
+      assert.equal(shared[0]!.itemId, "own");
+      assert.equal(m.writes.length, before.length + 1);
+    });
+  }
+
   it("expireAt: set on resolve, cleared on reopen, unset while open; every child matches its issue", async () => {
     const m = memoryContext();
     const chat = await S.askSophia(m.ctx, trader, { chatId: null, question: "hello there" }, { articles: [] });
-    await S.shareTrade(m.ctx, trader.uid, { chatId: chat.chatId }, "t1");
+    await S.shareTrade(m.ctx, trader.uid, { chatId: chat.chatId }, "t1", async () => true);
     const i = await S.talkToPerson(m.ctx, trader, { chatId: chat.chatId, category: "other", summary: "joined from chat" });
     await S.applyAdminOp(m.ctx, A, i.id, { op: "accept" });
     await S.applyAdminOp(m.ctx, A, i.id, { op: "note", text: "internal" });

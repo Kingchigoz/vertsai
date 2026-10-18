@@ -21,8 +21,22 @@ export interface SupportStore {
   run<T>(work: (tx: SupportTx) => Promise<T>): Promise<T>;
   /** Records whose expireAt is before `now` (TTL will remove them). Counted, never returned. */
   countExpired(collection: SupportCollection, now: Date): Promise<number>;
-  /** Every issue, for the dashboard. */
-  allIssues(): Promise<SupportDoc[]>;
+  /** Newest 50 issues, ordered by createdAt then document id, both descending. */
+  issuePage(cursor?: string | null): Promise<{ issues: SupportDoc[]; nextCursor: string | null }>;
+  /** Oldest 50 urgent records with resolvedAt == null; callers derive/settle open-ness. */
+  urgentIssues(): Promise<SupportDoc[]>;
+  /** Whole-collection stored-state aggregates, after any bounded lazy resolution write-back. */
+  issueCounts(now: Date): Promise<IssueCounts>;
+  /** Held-record ids/review count plus existence of supplied active-copy ids; no issue settling. */
+  issueHoldState(activeCopyIds: readonly string[], now: Date): Promise<{ heldIds: Set<string>; existingCopyIds: Set<string>; holdsDueForReview: number }>;
+}
+
+export interface IssueCounts {
+  total: number;
+  open: number;
+  urgentOpen: number;
+  privacyOpen: number;
+  overdue: number;
 }
 
 export interface SupportContext {

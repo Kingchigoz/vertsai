@@ -19,12 +19,12 @@ const KEEP = { uid: "trader-keep", email: "keep@example.test" };
 /** One trader with one held and one unheld issue, a free chat, notes, shares and usage; plus another trader. */
 async function seed(m: ReturnType<typeof memoryContext>, log: TombstoneLog = memoryLog().log) {
   const chatA = await S.askSophia(m.ctx, T, { chatId: null, question: "hello there" }, { articles: [] });
-  await S.shareTrade(m.ctx, T.uid, { chatId: chatA.chatId }, "tradeA");
+  await S.shareTrade(m.ctx, T.uid, { chatId: chatA.chatId }, "tradeA", async () => true);
   const held = await S.talkToPerson(m.ctx, T, { chatId: chatA.chatId, category: "billing question", summary: "I was charged twice" });
   await S.applyAdminOp(m.ctx, A, held.id, { op: "accept" });
   await S.applyAdminOp(m.ctx, A, held.id, { op: "note", text: "internal on held" });
   await S.applyAdminOp(m.ctx, A, held.id, { op: "reply", message: "Looking into it", waitForTrader: false });
-  await S.shareTrade(m.ctx, T.uid, { issueId: held.id }, "tradeB");
+  await S.shareTrade(m.ctx, T.uid, { issueId: held.id }, "tradeB", async () => true);
   await S.placeIssueHold(m.ctx, log, A, held.id, "chargeback");
   const unheld = await S.talkToPerson(m.ctx, T, { chatId: null, category: "other", summary: "another thing" });
   await S.applyAdminOp(m.ctx, A, unheld.id, { op: "note", text: "internal on unheld" });

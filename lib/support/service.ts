@@ -3,8 +3,8 @@
  * own session or admin check; nothing here trusts a uid or a role from the request.
  *
  * Isolation rules this file holds to (tests/support-*):
- * - It never reads a trade, journal or any Coach record. A shared trade is stored as a reference
- *   (kind + id) under the trader's own uid, and nothing here dereferences it.
+ * - It never reads trade fields, a journal or any Coach record. A shared trade's existence under
+ *   the trader's uid is checked by an injected dependency; only its reference (kind + id) is stored.
  * - Trader views are built field by field from the record (traderIssue); internal notes, the audit
  *   trail, the owner, evidence and any hold are never part of them.
  * - Every write that changes an issue's expireAt writes the same expireAt on every child in the
@@ -13,7 +13,7 @@
 import { answerQuestion, articleAnswer, criticalReportCategory, isPrivacyOfficerRequest, isPrivacyRequest, type SophiaAnswer } from "./answer.ts";
 import { buildSophiaPrompt, type SophiaPrompt } from "./prompt.ts";
 import { approvedArticles, type KbArticle } from "./kb.ts";
-import { SOPHIA_CRITICAL_HANDOFF, TRADER_AUTO_RESOLVED_LABEL, TRADER_STATUS_LABEL } from "./copy.ts";
+import { SOPHIA_CRITICAL_HANDOFF, SUPPORT_ISSUE_LIMIT_REACHED, TRADER_AUTO_RESOLVED_LABEL, TRADER_STATUS_LABEL } from "./copy.ts";
 import { holdCopyActive, holdSync, issueTombstone, type HoldCopy, type HoldSync, type TombstoneLog } from "./deletion-log.ts";
 import { notifyIncidentResponse } from "./incident.ts";
 import {
@@ -63,14 +63,23 @@ import {
   type SupportChat,
   type SupportIssue,
 } from "./model.ts";
-import { reserveQuestion, sophiaDay, usageExpireAt, usageId, SOPHIA_DAILY_LIMIT } from "./rate-limit.ts";
+import { issueDay, issueUsageId, reserveQuestion, sophiaDay, usageExpireAt, usageId, SOPHIA_DAILY_LIMIT, SUPPORT_ISSUE_DAILY_LIMIT } from "./rate-limit.ts";
 import type { SupportContext, SupportDoc, SupportTx } from "./store.ts";
+import { decodeIssueCursor } from "./queue-page.ts";
 
 export class SupportNotFound extends Error {
   readonly status = 404;
   constructor() {
     super("not found");
     this.name = "SupportNotFound";
+  }
+}
+
+export class SupportIssueLimitReached extends SupportTransitionError {
+  readonly status = 429;
+  constructor() {
+    super(SUPPORT_ISSUE_LIMIT_REACHED);
+    this.name = "SupportIssueLimitReached";
   }
 }
 
@@ -178,8 +187,8 @@ export interface AskOptions {
 /**
  * One question to Sophia. Decided in this order, before any model call:
  * a privacy request or complaint becomes a privacy_request issue for a person (never counted
- * against the limit, never answered by Sophia); then Sophia's own daily limit; then the answer
- * from approved articles only. The model is called only when an approved article matched.
+ * against Sophia's message limit, subject to the issue cap, never answered by Sophia); then Sophia's
+ * own daily limit; then the answer from approved articles only. The model is called only when an approved article matched.
  */
 export async function askSophia(ctx: SupportContext, trader: { uid: string; email: string | null }, input: { chatId: string | null; question: unknown }, options: AskOptions = {}): Promise<AskResult> {
   const uid = trader.uid;
@@ -280,6 +289,13 @@ export async function talkToPerson(
   const officer = privacy && isPrivacyOfficerRequest(summary);
   const issue = await ctx.store.run(async (tx) => {
     const now = ctx.now();
+    // Read the counter first; all chat reads below must also precede the atomic writes.
+    // Urgent issues bypass the cap and never increment the counter.
+    const urgent = isUrgentCategory(category);
+    const usageKey = issueUsageId(trader.uid, now);
+    const usage = urgent ? null : await tx.get(C.usage, usageKey);
+    const reserved = urgent ? null : reserveQuestion(usage?.count, SUPPORT_ISSUE_DAILY_LIMIT);
+    if (reserved && !reserved.ok) throw new SupportIssueLimitReached();
     let chat: SupportChat | null = null;
     let messages: SupportDoc[] = [];
     let shared: SupportDoc[] = [];
@@ -291,7 +307,6 @@ export async function talkToPerson(
       messages = await tx.where(C.messages, "chatId", chat.id);
       shared = await tx.where(C.sharedItems, "chatId", chat.id);
     }
-    const urgent = isUrgentCategory(category);
     const id = ctx.newId();
     const issue: SupportIssue = {
       id,
@@ -322,6 +337,7 @@ export async function talkToPerson(
       updatedAt: now,
       deadlineAt: deadlineFor(category, urgent, now),
     };
+    if (reserved?.ok) tx.set(C.usage, { id: usageKey, uid: trader.uid, day: issueDay(now), count: reserved.next, expireAt: usageExpireAt(now) });
     tx.set(C.issues, asDoc(issue));
     if (chat) tx.set(C.chats, asDoc(setExpireAt({ ...chat, issueId: id, resolvedAt: null, updatedAt: now }, null)));
     for (const m of messages) tx.set(C.messages, setExpireAt({ ...m, issueId: id }, null));
@@ -355,10 +371,11 @@ export async function traderReopenIssue(ctx: SupportContext, uid: string, issueI
 
 /**
  * The trader shares ONE trade with support: a reference (its id) attached to this chat or issue.
- * The reference is stored under the trader's own uid; support code never reads the trade itself.
+ * The reference is stored under the trader's own uid, after an existence-only ownership check.
  */
-export async function shareTrade(ctx: SupportContext, uid: string, target: { chatId?: string | null; issueId?: string | null }, tradeId: unknown): Promise<void> {
+export async function shareTrade(ctx: SupportContext, uid: string, target: { chatId?: string | null; issueId?: string | null }, tradeId: unknown, ownsTrade: (uid: string, tradeId: string) => Promise<boolean>): Promise<void> {
   if (typeof tradeId !== "string" || !TRADE_ID.test(tradeId)) throw new SupportTransitionError("not a trade reference");
+  if (!(await ownsTrade(uid, tradeId))) throw new SupportNotFound();
   if (target.issueId) {
     await ownIssue(ctx, uid, target.issueId);
     const issueId = target.issueId;
@@ -507,6 +524,11 @@ export interface QueueRow {
 }
 
 export interface Queue {
+  /** False means hold copies could not be checked; comparison counts are then unknown (null). */
+  holdsAvailable: boolean;
+  nextCursor: string | null;
+  /** Visible pins, also at the start of rows; empty on cursor pages. */
+  pinnedRows: QueueRow[];
   rows: QueueRow[];
   counts: {
     total: number;
@@ -516,10 +538,8 @@ export interface Queue {
     overdue: number;
     onHold: number;
     holdsDueForReview: number;
-    holdsOutOfSync: number;
-    /** Active hold copies whose record no longer exists in the main database. */
-    activeHoldCopiesWithoutRecord: number;
-    byStatus: Record<string, number>;
+    holdsOutOfSync: number | null;
+    activeHoldCopiesWithoutRecord: number | null;
   };
 }
 
@@ -551,47 +571,58 @@ export function queueRow(issue: SupportIssue, now: Date, holds?: ReadonlyMap<str
   };
 }
 
-/** Counts come from the records themselves, nothing else. */
-export function queueCounts(rows: readonly QueueRow[], holds?: ReadonlyMap<string, HoldCopy>): Queue["counts"] {
-  const ids = new Set(rows.map((r) => r.id));
-  const byStatus: Record<string, number> = {};
-  for (const r of rows) byStatus[r.status] = (byStatus[r.status] ?? 0) + 1;
+/** Whole-queue aggregates and hold comparisons; never inferred from the displayed records. */
+async function queueCounts(ctx: SupportContext, now: Date, holds?: ReadonlyMap<string, HoldCopy>): Promise<Queue["counts"]> {
+  const activeIds = new Set([...(holds ?? [])].filter(([, copy]) => holdCopyActive(copy)).map(([id]) => id));
+  const [aggregates, { heldIds, existingCopyIds, holdsDueForReview }] = await Promise.all([
+    ctx.store.issueCounts(now), ctx.store.issueHoldState([...activeIds], now),
+  ]);
+  const counts = { ...aggregates, onHold: heldIds.size, holdsDueForReview };
+  if (!holds) return { ...counts, holdsOutOfSync: null, activeHoldCopiesWithoutRecord: null };
   return {
-    total: rows.length,
-    open: rows.filter((r) => !r.resolved).length,
-    urgentOpen: rows.filter((r) => r.urgent && !r.resolved).length,
-    privacyOpen: rows.filter((r) => r.privacyRequest && !r.resolved).length,
-    overdue: rows.filter((r) => r.overdue).length,
-    onHold: rows.filter((r) => r.onHold).length,
-    holdsDueForReview: rows.filter((r) => r.holdDueForReview).length,
-    holdsOutOfSync: rows.filter((r) => r.holdOutOfSync).length,
-    activeHoldCopiesWithoutRecord: holds ? [...holds].filter(([id, c]) => holdCopyActive(c) && !ids.has(id)).length : 0,
-    byStatus,
+    ...counts,
+    holdsOutOfSync: [...heldIds].filter((id) => !activeIds.has(id)).length + [...existingCopyIds].filter((id) => !heldIds.has(id)).length,
+    activeHoldCopiesWithoutRecord: [...activeIds].filter((id) => !existingCopyIds.has(id)).length,
   };
 }
 
 /**
- * The dashboard queue: urgent first, then privacy requests, then overdue, then oldest.
- * `view: "incident"` is the Incident Response queue; `view: "privacy"` the open privacy requests.
+ * First page: up to 50 open urgent pins before the newest 50 records. Pins come from a bounded
+ * stored-unresolved superset; derive/settle filters out 14-day auto-closures. No refill beyond 50.
+ * The same pin ids are excluded on every page (raw page slots are not refilled). Overflow urgent
+ * records remain pageable. Incident shows open urgent only; privacy/holds apply their existing
+ * filters to pins and page alike. Pins take priority over hold mismatches within every view.
+ * A read settles at most 50 pin candidates + 50 page records; cursor pages settle only page records.
  */
-export async function listQueue(ctx: SupportContext, view: "all" | "incident" | "privacy" | "holds" = "all", holds?: ReadonlyMap<string, HoldCopy>): Promise<Queue> {
+export async function listQueue(ctx: SupportContext, view: "all" | "incident" | "privacy" | "holds" = "all", holds?: ReadonlyMap<string, HoldCopy>, cursor?: string | null): Promise<Queue> {
   const now = ctx.now();
-  const issues: SupportIssue[] = [];
-  for (const doc of await ctx.store.allIssues()) {
-    const issue = asIssue(doc);
-    issues.push(autoResolve(issue, now) ? await settleIssue(ctx, issue.id) : issue);
-  }
-  const all = issues.map((i) => queueRow(i, now, holds));
+  const firstPage = !decodeIssueCursor(cursor);
+  const [page, candidates] = await Promise.all([ctx.store.issuePage(cursor), ctx.store.urgentIssues()]);
+  const settle = async (docs: SupportDoc[]) => {
+    const issues: SupportIssue[] = [];
+    for (const doc of docs) {
+      const issue = asIssue(doc);
+      issues.push(autoResolve(issue, now) ? await settleIssue(ctx, issue.id) : issue);
+    }
+    return issues.map((i) => queueRow(i, now, holds));
+  };
+  const candidateRows = firstPage ? await settle(candidates) : candidates.map((d) => queueRow(asIssue(d), now, holds));
+  const pins = candidateRows.filter((r) => r.urgent && !r.resolved);
+  const pinnedIds = new Set(pins.map((r) => r.id));
+  const candidateIds = new Set(candidates.map((d) => d.id));
+  const pageIds = new Set(page.issues.map((d) => d.id));
+  const all = await settle(page.issues.filter((doc) => !pinnedIds.has(doc.id) && !(firstPage && candidateIds.has(doc.id))));
   const open = (r: QueueRow, flag: boolean) => Number(flag && !r.resolved);
-  const shown =
-    view === "incident" ? all.filter((r) => r.urgent && !r.resolved)
-    : view === "privacy" ? all.filter((r) => r.privacyRequest && !r.resolved)
-    : view === "holds" ? all.filter((r) => r.onHold || r.holdOutOfSync)
-    : all;
-  const rows = shown.sort(
+  // Auto-closed candidates still belong in the normal list if they occupy this raw page.
+  if (firstPage) all.push(...candidateRows.filter((r) => !pinnedIds.has(r.id) && pageIds.has(r.id)));
+  const matchesView = (r: QueueRow) => view === "incident" ? r.urgent && !r.resolved
+    : view === "privacy" ? r.privacyRequest && !r.resolved
+    : view === "holds" ? r.onHold || r.holdOutOfSync : true;
+  const pinnedRows = firstPage ? pins.filter(matchesView) : [];
+  const rows = all.filter(matchesView).sort(
     (a, b) => Number(b.holdOutOfSync) - Number(a.holdOutOfSync) || open(b, b.urgent) - open(a, a.urgent) || open(b, b.privacyRequest) - open(a, a.privacyRequest) || Number(b.overdue) - Number(a.overdue) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  return { rows, counts: queueCounts(all, holds) };
+  return { rows: [...pinnedRows, ...rows], pinnedRows, counts: await queueCounts(ctx, now, holds), nextCursor: page.nextCursor, holdsAvailable: holds !== undefined };
 }
 
 export interface AdminIssueView {
@@ -604,7 +635,7 @@ export interface AdminIssueView {
   shared: SupportDoc[];
 }
 
-export async function adminIssueView(ctx: SupportContext, issueId: string, holdCopy: HoldCopy | null = null): Promise<AdminIssueView> {
+export async function adminIssueView(ctx: SupportContext, issueId: string, holdCopy: HoldCopy | null = null, holdsAvailable = true): Promise<AdminIssueView> {
   const issue = await settleIssue(ctx, issueId);
   const data = await ctx.store.run(async (tx) => ({
     messages: await tx.where(C.messages, "issueId", issueId),
@@ -616,7 +647,7 @@ export async function adminIssueView(ctx: SupportContext, issueId: string, holdC
   return {
     issue,
     holdCopy,
-    row: queueRow(issue, ctx.now(), new Map(holdCopy ? [[issueId, holdCopy]] : [])),
+    row: queueRow(issue, ctx.now(), holdsAvailable ? new Map(holdCopy ? [[issueId, holdCopy]] : []) : undefined),
     messages: data.messages.sort((a, b) => t(a, "createdAt") - t(b, "createdAt")),
     notes: data.notes.sort((a, b) => t(a, "createdAt") - t(b, "createdAt")),
     audit: data.audit.sort((a, b) => t(a, "at") - t(b, "at")),

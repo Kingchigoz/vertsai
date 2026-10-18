@@ -356,18 +356,18 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     ]
   },
   "reviewedSource": {
-    "path": ".agent/import-integration-successor/history/reviewed-source-v15-rc.json",
+    "path": ".agent/import-integration-successor/history/reviewed-source-v15-rc-fix1.json",
     "mode": "100644",
-    "bytes": 75940,
-    "sha256": "ef55b4e5073b4598534e4ed3effb604dcadb4a5b9c58ac3957843cb98fa76ea4",
-    "gitBlob": "2ffb40fbbeb617a53a0812edd8de61ccc648c64c"
+    "bytes": 76197,
+    "sha256": "953eeab33197f8dda5aa290055f64ca64f37d8aa48e6f05387b7616f076c10af",
+    "gitBlob": "2d56e517abf2a925492bbdf58c0f37f99bf9c55d"
   },
   "authorization": {
-    "path": ".agent/import-integration-successor/history/authorization-v15-rc.txt",
+    "path": ".agent/import-integration-successor/history/authorization-v15-rc-fix1.txt",
     "mode": "100644",
-    "bytes": 741,
-    "sha256": "80b9a72ede169074dd9a910976171892f68bfb9f3cc675c89ac3ab109abd781d",
-    "gitBlob": "8fbfd67365407972fa0f96997a1bbbb9207fb641"
+    "bytes": 1043,
+    "sha256": "acd84ec3fae39c1636fc970b4affd4546bf9b3c0523797c8a1f3554255f1e5c4",
+    "gitBlob": "405aceb8d0339a041843bcc200bf0458a4c26ce1"
   },
   "continued": [
     {
@@ -3684,6 +3684,29 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     },
     {
       "before": {
+        "path": "tests/trades-summary-integration.test.ts",
+        "mode": "100644",
+        "bytes": 3319,
+        "sha256": "ac30b0b3db78ae29d9603990e30161e48f09166a2da9233821be11545ddd1cb3",
+        "gitBlob": "1b5bdd252e75fa59153b83fd2ad14580b7f5b5d7"
+      },
+      "current": {
+        "path": "tests/trades-summary-integration.test.ts",
+        "mode": "100644",
+        "bytes": 3929,
+        "sha256": "0526ff109a48b4a15eaddabc5b667f00b1c7b0156b9047dc7d14f7f885e7291b",
+        "gitBlob": "93aa6729c5a9472b576382c0b1801e6aadba3aff"
+      },
+      "inverse": {
+        "path": ".agent/import-integration-successor/diffs/f251a10c20f83b9b6a25e980a6fc7b4ef54b370c451b7131b85048e6519532c1.json",
+        "mode": "100644",
+        "bytes": 998,
+        "sha256": "f251a10c20f83b9b6a25e980a6fc7b4ef54b370c451b7131b85048e6519532c1",
+        "gitBlob": "a6da23cc4ad3d3627f9d108a49e0ed111c9acc76"
+      }
+    },
+    {
+      "before": {
         "path": "tests/workspace-mountain.test.ts",
         "mode": "100644",
         "bytes": 6885,
@@ -6048,6 +6071,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "gitBlob": "27c866e2ea1e511bd8208371206f10c08259e084"
     },
     {
+      "path": ".agent/import-integration-successor/diffs/f251a10c20f83b9b6a25e980a6fc7b4ef54b370c451b7131b85048e6519532c1.json",
+      "mode": "100644",
+      "bytes": 998,
+      "sha256": "f251a10c20f83b9b6a25e980a6fc7b4ef54b370c451b7131b85048e6519532c1",
+      "gitBlob": "a6da23cc4ad3d3627f9d108a49e0ed111c9acc76"
+    },
+    {
       "path": ".agent/import-integration-successor/diffs/f367ed99dca0abbbe925f57eba7fb50aecb17484b22cecff4def28a30adc3ce8.json",
       "mode": "100644",
       "bytes": 66307,
@@ -6139,6 +6169,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "gitBlob": "296b3e9b6b2cb6ac5663ef206b128cab81207dad"
     },
     {
+      "path": ".agent/import-integration-successor/history/approvals-v15-rc-fix1.json",
+      "mode": "100644",
+      "bytes": 500,
+      "sha256": "1c2b9b5e2fb841dba33f0980422ece2ebee7925a4e4c076afa1360c8413e3b41",
+      "gitBlob": "deb3ea1ad096556b0fbf1ec5991e1d9dd6f9ee5b"
+    },
+    {
       "path": ".agent/import-integration-successor/history/approvals-v15-rc.json",
       "mode": "100644",
       "bytes": 479,
@@ -6207,6 +6244,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "bytes": 647,
       "sha256": "6b3e0ed1ccaee5cd500877a9b51ecd1bbb9e31d5a9b94c41d8f32579ad8d8358",
       "gitBlob": "feb09f57e23ddc834cc7238fe6ac2179ebd6acbe"
+    },
+    {
+      "path": ".agent/import-integration-successor/history/authorization-v15-rc-fix1.txt",
+      "mode": "100644",
+      "bytes": 1043,
+      "sha256": "acd84ec3fae39c1636fc970b4affd4546bf9b3c0523797c8a1f3554255f1e5c4",
+      "gitBlob": "405aceb8d0339a041843bcc200bf0458a4c26ce1"
     },
     {
       "path": ".agent/import-integration-successor/history/authorization-v15-rc.txt",
@@ -6335,6 +6379,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "gitBlob": "464c4a51d8ffef3ccffc7e8b833734a8f3352dc1"
     },
     {
+      "path": ".agent/import-integration-successor/history/registered-v15-rc-authority.json",
+      "mode": "100644",
+      "bytes": 261855,
+      "sha256": "33e66fead27fa0a946bd7214b86343873575564e00b65fbf666ae5c1512cb32d",
+      "gitBlob": "1516688c4b236b0e87b34b36a679d17c8d27fa3c"
+    },
+    {
       "path": ".agent/import-integration-successor/history/registered-v2-authority.json",
       "mode": "100644",
       "bytes": 36560,
@@ -6431,6 +6482,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "bytes": 2201,
       "sha256": "7b0ad4f7757bbc4f8236b1d55a353cc203d9dac2d91792f08054686492beaad5",
       "gitBlob": "9963e2d8dbcbc8ed4b162f7c285b6228a761c4b9"
+    },
+    {
+      "path": ".agent/import-integration-successor/history/registration-v15-rc-fix1.json",
+      "mode": "100644",
+      "bytes": 781,
+      "sha256": "4a2d800f99c472a7481e35a057aae78d6906c92791ac7b2fdd4aebf2465b9d60",
+      "gitBlob": "c9ad7f65ea00202b06bef9adaf4103f1cac8563a"
     },
     {
       "path": ".agent/import-integration-successor/history/registration-v15-rc.json",
@@ -6536,6 +6594,13 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
       "bytes": 55543,
       "sha256": "be15ae782f28b737d0d1932e45a01520cbacc240203e73e9458e4d43dbf8446b",
       "gitBlob": "97e0d6cd8db4ae47adebc97a76fad5d2e31880f2"
+    },
+    {
+      "path": ".agent/import-integration-successor/history/reviewed-source-v15-rc-fix1.json",
+      "mode": "100644",
+      "bytes": 76197,
+      "sha256": "953eeab33197f8dda5aa290055f64ca64f37d8aa48e6f05387b7616f076c10af",
+      "gitBlob": "2d56e517abf2a925492bbdf58c0f37f99bf9c55d"
     },
     {
       "path": ".agent/import-integration-successor/history/reviewed-source-v15-rc.json",
@@ -6645,16 +6710,16 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     {
       "path": "scripts/import-integration-successor.py",
       "mode": "100644",
-      "bytes": 26039,
-      "sha256": "c90fbb02e5d73ccb84fcd4cb07fdcb34c23bebae6594194808ac927ba458f75a",
-      "gitBlob": "e2f714943137b92a3bff9b709e078d25943bc277"
+      "bytes": 26932,
+      "sha256": "369e1eb39900f3fe9311a6ff754c86f6c17d7eac04ec1f9d6f0e2f4c16e7e6f9",
+      "gitBlob": "06e34cf375df4550681456311ecd5b4bb9cc71f3"
     },
     {
       "path": "tests/import-integration-successor.test.ts",
       "mode": "100644",
       "bytes": 16936,
-      "sha256": "ba26dc1d0344d1b669656d30a7782f7510e8a3d8a895af163fa2da12e116d700",
-      "gitBlob": "de9dd30df271ba21d1532ac0cedf621f297acfa6"
+      "sha256": "d048e4387b322d693c7753352a0b0aa69195bbae5f6a0fc7d44e257203005ff5",
+      "gitBlob": "4f544ffae15ed7ff809af7d80b9fffcfafeb5ff0"
     }
   ],
   "releasedTests": {
@@ -6726,6 +6791,6 @@ export const IMPORT_INTEGRATION_PINS:IntegrationPins = {
     }
   },
   "pendingAcceptance": [],
-  "helperSha256": "fc19047f25d44a84065c81254e25b78aa6f1cd6ef81ff008e58122de5bfc121e"
+  "helperSha256": "6d29a535a9f12169d6cbdff82af72b9a01faa264326bb00008d5ee25342e129f"
 };
 // END IMPORT INTEGRATION LITERAL

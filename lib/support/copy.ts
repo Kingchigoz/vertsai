@@ -16,8 +16,11 @@ export const SOPHIA_INTRO =
 /** The compact chat popup's one-line greeting (the full page keeps SOPHIA_INTRO). */
 export const SOPHIA_POPUP_GREETING = "Hi, I'm Sophia. Ask me anything about your account or how Vertsai works.";
 
+export const SOPHIA_SMALL_TALK =
+  "Hi, I'm Sophia, Vertsai's AI support assistant. You can ask me how to create an account, how to import trades, or how to reset your password.";
+
 export const SOPHIA_NO_ANSWER =
-  "I don't have an approved answer for that yet. A person from the Vertsai team can help.";
+  "I couldn't find an answer to that. Could you rephrase your question? For example, ask how to import trades or how to reset your password. A person from the Vertsai team can help.";
 
 export const SOPHIA_NO_TRADING_ADVICE =
   "I can't help with trading decisions or discuss trades. I can help with your account and how Vertsai works, or you can talk to a person.";

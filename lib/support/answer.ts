@@ -7,16 +7,17 @@
  *    pricing, is not approved), nor is a question about Coach reply limits, caps, daily replies or
  *    their reset (SYN-132: the daily limit is out of trader text until billing is on), nor is who gets a trader's data or how to reach the team (KB-008 and
  *    KB-009 are not approved): Sophia offers a person;
- * 4. otherwise the best approved article answers (its own text, never cited: King, Sophia never
- *    mentions articles or sources), or Sophia offers a person.
- * The model, when configured, may only reword an approved article that was already chosen here.
+ * 4. a simple greeting gets fixed help text; otherwise the best approved article answers without
+ *    citation. An eligible keyword miss may use the gated title-only selector before offering a person.
+ * The model may reword a keyword-matched article or select one approved title after a miss.
  */
 import { bestArticle, type KbArticle } from "./kb.ts";
-import { SOPHIA_NO_ANSWER, SOPHIA_NO_TRADING_ADVICE, SOPHIA_PRIVACY_HANDOFF } from "./copy.ts";
+import { SOPHIA_NO_ANSWER, SOPHIA_NO_TRADING_ADVICE, SOPHIA_PRIVACY_HANDOFF, SOPHIA_SMALL_TALK } from "./copy.ts";
 
 export type SophiaAnswer =
   | { kind: "article"; text: string; articleId: string; title: string; article: KbArticle }
-  | { kind: "no-answer"; text: string; articleId: null }
+  | { kind: "no-answer"; text: string; articleId: null; selectorEligible: boolean }
+  | { kind: "greeting"; text: string; articleId: null }
   | { kind: "refused"; text: string; articleId: null }
   | { kind: "privacy"; text: string; articleId: null; privacyOfficer: boolean };
 
@@ -134,9 +135,10 @@ export function isNeverFromArticles(question: string): boolean {
 export function answerQuestion(question: string, articles: readonly KbArticle[]): SophiaAnswer {
   if (isPrivacyRequest(question)) return { kind: "privacy", text: SOPHIA_PRIVACY_HANDOFF, articleId: null, privacyOfficer: isPrivacyOfficerRequest(question) };
   if (isTradingQuestion(question)) return { kind: "refused", text: SOPHIA_NO_TRADING_ADVICE, articleId: null };
-  if (isPricingQuestion(question) || isLimitOrPlanQuestion(question) || isNeverFromArticles(question)) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
+  if (isPricingQuestion(question) || isLimitOrPlanQuestion(question) || isNeverFromArticles(question)) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null, selectorEligible: false };
+  if (/^\s*(?:hi|hello|hey|thanks?|thank\s+you)(?:\s*,?\s+(?:sophia|sofia|there))?[!.\s]*$/i.test(question)) return { kind: "greeting", text: SOPHIA_SMALL_TALK, articleId: null };
   const article = bestArticle(question, articles);
-  if (!article) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null };
+  if (!article) return { kind: "no-answer", text: SOPHIA_NO_ANSWER, articleId: null, selectorEligible: true };
   return { kind: "article", text: articleAnswer(article.body), articleId: article.id, title: article.title, article };
 }
 

@@ -8,7 +8,11 @@ import { getAdminApp } from "@/lib/auth/admin";
 import { DEVELOPMENT_PROJECT_ID } from "@/lib/firebase-app-check";
 import { PRODUCTION_PROJECT_ID } from "@/lib/environment";
 
-import { SOPHIA_MAX_OUTPUT_TOKENS, SOPHIA_MODEL, SOPHIA_REQUEST_TIMEOUT_MS, readSophiaReply, type SophiaPrompt } from "./prompt.ts";
+import { SOPHIA_MAX_OUTPUT_TOKENS, SOPHIA_MODEL, SOPHIA_REQUEST_TIMEOUT_MS, buildSophiaSelectionPrompt, readSophiaReply, readSophiaSelection, type SophiaPrompt, type SophiaTitle } from "./prompt.ts";
+
+export type SophiaModelFunctions = ((prompt: SophiaPrompt) => Promise<string | null>) & {
+  select: (question: string, titles: readonly SophiaTitle[]) => Promise<string | null>;
+};
 
 /**
  * Sophia's language model: Gemini through Firebase AI Logic, called from the server with the
@@ -18,8 +22,8 @@ import { SOPHIA_MAX_OUTPUT_TOKENS, SOPHIA_MODEL, SOPHIA_REQUEST_TIMEOUT_MS, read
  * with Coach's or Insights'. lib/firebase-ai's getVertsaiAI is browser-only (App Check refuses to
  * start on the server, lib/firebase-app-check.ts), which is why the server form is used here.
  *
- * Used only to reword one approved article already chosen; any failure means the article's own
- * text is the answer (lib/support/service askSophia).
+ * Used to reword a keyword-matched approved article or select one approved title after a miss.
+ * Selection never sends article bodies and a provider failure uses the fixed fallback.
  */
 
 /**
@@ -87,23 +91,26 @@ function webConfig() {
 }
 
 /** A rephraser for askSophia, or undefined when the model may not be used for this request. */
-export async function sophiaRephraser(appCheckToken: unknown): Promise<((prompt: SophiaPrompt) => Promise<string | null>) | undefined> {
+export async function sophiaRephraser(appCheckToken: unknown): Promise<SophiaModelFunctions | undefined> {
   if (!sophiaModelConfigured() || typeof appCheckToken !== "string" || !appCheckToken) return undefined;
   if (!(await verifySophiaAppCheck(appCheckToken))) return undefined;
-  return async (prompt) => {
+  const generate = async (prompt: SophiaPrompt, maxOutputTokens: number, read: (response: unknown) => string | null) => {
     const app = initializeServerApp(webConfig(), { appCheckToken });
     try {
       const model = getGenerativeModel(
         getAI(app, { backend: new GoogleAIBackend() }),
-        { model: SOPHIA_MODEL, systemInstruction: prompt.system, generationConfig: { maxOutputTokens: SOPHIA_MAX_OUTPUT_TOKENS } },
+        { model: SOPHIA_MODEL, systemInstruction: prompt.system, generationConfig: { maxOutputTokens } },
         { timeout: SOPHIA_REQUEST_TIMEOUT_MS },
       );
       const result = await model.generateContent({ contents: [{ role: "user", parts: [{ text: prompt.user }] }] });
-      return readSophiaReply(result.response);
+      return read(result.response);
     } catch {
       return null;
     } finally {
       await deleteApp(app).catch(() => {});
     }
   };
+  const rephrase = ((prompt: SophiaPrompt) => generate(prompt, SOPHIA_MAX_OUTPUT_TOKENS, readSophiaReply)) as SophiaModelFunctions;
+  rephrase.select = (question, titles) => generate(buildSophiaSelectionPrompt(question, titles), 32, (response) => readSophiaSelection(response, titles));
+  return rephrase;
 }

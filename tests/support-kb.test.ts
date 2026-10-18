@@ -153,6 +153,33 @@ describe("SUP-001 knowledge base snapshot (KB v0.2.8)", () => {
 const article = (over: Partial<KbArticle>): KbArticle => ({ id: "t-1", version: 1, title: "T", body: "B", keywords: [], approved: true, verifiedBy: "Noah (test)", verifiedAt: "2026-10-17", ...over });
 
 describe("SUP-001 KB matching guards", () => {
+  it("routes common account wording without confusing signup with a trading account", () => {
+    const articles = loaded();
+    for (const [question, expected] of [
+      ["Hi Sofia", "greeting"],
+      ["How do I open my account", "kb-001-create-an-account"],
+      ["create an account", "kb-001-create-an-account"],
+      ["add a trading account", "kb-001-add-a-trading-account"],
+      ["import trades", "kb-001-add-trades"],
+      ["forgot my password", "kb-006-forgot-password"],
+      ["How do I sign up?", "kb-001-create-an-account"],
+      ["How do I register?", "kb-001-create-an-account"],
+      ["How do I login?", "kb-006-signing-in"],
+      ["How do I open a trading account?", "kb-001-add-a-trading-account"],
+      ["create a trading account", "kb-001-add-a-trading-account"],
+      ["register an account", "kb-001-create-an-account"],
+      ["login", "kb-006-signing-in"],
+      ["I forgot my login password", "kb-006-forgot-password"],
+      ["How do I add trades to a trading account?", "kb-001-add-trades"],
+      ["How do I import trades to my trading account?", "kb-001-add-trades"],
+    ]) {
+      const answer = answerQuestion(question, articles);
+      assert.equal(answer.kind === "article" ? answer.articleId : answer.kind, expected, question);
+    }
+    for (const question of ["hi", "hello", "thanks", "thank you", "Hi, Sofia", "Thanks Sophia"]) assert.equal(answerQuestion(question, articles).kind, "greeting", question);
+    assert.notEqual(answerQuestion("Hi Sofia, please delete my data", articles).kind, "greeting");
+  });
+
   it("(a) one shared word never picks an article, even when it scores above the threshold", () => {
     assert.equal(MIN_MATCHED_TERMS, 2);
     const reset = article({ id: "reset-password", title: "Resetting your password", keywords: ["password", "reset"], body: "Use Forgot password on the sign-in page." });

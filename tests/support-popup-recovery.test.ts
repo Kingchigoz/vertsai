@@ -111,17 +111,36 @@ describe("Sophia popup recovery", () => {
 });
 
 describe("Sophia popup form retry", () => {
-  function form(ask: (data: FormData) => Promise<unknown>) {
+  function form(ask: (data: FormData) => Promise<unknown>, pending = false) {
     return component("components/app/support/SophiaAskForm.tsx", {
       "firebase/app-check": { getLimitedUseToken: async () => ({ token: "token" }) },
       "lucide-react": { Send: stub },
-      "react-dom": { useFormStatus: () => ({ pending: false }) },
+      "react-dom": { useFormStatus: () => ({ pending }) },
       "@/components/ui/Button": { Button: stub },
       "@/lib/firebase-app-check": { getFirebaseAppCheck: () => ({}) },
       "@/lib/support/copy": { ASK_SOPHIA: "Ask Sophia" },
       "@/app/app/support/actions": { askSophiaAction: ask },
     });
   }
+
+  it("shows the exact typing status and spinning disabled send on both surfaces", () => {
+    for (const variant of ["page", "popup"] as const) {
+      const h = form(async () => null, true);
+      const tree = h.render("SophiaAskForm", { variant, chatId: null });
+      const status = find(tree, element => typeof element.type === "function" && (element.type as { name: string }).name === "PendingStatus")!;
+      const renderedStatus = (status.type as (props: Props) => Element)(status.props);
+      assert.ok(find(renderedStatus, element => element.props.children === "Sophia is typing…"), variant);
+      const button = find(tree, element => typeof element.type === "function" && (element.type as { name: string }).name === (variant === "page" ? "AskButton" : "SendButton"))!;
+      const renderedButton = (button.type as (props: Props) => Element)(button.props);
+      assert.equal(renderedButton.props.disabled, true, variant);
+      assert.equal(renderedButton.props["aria-busy"], true, variant);
+      assert.ok(find(renderedButton, element => typeof element.props.className === "string" && element.props.className.includes("animate-spin")), variant);
+    }
+    const h = form(async () => null);
+    const tree = h.render("SophiaAskForm", { variant: "popup", chatId: null, busy: true });
+    const status = find(tree, element => typeof element.type === "function" && (element.type as { name: string }).name === "PendingStatus")!;
+    assert.ok(find((status.type as (props: Props) => Element)(status.props), element => element.props.children === "Sophia is typing…"));
+  });
 
   it("retains question and request ID after an uncertain failure, then clears both after success", async () => {
     const calls: { question: unknown; requestId: unknown }[] = [];

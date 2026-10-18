@@ -28,6 +28,7 @@ function AskButton() {
   const { pending } = useFormStatus();
   return (
     <Button type="submit" variant="primary" size="md" disabled={pending} aria-busy={pending}>
+      {pending ? <span className="mr-2 inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true" /> : null}
       {ASK_SOPHIA}
     </Button>
   );
@@ -39,9 +40,15 @@ function SendButton({ busy }: { busy: boolean }) {
   const waiting = pending || busy;
   return (
     <Button type="submit" variant="primary" size="sm" disabled={waiting} aria-busy={waiting} aria-label="Send" className="size-10 shrink-0 px-0">
-      <Send className="size-4" aria-hidden="true" />
+      {waiting ? <span className="inline-block size-4 animate-spin rounded-full border-2 border-current border-r-transparent" aria-hidden="true" /> : <Send className="size-4" aria-hidden="true" />}
     </Button>
   );
+}
+
+function PendingStatus({ busy = false, popup }: { busy?: boolean; popup: boolean }) {
+  const { pending } = useFormStatus();
+  if (!pending && !busy) return null;
+  return <span role="status" aria-live="polite" className={popup ? "text-muted w-full text-small" : "text-muted text-small"}>Sophia is typing…</span>;
 }
 
 /**
@@ -97,7 +104,7 @@ export function SophiaAskForm({
           onFailed?.();
         }
       }}
-      className={popup ? "flex items-end gap-2" : "flex flex-col gap-3"}
+      className={popup ? "flex flex-wrap items-end gap-2" : "flex flex-col gap-3"}
     >
       {chatId ? <input type="hidden" name="chatId" value={chatId} /> : null}
       <input ref={requestId} type="hidden" name="requestId" value={popup ? popupRequestId : undefined} defaultValue={popup ? undefined : ""} readOnly={popup} />
@@ -141,6 +148,7 @@ export function SophiaAskForm({
           <AskButton />
         </div>
       )}
+      <PendingStatus busy={popup && busy} popup={popup} />
     </form>
   );
 }

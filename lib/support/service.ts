@@ -11,7 +11,7 @@
  *   same commit (syncChildren).
  */
 import { answerQuestion, articleAnswer, criticalReportCategory, isPrivacyOfficerRequest, isPrivacyRequest, type SophiaAnswer } from "./answer.ts";
-import { buildSophiaPrompt, hasSophiaSourceAttribution, type SophiaPrompt } from "./prompt.ts";
+import { buildSophiaPrompt, hasSophiaSourceAttribution, type SophiaPrompt, type SophiaTitle } from "./prompt.ts";
 import { approvedArticles, type KbArticle } from "./kb.ts";
 import { SOPHIA_CRITICAL_HANDOFF, SUPPORT_ISSUE_LIMIT_REACHED, TRADER_AUTO_RESOLVED_LABEL, TRADER_STATUS_LABEL } from "./copy.ts";
 import { holdCopyActive, holdSync, issueTombstone, type HoldCopy, type HoldSync, type TombstoneLog } from "./deletion-log.ts";
@@ -180,6 +180,8 @@ export interface AskOptions {
    * provider). Absent, or returning null, means the article's own text is the answer.
    */
   rephrase?: (prompt: SophiaPrompt) => Promise<string | null>;
+  /** A gated model may choose one approved title after keyword matching misses. */
+  select?: (question: string, titles: readonly SophiaTitle[]) => Promise<string | null>;
   /** The Privacy Officer role holder from config (lib/support/admin-config privacyOfficer), or null. */
   privacyOfficer?: string | null;
 }
@@ -208,7 +210,8 @@ async function replayAskRequest(ctx: SupportContext, key: string, request: Suppo
  * One question to Sophia. Decided in this order, before any model call:
  * a privacy request or complaint becomes a privacy_request issue for a person (never counted
  * against Sophia's message limit, subject to the issue cap, never answered by Sophia); then Sophia's
- * own daily limit; then the answer from approved articles only. The model is called only when an approved article matched.
+ * own daily limit; then the answer from approved articles only. After a keyword miss, an eligible
+ * question may use the gated model to select an approved title; the body is supplied locally.
  */
 export async function askSophia(ctx: SupportContext, trader: { uid: string; email: string | null }, input: { chatId: string | null; question: unknown; requestId?: unknown }, options: AskOptions = {}): Promise<AskResult> {
   const uid = trader.uid;
@@ -220,7 +223,8 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
    * It comes before the privacy check, so a data exposure is urgent, not a 30-day privacy request.
    */
   const critical = criticalReportCategory(question);
-  const answer = critical ? null : answerQuestion(question, options.articles ?? approvedArticles());
+  const articles = options.articles ?? approvedArticles();
+  let answer = critical ? null : answerQuestion(question, articles);
   if (!answer || answer.kind === "privacy") {
     const recorded = await ctx.store.run(async (tx) => {
       const prior = requestKey ? await tx.get(C.usage, requestKey) : null;
@@ -263,10 +267,23 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
   if (reserved.kind === "limited") return reserved.result;
 
   try {
-    let reply = answer.text;
-    if (answer.kind === "article" && options.rephrase) {
-      const reworded = await options.rephrase(buildSophiaPrompt(question, answer.article)).catch(() => null);
-      if (reworded && !hasSophiaSourceAttribution(reworded, answer.article.title)) reply = articleAnswer(reworded);
+    let selectedByModel = false;
+    if (answer.kind === "no-answer" && answer.selectorEligible && options.select) {
+      const approved = articles.filter((article) => article.approved);
+      if (approved.length) {
+        const selectedId = await options.select(question, approved.map(({ id, title }) => ({ id, title }))).catch(() => null);
+        const selected = approved.find((article) => article.id === selectedId);
+        if (selected) {
+          answer = { kind: "article", text: articleAnswer(selected.body), articleId: selected.id, title: selected.title, article: selected };
+          selectedByModel = true;
+        }
+      }
+    }
+    const resolvedAnswer = answer;
+    let reply = resolvedAnswer.text;
+    if (resolvedAnswer.kind === "article" && !selectedByModel && options.rephrase) {
+      const reworded = await options.rephrase(buildSophiaPrompt(question, resolvedAnswer.article)).catch(() => null);
+      if (reworded && !hasSophiaSourceAttribution(reworded, resolvedAnswer.article.title)) reply = articleAnswer(reworded);
     }
     return await ctx.store.run(async (tx) => {
       const now = ctx.now();
@@ -275,8 +292,8 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
       const id = existing?.id ?? reserved.chatId ?? ctx.newId();
       tx.set(C.chats, asDoc({ ...(existing ?? { id, uid, issueId: null, createdAt: now, resolvedAt: null }), updatedAt: now }));
       tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "trader", text: question, articleId: null, createdAt: now });
-      tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "sophia", text: reply, articleId: answer.articleId, createdAt: new Date(now.getTime() + 1) });
-      const result = { chatId: id, issueId: null, answer: { ...answer, text: reply } as SophiaAnswer, limited: false };
+      tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "sophia", text: reply, articleId: resolvedAnswer.articleId, createdAt: new Date(now.getTime() + 1) });
+      const result = { chatId: id, issueId: null, answer: { ...resolvedAnswer, text: reply } as SophiaAnswer, limited: false };
       if (requestKey) saveAskRequest(tx, ctx, requestKey, uid, result);
       return result;
     });

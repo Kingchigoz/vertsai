@@ -49,7 +49,7 @@ export async function askSophiaAction(formData: FormData): Promise<SophiaPopupRe
   const rephrase = await sophiaRephraser(formData.get("appCheckToken"));
   let result;
   try {
-    result = await askSophia(supportContext(), trader, { chatId: field(formData, "chatId"), question: formData.get("question"), requestId: formData.get("requestId") }, { rephrase, privacyOfficer: privacyOfficer() });
+    result = await askSophia(supportContext(), trader, { chatId: field(formData, "chatId"), question: formData.get("question"), requestId: formData.get("requestId") }, { rephrase, select: rephrase?.select, privacyOfficer: privacyOfficer() });
   } catch (error) {
     if (error instanceof SupportIssueLimitReached) {
       /* The popup stays where it is and shows the limit; the full page keeps its redirect. */

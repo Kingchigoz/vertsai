@@ -3,13 +3,10 @@
  * approval, recorded on the article). The shipped set (kb-articles.ts) is the approved snapshot of
  * Ava's KB v0.2.6; when no approved article answers a question, Sophia offers a person.
  *
- * Retrieval picks an approved article on the server, with no model: matching never sends a chat
- * anywhere. Sophia's answer is that article's text, cited by title. Only once an approved article
- * has matched, and only when a model is configured (lib/support/provider, Gemini through
- * Firebase), the question and that one article are sent to the model, which may only reword that
- * article (lib/support/prompt). If the model fails or returns nothing, the article's own text is
- * the answer; either way the reply ends with the article's title (lib/support/service askSophia).
- * With no match, no model is called and Sophia offers a person.
+ * Retrieval first scores approved articles on the server, with no model. An eligible keyword miss
+ * may then ask the gated model to choose from approved titles and IDs only (service/provider).
+ * Replies use an approved article's text without citing its title; keyword hits may be reworded
+ * under the existing model gate. When no approved title fits, Sophia offers a person.
  */
 import { APPROVED_ARTICLES } from "./kb-articles.ts";
 
@@ -89,6 +86,29 @@ export function scoreArticle(question: string, article: KbArticle): number {
 }
 
 export function bestArticle(question: string, articles: readonly KbArticle[]): KbArticle | null {
+  // A few common ways of naming account tasks differ from the approved titles. Keep the
+  // distinction between opening a Vertsai account and adding a trading account explicit.
+  const q = question.toLowerCase();
+  const account = /\b(accounts?|sign\s?up|signup|register|registration)\b/.test(q);
+  const tradingAccount = /\b(trading|funded|prop|cash)\s+account\b/.test(q);
+  if (tradingAccount && /\b(?:add|import|enter|upload)\s+(?:(?:my|some|new|the)\s+)?trades\b/.test(q)) {
+    const tradeEntry = articles.find((a) => a.id === "kb-001-add-trades" && a.approved);
+    if (tradeEntry) return tradeEntry;
+  }
+  const tradingAccountTask = /\b(?:add|connect|link|open|create|register)\s+(?:(?:a|an|my|new|another|the)\s+){0,2}(?:trading|funded|prop|cash)\s+account\b/.test(q);
+  const creation = /\b(open|create|sign\s?up|signup|register|registration)\b/.test(q);
+  const signIn = /\b(log\s?in|login|sign\s?in|signin)\b/.test(q);
+  const intentId = tradingAccountTask
+    ? "kb-001-add-a-trading-account"
+    : account && !tradingAccount && creation
+      ? "kb-001-create-an-account"
+      : signIn && !tradingAccount
+        ? "kb-006-signing-in"
+        : null;
+  if (tradingAccount && intentId) {
+    const tradingArticle = articles.find((a) => a.id === intentId && a.approved);
+    if (tradingArticle) return tradingArticle;
+  }
   let best: KbArticle | null = null;
   let bestScore = 0;
   for (const article of articles) {
@@ -99,7 +119,8 @@ export function bestArticle(question: string, articles: readonly KbArticle[]): K
       bestScore = score;
     }
   }
-  return bestScore >= MATCH_THRESHOLD && best && matchedTerms(question, best) >= MIN_MATCHED_TERMS ? best : null;
+  if (bestScore >= MATCH_THRESHOLD && best && matchedTerms(question, best) >= MIN_MATCHED_TERMS) return best;
+  return intentId ? articles.find((a) => a.id === intentId && a.approved) ?? null : null;
 }
 
 /** At least two different words of the question must appear in the article, so one shared word never picks it. */

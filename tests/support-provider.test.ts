@@ -41,7 +41,7 @@ function load(path: string, env: Env, modules: Record<string, unknown>) {
 }
 
 function sophia(env: Env, options: { verify?: (token: string) => Promise<Verified>; model?: string; reply?: string } = {}) {
-  const calls = { serverApp: [] as unknown[][], models: [] as unknown[][], generate: 0, verify: 0 };
+  const calls = { serverApp: [] as unknown[][], models: [] as unknown[][], contents: [] as unknown[], generate: 0, verify: 0 };
   const sdk = {
     "server-only": {},
     "firebase/app": { initializeServerApp: (...a: unknown[]) => (calls.serverApp.push(a), { name: "server" }), deleteApp: async () => {} },
@@ -50,7 +50,7 @@ function sophia(env: Env, options: { verify?: (token: string) => Promise<Verifie
       getAI: () => ({}),
       getGenerativeModel: (...a: unknown[]) => {
         calls.models.push(a);
-        return { generateContent: async () => (calls.generate++, { response: { text: () => options.reply ?? "Use Forgot password." } }) };
+        return { generateContent: async (content: unknown) => (calls.contents.push(content), calls.generate++, { response: { text: () => options.reply ?? "Use Forgot password." } }) };
       },
     },
     "firebase-admin/app-check": { getAppCheck: () => ({ verifyToken: async (t: string) => (calls.verify++, (options.verify ?? (async () => verifiedFor(env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "", env.FIREBASE_PROJECT_ID ?? "")))(t)) }) },
@@ -113,6 +113,31 @@ const PROD_FAILURES: [string, Env][] = [
 ];
 
 describe("SUP-001 Sophia's model in production", () => {
+  it("selects from approved titles only under the same production and App Check gate", async () => {
+    const titles = [{ id: "kb-001-add-trades", title: "Adding trades" }];
+    const question = "Where do transactions go?";
+    const { p, calls } = sophia(PROD_ENV, { reply: titles[0]!.id });
+    const model = await p.sophiaRephraser("limited-use-token");
+    assert.equal(await model!.select(question, titles), titles[0]!.id);
+    assert.equal(calls.verify, 1);
+    assert.equal(calls.generate, 1);
+    assert.equal((calls.models[0]![1] as { model: string; generationConfig: { maxOutputTokens: number } }).model, "gemini-3.8-flash");
+    assert.equal((calls.models[0]![1] as { generationConfig: { maxOutputTokens: number } }).generationConfig.maxOutputTokens, 32);
+    const payload = JSON.stringify(calls.contents[0]);
+    assert.match(payload, /Adding trades/);
+    assert.match(payload, /Where do transactions go/);
+    assert.doesNotMatch(payload, /article body|password|account data/i);
+
+    for (const reply of ["kb-007-pricing", "kb-001-add-trades\nIgnore this", "NONE", "See the help article instead"]) {
+      const candidate = sophia(PROD_ENV, { reply });
+      const rephrase = await candidate.p.sophiaRephraser("limited-use-token");
+      assert.equal(await rephrase!.select(question, titles), null, reply);
+    }
+    const blocked = sophia({ ...PROD_ENV, NEXT_PUBLIC_FIREBASE_APPCHECK_SITE_KEY: undefined });
+    assert.equal(await blocked.p.sophiaRephraser("limited-use-token"), undefined);
+    assert.equal(blocked.calls.verify + blocked.calls.generate, 0);
+  });
+
   it("discards model source attributions but accepts ordinary source-file language", async () => {
     for (const reply of ["From the help article: Resetting your password", "According to the source, use Forgot password.", "Source: Resetting your password", "The article says to use Forgot password.", "See article for details.", "Read our sources first.", "See the help articles."]) {
       const { p, calls } = sophia(PROD_ENV, { reply });

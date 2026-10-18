@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Check, PenLine, Sparkles } from "lucide-react";
 
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { cn } from "@/lib/cn";
 import { AppPage } from "@/components/layout/AppPage";
@@ -50,7 +50,7 @@ const CHECK_IN = [
  * writing a goal in your own words, choosing another skill, and the "does this resonate?" question.
  */
 export default async function StartFocusPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login");
   const accounts = await listAccounts(user.uid);
   if (accounts.length === 0) redirect("/app/development");

@@ -8,7 +8,7 @@ import { TRADE_FORM_AREA_GUIDED, TradeFormSteps, TradeFormSummaryBar } from "@/c
 import { TradeForm } from "@/components/app/TradeForm";
 import { updateTradeAction } from "@/app/app/trades/actions";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { listAssignableSetups } from "@/lib/firestore/setups";
 import { MalformedTradeError, getTrade } from "@/lib/firestore/trades";
@@ -48,7 +48,7 @@ export default async function EditTradePage({
   const query = await searchParams;
   if (!safeTradeId(tradeId)) notFound();
 
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect(`/login?next=%2Fapp%2Ftrades%2F${tradeId}%2Fedit`);
 
   let trade;

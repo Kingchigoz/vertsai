@@ -12,7 +12,7 @@ import { requestedTradesAccount } from "@/lib/trades-account";
 import { newTradeHref } from "@/app/app/trades/trades-loading";
 import { TradesListError, TradesListSkeleton } from "@/components/app/trades/TradesStates";
 import { TRADES_COLUMN, TradesHeader, TradesNoAccount } from "@/components/app/TradesChrome";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { describeTradeVolume } from "@/lib/trading/formatting";
 import { presenceTag } from "@/lib/presence-server";
 import { listAccounts } from "@/lib/firestore/accounts";
@@ -54,7 +54,7 @@ async function Results({uid,context,accounts,cursorReset}:{uid:string;context:Tr
   return <TradesNavigation canonicalHref={page.canonicalHref}><TradeListController key={page.canonicalHref} page={page} accounts={accounts.map(a=>({id:a.id,name:accountDisplayName(a)}))} deleteTrades={deleteTradesAction} summary={context.view === "log" ? undefined : <Suspense key={tradesContextHref(context)} fallback={<TradesSummaryBand view={context.view}/>}><TradesSummaryData uid={uid} context={context}/></Suspense>}><Suspense fallback={<span role="status">{describeTradeVolume(rows.length,fills)} shown</span>}><Count result={count} shown={rows.length} fills={fills}/></Suspense></TradeListController></TradesNavigation>;
 }
 export default async function TradesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Ftrades");
   const params = await searchParams;
   const requestedAccount = requestedTradesAccount(params.account);

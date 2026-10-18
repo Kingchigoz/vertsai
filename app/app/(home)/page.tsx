@@ -13,7 +13,7 @@ import { HomeFirstRun } from "@/components/app/home/HomeFirstRun";
 import { PresenceStamp } from "@/components/app/PresenceStamp";
 import { SupportAdminButton } from "@/components/app/support/SupportAdminButton";
 import { AppPage } from "@/components/layout/AppPage";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { readMonthTrades } from "@/lib/firestore/calendar-month";
 import { getDisplayNamePreference } from "@/lib/firestore/preferences";
@@ -87,7 +87,7 @@ export default async function HomePage({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   /* The layout has already rejected an unauthenticated request; this guard keeps the uid defined. */
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login");
   const params = await searchParams;
   const one = (v: string | string[] | undefined) =>

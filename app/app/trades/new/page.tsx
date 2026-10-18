@@ -10,7 +10,7 @@ import { createTradeAction } from "@/app/app/trades/actions";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAssignableSetups } from "@/lib/firestore/setups";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { emptyTradeEntry } from "@/lib/trading/trade-entry";
@@ -67,7 +67,7 @@ export default async function NewTradePage({
     ? requestedAttempt
     : randomUUID();
 
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Ftrades%2Fnew");
 
   const accounts = (await listAccounts(user.uid)).filter(

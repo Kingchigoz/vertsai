@@ -8,7 +8,7 @@ import {
   updateAccountAction,
 } from "@/app/app/accounts/actions";
 import { AppPage } from "@/components/layout/AppPage";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { getAccountUsage, listAccounts } from "@/lib/firestore/accounts";
 import { accountsDerivedFrom } from "@/lib/trading/accounts";
 import { hasFinanceRecords } from "@/lib/trading/account-lifecycle";
@@ -32,7 +32,7 @@ export default async function EditAccountPage({
 }) {
   const { accountId } = await params;
 
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect(`/login?next=%2Fapp%2Faccounts%2F${accountId}%2Fedit`);
 
   const accounts = await listAccounts(user.uid);

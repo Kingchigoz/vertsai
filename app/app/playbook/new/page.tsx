@@ -8,7 +8,7 @@ import {
   finalizeExampleAction,
   reserveExampleAction,
 } from "@/app/app/playbook/actions";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listSetups } from "@/lib/firestore/setups";
 import { detailsOf } from "@/lib/trading/playbook";
 
@@ -22,7 +22,7 @@ export const metadata = { title: "New setup" };
  * is chosen rather than retyped with a different spelling.
  */
 export default async function NewSetupPage() {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Fplaybook%2Fnew");
 
   const setups = await listSetups(user.uid).catch(() => []);

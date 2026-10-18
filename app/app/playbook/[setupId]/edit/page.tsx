@@ -12,7 +12,7 @@ import {
   updateExampleAction,
   updateSetupAction,
 } from "@/app/app/playbook/actions";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import {
   MalformedSetupError,
   getSetup,
@@ -45,7 +45,7 @@ export default async function EditSetupPage({
 }) {
   const { setupId } = await params;
 
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect(`/login?next=%2Fapp%2Fplaybook%2F${setupId}%2Fedit`);
 
   let setup;

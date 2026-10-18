@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 
 import { TradeImportEntry } from "@/components/app/import/TradeImportEntry";
 import { importUiHints } from "@/lib/trading/import/import-ui-state";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { listAccounts } from "@/lib/firestore/accounts";
 import { getImportTimezone } from "@/lib/firestore/preferences";
 import { listResumableImportJobs } from "@/lib/firestore/import-jobs";
@@ -20,7 +20,7 @@ export const metadata = { title: "Import trades" };
  * so the parser under test is the parser that runs and no part of it ships to a browser.
  */
 export default async function ImportTradesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Ftrades%2Fimport");
 
   const owned = await listAccounts(user.uid);

@@ -6,7 +6,7 @@ import { ShareItemForm } from "@/components/app/support/ShareItemForm";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AppPage } from "@/components/layout/AppPage";
-import { getSessionUser } from "@/lib/auth/session";
+import { getRequestSessionUser } from "@/lib/auth/session";
 import { ISSUE_RECORDED } from "@/lib/support/copy";
 import { supportContext } from "@/lib/support/firestore-store";
 import { SupportNotFound, traderIssueView } from "@/lib/support/service";
@@ -17,7 +17,7 @@ export const metadata = { title: "Your issue" };
 
 /** SUP-001: one of the trader's own issues, as the trader may see it (no notes, audit, owner or hold). */
 export default async function SupportIssuePage({ params, searchParams }: { params: Promise<{ issueId: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const user = await getSessionUser();
+  const user = await getRequestSessionUser();
   if (!user) redirect("/login?next=%2Fapp%2Fsupport");
   const { issueId } = await params;
   const query = await searchParams;

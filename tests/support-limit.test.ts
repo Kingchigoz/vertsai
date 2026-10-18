@@ -11,7 +11,7 @@ import { memoryContext } from "./helpers/support-memory.ts";
 
 const T = { uid: "trader-limit", email: "trader@example.test" };
 
-async function useUpToday(m: ReturnType<typeof memoryContext>) {
+async function exhaustDailyLimit(m: ReturnType<typeof memoryContext>) {
   for (let i = 0; i < SOPHIA_DAILY_LIMIT; i++) {
     const r = await S.askSophia(m.ctx, T, { chatId: null, question: `how does the calendar work ${i}` }, { articles: [] });
     assert.equal(r.limited, false, `message ${i + 1} is within the limit`);
@@ -23,7 +23,7 @@ describe("SUP-001 Sophia daily limit (Marco: 20 per trader per day, midnight Ame
     assert.equal(SOPHIA_DAILY_LIMIT, 20);
     assert.equal(SOPHIA_TIME_ZONE, "America/Edmonton");
     const m = memoryContext(new Date("2026-10-17T05:30:00Z")); // 11:30 PM MDT, Oct 16
-    await useUpToday(m);
+    await exhaustDailyLimit(m);
     assert.equal((await S.askSophia(m.ctx, T, { chatId: null, question: "one more" }, { articles: [] })).limited, true);
     m.at(new Date("2026-10-17T05:59:59Z")); // 11:59:59 PM MDT
     assert.equal((await S.askSophia(m.ctx, T, { chatId: null, question: "still today" }, { articles: [] })).limited, true);
@@ -36,7 +36,7 @@ describe("SUP-001 Sophia daily limit (Marco: 20 per trader per day, midnight Ame
 
   it("at the limit the handoff still shows and works: Talk to a person is never counted or refused", async () => {
     const m = memoryContext();
-    await useUpToday(m);
+    await exhaustDailyLimit(m);
     assert.equal((await S.askSophia(m.ctx, T, { chatId: null, question: "why is my import slow" }, { articles: [] })).limited, true);
     const issue = await S.talkToPerson(m.ctx, T, { chatId: null, category: "importing trades", summary: "My import is slow and Sophia hit her limit" });
     assert.equal(issue.status, "recorded");
@@ -58,7 +58,7 @@ describe("SUP-001 Sophia daily limit (Marco: 20 per trader per day, midnight Ame
     for (const [question, category] of cases) {
       assert.equal(criticalReportCategory(question), category, question);
       const m = memoryContext();
-      await useUpToday(m);
+      await exhaustDailyLimit(m);
       const r = await S.askSophia(m.ctx, T, { chatId: null, question }, { articles: [] });
       assert.ok(r.issueId, `${question} reached a person`);
       const issue = m.col("supportIssues").get(r.issueId!)!;

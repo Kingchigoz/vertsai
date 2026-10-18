@@ -181,7 +181,7 @@ export default async function SupportAdminIssuePage({ params }: { params: Promis
             ))}
           </ol>
           {issue.evidence ? <p className="text-faint text-[0.8125rem]">Engineering evidence: {issue.evidence}</p> : null}
-          {issue.kingApproval ? <p className="text-faint text-[0.8125rem]">King's approval recorded by {issue.kingApproval.recordedBy}: {issue.kingApproval.reference}</p> : null}
+          {issue.kingApproval ? <p className="text-faint text-[0.8125rem]">King&apos;s approval recorded by {issue.kingApproval.recordedBy}: {issue.kingApproval.reference}</p> : null}
         </Card>
       </div>
     </AppPage>

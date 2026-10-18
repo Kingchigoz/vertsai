@@ -6,6 +6,8 @@ import { evaluateImportMappingDraft } from "../lib/trading/import/mapping-workfl
 import { parseRetainedImportSource } from "../lib/trading/import/retained-source.ts";
 import { evaluateGenericImport } from "../lib/trading/import/generic-evaluation.ts";
 import type { TradingAccount } from "../lib/trading/accounts.ts";
+import { financialNumber } from "../lib/trading/financial-knowledge.ts";
+import { isFinancialTradeInput } from "../lib/trading/trades.ts";
 import { testAccount } from "./helpers/import-firestore.ts";
 
 function ok<T>(value: { ok: true; value: T } | { ok: false; code: string }): T { if (!value.ok) assert.fail(JSON.stringify(value)); return value.value; }
@@ -23,13 +25,14 @@ test("TD01 Tradovate demo fills import through the real v2 pipeline as exactly o
   const result = evaluateGenericImport({ version: 1, source, mapping, confirmations, workflowContext: draft.workflowContext, account, knownFingerprints: [], now: "2026-10-16T12:00:00.000Z" }, 2);
   assert.equal(result.trades.length, 1, JSON.stringify({ eligibility: result.importEligibility, diagnostics: result.diagnostics }));
   assert.equal(result.candidateWork.length, 1);
-  const trade = result.trades[0]!, input = result.candidateWork[0]!.input as any;
+  const trade = result.trades[0]!, input = result.candidateWork[0]!.input;
+  assert.ok(isFinancialTradeInput(input));
   assert.equal(trade.symbol, "ES");
   assert.equal(trade.direction, "short");
   assert.equal(Number(trade.quantity), 1);
-  assert.deepEqual(input.executions.map((e: any) => Number(e.price)), [7803.0, 7803.5], "entry 7803.00, exit 7803.50");
+  assert.deepEqual(input.executions.map((e) => Number(e.price)), [7803.0, 7803.5], "entry 7803.00, exit 7803.50");
   assert.ok(trade.financial);
   assert.equal(trade.financial.computedGrossMinor, -2500);
-  assert.equal(input.financial.commission?.amountMinor ?? input.financial.components?.commission?.amountMinor, 118);
-  assert.notEqual(input.financial.totalCost.state === "known" ? input.financial.totalCost.completeness ?? "complete" : input.financial.totalCost.state, "complete", "total cost must be partial or unavailable");
+  assert.equal(financialNumber(input.financial.commission), 118);
+  assert.notEqual(input.financial.totalCost.state, "known", "total cost must be partial or unavailable");
 });

@@ -1,4 +1,5 @@
 "use client";
+import { useImportCloseRefresh } from "@/components/app/import/useImportCloseRefresh";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
@@ -33,6 +34,7 @@ const STEPS = [
 ] as const;
 
 export function ImportFlow({ ownedAccounts, initialHints, initialPlatform }: { ownedAccounts: ImportUiAccount[]; initialHints: ImportUiHints; initialPlatform: string | null }) {
+  const closeRefresh = useImportCloseRefresh();
   const [platformId, setPlatformId] = useState<string | null>(initialPlatform);
   /* "Other" means the trader isn’t sure, whether chosen here or restored from the address. */
   const [unsure, setUnsure] = useState(initialPlatform === "other");
@@ -44,7 +46,7 @@ export function ImportFlow({ ownedAccounts, initialHints, initialPlatform }: { o
     if (hints.jobId) url.searchParams.set("job", hints.jobId);
     if (hints.sessionId) url.searchParams.set("session", hints.sessionId);
     if (url.href !== window.location.href) window.history.pushState(null, "", `${url.pathname}${url.search}`);
-  }));
+  }, undefined, closeRefresh.markChanged));
   const state = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
   const [hooks] = useState(() => new ImportFlowHooks(controller, {read: readImportPlatformAction, set: setImportPlatformAction, offer: offerSharedImportLayoutAction}));
   const selection = useRef({generation: 0, explicit: false});
@@ -92,7 +94,7 @@ export function ImportFlow({ ownedAccounts, initialHints, initialPlatform }: { o
   }, [hooks, controller, context, sourceBinding, state.accountId, state.sessionId, state.session?.state, state.session?.artifactDigest, state.providerPresets, state.review?.report.state.draft.entries.length]);
 
   const router = useRouter(), refreshed = useRef<string | null>(null);
-  useEffect(() => { if (state.progress?.state === "completed" && refreshed.current !== state.progress.jobId) { refreshed.current = state.progress.jobId; router.refresh(); } }, [state.progress, router]);
+  useEffect(() => { if (state.progress?.state === "completed" && refreshed.current !== state.progress.jobId) { refreshed.current = state.progress.jobId; router.refresh(); closeRefresh.markRefreshed(); } }, [state.progress, router, closeRefresh]);
   useEffect(() => {
     void controller.initialize();
     const popstate = () => { const q = new URLSearchParams(window.location.search); choosePlatform(q.get("platform"), false); void controller.select(importUiHints({ ...Object.fromEntries(q), mode: "generic" }, ownedAccounts)); };

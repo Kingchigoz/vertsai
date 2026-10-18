@@ -43,3 +43,41 @@ export function createRouteFreshnessState() {
     consumeOnVisible(visible: boolean) { return visible ? consume() : false; },
   };
 }
+
+let dataSavedPoster: (() => void) | undefined;
+
+/** Reuse the shell's channel: a second channel would notify this tab too. */
+export function registerDataSavedPoster(poster: () => void) {
+  dataSavedPoster = poster;
+  return () => { if (dataSavedPoster === poster) dataSavedPoster = undefined; };
+}
+
+export function postDataSaved() {
+  try { dataSavedPoster?.(); } catch { /* Broadcasting is best effort. */ }
+}
+
+/** Completion refreshes locally; broadcasting waits until the wizard closes. */
+export function createWizardCloseRefresh() {
+  let needsRefresh = true;
+  let closed = false;
+  return {
+    markRefreshed() { if (!closed) needsRefresh = false; },
+    markChanged() { if (!closed) needsRefresh = true; },
+    close() {
+      if (closed) return { refresh: false, broadcast: false };
+      closed = true;
+      return { refresh: needsRefresh, broadcast: true };
+    },
+  };
+}
+
+/** Defer cleanup so StrictMode's immediate effect remount cancels a fake close. */
+export function createDeferredWizardClose(onClose: () => void, defer: (task: () => void) => void = queueMicrotask) {
+  let generation = 0;
+  return {
+    mount() {
+      const mounted = ++generation;
+      return () => defer(() => { if (generation === mounted) onClose(); });
+    },
+  };
+}

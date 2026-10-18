@@ -89,6 +89,56 @@ const sources = discover();
 const namedCalls = (calls: ts.CallExpression[], name: string) => calls.filter((call) => ts.isIdentifier(call.expression) && call.expression.text === name);
 const inside = (node: ts.Node, fn: ts.FunctionLikeDeclaration) => Boolean(fn.body && node.getStart() >= fn.body.getStart() && node.end <= fn.body.end);
 
+// These three pages deliberately render a null-user fallback; the app layout gates access.
+const nullUserPages = {
+  "app/app/development/page.tsx": "Uses empty accounts and { current: null, past: [] }, skips suggestions and presence, and renders DevelopmentScreen (or an in-memory development preview).",
+  "app/app/insights/page.tsx": "Uses empty accounts, skips stored-theme and populated insight reads and presence, and renders InsightsFirstRun with the cookie/default theme.",
+  "app/app/settings/page.tsx": "Uses four null preference/profile/billing values, omits account and billing panels, and renders appearance, default coach/style and help settings.",
+};
+
+function hasRedirectAfterSession(source: ReturnType<typeof inspect>, call: ts.CallExpression) {
+  // Inspect real AST statements in the same render body, not comments, strings or nested callbacks.
+  const declaration = call.parent.parent;
+  if (!ts.isVariableDeclaration(declaration) || !ts.isIdentifier(declaration.name) || declaration.name.text !== "user") return false;
+  const statement = declaration.parent.parent;
+  if (!ts.isVariableStatement(statement) || !ts.isBlock(statement.parent)) return false;
+  const redirects = (statement: ts.Statement | undefined) => statement !== undefined && ts.isExpressionStatement(statement) &&
+    ts.isCallExpression(statement.expression) && ts.isIdentifier(statement.expression.expression) &&
+    statement.expression.expression.text === "redirect";
+  return statement.parent.statements.some(candidate => candidate.getStart(source.parsed) >= statement.end &&
+    ts.isIfStatement(candidate) && ts.isPrefixUnaryExpression(candidate.expression) &&
+    candidate.expression.operator === ts.SyntaxKind.ExclamationToken &&
+    ts.isIdentifier(candidate.expression.operand) && candidate.expression.operand.text === "user" &&
+    (ts.isBlock(candidate.thenStatement) ? redirects(candidate.thenStatement.statements[0]) : redirects(candidate.thenStatement)));
+}
+
+it("recognizes code-only null-user redirect guards after the session call regardless of whitespace", () => {
+  for (const guard of ['if (!user) redirect("/login");', 'if(!user)redirect("/login");', 'if (!user) { /* gate */ redirect("/login"); }']) {
+    const source = inspect(`async function Page() { const user = await getRequestSessionUser();${guard} }`, "page.tsx");
+    assert.equal(hasRedirectAfterSession(source, namedCalls(source.calls, "getRequestSessionUser")[0]!), true);
+  }
+  for (const guard of ['// if (!user) redirect("/login");', 'const decoy = \'if (!user) redirect("/login");\';', 'function nested() { if (!user) redirect("/login"); }']) {
+    const source = inspect(`async function Page() { const user = await getRequestSessionUser(); ${guard}\n }`, "page.tsx");
+    assert.equal(hasRedirectAfterSession(source, namedCalls(source.calls, "getRequestSessionUser")[0]!), false);
+  }
+  const before = inspect('async function Page() { if (!user) redirect("/login"); const user = await getRequestSessionUser(); }', "page.tsx");
+  assert.equal(hasRedirectAfterSession(before, namedCalls(before.calls, "getRequestSessionUser")[0]!), false);
+});
+
+it("keeps null-user exceptions limited to the three actual fallback pages", () => {
+  assert.deepEqual(Object.keys(nullUserPages).sort(), ["app/app/development/page.tsx", "app/app/insights/page.tsx", "app/app/settings/page.tsx"]);
+  for (const [path, source] of sources) {
+    if (!path.endsWith("/page.tsx") && path !== "app/app/layout.tsx") continue;
+    const calls = namedCalls(source.calls, "getRequestSessionUser").filter(call => !source.inline.some(fn => inside(call, fn)));
+    for (const call of calls) {
+      if (Object.hasOwn(nullUserPages, path)) {
+        assert.equal(hasRedirectAfterSession(source, call), false, `${path}: remove obsolete null-user exception if it now redirects`);
+        assert.ok(nullUserPages[path as keyof typeof nullUserPages].length > 40);
+      } else assert.ok(hasRedirectAfterSession(source, call), `${path}: preserve if (!user) redirect(...) after getRequestSessionUser()`);
+    }
+  }
+});
+
 it("discovers actual module/function directives while stripping comments and strings", () => {
   const sample = inspect(`// "use server"; getRequestSessionUser unstable_cache
     const text = 'getRequestSessionUser unstable_cache';

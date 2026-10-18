@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createRouteFreshnessState, observeActionFetch } from "@/lib/route-freshness";
+import { createRouteFreshnessState, observeActionFetch, registerDataSavedPoster } from "@/lib/route-freshness";
 
 /** How long the browser keeps a visited page (next.config.ts, experimental.staleTimes.dynamic). */
 export const KEPT_FOR_MS = 300_000;
@@ -32,15 +32,18 @@ export function RouteFreshness() {
     }
     let active = true;
     const originalFetch = window.fetch;
-    const observedFetch = observeActionFetch(originalFetch, () => {
+    const poster = () => {
       if (active) channel.postMessage({ type: "saved", at: Date.now() });
-    });
+    };
+    const observedFetch = observeActionFetch(originalFetch, poster);
+    const unregister = registerDataSavedPoster(poster);
     channel.onmessage = (event: MessageEvent) => {
       if (event.data?.type === "saved") freshness.current.markDirty();
     };
     window.fetch = observedFetch;
     return () => {
       active = false;
+      unregister();
       channel.onmessage = null;
       channel.close();
       if (window.fetch === observedFetch) window.fetch = originalFetch;

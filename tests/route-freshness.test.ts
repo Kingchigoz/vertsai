@@ -53,7 +53,7 @@ describe("RouteFreshness wiring", () => {
     );
   });
 
-  it("broadcasts only inside the observeActionFetch callback, never from a message listener", () => {
+  it("broadcasts only inside the shared registered observeActionFetch poster, never from a message listener", () => {
     const source = read("components/app/RouteFreshness.tsx");
     const code = codeOnly(source);
     const effect = observerEffect(source);
@@ -67,18 +67,14 @@ describe("RouteFreshness wiring", () => {
     );
     assert.equal([...code.matchAll(/\bpostMessage\b/gu)].length, 1, "RouteFreshness must contain exactly one postMessage");
 
-    const call = /\bobserveActionFetch\s*\(/u.exec(effect);
-    assert.ok(call);
-    const callOpen = call.index + call[0].lastIndexOf("(");
-    const callEnd = closing(effect, callOpen);
-    const args = effect.slice(callOpen + 1, callEnd);
-    const callback = /^\s*originalFetch\s*,\s*\(\s*\)\s*=>\s*\{/u.exec(args);
-    assert.ok(callback, "observeActionFetch must receive its inline notification callback");
-    const callbackOpen = callback[0].lastIndexOf("{");
-    const callbackEnd = closing(args, callbackOpen);
-    assert.match(args.slice(callbackOpen + 1, callbackEnd), /\bpostMessage\s*\(/u,
-      "the sole postMessage must be inside the observeActionFetch callback body");
-    assert.match(args.slice(callbackEnd + 1), /^\s*,?\s*$/u, "callback must be the final observeActionFetch argument");
+    const poster = /\bconst\s+(\w+)\s*=\s*\(\s*\)\s*=>\s*\{[^{}]*\bchannel\s*\.\s*postMessage\s*\(/u.exec(effect);
+    assert.ok(poster, "the sole postMessage must be inside one named shared poster");
+    const posterOpen = poster.index + poster[0].indexOf("{");
+    assert.match(effect.slice(posterOpen + 1, closing(effect, posterOpen)), /\bpostMessage\s*\(/u);
+    assert.match(effect, new RegExp(`\\bobserveActionFetch\\s*\\(\\s*originalFetch\\s*,\\s*${poster[1]}\\s*\\)`, "u"),
+      "observeActionFetch must receive the shared poster as its final argument");
+    assert.match(effect, new RegExp(`\\bregisterDataSavedPoster\\s*\\(\\s*${poster[1]}\\s*\\)`, "u"),
+      "the same poster must be registered for wizard-close broadcasts");
   });
 
   it("only refreshes after consuming a dirty flag, with no age-based refresh", () => {

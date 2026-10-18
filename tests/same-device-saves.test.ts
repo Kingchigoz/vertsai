@@ -287,11 +287,11 @@ const classifications: Classification = {
     "listEnrichmentUnitsAction": "Reads candidate financial enrichment units for the current wizard session; saves nothing.",
     "previewEnrichmentUnitAction": "Stores only an enrichment proof preview under the import session; saved trade finances remain unchanged.",
     "readEnrichmentPreviewAction": "Reads the staged enrichment proof preview for the wizard; saves nothing.",
-    "applyEnrichmentUnitAction": "GAP: changes saved trade finances, but RefreshAll changes ownedAccounts identity and TradeImportEntry cleanup invalidates the wizard, clearing file/preview/acknowledgements.",
+    "applyEnrichmentUnitAction": "covered by the import wizard close refresh (D-TF3)",
     "readEnrichmentReceiptAction": "Reads immutable evidence of an already applied enrichment; saves nothing."
   },
   "app/app/trades/import/handoff-actions.ts": {
-    "approveImportSessionPreviewAction": "Publishes a job plan/queue and optional column-learning metadata; workers commit the trades later, and the wizard consumes the returned handoff.",
+    "approveImportSessionPreviewAction": "Covered by the import wizard close refresh and cross-tab saved broadcast (D-TF3); its subsequent successful legacy resume also revalidates while open. Remount initialize refetches sessions/hinted progress; history requires an explicit Load/Refresh click.",
     "readImportSessionHandoffAction": "Reads the approved session handoff and linked job state for the wizard; saves nothing."
   },
   "app/app/trades/import/inspection-actions.ts": {
@@ -300,7 +300,7 @@ const classifications: Classification = {
   "app/app/trades/import/job-actions.ts": {
     "getImportJobProgressAction": "Reads current import job progress for the wizard; saves nothing.",
     "listImportJobPageAction": "Reads paginated import job history for the wizard; saves nothing.",
-    "controlImportJobAction": "GAP: continue-once can commit saved trades, but RefreshAll changes ownedAccounts identity and TradeImportEntry cleanup invalidates the wizard, clearing file/preview/acknowledgements.",
+    "controlImportJobAction": "covered by the import wizard close refresh (D-TF3)",
     "archiveImportSessionSourceAction": "Archives completed-job source/session evidence only; committed trades and aggregates are unchanged and the wizard consumes the returned archive.",
     "getArchivedImportSessionAction": "Reads archived source/session evidence for the wizard; saves nothing."
   },
@@ -398,6 +398,62 @@ function assertClassification(path: string, file: ReturnType<typeof inspect>, ta
 }
 
 describe("TAB-FLASH-001: same-device saves invalidate every kept page", () => {
+  it("covers approval on wizard close; mount refetches sessions/hinted progress, not job history", () => {
+    const path = "app/app/trades/import/handoff-actions.ts", name = "approveImportSessionPreviewAction";
+    const action = functions(read(path), path).find(action => action.name === name);
+    assert.ok(action);
+    assert.equal(callsRevalidate(action.body), false, "approval must not revalidate the open wizard");
+    assert.match(classifications[path][name], /^Covered by the import wizard close refresh and cross-tab saved broadcast/u);
+    for (const path of ["components/app/import/TradeImportEntry.tsx", "components/app/import-flow/ImportFlow.tsx"]) {
+      const code = codeOnly(read(path));
+      assert.match(code, /\buseImportCloseRefresh\s*\(\s*\)/u);
+      assert.match(code, /\bcontroller\.initialize\s*\(\s*\)/u);
+    }
+    const hook = codeOnly(read("components/app/import/useImportCloseRefresh.ts"));
+    assert.match(hook, /session\.close\(\)/u);
+    assert.match(hook, /if\s*\(decision\.refresh\)\s*router\.refresh\(\)/u);
+    assert.match(hook, /if\s*\(decision\.broadcast\)\s*postDataSaved\(\)/u);
+    const controller = read("lib/trading/import/import-ui-state.ts");
+    const approve = codeOnly(controller.slice(controller.indexOf("async approve()"), controller.indexOf("async resume()")));
+    assert.match(approve, /const handoff = take\(result\);[\s\S]*this\.onSavedDataChanged\(\)/u);
+    assert.match(approve, /await this\.resumeOnce\(valid\)/u);
+    assert.match(approve, /await this\.port\.resume\(ref\.accountId, handoff\.jobId\)/u);
+    const initialize = codeOnly(controller.slice(controller.indexOf("async initialize()"), controller.indexOf("async refresh()")));
+    assert.match(initialize, /await this\.port\.list\(this\.state\.accountId\)/u);
+    assert.match(initialize, /if\s*\(this\.state\.jobId\)\s*await this\.readJob\(valid\)/u);
+    assert.doesNotMatch(initialize, /\.history\(|\.jobPage[!(]/u);
+    const readJob = codeOnly(controller.slice(controller.indexOf("private async readJob("), controller.indexOf("async refreshJob()")));
+    assert.match(readJob, /await this\.port\.progress\(/u);
+    const port = codeOnly(read("components/app/import/import-client-port.ts"));
+    assert.match(port, /progress:jobs\.getImportJobProgressAction/u);
+    assert.match(port, /jobPage:jobs\.listImportJobPageAction/u);
+    assert.match(port, /resume:[\s\S]*return importAction\(EMPTY_IMPORT_STATE, form\)/u);
+    assert.match(read("components/app/import/import-client-port.ts"), /form\.set\("intent", "resume"\)/u);
+    const legacyActions = functions(read("app/app/trades/import/actions.ts"));
+    const dispatch = legacyActions.find(action => action.name === "importAction");
+    const resume = legacyActions.find(action => action.name === "resumeImportAction");
+    assert.ok(dispatch && resume);
+    assert.match(dispatch.body, /return resumeImportAction\(previous, formData\)/u);
+    assert.match(resume.body, /await resumeImport\(uid, accountId, importId\);\s*revalidatePath\(/u);
+    const history = codeOnly(read("components/app/import/ImportJobHistory.tsx"));
+    assert.doesNotMatch(history, /\buseEffect\b|setInterval|setTimeout|visibilitychange/u);
+    assert.match(history, /onClick=\{\(\)=>void controller\.history\(/u);
+  });
+  it("covers enrichment and continue-once through both wizard close hooks without server revalidation", () => {
+    for (const path of ["components/app/import/TradeImportEntry.tsx", "components/app/import-flow/ImportFlow.tsx"]) {
+      assert.match(codeOnly(read(path)), /\buseImportCloseRefresh\s*\(\s*\)/u);
+    }
+    for (const [path, name] of [
+      ["app/app/trades/import/enrichment-actions.ts", "applyEnrichmentUnitAction"],
+      ["app/app/trades/import/job-actions.ts", "controlImportJobAction"],
+    ]) {
+      const action = functions(read(path), path).find(action => action.name === name);
+      assert.ok(action);
+      assert.equal(callsRevalidate(action.body), false, `${name}: defer freshness until wizard close`);
+      assert.equal(classifications[path][name], "covered by the import wizard close refresh (D-TF3)");
+    }
+    assert.ok(Object.values(classifications).every(rows => Object.values(rows).every(value => !value.startsWith("GAP:"))));
+  });
   for (const kind of ["const", "let", "var"]) {
     for (const initializer of ["async () => {}", "async function () {}", "async function named() {}", "async () => revalidatePath('/app')"]) {
       it(`enumerates exported ${kind} callables: ${initializer}`, () => {

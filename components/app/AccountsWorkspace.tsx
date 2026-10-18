@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useSectionEntered } from "@/components/app/useSectionEntered";
 import { ArrowDownRight, ArrowUpRight, Briefcase, ChevronRight, GraduationCap, LayoutGrid, List, Plus, User, type LucideIcon } from "lucide-react";
 
 import { ButtonLink } from "@/components/ui/Button";
 import { cn } from "@/lib/cn";
+import { createSavedView } from "@/lib/saved-view";
 import type { CapitalKind, TradingAccount } from "@/lib/trading/accounts";
 import { MARKETS, MARKET_SPECS, type Market } from "@/lib/trading/markets";
 import { formatCapital, formatMoney, formatPnl } from "@/lib/trading/money";
@@ -299,12 +300,13 @@ function AccountCard({
 
 /*
  * Cards by default; a trader can switch to the list grouped by type. The choice is a
- * per-device convenience kept in localStorage, so it is read after the page has mounted
- * (the server cannot know it) and every read and write is guarded: private windows and
- * blocked storage simply fall back to cards.
+ * per-device convenience kept in localStorage, read on the first render of client
+ * navigations. A full page load hydrates with cards, then corrects to the saved view
+ * without a hydration mismatch. Blocked storage keeps a new choice for this page session.
  */
 type ListLook = "cards" | "rows";
 const LOOK_KEY = "vertsai.accounts.view";
+const lookStore = createSavedView<ListLook>({ key: LOOK_KEY, values: ["cards", "rows"], fallback: "cards" });
 
 /** One account as a wide row: who, what it holds, where it stands, its limits. */
 function AccountRow({
@@ -435,26 +437,10 @@ export function AccountsWorkspace({
   const [type, setType] = useState<CapitalKind | "all">("all");
   const [market, setMarket] = useState<Market | "all">("all");
   const [sort, setSort] = useState<SortKey>("recent");
-  const [look, setLook] = useState<ListLook>("cards");
-
-  useEffect(() => {
-    const frame = requestAnimationFrame(() => {
-      try {
-        if (window.localStorage.getItem(LOOK_KEY) === "rows") setLook("rows");
-      } catch {
-        /* Storage unavailable: stay on cards. */
-      }
-    });
-    return () => cancelAnimationFrame(frame);
-  }, []);
+  const look = useSyncExternalStore(lookStore.subscribe, lookStore.getSnapshot, lookStore.getServerSnapshot);
 
   const chooseLook = (next: ListLook) => {
-    setLook(next);
-    try {
-      window.localStorage.setItem(LOOK_KEY, next);
-    } catch {
-      /* Storage unavailable: the choice lasts for this visit only. */
-    }
+    lookStore.set(next);
   };
 
   const counts = useMemo(() => {

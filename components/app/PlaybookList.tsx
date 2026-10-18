@@ -18,12 +18,13 @@
 
 import Link from "next/link";
 import { useSectionEntered } from "@/components/app/useSectionEntered";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ChevronDown, LayoutGrid, List, MoreHorizontal, Search, Star } from "lucide-react";
 
 import { SetupThumb } from "@/components/app/PlaybookParts";
 import { glass } from "@/components/app/trades/glass";
 import { cn } from "@/lib/cn";
+import { createSavedView } from "@/lib/saved-view";
 
 import { ALL_FRAMES, ALL_MARKETS, ALL_TYPES, SORTS, type PlaybookRow, type PlaybookView, type Sort } from "./playbook-view";
 
@@ -48,6 +49,8 @@ type Actions = {
   deleteAction: (state: { message: string | null }, formData: FormData) => Promise<{ message: string | null }>;
 };
 
+const viewStore = createSavedView<"list" | "cards">({ key: "pb-view", values: ["list", "cards"], fallback: "list" });
+
 export function PlaybookList({ rows, initial, deleted, ...actions }: { rows: PlaybookRow[]; initial: PlaybookView; deleted: boolean } & Actions) {
   const entered = useSectionEntered("playbook");
   const [q, setQ] = useState(initial.q);
@@ -62,25 +65,11 @@ export function PlaybookList({ rows, initial, deleted, ...actions }: { rows: Pla
   const [showInactive, setShowInactive] = useState(false);
   const [asking, setAsking] = useState<PlaybookRow | null>(null);
 
-  /* List or cards, remembered on this browser (a per-viewer convenience; it falls back to the list). */
-  const [view, setViewState] = useState<"list" | "cards">("list");
-  useEffect(() => {
-    const t = setTimeout(() => {
-      try {
-        if (localStorage.getItem("pb-view") === "cards") setViewState("cards");
-      } catch {
-        /* storage unavailable: the list it is */
-      }
-    }, 0);
-    return () => clearTimeout(t);
-  }, []);
+  /* Client navigations render the saved view immediately; full loads hydrate with the list,
+   * then correct without a hydration mismatch. Blocked storage keeps the choice for this session. */
+  const view = useSyncExternalStore(viewStore.subscribe, viewStore.getSnapshot, viewStore.getServerSnapshot);
   const setView = (v: "list" | "cards") => {
-    setViewState(v);
-    try {
-      localStorage.setItem("pb-view", v);
-    } catch {
-      /* not remembered, still switched */
-    }
+    viewStore.set(v);
   };
 
   /* Keep the view in the address, so a reload or Back lands on it (no navigation, no refetch). */

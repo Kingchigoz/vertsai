@@ -86,8 +86,8 @@ describe("the ranking", () => {
   });
 
   it("remembers List or Cards on this browser only, falling back to the list", () => {
-    assert.match(list, /localStorage\.getItem\("pb-view"\) === "cards"/);
-    assert.match(list, /useState<"list" \| "cards">\("list"\)/);
+    assert.match(list, /createSavedView<"list" \| "cards">\(\{ key: "pb-view", values: \["list", "cards"\], fallback: "list" \}\)/);
+    assert.match(list, /useSyncExternalStore\(viewStore\.subscribe, viewStore\.getSnapshot, viewStore\.getServerSnapshot\)/);
   });
 });
 

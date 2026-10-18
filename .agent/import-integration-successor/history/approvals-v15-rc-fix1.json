@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "step": "v15 local release candidate fix round 1",
+  "priorSealedCommit": "1aeb4a4f9d60b0c008bf99966c3123b6616a9019",
+  "testFixCommit": "094bf1419f913f53ca2709174647d6cae5d082e4",
+  "approval": "King authorized the single stale Firestore index assertion repair and one final full suite. Nora independently reviewed the exact test assertion. All nine historical replays passed on the prior sealed candidate; no replay rerun is authorized.",
+  "state": "registered-not-executed"
+}

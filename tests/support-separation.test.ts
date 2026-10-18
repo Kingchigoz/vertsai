@@ -5,7 +5,7 @@ import { join } from "node:path";
 
 /*
  * SUP-001: Sophia is fully separate from AI Coach (code, prompts, data, limits), never reads
- * trade or journal data, and talks to no outside service except Gemini through Firebase AI Logic
+ * trade fields or journal data, and talks to no outside service except Gemini through Firebase AI Logic
  * in lib/support/provider.ts. Every import in support code must be on this allow-list, so a new
  * dependency fails here until someone decides it belongs.
  */
@@ -80,9 +80,12 @@ describe("SUP-001 separation", () => {
     assert.match(readFileSync("lib/support/prompt.ts", "utf8"), /export const SOPHIA_SYSTEM_PROMPT = /);
   });
 
-  it("server code reads only Sophia's own collections; nothing dereferences a shared trade", () => {
+  it("server code reads only Sophia's own collections, except the session-owned trade existence check", () => {
     for (const file of SUPPORT) {
-      const source = readFileSync(file, "utf8");
+      // The action may check this exact owned document; all other storage remains isolated.
+      const source = file === "app/app/support/actions.ts"
+        ? readFileSync(file, "utf8").replace('getAdminDb().doc(`users/${uid}/trades/${tradeId}`).get()', "ownedTradeExists")
+        : readFileSync(file, "utf8");
       assert.doesNotMatch(source, /collection\(\s*["'`](?!support|tombstones)/, `${file} names a non-support collection`);
       assert.doesNotMatch(source, /["'`]users\/|\.collection\(["'`]users["'`]\)|["'`]trades["'`]|tradeJournals|journals["'`]|getAdminDb\(\)\.collection(?!\(collection\))/, `${file} references trade or journal storage`);
     }

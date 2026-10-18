@@ -3,8 +3,8 @@
  * own session or admin check; nothing here trusts a uid or a role from the request.
  *
  * Isolation rules this file holds to (tests/support-*):
- * - It never reads a trade, journal or any Coach record. A shared trade is stored as a reference
- *   (kind + id) under the trader's own uid, and nothing here dereferences it.
+ * - It never reads trade fields, a journal or any Coach record. A shared trade's existence under
+ *   the trader's uid is checked by an injected dependency; only its reference (kind + id) is stored.
  * - Trader views are built field by field from the record (traderIssue); internal notes, the audit
  *   trail, the owner, evidence and any hold are never part of them.
  * - Every write that changes an issue's expireAt writes the same expireAt on every child in the
@@ -355,10 +355,11 @@ export async function traderReopenIssue(ctx: SupportContext, uid: string, issueI
 
 /**
  * The trader shares ONE trade with support: a reference (its id) attached to this chat or issue.
- * The reference is stored under the trader's own uid; support code never reads the trade itself.
+ * The reference is stored under the trader's own uid, after an existence-only ownership check.
  */
-export async function shareTrade(ctx: SupportContext, uid: string, target: { chatId?: string | null; issueId?: string | null }, tradeId: unknown): Promise<void> {
+export async function shareTrade(ctx: SupportContext, uid: string, target: { chatId?: string | null; issueId?: string | null }, tradeId: unknown, ownsTrade: (uid: string, tradeId: string) => Promise<boolean>): Promise<void> {
   if (typeof tradeId !== "string" || !TRADE_ID.test(tradeId)) throw new SupportTransitionError("not a trade reference");
+  if (!(await ownsTrade(uid, tradeId))) throw new SupportNotFound();
   if (target.issueId) {
     await ownIssue(ctx, uid, target.issueId);
     const issueId = target.issueId;

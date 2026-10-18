@@ -186,6 +186,7 @@ describe("SUP-001 Sophia's model in production", () => {
       "next/cache": { revalidatePath: () => {} },
       "next/navigation": { redirect: (href: string) => { throw new Redirect(href); } },
       "@/lib/auth/session": { getSessionUser: async () => ({ uid: "trader-1", email: "trader@example.test", emailVerified: true }) },
+      "@/lib/firestore/admin": { getAdminDb: () => assert.fail("these actions must not check trade ownership") },
       "@/lib/support/admin-config": adminConfig,
       "@/lib/support/provider": p,
       "@/lib/support/firestore-store": { supportContext: () => m.ctx },

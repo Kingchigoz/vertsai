@@ -38,7 +38,7 @@ async function seed(m: Mem) {
   await S.applyAdminOp(m.ctx, A, i.id, { op: "accept" });
   await S.applyAdminOp(m.ctx, A, i.id, { op: "reply", message: "Looking into it", waitForTrader: false });
   await S.applyAdminOp(m.ctx, A, i.id, { op: "note", text: "internal" });
-  await S.shareTrade(m.ctx, T.uid, { issueId: i.id }, "tradeX");
+  await S.shareTrade(m.ctx, T.uid, { issueId: i.id }, "tradeX", async () => true);
   const other = await S.talkToPerson(m.ctx, KEEP, { chatId: null, category: "other", summary: "unrelated" });
   return { id: i.id, other: other.id };
 }

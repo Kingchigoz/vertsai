@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { getSessionUser } from "@/lib/auth/session";
+import { getAdminDb } from "@/lib/firestore/admin";
 import { privacyOfficer } from "@/lib/support/admin-config";
 import { sophiaRephraser } from "@/lib/support/provider";
 import { supportContext } from "@/lib/support/firestore-store";
@@ -12,7 +13,8 @@ import { askSophia, endChat, shareTrade, talkToPerson, traderReopenIssue, trader
 /**
  * SUP-001: the trader's Sophia actions. Identity comes only from the verified session cookie; no
  * action takes a uid. They stay open after a trial ends (a locked-out trader must still reach a
- * person; tests/paid-actions). None reads a trade, a journal or anything of Coach's.
+ * person; tests/paid-actions). Trade sharing checks existence only; no trade fields, journals or
+ * anything of Coach's are read.
  */
 async function requireTrader(): Promise<{ uid: string; email: string | null }> {
   const user = await getSessionUser();
@@ -73,11 +75,14 @@ export async function traderReopenAction(formData: FormData): Promise<void> {
   revalidatePath(`/app/support/issues/${issueId}`);
 }
 
-/** Shares ONE trade, by reference, with this chat or issue. The trade itself is never read here. */
+/** Shares ONE owned trade by reference; only existence is checked, never its fields. */
 export async function shareTradeAction(formData: FormData): Promise<void> {
   const trader = await requireTrader();
   const issueId = field(formData, "issueId");
   const chatId = field(formData, "chatId");
-  await shareTrade(supportContext(), trader.uid, { issueId, chatId }, field(formData, "tradeId"));
+  await shareTrade(supportContext(), trader.uid, { issueId, chatId }, field(formData, "tradeId"), async (uid, tradeId) => {
+    const snap = await getAdminDb().doc(`users/${uid}/trades/${tradeId}`).get();
+    return snap.exists;
+  });
   revalidatePath(issueId ? `/app/support/issues/${issueId}` : "/app/support");
 }

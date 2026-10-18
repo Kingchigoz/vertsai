@@ -1,3 +1,12 @@
+/**
+ * One shared list for live deletion and after-restore re-deletion, after the tombstone:
+ * stripe first (unions billing/current.customerId with all metadata.uid search matches);
+ * importLearning next (needs the private seed); support (keeps cut-down held records);
+ * topLevel (uid-owned counters/worker records);
+ * storage (all users/{uid}/ files); firestore (the entire user tree, including missing
+ * parents); auth LAST (retain account identity until all earlier work completes).
+ * Each step is idempotent; failures stop later steps, and dry runs only read/count.
+ */
 import "server-only";
 
 import { deleteImportLearningUserData } from "@/lib/firestore/import-learning";
@@ -7,6 +16,11 @@ import { supportContext } from "@/lib/support/firestore-store";
 
 import { deleteAccountData, type AccountDeletionStep } from "@/lib/deletion/account";
 import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
+import { buildAccountDeletionSteps } from "@/lib/deletion/steps";
+import { getAdminDb } from "@/lib/firestore/admin";
+import { getAdminBucket } from "@/lib/firestore/storage";
+import { getAdminAuth } from "@/lib/auth/admin";
+import { getStripe } from "@/lib/billing/stripe";
 
 /**
  * The account-deletion steps, in order (docs/runbooks/account-deletion-request.md). Manual admin
@@ -15,11 +29,26 @@ import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
  */
 export function accountDeletionSteps(log: TombstoneLog = firestoreTombstoneLog()): AccountDeletionStep[] {
   const support = supportContext();
-  return [
-    { name: "importLearning", run: (uid, { dryRun }) => deleteImportLearningUserData(uid, { dryRun }) },
+  const db = getAdminDb();
+  return buildAccountDeletionSteps({
+    firestore: {
+      db,
+      deleteDocument: (path, ownerUid) => db.runTransaction(async (tx) => {
+        const ref = db.doc(path);
+        const doc = await tx.get(ref);
+        if (!doc.exists || (ownerUid !== undefined && doc.data()?.ownerUid !== ownerUid)) return false;
+        tx.delete(ref);
+        return true;
+      }),
+      recursiveDelete: (path) => db.recursiveDelete(db.doc(path)),
+    },
+    storage: getAdminBucket(),
+    auth: getAdminAuth(),
+    stripe: getStripe(),
+    importLearning: (uid, { dryRun }) => deleteImportLearningUserData(uid, { dryRun }),
     /* Hold copies decide which issues are held (restore precedence; lib/support/deletion). */
-    { name: "support", run: async (uid, { dryRun }) => ({ ...(await deleteSupportUserData(support, uid, { dryRun, holds: await log.listHolds(), log })) }) },
-  ];
+    support: async (uid, { dryRun }) => ({ ...(await deleteSupportUserData(support, uid, { dryRun, holds: await log.listHolds(), log })) }),
+  });
 }
 
 export function deleteAccount(uid: string, options: { dryRun?: boolean } = {}) {

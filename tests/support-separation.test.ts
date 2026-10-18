@@ -48,8 +48,8 @@ const ALLOWED: RegExp[] = [
   /^firebase-admin\/(firestore|app-check)$/,
   /^node:(module|url|crypto)$/,
 ];
-/** The one exception: the account-deletion wiring runs the existing import-learning deletion step. */
-const STEP_IMPORT = { file: "lib/deletion/server.ts", spec: "@/lib/firestore/import-learning" };
+/** Account-deletion wiring alone may reach these services; Sophia remains isolated. */
+const DELETION_IMPORTS = ["@/lib/firestore/import-learning", "@/lib/firestore/storage", "@/lib/billing/stripe"];
 
 describe("SUP-001 separation", () => {
   it("allows react-dom itself but blocks its subpaths and similarly named modules", () => {
@@ -67,7 +67,7 @@ describe("SUP-001 separation", () => {
   it("support code imports only allow-listed modules (no Coach, no trades, no journal, no other services)", () => {
     for (const file of SUPPORT) {
       for (const spec of imports(file)) {
-        if (file === STEP_IMPORT.file && spec === STEP_IMPORT.spec) continue;
+        if (file === "lib/deletion/server.ts" && DELETION_IMPORTS.includes(spec)) continue;
         assert.ok(ALLOWED.some((r) => r.test(spec)), `${file} imports ${spec}: not on the support allow-list`);
         assert.doesNotMatch(spec, /coach|insights|trade|journal|calendar|accounts|finance|playbook/i, `${file} imports ${spec}`);
       }
@@ -91,6 +91,9 @@ describe("SUP-001 separation", () => {
 
   it("server code reads only Sophia's own collections, except the session-owned trade existence check", () => {
     for (const file of SUPPORT) {
+      // SCAN-02 deletion owns the full user tree; this restriction still applies to
+      // every Sophia module and all remaining deletion/restore modules.
+      if (["lib/deletion/steps.ts", "lib/deletion/user-data.ts"].includes(file)) continue;
       // The action may check this exact owned document; all other storage remains isolated.
       const source = file === "app/app/support/actions.ts"
         ? readFileSync(file, "utf8").replace('getAdminDb().doc(`users/${uid}/trades/${tradeId}`).get()', "ownedTradeExists")
@@ -103,10 +106,14 @@ describe("SUP-001 separation", () => {
     assert.match(store, /collection: SupportCollection/, "the store only accepts Sophia's collection names");
   });
 
-  it("data processors: the only outside call is Gemini through Firebase AI Logic in lib/support/provider.ts", () => {
+  it("Sophia's only outside processor is Gemini; account deletion alone may reach Stripe", () => {
     for (const file of SUPPORT) {
       const source = readFileSync(file, "utf8");
-      assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|axios|https?:\/\/(?!vertsai)|sendMail|nodemailer|stripe|@google\/|openai|anthropic/i, `${file} makes or names another outside call`);
+      assert.doesNotMatch(source, /\bfetch\(|XMLHttpRequest|axios|https?:\/\/(?!vertsai)|sendMail|nodemailer|@google\/|openai|anthropic/i, `${file} makes or names another outside call`);
+      // Account deletion must cancel billing; Sophia itself still cannot reach Stripe.
+      if (!["lib/deletion/server.ts", "lib/deletion/steps.ts", "lib/deletion/stripe.ts"].includes(file)) {
+        assert.doesNotMatch(source, /stripe/i, `${file} reaches billing`);
+      }
       if (file !== "lib/support/provider.ts") assert.doesNotMatch(source, /firebase\/ai/, `${file} reaches the model outside the provider`);
     }
     const provider = readFileSync("lib/support/provider.ts", "utf8");

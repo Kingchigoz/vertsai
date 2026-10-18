@@ -2,7 +2,7 @@
 
 import { getLimitedUseToken } from "firebase/app-check";
 import { Send } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { Button } from "@/components/ui/Button";
@@ -56,6 +56,7 @@ export function SophiaAskForm({
   busy = false,
   onAsking,
   onAsked,
+  onFailed,
 }: {
   chatId: string | null;
   variant?: "page" | "popup";
@@ -63,25 +64,43 @@ export function SophiaAskForm({
   /** Popup only: a question is in flight, so one click stays one question. */
   busy?: boolean;
   onAsking?: () => void;
-  onAsked?: (result: SophiaPopupResult | void) => void;
+  onAsked?: (result: SophiaPopupResult | void) => void | Promise<void>;
+  onFailed?: () => void;
 }) {
   const popup = variant === "popup";
   const requestId = useRef<HTMLInputElement>(null);
+  const [popupRequestId, setPopupRequestId] = useState("");
+  const [question, setQuestion] = useState("");
   return (
     <form
+      onReset={popup ? (event) => event.preventDefault() : undefined}
       onSubmit={() => {
-        if (requestId.current && !requestId.current.value) requestId.current.value = crypto.randomUUID();
+        if (requestId.current && !requestId.current.value) {
+          const id = crypto.randomUUID();
+          requestId.current.value = id;
+          if (popup) setPopupRequestId(id);
+        }
         if (popup) onAsking?.();
       }}
       action={async (formData) => {
-        formData.set("appCheckToken", await sophiaAppCheckToken());
-        const result = await askSophiaAction(formData);
-        onAsked?.(result);
+        try {
+          formData.set("appCheckToken", await sophiaAppCheckToken());
+          const result = await askSophiaAction(formData);
+          await onAsked?.(result);
+          if (popup) {
+            setQuestion("");
+            setPopupRequestId("");
+            if (requestId.current) requestId.current.value = "";
+          }
+        } catch (error) {
+          if (!popup) throw error;
+          onFailed?.();
+        }
       }}
       className={popup ? "flex items-end gap-2" : "flex flex-col gap-3"}
     >
       {chatId ? <input type="hidden" name="chatId" value={chatId} /> : null}
-      <input ref={requestId} type="hidden" name="requestId" defaultValue="" />
+      <input ref={requestId} type="hidden" name="requestId" value={popup ? popupRequestId : undefined} defaultValue={popup ? undefined : ""} readOnly={popup} />
       {popup ? <input type="hidden" name="surface" value="popup" /> : null}
       <label htmlFor={inputId} className={popup ? "sr-only" : "text-text text-small font-medium"}>
         Your question
@@ -89,7 +108,13 @@ export function SophiaAskForm({
       <textarea
         id={inputId}
         name="question"
-        onChange={() => { if (requestId.current) requestId.current.value = crypto.randomUUID(); }}
+        value={popup ? question : undefined}
+        onChange={(event) => {
+          if (popup) setQuestion(event.target.value);
+          const id = crypto.randomUUID();
+          if (requestId.current) requestId.current.value = id;
+          if (popup) setPopupRequestId(id);
+        }}
         required
         maxLength={4000}
         rows={popup ? 2 : 3}

@@ -114,7 +114,7 @@ describe("SUP-UI-002 popup request ID", () => {
   it("the popup form carries the hidden requestId and React form status; the popup shows the issue-limit copy from the flag", () => {
     const form = readFileSync("components/app/support/SophiaAskForm.tsx", "utf8");
     const popup = readFileSync("components/app/support/SophiaPopup.tsx", "utf8");
-    assert.match(form, /<input ref=\{requestId\} type="hidden" name="requestId" defaultValue="" \/>/);
+    assert.match(form, /<input ref=\{requestId\} type="hidden" name="requestId" value=\{popup \? popupRequestId : undefined\} defaultValue=\{popup \? undefined : ""\} readOnly=\{popup\} \/>/);
     assert.match(form, /name="surface" value="popup"/);
     assert.match(form, /crypto\.randomUUID\(\)/);
     assert.match(form, /import \{ useFormStatus \} from "react-dom"/);

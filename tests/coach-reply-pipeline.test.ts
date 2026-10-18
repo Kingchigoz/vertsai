@@ -711,7 +711,7 @@ describe("tokens are minted only for an intentional request", () => {
 
     const sophia = source("components/app/support/SophiaAskForm.tsx");
     assert.equal(sophia.match(/await sophiaAppCheckToken\(\)/g)?.length, 1, "one token request for the submitted question");
-    assert.match(sophia, /action=\{async \(formData\) => \{\s*formData\.set\("appCheckToken", await sophiaAppCheckToken\(\)\);\s*(?:const \w+ = )?await askSophiaAction\(formData\);/);
+    assert.match(sophia, /action=\{async \(formData\) => \{\s*try \{\s*formData\.set\("appCheckToken", await sophiaAppCheckToken\(\)\);\s*const result = await askSophiaAction\(formData\);/);
     assert.doesNotMatch(sophia, /use(?:Layout)?Effect\s*\(/, "no Sophia token request during render or effects");
 
     /* Starting a structured conversation never generates, so it never mints. */

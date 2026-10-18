@@ -22,6 +22,7 @@ const INPUT_ID = "sophia-popup-question";
  */
 export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMinimize: () => void; onClose: () => void }) {
   const [chat, setChat] = useState<SophiaPopupChat | null>(null);
+  const [returnedIssueId, setReturnedIssueId] = useState<string | null>(null);
   const [limited, setLimited] = useState(false);
   const [issueLimit, setIssueLimit] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -29,7 +30,7 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
 
   /* A chat that has ended or become an issue takes no more questions; the next one starts fresh. */
   const live = chat && !chat.ended && !chat.issueId ? chat : null;
-  const issueId = chat?.issueId ?? null;
+  const issueId = returnedIssueId ?? chat?.issueId ?? null;
 
   useEffect(() => {
     if (open && !issueId) document.getElementById(INPUT_ID)?.focus();
@@ -45,6 +46,7 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
       if (!result) return;
       setLimited(result.limited);
       setIssueLimit(result.issueLimit);
+      setReturnedIssueId(result.issueId);
       if (result.chatId) setChat(await sophiaChatAction(result.chatId));
     } catch {
       /* The answer is saved on the server; the full page shows it if the read-back failed. */
@@ -118,6 +120,7 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
             type="button"
             onClick={() => {
               setChat(null);
+              setReturnedIssueId(null);
               setLimited(false);
               setIssueLimit(false);
             }}
@@ -126,7 +129,7 @@ export function SophiaPopup({ open, onMinimize, onClose }: { open: boolean; onMi
             Ask something else
           </button>
         ) : (
-          <SophiaAskForm variant="popup" inputId={INPUT_ID} chatId={live?.id ?? null} busy={busy} onAsking={() => setBusy(true)} onAsked={asked} />
+          <SophiaAskForm variant="popup" inputId={INPUT_ID} chatId={live?.id ?? null} busy={busy} onAsking={() => setBusy(true)} onAsked={asked} onFailed={() => setBusy(false)} />
         )}
         <div className="text-faint flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[0.8125rem]">
           <Link className="s-link" href={person}>

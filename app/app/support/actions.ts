@@ -32,7 +32,7 @@ export async function askSophiaAction(formData: FormData): Promise<void> {
   const rephrase = await sophiaRephraser(formData.get("appCheckToken"));
   let result;
   try {
-    result = await askSophia(supportContext(), trader, { chatId: field(formData, "chatId"), question: formData.get("question") }, { rephrase, privacyOfficer: privacyOfficer() });
+    result = await askSophia(supportContext(), trader, { chatId: field(formData, "chatId"), question: formData.get("question"), requestId: formData.get("requestId") }, { rephrase, privacyOfficer: privacyOfficer() });
   } catch (error) {
     if (error instanceof SupportIssueLimitReached) redirect("/app/support?issueLimit=1");
     throw error;

@@ -65,6 +65,10 @@ async function requireUid(): Promise<string> {
   return user.uid;
 }
 
+function isSafeId(value: unknown): value is string {
+  return typeof value === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(value);
+}
+
 function readForm(formData: FormData) {
   const value = (key: string) => {
     const raw = formData.get(key);
@@ -198,6 +202,8 @@ export async function updateAccountAction(
   formData: FormData,
 ): Promise<AccountFormState> {
   const uid = await requireUid();
+  if (!isSafeId(accountId)) return { errors: {}, message: "That account no longer exists." };
+
   const refusal = await paidAccessRefusal(uid);
   if (refusal) return { errors: {}, message: refusal };
 

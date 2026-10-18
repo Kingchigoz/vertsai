@@ -93,11 +93,12 @@ export async function withImportLease<T>(uid:string,accountId:string,id:string,w
  let error:unknown;try{return await work(held);}catch(e){error=e;throw e;}finally{await releaseImportLease(held,error);}
 }
 
-export async function blockImportWorkerCandidate(candidate:ImportWorkerQueue,code:import("@/lib/trading/import/worker-contract").WorkerCode,now:string){
+export async function blockImportWorkerCandidate(candidate:ImportWorkerQueue,code:import("@/lib/trading/import/worker-contract").WorkerCode,now:string,quarantineCode?:"worker-binding-mismatch"){
  await getAdminDb().runTransaction(async tx=>{const qref=workerQueueRef(candidate.ownerUid,candidate.jobId),doc=await tx.get(qref);if(!doc.exists||digest(doc.data())!==digest(candidate))return;const q=decodeWorkerQueue(doc.data(),qref.id),aref=workerAccountRef(q.ownerUid,q.accountId),adoc=await tx.get(aref),sref=q.lease?workerSlotRef(q.lease.slot):null,sdoc=sref?await tx.get(sref):null;
  const matching=(raw:unknown)=>{const lock=decodeWorkerLock(raw);return lock.queueId===qref.id&&lock.token===q.lease?.token&&lock.fence===q.fence;};
  if(q.lease&&q.lease.expiresAt>now)return;
  if(q.lease&&adoc.exists&&matching(adoc.data()))tx.delete(aref);if(q.lease&&sref&&sdoc?.exists&&matching(sdoc.data()))tx.delete(sref);
  tx.set(qref,{...q,state:"blocked",runnable:false,dueAt:null,lease:null,revision:nextWorkerCounter(q.revision),fence:nextWorkerCounter(q.fence),lastFailureCode:code,updatedAt:now});
+ if(quarantineCode)tx.set(getAdminDb().collection("_importWorkerQuarantine").doc(qref.id),{version:1,queueId:qref.id,recordDigest:digest(doc.data()),code:quarantineCode,quarantinedAt:now});
  });
 }

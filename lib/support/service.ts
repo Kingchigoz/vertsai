@@ -184,36 +184,59 @@ export interface AskOptions {
   privacyOfficer?: string | null;
 }
 
+const REQUEST_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function askRequestKey(uid: string, requestId: unknown): string | null {
+  return typeof requestId === "string" && REQUEST_ID.test(requestId) ? `${uid}__req__${requestId.toLowerCase()}` : null;
+}
+
+function saveAskRequest(tx: SupportTx, ctx: SupportContext, key: string, uid: string, result: AskResult, pending = false): void {
+  tx.set(C.usage, { id: key, uid, result, pending, expireAt: usageExpireAt(ctx.now()) });
+}
+
+async function replayAskRequest(ctx: SupportContext, key: string, request: SupportDoc): Promise<AskResult> {
+  // A slow model call reserves a chat id without creating the chat yet. Never take over a
+  // pending claim: even after a timeout, a retry must not make another paid model call.
+  for (let attempt = 0; request.pending && attempt < 20; attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    request = await ctx.store.run((tx) => tx.get(C.usage, key)) ?? request;
+  }
+  return request.result as AskResult;
+}
+
 /**
  * One question to Sophia. Decided in this order, before any model call:
  * a privacy request or complaint becomes a privacy_request issue for a person (never counted
  * against Sophia's message limit, subject to the issue cap, never answered by Sophia); then Sophia's
  * own daily limit; then the answer from approved articles only. The model is called only when an approved article matched.
  */
-export async function askSophia(ctx: SupportContext, trader: { uid: string; email: string | null }, input: { chatId: string | null; question: unknown }, options: AskOptions = {}): Promise<AskResult> {
+export async function askSophia(ctx: SupportContext, trader: { uid: string; email: string | null }, input: { chatId: string | null; question: unknown; requestId?: unknown }, options: AskOptions = {}): Promise<AskResult> {
   const uid = trader.uid;
   const question = text(input.question);
+  const requestKey = askRequestKey(uid, input.requestId);
   /*
    * Marco: a critical report (security, payment, data exposure, locked out) always reaches a person,
    * as an urgent issue, before anything else and whatever the daily limit. Never counted; no model.
    * It comes before the privacy check, so a data exposure is urgent, not a 30-day privacy request.
    */
   const critical = criticalReportCategory(question);
-  if (critical) {
-    const issue = await talkToPerson(ctx, trader, { chatId: input.chatId, category: critical, summary: question }, { sophiaReply: SOPHIA_CRITICAL_HANDOFF, privacyOfficerHolder: options.privacyOfficer ?? null });
-    return { chatId: issue.chatId, issueId: issue.id, answer: null, limited: false };
-  }
-  const answer = answerQuestion(question, options.articles ?? approvedArticles());
-  if (answer.kind === "privacy") {
-    const issue = await talkToPerson(
-      ctx,
-      trader,
-      { chatId: input.chatId, category: PRIVACY_REQUEST, summary: question },
-      { sophiaReply: answer.text, privacyOfficerHolder: options.privacyOfficer ?? null },
-    );
-    return { chatId: issue.chatId, issueId: issue.id, answer, limited: false };
+  const answer = critical ? null : answerQuestion(question, options.articles ?? approvedArticles());
+  if (!answer || answer.kind === "privacy") {
+    const recorded = await ctx.store.run(async (tx) => {
+      const prior = requestKey ? await tx.get(C.usage, requestKey) : null;
+      if (prior) return { prior, issue: null, result: prior.result as AskResult };
+      const issue = await createIssue(tx, ctx, trader, { chatId: input.chatId, category: critical ?? PRIVACY_REQUEST, summary: question }, { sophiaReply: answer?.text ?? SOPHIA_CRITICAL_HANDOFF, privacyOfficerHolder: options.privacyOfficer ?? null });
+      const result = { chatId: issue.chatId, issueId: issue.id, answer, limited: false };
+      if (requestKey) saveAskRequest(tx, ctx, requestKey, uid, result);
+      return { prior: null, issue, result };
+    });
+    if (recorded.prior) return replayAskRequest(ctx, requestKey!, recorded.prior);
+    if (recorded.issue?.urgent) await notifyIncidentResponse(recorded.issue);
+    return recorded.result;
   }
   const reserved = await ctx.store.run(async (tx) => {
+    const prior = requestKey ? await tx.get(C.usage, requestKey) : null;
+    if (prior) return { kind: "replay" as const, prior };
     const now = ctx.now();
     const usageKey = usageId(uid, now);
     const usage = await tx.get(C.usage, usageKey);
@@ -223,28 +246,56 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
       if (asChat(doc).resolvedAt || asChat(doc).issueId) throw new SupportTransitionError("this chat has ended");
     }
     const next = reserveQuestion(usage?.count, options.limit ?? SOPHIA_DAILY_LIMIT);
-    if (!next.ok) return false;
+    if (!next.ok) {
+      const result = { chatId: input.chatId, issueId: null, answer: null, limited: true };
+      if (requestKey) saveAskRequest(tx, ctx, requestKey, uid, result);
+      return { kind: "limited" as const, result };
+    }
+    const chatId = input.chatId || (requestKey ? ctx.newId() : null);
     tx.set(C.usage, { id: usageKey, uid, day: sophiaDay(now), count: next.next, expireAt: usageExpireAt(now) });
-    return true;
+    if (requestKey) {
+      // Claim before the model call; the chat itself is created only with its first Q&A pair.
+      saveAskRequest(tx, ctx, requestKey, uid, { chatId, issueId: null, answer: null, limited: false }, true);
+    }
+    return { kind: "reserved" as const, chatId };
   });
-  if (!reserved) return { chatId: input.chatId, issueId: null, answer: null, limited: true };
+  if (reserved.kind === "replay") return replayAskRequest(ctx, requestKey!, reserved.prior);
+  if (reserved.kind === "limited") return reserved.result;
 
-  let reply = answer.text;
-  if (answer.kind === "article" && options.rephrase) {
-    const reworded = await options.rephrase(buildSophiaPrompt(question, answer.article)).catch(() => null);
-    if (reworded) reply = articleAnswer(reworded, answer.article);
+  try {
+    let reply = answer.text;
+    if (answer.kind === "article" && options.rephrase) {
+      const reworded = await options.rephrase(buildSophiaPrompt(question, answer.article)).catch(() => null);
+      if (reworded) reply = articleAnswer(reworded, answer.article);
+    }
+    return await ctx.store.run(async (tx) => {
+      const now = ctx.now();
+      const existing = input.chatId ? await tx.get(C.chats, input.chatId) : null;
+      if (input.chatId && (!existing || asChat(existing).uid !== uid)) throw new SupportNotFound();
+      const id = existing?.id ?? reserved.chatId ?? ctx.newId();
+      tx.set(C.chats, asDoc({ ...(existing ?? { id, uid, issueId: null, createdAt: now, resolvedAt: null }), updatedAt: now }));
+      tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "trader", text: question, articleId: null, createdAt: now });
+      tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "sophia", text: reply, articleId: answer.articleId, createdAt: new Date(now.getTime() + 1) });
+      const result = { chatId: id, issueId: null, answer: { ...answer, text: reply } as SophiaAnswer, limited: false };
+      if (requestKey) saveAskRequest(tx, ctx, requestKey, uid, result);
+      return result;
+    });
+  } catch (error) {
+    // Keep the Sophia use charged before the model call; failures are not refunded.
+    if (requestKey) {
+      try {
+        await ctx.store.run(async (tx) => {
+          const request = await tx.get(C.usage, requestKey);
+          if (request?.pending === true && (request.result as AskResult | undefined)?.chatId === reserved.chatId) {
+            tx.delete(C.usage, requestKey);
+          }
+        });
+      } catch {
+        // Cleanup must not replace the original model or transaction error.
+      }
+    }
+    throw error;
   }
-  const chatId = await ctx.store.run(async (tx) => {
-    const now = ctx.now();
-    const existing = input.chatId ? await tx.get(C.chats, input.chatId) : null;
-    if (input.chatId && (!existing || asChat(existing).uid !== uid)) throw new SupportNotFound();
-    const id = existing?.id ?? ctx.newId();
-    tx.set(C.chats, asDoc({ ...(existing ?? { id, uid, issueId: null, createdAt: now, resolvedAt: null }), updatedAt: now }));
-    tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "trader", text: question, articleId: null, createdAt: now });
-    tx.set(C.messages, { id: ctx.newId(), uid, chatId: id, issueId: null, from: "sophia", text: reply, articleId: answer.articleId, createdAt: new Date(now.getTime() + 1) });
-    return id;
-  });
-  return { chatId, issueId: null, answer: { ...answer, text: reply } as SophiaAnswer, limited: false };
 }
 
 /** The trader ends a chat that never became an issue: it and its messages expire in 30 days. */
@@ -276,6 +327,18 @@ export async function talkToPerson(
   input: { chatId: string | null; category: unknown; summary: unknown },
   routing: { sophiaReply?: string | null; privacyOfficerHolder?: string | null } = {},
 ): Promise<SupportIssue> {
+  const issue = await ctx.store.run((tx) => createIssue(tx, ctx, trader, input, routing));
+  if (issue.urgent) await notifyIncidentResponse(issue);
+  return issue;
+}
+
+async function createIssue(
+  tx: SupportTx,
+  ctx: SupportContext,
+  trader: { uid: string; email: string | null },
+  input: { chatId: string | null; category: unknown; summary: unknown },
+  routing: { sophiaReply?: string | null; privacyOfficerHolder?: string | null } = {},
+): Promise<SupportIssue> {
   const sophiaReply = routing.sophiaReply ?? null;
   if (!isIssueCategory(input.category)) throw new SupportTransitionError("pick a category");
   const summary = text(input.summary, 3);
@@ -287,67 +350,63 @@ export async function talkToPerson(
   const privacy = input.category === PRIVACY_REQUEST || isPrivacyRequest(summary);
   const category: IssueCategory = !isUrgentCategory(input.category) && privacy ? PRIVACY_REQUEST : input.category;
   const officer = privacy && isPrivacyOfficerRequest(summary);
-  const issue = await ctx.store.run(async (tx) => {
-    const now = ctx.now();
-    // Read the counter first; all chat reads below must also precede the atomic writes.
-    // Urgent issues bypass the cap and never increment the counter.
-    const urgent = isUrgentCategory(category);
-    const usageKey = issueUsageId(trader.uid, now);
-    const usage = urgent ? null : await tx.get(C.usage, usageKey);
-    const reserved = urgent ? null : reserveQuestion(usage?.count, SUPPORT_ISSUE_DAILY_LIMIT);
-    if (reserved && !reserved.ok) throw new SupportIssueLimitReached();
-    let chat: SupportChat | null = null;
-    let messages: SupportDoc[] = [];
-    let shared: SupportDoc[] = [];
-    if (input.chatId) {
-      const doc = await tx.get(C.chats, input.chatId);
-      if (!doc || asChat(doc).uid !== trader.uid) throw new SupportNotFound();
-      chat = asChat(doc);
-      if (chat.issueId) throw new SupportTransitionError("this chat already has an issue");
-      messages = await tx.where(C.messages, "chatId", chat.id);
-      shared = await tx.where(C.sharedItems, "chatId", chat.id);
-    }
-    const id = ctx.newId();
-    const issue: SupportIssue = {
-      id,
-      uid: trader.uid,
-      traderMasked: maskEmail(trader.email),
-      category,
-      urgent,
-      status: "recorded",
-      summary,
-      receivedAt: privacy ? now : null,
-      privacyRequest: privacy,
-      privacyDueAt: privacy ? addDays(now, PRIVACY_RESPONSE_DAYS) : null,
-      privacyOfficer: officer,
-      routedTo: officer ? (routing.privacyOfficerHolder ?? null) : null,
-      chatId: chat?.id ?? null,
-      ownerEmail: null,
-      duplicateOf: null,
-      evidence: null,
-      kingApproval: null,
-      waitingSince: null,
-      resolvedAt: null,
-      resolution: null,
-      holdReason: null,
-      holdStartedAt: null,
-      holdPlacedBy: null,
-      holdReviewedAt: null,
-      createdAt: now,
-      updatedAt: now,
-      deadlineAt: deadlineFor(category, urgent, now),
-    };
-    if (reserved?.ok) tx.set(C.usage, { id: usageKey, uid: trader.uid, day: issueDay(now), count: reserved.next, expireAt: usageExpireAt(now) });
-    tx.set(C.issues, asDoc(issue));
-    if (chat) tx.set(C.chats, asDoc(setExpireAt({ ...chat, issueId: id, resolvedAt: null, updatedAt: now }, null)));
-    for (const m of messages) tx.set(C.messages, setExpireAt({ ...m, issueId: id }, null));
-    for (const s of shared) tx.set(C.sharedItems, setExpireAt({ ...s, issueId: id }, null));
-    tx.set(C.messages, { id: ctx.newId(), uid: trader.uid, chatId: chat?.id ?? null, issueId: id, from: "trader", text: summary, articleId: null, createdAt: now });
-    if (sophiaReply) tx.set(C.messages, { id: ctx.newId(), uid: trader.uid, chatId: chat?.id ?? null, issueId: id, from: "sophia", text: sophiaReply, articleId: null, createdAt: new Date(now.getTime() + 1) });
-    tx.set(C.audit, { id: ctx.newId(), uid: trader.uid, issueId: id, actor: "trader", action: urgent ? (privacy ? "recorded (urgent: incident response; privacy request)" : "recorded (urgent: incident response)") : category === PRIVACY_REQUEST ? "recorded (privacy request: for a person)" : "recorded", from: null, to: "recorded", detail: category, at: now });
-    return issue;
-  });
-  if (issue.urgent) await notifyIncidentResponse(issue);
+  const now = ctx.now();
+  // Read the counter first; all chat reads below must also precede the atomic writes.
+  // Urgent issues bypass the cap and never increment the counter.
+  const urgent = isUrgentCategory(category);
+  const usageKey = issueUsageId(trader.uid, now);
+  const usage = urgent ? null : await tx.get(C.usage, usageKey);
+  const reserved = urgent ? null : reserveQuestion(usage?.count, SUPPORT_ISSUE_DAILY_LIMIT);
+  if (reserved && !reserved.ok) throw new SupportIssueLimitReached();
+  let chat: SupportChat | null = null;
+  let messages: SupportDoc[] = [];
+  let shared: SupportDoc[] = [];
+  if (input.chatId) {
+    const doc = await tx.get(C.chats, input.chatId);
+    if (!doc || asChat(doc).uid !== trader.uid) throw new SupportNotFound();
+    chat = asChat(doc);
+    if (chat.issueId) throw new SupportTransitionError("this chat already has an issue");
+    messages = await tx.where(C.messages, "chatId", chat.id);
+    shared = await tx.where(C.sharedItems, "chatId", chat.id);
+  }
+  const id = ctx.newId();
+  const issue: SupportIssue = {
+    id,
+    uid: trader.uid,
+    traderMasked: maskEmail(trader.email),
+    category,
+    urgent,
+    status: "recorded",
+    summary,
+    receivedAt: privacy ? now : null,
+    privacyRequest: privacy,
+    privacyDueAt: privacy ? addDays(now, PRIVACY_RESPONSE_DAYS) : null,
+    privacyOfficer: officer,
+    routedTo: officer ? (routing.privacyOfficerHolder ?? null) : null,
+    chatId: chat?.id ?? null,
+    ownerEmail: null,
+    duplicateOf: null,
+    evidence: null,
+    kingApproval: null,
+    waitingSince: null,
+    resolvedAt: null,
+    resolution: null,
+    holdReason: null,
+    holdStartedAt: null,
+    holdPlacedBy: null,
+    holdReviewedAt: null,
+    createdAt: now,
+    updatedAt: now,
+    deadlineAt: deadlineFor(category, urgent, now),
+  };
+  if (reserved?.ok) tx.set(C.usage, { id: usageKey, uid: trader.uid, day: issueDay(now), count: reserved.next, expireAt: usageExpireAt(now) });
+  tx.set(C.issues, asDoc(issue));
+  if (chat) tx.set(C.chats, asDoc(setExpireAt({ ...chat, issueId: id, resolvedAt: null, updatedAt: now }, null)));
+  for (const m of messages) tx.set(C.messages, setExpireAt({ ...m, issueId: id }, null));
+  for (const s of shared) tx.set(C.sharedItems, setExpireAt({ ...s, issueId: id }, null));
+  tx.set(C.messages, { id: ctx.newId(), uid: trader.uid, chatId: chat?.id ?? null, issueId: id, from: "trader", text: summary, articleId: null, createdAt: now });
+  if (sophiaReply) tx.set(C.messages, { id: ctx.newId(), uid: trader.uid, chatId: chat?.id ?? null, issueId: id, from: "sophia", text: sophiaReply, articleId: null, createdAt: new Date(now.getTime() + 1) });
+  tx.set(C.audit, { id: ctx.newId(), uid: trader.uid, issueId: id, actor: "trader", action: urgent ? (privacy ? "recorded (urgent: incident response; privacy request)" : "recorded (urgent: incident response)") : category === PRIVACY_REQUEST ? "recorded (privacy request: for a person)" : "recorded", from: null, to: "recorded", detail: category, at: now });
   return issue;
 }
 

@@ -40,7 +40,7 @@ function load(path: string, env: Env, modules: Record<string, unknown>) {
   return exports;
 }
 
-function sophia(env: Env, options: { verify?: (token: string) => Promise<Verified>; model?: string } = {}) {
+function sophia(env: Env, options: { verify?: (token: string) => Promise<Verified>; model?: string; reply?: string } = {}) {
   const calls = { serverApp: [] as unknown[][], models: [] as unknown[][], generate: 0, verify: 0 };
   const sdk = {
     "server-only": {},
@@ -50,7 +50,7 @@ function sophia(env: Env, options: { verify?: (token: string) => Promise<Verifie
       getAI: () => ({}),
       getGenerativeModel: (...a: unknown[]) => {
         calls.models.push(a);
-        return { generateContent: async () => (calls.generate++, { response: { text: () => "Use Forgot password." } }) };
+        return { generateContent: async () => (calls.generate++, { response: { text: () => options.reply ?? "Use Forgot password." } }) };
       },
     },
     "firebase-admin/app-check": { getAppCheck: () => ({ verifyToken: async (t: string) => (calls.verify++, (options.verify ?? (async () => verifiedFor(env.NEXT_PUBLIC_FIREBASE_APP_ID ?? "", env.FIREBASE_PROJECT_ID ?? "")))(t)) }) },
@@ -113,6 +113,19 @@ const PROD_FAILURES: [string, Env][] = [
 ];
 
 describe("SUP-001 Sophia's model in production", () => {
+  it("discards model source attributions but accepts ordinary source-file language", async () => {
+    for (const reply of ["From the help article: Resetting your password", "According to the source, use Forgot password.", "Source: Resetting your password", "The article says to use Forgot password.", "See article for details.", "Read our sources first.", "See the help articles."]) {
+      const { p, calls } = sophia(PROD_ENV, { reply });
+      const rephrase = await p.sophiaRephraser("limited-use-token");
+      assert.equal(await rephrase!({ system: "s", user: "u" }), null, reply);
+      assert.equal(calls.generate, 1);
+    }
+    const answer = "Choose the CSV source file, then select Import. Your source of income is unrelated.";
+    const { p } = sophia(PROD_ENV, { reply: answer });
+    const rephrase = await p.sophiaRephraser("limited-use-token");
+    assert.equal(await rephrase!({ system: "s", user: "u" }), answer);
+  });
+
   it("on in production when every check passes: production project, App Check, AI Logic config, gemini-3.8-flash", async () => {
     assert.equal(prompt.SOPHIA_MODEL, "gemini-3.8-flash");
     assert.equal(prompt.SOPHIA_MODEL, coachModel.COACH_MODEL, "the same model Coach runs");

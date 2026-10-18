@@ -55,6 +55,37 @@ describe("SUP-001 Sophia service", () => {
     assert.equal(unapproved.answer!.kind, "no-answer");
   });
 
+  it("stores the approved article fallback when an injected rephrase cites its source", async () => {
+    const m = memoryContext();
+    let modelCalls = 0;
+    const r = await S.askSophia(m.ctx, trader, { chatId: null, question: "I forgot my password, how do I reset it?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, "From the help article: Resetting your password. Use Forgot password."),
+    });
+    assert.equal(modelCalls, 1);
+    assert.equal(r.answer!.kind, "article");
+    assert.equal(r.answer!.articleId, ARTICLE.id);
+    assert.equal(r.answer!.text, ARTICLE.body.trim());
+    const stored = m.docs(C.messages).find((d) => d.from === "sophia")!;
+    assert.equal(stored.articleId, ARTICLE.id);
+    assert.equal(stored.text, ARTICLE.body.trim());
+
+    const quotedTitle = await S.askSophia(m.ctx, trader, { chatId: r.chatId, question: "How do I reset my password?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, `Read “${ARTICLE.title}” first.`),
+    });
+    assert.equal(quotedTitle.answer!.text, ARTICLE.body.trim());
+    const apostropheTitle = await S.askSophia(m.ctx, trader, { chatId: quotedTitle.chatId, question: "How do I reset my password?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, `Read '${ARTICLE.title}' first.`),
+    });
+    assert.equal(apostropheTitle.answer!.text, ARTICLE.body.trim());
+
+    const plain = "Choose the CSV source file. Your source of income is unrelated.";
+    const accepted = await S.askSophia(m.ctx, trader, { chatId: apostropheTitle.chatId, question: "How do I reset my password?" }, {
+      articles: [ARTICLE], rephrase: async () => (modelCalls++, plain),
+    });
+    assert.equal(accepted.answer!.text, plain);
+    assert.equal(modelCalls, 4);
+  });
+
   it("refuses trading advice, with no model call", async () => {
     const m = memoryContext();
     let calls = 0;

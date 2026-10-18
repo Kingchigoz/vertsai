@@ -11,7 +11,7 @@
  *   same commit (syncChildren).
  */
 import { answerQuestion, articleAnswer, criticalReportCategory, isPrivacyOfficerRequest, isPrivacyRequest, type SophiaAnswer } from "./answer.ts";
-import { buildSophiaPrompt, type SophiaPrompt } from "./prompt.ts";
+import { buildSophiaPrompt, hasSophiaSourceAttribution, type SophiaPrompt } from "./prompt.ts";
 import { approvedArticles, type KbArticle } from "./kb.ts";
 import { SOPHIA_CRITICAL_HANDOFF, SUPPORT_ISSUE_LIMIT_REACHED, TRADER_AUTO_RESOLVED_LABEL, TRADER_STATUS_LABEL } from "./copy.ts";
 import { holdCopyActive, holdSync, issueTombstone, type HoldCopy, type HoldSync, type TombstoneLog } from "./deletion-log.ts";
@@ -266,7 +266,7 @@ export async function askSophia(ctx: SupportContext, trader: { uid: string; emai
     let reply = answer.text;
     if (answer.kind === "article" && options.rephrase) {
       const reworded = await options.rephrase(buildSophiaPrompt(question, answer.article)).catch(() => null);
-      if (reworded) reply = articleAnswer(reworded);
+      if (reworded && !hasSophiaSourceAttribution(reworded, answer.article.title)) reply = articleAnswer(reworded);
     }
     return await ctx.store.run(async (tx) => {
       const now = ctx.now();

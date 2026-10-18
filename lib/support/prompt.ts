@@ -35,7 +35,26 @@ export function buildSophiaPrompt(question: string, article: KbArticle): SophiaP
   };
 }
 
-/** The model's reworded text, or null when it must not be used (empty, NO_ANSWER, or too long). */
+/** Reject model text that points the trader to its source instead of giving the plain answer. */
+export function hasSophiaSourceAttribution(text: string, articleTitle?: string): boolean {
+  const source = "(?:help\\s+articles?|articles?|knowledge\\s+base|support\\s+documents?|documentation|documents?|source(?!\\s+(?:file|of\\s+income)\\b)|sources)";
+  const attribution = new RegExp(`\\b(?:from|according\\s+to|per|based\\s+on|as\\s+(?:stated|noted|described|explained)\\s+in)\\s+(?:(?:the|this|our|your|an?|approved|provided)\\s+){0,3}${source}\\b`, "i");
+  if (attribution.test(text)) return true;
+  if (/\b(?:help|support|approved|provided)\s+articles?\b|\b(?:the|this|our|your)\s+articles?\b/i.test(text)) return true;
+  if (/\b(?:source|sources|references|articles?|documents?)\s*:/i.test(text)) return true;
+  if (/\b(?:articles?|documents?|documentation|knowledge\s+base|sources?)\s+(?:say|says|state|states|explain|explains|note|notes|recommend|recommends)\b/i.test(text)) return true;
+  const referral = new RegExp(`\\b(?:see|read|refer\\s+to|consult|check)\\s+(?:(?:the|this|our|your|an?|approved|provided)\\s+){0,3}${source}\\b`, "i");
+  if (referral.test(text)) return true;
+  const title = articleTitle?.trim();
+  if (title) {
+    const lower = text.toLocaleLowerCase();
+    const named = title.toLocaleLowerCase();
+    if ([`"${named}"`, `'${named}'`, `“${named}”`, `‘${named}’`].some((quoted) => lower.includes(quoted))) return true;
+  }
+  return false;
+}
+
+/** The model's reworded text, or null when it must not be used. */
 export function readSophiaReply(response: unknown): string | null {
   const r = response as { text?: () => string } | null;
   let out: string;
@@ -45,6 +64,6 @@ export function readSophiaReply(response: unknown): string | null {
     return null;
   }
   const t = out.trim();
-  if (!t || t.includes("NO_ANSWER") || t.length > 2400) return null;
+  if (!t || t.includes("NO_ANSWER") || t.length > 2400 || hasSophiaSourceAttribution(t)) return null;
   return t;
 }

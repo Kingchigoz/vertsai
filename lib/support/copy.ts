@@ -7,8 +7,8 @@ export const SOPHIA_NAME = "Sophia";
 export const SOPHIA_AI_LABEL = "AI assistant";
 export const ASK_SOPHIA = "Ask Sophia";
 export const TALK_TO_PERSON = "Talk to a person";
-/** King: the email fallback is only this text (linked to Vertsai's existing support address, lib/contact). */
-export const EMAIL_FALLBACK = "or email us";
+/** CR-011: shown below the in-app support options, linked to the address in lib/contact. */
+export const EMAIL_FALLBACK_LEAD = "If Sophia isn't working, email";
 
 export const SOPHIA_INTRO =
   "I answer questions about your account and how Vertsai works, using Vertsai's approved help articles. I can't give trading advice or look at your trades.";

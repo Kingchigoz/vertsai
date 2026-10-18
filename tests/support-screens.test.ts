@@ -27,7 +27,9 @@ describe("SUP-001 Sophia screens", () => {
     assert.match(header, /\{TALK_TO_PERSON\}/);
     assert.match(header, /\{EMAIL_FALLBACK\}/);
     assert.match(read("components/app/support/SophiaBadge.tsx"), /\{SOPHIA_AI_LABEL\}/);
-    assert.match(read("components/app/support/SophiaMessages.tsx"), /\{SOPHIA_NAME\} <SophiaBadge \/>/, "each of her replies is labelled too");
+    const messages = read("components/app/support/SophiaMessages.tsx");
+    assert.match(messages, /: m\.from === "team" \? "Vertsai team" : SOPHIA_NAME\}/, "her replies just say Sophia");
+    assert.doesNotMatch(messages, /SophiaBadge/, "the AI tag is shown once, in the header, not on every reply");
     assert.equal(copy.SOPHIA_AI_LABEL, "AI assistant");
     assert.equal(copy.TALK_TO_PERSON, "Talk to a person");
     assert.equal(copy.EMAIL_FALLBACK, "or email us");

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AppPage } from "@/components/layout/AppPage";
 import { getSessionUser } from "@/lib/auth/session";
-import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_INTRO, TALK_TO_PERSON } from "@/lib/support/copy";
+import { SOPHIA_DAILY_LIMIT_REACHED, SOPHIA_HANDOFF_OFFER, SOPHIA_INTRO, SUPPORT_ISSUE_LIMIT_REACHED, TALK_TO_PERSON } from "@/lib/support/copy";
 import { supportContext } from "@/lib/support/firestore-store";
 import { listTraderIssues, traderChatView, SupportNotFound, type TraderChatView } from "@/lib/support/service";
 
@@ -38,6 +38,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
   return (
     <AppPage className="flex flex-col gap-8 py-6">
       <SophiaHeader line={SOPHIA_INTRO} chatId={live?.id ?? null} />
+      {params.issueLimit === "1" ? <p role="status" className="text-muted text-small">{SUPPORT_ISSUE_LIMIT_REACHED}</p> : null}
       <Card className="gap-5">
         {chat ? <SophiaMessages messages={chat.messages} /> : null}
         {params.limited ? (

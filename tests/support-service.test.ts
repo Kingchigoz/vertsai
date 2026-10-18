@@ -89,7 +89,7 @@ describe("SUP-001 Sophia service", () => {
       assert.equal(issue.status, "recorded");
       assert.equal(issue.ownerEmail, null, "unassigned: a person picks it up");
       assert.deepEqual(issue.deadlineAt, new Date(m.now.getTime() + 30 * DAY));
-      assert.equal(m.docs(C.usage).length, 0, "not counted against Sophia's limit");
+      assert.equal(m.docs(C.usage).filter((d) => (d.day as string).startsWith("sophia-mt-")).length, 0, "not counted against Sophia's limit");
       const q2 = await S.listQueue(m.ctx, "privacy");
       assert.equal(q2.rows.length, 1);
       assert.equal(q2.rows[0]!.privacyRequest, true);

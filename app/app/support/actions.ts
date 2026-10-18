@@ -8,7 +8,7 @@ import { getAdminDb } from "@/lib/firestore/admin";
 import { privacyOfficer } from "@/lib/support/admin-config";
 import { sophiaRephraser } from "@/lib/support/provider";
 import { supportContext } from "@/lib/support/firestore-store";
-import { askSophia, endChat, shareTrade, talkToPerson, traderReopenIssue, traderReplyToIssue } from "@/lib/support/service";
+import { SupportIssueLimitReached, askSophia, endChat, shareTrade, talkToPerson, traderReopenIssue, traderReplyToIssue } from "@/lib/support/service";
 
 /**
  * SUP-001: the trader's Sophia actions. Identity comes only from the verified session cookie; no
@@ -30,7 +30,13 @@ const field = (formData: FormData, name: string): string | null => {
 export async function askSophiaAction(formData: FormData): Promise<void> {
   const trader = await requireTrader();
   const rephrase = await sophiaRephraser(formData.get("appCheckToken"));
-  const result = await askSophia(supportContext(), trader, { chatId: field(formData, "chatId"), question: formData.get("question") }, { rephrase, privacyOfficer: privacyOfficer() });
+  let result;
+  try {
+    result = await askSophia(supportContext(), trader, { chatId: field(formData, "chatId"), question: formData.get("question") }, { rephrase, privacyOfficer: privacyOfficer() });
+  } catch (error) {
+    if (error instanceof SupportIssueLimitReached) redirect("/app/support?issueLimit=1");
+    throw error;
+  }
   revalidatePath("/app/support");
   if (result.issueId) redirect(`/app/support/issues/${encodeURIComponent(result.issueId)}`);
   const params = new URLSearchParams();
@@ -49,12 +55,18 @@ export async function endChatAction(formData: FormData): Promise<void> {
 
 export async function talkToPersonAction(formData: FormData): Promise<void> {
   const trader = await requireTrader();
-  const issue = await talkToPerson(
-    supportContext(),
-    trader,
-    { chatId: field(formData, "chatId"), category: formData.get("category"), summary: formData.get("summary") },
-    { privacyOfficerHolder: privacyOfficer() },
-  );
+  let issue;
+  try {
+    issue = await talkToPerson(
+      supportContext(),
+      trader,
+      { chatId: field(formData, "chatId"), category: formData.get("category"), summary: formData.get("summary") },
+      { privacyOfficerHolder: privacyOfficer() },
+    );
+  } catch (error) {
+    if (error instanceof SupportIssueLimitReached) redirect("/app/support?issueLimit=1");
+    throw error;
+  }
   revalidatePath("/app/support");
   redirect(`/app/support/issues/${encodeURIComponent(issue.id)}?recorded=1`);
 }

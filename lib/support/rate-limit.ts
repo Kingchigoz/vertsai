@@ -4,15 +4,16 @@
  * Coach's is imported). Separate from AI Coach's limit in every way: its own constant, day key,
  * collection and counter.
  *
- * Hitting the limit never blocks reaching a person: Talk to a person, privacy requests and
- * critical reports (security, payment, data exposure, locked out) are never counted or refused
- * (lib/support/service askSophia).
+ * Sophia messages and new non-critical issues have independent counters in supportUsage.
+ * Critical reports bypass both counters and are never counted or refused.
  */
 import { DAY_MS } from "./model.ts";
 import { VERTSAI_DAY_TIME_ZONE, mountainDate } from "../time/mountain-day.ts";
 
 /** Marco's ruling (via Atlas): 20 Sophia messages per trader per day. */
 export const SOPHIA_DAILY_LIMIT = 20;
+/** New non-critical issues per trader per Edmonton calendar day. Critical issues do not count. */
+export const SUPPORT_ISSUE_DAILY_LIMIT = 10;
 export const SOPHIA_TIME_ZONE = VERTSAI_DAY_TIME_ZONE;
 
 /** "sophia-mt-YYYY-MM-DD". */
@@ -22,6 +23,15 @@ export function sophiaDay(at: Date): string {
 
 export function usageId(uid: string, at: Date): string {
   return `${uid}__${sophiaDay(at)}`;
+}
+
+/** "issues-mt-YYYY-MM-DD", separate from Sophia's message counter. */
+export function issueDay(at: Date): string {
+  return `issues-mt-${mountainDate(at)}`;
+}
+
+export function issueUsageId(uid: string, at: Date): string {
+  return `${uid}__${issueDay(at)}`;
 }
 
 /** A day's counter is only needed for that day; TTL removes it two days later. */

@@ -20,22 +20,24 @@ const VIEWS = [
 
 /**
  * SUP-001: the support dashboard. The admin role is checked on the server for this request
- * (requireSupportAdminPage) before anything is read. Counts are computed from the records listed.
+ * (requireSupportAdminPage) before anything is read. Counts describe the current page before view filtering.
  */
 export default async function SupportAdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireSupportAdminPage();
   const params = await searchParams;
   const view = params.view === "incident" || params.view === "privacy" || params.view === "holds" ? params.view : "all";
-  const { rows, counts } = await listQueue(supportContext(), view, await firestoreTombstoneLog().listHolds());
+  const cursor = typeof params.cursor === "string" ? params.cursor : null;
+  const { rows, counts, nextCursor } = await listQueue(supportContext(), view, await firestoreTombstoneLog().listHolds(), cursor);
+  const pageHref = (next?: string) => `/app/admin/support?${new URLSearchParams({ view, ...(next ? { cursor: next } : {}) })}`;
 
   return (
     <AppPage className="flex flex-col gap-6 py-6">
       <header>
         <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">Support</h1>
         <p className="text-muted mt-3 text-small">
-          {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
+          On this page: {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
           {counts.holdsDueForReview} holds due for review · {counts.holdsOutOfSync} holds out of sync
-          {counts.activeHoldCopiesWithoutRecord ? ` · ${counts.activeHoldCopiesWithoutRecord} active hold copies with no record` : ""}
+          {counts.activeHoldCopiesOutsidePage ? ` · ${counts.activeHoldCopiesOutsidePage} active hold copies outside this page` : ""}
         </p>
       </header>
       <nav className="flex gap-2" aria-label="Views">
@@ -101,6 +103,10 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
         </table>
         {rows.length === 0 ? <p className="text-muted py-6 text-small">No issues in this view.</p> : null}
       </div>
+      <nav className="flex gap-4 text-small" aria-label="Queue pages">
+        {cursor ? <Link className="s-link" href={pageHref()}>First page</Link> : null}
+        {nextCursor ? <Link className="s-link" href={pageHref(nextCursor)}>Next 50</Link> : null}
+      </nav>
     </AppPage>
   );
 }

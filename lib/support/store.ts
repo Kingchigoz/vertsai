@@ -21,8 +21,8 @@ export interface SupportStore {
   run<T>(work: (tx: SupportTx) => Promise<T>): Promise<T>;
   /** Records whose expireAt is before `now` (TTL will remove them). Counted, never returned. */
   countExpired(collection: SupportCollection, now: Date): Promise<number>;
-  /** Every issue, for the dashboard. */
-  allIssues(): Promise<SupportDoc[]>;
+  /** Newest 50 issues, ordered by createdAt then document id, both descending. */
+  issuePage(cursor?: string | null): Promise<{ issues: SupportDoc[]; nextCursor: string | null }>;
 }
 
 export interface SupportContext {

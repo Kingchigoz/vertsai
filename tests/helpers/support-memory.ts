@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 
 import type { HoldCopy, Tombstone, TombstoneLog } from "../../lib/support/deletion-log.ts";
 import { tombstoneId } from "../../lib/support/deletion-log.ts";
+import { decodeIssueCursor, encodeIssueCursor, SUPPORT_QUEUE_PAGE_SIZE } from "../../lib/support/queue-page.ts";
 import type { SupportCollection } from "../../lib/support/model.ts";
 import type { SupportContext, SupportDoc, SupportStore, SupportTx } from "../../lib/support/store.ts";
 
@@ -21,48 +22,63 @@ export function memoryStore() {
     return data.get(c)!;
   };
   const clone = <T>(v: T): T => structuredClone(v);
+  // Serialise transactions like Firestore's conflict retries; a failed transaction releases the next.
+  let tail: Promise<unknown> = Promise.resolve();
   const store: SupportStore = {
-    async run(work) {
-      const pending: (() => void)[] = [];
-      let wrote = false;
-      const tx: SupportTx = {
-        async get(c: SupportCollection, id: string) {
-          assert.equal(wrote, false, "read after write in one transaction");
-          reads.push(`${c}/${id}`);
-          const doc = col(c).get(id);
-          return doc ? clone(doc) : null;
-        },
-        async where(c: SupportCollection, field: string, value: string) {
-          assert.equal(wrote, false, "read after write in one transaction");
-          reads.push(`${c}?${field}`);
-          return [...col(c).values()].filter((d) => d[field] === value).map(clone);
-        },
-        set(c: SupportCollection, doc: SupportDoc) {
-          wrote = true;
-          for (const [k, v] of Object.entries(doc)) assert.notEqual(v, undefined, `undefined field ${k}`);
-          const copy = clone(doc);
-          pending.push(() => {
-            col(c).set(doc.id, copy);
-            writes.push(`set ${c}/${doc.id}`);
-          });
-        },
-        delete(c: SupportCollection, id: string) {
-          wrote = true;
-          pending.push(() => {
-            col(c).delete(id);
-            writes.push(`delete ${c}/${id}`);
-          });
-        },
-      };
-      const out = await work(tx);
-      for (const apply of pending) apply();
-      return out;
+    run(work) {
+      const result = tail.then(async () => {
+        const pending: (() => void)[] = [];
+        let wrote = false;
+        const tx: SupportTx = {
+          async get(c: SupportCollection, id: string) {
+            assert.equal(wrote, false, "read after write in one transaction");
+            reads.push(`${c}/${id}`);
+            const doc = col(c).get(id);
+            return doc ? clone(doc) : null;
+          },
+          async where(c: SupportCollection, field: string, value: string) {
+            assert.equal(wrote, false, "read after write in one transaction");
+            reads.push(`${c}?${field}`);
+            return [...col(c).values()].filter((d) => d[field] === value).map(clone);
+          },
+          set(c: SupportCollection, doc: SupportDoc) {
+            wrote = true;
+            for (const [k, v] of Object.entries(doc)) assert.notEqual(v, undefined, `undefined field ${k}`);
+            const copy = clone(doc);
+            pending.push(() => {
+              col(c).set(doc.id, copy);
+              writes.push(`set ${c}/${doc.id}`);
+            });
+          },
+          delete(c: SupportCollection, id: string) {
+            wrote = true;
+            pending.push(() => {
+              col(c).delete(id);
+              writes.push(`delete ${c}/${id}`);
+            });
+          },
+        };
+        const out = await work(tx);
+        for (const apply of pending) apply();
+        return out;
+      });
+      tail = result.catch(() => {});
+      return result;
     },
     async countExpired(c, now) {
       return [...col(c).values()].filter((d) => d.expireAt instanceof Date && d.expireAt.getTime() < now.getTime()).length;
     },
-    async allIssues() {
-      return [...col("supportIssues").values()].map(clone);
+    async issuePage(cursor) {
+      const after = decodeIssueCursor(cursor);
+      const time = (d: SupportDoc) => (d.createdAt as Date).getTime();
+      const ordered = [...col("supportIssues").values()]
+        .filter((d) => d.createdAt instanceof Date)
+        .sort((a, b) => time(b) - time(a) || Buffer.compare(Buffer.from(b.id), Buffer.from(a.id)))
+        .filter((d) => !after || time(d) < after.createdAt.getTime() || (time(d) === after.createdAt.getTime() && Buffer.compare(Buffer.from(d.id), Buffer.from(after.id)) < 0));
+      const issues = ordered.slice(0, SUPPORT_QUEUE_PAGE_SIZE).map(clone);
+      reads.push(...issues.map((d) => `supportIssues/${d.id}`));
+      const last = issues.at(-1);
+      return { issues, nextCursor: ordered.length > SUPPORT_QUEUE_PAGE_SIZE && last ? encodeIssueCursor(last.createdAt as Date, last.id) : null };
     },
   };
   return {

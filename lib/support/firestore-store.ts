@@ -1,9 +1,10 @@
 import "server-only";
 
-import { Timestamp, type DocumentData, type Firestore } from "firebase-admin/firestore";
+import { FieldPath, Timestamp, type DocumentData, type Firestore } from "firebase-admin/firestore";
 
 import { getAdminDb } from "@/lib/firestore/admin";
 
+import { decodeIssueCursor, encodeIssueCursor, SUPPORT_QUEUE_PAGE_SIZE } from "./queue-page.ts";
 import type { SupportCollection } from "./model.ts";
 import type { SupportContext, SupportDoc, SupportStore, SupportTx } from "./store.ts";
 
@@ -65,9 +66,19 @@ export function firestoreSupportStore(db: Firestore = getAdminDb()): SupportStor
       const snap = await db.collection(collection).where("expireAt", "<", Timestamp.fromDate(now)).count().get();
       return snap.data().count;
     },
-    async allIssues() {
-      const snap = await db.collection("supportIssues").get();
-      return snap.docs.map((d) => read(d.id, d.data()));
+    async issuePage(cursor) {
+      // Matching descending directions use the existing createdAt single-field index.
+      const ordered = db.collection("supportIssues").orderBy("createdAt", "desc").orderBy(FieldPath.documentId(), "desc");
+      const after = decodeIssueCursor(cursor);
+      const query = after ? ordered.startAfter(Timestamp.fromDate(after.createdAt), after.id) : ordered;
+      const snap = await query.limit(SUPPORT_QUEUE_PAGE_SIZE).get();
+      const issues = snap.docs.map((d) => read(d.id, d.data()));
+      const last = issues.at(-1);
+      // One bounded lookahead distinguishes a full final page from a page with a successor.
+      const more = last && issues.length === SUPPORT_QUEUE_PAGE_SIZE
+        ? !(await ordered.startAfter(Timestamp.fromDate(last.createdAt as Date), last.id).limit(1).get()).empty
+        : false;
+      return { issues, nextCursor: more && last ? encodeIssueCursor(last.createdAt as Date, last.id) : null };
     },
   };
 }

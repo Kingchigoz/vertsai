@@ -11,7 +11,7 @@ function MessageText({ text }: { text: string }) {
     <>
       {messageParts(text).map((part, i) =>
         part.kind === "link" ? (
-          <Link key={i} className="s-link" href={part.href}>
+          <Link key={i} className="text-text underline underline-offset-4 break-words" href={part.href}>
             {part.href}
           </Link>
         ) : (

@@ -60,7 +60,9 @@ describe("SUP-UI-002 Sophia inline code in messages", () => {
   it("SophiaMessages renders traders verbatim and Sophia/team through the link renderer", () => {
     const source = readFileSync("components/app/support/SophiaMessages.tsx", "utf8");
     assert.match(source, /m\.from === "trader" \? m\.text : <MessageText text=\{m\.text\} \/>/);
-    assert.match(source, /<Link key=\{i\} className="s-link" href=\{part\.href\}>/);
+    /* s-link lives in the public site's stylesheet, which /app never loads: the path looked like plain text. */
+    assert.match(source, /<Link key=\{i\} className="text-text underline underline-offset-4 break-words" href=\{part\.href\}>/);
+    assert.doesNotMatch(source, /s-link/);
     assert.doesNotMatch(source, /dangerouslySetInnerHTML/);
     assert.match(readFileSync("components/app/support/SophiaPopup.tsx", "utf8"), /<SophiaMessages /);
   });

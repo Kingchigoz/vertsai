@@ -15,11 +15,11 @@ export function importWorkerEnabled(config:WorkerConfiguration=process.env):bool
 export interface ImportWorkerDrainResult {version:1;claimed:0|1;advanced:0|1;completed:0|1;blocked:number;skipped:number;archived:number;errors:number}
 /** Quarantine only the originally read key and exact bytes. Never dereference a
  * corrupt record's owner/account/job. The original fields remain available to operators. */
-async function quarantine(ref:FirebaseFirestore.DocumentReference,raw:unknown,now:string,kind:"queue"|"cleanup"){
+async function quarantine(ref:FirebaseFirestore.DocumentReference,raw:unknown,now:string,kind:"queue"|"cleanup",code:"worker-record-invalid"|"worker-job-missing"="worker-record-invalid"){
  if(new TextEncoder().encode(ref.id).length>1500)return;
  const recordDigest=digest(raw),qref=getAdminDb().collection("_importWorkerQuarantine").doc(ref.id);
  await getAdminDb().runTransaction(async tx=>{const doc=await tx.get(ref);if(!doc.exists||digest(doc.data())!==recordDigest)return;
-  const value={version:1,queueId:ref.id,recordDigest,code:"worker-record-invalid",quarantinedAt:now};
+  const value={version:1,queueId:ref.id,recordDigest,code,quarantinedAt:now};
   tx.set(qref,value);
   tx.update(ref,kind==="queue"?{runnable:false}:{state:"blocked"});
  });
@@ -30,7 +30,7 @@ export async function drainImportWorker(clock:()=>number=Date.now):Promise<Impor
  const candidates=await getAdminDb().collection("_importWorkerQueue").where("runnable","==",true).where("dueAt","<=",now).orderBy("dueAt","asc").orderBy(FieldPath.documentId(),"asc").limit(20).get();
  for(const doc of candidates.docs){if(clock()>=deadline)break;
   let q;try{q=decodeWorkerQueue(doc.data(),doc.id);}catch{value.errors++;value.skipped++;await quarantine(doc.ref,doc.data(),now,"queue");continue;}
-  let held;try{held=await acquireImportLease(q.ownerUid,q.accountId,q.jobId,"automatic",new Date(clock()).toISOString());}catch(e){if(e instanceof QueueJobBindingRefusal){value.blocked++;value.errors++;await quarantine(doc.ref,doc.data(),new Date(clock()).toISOString(),"queue");continue;}if(e instanceof JobHandoffRefusal){value.blocked++;value.errors++;await blockImportWorkerCandidate(q,"worker-record-invalid",new Date(clock()).toISOString());continue;}if(e instanceof WorkerControlRefusal){if(e.code==="worker-busy")value.skipped++;else{value.blocked++;value.errors++;}continue;}throw e;}
+  let held;try{held=await acquireImportLease(q.ownerUid,q.accountId,q.jobId,"automatic",new Date(clock()).toISOString());}catch(e){if(e instanceof QueueJobBindingRefusal){value.blocked++;value.errors++;await quarantine(doc.ref,doc.data(),new Date(clock()).toISOString(),"queue");continue;}if(e instanceof JobHandoffRefusal){value.blocked++;value.errors++;await blockImportWorkerCandidate(q,"worker-record-invalid",new Date(clock()).toISOString(),"worker-binding-mismatch");continue;}if(e instanceof WorkerControlRefusal){if(e.code==="worker-busy")value.skipped++;else{value.blocked++;value.errors++;if(e.code==="invalid-job")await quarantine(doc.ref,doc.data(),new Date(clock()).toISOString(),"queue","worker-job-missing");}continue;}throw e;}
   if("terminal" in held){value.skipped++;continue;}
   value.claimed=1;let error:unknown;
   try{const job=await resumeImportJobWithLease(held);value.advanced=Number(job.prepared>held.beforePrepared||job.processed>held.beforeProcessed) as 0|1;value.completed=Number(job.state==="completed") as 0|1;}

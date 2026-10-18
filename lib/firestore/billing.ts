@@ -61,6 +61,10 @@ export async function getBillingRecord(uid: string): Promise<BillingRecord> {
   return snapshot.exists ? { ...EMPTY, ...(snapshot.data() as Partial<BillingRecord>) } : EMPTY;
 }
 
+export async function deleteBillingRecord(uid: string): Promise<void> {
+  await billingDoc(uid).delete();
+}
+
 export async function dismissNotice(uid: string, notice: TrialReminder): Promise<void> {
   await billingDoc(uid).set(
     { dismissedNotices: { [notice]: Date.now() }, updatedAtMs: Date.now() },

@@ -1,14 +1,13 @@
 import Link from "next/link";
 
 import { buttonClassName } from "@/components/ui/Button";
-import { CONTACT_EMAIL } from "@/lib/contact";
-import { EMAIL_FALLBACK, SOPHIA_NAME, TALK_TO_PERSON } from "@/lib/support/copy";
+import { SOPHIA_NAME, TALK_TO_PERSON } from "@/lib/support/copy";
 
 import { SophiaBadge } from "./SophiaBadge";
 
 /**
  * SUP-001: the header of every Sophia screen: her name with the AI assistant label right beside
- * it, and "Talk to a person" (with the email fallback). tests/support-screens holds every Sophia
+ * it, and "Talk to a person". tests/support-screens holds every Sophia
  * page to rendering this.
  */
 export function SophiaHeader({ line, chatId }: { line?: string; chatId?: string | null }) {
@@ -26,9 +25,6 @@ export function SophiaHeader({ line, chatId }: { line?: string; chatId?: string 
         <Link href={person} className={buttonClassName({ variant: "secondary", size: "sm" })}>
           {TALK_TO_PERSON}
         </Link>
-        <a href={`mailto:${CONTACT_EMAIL}`} className="text-faint hover:text-text text-[0.8125rem]">
-          {EMAIL_FALLBACK}
-        </a>
       </div>
     </header>
   );

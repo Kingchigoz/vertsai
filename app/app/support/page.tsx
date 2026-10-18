@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { SophiaAskForm } from "@/components/app/support/SophiaAskForm";
 import { SophiaHeader } from "@/components/app/support/SophiaHeader";
 import { SophiaMessages } from "@/components/app/support/SophiaMessages";
+import { SupportEmailFallback } from "@/components/app/support/SupportEmailFallback";
 import { ShareItemForm } from "@/components/app/support/ShareItemForm";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -90,6 +91,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           </ul>
         )}
       </section>
+      <SupportEmailFallback />
     </AppPage>
   );
 }

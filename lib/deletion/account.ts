@@ -8,6 +8,7 @@
  * stops part-way is finished by running it again. A dry run writes nothing, tombstone included.
  */
 import { accountTombstone, type TombstoneLog } from "../support/deletion-log.ts";
+import { validateDeletionUid } from "./uid.ts";
 
 export interface AccountDeletionStep {
   name: string;
@@ -25,7 +26,7 @@ export async function deleteAccountData(
   uid: string,
   { dryRun = false, writeTombstone = true }: { dryRun?: boolean; writeTombstone?: boolean } = {},
 ): Promise<Record<string, Record<string, number>>> {
-  if (typeof uid !== "string" || !uid.trim()) throw new TypeError("uid is required");
+  validateDeletionUid(uid);
   if (typeof dryRun !== "boolean") throw new TypeError("dryRun must be a boolean");
   if (!dryRun && writeTombstone) await deps.log.write(accountTombstone(uid, deps.now()));
   const counts: Record<string, Record<string, number>> = {};

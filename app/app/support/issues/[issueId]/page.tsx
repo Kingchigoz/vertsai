@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 
 import { SophiaHeader } from "@/components/app/support/SophiaHeader";
 import { SophiaMessages } from "@/components/app/support/SophiaMessages";
+import { SupportEmailFallback } from "@/components/app/support/SupportEmailFallback";
 import { ShareItemForm } from "@/components/app/support/ShareItemForm";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -58,6 +59,7 @@ export default async function SupportIssuePage({ params, searchParams }: { param
         </form>
         {issue.resolved ? null : <ShareItemForm issueId={issue.id} />}
       </Card>
+      <SupportEmailFallback />
     </AppPage>
   );
 }

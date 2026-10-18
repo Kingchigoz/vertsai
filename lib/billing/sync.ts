@@ -1,10 +1,24 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import type Stripe from "stripe";
 
 import type { SubscriptionStatus } from "@/lib/billing/entitlement";
 import { getStripe } from "@/lib/billing/stripe";
-import { getBillingRecord, saveSubscription } from "@/lib/firestore/billing";
+import { firestoreTombstoneLog } from "@/lib/deletion/tombstone-log";
+import { deleteBillingRecord, getBillingRecord, saveSubscription } from "@/lib/firestore/billing";
+import type { TombstoneLog } from "@/lib/support/deletion-log";
+
+interface SyncSubscriptionDeps {
+  stripe: Pick<Stripe, "subscriptions" | "customers">;
+  tombstoneLog: Pick<TombstoneLog, "hasAccount">;
+  billingStore: {
+    read: typeof getBillingRecord;
+    save: typeof saveSubscription;
+    delete: typeof deleteBillingRecord;
+  };
+  logger: Pick<Console, "warn">;
+}
 
 const OPEN: ReadonlySet<string> = new Set(["active", "trialing", "past_due"]);
 
@@ -14,12 +28,12 @@ function idOf(value: string | { id: string } | null | undefined): string | null 
 }
 
 /** The trader a subscription belongs to: its own metadata first, then its customer's. */
-async function uidFor(subscription: Stripe.Subscription): Promise<string | null> {
+async function uidFor(subscription: Stripe.Subscription, stripe: SyncSubscriptionDeps["stripe"]): Promise<string | null> {
   if (subscription.metadata?.uid) return subscription.metadata.uid;
 
   const customerId = idOf(subscription.customer);
   if (!customerId) return null;
-  const customer = await getStripe().customers.retrieve(customerId);
+  const customer = await stripe.customers.retrieve(customerId);
   if ("deleted" in customer && customer.deleted) return null;
   return (customer as Stripe.Customer).metadata?.uid ?? null;
 }
@@ -33,17 +47,33 @@ async function uidFor(subscription: Stripe.Subscription): Promise<string | null>
  *
  * Across two subscriptions (a trader who cancelled and later subscribed again), a late
  * event about the old, closed one must not overwrite the new, open one; that is the one
- * guard below.
+ * subscription-order guard below. Account tombstones also prevent deleted data returning.
  */
-export async function syncSubscription(subscriptionId: string): Promise<"saved" | "skipped"> {
-  const subscription = await getStripe().subscriptions.retrieve(subscriptionId);
-  const uid = await uidFor(subscription);
+export async function syncSubscription(
+  subscriptionId: string,
+  {
+    stripe = getStripe(),
+    tombstoneLog,
+    billingStore = { read: getBillingRecord, save: saveSubscription, delete: deleteBillingRecord },
+    logger = console,
+  }: Partial<SyncSubscriptionDeps> = {},
+): Promise<"saved" | "skipped" | "deleted-account"> {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+  const uid = await uidFor(subscription, stripe);
   if (!uid) {
-    console.warn("[billing] subscription without a Vertsai uid; skipped");
+    logger.warn("[billing] subscription without a Vertsai uid; skipped");
     return "skipped";
   }
 
-  const stored = await getBillingRecord(uid);
+  const log = tombstoneLog ?? firestoreTombstoneLog();
+  const deletedAccount = () => {
+    logger.warn(`[billing] deleted account; uidHash=${createHash("sha256").update(uid).digest("hex").slice(0, 12)}`);
+    return "deleted-account" as const;
+  };
+  // Lookup failures propagate: never access the user tree with an unknown deletion state.
+  if (await log.hasAccount(uid)) return deletedAccount();
+
+  const stored = await billingStore.read(uid);
   const storedIsOtherAndOpen =
     stored.subscriptionId !== null &&
     stored.subscriptionId !== subscription.id &&
@@ -54,7 +84,7 @@ export async function syncSubscription(subscriptionId: string): Promise<"saved" 
   }
 
   const item = subscription.items.data[0];
-  await saveSubscription(uid, {
+  await billingStore.save(uid, {
     customerId: idOf(subscription.customer),
     subscriptionId: subscription.id,
     status: subscription.status as SubscriptionStatus,
@@ -64,6 +94,13 @@ export async function syncSubscription(subscriptionId: string): Promise<"saved" 
     cancelAtMs: subscription.cancel_at ? subscription.cancel_at * 1000 : null,
     priceId: item?.price?.id ?? null,
   });
+  // The tombstone lives in a separate database, so one transaction cannot cover both.
+  // Deletion can start after our first check and sweep the user tree before this save.
+  // Re-check after saving and remove any billing document we recreated in that race.
+  if (await log.hasAccount(uid)) {
+    await billingStore.delete(uid);
+    return deletedAccount();
+  }
   return "saved";
 }
 

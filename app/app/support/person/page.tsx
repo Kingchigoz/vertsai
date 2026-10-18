@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 
 import { SophiaHeader } from "@/components/app/support/SophiaHeader";
+import { SupportEmailFallback } from "@/components/app/support/SupportEmailFallback";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AppPage } from "@/components/layout/AppPage";
@@ -44,6 +45,7 @@ export default async function TalkToPersonPage({ searchParams }: { searchParams:
           </div>
         </form>
       </Card>
+      <SupportEmailFallback />
     </AppPage>
   );
 }

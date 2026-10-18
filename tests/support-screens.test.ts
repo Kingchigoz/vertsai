@@ -25,12 +25,13 @@ describe("SUP-001 Sophia screens", () => {
     const header = read("components/app/support/SophiaHeader.tsx");
     assert.match(header, /\{SOPHIA_NAME\}<\/h1>\s*<SophiaBadge \/>/, "the AI label sits right next to her name");
     assert.match(header, /\{TALK_TO_PERSON\}/);
-    assert.match(header, /\{EMAIL_FALLBACK\}/);
+    assert.doesNotMatch(header, /mailto|email/i);
     assert.match(read("components/app/support/SophiaBadge.tsx"), /\{SOPHIA_AI_LABEL\}/);
     assert.match(read("components/app/support/SophiaMessages.tsx"), /\{SOPHIA_NAME\} <SophiaBadge \/>/, "each of her replies is labelled too");
     assert.equal(copy.SOPHIA_AI_LABEL, "AI assistant");
     assert.equal(copy.TALK_TO_PERSON, "Talk to a person");
-    assert.equal(copy.EMAIL_FALLBACK, "or email us");
+    assert.ok(!Object.hasOwn(copy, "EMAIL_FALLBACK"));
+    assert.equal(copy.EMAIL_FALLBACK_LEAD, "If Sophia isn't working, email");
   });
 
   it("the Ask Sophia button is in the signed-in shell only", () => {

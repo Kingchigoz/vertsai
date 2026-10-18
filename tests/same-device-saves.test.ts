@@ -411,7 +411,7 @@ describe("TAB-FLASH-001: same-device saves invalidate every kept page", () => {
     }
     const hook = codeOnly(read("components/app/import/useImportCloseRefresh.ts"));
     assert.match(hook, /session\.close\(\)/u);
-    assert.match(hook, /if\s*\(decision\.refresh\)\s*router\.refresh\(\)/u);
+    assert.match(hook, /\bconst\s+marked\s*=\s*clearFreshnessMark\(\);\s*if\s*\(decision\.refresh\s*\|\|\s*marked\)\s*router\.refresh\(\)/u);
     assert.match(hook, /if\s*\(decision\.broadcast\)\s*postDataSaved\(\)/u);
     const controller = read("lib/trading/import/import-ui-state.ts");
     const approve = codeOnly(controller.slice(controller.indexOf("async approve()"), controller.indexOf("async resume()")));

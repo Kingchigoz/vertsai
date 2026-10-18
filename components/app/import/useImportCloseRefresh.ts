@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { createDeferredWizardClose, createWizardCloseRefresh, postDataSaved } from "@/lib/route-freshness";
+import { clearFreshnessMark, createDeferredWizardClose, createWizardCloseRefresh, postDataSaved } from "@/lib/route-freshness";
 
 /** One lifetime per wizard, independent of rerenders. */
 export function useImportCloseRefresh() {
@@ -10,8 +10,9 @@ export function useImportCloseRefresh() {
   const [session] = useState(createWizardCloseRefresh);
   const [lifecycle] = useState(() => createDeferredWizardClose(() => {
     const decision = session.close();
+    const marked = clearFreshnessMark();
     // The App Router instance remains valid after this component unmounts.
-    if (decision.refresh) router.refresh();
+    if (decision.refresh || marked) router.refresh();
     if (decision.broadcast) postDataSaved();
   }));
   useEffect(() => lifecycle.mount(), [lifecycle]);

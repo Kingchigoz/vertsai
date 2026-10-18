@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { createRouteFreshnessState, isRevalidatingAction, observeActionFetch } from "../lib/route-freshness.ts";
+import { acquireFreshnessHold, createRouteFreshnessState, isRevalidatingAction, observeActionFetch } from "../lib/route-freshness.ts";
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const actionInit = { headers: { "next-action": "save-trade" } };
@@ -79,6 +79,7 @@ describe("RouteFreshness wiring", () => {
 
   it("only refreshes after consuming a dirty flag, with no age-based refresh", () => {
     const source = read("components/app/RouteFreshness.tsx");
+    assert.match(source, /useEffect\(\(\) => registerRouteFreshness\(freshness\.current\), \[\]\)/u);
     assert.doesNotMatch(source, /REFRESH_AFTER_MS|fetchedAt|setTimeout|setInterval/u);
     assert.equal(source.match(/router\.refresh\(\)/gu)?.length, 2);
     assert.match(source, /if \(freshness\.current\.consumeOnNavigate\(\)\) router\.refresh\(\);/u);
@@ -141,6 +142,41 @@ describe("action revalidation headers", () => {
 });
 
 describe("dirty flag", () => {
+  it("retains a held mark through visibility and navigation, then consumes it once", () => {
+    for (const consume of ["consumeOnNavigate", "consumeOnVisible"] as const) {
+      const state = createRouteFreshnessState();
+      const release = acquireFreshnessHold();
+      try {
+        state.markDirty();
+        assert.equal(state.consumeOnVisible(true), false);
+        assert.equal(state.consumeOnNavigate(), false);
+      } finally { release(); }
+      assert.equal(state[consume](true), true);
+      assert.equal(state.consumeOnNavigate(), false);
+      assert.equal(state.consumeOnVisible(true), false);
+    }
+  });
+
+  it("ref-counts separate acquisitions and releases each token only once", () => {
+    const state = createRouteFreshnessState();
+    const first = acquireFreshnessHold(), second = acquireFreshnessHold();
+    try {
+      state.markDirty();
+      first();
+      first();
+      assert.equal(state.consumeOnNavigate(), false, "the second holder still protects the mark");
+      second();
+      second();
+      assert.equal(state.consumeOnNavigate(), true);
+      const third = acquireFreshnessHold();
+      try {
+        state.markDirty();
+        assert.equal(state.consumeOnVisible(true), false, "duplicate releases cannot underflow the count");
+      } finally { third(); }
+      assert.equal(state.consumeOnVisible(true), true);
+    } finally { first(); second(); }
+  });
+
   it("never refreshes without a message", () => {
     const state = createRouteFreshnessState();
     assert.equal(state.consumeOnNavigate(), false);

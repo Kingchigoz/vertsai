@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createRouteFreshnessState, observeActionFetch, registerDataSavedPoster } from "@/lib/route-freshness";
+import { createRouteFreshnessState, observeActionFetch, registerDataSavedPoster, registerRouteFreshness } from "@/lib/route-freshness";
 
 /** How long the browser keeps a visited page (next.config.ts, experimental.staleTimes.dynamic). */
 export const KEPT_FOR_MS = 300_000;
@@ -21,6 +21,8 @@ export function RouteFreshness() {
   const pathname = usePathname();
   const search = useSearchParams().toString();
   const freshness = useRef(createRouteFreshnessState());
+
+  useEffect(() => registerRouteFreshness(freshness.current), []);
 
   useEffect(() => {
     if (typeof window.BroadcastChannel === "undefined") return;

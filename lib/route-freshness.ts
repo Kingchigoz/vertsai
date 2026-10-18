@@ -29,19 +29,46 @@ export function observeActionFetch(fetchImpl: typeof fetch, onSaved: () => void)
   };
 }
 
-/** Multiple saves coalesce into one refresh, consumed by either navigation or visibility. */
+let freshnessHolds = 0;
+
+/** Each acquisition owns one idempotent release, including overlapping wizards. */
+export function acquireFreshnessHold() {
+  freshnessHolds++;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    freshnessHolds--;
+  };
+}
+
+/** Multiple saves coalesce into one refresh, deferred while a wizard is open. */
 export function createRouteFreshnessState() {
   let dirty = false;
   const consume = () => {
+    if (freshnessHolds > 0) return false;
     const refresh = dirty;
     dirty = false;
     return refresh;
   };
   return {
     markDirty() { dirty = true; },
+    clearMark() { const marked = dirty; dirty = false; return marked; },
     consumeOnNavigate: consume,
     consumeOnVisible(visible: boolean) { return visible ? consume() : false; },
   };
+}
+
+let routeFreshness: ReturnType<typeof createRouteFreshnessState> | undefined;
+
+export function registerRouteFreshness(state: ReturnType<typeof createRouteFreshnessState>) {
+  routeFreshness = state;
+  return () => { if (routeFreshness === state) routeFreshness = undefined; };
+}
+
+/** A close refresh also satisfies a pending cross-tab save, even while held. */
+export function clearFreshnessMark() {
+  return routeFreshness?.clearMark() ?? false;
 }
 
 let dataSavedPoster: (() => void) | undefined;
@@ -59,14 +86,15 @@ export function postDataSaved() {
 /** Completion refreshes locally; broadcasting waits until the wizard closes. */
 export function createWizardCloseRefresh() {
   let needsRefresh = true;
+  let savedChange = false;
   let closed = false;
   return {
     markRefreshed() { if (!closed) needsRefresh = false; },
-    markChanged() { if (!closed) needsRefresh = true; },
+    markChanged() { if (!closed) { needsRefresh = true; savedChange = true; } },
     close() {
       if (closed) return { refresh: false, broadcast: false };
       closed = true;
-      return { refresh: needsRefresh, broadcast: true };
+      return { refresh: needsRefresh, broadcast: savedChange };
     },
   };
 }
@@ -74,10 +102,18 @@ export function createWizardCloseRefresh() {
 /** Defer cleanup so StrictMode's immediate effect remount cancels a fake close. */
 export function createDeferredWizardClose(onClose: () => void, defer: (task: () => void) => void = queueMicrotask) {
   let generation = 0;
+  let closed = false;
+  let releaseHold: (() => void) | undefined;
   return {
     mount() {
+      // StrictMode replays mount, but cancels its fake cleanup: keep the same token.
+      releaseHold ??= acquireFreshnessHold();
       const mounted = ++generation;
-      return () => defer(() => { if (generation === mounted) onClose(); });
+      return () => defer(() => {
+        if (generation !== mounted || closed) return;
+        closed = true;
+        try { onClose(); } finally { releaseHold!(); }
+      });
     },
   };
 }

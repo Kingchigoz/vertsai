@@ -17,14 +17,14 @@ function counter() {
     if (decision.refresh) refreshes++;
     if (decision.broadcast) broadcasts++;
   };
-  const complete = () => { refreshes++; session.markRefreshed(); };
+  const complete = () => { session.markChanged(); refreshes++; session.markRefreshed(); };
   return { session, close, complete, counts: () => [refreshes, broadcasts] };
 }
 
-test("closing early refreshes and broadcasts exactly once", () => {
+test("idle close refreshes exactly once without broadcasting", () => {
   const f = counter();
   f.close();
-  assert.deepEqual(f.counts(), [1, 1]);
+  assert.deepEqual(f.counts(), [1, 0]);
 });
 
 test("enrichment alone then close refreshes and broadcasts once", () => {
@@ -58,7 +58,7 @@ test("repeated close and late marks are no-ops", () => {
   f.session.markRefreshed();
   f.close();
   f.close();
-  assert.deepEqual(f.counts(), [1, 1]);
+  assert.deepEqual(f.counts(), [1, 0]);
 });
 
 test("StrictMode fake unmount/remount does nothing; real unmount closes once", () => {
@@ -73,20 +73,21 @@ test("StrictMode fake unmount/remount does nothing; real unmount closes once", (
   pending.splice(0).forEach(task => task());
   unmount();
   pending.splice(0).forEach(task => task());
-  assert.deepEqual(f.counts(), [1, 1]);
+  assert.deepEqual(f.counts(), [1, 0]);
 });
 
 // Execute the actual hook with effect/state adapters: missing router.refresh must fail
 // behaviorally as well as in the wiring checks, without a browser or a React renderer.
-function mountHook() {
+function mountHook(onRefresh: () => void = () => {}) {
   let refreshes = 0;
   const effects: (() => () => void)[] = [];
   const dependencies: Record<string, unknown> = {
     react: {
-      useState: (initialize: () => unknown) => [initialize()],
+      // StrictMode may discard an initializer result; render must not acquire a hold.
+      useState: (initialize: () => unknown) => { initialize(); return [initialize()]; },
       useEffect: (effect: () => () => void) => { effects.push(effect); },
     },
-    "next/navigation": { useRouter: () => ({ refresh: () => { refreshes++; } }) },
+    "next/navigation": { useRouter: () => ({ refresh: () => { refreshes++; onRefresh(); } }) },
     "@/lib/route-freshness": freshness,
   };
   const exports: { useImportCloseRefresh?: () => ReturnType<typeof freshness.createWizardCloseRefresh> } = {};
@@ -105,6 +106,7 @@ test("shared hook refreshes after actual unmount and uses the existing poster on
   const unregister = freshness.registerDataSavedPoster(() => { broadcasts++; });
   try {
     const f = mountHook(), unmount = f.setup();
+    f.session.markChanged();
     assert.equal(f.refreshes(), 0);
     unmount();
     assert.equal(f.refreshes(), 0);
@@ -128,12 +130,102 @@ test("shared hook suppresses StrictMode cleanup and completion's duplicate refre
     await Promise.resolve();
     assert.equal(f.refreshes(), 0);
     assert.equal(broadcasts, 0);
+    f.session.markChanged();
     f.session.markRefreshed();
     unmount();
     await Promise.resolve();
     assert.equal(f.refreshes(), 0);
     assert.equal(broadcasts, 1);
   } finally { unregister(); }
+});
+
+test("idle open/close through the real hook refreshes locally without posting", async () => {
+  let broadcasts = 0;
+  const unregister = freshness.registerDataSavedPoster(() => { broadcasts++; });
+  try {
+    const f = mountHook(), unmount = f.setup();
+    unmount();
+    await Promise.resolve();
+    assert.equal(f.refreshes(), 1);
+    assert.equal(broadcasts, 0);
+  } finally { unregister(); }
+});
+
+test("hook close clears a pending cross-tab mark before its single refresh", async () => {
+  // Also cover completion having already satisfied the local refresh requirement.
+  for (const completed of [false, true]) {
+    const state = freshness.createRouteFreshnessState();
+    const unregister = freshness.registerRouteFreshness(state);
+    let unmount: (() => void) | undefined;
+    try {
+      state.markDirty();
+      const f = mountHook(() => {
+        assert.equal(freshness.clearFreshnessMark(), false, "clear before router.refresh");
+        assert.equal(state.consumeOnNavigate(), false);
+      });
+      unmount = f.setup();
+      if (completed) { f.session.markChanged(); f.session.markRefreshed(); }
+      assert.equal(state.consumeOnVisible(true), false);
+      assert.equal(state.consumeOnNavigate(), false);
+      unmount();
+      assert.equal(f.refreshes(), 0);
+      await Promise.resolve();
+      assert.equal(f.refreshes(), 1, "local need OR cross-tab mark requires exactly one refresh");
+      assert.equal(state.consumeOnNavigate(), false);
+      assert.equal(state.consumeOnVisible(true), false);
+      state.markDirty();
+      assert.equal(state.consumeOnNavigate(), true, "close releases the hold");
+    } finally { unmount?.(); await Promise.resolve(); unregister(); }
+  }
+});
+
+test("hook retains one hold across StrictMode replay and releases it once after real close", async () => {
+  const state = freshness.createRouteFreshnessState();
+  const unregister = freshness.registerRouteFreshness(state);
+  let unmount: (() => void) | undefined;
+  try {
+    const f = mountHook();
+    state.markDirty();
+    assert.equal(state.consumeOnNavigate(), true, "discarded render initializers acquire no hold");
+    f.setup()();
+    unmount = f.setup();
+    state.markDirty();
+    await Promise.resolve();
+    assert.equal(f.refreshes(), 0);
+    assert.equal(state.consumeOnVisible(true), false, "remount retains the first mount's hold");
+    assert.equal(state.consumeOnNavigate(), false);
+    unmount();
+    assert.equal(state.consumeOnVisible(true), false, "hold lasts until deferred close runs");
+    await Promise.resolve();
+    assert.equal(f.refreshes(), 1);
+    assert.equal(state.consumeOnVisible(true), false, "close cleared the original mark");
+    state.markDirty();
+    assert.equal(state.consumeOnNavigate(), true, "no hold leaked from StrictMode replay");
+    const release = freshness.acquireFreshnessHold();
+    try {
+      unmount();
+      await Promise.resolve();
+      state.markDirty();
+      assert.equal(state.consumeOnNavigate(), false, "repeated cleanup cannot release another holder");
+    } finally { release(); }
+    assert.equal(state.consumeOnNavigate(), true);
+    assert.equal(f.refreshes(), 1);
+  } finally { unmount?.(); await Promise.resolve(); unregister(); }
+});
+
+test("freshness registry respects unregister ownership and works without a shell", () => {
+  assert.equal(freshness.clearFreshnessMark(), false);
+  const first = freshness.createRouteFreshnessState(), second = freshness.createRouteFreshnessState();
+  const unregisterFirst = freshness.registerRouteFreshness(first);
+  const unregisterSecond = freshness.registerRouteFreshness(second);
+  try {
+    unregisterFirst();
+    second.markDirty();
+    assert.equal(freshness.clearFreshnessMark(), true);
+    assert.equal(second.consumeOnNavigate(), false);
+    unregisterSecond();
+    assert.equal(freshness.clearFreshnessMark(), false);
+  } finally { unregisterFirst(); unregisterSecond(); }
 });
 
 test("poster registry is a no-op without the shell and respects unregister ownership", () => {
@@ -166,7 +258,8 @@ test("both wizard entry points share the close hook and keep their existing one 
 
 test("close hook owns no controller or file/preview/acknowledgement state", () => {
   const source = read(hookPath);
-  assert.match(source, /if \(decision\.refresh\) router\.refresh\(\)/u);
+  assert.match(source, /const marked = clearFreshnessMark\(\);/u);
+  assert.match(source, /if \(decision\.refresh \|\| marked\) router\.refresh\(\)/u);
   assert.match(source, /if \(decision\.broadcast\) postDataSaved\(\)/u);
   assert.match(source, /useEffect\(\(\) => lifecycle\.mount\(\), \[lifecycle\]\)/u);
   assert.doesNotMatch(source, /controller|invalidate\s*\(|setFile|preview|acknowledg|BroadcastChannel/u);

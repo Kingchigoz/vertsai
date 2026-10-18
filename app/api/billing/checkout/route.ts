@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { getBillingAccess } from "@/lib/billing/access";
+import { subscriptionBlocksCheckout } from "@/lib/billing/checkout-guard";
 import { ensureCustomer } from "@/lib/billing/customer";
 import { isSameOrigin } from "@/lib/billing/same-origin";
 import { appUrl, getStripe, monthlyPriceId } from "@/lib/billing/stripe";
@@ -29,7 +30,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.redirect(appUrl("/login?next=/app/settings"), 303);
   }
 
-  // Already paying: one subscription per trader. Send them to billing, not a second Checkout.
+  // Three layers: disable pending submits in the UI, check the mirror plus Stripe here,
+  // and deduplicate concurrent Checkouts within Stripe's 24-hour idempotency window.
   const access = await getBillingAccess(user.uid);
   if (access.kind === "subscribed" || access.kind === "payment_issue") {
     return NextResponse.redirect(appUrl("/app/settings#billing"), 303);
@@ -39,8 +41,16 @@ export async function POST(request: NextRequest) {
     const stripe = getStripe();
     const [customer, price] = await Promise.all([ensureCustomer(user), monthlyPriceId()]);
 
-    const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
+    // Stripe auto-paginates, so an older live subscription cannot hide behind canceled ones.
+    for await (const subscription of stripe.subscriptions.list({ customer, status: "all", limit: 100 })) {
+      if (subscriptionBlocksCheckout(subscription.status)) {
+        return NextResponse.redirect(appUrl("/app/settings#billing"), 303);
+      }
+    }
+
+    // Keep every parameter stable for this user + price, including on the retry below.
+    const params = {
+      mode: "subscription" as const,
       customer,
       client_reference_id: user.uid,
       line_items: [{ price, quantity: 1 }],
@@ -49,7 +59,18 @@ export async function POST(request: NextRequest) {
       subscription_data: { metadata: { uid: user.uid } },
       success_url: appUrl("/app/settings?checkout=success&session_id={CHECKOUT_SESSION_ID}#billing"),
       cancel_url: appUrl("/app/settings?checkout=canceled#billing"),
-    });
+    };
+    const options = { idempotencyKey: `vertsai-checkout-${user.uid}-${price}` };
+    let session;
+    try {
+      session = await stripe.checkout.sessions.create(params, options);
+    } catch (error) {
+      if (!error || typeof error !== "object" || !("code" in error) || error.code !== "idempotency_key_in_use") {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      session = await stripe.checkout.sessions.create(params, options);
+    }
 
     if (!session.url) throw new Error("Checkout Session has no URL.");
     return NextResponse.redirect(session.url, 303);

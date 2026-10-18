@@ -100,9 +100,23 @@ export function TrialWeek({ startMs, today, size = "sm", className }: { startMs:
 
 /** Subscribe: to Stripe Checkout, from the billing routes. In the preview it goes nowhere. */
 export function SubscribeButton({ preview, variant = "primary", size = "sm", className, children = "Subscribe" }: { preview?: boolean; variant?: "primary" | "secondary" | "ghost"; size?: "sm" | "md" | "lg"; className?: string; children?: React.ReactNode }) {
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    const resetPending = () => setPending(false);
+    window.addEventListener("pageshow", resetPending);
+    return () => window.removeEventListener("pageshow", resetPending);
+  }, []);
+
   return (
-    <form method="post" action="/api/billing/checkout" className={className} onSubmit={preview ? (event) => event.preventDefault() : undefined}>
-      <button type="submit" className={buttonClassName({ variant, size, className: "w-full justify-center" })}>
+    <form method="post" action="/api/billing/checkout" className={className} onSubmit={(event) => {
+      if (preview) {
+        event.preventDefault();
+        return;
+      }
+      setPending(true);
+    }}>
+      <button type="submit" disabled={pending} aria-busy={pending} className={buttonClassName({ variant, size, className: "w-full justify-center" })}>
         {children}
       </button>
     </form>

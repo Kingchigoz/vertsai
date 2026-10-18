@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import type { HoldCopy, Tombstone, TombstoneLog } from "../../lib/support/deletion-log.ts";
 import { tombstoneId } from "../../lib/support/deletion-log.ts";
 import { decodeIssueCursor, encodeIssueCursor, SUPPORT_QUEUE_PAGE_SIZE } from "../../lib/support/queue-page.ts";
-import type { SupportCollection } from "../../lib/support/model.ts";
+import { countQueue } from "../../lib/support/queue-counts.ts";
+import { HOLD_REASONS, type SupportCollection } from "../../lib/support/model.ts";
 import type { SupportContext, SupportDoc, SupportStore, SupportTx } from "../../lib/support/store.ts";
 
 export const DAY = 86_400_000;
@@ -67,6 +68,29 @@ export function memoryStore() {
     },
     async countExpired(c, now) {
       return [...col(c).values()].filter((d) => d.expireAt instanceof Date && d.expireAt.getTime() < now.getTime()).length;
+    },
+    async urgentIssues() {
+      const issues = [...col("supportIssues").values()]
+        .filter((d) => d.urgent === true && d.resolvedAt === null && d.createdAt instanceof Date)
+        .sort((a, b) => (a.createdAt as Date).getTime() - (b.createdAt as Date).getTime() || Buffer.compare(Buffer.from(a.id), Buffer.from(b.id)))
+        .slice(0, SUPPORT_QUEUE_PAGE_SIZE).map(clone);
+      reads.push(...issues.map((d) => `supportIssues/${d.id}`));
+      return issues;
+    },
+    issueCounts(now) {
+      return countQueue(now, async (clauses) => [...col("supportIssues").values()].filter((doc) => clauses.some((clause) => clause.every(([field, op, value]) => {
+        const actual = doc[field];
+        if (actual === undefined) return false;
+        if (op === "==") return actual === value;
+        if (op === "in") return (value as readonly unknown[]).includes(actual);
+        return actual instanceof Date && value instanceof Date && (op === "<" ? actual < value : actual <= value);
+      }))).length);
+    },
+    async issueHoldState(activeCopyIds) {
+      return {
+        heldIds: new Set([...col("supportIssues").values()].filter((d) => HOLD_REASONS.includes(d.holdReason as typeof HOLD_REASONS[number])).map((d) => d.id)),
+        existingCopyIds: new Set(activeCopyIds.filter((id) => col("supportIssues").has(id))),
+      };
     },
     async issuePage(cursor) {
       const after = decodeIssueCursor(cursor);

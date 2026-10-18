@@ -65,6 +65,7 @@ import {
 } from "./model.ts";
 import { issueDay, issueUsageId, reserveQuestion, sophiaDay, usageExpireAt, usageId, SOPHIA_DAILY_LIMIT, SUPPORT_ISSUE_DAILY_LIMIT } from "./rate-limit.ts";
 import type { SupportContext, SupportDoc, SupportTx } from "./store.ts";
+import { decodeIssueCursor } from "./queue-page.ts";
 
 export class SupportNotFound extends Error {
   readonly status = 404;
@@ -526,6 +527,8 @@ export interface Queue {
   /** False means hold copies could not be checked; comparison counts are then unknown (null). */
   holdsAvailable: boolean;
   nextCursor: string | null;
+  /** Visible pins, also at the start of rows; empty on cursor pages. */
+  pinnedRows: QueueRow[];
   rows: QueueRow[];
   counts: {
     total: number;
@@ -536,8 +539,7 @@ export interface Queue {
     onHold: number;
     holdsDueForReview: number;
     holdsOutOfSync: number | null;
-    /** Active hold copies with no record on this page; absence does not imply deletion. */
-    activeHoldCopiesOutsidePage: number | null;
+    activeHoldCopiesWithoutRecord: number | null;
     byStatus: Record<string, number>;
   };
 }
@@ -570,48 +572,56 @@ export function queueRow(issue: SupportIssue, now: Date, holds?: ReadonlyMap<str
   };
 }
 
-/** Counts describe this page before view filtering; hold copies outside the page are separate. */
-export function queueCounts(rows: readonly QueueRow[], holds?: ReadonlyMap<string, HoldCopy>): Queue["counts"] {
-  const ids = new Set(rows.map((r) => r.id));
-  const byStatus: Record<string, number> = {};
-  for (const r of rows) byStatus[r.status] = (byStatus[r.status] ?? 0) + 1;
+/** Whole-queue aggregates and hold comparisons; never inferred from the displayed records. */
+async function queueCounts(ctx: SupportContext, now: Date, holds?: ReadonlyMap<string, HoldCopy>): Promise<Queue["counts"]> {
+  const counts = await ctx.store.issueCounts(now);
+  if (!holds) return { ...counts, holdsOutOfSync: null, activeHoldCopiesWithoutRecord: null };
+  const activeIds = new Set([...holds].filter(([, copy]) => holdCopyActive(copy)).map(([id]) => id));
+  const { heldIds, existingCopyIds } = await ctx.store.issueHoldState([...activeIds]);
   return {
-    total: rows.length,
-    open: rows.filter((r) => !r.resolved).length,
-    urgentOpen: rows.filter((r) => r.urgent && !r.resolved).length,
-    privacyOpen: rows.filter((r) => r.privacyRequest && !r.resolved).length,
-    overdue: rows.filter((r) => r.overdue).length,
-    onHold: rows.filter((r) => r.onHold).length,
-    holdsDueForReview: rows.filter((r) => r.holdDueForReview).length,
-    holdsOutOfSync: holds ? rows.filter((r) => r.holdOutOfSync).length : null,
-    activeHoldCopiesOutsidePage: holds ? [...holds].filter(([id, c]) => holdCopyActive(c) && !ids.has(id)).length : null,
-    byStatus,
+    ...counts,
+    holdsOutOfSync: [...heldIds].filter((id) => !activeIds.has(id)).length + [...existingCopyIds].filter((id) => !heldIds.has(id)).length,
+    activeHoldCopiesWithoutRecord: [...activeIds].filter((id) => !existingCopyIds.has(id)).length,
   };
 }
 
 /**
- * The dashboard queue: newest 50 records per page; within it, hold mismatches, urgent, privacy, overdue, oldest.
- * `view: "incident"` is the Incident Response queue; `view: "privacy"` the open privacy requests.
+ * First page: up to 50 open urgent pins before the newest 50 records. Pins come from a bounded
+ * stored-unresolved superset; derive/settle filters out 14-day auto-closures. No refill beyond 50.
+ * The same pin ids are excluded on every page (raw page slots are not refilled). Overflow urgent
+ * records remain pageable. Incident shows open urgent only; privacy/holds apply their existing
+ * filters to pins and page alike. Pins take priority over hold mismatches within every view.
+ * A read settles at most 50 pin candidates + 50 page records; cursor pages settle only page records.
  */
 export async function listQueue(ctx: SupportContext, view: "all" | "incident" | "privacy" | "holds" = "all", holds?: ReadonlyMap<string, HoldCopy>, cursor?: string | null): Promise<Queue> {
-  const page = await ctx.store.issuePage(cursor);
   const now = ctx.now();
-  const issues: SupportIssue[] = [];
-  for (const doc of page.issues) {
-    const issue = asIssue(doc);
-    issues.push(autoResolve(issue, now) ? await settleIssue(ctx, issue.id) : issue);
-  }
-  const all = issues.map((i) => queueRow(i, now, holds));
+  const firstPage = !decodeIssueCursor(cursor);
+  const [page, candidates] = await Promise.all([ctx.store.issuePage(cursor), ctx.store.urgentIssues()]);
+  const settle = async (docs: SupportDoc[]) => {
+    const issues: SupportIssue[] = [];
+    for (const doc of docs) {
+      const issue = asIssue(doc);
+      issues.push(autoResolve(issue, now) ? await settleIssue(ctx, issue.id) : issue);
+    }
+    return issues.map((i) => queueRow(i, now, holds));
+  };
+  const candidateRows = firstPage ? await settle(candidates) : candidates.map((d) => queueRow(asIssue(d), now, holds));
+  const pins = candidateRows.filter((r) => r.urgent && !r.resolved);
+  const pinnedIds = new Set(pins.map((r) => r.id));
+  const candidateIds = new Set(candidates.map((d) => d.id));
+  const pageIds = new Set(page.issues.map((d) => d.id));
+  const all = await settle(page.issues.filter((doc) => !pinnedIds.has(doc.id) && !(firstPage && candidateIds.has(doc.id))));
   const open = (r: QueueRow, flag: boolean) => Number(flag && !r.resolved);
-  const shown =
-    view === "incident" ? all.filter((r) => r.urgent && !r.resolved)
-    : view === "privacy" ? all.filter((r) => r.privacyRequest && !r.resolved)
-    : view === "holds" ? all.filter((r) => r.onHold || r.holdOutOfSync)
-    : all;
-  const rows = shown.sort(
+  // Auto-closed candidates still belong in the normal list if they occupy this raw page.
+  if (firstPage) all.push(...candidateRows.filter((r) => !pinnedIds.has(r.id) && pageIds.has(r.id)));
+  const matchesView = (r: QueueRow) => view === "incident" ? r.urgent && !r.resolved
+    : view === "privacy" ? r.privacyRequest && !r.resolved
+    : view === "holds" ? r.onHold || r.holdOutOfSync : true;
+  const pinnedRows = firstPage ? pins.filter(matchesView) : [];
+  const rows = all.filter(matchesView).sort(
     (a, b) => Number(b.holdOutOfSync) - Number(a.holdOutOfSync) || open(b, b.urgent) - open(a, a.urgent) || open(b, b.privacyRequest) - open(a, a.privacyRequest) || Number(b.overdue) - Number(a.overdue) || a.createdAt.getTime() - b.createdAt.getTime(),
   );
-  return { rows, counts: queueCounts(all, holds), nextCursor: page.nextCursor, holdsAvailable: holds !== undefined };
+  return { rows: [...pinnedRows, ...rows], pinnedRows, counts: await queueCounts(ctx, now, holds), nextCursor: page.nextCursor, holdsAvailable: holds !== undefined };
 }
 
 export interface AdminIssueView {

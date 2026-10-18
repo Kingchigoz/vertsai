@@ -112,7 +112,7 @@ describe("SUP-001 F2: liftHold fails after the record change", () => {
     assert.ok(mem.entries.has(`supportIssue__${i.id}`), "tombstone exists");
     assert.equal(mem.holds.get(i.id)!.liftedAt, null, "copy still active");
     const q = await S.listQueue(m.ctx, "all", await mem.log.listHolds());
-    assert.equal(q.counts.activeHoldCopiesOutsidePage, 1);
+    assert.equal(q.counts.activeHoldCopiesWithoutRecord, 1);
   });
 });
 

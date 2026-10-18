@@ -8,6 +8,7 @@ import { HOLD_OUT_OF_SYNC, HOLD_STATUS_UNAVAILABLE } from "@/lib/support/copy";
 import { loadHoldStatus } from "@/lib/support/hold-status";
 import { categoryLabel } from "@/lib/support/model";
 import { listQueue } from "@/lib/support/service";
+import { decodeIssueCursor } from "@/lib/support/queue-page";
 
 export const metadata = { title: "Support admin" };
 
@@ -21,26 +22,27 @@ const VIEWS = [
 
 /**
  * SUP-001: the support dashboard. The admin role is checked on the server for this request
- * (requireSupportAdminPage) before anything is read. Counts describe the current page before view filtering.
+ * (requireSupportAdminPage) before anything is read. Counts describe the whole queue before view filtering.
  */
 export default async function SupportAdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requireSupportAdminPage();
   const params = await searchParams;
   const view = params.view === "incident" || params.view === "privacy" || params.view === "holds" ? params.view : "all";
-  const cursor = typeof params.cursor === "string" ? params.cursor : null;
+  const cursor = typeof params.cursor === "string" && decodeIssueCursor(params.cursor) ? params.cursor : null;
   const holdStatus = await loadHoldStatus(() => firestoreTombstoneLog().listHolds());
-  const { rows, counts, nextCursor } = await listQueue(supportContext(), view, holdStatus.value, cursor);
+  const { rows, pinnedRows, counts, nextCursor } = await listQueue(supportContext(), view, holdStatus.value, cursor);
   const pageHref = (next?: string) => `/app/admin/support?${new URLSearchParams({ view, ...(next ? { cursor: next } : {}) })}`;
+  const sections = [{ label: "Open urgent issues — pinned", rows: pinnedRows }, { label: "Queue", rows: rows.slice(pinnedRows.length) }];
 
   return (
     <AppPage className="flex flex-col gap-6 py-6">
       <header>
         <h1 className="text-[clamp(1.75rem,3.2vw,2.5rem)] leading-[1.05] font-semibold tracking-[-0.03em]">Support</h1>
         <p className="text-muted mt-3 text-small">
-          On this page: {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
+          {counts.total} issues · {counts.open} open · {counts.urgentOpen} urgent open · {counts.privacyOpen} privacy open · {counts.overdue} overdue · {counts.onHold} on hold ·{" "}
           {counts.holdsDueForReview} holds due for review
           {holdStatus.available ? ` · ${counts.holdsOutOfSync} holds out of sync` : ""}
-          {counts.activeHoldCopiesOutsidePage ? ` · ${counts.activeHoldCopiesOutsidePage} active hold copies outside this page` : ""}
+          {counts.activeHoldCopiesWithoutRecord ? ` · ${counts.activeHoldCopiesWithoutRecord} active hold copies with no record` : ""}
         </p>
       </header>
       {!holdStatus.available ? <p role="status" className="text-caution text-small">{HOLD_STATUS_UNAVAILABLE}</p> : null}
@@ -51,6 +53,9 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
           </Link>
         ))}
       </nav>
+      {!cursor && counts.urgentOpen > 50 && (view === "all" || view === "incident") ? <p role="status" className="text-caution text-small">
+        Showing {pinnedRows.length} of {counts.urgentOpen} open urgent issues in the pinned section. Additional urgent issues remain in the queue pages.
+      </p> : null}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[960px] text-left text-small">
           <thead className="text-faint text-[0.75rem]">
@@ -62,8 +67,11 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
               ))}
             </tr>
           </thead>
-          <tbody>
-            {rows.map((r) => (
+          {sections.filter((section) => section.rows.length > 0).map((section) => <tbody key={section.label} aria-label={section.label}>
+            {pinnedRows.length > 0 ? <tr><th colSpan={8} scope="rowgroup" className="py-3 font-medium">
+              {section.label}
+            </th></tr> : null}
+            {section.rows.map((r) => (
               <tr
                 key={r.id}
                 data-urgent={r.urgent && !r.resolved ? "true" : undefined}
@@ -103,7 +111,7 @@ export default async function SupportAdminPage({ searchParams }: { searchParams:
                 </td>
               </tr>
             ))}
-          </tbody>
+          </tbody>)}
         </table>
         {rows.length === 0 ? <p className="text-muted py-6 text-small">No issues in this view.</p> : null}
       </div>

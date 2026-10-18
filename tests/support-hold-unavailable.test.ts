@@ -9,6 +9,7 @@ import * as holdStatus from "../lib/support/hold-status.ts";
 import * as lifecycle from "../lib/support/lifecycle.ts";
 import * as model from "../lib/support/model.ts";
 import * as service from "../lib/support/service.ts";
+import * as queuePage from "../lib/support/queue-page.ts";
 import type { TombstoneLog } from "../lib/support/deletion-log.ts";
 import { loadLearningAction } from "./helpers/import-learning-harness.ts";
 import { admin, memoryContext, memoryLog } from "./helpers/support-memory.ts";
@@ -56,6 +57,7 @@ function page(path: string, m: Mem, createLog: () => TombstoneLog, observed: Par
     "@/lib/support/hold-status": holdStatus,
     "@/lib/support/model": model,
     "@/lib/support/service": { ...service, ...observed },
+    "@/lib/support/queue-page": queuePage,
     "../actions": actions(m, createLog),
   }) as unknown as { default: (props: unknown) => Promise<ReactElement> };
 }
@@ -95,14 +97,14 @@ describe("QA-F001: deletion-log unavailable fails closed", () => {
             const queue = await service.listQueue(...args);
             assert.equal(queue.holdsAvailable, false);
             assert.equal(queue.counts.holdsOutOfSync, null);
-            assert.equal(queue.counts.activeHoldCopiesOutsidePage, null);
+            assert.equal(queue.counts.activeHoldCopiesWithoutRecord, null);
             assert.ok(queue.rows.every((r) => r.holdSync === null && !r.holdOutOfSync));
             return queue;
           },
         });
         const html = renderToStaticMarkup(await loaded.default({ searchParams: Promise.resolve({}) }));
         assert.match(html, /<table/);
-        assert.match(html, /On this page: 50 issues/);
+        assert.match(html, /51 issues/);
         assert.match(html, /Next 50/);
         assert.match(html, /href="\/app\/admin\/support\/queue-/);
         assert.ok(html.includes(copy.HOLD_STATUS_UNAVAILABLE));
@@ -174,7 +176,7 @@ describe("QA-F001: deletion-log unavailable fails closed", () => {
     assert.equal(detail.row.holdOutOfSync, true);
     const empty = await holdStatus.loadHoldStatus(async () => new Map());
     assert.equal(empty.available, true);
-    assert.equal((await service.listQueue(m.ctx, "all", empty.value)).counts.activeHoldCopiesOutsidePage, 0);
+    assert.equal((await service.listQueue(m.ctx, "all", empty.value)).counts.activeHoldCopiesWithoutRecord, 0);
   });
 
   it("synchronous database initialization errors also degrade pages and refuse actions without PII", async () => {

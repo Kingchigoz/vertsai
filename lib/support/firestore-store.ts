@@ -1,11 +1,12 @@
 import "server-only";
 
-import { FieldPath, Timestamp, type DocumentData, type Firestore } from "firebase-admin/firestore";
+import { FieldPath, Filter, Timestamp, type DocumentData, type Firestore } from "firebase-admin/firestore";
 
 import { getAdminDb } from "@/lib/firestore/admin";
 
 import { decodeIssueCursor, encodeIssueCursor, SUPPORT_QUEUE_PAGE_SIZE } from "./queue-page.ts";
-import type { SupportCollection } from "./model.ts";
+import { countQueue } from "./queue-counts.ts";
+import { HOLD_REASONS, type SupportCollection } from "./model.ts";
 import type { SupportContext, SupportDoc, SupportStore, SupportTx } from "./store.ts";
 
 /**
@@ -65,6 +66,39 @@ export function firestoreSupportStore(db: Firestore = getAdminDb()): SupportStor
     async countExpired(collection, now) {
       const snap = await db.collection(collection).where("expireAt", "<", Timestamp.fromDate(now)).count().get();
       return snap.data().count;
+    },
+    async urgentIssues() {
+      // Closest bounded superset: auto-resolution is derived from status + waitingSince.
+      // Oldest first prevents a stream of new incidents displacing older urgent work. If stale
+      // waiting records fill this cap, fewer than 50 open pins can appear until they are settled.
+      const snap = await db.collection("supportIssues").where("urgent", "==", true).where("resolvedAt", "==", null)
+        .orderBy("createdAt", "asc").limit(SUPPORT_QUEUE_PAGE_SIZE).get();
+      return snap.docs.map((d) => read(d.id, d.data()));
+    },
+    issueCounts(now) {
+      return countQueue(now, async (clauses) => {
+        // Equality-only filters use single-field index merging. Every equality + range clause
+        // has an explicit composite in firestore.indexes.json (including stale-wait subtraction).
+        const collection = db.collection("supportIssues");
+        const query = clauses.some((clause) => clause.length === 0) ? collection : collection.where(Filter.or(...clauses.map((clause) =>
+          Filter.and(...clause.map(([field, op, value]) => Filter.where(field, op, value instanceof Date ? Timestamp.fromDate(value) : value))),
+        )));
+        return (await query.count().get()).data().count;
+      });
+    },
+    async issueHoldState(activeCopyIds) {
+      // Read only the held subset (single-field index), not the queue. The subset scales with
+      // actual holds; projection avoids issue content. Copy ids outside it get existence-only
+      // lookups in batches of at most 100, so an off-page record is never mistaken for deletion.
+      const held = await db.collection("supportIssues").where("holdReason", "in", HOLD_REASONS).select("holdReason").get();
+      const heldIds = new Set(held.docs.map((d) => d.id));
+      const existingCopyIds = new Set(activeCopyIds.filter((id) => heldIds.has(id)));
+      const remaining = activeCopyIds.filter((id) => !heldIds.has(id));
+      for (let i = 0; i < remaining.length; i += 100) {
+        const snapshots = await db.getAll(...remaining.slice(i, i + 100).map((id) => db.collection("supportIssues").doc(id)), { fieldMask: ["holdReason"] });
+        for (const snap of snapshots) if (snap.exists) existingCopyIds.add(snap.id);
+      }
+      return { heldIds, existingCopyIds };
     },
     async issuePage(cursor) {
       // Matching descending directions use the existing createdAt single-field index.

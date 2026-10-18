@@ -23,6 +23,23 @@ export interface SupportStore {
   countExpired(collection: SupportCollection, now: Date): Promise<number>;
   /** Newest 50 issues, ordered by createdAt then document id, both descending. */
   issuePage(cursor?: string | null): Promise<{ issues: SupportDoc[]; nextCursor: string | null }>;
+  /** Oldest 50 urgent records with resolvedAt == null; callers derive/settle open-ness. */
+  urgentIssues(): Promise<SupportDoc[]>;
+  /** Whole-collection aggregates, independent of pagination and lazy resolution write-back. */
+  issueCounts(now: Date): Promise<IssueCounts>;
+  /** Held-record ids plus existence of the supplied active-copy ids; no issue settling. */
+  issueHoldState(activeCopyIds: readonly string[]): Promise<{ heldIds: Set<string>; existingCopyIds: Set<string> }>;
+}
+
+export interface IssueCounts {
+  total: number;
+  open: number;
+  urgentOpen: number;
+  privacyOpen: number;
+  overdue: number;
+  onHold: number;
+  holdsDueForReview: number;
+  byStatus: Record<string, number>;
 }
 
 export interface SupportContext {

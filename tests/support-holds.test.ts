@@ -178,7 +178,7 @@ describe("SUP-001 Hold out of sync (dashboard)", () => {
     assert.equal(byId.get(third)!.holdOutOfSync, false);
     assert.deepEqual(new Set(q.rows.slice(0, 2).map((r) => r.id)), new Set([id, other]), "out-of-sync rows first");
     assert.equal(q.counts.holdsOutOfSync, 2);
-    assert.equal(q.counts.activeHoldCopiesOutsidePage, 1);
+    assert.equal(q.counts.activeHoldCopiesWithoutRecord, 1);
     assert.equal((await S.listQueue(m.ctx, "holds", await mem.log.listHolds())).rows.length, 3);
     assert.equal(holdSync({ holdReason: "chargeback" }, { kind: "supportIssue", holdReason: "chargeback", holdStartedAt: m.now, liftedAt: m.now }), "record held, no active copy", "a lifted copy is not active");
     assert.equal(HOLD_OUT_OF_SYNC, "Hold out of sync");

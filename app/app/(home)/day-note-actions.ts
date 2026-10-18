@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { revalidatePath } from "next/cache";
 
 import { getSessionUser } from "@/lib/auth/session";
 import { getBillingAccess } from "@/lib/billing/access";
@@ -91,5 +92,6 @@ export async function writeDayNoteAction(accountId: string, day: string, version
     const settled: StoredDayNote = { version, status: text ? "ready" : "failed", text, model: DAY_NOTE_MODEL, at: new Date().toISOString() };
     tx.set(doc, settled);
   });
+  if (text) revalidatePath("/app");
   return text ? { ok: true, text, generated: true } : { ok: false, reason: "failed" };
 }

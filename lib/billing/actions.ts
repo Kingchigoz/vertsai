@@ -1,5 +1,7 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
+
 import { getSessionUser } from "@/lib/auth/session";
 import type { TrialReminder } from "@/lib/billing/entitlement";
 import { dismissNotice } from "@/lib/firestore/billing";
@@ -18,4 +20,5 @@ export async function dismissTrialNotice(notice: TrialReminder): Promise<void> {
   /* Exempt traders see no trial notices, so nothing to record (BILL-EXEMPT-001). */
   if ((await getBillingAccess(user.uid)).kind === "open") return;
   await dismissNotice(user.uid, notice);
+  revalidatePath("/app", "layout");
 }

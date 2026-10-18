@@ -16,6 +16,21 @@ const REQUEST_ID = "a1234567-b123-4123-8123-123456789abc";
 const ARTICLE: KbArticle = { id: "reset-password", version: 1, title: "Resetting your password", body: "Use Forgot password on the sign-in page.", keywords: ["password", "reset", "forgot"], approved: true, approvedBy: "Ava", approvedAt: "2026-10-17" };
 const input = { chatId: null, question: "How do I reset my password?", requestId: REQUEST_ID };
 
+async function within<T>(promise: Promise<T>, waitingFor: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<never>((_, reject) => {
+        // Pending duplicates normally poll for one second before returning their claim.
+        timer = setTimeout(() => reject(new Error(`Timed out waiting for ${waitingFor}`)), 2000);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function model() {
   let calls = 0;
   return {
@@ -31,7 +46,7 @@ function assertQuestion(m: ReturnType<typeof memoryContext>, chatId: string | nu
 }
 
 describe("QA-F009 Sophia request idempotency", () => {
-  it("replays the original new-chat result, with one charge, Q&A pair and model call", async () => {
+  it("replays the original new-chat result, with one charge, Q&A pair and model call", { timeout: 5000 }, async () => {
     const m = memoryContext();
     const ai = model();
     const first = await S.askSophia(m.ctx, trader, input, ai.options);
@@ -50,7 +65,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     assert.equal(ai.calls, 1);
   });
 
-  it("adds only one Q&A pair and one use to an existing chat", async () => {
+  it("adds only one Q&A pair and one use to an existing chat", { timeout: 5000 }, async () => {
     const m = memoryContext();
     const ai = model();
     const chat = await S.askSophia(m.ctx, trader, { ...input, requestId: undefined }, ai.options);
@@ -64,7 +79,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     assert.equal(m.col(C.usage).get(usageId(trader.uid, m.now))!.count, 2);
   });
 
-  it("concurrent duplicates return the same completed result and call the model once", async () => {
+  it("concurrent duplicates return the same completed result and call the model once", { timeout: 5000 }, async () => {
     const m = memoryContext();
     const ai = model();
     const [first, second] = await Promise.all([
@@ -78,7 +93,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     assert.equal(m.col(C.usage).get(usageId(trader.uid, m.now))!.count, 1);
   });
 
-  it("a slow model keeps its claim; a duplicate can return the existing pending chat without taking over", async () => {
+  it("a slow model keeps its claim; a duplicate can return the existing pending chat without taking over", { timeout: 5000 }, async () => {
     const m = memoryContext();
     let started!: () => void;
     let finish!: (reply: string) => void;
@@ -87,22 +102,22 @@ describe("QA-F009 Sophia request idempotency", () => {
     let calls = 0;
     const options = { articles: [ARTICLE], rephrase: async () => { calls++; started(); return reply; } };
     const original = S.askSophia(m.ctx, trader, input, options);
-    await ready;
     try {
-      const pending = await S.askSophia(m.ctx, trader, input, options);
+      await within(ready, "the original model call to start");
+      const pending = await within(S.askSophia(m.ctx, trader, input, options), "the duplicate to return the pending chat without waiting for the model gate");
       assert.ok(m.col(C.chats).has(pending.chatId!));
       assert.equal(pending.answer, null);
       assert.equal(m.docs(C.messages).length, 0);
       assert.equal(calls, 1);
       assert.equal(m.col(C.usage).get(usageId(trader.uid, m.now))!.count, 1);
       finish("Tap Forgot password when you sign in.");
-      const completed = await original;
+      const completed = await within(original, "the original request to complete after opening the model gate");
       assert.equal(completed.chatId, pending.chatId);
-      assert.deepEqual(await S.askSophia(m.ctx, trader, input, options), completed);
+      assert.deepEqual(await within(S.askSophia(m.ctx, trader, input, options), "the completed request to replay"), completed);
       assertQuestion(m, completed.chatId);
     } finally {
       finish("Tap Forgot password when you sign in.");
-      await original;
+      await within(original, "the original request to settle during cleanup");
     }
   });
 
@@ -110,7 +125,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     ["Someone hacked my account", "security"],
     ["I want to delete my personal data", "privacy_request"],
   ]) {
-    it(`deduplicates concurrent ${category} issues, messages, audit and usage`, async () => {
+    it(`deduplicates concurrent ${category} issues, messages, audit and usage`, { timeout: 5000 }, async () => {
       const m = memoryContext();
       const ai = model();
       const issueInput = { ...input, question };
@@ -134,7 +149,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     });
   }
 
-  it("an issue retry with an existing chat replays before the already-escalated check", async () => {
+  it("an issue retry with an existing chat replays before the already-escalated check", { timeout: 5000 }, async () => {
     const m = memoryContext();
     const chat = await S.askSophia(m.ctx, trader, { ...input, requestId: undefined });
     const next = { ...input, chatId: chat.chatId, question: "Someone hacked my account" };
@@ -144,7 +159,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     assert.equal(m.docs(C.messages).length, 4);
   });
 
-  it("the same request ID belongs independently to each user", async () => {
+  it("the same request ID belongs independently to each user", { timeout: 5000 }, async () => {
     const m = memoryContext();
     const ai = model();
     const [first, second] = await Promise.all([
@@ -157,14 +172,14 @@ describe("QA-F009 Sophia request idempotency", () => {
     for (const user of [trader, other]) assert.equal(m.col(C.usage).get(usageId(user.uid, m.now))!.count, 1);
   });
 
-  it("accepts uppercase UUID v4 hex and canonicalizes it to the same key", async () => {
+  it("accepts uppercase UUID v4 hex and canonicalizes it to the same key", { timeout: 5000 }, async () => {
     const m = memoryContext();
     const first = await S.askSophia(m.ctx, trader, { ...input, requestId: REQUEST_ID.toUpperCase() });
     assert.deepEqual(await S.askSophia(m.ctx, trader, input), first);
     assert.equal(m.docs(C.chats).length, 1);
   });
 
-  it("missing or malformed IDs each keep the fresh-question behavior without errors", async () => {
+  it("missing or malformed IDs each keep the fresh-question behavior without errors", { timeout: 5000 }, async () => {
     for (const requestId of [undefined, null, "", "bad-id", REQUEST_ID.replace("-4123-", "-5123-"), REQUEST_ID.replace("-8123-", "-7123-"), ` ${REQUEST_ID} `, 123]) {
       const m = memoryContext();
       const ai = model();
@@ -179,7 +194,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     }
   });
 
-  it("replays a limited result without a model, messages or charge; a new request can still proceed", async () => {
+  it("replays a limited result without a model, messages or charge; a new request can still proceed", { timeout: 5000 }, async () => {
     const m = memoryContext();
     const ai = model();
     const first = await S.askSophia(m.ctx, trader, input, { ...ai.options, limit: 0 });
@@ -193,7 +208,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     assert.equal(next.limited, false);
   });
 
-  it("one key replays its original result even if a retry changes routing", async () => {
+  it("one key replays its original result even if a retry changes routing", { timeout: 5000 }, async () => {
     for (const question of [input.question, "Someone hacked my account"]) {
       const m = memoryContext();
       const first = await S.askSophia(m.ctx, trader, { ...input, question });
@@ -203,7 +218,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     }
   });
 
-  it("account deletion removes request records through the existing usage collection", async () => {
+  it("account deletion removes request records through the existing usage collection", { timeout: 5000 }, async () => {
     const m = memoryContext();
     await S.askSophia(m.ctx, trader, input);
     assert.ok(m.col(C.usage).has(`${trader.uid}__req__${REQUEST_ID}`));
@@ -211,7 +226,7 @@ describe("QA-F009 Sophia request idempotency", () => {
     assert.equal(m.docs(C.usage).length, 0);
   });
 
-  it("askSophiaAction passes the form requestId to the service", async () => {
+  it("askSophiaAction passes the form requestId to the service", { timeout: 5000 }, async () => {
     let received: unknown;
     const actions = loadLearningAction("app/app/support/actions.ts", {
       "next/cache": { revalidatePath: () => {} },

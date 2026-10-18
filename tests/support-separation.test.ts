@@ -42,6 +42,8 @@ const ALLOWED: RegExp[] = [
   /^@\/lib\/environment$/,
   /^next\/(cache|navigation|link)$/,
   /^(react|server-only|lucide-react)$/,
+  // For useFormStatus in components/app/support/SophiaAskForm.tsx.
+  /^react-dom$/,
   /^firebase\/(app|ai|app-check)$/,
   /^firebase-admin\/(firestore|app-check)$/,
   /^node:(module|url|crypto)$/,
@@ -50,6 +52,13 @@ const ALLOWED: RegExp[] = [
 const STEP_IMPORT = { file: "lib/deletion/server.ts", spec: "@/lib/firestore/import-learning" };
 
 describe("SUP-001 separation", () => {
+  it("allows react-dom itself but blocks its subpaths and similarly named modules", () => {
+    assert.ok(ALLOWED.some((r) => r.test("react-dom")));
+    for (const spec of ["react-dom/server", "react-dom/client", "react-dom-x"]) {
+      assert.ok(!ALLOWED.some((r) => r.test(spec)), spec);
+    }
+  });
+
   it("found the support and Coach files", () => {
     assert.ok(SUPPORT.length > 20, String(SUPPORT.length));
     assert.ok(COACH.length > 10, String(COACH.length));

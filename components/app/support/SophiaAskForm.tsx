@@ -1,6 +1,7 @@
 "use client";
 
 import { getLimitedUseToken } from "firebase/app-check";
+import { Send } from "lucide-react";
 import { useRef } from "react";
 import { useFormStatus } from "react-dom";
 
@@ -8,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { getFirebaseAppCheck } from "@/lib/firebase-app-check";
 import { ASK_SOPHIA } from "@/lib/support/copy";
 
-import { askSophiaAction } from "@/app/app/support/actions";
+import { askSophiaAction, type SophiaPopupResult } from "@/app/app/support/actions";
 
 /**
  * The question box. On send, the browser mints one limited-use App Check token for that one
@@ -32,36 +33,80 @@ function AskButton() {
   );
 }
 
-export function SophiaAskForm({ chatId }: { chatId: string | null }) {
+/**
+ * `variant="popup"` is the compact chat widget (components/app/support/SophiaPopup): the same
+ * action and the same token, but it asks the server not to redirect and reports the outcome to
+ * `onAsked`. Without it this is the full page's form, exactly as before.
+ */
+export function SophiaAskForm({
+  chatId,
+  variant = "page",
+  inputId = "sophia-question",
+  busy = false,
+  onAsking,
+  onAsked,
+}: {
+  chatId: string | null;
+  variant?: "page" | "popup";
+  inputId?: string;
+  /** Popup only: a question is in flight, so one click stays one question. */
+  busy?: boolean;
+  onAsking?: () => void;
+  onAsked?: (result: SophiaPopupResult | void) => void;
+}) {
+  const popup = variant === "popup";
   const requestId = useRef<HTMLInputElement>(null);
   return (
     <form
       onSubmit={() => {
         if (requestId.current && !requestId.current.value) requestId.current.value = crypto.randomUUID();
+        if (popup) onAsking?.();
       }}
       action={async (formData) => {
         formData.set("appCheckToken", await sophiaAppCheckToken());
-        await askSophiaAction(formData);
+        const result = await askSophiaAction(formData);
+        onAsked?.(result);
       }}
-      className="flex flex-col gap-3"
+      className={popup ? "flex items-end gap-2" : "flex flex-col gap-3"}
     >
       {chatId ? <input type="hidden" name="chatId" value={chatId} /> : null}
       <input ref={requestId} type="hidden" name="requestId" defaultValue="" />
-      <label htmlFor="sophia-question" className="text-text text-small font-medium">
+      {popup ? <input type="hidden" name="surface" value="popup" /> : null}
+      <label htmlFor={inputId} className={popup ? "sr-only" : "text-text text-small font-medium"}>
         Your question
       </label>
       <textarea
-        id="sophia-question"
+        id={inputId}
         name="question"
         onChange={() => { if (requestId.current) requestId.current.value = crypto.randomUUID(); }}
         required
         maxLength={4000}
-        rows={3}
-        className="bg-surface border-line-strong text-text rounded-xl border px-4 py-3 text-small"
+        rows={popup ? 2 : 3}
+        onKeyDown={
+          popup
+            ? (event) => {
+                if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+                  event.preventDefault();
+                  if (!busy) event.currentTarget.form?.requestSubmit();
+                }
+              }
+            : undefined
+        }
+        className={
+          popup
+            ? "bg-surface border-line-strong text-text focus-visible:outline-accent min-w-0 flex-1 resize-none rounded-xl border px-3 py-2 text-small focus-visible:outline-2"
+            : "bg-surface border-line-strong text-text rounded-xl border px-4 py-3 text-small"
+        }
       />
-      <div>
-        <AskButton />
-      </div>
+      {popup ? (
+        <Button type="submit" variant="primary" size="sm" disabled={busy} aria-label="Send" className="size-10 shrink-0 px-0">
+          <Send className="size-4" aria-hidden="true" />
+        </Button>
+      ) : (
+        <div>
+          <AskButton />
+        </div>
+      )}
     </form>
   );
 }

@@ -43,6 +43,12 @@ test("completion then close adds no refresh and broadcasts once at close", () =>
   assert.deepEqual(f.counts(), [1, 1], "total including completion: one refresh, one broadcast");
 });
 
+test("markRefreshed alone makes close broadcast without refreshing", () => {
+  const session = freshness.createWizardCloseRefresh();
+  session.markRefreshed();
+  assert.deepEqual(session.close(), { refresh: false, broadcast: true });
+});
+
 test("enrichment, continue-once or another approval after completion requires a fresh close refresh", () => {
   const f = counter();
   f.complete();
@@ -226,6 +232,18 @@ test("freshness registry respects unregister ownership and works without a shell
     unregisterSecond();
     assert.equal(freshness.clearFreshnessMark(), false);
   } finally { unregisterFirst(); unregisterSecond(); }
+});
+
+test("unregistered freshness state retains its own dirty mark", () => {
+  const state = freshness.createRouteFreshnessState();
+  const unregister = freshness.registerRouteFreshness(state);
+  try {
+    unregister();
+    state.markDirty();
+    assert.equal(freshness.clearFreshnessMark(), false);
+    assert.equal(state.consumeOnNavigate(), true);
+    assert.equal(state.consumeOnNavigate(), false);
+  } finally { unregister(); }
 });
 
 test("poster registry is a no-op without the shell and respects unregister ownership", () => {

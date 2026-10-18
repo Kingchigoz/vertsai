@@ -89,7 +89,7 @@ export function createWizardCloseRefresh() {
   let savedChange = false;
   let closed = false;
   return {
-    markRefreshed() { if (!closed) needsRefresh = false; },
+    markRefreshed() { if (!closed) { needsRefresh = false; savedChange = true; } },
     markChanged() { if (!closed) { needsRefresh = true; savedChange = true; } },
     close() {
       if (closed) return { refresh: false, broadcast: false };

@@ -40,6 +40,7 @@ function checkoutHarness({ concurrentConflict = false, failures = [] as string[]
   const subscriptions = new Map<string, string[]>();
   const mirrors = new Map<string, string>();
   const createCalls: CreateCall[] = [];
+  const portalCalls: { customer: string; return_url: string }[] = [];
   const listCalls: { customer: string; status: string; limit: number }[] = [];
   const pages: string[][] = [];
   const sessions: Session[] = [];
@@ -86,6 +87,14 @@ function checkoutHarness({ concurrentConflict = false, failures = [] as string[]
         },
       },
     },
+    billingPortal: {
+      sessions: {
+        async create(params: { customer: string; return_url: string }) {
+          portalCalls.push(params);
+          return { url: `https://billing.example.test/portal_${portalCalls.length}` };
+        },
+      },
+    },
   };
   const loaded = loadModule("app/api/billing/checkout/route.ts", {
     "next/server": { NextResponse },
@@ -102,7 +111,7 @@ function checkoutHarness({ concurrentConflict = false, failures = [] as string[]
     "@/lib/billing/enabled": { billingEnabled: () => true },
   }, { console: { warn: (message: string) => warnings.push(message) } }) as typeof import("../app/api/billing/checkout/route.ts");
   return {
-    subscriptions, mirrors, createCalls, listCalls, pages, sessions, warnings, customerCalls,
+    subscriptions, mirrors, createCalls, portalCalls, listCalls, pages, sessions, warnings, customerCalls,
     post: (uid = "trader") => users.run(uid, () => loaded.POST(new NextRequest("https://app.example.test/api/billing/checkout", { method: "POST" }))),
   };
 }
@@ -113,7 +122,7 @@ function assertRedirect(response: Response, path: string) {
 }
 
 for (const status of ["active", "trialing", "incomplete", "past_due", "canceled", "incomplete_expired", "unpaid", "paused"]) {
-  const blocking = ["active", "trialing", "incomplete", "past_due"].includes(status);
+  const blocking = ["active", "trialing", "incomplete", "past_due", "unpaid", "paused"].includes(status);
   it(`pure guard: ${status} ${blocking ? "blocks" : "allows"} checkout`, () => {
     assert.equal(subscriptionBlocksCheckout(status), blocking);
   });
@@ -127,10 +136,26 @@ for (const status of ["active", "trialing", "incomplete", "past_due", "canceled"
     assert.equal(h.listCalls[0].limit, 100);
     assert.equal(h.sessions.length, blocking ? 0 : 1);
     assert.equal(h.createCalls.length, blocking ? 0 : 1);
-    assertRedirect(response, blocking ? "/app/settings#billing" : h.sessions[0].url);
+    const recovery = status === "unpaid" || status === "paused";
+    assert.equal(h.portalCalls.length, recovery ? 1 : 0);
+    assertRedirect(response, recovery ? "https://billing.example.test/portal_1" : blocking ? "/app/settings#billing" : h.sessions[0].url);
     assert.deepEqual(h.warnings, []);
   });
 }
+
+it("unpaid and paused recover through only the signed-in trader's portal, without another Checkout", async () => {
+  for (const status of ["unpaid", "paused"]) {
+    const h = checkoutHarness();
+    h.subscriptions.set("cus_trader", [status]);
+    h.subscriptions.set("cus_other", ["active"]);
+    assertRedirect(await h.post("trader"), "https://billing.example.test/portal_1");
+    assert.equal(h.portalCalls.length, 1);
+    assert.equal(h.portalCalls[0].customer, "cus_trader");
+    assert.equal(h.portalCalls[0].return_url, "https://app.example.test/app/settings?portal=returned#billing");
+    assert.equal(h.createCalls.length, 0);
+    assert.deepEqual(h.listCalls.map(({ customer }) => customer), ["cus_trader"]);
+  }
+});
 
 it("parallel POSTs create one session and redirect to the same URL with the per-user-and-price key", async () => {
   const h = checkoutHarness();

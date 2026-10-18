@@ -44,6 +44,13 @@ export async function POST(request: NextRequest) {
     // Stripe auto-paginates, so an older live subscription cannot hide behind canceled ones.
     for await (const subscription of stripe.subscriptions.list({ customer, status: "all", limit: 100 })) {
       if (subscriptionBlocksCheckout(subscription.status)) {
+        if (subscription.status === "unpaid" || subscription.status === "paused") {
+          const portal = await stripe.billingPortal.sessions.create({
+            customer,
+            return_url: appUrl("/app/settings?portal=returned#billing"),
+          });
+          return NextResponse.redirect(portal.url, 303);
+        }
         return NextResponse.redirect(appUrl("/app/settings#billing"), 303);
       }
     }

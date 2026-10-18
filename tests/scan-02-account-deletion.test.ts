@@ -39,6 +39,7 @@ class MemoryStripe implements StripeDeletionClient {
   customerData = new Map<string, { id: string; metadata: { uid: string } }>();
   subscriptionData = new Map<string, { id: string; customer: string; status: string }>();
   methodData = new Map<string, { id: string; customer: string | null }>();
+  checkoutData = new Map<string, { id: string; customer: string; mode: string; status: string }>();
   invoices = [{ id: "invoice", paid: true }];
   charges = [{ id: "charge", refunded: false }];
   writes: { kind: string; id: string; params?: unknown; options?: unknown }[] = [];
@@ -62,6 +63,20 @@ class MemoryStripe implements StripeDeletionClient {
     assert.ok(!after || offset > 0, "cursor still exists while paging");
     return { data: all.slice(offset, offset + 2), has_more: offset + 2 < all.length };
   }
+  checkout = { sessions: {
+    list: async (params: { customer: string; status: "open"; limit: number; starting_after?: string }) => {
+      assert.equal(params.status, "open");
+      this.reads.push({ kind: "checkout", params });
+      return this.page([...this.checkoutData.values()].filter((session) => session.customer === params.customer && session.status === "open"), params.starting_after);
+    },
+    expire: async (id: string) => {
+      const session = this.checkoutData.get(id)!;
+      assert.equal(session.status, "open");
+      this.writes.push({ kind: "expire", id });
+      session.status = "expired";
+    },
+    retrieve: async (id: string) => this.checkoutData.get(id)!,
+  } };
   subscriptions = {
     list: async (params: { customer: string; status: "all"; limit: number; starting_after?: string }) => {
       assert.equal(params.status, "all");
@@ -101,7 +116,7 @@ class MemoryStripe implements StripeDeletionClient {
     }
   }
   snapshot() {
-    return structuredClone({ customers: [...this.customerData], subscriptions: [...this.subscriptionData], methods: [...this.methodData], invoices: this.invoices, charges: this.charges });
+    return structuredClone({ customers: [...this.customerData], subscriptions: [...this.subscriptionData], checkout: [...this.checkoutData], methods: [...this.methodData], invoices: this.invoices, charges: this.charges });
   }
 }
 
@@ -416,7 +431,7 @@ test("production list deletes all account data in order; restore and retries reu
   assert.deepEqual(h.steps.map((s) => s.name), ORDER);
   const counts = await h.run();
   assert.deepEqual(h.calls, ORDER);
-  assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
+  assert.deepEqual(counts.stripe, { customers: 1, checkoutSessionsExpired: 0, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
   assert.deepEqual(counts.importLearning, { votes: 1, exposures: 1, seed: 1, legacyVoters: 1, legacyExposures: 1 });
   assert.equal(counts.support.deleted, SUPPORT_COLLECTION_NAMES.length);
   assert.deepEqual(counts.topLevel, { trialLedgerStripped: 0, coachTrialRepliesStripped: 0, trialLedgerUnresolved: 0, coachTrialReplies: 1, _importWorkerQueue: 1, _importSourceCleanup: 1, _importWorkerQuarantine: 2, _importWorkerSlots: 1 });
@@ -451,7 +466,7 @@ test("dry run and restore dry run write nothing in any service and return counts
   const counts = await h.run(true); countsOnly(counts);
   assert.deepEqual(h.snapshot(), before);
   assert.equal(h.writes.length + h.learning.writes.length + h.stripe.writes.length + h.support.writes.length, 0);
-  assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
+  assert.deepEqual(counts.stripe, { customers: 1, checkoutSessionsExpired: 0, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
   assert.equal(counts.storage.files, 5); assert.equal(counts.auth.users, 1);
   await h.tombstones.log.write({ kind: "account", uid: UID, deletedAt: h.support.now, expireAt: new Date(h.support.now.getTime() + 42 * 86400000) });
   const withTombstone = h.snapshot();
@@ -484,7 +499,7 @@ test("stored billing customer id is unioned with every metadata.uid match withou
     h.stripe.methodData.set(`${customer}-method`, { id: `${customer}-method`, customer });
   }
   const counts = await h.steps[0].run(UID, { dryRun: false });
-  assert.deepEqual(counts, { customers: 2, subscriptionsCanceled: 2, paymentMethodsDetached: 2 });
+  assert.deepEqual(counts, { customers: 2, checkoutSessionsExpired: 0, subscriptionsCanceled: 2, paymentMethodsDetached: 2 });
   assert.equal(h.stripe.reads.filter((read) => read.kind === "search").length, 2);
   assert.equal(h.stripe.reads.filter((read) => read.kind === "subscriptions").length, 2);
   for (const customer of customers) {
@@ -498,7 +513,7 @@ test("missing billing customer id searches all metadata.uid customer pages, incl
   const h = harness(), marker = h.seed(UID, false); h.seed(OTHER);
   h.stripe.seed(UID, "customer-extra");
   const counts = await h.run(); assertDeleted(h, marker);
-  assert.deepEqual(counts.stripe, { customers: 2, subscriptionsCanceled: 12, paymentMethodsDetached: 6 });
+  assert.deepEqual(counts.stripe, { customers: 2, checkoutSessionsExpired: 0, subscriptionsCanceled: 12, paymentMethodsDetached: 6 });
   assert.equal([...h.stripe.methodData.values()].filter((m) => m.customer === "customer-extra").length, 0);
   assert.ok(h.stripe.reads.filter((r) => r.kind === "search").length >= 2);
   h.seed(UID, false);
@@ -517,7 +532,7 @@ test("partial payment-method detachment stops before data steps and retries only
   assert.deepEqual([...h.files], before.files); assert.deepEqual([...h.authUsers], before.users);
   h.stripe.failDetach = null;
   const counts = await h.run(); assertDeleted(h, marker);
-  assert.deepEqual(counts.stripe, { customers: 1, subscriptionsCanceled: 0, paymentMethodsDetached: 2 });
+  assert.deepEqual(counts.stripe, { customers: 1, checkoutSessionsExpired: 0, subscriptionsCanceled: 0, paymentMethodsDetached: 2 });
   assert.equal(h.stripe.writes.filter((w) => w.id === `customer-${UID}-method-0`).length, 1);
 });
 
@@ -533,7 +548,7 @@ test("partial recursive deletion and late Auth failure resume with missing profi
     assert.ok(!h.calls.includes("auth") || failure === "auth");
     if (failure === "firestore") assert.ok(h.learning.store.has(`users/${UID}/futureUnknown/missing/children/orphan`));
     const counts = await h.run(); assertDeleted(h, marker);
-    assert.deepEqual(counts.stripe, { customers: 0, subscriptionsCanceled: 0, paymentMethodsDetached: 0 });
+    assert.deepEqual(counts.stripe, { customers: 0, checkoutSessionsExpired: 0, subscriptionsCanceled: 0, paymentMethodsDetached: 0 });
     assert.ok(h.stripe.reads.some((read) => read.kind === "search"));
     assert.deepEqual(counts.auth, { users: 1 });
     assert.ok(h.learning.store.has(`users/${OTHER}`)); assert.ok(h.authUsers.has(OTHER));
@@ -588,7 +603,7 @@ test("Auth treats only user-not-found as complete, and propagates other errors i
 test("isolated Stripe function pages all lists and counts without mutating in dry run", async () => {
   const stripe = new MemoryStripe(); stripe.seed(UID);
   const before = stripe.snapshot();
-  assert.deepEqual(await cancelSubscriptionsForDeletion(stripe, [`customer-${UID}`, `customer-${UID}`], { dryRun: true }), { customers: 1, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
+  assert.deepEqual(await cancelSubscriptionsForDeletion(stripe, [`customer-${UID}`, `customer-${UID}`], { dryRun: true }), { customers: 1, checkoutSessionsExpired: 0, subscriptionsCanceled: 6, paymentMethodsDetached: 3 });
   assert.deepEqual(stripe.snapshot(), before); assert.equal(stripe.writes.length, 0);
   await cancelSubscriptionsForDeletion(stripe, [`customer-${UID}`], { dryRun: false });
   assert.equal(stripe.writes.filter((w) => w.kind === "cancel").length, 6);

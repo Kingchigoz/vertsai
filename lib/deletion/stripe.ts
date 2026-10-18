@@ -3,6 +3,7 @@ import { validateDeletionUid } from "./uid.ts";
 interface Page<T> { data: T[]; has_more: boolean }
 interface Subscription { id: string; status: string }
 interface PaymentMethod { id: string }
+interface CheckoutSession { id: string; mode: string; status: string | null }
 
 // Atlas/Victoria ruling: every subscription that can still bill or be resumed.
 export const DELETION_CANCEL_STATUSES: readonly string[] = ["active", "trialing", "past_due", "unpaid", "incomplete", "paused"];
@@ -17,6 +18,13 @@ export interface StripeDeletionClient {
   subscriptions: {
     list(params: { customer: string; status: "all"; limit: number; starting_after?: string }): Promise<Page<Subscription>>;
     cancel(id: string, params: { prorate: false; invoice_now: false }, options: { idempotencyKey: string }): Promise<unknown>;
+  };
+  checkout: {
+    sessions: {
+      list(params: { customer: string; status: "open"; limit: number; starting_after?: string }): Promise<Page<CheckoutSession>>;
+      expire(id: string): Promise<unknown>;
+      retrieve(id: string): Promise<CheckoutSession>;
+    };
   };
   paymentMethods: {
     list(params: { customer: string; limit: number; starting_after?: string }): Promise<Page<PaymentMethod>>;
@@ -56,10 +64,28 @@ export async function cancelSubscriptionsForDeletion(
   stripe: StripeDeletionClient,
   customerIds: string[],
   { dryRun }: { dryRun: boolean },
-): Promise<{ customers: number; subscriptionsCanceled: number; paymentMethodsDetached: number }> {
+): Promise<{ customers: number; checkoutSessionsExpired: number; subscriptionsCanceled: number; paymentMethodsDetached: number }> {
   if (typeof dryRun !== "boolean") throw new TypeError("dryRun must be a boolean");
-  const counts = { customers: 0, subscriptionsCanceled: 0, paymentMethodsDetached: 0 };
+  const counts = { customers: 0, checkoutSessionsExpired: 0, subscriptionsCanceled: 0, paymentMethodsDetached: 0 };
   for (const customer of new Set(customerIds)) {
+    // An old Checkout URL can create a subscription after deletion. Page before expiring,
+    // since expiry changes the status-filtered list and its cursors.
+    const sessions = await listAll((after) => stripe.checkout.sessions.list({ customer, status: "open", limit: 100, ...(after ? { starting_after: after } : {}) }));
+    const openCheckout = sessions.filter((session) => session.mode === "subscription" && session.status === "open");
+    for (const session of openCheckout) {
+      if (!dryRun) {
+        try {
+          await stripe.checkout.sessions.expire(session.id);
+        } catch (error) {
+          // A customer may finish Checkout between list and expire. Re-read that state;
+          // the subscription sweep below then catches a completed session's new subscription.
+          const current = await stripe.checkout.sessions.retrieve(session.id);
+          if (current.status !== "complete" && current.status !== "expired") throw error;
+          continue;
+        }
+      }
+      counts.checkoutSessionsExpired += 1;
+    }
     const subscriptions = await listAll((after) => stripe.subscriptions.list({ customer, status: "all", limit: 100, ...(after ? { starting_after: after } : {}) }));
     const cancel = subscriptions.filter((subscription) => DELETION_CANCEL_STATUSES.includes(subscription.status));
     // Refund terms remain open under CR-004: immediate cancellation, no proration/refund.
@@ -74,7 +100,7 @@ export async function cancelSubscriptionsForDeletion(
       counts.paymentMethodsDetached += 1;
     }
     // Customers with work to do, not retained customer records; a completed retry counts zero.
-    if (cancel.length || methods.length) counts.customers += 1;
+    if (openCheckout.length || cancel.length || methods.length) counts.customers += 1;
   }
   return counts;
 }

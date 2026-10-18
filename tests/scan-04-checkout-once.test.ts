@@ -33,7 +33,7 @@ function loadModule(path: string, dependencies: Record<string, unknown>, globals
 }
 
 type CreateCall = { params: Record<string, unknown>; options?: { idempotencyKey?: string } };
-type Session = { id: string; url: string };
+type Session = { id: string; url: string | null; status: "open" | "complete" | "expired" };
 
 function checkoutHarness({ concurrentConflict = false, failures = [] as string[] } = {}) {
   const users = new AsyncLocalStorage<string>();
@@ -47,6 +47,13 @@ function checkoutHarness({ concurrentConflict = false, failures = [] as string[]
   const ledger = new Map<string, { params: string; session: Session; pending: boolean }>();
   const warnings: string[] = [];
   const customerCalls: string[] = [];
+  const deletedBillingRecords: string[] = [];
+  const tombstoned = new Set<string>();
+  const cleanupCalls: string[] = [];
+  let tombstoneOnCreate = false;
+  let tombstoneOnCustomer = false;
+  let tombstoneReadFails = false;
+  let completeOnRetrieve = false;
   const stripe = {
     subscriptions: {
       list(params: { customer: string; status: string; limit: number }) {
@@ -77,12 +84,23 @@ function checkoutHarness({ concurrentConflict = false, failures = [] as string[]
             if (previous.pending && concurrentConflict) throw { code: "idempotency_key_in_use" };
             return previous.session;
           }
-          const session = { id: `cs_${sessions.length + 1}`, url: `https://checkout.example.test/cs_${sessions.length + 1}` };
+          const session: Session = { id: `cs_${sessions.length + 1}`, url: `https://checkout.example.test/cs_${sessions.length + 1}`, status: "open" };
           sessions.push(session);
+          if (tombstoneOnCreate) tombstoned.add(users.getStore()!);
           const entry = { params: serialized, session, pending: true };
           if (key) ledger.set(key, entry);
           await new Promise<void>((resolve) => setImmediate(resolve));
           entry.pending = false;
+          return session;
+        },
+        async retrieve(id: string) {
+          const session = sessions.find((candidate) => candidate.id === id);
+          assert.ok(session);
+          if (completeOnRetrieve && session.status === "open") {
+            session.status = "complete";
+            session.url = null;
+            subscriptions.set(`cus_${users.getStore()!}`, ["active"]);
+          }
           return session;
         },
       },
@@ -97,11 +115,12 @@ function checkoutHarness({ concurrentConflict = false, failures = [] as string[]
     },
   };
   const loaded = loadModule("app/api/billing/checkout/route.ts", {
+    "node:crypto": native("node:crypto"),
     "next/server": { NextResponse },
     "@/lib/auth/session": { getSessionUser: async () => ({ uid: users.getStore()! }) },
     "@/lib/billing/access": { getBillingAccess: async (uid: string) => ({ kind: mirrors.get(uid) ?? "trial" }) },
     "@/lib/billing/checkout-guard": { subscriptionBlocksCheckout },
-    "@/lib/billing/customer": { ensureCustomer: async ({ uid }: { uid: string }) => { customerCalls.push(uid); return `cus_${uid}`; } },
+    "@/lib/billing/customer": { ensureCustomer: async ({ uid }: { uid: string }) => { customerCalls.push(uid); if (tombstoneOnCustomer) tombstoned.add(uid); return `cus_${uid}`; } },
     "@/lib/billing/same-origin": { isSameOrigin: () => true },
     "@/lib/billing/stripe": {
       getStripe: () => stripe,
@@ -109,14 +128,33 @@ function checkoutHarness({ concurrentConflict = false, failures = [] as string[]
       appUrl: (path: string) => new URL(path, "https://app.example.test").toString(),
     },
     "@/lib/billing/enabled": { billingEnabled: () => true },
+    "@/lib/deletion/tombstone-log": { firestoreTombstoneLog: () => ({ hasAccount: async (uid: string) => {
+      if (tombstoneReadFails) throw Error("deletion log unavailable");
+      return tombstoned.has(uid);
+    } }) },
+    "@/lib/deletion/stripe": { cancelSubscriptionsForDeletion: async (_stripe: unknown, customers: string[]) => {
+      cleanupCalls.push(...customers);
+      for (const session of sessions) {
+        if (session.status === "open" && customers.includes(`cus_${users.getStore()!}`)) {
+          session.status = "expired";
+          session.url = null;
+        }
+      }
+    } },
+    "@/lib/firestore/billing": { deleteBillingRecord: async (uid: string) => { deletedBillingRecords.push(uid); } },
   }, { console: { warn: (message: string) => warnings.push(message) } }) as typeof import("../app/api/billing/checkout/route.ts");
   return {
-    subscriptions, mirrors, createCalls, portalCalls, listCalls, pages, sessions, warnings, customerCalls,
+    subscriptions, mirrors, createCalls, portalCalls, listCalls, pages, sessions, warnings, customerCalls, tombstoned, cleanupCalls, deletedBillingRecords,
+    tombstoneOnCreate: () => { tombstoneOnCreate = true; },
+    tombstoneOnCustomer: () => { tombstoneOnCustomer = true; },
+    failTombstoneRead: () => { tombstoneReadFails = true; },
+    completeOnRetrieve: () => { completeOnRetrieve = true; },
     post: (uid = "trader") => users.run(uid, () => loaded.POST(new NextRequest("https://app.example.test/api/billing/checkout", { method: "POST" }))),
   };
 }
 
-function assertRedirect(response: Response, path: string) {
+function assertRedirect(response: Response, path: string | null) {
+  assert.ok(path);
   assert.equal(response.status, 303);
   assert.equal(response.headers.get("location"), new URL(path, "https://app.example.test").toString());
 }
@@ -171,6 +209,92 @@ it("parallel POSTs create one session and redirect to the same URL with the per-
   assertRedirect(await h.post(), h.sessions[0].url);
   assert.equal(h.sessions.length, 1);
   assert.deepEqual(h.warnings, []);
+});
+
+it("a terminal cached Checkout Session gets a fresh deterministic session for a later subscription", async () => {
+  const h = checkoutHarness();
+  assertRedirect(await h.post(), "https://checkout.example.test/cs_1");
+  h.sessions[0].status = "expired";
+  h.sessions[0].url = null;
+  assertRedirect(await h.post(), "https://checkout.example.test/cs_2");
+  assert.equal(h.sessions.length, 2);
+  assert.equal(h.createCalls[1].options?.idempotencyKey, "vertsai-checkout-trader-price_monthly");
+  assert.notEqual(h.createCalls[2].options?.idempotencyKey, h.createCalls[1].options?.idempotencyKey);
+  assertRedirect(await h.post(), "https://checkout.example.test/cs_2");
+  assert.equal(h.sessions.length, 2, "concurrent and repeated requests share the second open session");
+});
+
+it("two tabs after expiry share one replacement Session, including an in-use key retry", async () => {
+  const h = checkoutHarness({ concurrentConflict: true });
+  await h.post();
+  h.sessions[0].status = "expired";
+  h.sessions[0].url = null;
+  const responses = await Promise.all([h.post(), h.post()]);
+  assert.equal(h.sessions.length, 2);
+  for (const response of responses) assertRedirect(response, "https://checkout.example.test/cs_2");
+  const replacementKeys = h.createCalls.map(call => call.options?.idempotencyKey).filter(key => key !== "vertsai-checkout-trader-price_monthly");
+  assert.equal(new Set(replacementKeys).size, 1);
+  assert.ok(replacementKeys.length >= 2);
+});
+
+it("each later terminal Session advances to one new key", async () => {
+  const h = checkoutHarness();
+  await h.post();
+  h.sessions[0].status = "complete";
+  h.sessions[0].url = null;
+  assertRedirect(await h.post(), "https://checkout.example.test/cs_2");
+  h.sessions[1].status = "expired";
+  h.sessions[1].url = null;
+  assertRedirect(await h.post(), "https://checkout.example.test/cs_3");
+  assert.equal(h.sessions.length, 3);
+  const keys = h.createCalls.map(call => call.options?.idempotencyKey);
+  assert.equal(new Set(keys).size, 3);
+});
+
+it("a completed Session that just created an active subscription does not rotate into a second Checkout", async () => {
+  const h = checkoutHarness();
+  h.completeOnRetrieve();
+  assertRedirect(await h.post(), "/app/settings#billing");
+  assert.equal(h.sessions.length, 1);
+  assert.equal(h.createCalls.length, 1);
+  assert.deepEqual(h.listCalls.map((call) => call.customer), ["cus_trader", "cus_trader"]);
+});
+
+it("a deleted account cannot start Checkout or create another customer", async () => {
+  const h = checkoutHarness();
+  h.tombstoned.add("trader");
+  assertRedirect(await h.post(), "/app/settings?checkout=error#billing");
+  assert.deepEqual(h.customerCalls, []);
+  assert.deepEqual(h.createCalls, []);
+});
+
+it("an unavailable deletion log fails closed before Checkout", async () => {
+  const h = checkoutHarness();
+  h.failTombstoneRead();
+  assertRedirect(await h.post(), "/app/settings?checkout=error#billing");
+  assert.deepEqual(h.customerCalls, []);
+  assert.deepEqual(h.createCalls, []);
+  assert.deepEqual(h.warnings, ["[billing] checkout failed: unknown"]);
+});
+
+it("a tombstone during customer setup prevents Checkout creation", async () => {
+  const h = checkoutHarness();
+  h.tombstoneOnCustomer();
+  assertRedirect(await h.post(), "/app/settings?checkout=error#billing");
+  assert.deepEqual(h.customerCalls, ["trader"]);
+  assert.deepEqual(h.createCalls, []);
+  assert.deepEqual(h.cleanupCalls, ["cus_trader"]);
+  assert.deepEqual(h.deletedBillingRecords, ["trader"]);
+});
+
+it("a tombstone during Stripe creation retires the Session before returning", async () => {
+  const h = checkoutHarness();
+  h.tombstoneOnCreate();
+  assertRedirect(await h.post(), "/app/settings?checkout=error#billing");
+  assert.equal(h.sessions.length, 1);
+  assert.equal(h.sessions[0].status, "expired");
+  assert.deepEqual(h.cleanupCalls, ["cus_trader"]);
+  assert.deepEqual(h.deletedBillingRecords, ["trader"]);
 });
 
 it("a concurrent idempotency_key_in_use retries the identical create once", async () => {

@@ -50,6 +50,14 @@ const ALLOWED: RegExp[] = [
 ];
 /** Account-deletion wiring alone may reach these services; Sophia remains isolated. */
 const DELETION_IMPORTS = ["@/lib/firestore/import-learning", "@/lib/firestore/storage", "@/lib/billing/stripe"];
+const DELETION_CAP_FILE = "lib/deletion/user-data.ts";
+const DELETION_CAP_IMPORT = 'import { COACH_CAP_MARKER, readCount } from "../coach-cap.ts";';
+
+function assertDeletionCapBoundary(source: string) {
+  assert.deepEqual(source.match(/^import .* from ["']\.\.\/coach-cap\.ts["'];$/gm), [DELETION_CAP_IMPORT]);
+  assert.equal(source.match(/\bCOACH_CAP_MARKER\b/g)?.length, 3, "only the import and existing-marker preservation may name the cap");
+  assert.match(source, /if \(collection === "trialLedger" && data\.coachCap === COACH_CAP_MARKER\) kept\.coachCap = COACH_CAP_MARKER;/);
+}
 
 describe("SUP-001 separation", () => {
   it("allows react-dom itself but blocks its subpaths and similarly named modules", () => {
@@ -68,6 +76,10 @@ describe("SUP-001 separation", () => {
     for (const file of SUPPORT) {
       for (const spec of imports(file)) {
         if (file === "lib/deletion/server.ts" && DELETION_IMPORTS.includes(spec)) continue;
+        if (file === DELETION_CAP_FILE && spec === "../coach-cap.ts") {
+          assertDeletionCapBoundary(readFileSync(file, "utf8"));
+          continue;
+        }
         assert.ok(ALLOWED.some((r) => r.test(spec)), `${file} imports ${spec}: not on the support allow-list`);
         assert.doesNotMatch(spec, /coach|insights|trade|journal|calendar|accounts|finance|playbook/i, `${file} imports ${spec}`);
       }
@@ -83,7 +95,9 @@ describe("SUP-001 separation", () => {
   it("Sophia's prompt, model module and limits are her own", () => {
     const all = SUPPORT.map((f) => [f, readFileSync(f, "utf8")] as const);
     for (const [file, source] of all) {
-      assert.doesNotMatch(source, /DAILY_REPLY_LIMIT|COACH_[A-Z_]+|coachUsage|usageDay\(|reserveDailyReply|coach-provider|coachRequest/, `${file} touches Coach's limits or prompt`);
+      if (file === DELETION_CAP_FILE) assertDeletionCapBoundary(source);
+      const inspected = file === DELETION_CAP_FILE ? source.replaceAll("COACH_CAP_MARKER", "preservedTrialCap") : source;
+      assert.doesNotMatch(inspected, /DAILY_REPLY_LIMIT|COACH_[A-Z_]+|coachUsage|usageDay\(|reserveDailyReply|coach-provider|coachRequest/, `${file} touches Coach's limits or prompt`);
     }
     assert.match(readFileSync("lib/support/rate-limit.ts", "utf8"), /export const SOPHIA_DAILY_LIMIT = \d+;/);
     assert.match(readFileSync("lib/support/prompt.ts", "utf8"), /export const SOPHIA_SYSTEM_PROMPT = /);
